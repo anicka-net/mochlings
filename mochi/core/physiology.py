@@ -1,0 +1,138 @@
+"""Autonomous physiological state machine for Project Mochi organisms."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Dict, Tuple
+
+
+@dataclass(frozen=True)
+class BodyState:
+    """Immutable snapshot of internal organism homeostatic variables.
+
+    All drive values are strictly normalized within [0.0, 1.0].
+    """
+
+    energy: float = 0.8
+    hunger: float = 0.2
+    fatigue: float = 0.1
+    curiosity: float = 0.5
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "energy", float(max(0.0, min(1.0, self.energy))))
+        object.__setattr__(self, "hunger", float(max(0.0, min(1.0, self.hunger))))
+        object.__setattr__(self, "fatigue", float(max(0.0, min(1.0, self.fatigue))))
+        object.__setattr__(self, "curiosity", float(max(0.0, min(1.0, self.curiosity))))
+
+    def as_vector(self) -> Tuple[float, float, float, float]:
+        """Return canonical 4D feature tuple (energy, hunger, fatigue, curiosity)."""
+        return (self.energy, self.hunger, self.fatigue, self.curiosity)
+
+    def to_dict(self) -> Dict[str, float]:
+        return {
+            "energy": self.energy,
+            "hunger": self.hunger,
+            "fatigue": self.fatigue,
+            "curiosity": self.curiosity,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> BodyState:
+        return cls(
+            energy=data.get("energy", 0.8),
+            hunger=data.get("hunger", 0.2),
+            fatigue=data.get("fatigue", 0.1),
+            curiosity=data.get("curiosity", 0.5),
+        )
+
+
+class PhysiologyEngine:
+    """Simulates autonomous biological updates and metabolic transitions."""
+
+    def __init__(
+        self,
+        base_metabolism: float = 0.005,
+        movement_energy_cost: float = 0.02,
+        wait_energy_cost: float = 0.002,
+        fatigue_buildup: float = 0.03,
+        fatigue_recovery: float = 0.06,
+        curiosity_decay: float = 0.015,
+        curiosity_novelty_gain: float = 0.12,
+    ) -> None:
+        self.base_metabolism = base_metabolism
+        self.movement_energy_cost = movement_energy_cost
+        self.wait_energy_cost = wait_energy_cost
+        self.fatigue_buildup = fatigue_buildup
+        self.fatigue_recovery = fatigue_recovery
+        self.curiosity_decay = curiosity_decay
+        self.curiosity_novelty_gain = curiosity_novelty_gain
+
+    def step(
+        self,
+        current: BodyState,
+        action_verb: str,
+        nutrition_gained: float = 0.0,
+        novel_stimuli_count: int = 0,
+    ) -> Tuple[BodyState, Dict[str, float]]:
+        """Advance physiological state by one cognitive tick.
+
+        Args:
+            current: Current physiological state.
+            action_verb: String verb of executed action (e.g. 'wait', 'approach', 'eat').
+            nutrition_gained: Nutritional value consumed during tick (if eaten).
+            novel_stimuli_count: Number of uninspected novel items perceived.
+
+        Returns:
+            Tuple of (new_body_state, delta_dictionary).
+        """
+        # Energy dynamics
+        energy_delta = -self.base_metabolism
+        if action_verb in ("approach", "retreat"):
+            energy_delta -= self.movement_energy_cost
+        elif action_verb == "wait":
+            energy_delta -= self.wait_energy_cost
+        elif action_verb == "eat":
+            energy_delta -= self.wait_energy_cost
+
+        energy_delta += nutrition_gained
+        new_energy = max(0.0, min(1.0, current.energy + energy_delta))
+
+        # Hunger dynamics (tightly coupled to metabolic energy)
+        # As energy burns, hunger increases; eating reduces hunger
+        hunger_delta = self.base_metabolism * 1.5
+        if nutrition_gained > 0.0:
+            hunger_delta -= nutrition_gained * 1.5
+        new_hunger = max(0.0, min(1.0, current.hunger + hunger_delta))
+
+        # Fatigue dynamics
+        if action_verb in ("approach", "retreat"):
+            fatigue_delta = self.fatigue_buildup
+        elif action_verb == "wait":
+            fatigue_delta = -self.fatigue_recovery
+        else:
+            fatigue_delta = 0.0
+        new_fatigue = max(0.0, min(1.0, current.fatigue + fatigue_delta))
+
+        # Curiosity dynamics
+        curiosity_delta = -self.curiosity_decay
+        if novel_stimuli_count > 0:
+            curiosity_delta += self.curiosity_novelty_gain * novel_stimuli_count
+        elif action_verb == "look":
+            curiosity_delta -= self.curiosity_decay * 2.0  # satisfaction through inspection
+        new_curiosity = max(0.0, min(1.0, current.curiosity + curiosity_delta))
+
+        new_state = BodyState(
+            energy=new_energy,
+            hunger=new_hunger,
+            fatigue=new_fatigue,
+            curiosity=new_curiosity,
+        )
+
+        deltas = {
+            "delta_energy": new_state.energy - current.energy,
+            "delta_hunger": new_state.hunger - current.hunger,
+            "delta_fatigue": new_state.fatigue - current.fatigue,
+            "delta_curiosity": new_state.curiosity - current.curiosity,
+        }
+
+        return new_state, deltas

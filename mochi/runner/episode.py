@@ -1,0 +1,68 @@
+"""Episode runner coordinating world simulation, brain controller, and telemetry."""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from mochi.brain.base import BrainInterface
+from mochi.logging.recorder import EpisodeRecorder
+from mochi.logging.schema import StepRecord
+from mochi.sim.world import ToyWorld
+
+
+class EpisodeRunner:
+    """Executes deterministic closed-loop episodes between environment and brain."""
+
+    def __init__(
+        self,
+        world: ToyWorld,
+        brain: BrainInterface,
+        recorder: Optional[EpisodeRecorder] = None,
+    ) -> None:
+        self.world = world
+        self.brain = brain
+        self.recorder = recorder if recorder is not None else EpisodeRecorder()
+
+    def run(self, max_steps: int = 50, seed: Optional[int] = None) -> EpisodeRecorder:
+        """Run an episode for a fixed number of cognitive steps."""
+        obs = self.world.reset(seed=seed)
+        self.brain.reset(seed=seed)
+        self.recorder.clear()
+
+        for _ in range(max_steps):
+            # Capture pre-transition states
+            world_snapshot = self.world.to_dict()
+            obs_snapshot = obs.to_dict()
+            body_snapshot = obs.body_state.to_dict()
+            model_input_summary = self.brain.get_model_input_summary(obs)
+
+            # Controller decision
+            proposed_action = self.brain.decide(obs)
+
+            # Simulation transition
+            new_obs, outcome, deltas = self.world.step(proposed_action)
+
+            # Assemble complete 7-dimension audit record
+            combined_outcome = {
+                "action_status": outcome.status.value,
+                "reward": outcome.reward,
+                "nutrition_gained": outcome.nutrition_gained,
+                "message": outcome.message,
+                **deltas,
+            }
+
+            record = StepRecord(
+                tick=self.world.tick - 1,
+                world_state=world_snapshot,
+                sensory_observation=obs_snapshot,
+                body_state=body_snapshot,
+                model_input=model_input_summary,
+                proposed_action=proposed_action.to_dict(),
+                executed_action=outcome.executed_action.to_dict(),
+                outcome=combined_outcome,
+            )
+            self.recorder.record_step(record)
+
+            obs = new_obs
+
+        return self.recorder
