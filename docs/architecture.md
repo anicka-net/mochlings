@@ -1,6 +1,6 @@
 # Project Mochi: MVP-0 Architecture & Engineering Design
 
-**Status:** Approved for MVP-0  
+**Status:** Approved & Implemented for MVP-0  
 **Author:** Lead Engineer  
 **Date:** October 2026  
 
@@ -15,15 +15,15 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
 1. **Model Scaling vs. Simulation Throughput:**
    - *Spec position:* Target 30–50M parameter decoder Transformer with 8–10 layers, width ~512, GQA.
    - *Engineering critique:* While 30–50M is a sensible upper bound for rich sensorimotor pretraining, running a 50M parameter dense model per cognitive tick on CPU or in multi-agent test environments causes severe latency bottlenecks during test cycles and rapid iteration.
-   - *Design decision:* For MVP-0, decouple the **architectural contract** from fixed hyperparameter scales. Implement a configurable `MochiTransformerBrain` (defaulting to a fast, lightweight ~200k–500k parameter configuration suitable for sub-millisecond CPU testing and deterministic simulation) while supporting scaling up to the 50M parameter architecture via configuration flags without changing interface code. Also provide a deterministic `HeuristicBrain` stub to validate simulation dynamics in isolation.
+   - *Design decision:* For MVP-0, decouple the **architectural contract** from fixed hyperparameter scales. Implement a configurable `MochiTransformerBrain` (defaulting to a fast, lightweight 72,375 parameter configuration suitable for sub-millisecond CPU testing and deterministic simulation) while supporting scaling up to the 21.3M–50M parameter architecture via configuration flags without changing interface code. Also provide a deterministic `HeuristicBrain` stub to validate simulation dynamics in isolation.
 
 2. **Perception Grounding vs. Language:**
    - *Spec position:* Perception must be grounded in structured sensory features (color, shape, position, affordances) rather than prose text (e.g. no "You see a red ball").
-   - *Engineering agreement:* This is an essential architectural invariant. World state must be emitted as strongly-typed numeric and categorical tensors (entity slots), embedded via categorical embedding tables and continuous linear projections.
+   - *Engineering agreement:* This is an essential architectural invariant. World state is emitted as strongly-typed numeric and categorical tensors (entity slots), embedded via categorical embedding tables and continuous linear projections.
 
 3. **Strict Action Typing & Code Safety:**
    - *Spec position:* Constrained action tokens and separate target selection. Never execute model text as arbitrary commands.
-   - *Engineering agreement:* Strict schema enforcement using Python `dataclasses` / `Enum` validations. The action space is strictly bounded to `(verb: ActionVerb, target_id: Optional[str])`. The simulation strictly validates preconditions (e.g., target visibility, proximity, affordance) and rejects or clamps invalid actions into no-ops (`WAIT`), logging the failure.
+   - *Engineering agreement:* Strict schema enforcement using Python `dataclasses` and `Enum` validations. The action space is strictly bounded to `(verb: ActionVerb, target_id: Optional[str])`. The simulation strictly validates preconditions (e.g., target visibility, proximity, affordance) and rejects or clamps invalid actions into no-ops (`WAIT`), logging the failure.
 
 4. **Physiology as Autonomous Dynamics:**
    - *Spec position:* Explicit bodily states (energy, hunger, fatigue, curiosity/arousal) that evolve independently of linguistic narrative.
@@ -101,16 +101,16 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
 
 ### 3.1 Entities and World
 - **Position:** `Vec2D(x: float, y: float)`
-- **ShapeType:** `CIRCLE`, `SQUARE`, `TRIANGLE`
+- **ShapeType:** `CIRCLE`, `SQUARE`, `TRIANGLE`, `STAR`
 - **ColorType:** `RED`, `BLUE`, `GREEN`, `YELLOW`
 - **EntityType:** `FOOD`, `TOY`, `CREATURE`, `OBSTACLE`
-- **Affordances:** `is_edible: bool`, `is_movable: bool`, `is_inspectable: bool`
+- **Affordances:** `is_edible: bool`, `is_movable: bool`, `is_inspectable: bool`, `nutrition: float`
 
 ### 3.2 Physiology State
-- `energy: float` in `[0.0, 1.0]` (burns over time + movement)
-- `hunger: float` in `[0.0, 1.0]` (inverse of energy / digestion curve)
-- `fatigue: float` in `[0.0, 1.0]` (accumulates on movement, clears on wait)
-- `curiosity: float` in `[0.0, 1.0]` (arousal toward novel objects)
+- `energy: float` in `[0.0, 1.0]` (burns over time + movement, restored by food)
+- `hunger: float` in `[0.0, 1.0]` (increases as energy depletes, decreased by food)
+- `fatigue: float` in `[0.0, 1.0]` (accumulates on movement, recovers on wait/rest)
+- `curiosity: float` in `[0.0, 1.0]` (arousal toward novel objects, decays when familiar)
 
 ### 3.3 Action Schema
 - `ActionVerb`: `LOOK`, `APPROACH`, `RETREAT`, `EAT`, `WAIT`
@@ -118,49 +118,50 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
   - `verb: ActionVerb`
   - `target_id: Optional[str]`
 
-### 3.4 Scientific Step Record
+### 3.4 Scientific Step Record (Seven Epistemic Dimensions)
 - `tick: int`
 - `world_state: Dict[str, Any]` (all entities and true locations)
-- `perceived_entities: List[PerceivedEntity]` (entities in sensory cone)
-- `body_state: BodyState`
-- `model_input: Dict[str, Any]` (slot tensors & drive vector)
-- `proposed_action: Action`
-- `executed_action: Action`
-- `action_status: str` (`EXECUTED`, `REJECTED_OUT_OF_RANGE`, `REJECTED_UNAFFORDABLE`, etc.)
-- `outcome: Dict[str, Any]` (delta energy, reward, events)
+- `sensory_observation: Dict[str, Any]` (entities within sensory cone)
+- `body_state: Dict[str, float]` (energy, hunger, fatigue, curiosity)
+- `model_input: Dict[str, Any]` (slot tensors & drive vector representation)
+- `proposed_action: Dict[str, Any]` (action requested by brain)
+- `executed_action: Dict[str, Any]` (validated action executed by world)
+- `outcome: Dict[str, Any]` (action status, delta energy, reward, events)
 
 ---
 
 ## 4. Model Architecture (PyTorch)
 
-- **Input Slots:** Fixed capacity $N$ entity slots (observed entities padded/masked) + 1 body state slot.
+- **Input Slots:** Fixed capacity $N$ entity slots (observed entities sorted by proximity, padded/masked) + 1 body state token.
 - **Entity Embedding:**
-  - Shape embedding $\in \mathbb{R}^{d}$
-  - Color embedding $\in \mathbb{R}^{d}$
-  - Affordance projection $\in \mathbb{R}^{d}$
-  - Relative displacement $(dx, dy, distance)$ projection $\in \mathbb{R}^{d}$
-  - Summed / fused into single slot token $\in \mathbb{R}^{d}$.
+  - Shape embedding $\in \mathbb{R}^{d/4}$
+  - Color embedding $\in \mathbb{R}^{d/4}$
+  - Type embedding $\in \mathbb{R}^{d/4}$
+  - Spatial projection $(dx, dy, distance, \text{edible}, \text{movable}, \text{inspectable}) \in \mathbb{R}^{d/4}$
+  - Fused via linear projection and LayerNorm $\to \mathbb{R}^{d}$.
 - **Body Embedding:**
-  - Linear projection of $(\text{energy}, \text{hunger}, \text{fatigue}, \text{curiosity}) \in \mathbb{R}^{4} \to \mathbb{R}^{d}$.
+  - Linear projection of $(\text{energy}, \text{hunger}, \text{fatigue}, \text{curiosity}) \in \mathbb{R}^{4} \to \mathbb{R}^{d}$ + LayerNorm.
 - **Backbone:**
-  - Multi-layer Transformer Encoder/Decoder with self-attention across entity slots and body token.
+  - Multi-layer Transformer Encoder with self-attention across entity slots and body token.
 - **Output Heads:**
-  - `verb_head`: Linear projection to logits over `ActionVerb` enum.
-  - `target_head`: Cross-attention / dot-product pointer head over input entity slots to select target entity ID.
-- **Safety Guarantee:** Target selection is strictly bounded to indices of valid perceived entities or `None`.
+  - `verb_head`: Linear projection from body token (slot 0) to logits over `ActionVerb`.
+  - `target_slot_head`: Linear score projection over entity tokens + scalar parameter for `None` target.
+- **Parameter Configurations:**
+  - *Fast / Test Default:* $d=64$, $L=2$, $H=4$, $d_{ff}=128$ $\to$ **72,375 parameters**.
+  - *Target Scale:* $d=512$, $L=8$, $H=8$, $d_{ff}=1536$ $\to$ **21,293,447 parameters** (~21.3M parameters).
 
 ---
 
 ## 5. Milestone Checklist for MVP-0
 
 - [x] **Milestone 0:** Architecture critique, design document, and Git repo initialization.
-- [ ] **Milestone 1:** Repository structure, packaging, dependencies, `.gitignore`, `README.md`, `AGENTS.md`.
-- [ ] **Milestone 2:** Strongly-typed domain schemas (world geometry, entities, physiology, actions).
-- [ ] **Milestone 3:** Deterministic 2D toy world simulation with autonomous physiology updates.
-- [ ] **Milestone 4:** Sensory encoding pipeline (perceptual filtering, tensor slot construction).
-- [ ] **Milestone 5:** Brain interfaces: `HeuristicBrain` (baseline) and `MochiTransformerBrain` (PyTorch).
-- [ ] **Milestone 6:** Action validation and dispatch engine with strict safety clamps.
-- [ ] **Milestone 7:** Scientific audit recorder with 7-dimension tracking and JSONL serialization.
-- [ ] **Milestone 8:** Experiment runner and deterministic headless episode demo.
-- [ ] **Milestone 9:** Comprehensive test suite covering determinism, action safety, physiology, perception, and integration.
-- [ ] **Milestone 10:** Final documentation, clean commit history, and completion report.
+- [x] **Milestone 1:** Repository structure, packaging, dependencies, `.gitignore`, `README.md`, `AGENTS.md`.
+- [x] **Milestone 2:** Strongly-typed domain schemas (world geometry, entities, physiology, actions).
+- [x] **Milestone 3:** Deterministic 2D toy world simulation with autonomous physiology updates.
+- [x] **Milestone 4:** Sensory encoding pipeline (perceptual filtering, tensor slot construction).
+- [x] **Milestone 5:** Brain interfaces: `HeuristicBrain` (baseline) and `MochiTransformerBrain` (PyTorch).
+- [x] **Milestone 6:** Action validation and dispatch engine with strict safety clamps.
+- [x] **Milestone 7:** Scientific audit recorder with 7-dimension tracking and JSONL serialization.
+- [x] **Milestone 8:** Experiment runner and deterministic headless episode demo.
+- [x] **Milestone 9:** Comprehensive test suite covering determinism, action safety, physiology, perception, and integration.
+- [x] **Milestone 10:** Final documentation, clean commit history, and completion report.
