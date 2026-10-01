@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import torch
@@ -29,8 +30,10 @@ class MochiTransformerBrain(nn.Module, BrainInterface):
         max_entities: int = 8,
         dropout: float = 0.0,
         seed: Optional[int] = None,
+        device: str | torch.device = "cpu",
     ) -> None:
         super().__init__()
+        self.device = torch.device(device)
         self.d_model = d_model
         self.nhead = nhead
         self.num_layers = num_layers
@@ -74,6 +77,7 @@ class MochiTransformerBrain(nn.Module, BrainInterface):
         self.target_slot_head = nn.Linear(d_model, 1)
         self.null_target_logit = nn.Parameter(torch.zeros(1))
 
+        self.to(self.device)
         self.eval()
 
     def reset(self, seed: Optional[int] = None) -> None:
@@ -84,6 +88,21 @@ class MochiTransformerBrain(nn.Module, BrainInterface):
     def parameter_count(self) -> int:
         """Return total number of trainable parameters."""
         return sum(p.numel() for p in self.parameters())
+
+    def save_weights(self, filepath: str | Path) -> None:
+        """Save model weights to a file, ensuring CPU-bound state dict."""
+        path = Path(filepath)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cpu_state = {k: v.cpu() for k, v in self.state_dict().items()}
+        torch.save(cpu_state, path)
+
+    def load_weights(
+        self, filepath: str | Path, map_location: str | torch.device = "cpu"
+    ) -> None:
+        """Load model weights ensuring safe CPU mapping by default."""
+        state = torch.load(filepath, map_location=map_location, weights_only=True)
+        self.load_state_dict(state)
+        self.to(self.device)
 
     def forward(
         self, batch: EncodedSensoryBatch
@@ -100,26 +119,34 @@ class MochiTransformerBrain(nn.Module, BrainInterface):
         """
         bsz = batch.body_vector.size(0)
 
+        # Move input batch tensors to model device
+        shape_ids = batch.shape_ids.to(self.device)
+        color_ids = batch.color_ids.to(self.device)
+        type_ids = batch.type_ids.to(self.device)
+        spatial_features = batch.spatial_features.to(self.device)
+        entity_mask = batch.entity_mask.to(self.device)
+        body_vector = batch.body_vector.to(self.device)
+
         # 1. Embed entity slots: [B, max_ent, d_model]
-        shape_emb = self.shape_embed(batch.shape_ids)
-        color_emb = self.color_embed(batch.color_ids)
-        type_emb = self.type_embed(batch.type_ids)
-        spatial_emb = self.spatial_proj(batch.spatial_features)
+        shape_emb = self.shape_embed(shape_ids)
+        color_emb = self.color_embed(color_ids)
+        type_emb = self.type_embed(type_ids)
+        spatial_emb = self.spatial_proj(spatial_features)
 
         fused_slots = torch.cat([shape_emb, color_emb, type_emb, spatial_emb], dim=-1)
         entity_tokens = self.slot_norm(self.slot_proj(fused_slots))
 
         # 2. Embed body vector as the primary root/context token: [B, 1, d_model]
-        body_token = self.body_norm(self.body_proj(batch.body_vector)).unsqueeze(1)
+        body_token = self.body_norm(self.body_proj(body_vector)).unsqueeze(1)
 
         # 3. Concatenate tokens: [B, 1 + max_ent, d_model]
         all_tokens = torch.cat([body_token, entity_tokens], dim=1)
 
         # 4. Construct attention key padding mask: [B, 1 + max_ent]
         # True means masked (ignored by PyTorch TransformerEncoder)
-        body_mask = torch.zeros((bsz, 1), dtype=torch.bool, device=all_tokens.device)
-        # In batch.entity_mask, True means valid entity -> invert for PyTorch padding mask
-        slots_mask = ~batch.entity_mask.to(all_tokens.device)
+        body_mask = torch.zeros((bsz, 1), dtype=torch.bool, device=self.device)
+        # In entity_mask, True means valid entity -> invert for PyTorch padding mask
+        slots_mask = ~entity_mask
         padding_mask = torch.cat([body_mask, slots_mask], dim=1)
 
         # 5. Transformer self-attention
@@ -133,7 +160,7 @@ class MochiTransformerBrain(nn.Module, BrainInterface):
         slot_scores = self.target_slot_head(slot_tokens).squeeze(-1)  # [B, max_ent]
 
         # Mask non-existent entity slots with a large negative number
-        slot_scores = slot_scores.masked_fill(~batch.entity_mask, -1e9)
+        slot_scores = slot_scores.masked_fill(~entity_mask, -1e9)
 
         # Prepend null target logit: [B, 1 + max_ent]
         null_score = self.null_target_logit.expand(bsz, 1)

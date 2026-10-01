@@ -165,3 +165,21 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
 - [x] **Milestone 8:** Experiment runner and deterministic headless episode demo.
 - [x] **Milestone 9:** Comprehensive test suite covering determinism, action safety, physiology, perception, and integration.
 - [x] **Milestone 10:** Final documentation, clean commit history, and completion report.
+
+---
+
+## 6. Hard Architectural Invariant: CPU-Only Gameplay & Runtime
+
+> Project Mochi may use GPU acceleration for training and development experiments, but the distributed game/runtime must function without CUDA or any discrete GPU. GPU support is an optional acceleration path only.
+
+### 6.1 Design Targets & Hardware Budget
+- **Baseline Hardware Target:** Standard modern 4-core laptop, 8 GB system RAM, integrated graphics (no discrete GPU).
+- **Cognitive Decision Rate:** ~1–3 Hz per active creature. Idle or sleeping creatures run on event-driven / lower frequency ticks.
+- **Throughput Target:** A standard quad-core CPU should sustain 1 active Mochling at $\ge 1$ decision/sec, and multiple Mochlings via batched inference (batch size 4–8) or staggered execution.
+- **Memory Budget:** Bounded RAM footprint; model weights and KV states must comfortably reside within system memory without swap pressure.
+
+### 6.2 Implementation Invariants
+- `MochiTransformerBrain` explicitly parameterizes `device=torch.device("cpu")`.
+- Batch encodings and forward tensors are bound to the controller's configured device.
+- Model persistence (`save_weights`, `load_weights`) defaults to `map_location="cpu"`.
+- Automated tests and CI run strictly on CPU without CUDA dependencies.

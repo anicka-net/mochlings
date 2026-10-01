@@ -21,6 +21,7 @@ dev = [
 
 [project.scripts]
 mochi-demo = "mochi.demo:main"
+mochi-benchmark = "mochi.benchmarks.cpu_benchmark:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

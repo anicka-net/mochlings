@@ -46,7 +46,15 @@ or via `uv`:
 ```bash
 uv run pytest
 ```
-All 24 automated unit and integration tests execute in under 2 seconds.
+All 28 automated unit and integration tests execute in under 2 seconds.
+
+### Running the CPU Inference Benchmark
+Measure CPU forward-pass latencies, parameter counts, and cognitive tick throughput:
+```bash
+python3 -m mochi.benchmarks.cpu_benchmark
+# or via console script:
+mochi-benchmark --threads 4
+```
 
 ### Running the Headless Demo
 Run a deterministic simulated episode of a Mochling exploring its environment, managing hunger/energy, and selecting actions:
