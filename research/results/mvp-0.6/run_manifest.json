@@ -1,0 +1,71 @@
+{
+  "milestone": "MVP-0.6",
+  "experiment_name": "frozen_ancestor_sensorimotor_grounding",
+  "commit_sha": "0bd32688746cba26ba19d36484e5d6541f5a5286",
+  "timestamp_iso": "2026-10-02T19:55:00+02:00",
+  "execution_environment": {
+    "os": "Linux x86_64",
+    "python_version": "3.13.13",
+    "pytorch_version": "2.7.1+cu126",
+    "device": "cpu",
+    "cuda_available": false
+  },
+  "hyperparameters": {
+    "epochs": 6,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "optimizer": "AdamW",
+    "loss_function": "CrossEntropy(verb) + CrossEntropy(target_slot)",
+    "seed": 42
+  },
+  "dataset_provenance": {
+    "master_seed": 42,
+    "generator_class": "mochi.grounding.dataset.ProceduralDatasetGenerator",
+    "files": {
+      "train.jsonl": {
+        "samples": 600,
+        "sha256": "7ce7fcc492b95f1c40af563ab97a3ee4ae81f1492943e2582df500cb959e8c78"
+      },
+      "val.jsonl": {
+        "samples": 150,
+        "sha256": "7087eeca59307fe5879fdfa93c205d6f58d7c0287e0cc268a3f35f87f648e54b"
+      },
+      "test.jsonl": {
+        "samples": 150,
+        "sha256": "3ff25bfe6b87e2fea524e98695c510e18e50cf242b4215e4c56a1c76098c4123"
+      },
+      "compositional_test.jsonl": {
+        "samples": 150,
+        "sha256": "ef6c5dbacacffd3fa5d83325cb252181a4d2a5e590e66ab1db91b0109ec38b9e"
+      },
+      "counterfactual_test.jsonl": {
+        "samples": 150,
+        "sha256": "f1d3cd63ae740bf0f9cd6f577206b78caaf3eb5ee9a359c709cd74b380f69bf3"
+      }
+    }
+  },
+  "model_provenance": {
+    "qyxu1994/instanton-childes-heavy": {
+      "ancestor_checkpoint": "qyxu1994/instanton-childes-heavy",
+      "ancestor_tensor_sha256": "a46ef8a6c119f7331500303dce2cb934326f71de837637741f683479c9d66d63",
+      "ancestor_frozen": true,
+      "ancestor_params": 27369472,
+      "trainable_bridge_params": 811526,
+      "bridge_checkpoint_sha256": "7c23eddaf51955aff917ed417259e2eebc26928a124d3a39bcd0e5c40630f98f"
+    },
+    "qyxu1994/instanton-baseline": {
+      "ancestor_checkpoint": "qyxu1994/instanton-baseline",
+      "ancestor_tensor_sha256": "7e3bf2d8a82e0aac3d251861e754803203b013295581efef5289d8285869eff8",
+      "ancestor_frozen": true,
+      "ancestor_params": 27369472,
+      "trainable_bridge_params": 811526,
+      "bridge_checkpoint_sha256": "39fc1fc9ff8d2a62d3588591045df045bcd83a2dbd9962a7a9056b4c5fa26b3b"
+    },
+    "SimpleMLPController": {
+      "total_params": 117774,
+      "trainable_params": 117774,
+      "checkpoint_sha256": "4f8ffc8b0a4c253005542f0917264bdcbcdb091621716447a06a7660156f0b61"
+    }
+  }
+}

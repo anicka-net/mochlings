@@ -1,0 +1,85 @@
+{
+  "model_name": "SimpleMLPController (shallow baseline)",
+  "splits": {
+    "val": {
+      "verb_acc": 0.92,
+      "target_acc": 0.9667,
+      "action_acc": 0.9,
+      "total_samples": 150
+    },
+    "test": {
+      "verb_acc": 0.9533,
+      "target_acc": 0.9533,
+      "action_acc": 0.9133,
+      "total_samples": 150
+    },
+    "compositional_test": {
+      "verb_acc": 0.94,
+      "target_acc": 0.96,
+      "action_acc": 0.9,
+      "total_samples": 150
+    },
+    "counterfactual_test": {
+      "verb_acc": 0.9467,
+      "target_acc": 0.96,
+      "action_acc": 0.9067,
+      "total_samples": 150
+    }
+  },
+  "curriculum_breakdown": {
+    "body_conditioned": {
+      "count": 25,
+      "verb_acc": 1.0,
+      "target_acc": 1.0,
+      "action_acc": 1.0
+    },
+    "counterfactual": {
+      "count": 25,
+      "verb_acc": 1.0,
+      "target_acc": 1.0,
+      "action_acc": 1.0
+    },
+    "distractor_robustness": {
+      "count": 25,
+      "verb_acc": 0.92,
+      "target_acc": 0.72,
+      "action_acc": 0.68
+    },
+    "geometry_sequencing": {
+      "count": 25,
+      "verb_acc": 1.0,
+      "target_acc": 1.0,
+      "action_acc": 1.0
+    },
+    "memory_conditioned": {
+      "count": 25,
+      "verb_acc": 1.0,
+      "target_acc": 1.0,
+      "action_acc": 1.0
+    },
+    "standard_exploration": {
+      "count": 25,
+      "verb_acc": 0.8,
+      "target_acc": 1.0,
+      "action_acc": 0.8
+    }
+  },
+  "memory_sensitivity": {
+    "num_memory_samples": 237,
+    "acc_with_memory": 0.9283,
+    "acc_no_memory": 0.2278,
+    "delta_ablation": 0.7005,
+    "num_counterfactual_probed": 150,
+    "counterfactual_shift_rate": 1.0
+  },
+  "body_counterfactual": {
+    "tested_samples": 150,
+    "fatigue_shift_to_wait_rate": 0.92
+  },
+  "shortcut_invariance": {
+    "tested_samples": 50,
+    "entity_shuffle_consistency": 1.0,
+    "id_scrambling_consistency": 1.0,
+    "hidden_affordance_invariance": 1.0
+  }
+}

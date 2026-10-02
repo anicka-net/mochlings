@@ -1,0 +1,85 @@
+{
+  "model_name": "MochiCausalBrain (childes-heavy)",
+  "splits": {
+    "val": {
+      "verb_acc": 0.3333,
+      "target_acc": 0.9,
+      "action_acc": 0.28,
+      "total_samples": 150
+    },
+    "test": {
+      "verb_acc": 0.3467,
+      "target_acc": 0.9067,
+      "action_acc": 0.28,
+      "total_samples": 150
+    },
+    "compositional_test": {
+      "verb_acc": 0.3133,
+      "target_acc": 0.9333,
+      "action_acc": 0.2733,
+      "total_samples": 150
+    },
+    "counterfactual_test": {
+      "verb_acc": 0.3333,
+      "target_acc": 0.88,
+      "action_acc": 0.2533,
+      "total_samples": 150
+    }
+  },
+  "curriculum_breakdown": {
+    "body_conditioned": {
+      "count": 25,
+      "verb_acc": 0.36,
+      "target_acc": 1.0,
+      "action_acc": 0.36
+    },
+    "counterfactual": {
+      "count": 25,
+      "verb_acc": 0.0,
+      "target_acc": 1.0,
+      "action_acc": 0.0
+    },
+    "distractor_robustness": {
+      "count": 25,
+      "verb_acc": 0.64,
+      "target_acc": 0.44,
+      "action_acc": 0.24
+    },
+    "geometry_sequencing": {
+      "count": 25,
+      "verb_acc": 0.0,
+      "target_acc": 1.0,
+      "action_acc": 0.0
+    },
+    "memory_conditioned": {
+      "count": 25,
+      "verb_acc": 0.28,
+      "target_acc": 1.0,
+      "action_acc": 0.28
+    },
+    "standard_exploration": {
+      "count": 25,
+      "verb_acc": 0.8,
+      "target_acc": 1.0,
+      "action_acc": 0.8
+    }
+  },
+  "memory_sensitivity": {
+    "num_memory_samples": 237,
+    "acc_with_memory": 0.1139,
+    "acc_no_memory": 0.1139,
+    "delta_ablation": 0.0,
+    "num_counterfactual_probed": 150,
+    "counterfactual_shift_rate": 0.9933
+  },
+  "body_counterfactual": {
+    "tested_samples": 150,
+    "fatigue_shift_to_wait_rate": 0.9933
+  },
+  "shortcut_invariance": {
+    "tested_samples": 50,
+    "entity_shuffle_consistency": 1.0,
+    "id_scrambling_consistency": 1.0,
+    "hidden_affordance_invariance": 1.0
+  }
+}
