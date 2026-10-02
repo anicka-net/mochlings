@@ -320,14 +320,14 @@ The low-dimensional inherited vector $\mathbf{g}$ modulates receptor sensitivity
 
 ---
 
-## 14. Frozen-Ancestor Sensorimotor Grounding (MVP-0.6 Implementation)
+## 14. Sensorimotor Grounding Subsystem (MVP-0.6 Architecture)
 
 ### 14.1 Information-Limited Teacher Policy (`mochi.grounding.teacher`)
-The reference policy decides actions strictly from an explicit, unprivileged information state:
+The reference teacher policy operates strictly on an unprivileged information state:
 - Observable sensory cues (shape, color, relative distance/angle);
 - Internal body drives (energy, hunger, fatigue, curiosity);
 - Legitimate episodic memories retrieved from past interactions.
-It strictly respects the architectural trust boundary: no access to `EntityType`, `is_edible`, nutrition values, or simulator answer keys.
+The policy strictly respects the architectural trust boundary: no access to `EntityType`, `is_edible`, nutrition values, or simulator answer keys.
 
 ### 14.2 Procedural Curriculum & Split Discipline (`mochi.grounding.dataset`)
 Generates balanced, procedural worlds with randomized appearance-to-outcome mappings across 6 curriculum families:
@@ -338,14 +338,20 @@ Generates balanced, procedural worlds with randomized appearance-to-outcome mapp
 5. `compositional_held_out`: Generalization across unseen shape-color pairings.
 6. `counterfactual`: Paired contrast worlds verifying that outcome memory flips action decisions.
 
-### 14.3 Frozen Ancestral Invariant (`mochi.grounding.trainer`)
+### 14.3 Frozen-Backbone Training Architecture (`mochi.grounding.trainer`)
 - All parameters of the ancestral language model ($W_{\text{ancestor}}$) are strictly frozen (`requires_grad = False`).
 - Programmatic assertions and bitwise tensor equality (`torch.equal`) guarantee zero parameter drift before and after training.
-- Checkpoints save only the ~525,000 trainable bridge parameters (`BodyPrefixProjector`, `EntityPrefixProjector`, `MemoryPrefixProjector`, `action_query_embed`, `verb_head`, `target_query_proj`, `target_entity_proj`, `null_target_logit`) along with the SHA-256 fingerprint of the ancestral backbone.
+- Checkpoints persist only the 811,526 trainable bridge parameters (`BodyPrefixProjector`, `EntityPrefixProjector`, `MemoryPrefixProjector`, `action_query_embed`, `verb_head`, `target_query_proj`, `target_entity_proj`, `null_target_logit`) along with the SHA-256 fingerprint of the ancestral backbone.
 
-### 14.4 Scientific Findings & Baseline Comparison
-- **Shallow MLP Baseline (`SimpleMLPController`):** Directly maps structured sensorimotor vectors to action heads, achieving 91.3% test action accuracy, 90.0% compositional accuracy, and a +70.1% accuracy gain from episodic memory ($\Delta_{\text{ablation}} = 0.701$).
-- **Frozen Causal Transformer (`MochiCausalBrain`):** Successfully learns target pointer scoring (90.7%–93.3% target accuracy) via dot-product query-key matching, but achieves only ~35–39% verb accuracy (~28–32% action accuracy) when mapping the terminus query token to verbs without adapting backbone self-attention weights.
-- **Architectural Takeaway:** Autoregressive causal LMs pretrained purely on text do not act as plug-and-play non-linguistic sensorimotor controllers out of the box when 100% frozen. Parameter-efficient modulation (IA³/FiLM in MVP-1) and language-grounded demonstrations (Training B) are required to guide attention routing between continuous prefixes and cognitive queries.
+### 14.4 Shallow Baseline Controller (`mochi.grounding.baselines`)
+The `SimpleMLPController` serves as a non-transformer scientific control. It processes the identical structured 184-dimensional sensory and memory inputs through a 2-layer MLP (117,774 parameters) into verb and pointer heads, enabling direct attribution of cognitive capabilities between linguistic and non-linguistic substrates.
+
+### 14.5 Empirical Findings & Full Research Report
+Empirical evaluation reveals a distinct asymmetry in the fully frozen causal LM: target pointer scoring trains rapidly (>90% accuracy), but terminus verb selection plateaus at 35–39%, whereas the simple MLP baseline achieves 91.3% test action accuracy and a +70.1% accuracy gain from episodic memory.
+
+For complete empirical metrics, closed-loop telemetry, ablation tables, and analysis of competing hypotheses, refer to the full research report:
+- **Experiment Report:** [`research/milestones/mvp-0.6-grounding.md`](../research/milestones/mvp-0.6-grounding.md)
+- **Claims Ledger:** [`research/claims.md`](../research/claims.md)
+- **Methodology & Invariants:** [`research/methodology.md`](../research/methodology.md)
 
 

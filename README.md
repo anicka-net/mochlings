@@ -2,8 +2,18 @@
 
 A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996).
 
-> **Status:** MVP-0, MVP-0.4 & MVP-0.5 Complete  
-> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, causal ancestral LM evaluation suite, and episodic memory bank (`EngramMemoryBank`).
+> **Status:** MVP-0, MVP-0.4, MVP-0.5 & MVP-0.6 Complete  
+> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, causal ancestral LM evaluation suite, episodic memory bank (`EngramMemoryBank`), and frozen-ancestor sensorimotor grounding benchmark.
+
+---
+
+## Scientific Research Portal
+
+Project Mochi maintains an empirical research directory governed by explicit epistemic invariants:
+- **[Research Portal](research/README.md):** Scientific entry point, core questions, and roadmap.
+- **[Research Methodology & Invariants](research/methodology.md):** Trust boundaries, baseline honesty, and split rules.
+- **[Living Claim Ledger](research/claims.md):** Status, scope, evidence, and falsification criteria for all project claims.
+- **[MVP-0.6 Grounding Report](research/milestones/mvp-0.6-grounding.md):** Empirical evaluation of frozen-ancestor grounding vs. shallow MLP baselines.
 
 ---
 

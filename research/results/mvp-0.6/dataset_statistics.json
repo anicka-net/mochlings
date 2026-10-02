@@ -1,0 +1,170 @@
+{
+  "train": {
+    "total_samples": 600,
+    "verb_distribution": {
+      "approach": {
+        "count": 206,
+        "pct": 34.3
+      },
+      "eat": {
+        "count": 188,
+        "pct": 31.3
+      },
+      "look": {
+        "count": 96,
+        "pct": 16.0
+      },
+      "retreat": {
+        "count": 75,
+        "pct": 12.5
+      },
+      "wait": {
+        "count": 35,
+        "pct": 5.8
+      }
+    },
+    "family_distribution": {
+      "body_conditioned": {
+        "count": 100,
+        "pct": 16.7
+      },
+      "counterfactual": {
+        "count": 100,
+        "pct": 16.7
+      },
+      "distractor_robustness": {
+        "count": 100,
+        "pct": 16.7
+      },
+      "geometry_sequencing": {
+        "count": 100,
+        "pct": 16.7
+      },
+      "memory_conditioned": {
+        "count": 100,
+        "pct": 16.7
+      },
+      "standard_exploration": {
+        "count": 100,
+        "pct": 16.7
+      }
+    },
+    "target_slot_distribution": {
+      "0": {
+        "count": 35,
+        "pct": 5.8
+      },
+      "1": {
+        "count": 525,
+        "pct": 87.5
+      },
+      "2": {
+        "count": 22,
+        "pct": 3.7
+      },
+      "3": {
+        "count": 14,
+        "pct": 2.3
+      },
+      "4": {
+        "count": 4,
+        "pct": 0.7
+      }
+    },
+    "memory_distribution": {
+      "with_memory": {
+        "count": 462,
+        "pct": 77.0
+      },
+      "without_memory": {
+        "count": 138,
+        "pct": 23.0
+      }
+    },
+    "avg_entities_per_sample": 1.32
+  },
+  "test": {
+    "total_samples": 150,
+    "verb_distribution": {
+      "approach": {
+        "count": 58,
+        "pct": 38.7
+      },
+      "eat": {
+        "count": 40,
+        "pct": 26.7
+      },
+      "look": {
+        "count": 20,
+        "pct": 13.3
+      },
+      "retreat": {
+        "count": 23,
+        "pct": 15.3
+      },
+      "wait": {
+        "count": 9,
+        "pct": 6.0
+      }
+    },
+    "family_distribution": {
+      "body_conditioned": {
+        "count": 25,
+        "pct": 16.7
+      },
+      "counterfactual": {
+        "count": 25,
+        "pct": 16.7
+      },
+      "distractor_robustness": {
+        "count": 25,
+        "pct": 16.7
+      },
+      "geometry_sequencing": {
+        "count": 25,
+        "pct": 16.7
+      },
+      "memory_conditioned": {
+        "count": 25,
+        "pct": 16.7
+      },
+      "standard_exploration": {
+        "count": 25,
+        "pct": 16.7
+      }
+    },
+    "target_slot_distribution": {
+      "0": {
+        "count": 9,
+        "pct": 6.0
+      },
+      "1": {
+        "count": 128,
+        "pct": 85.3
+      },
+      "2": {
+        "count": 8,
+        "pct": 5.3
+      },
+      "3": {
+        "count": 4,
+        "pct": 2.7
+      },
+      "4": {
+        "count": 1,
+        "pct": 0.7
+      }
+    },
+    "memory_distribution": {
+      "with_memory": {
+        "count": 118,
+        "pct": 78.7
+      },
+      "without_memory": {
+        "count": 32,
+        "pct": 21.3
+      }
+    },
+    "avg_entities_per_sample": 1.3
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "Heuristic Oracle": {
+    "controller_name": "Heuristic Oracle",
+    "episodes_run": 5,
+    "survival_rate": 1.0,
+    "avg_steps_survived": 50.0,
+    "total_reward": 20.25,
+    "avg_reward_per_episode": 4.05,
+    "total_nutrition_gained": 2.25,
+    "avg_energy": 0.813,
+    "avg_hunger": 0.186,
+    "invalid_action_rate": 0.0,
+    "action_counts": {
+      "approach": 30,
+      "look": 215,
+      "eat": 5
+    },
+    "status_counts": {
+      "success": 250
+    },
+    "avg_memories_formed": 0.0,
+    "avg_cpu_decision_latency_ms": 0.0
+  },
+  "Trained SimpleMLPController": {
+    "controller_name": "Trained SimpleMLPController",
+    "episodes_run": 5,
+    "survival_rate": 0.0,
+    "avg_steps_survived": 32.0,
+    "total_reward": 0.0,
+    "avg_reward_per_episode": 0.0,
+    "total_nutrition_gained": 0.0,
+    "avg_energy": 0.387,
+    "avg_hunger": 0.324,
+    "invalid_action_rate": 0.0,
+    "action_counts": {
+      "approach": 160
+    },
+    "status_counts": {
+      "success": 160
+    },
+    "avg_memories_formed": 0.0,
+    "avg_cpu_decision_latency_ms": 0.46
+  },
+  "Untrained CausalBrain": {
+    "controller_name": "Untrained CausalBrain",
+    "episodes_run": 5,
+    "survival_rate": 1.0,
+    "avg_steps_survived": 50.0,
+    "total_reward": 12.5,
+    "avg_reward_per_episode": 2.5,
+    "total_nutrition_gained": 0.0,
+    "avg_energy": 0.672,
+    "avg_hunger": 0.391,
+    "invalid_action_rate": 0.0,
+    "action_counts": {
+      "look": 250
+    },
+    "status_counts": {
+      "success": 250
+    },
+    "avg_memories_formed": 0.0,
+    "avg_cpu_decision_latency_ms": 46.24
+  },
+  "Trained CausalBrain (childes-heavy)": {
+    "controller_name": "Trained CausalBrain (childes-heavy)",
+    "episodes_run": 5,
+    "survival_rate": 0.0,
+    "avg_steps_survived": 32.0,
+    "total_reward": 0.0,
+    "avg_reward_per_episode": 0.0,
+    "total_nutrition_gained": 0.0,
+    "avg_energy": 0.387,
+    "avg_hunger": 0.324,
+    "invalid_action_rate": 0.0,
+    "action_counts": {
+      "approach": 160
+    },
+    "status_counts": {
+      "success": 160
+    },
+    "avg_memories_formed": 0.0,
+    "avg_cpu_decision_latency_ms": 40.78
+  },
+  "Trained CausalBrain (baseline)": {
+    "controller_name": "Trained CausalBrain (baseline)",
+    "episodes_run": 5,
+    "survival_rate": 0.0,
+    "avg_steps_survived": 32.0,
+    "total_reward": 0.0,
+    "avg_reward_per_episode": 0.0,
+    "total_nutrition_gained": 0.0,
+    "avg_energy": 0.387,
+    "avg_hunger": 0.324,
+    "invalid_action_rate": 0.0,
+    "action_counts": {
+      "approach": 160
+    },
+    "status_counts": {
+      "success": 160
+    },
+    "avg_memories_formed": 0.0,
+    "avg_cpu_decision_latency_ms": 36.78
+  }
+}

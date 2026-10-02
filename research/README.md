@@ -1,0 +1,49 @@
+# Project Mochi — Scientific Research Index
+
+Welcome to the scientific research portal for **Project Mochi**.
+
+Project Mochi is an artificial-life simulation inspired by *Creatures* (1996), investigating whether tiny (~27M parameter) naturally pretrained causal language models can serve as embodied, grounded cognitive substrates for artificial organisms.
+
+---
+
+## 1. Research Purpose
+
+Game development and scientific research overlap in Project Mochi, but they have distinct objectives:
+- **Game Engine & Virtual Organism:** Developing grounded autonomous organisms with physiological homeostatic drives (energy, hunger, fatigue, curiosity), constrained affordance-based action spaces, and deterministic world simulation.
+- **Embodied Language Model Experiment:** Investigating whether autoregressive causal language models trained on developmentally plausible human language (e.g. CHILDES / BabyLM) provide useful inductive biases for physical navigation, affordance learning, and communicative agency.
+- **Episodic Memory & Consolidation:** Building content-addressable episodic memory banks (engrams) operating at multiple timescales, from instant retrieval to sleep consolidation.
+- **Mechanistic Interpretability & Global Workspace:** Providing a transparent, CPU-runnable testbed for representation probing, activation intervention, and modular global-workspace routing.
+
+---
+
+## 2. Current Scientific State
+
+As of milestone **MVP-0.6**, the project has established the following empirical baseline:
+1. **CPU Deployment Target:** The ~27M causal Transformer runs at interactive inference rates on standard commodity CPUs without GPU acceleration ([`docs/causal_ancestral_models.md`](../docs/causal_ancestral_models.md)).
+2. **Provisional Ancestor Selection:** `qyxu1994/instanton-childes-heavy` serves as the provisional ancestral checkpoint due to strong syntactic and dialogue continuations, while `qyxu1994/instanton-baseline` is retained as an active scientific contrast ([`docs/causal_ancestral_models.md`](../docs/causal_ancestral_models.md)).
+3. **Episodic Memory Persistence:** Structured engram banks retain experiences across working-context resets and feed dedicated causal prefix slots ([`tests/test_memory.py`](../tests/test_memory.py)).
+4. **Sensorimotor Grounding Asymmetry:** In a fully frozen ancestral Transformer with a trainable linear sensorimotor bridge (~811k params), target pointer selection trains effectively (>90% accuracy), but action-verb selection fails to route unfamiliar non-linguistic prefixes, achieving only 28–32% action accuracy ([`milestones/mvp-0.6-grounding.md`](milestones/mvp-0.6-grounding.md)).
+5. **Simple Learned Baseline Superiority:** A shallow 2-layer MLP (117k params) trained on the identical structured sensory and memory inputs achieves **91.3% test action accuracy** and a **+70.1% accuracy boost from episodic memory**, completely outperforming the frozen causal LM on the current non-linguistic task ([`milestones/mvp-0.6-grounding.md`](milestones/mvp-0.6-grounding.md)).
+
+---
+
+## 3. Research Directory Index
+
+- **Methodology & Invariants:** [`methodology.md`](methodology.md) — Trust boundaries, baseline discipline, split rules, and claim categories.
+- **Living Claim Ledger:** [`claims.md`](claims.md) — Current empirical claims, evidence status, and falsification criteria.
+- **Experiment Reports:**
+  - [MVP-0.4: Ancestral Model Selection](../docs/causal_ancestral_models.md)
+  - [MVP-0.5: Episodic Memory Architecture](../docs/architecture.md#11-episodic-memory-subsystem-mvp-05-implementation)
+  - [MVP-0.6: Frozen-Ancestor Sensorimotor Grounding](milestones/mvp-0.6-grounding.md)
+- **Machine-Readable Run Results:** [`results/mvp-0.6/`](results/mvp-0.6/) — Provenance manifests, model metrics, and closed-loop data.
+
+---
+
+## 4. Current Major Research Questions
+
+1. **Inductive Bias of Language Pretraining:** Does natural language pretraining provide any measurable inductive advantage for grounded sensorimotor control at the 27M scale over a randomly initialized or non-linguistic architecture?
+2. **The Pointing vs. Action-Routing Asymmetry:** Why does the frozen causal model learn spatial entity pointing via dot-product query-key matching with high accuracy (>90%), while failing to route continuous prefix information into the terminus token for scalar verb classification?
+3. **Parameter-Efficient Adaptation:** Can low-rank parameter-efficient modulation (such as IA³ or FiLM keys/values in upper layers) enable the frozen Transformer to route continuous sensory prefixes without catastrophic forgetting of language?
+4. **Functional vs. Structural Memory:** How can episodic memory be made functionally necessary and behaviourally active in the causal Transformer, matching the +70% memory sensitivity demonstrated by the MLP baseline?
+5. **Language-Mediated Sensorimotor Grounding (Training B):** Does conditioning on grounded dialogue tokens (which the model was pretrained to process) succeed where continuous prefix injection alone struggled?
+6. **Exploration vs. Exploitation in Autonomous Organisms:** How should an information-limited creature overcome the "exploration trap" (inspecting food without consuming it) to seed its own episodic memory bank during online life?
