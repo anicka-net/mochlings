@@ -29,6 +29,7 @@ class EngramMemoryBank:
         self.reinforcement_rate = reinforcement_rate
         self.engrams: List[Engram] = []
         self._keys_tensor: Optional[torch.Tensor] = None  # [N, d_key]
+        self._next_id: int = 0
 
     def __len__(self) -> int:
         return len(self.engrams)
@@ -43,6 +44,12 @@ class EngramMemoryBank:
         tensor = torch.tensor(key_list, dtype=torch.float32)  # [N, d_key]
         norms = torch.norm(tensor, dim=-1, keepdim=True).clamp(min=1e-8)
         self._keys_tensor = tensor / norms
+
+    def allocate_id(self) -> str:
+        """Allocate a deterministic per-bank engram identifier."""
+        engram_id = f"eng_{self._next_id:08d}"
+        self._next_id += 1
+        return engram_id
 
     def insert(self, engram: Engram) -> bool:
         """Insert an engram into the bank.
@@ -272,6 +279,7 @@ class EngramMemoryBank:
         return {
             "capacity": self.capacity,
             "reinforcement_rate": self.reinforcement_rate,
+            "next_id": self._next_id,
             "engrams": [e.to_dict() for e in self.engrams],
         }
 
@@ -284,4 +292,5 @@ class EngramMemoryBank:
         )
         for edata in data.get("engrams", []):
             bank.insert(Engram.from_dict(edata))
+        bank._next_id = int(data.get("next_id", len(bank.engrams)))
         return bank
