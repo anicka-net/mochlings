@@ -62,6 +62,7 @@ class EpisodeRunner:
                     Engram,
                     EngramContent,
                     EngramMetadata,
+                    build_perceptual_features,
                     build_retrieval_key,
                 )
                 from mochi.memory.salience import SalienceCalculator, SalienceSignal
@@ -70,13 +71,28 @@ class EpisodeRunner:
                 signal = SalienceSignal(
                     body_state_before=body_snapshot,
                     body_state_after=new_obs.body_state.to_dict(),
-                    outcome=combined_outcome,
+                    outcome={
+                        "status": outcome.status.value,
+                        "reward": outcome.reward,
+                        "nutrition_gained": outcome.nutrition_gained,
+                    },
                 )
                 salience, should_write, reasons = calc.calculate(signal)
                 if should_write:
-                    key = build_retrieval_key(obs)
+                    # Memory of an action must be bound to the entity that action
+                    # actually targeted, not whichever entity happened to be first
+                    # in simulator iteration order.
+                    target_entity = None
+                    target_id = outcome.executed_action.target_id
+                    if target_id is not None:
+                        target_entity = next(
+                            (e for e in obs.perceived_entities if e.id == target_id),
+                            None,
+                        )
+
+                    key = build_retrieval_key(obs, target_entity=target_entity)
                     content = EngramContent(
-                        perceptual_features=key[:11],
+                        perceptual_features=build_perceptual_features(target_entity),
                         body_state_before=body_snapshot,
                         action_verb=outcome.executed_action.verb.value,
                         outcome_delta={
@@ -84,7 +100,7 @@ class EpisodeRunner:
                             "delta_hunger": deltas.get("delta_hunger", 0.0),
                             "reward": outcome.reward,
                         },
-                        target_id=outcome.executed_action.target_id,
+                        target_id=target_id,
                     )
                     metadata = EngramMetadata(
                         timestamp=self.world.tick - 1,
@@ -92,7 +108,12 @@ class EpisodeRunner:
                         strength=1.0,
                         salience_reasons=reasons,
                     )
-                    engram = Engram.create(key=key, content=content, metadata=metadata)
+                    engram = Engram.create(
+                        key=key,
+                        content=content,
+                        metadata=metadata,
+                        engram_id=self.brain.memory_bank.allocate_id(),
+                    )
                     self.brain.memory_bank.insert(engram)
 
                 if memory_state is None:
