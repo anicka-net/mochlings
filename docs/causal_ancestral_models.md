@@ -1,5 +1,20 @@
 # Research Note: Pretrained Causal Ancestral Models for Project Mochi
 
+> **Methodology correction (post-MVP-0.4 review):** The first evaluation run
+> scored perplexity on the prompt text itself rather than on the intended target
+> continuation. Those published category/overall "perplexity" values therefore
+> measure corpus familiarity, not task performance, pronoun consistency, or
+> preference for the listed target. They must be rerun with the corrected
+> conditional-target evaluator before model selection is treated as empirical.
+>
+> The first probing battery is also exploratory: color is currently a binary
+> red-vs-blue contrast and shape is round-vs-angular, not four-class
+> classification. Probe sets contain only 8-12 examples and now report a
+> permutation null. Finally, steering vectors are now extracted and injected at
+> the same GPT-2 block index; the original code had a one-block indexing
+> mismatch. Previous qualitative steering claims should be treated as
+> provisional until rerun with matched controls at each magnitude.
+
 **Milestone:** MVP-0.4  
 **Date:** October 2026  
 **Author:** Lead Engineer  
@@ -13,11 +28,12 @@ This research note investigates whether an MIT-licensed, naturally pretrained ti
 
 Rather than treating the artificial organism as an ungrounded conversational chatbot or training from scratch without language priors, Project Mochi seeks to evaluate whether naturalistic developmental language pretraining provides useful inductive biases for an embodied creature.
 
-### Key Conclusions:
-1. **CPU Runtime Feasibility:** The ~27.4M parameter 6-layer architecture delivers **25.8 ms Time-To-First-Token (TTFT)** and **~236 tokens/second decode throughput** on a standard CPU (4 threads). In a batched configuration (4 Mochlings), TTFT is 82.4 ms (~20.6 ms per creature), comfortably exceeding the target cognitive decision rate of 1–3 Hz on CPU without discrete GPUs.
-2. **Model Selection:** **`qyxu1994/instanton-childes-heavy`** is recommended as the default ancestral substrate. While `qyxu1994/instanton-dialogue-heavy` achieves slightly lower overall test perplexity (93.2 vs. 115.1), `childes-heavy` is dominated by child-directed speech (CHILDES), resulting in grounded, concrete physical and bodily vocabulary ("floor", "water", "ball", "eat", "good") rather than adult cinematic idioms. All three checkpoints remain modularly swappable via configuration.
-3. **Structured Sensorimotor Prefix:** A clean sequence-level interface `[BODY] [ENTITY_1] ... [ENTITY_N] [CONTEXT] [ACTION_QUERY]` integrates grounded perception into the causal LM's embedding space via `inputs_embeds`. Strict non-privileged sensory boundaries are enforced: visually identical entities with different simulator truth produce identical embeddings.
-4. **Action Output Safety:** Actions are never emitted as free-form executable text. A dedicated `ACTION_QUERY` token terminating the sequence projects to typed `ActionVerb` logits and a scaled dot-product entity pointer attention head bounded to visible entities.
+### Current conclusions:
+1. **CPU Runtime Feasibility:** The ~27.4M parameter 6-layer architecture delivers **25.8 ms Time-To-First-Token (TTFT)** and **~236 tokens/second decode throughput** on the measured CPU configuration. CPU deployment remains plausible.
+2. **Model Selection:** `qyxu1994/instanton-childes-heavy` remains a **qualitatively plausible candidate**, especially because of its child-directed corpus bias, but the original perplexity table cannot justify that choice. Re-run corrected target-conditional evaluation before treating the selection as empirical.
+3. **Structured Sensorimotor Prefix:** A clean sequence-level interface `[BODY] [ENTITY_1] ... [ENTITY_N] [CONTEXT] [ACTION_QUERY]` integrates grounded perception into the causal LM's embedding space via `inputs_embeds`. Strict non-privileged sensory boundaries are enforced.
+4. **Action Output Safety:** Actions are never emitted as free-form executable text. A dedicated `ACTION_QUERY` token projects to typed `ActionVerb` logits and a bounded visible-entity pointer.
+5. **Speech Grounding Is Not Implemented Yet:** `generate_speech()` currently uses the underlying LM with plain text and bypasses BODY/ENTITY prefixes. Language fluency and embodied speech grounding must therefore be evaluated/trained separately.
 
 ---
 
@@ -82,7 +98,7 @@ A fixed, reproducible evaluation battery of prompts was curated across 7 linguis
 6. **Object Actions** (e.g., "The dog can run", "I eat the apple")
 7. **Pronoun & Reference Consistency** (e.g., "The girl had a dog. She loved him.")
 
-### 4.1 Perplexity Comparison Across Checkpoints (Lower is Better)
+### 4.1 Original prompt-only perplexity comparison (NOT a task metric)
 
 | Category | `instanton-baseline` | `instanton-childes-heavy` | `instanton-dialogue-heavy` |
 | :--- | :---: | :---: | :---: |
@@ -108,10 +124,10 @@ We extracted residual stream activations from intermediate layers ($L=4$) across
 - **Valence** (positive vs. negative emotional/evaluation tokens)
 - **Approach / Avoid** (locomotor attraction vs. withdrawal)
 - **Hunger / Satiety** (metabolic desire vs. fullness)
-- **Colors** (basic chromatic tokens: red, blue, green, yellow)
-- **Shapes** (geometric tokens: circle, square, triangle, star)
+- **Colors** (binary red vs. blue sentence contrast in the current harness)
+- **Shapes** (binary round vs. angular sentence contrast in the current harness)
 
-### 5.1 Centroid Cosine Similarity & Linear Probe Accuracy (LOOCV)
+### 5.1 Exploratory centroid cosine & binary mean-difference probe (LOOCV)
 
 | Concept Dimension | Metric | `instanton-baseline` | `instanton-childes-heavy` | `instanton-dialogue-heavy` |
 | :--- | :--- | :---: | :---: | :---: |
@@ -128,8 +144,8 @@ We extracted residual stream activations from intermediate layers ($L=4$) across
 
 ### 5.2 Representation Analysis:
 1. **Severe Anisotropy:** All models exhibit high baseline cosine similarity (~0.96–0.99) between activation vectors. The representation space occupies a narrow cone, a well-known characteristic of small causal language models.
-2. **Linear Separability:** In spite of anisotropy, linear probes achieve above-chance separation for physiological/behavioral polarities (hunger/satiety: 58–67%, approach/avoid: 50–67%, valence: 50–75%).
-3. **Fine-Grained Color/Shape Separation:** Individual color and shape tokens are poorly separated at zero-shot in the residual stream (12.5%–37.5% multi-class accuracy), indicating that grounded perception projectors will need to supply explicit geometric and chromatic grounding rather than relying entirely on pre-existing frozen language separation.
+2. **Linear Separability:** The tiny original probe sets produced 50–75% leave-one-out accuracies, but these results are too small to interpret without a permutation null and larger lexically controlled datasets. The corrected harness now reports that null.
+3. **Color/Shape Diagnostic:** The original harness tests only red-vs-blue and round-vs-angular binary contrasts. Earlier references to four-class accuracy/chance were incorrect.
 
 ---
 
@@ -146,10 +162,14 @@ For every steering experiment, we compared:
 3. **Shuffled Control:** Difference vector computed with randomly shuffled concept labels.
 4. **Multiple Prompt Templates:** Evaluating across neutral test prompts.
 
-### 6.2 Empirical Findings (`instanton-childes-heavy`):
-- **Mild magnitudes ($\alpha \le 1.0$):** Output continuation remains fluent; subtle token distribution shifts occur without destabilizing syntax.
-- **Moderate magnitudes ($\alpha = 3.0$):** Clear semantic drift toward target concept attributes (e.g., positive valence steering promotes cheerful, affiliative tokens). Random direction controls at $\alpha = 3.0$ produce negligible semantic shift, confirming the specificity of the learned vector.
-- **Excessive magnitudes ($\alpha \ge 5.0$):** Perplexity spikes and repetitive token loops appear across all vectors (including random controls), marking the operational bound for steering interventions.
+### 6.2 Interpretation status
+The original steering run produced suggestive qualitative generations, but it did
+not quantitatively establish semantic specificity. In addition, vector
+extraction and injection used mismatched GPT-2 block indices. The corrected
+harness aligns block indexing and evaluates shuffled plus multiple random
+directions at every intervention magnitude. Any future specificity claim should
+use a quantitative semantic scorer or blinded labels and compare the target
+effect against the full matched-control distribution.
 
 ---
 
