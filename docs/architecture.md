@@ -217,3 +217,104 @@ Project Mochi provides a dedicated evaluation suite for measuring pretrained cau
 - **`mochi-eval`:** Evaluates token perplexity across a curated 7-category battery (dialogue, grammar, colors, shapes, spatial relations, actions, pronouns).
 - **`mochi-probe`:** Extracts intermediate residual activations ($L=4$) and evaluates linear separability (LOOCV) and centroid cosine geometry across semantic concept pairs.
 - **`mochi-steer`:** Executes residual stream activation steering with matched controls (random direction, label shuffle, varying magnitudes).
+
+---
+
+## 9. Multiscale Mind Architecture: Separation of Timescales
+
+A mature Mochling organism integrates cognition, adaptation, and state across five fundamentally distinct temporal layers:
+
+$$\mathcal{M} = W_{\text{ancestor}} + \Delta W_{\text{genome}} + \Delta W_{\text{life}} + M_{\text{episodic}} + C_t$$
+
+### 9.1 Species / Ancestral Knowledge ($W_{\text{ancestor}}$)
+- **Nature:** Pretrained 6-layer causal language model (~27.4M parameters) containing language fluency, semantic structure, physical/spatial priors, and developmental inductive biases.
+- **Timescale:** Evolutionary / phylogenetic (immutable across an individual's lifetime).
+- **Rule:** **Zero online SGD on $W_{\text{ancestor}}$ during gameplay.** The pristine ancestral checkpoint is permanently preserved as a frozen reference for ablations, regression testing, and semantic preservation.
+
+### 9.2 Genetic Cognitive Phenotype ($\Delta W_{\text{genome}}$)
+- **Nature:** Inherited, evolvable cognitive modulation vector. Modulates attention persistence, novelty seeking, social approach, global workspace ignition thresholds, physiological receptor sensitivity, and consolidation tendencies.
+- **Implementation (Future):** Genome-conditioned IA³ scaling vectors, FiLM modulation, or coordinates in a low-rank adapter basis.
+- **Rule:** Inherited and mutated across generations; **not** an autobiographical memory store.
+
+### 9.3 Working State / Working Memory ($C_t$)
+- **Nature:** Transient, fast-fading operational state active within the current cognitive tick.
+- **Contents:** Current sensory observations, internal body drives, attended entities, bounded recent dialogue tokens (`RollingInteractionContext`), and global workspace contents.
+- **Rule:** Bounded and evanescent; disappears upon context reset or tick turnover unless consolidated into episodic memory. Never an unbounded chat history.
+
+### 9.4 Episodic Memory / Engrams ($M_{\text{episodic}}$)
+- **Nature:** Sparse, content-addressable episodic memory traces formed from salient single experiences without mutating neural weights.
+- **Capacity:** Bounded CPU bank (256–1024 traces per organism).
+- **Lookup:** Exact CPU tensor cosine similarity matching against perceptual/physiological cues.
+- **Rule:** Provides one-shot learning (e.g. remembering that a specific red berry caused intense nausea or satiety) that survives working context resets.
+
+### 9.5 Slow Lifetime Learning ($\Delta W_{\text{life}}$)
+- **Nature:** Acquired personal procedural and semantic knowledge distilled from repeated episodic consolidation (e.g. discovering that "blue round things generally relieve hunger").
+- **Implementation (Future):** Low-rank fast weights, tiny lifetime adapters, or associative prototype memory.
+- **Rule:** Never applies unconstrained SGD to the full causal LM.
+
+### 9.6 Physiology & Transient Activation Modulation
+- **Nature:** Autonomous biological state machine (`energy`, `hunger`, `fatigue`, `curiosity`).
+- **Modulation:** Fast transient steering affecting decision thresholds and drive urgency. Independent of linguistic narrative and distinct from episodic memory.
+
+### 9.7 Global Workspace: Implicit vs. Explicit Retrieval Paths
+Memory retrieval supports two operational pathways:
+1. **Implicit Path:** Retrieved memories weakly modulate attention scores, familiarity metrics, action likelihoods, and affective tendencies without entering explicit reportable state.
+2. **Explicit Path:** High-salience memories win competition for workspace access, entering language context, deliberate planning, and verbal recall.
+
+### 9.8 Sleep & Consolidation Dynamics
+Sleep is an explicit computational phase executing deterministic consolidation:
+1. **Redundancy Merging:** Clusters near-identical episodic traces (cosine similarity $\ge 0.95$), merging weaker traces into primary engrams while boosting strength.
+2. **Reinforcement:** Frequently retrieved or high-salience traces are marked `CONSOLIDATED` and protected from decay.
+3. **Decay & Pruning:** Unused traces decay exponentially; traces falling below prune thresholds are deleted.
+4. **Distillation (Future):** Distills recurring episodic associations into slow lifetime adapters ($\Delta W_{\text{life}}$).
+
+### 9.9 Salience Evaluation & Memory Formation
+Engrams are written selectively, never on every tick:
+$$S = w_{\text{drive}} \cdot |\Delta\text{drive}| + w_{\text{outcome}} \cdot \text{outcome} + w_{\text{novelty}} \cdot \text{novelty} + w_{\text{social}} \cdot \text{social}$$
+Only events exceeding threshold ($S \ge 0.25$) trigger engram formation with logged, auditable reasons.
+
+### 9.10 Prediction Error & Surprise
+Auxiliary predictors estimate expected sensory and physiological outcomes; prediction error provides an intrinsic surprise signal driving salience and curiosity while strictly respecting non-privileged perception boundaries.
+
+### 9.11 Darwinian Inheritance Boundaries
+- **Inherited:** Ancestral species weights ($W_{\text{ancestor}}$), cognitive genotype ($\Delta W_{\text{genome}}$), and consolidation rate parameters.
+- **Non-Inherited:** Episodic engrams ($M_{\text{episodic}}$), rolling dialogue context ($C_t$), autobiographical identity, and lifetime adapters ($\Delta W_{\text{life}}$). Hatchlings start with pristine individual memory banks.
+
+---
+
+## 10. Architectural Boundary: Speech Path vs. Motor Path
+
+The `MochiCausalBrain` currently exhibits an intentional and documented separation:
+1. **Motor Action Path:** Strictly conditioned on grounded non-linguistic prefixes (`[BODY]`, `[ENTITY]`, `[MEMORY]`) and emits constrained typed actions (`ActionVerb`, entity pointer).
+2. **Speech Path:** `generate_speech()` executes autoregressive generation on text prompts without conditioning on the sensorimotor prefix.
+> **Key Finding:** *Language fluency exists, but embodied speech grounding does not yet exist.* Future training phases will explicitly bridge this boundary so creature vocalizations emerge from grounded internal state.
+
+---
+
+## 11. Episodic Memory Subsystem (MVP-0.5 Implementation)
+
+- **`Engram` Schema (`mochi.memory.engram`):** Explicit dataclass separating normalized retrieval key (15 dims), structured content vector (23 dims: 11 perception + 4 body + 5 verb + 3 outcome), and lifecycle metadata.
+- **`EngramMemoryBank` (`mochi.memory.bank`):** Bounded CPU-first tensor memory bank supporting $O(N)$ vectorized similarity retrieval, passive decay, and sleep consolidation.
+- **`MemoryPrefixProjector` (`mochi.memory.projector`):** Projects retrieved engrams into $\mathbb{R}^{d_{model}}$ as dedicated `[MEMORY]` prefix slots with learned slot bias.
+- **Multimodal Sequence Layout:**
+  `[BODY] [ENTITY 1 ... N] [MEMORY 1 ... K] [ROLLING CONTEXT] [ACTION QUERY]`
+- **Context-Reset Persistence:** Verified scientifically via `test_context_reset_experiment_demonstrates_episodic_persistence`: episodic traces survive complete working context purges and causally influence decision query states.
+
+---
+
+## 12. Future Training Roadmap
+
+- **Training A — Frozen-Backbone Motor Grounding:** Freeze $W_{\text{ancestor}}$. Train body projector, entity projector, action query embed, verb head, and entity pointer on synthetic simulator transitions.
+- **Training B — Multimodal / Semantic Grounding:** Align grounded perceptual representations with human linguistic concepts while anchoring to natural language distributions to prevent catastrophic forgetting.
+- **Training C — Embodied Speech:** Condition speech generation directly on `[BODY]`, `[ENTITY]`, and `[MEMORY]` prefix embeddings without system-prompt roleplay.
+- **Training D — Limited Backbone Adaptation:** Parameter-efficient low-rank adaptation (LoRA / IA³) of upper Transformer layers under continuous regression evaluation against the ancestral benchmark battery.
+- **Training E — Lifetime Learning:** Introduce individual plastic lifetime adapters ($\Delta W_{\text{life}}$) driven by sleep consolidation replay.
+
+---
+
+## 13. Future Genome Architecture Compatibility
+
+Future genomic modulation will parameterize individual variations without overwriting memories:
+$$\Delta W_{\text{genome}} = \sum_i g_i B_i$$
+The low-dimensional inherited vector $\mathbf{g}$ modulates receptor sensitivity, memory write thresholds, and consolidation rates, while jointly seeding the reaction-diffusion visual coat phenotype.
+

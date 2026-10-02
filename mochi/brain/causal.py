@@ -11,6 +11,9 @@ from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Co
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
+from mochi.memory.bank import EngramMemoryBank
+from mochi.memory.engram import Engram, build_retrieval_key
+from mochi.memory.projector import MemoryPrefixProjector
 from mochi.perception.encoder import EncodedSensoryBatch, SensoryEncoder
 from mochi.perception.observation import Observation
 
@@ -156,6 +159,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         # 2. Grounded Prefix Projectors
         self.body_projector = BodyPrefixProjector(d_model=self.d_model)
         self.entity_projector = EntityPrefixProjector(d_model=self.d_model)
+        self.memory_projector = MemoryPrefixProjector(d_model=self.d_model)
+        self.memory_bank: Optional[EngramMemoryBank] = None
+        self.max_retrieved_memories: int = 4
+        self.memory_enabled: bool = True
+        self.last_memory_state: Optional[Dict[str, Any]] = None
 
         # 3. Dedicated Action Query embedding parameter
         self.action_query_embed = nn.Parameter(torch.randn(1, 1, self.d_model) * 0.02)
@@ -175,11 +183,16 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.to(self.device)
         self.eval()
 
+    def attach_memory_bank(self, bank: EngramMemoryBank) -> None:
+        """Attach an episodic memory bank to this brain."""
+        self.memory_bank = bank
+
     def reset(self, seed: Optional[int] = None) -> None:
         """Reset internal episodic state and context buffer."""
         if seed is not None:
             torch.manual_seed(seed)
         self.context.clear()
+        self.last_memory_state = None
 
     def parameter_count(self) -> int:
         """Return total trainable parameter count."""
@@ -189,8 +202,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self,
         batch: EncodedSensoryBatch,
         text_ids: Optional[torch.Tensor] = None,
+        memory_embeds: Optional[torch.Tensor] = None,
+        memory_mask: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Construct multimodal prefix sequence and perform forward pass.
+
+        Sequence layout:
+            [BODY] [ENTITY 1 ... N] [MEMORY 1 ... K] [TEXT ...] [ACTION QUERY]
 
         Returns:
             Tuple of (verb_logits [B, num_verbs], target_logits [B, 1 + max_entities], last_hidden_states).
@@ -210,7 +228,20 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             shape_ids, color_ids, spatial_features
         )
 
-        # 2. Embed text tokens if present
+        # 2. Project or format retrieved episodic memory embeddings if present
+        if memory_embeds is not None and memory_embeds.size(1) > 0:
+            memory_embeds = memory_embeds.to(self.device)
+            if memory_mask is None:
+                memory_mask = torch.ones(
+                    (bsz, memory_embeds.size(1)), dtype=torch.bool, device=self.device
+                )
+            else:
+                memory_mask = memory_mask.to(self.device)
+        else:
+            memory_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
+            memory_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
+
+        # 3. Embed text tokens if present
         wte = self.model.get_input_embeddings()
         if text_ids is not None and text_ids.numel() > 0:
             text_ids = text_ids.to(self.device)
@@ -220,20 +251,22 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             text_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
             text_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
 
-        # 3. Action query token at the sequence terminus
+        # 4. Action query token at the sequence terminus
         action_query = self.action_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
 
-        # 4. Concatenate multimodal sequence: [BODY, ENTITIES..., TEXT..., QUERY]
+        # 5. Concatenate multimodal sequence: [BODY, ENTITIES..., MEMORY..., TEXT..., QUERY]
         full_inputs_embeds = torch.cat(
-            [body_prefix, entity_prefix, text_embeds, action_query], dim=1
+            [body_prefix, entity_prefix, memory_embeds, text_embeds, action_query], dim=1
         )
 
-        # 5. Attention mask: body=1, query=1, text=1, entity=entity_mask
+        # 6. Attention mask: body=1, entity=entity_mask, memory=memory_mask, text=text_mask, query=1
         body_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         query_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
-        full_mask = torch.cat([body_mask, entity_mask, text_mask, query_mask], dim=1).long()
+        full_mask = torch.cat(
+            [body_mask, entity_mask, memory_mask, text_mask, query_mask], dim=1
+        ).long()
 
-        # 6. Causal LM forward pass
+        # 7. Causal LM forward pass
         out = self.model(
             inputs_embeds=full_inputs_embeds,
             attention_mask=full_mask,
@@ -241,11 +274,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         )
         last_hidden = out.hidden_states[-1]
 
-        # 7. Extract action query representation from terminus
+        # 8. Extract action query representation from terminus
         query_state = last_hidden[:, -1, :]                         # [B, d_model]
         verb_logits = self.verb_head(query_state)                   # [B, num_verbs]
 
-        # 8. Compute target pointer scores against entity prefix representations
+        # 9. Compute target pointer scores against entity prefix representations
         entity_states = last_hidden[:, 1:1 + self.max_entities, :]  # [B, max_ent, d_model]
         q_proj = self.target_query_proj(query_state).unsqueeze(1)    # [B, 1, d_model]
         k_proj = self.target_entity_proj(entity_states)             # [B, max_ent, d_model]
@@ -263,11 +296,44 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
     @torch.no_grad()
     def decide(self, observation: Observation) -> Action:
-        """Select action via multimodal causal sequence."""
+        """Select action via multimodal causal sequence conditioned on perception and memory."""
         batch = self.encoder.encode([observation])
         text_ids = self.context.to_tensor(self.device)
 
-        verb_logits, target_logits, _ = self.forward_prefix_and_text(batch, text_ids)
+        mem_embeds = None
+        mem_mask = None
+        if self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
+            q_key = build_retrieval_key(observation)
+            retrieved = self.memory_bank.retrieve(q_key, top_k=self.max_retrieved_memories)
+            self.last_memory_state = {
+                "engrams_retrieved": [
+                    {
+                        "id": e.id,
+                        "similarity": round(sim, 4),
+                        "strength": round(e.metadata.strength, 3),
+                        "action": e.content.action_verb,
+                        "outcome": e.content.outcome_delta,
+                    }
+                    for e, sim in retrieved
+                ],
+                "memory_retrieval_similarity": round(retrieved[0][1], 4) if retrieved else 0.0,
+                "memory_bank_size": len(self.memory_bank),
+            }
+            if retrieved:
+                mem_list = [e for e, _ in retrieved]
+                mem_embeds, mem_mask = self.memory_projector.project_engrams(
+                    [mem_list], max_memories=self.max_retrieved_memories, device=self.device
+                )
+        else:
+            self.last_memory_state = {
+                "engrams_retrieved": [],
+                "memory_retrieval_similarity": 0.0,
+                "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
+            }
+
+        verb_logits, target_logits, _ = self.forward_prefix_and_text(
+            batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
+        )
 
         # Greedily select verb
         verb_idx = int(torch.argmax(verb_logits[0]).item())
@@ -323,13 +389,22 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.load_state_dict(state)
         self.to(self.device)
 
+    def get_last_memory_state(self) -> Optional[Dict[str, Any]]:
+        """Return the episodic memory retrieval state from the last decision tick."""
+        return self.last_memory_state
+
     def get_model_input_summary(self, observation: Observation) -> Dict[str, Any]:
-        """Telemetry snapshot of model inputs and context length."""
+        """Telemetry snapshot of model inputs, context length, and memory state."""
         batch = self.encoder.encode([observation])
-        return {
+        summary = {
             "model_type": "MochiCausalBrain",
             "model_checkpoint": self.model_name,
             "num_slots_active": int(batch.entity_mask.sum().item()),
             "body_vector": batch.body_vector[0].tolist(),
             "context_tokens_len": len(self.context),
+            "memory_enabled": self.memory_enabled,
+            "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
         }
+        if self.last_memory_state is not None:
+            summary["memory_state"] = self.last_memory_state
+        return summary

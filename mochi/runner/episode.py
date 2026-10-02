@@ -42,7 +42,7 @@ class EpisodeRunner:
             # Simulation transition
             new_obs, outcome, deltas = self.world.step(proposed_action)
 
-            # Assemble complete 7-dimension audit record
+            # Assemble complete 7-dimension audit record (plus episodic memory state)
             combined_outcome = {
                 "action_status": outcome.status.value,
                 "reward": outcome.reward,
@@ -50,6 +50,56 @@ class EpisodeRunner:
                 "message": outcome.message,
                 **deltas,
             }
+
+            memory_state = None
+            if hasattr(self.brain, "get_last_memory_state"):
+                last_mem = self.brain.get_last_memory_state()
+                memory_state = dict(last_mem) if last_mem is not None else {}
+
+            # Handle episodic memory formation if brain has an attached memory bank
+            if hasattr(self.brain, "memory_bank") and self.brain.memory_bank is not None:
+                from mochi.memory.engram import (
+                    Engram,
+                    EngramContent,
+                    EngramMetadata,
+                    build_retrieval_key,
+                )
+                from mochi.memory.salience import SalienceCalculator, SalienceSignal
+
+                calc = getattr(self.brain, "salience_calculator", None) or SalienceCalculator()
+                signal = SalienceSignal(
+                    body_state_before=body_snapshot,
+                    body_state_after=new_obs.body_state.to_dict(),
+                    outcome=combined_outcome,
+                )
+                salience, should_write, reasons = calc.calculate(signal)
+                if should_write:
+                    key = build_retrieval_key(obs)
+                    content = EngramContent(
+                        perceptual_features=key[:11],
+                        body_state_before=body_snapshot,
+                        action_verb=outcome.executed_action.verb.value,
+                        outcome_delta={
+                            "delta_energy": deltas.get("delta_energy", 0.0),
+                            "delta_hunger": deltas.get("delta_hunger", 0.0),
+                            "reward": outcome.reward,
+                        },
+                        target_id=outcome.executed_action.target_id,
+                    )
+                    metadata = EngramMetadata(
+                        timestamp=self.world.tick - 1,
+                        salience=salience,
+                        strength=1.0,
+                        salience_reasons=reasons,
+                    )
+                    engram = Engram.create(key=key, content=content, metadata=metadata)
+                    self.brain.memory_bank.insert(engram)
+
+                if memory_state is None:
+                    memory_state = {}
+                memory_state["engram_written"] = should_write
+                memory_state["salience_reasons"] = reasons
+                memory_state["memory_bank_size"] = len(self.brain.memory_bank)
 
             record = StepRecord(
                 tick=self.world.tick - 1,
@@ -60,6 +110,7 @@ class EpisodeRunner:
                 proposed_action=proposed_action.to_dict(),
                 executed_action=outcome.executed_action.to_dict(),
                 outcome=combined_outcome,
+                memory_state=memory_state,
             )
             self.recorder.record_step(record)
 
