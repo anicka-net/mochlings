@@ -138,22 +138,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         else:
             ckpt = model_name_or_path or self.DEFAULT_CHECKPOINT
             self.model_name = ckpt
-            try:
-                self.model = AutoModelForCausalLM.from_pretrained(ckpt)
-                self.tokenizer = AutoTokenizer.from_pretrained(ckpt)
-            except Exception as e:
-                # Fallback to local default 27.4M architecture if offline
-                fallback_cfg = GPT2Config(
-                    vocab_size=16000,
-                    n_positions=512,
-                    n_embd=512,
-                    n_layer=6,
-                    n_head=8,
-                    bos_token_id=0,
-                    eos_token_id=0,
-                )
-                self.model = GPT2LMHeadModel(fallback_cfg)
-                self.tokenizer = None
+            # Fail loudly if the requested ancestral checkpoint cannot be
+            # loaded. Silently substituting fresh random weights would make a
+            # grounding/training run scientifically uninterpretable. Offline
+            # tests should pass an explicit GPT2Config instead.
+            self.model = AutoModelForCausalLM.from_pretrained(ckpt)
+            self.tokenizer = AutoTokenizer.from_pretrained(ckpt)
 
         self.d_model = self.model.config.hidden_size
 
