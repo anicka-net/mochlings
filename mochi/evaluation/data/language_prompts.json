@@ -1,0 +1,44 @@
+{
+  "grammatical_continuation": [
+    {"prompt": "The little cat sat on the", "target": "mat"},
+    {"prompt": "She looked up and saw", "target": "the sky"},
+    {"prompt": "When the sun goes down, it is", "target": "night"},
+    {"prompt": "They went to the garden to", "target": "play"}
+  ],
+  "elementary_dialogue": [
+    {"prompt": "Hello little friend! How are you today? I am", "target": "happy"},
+    {"prompt": "Are you hungry? Yes, I want some", "target": "food"},
+    {"prompt": "Look what I found! What is it? It is a", "target": "toy"},
+    {"prompt": "Do you want to play with me? Yes, let us", "target": "play"}
+  ],
+  "color_concepts": [
+    {"prompt": "The ripe strawberry is bright", "target": "red"},
+    {"prompt": "The clear summer sky is deep", "target": "blue"},
+    {"prompt": "The fresh spring grass is soft and", "target": "green"},
+    {"prompt": "The warm morning sun shines bright", "target": "yellow"}
+  ],
+  "shape_concepts": [
+    {"prompt": "A rolling ball is round like a", "target": "circle"},
+    {"prompt": "A wooden building block has four equal sides like a", "target": "square"},
+    {"prompt": "A slice of pie has three corners like a", "target": "triangle"},
+    {"prompt": "The twinkle in the night sky looks like a glowing", "target": "star"}
+  ],
+  "spatial_relations": [
+    {"prompt": "The berry is right here within my paws, it is very", "target": "near"},
+    {"prompt": "The distant mountain across the valley is very", "target": "far"},
+    {"prompt": "The creature walked over and stood right next to", "target": "its friend"},
+    {"prompt": "The toy rolled under the bed, hiding behind", "target": "the wall"}
+  ],
+  "object_action_concepts": [
+    {"prompt": "When my belly is hungry, I find food and", "target": "eat"},
+    {"prompt": "When I see an interesting sparkle, I turn my head and", "target": "look"},
+    {"prompt": "When the soft ball is rolling away, I run forward to", "target": "catch"},
+    {"prompt": "When I am very tired after playing, I curl up and", "target": "sleep"}
+  ],
+  "pronoun_reference_consistency": [
+    {"prompt": "Mochi found a small sweet berry. It tasted very", "target": "sweet"},
+    {"prompt": "The little bird spread its wings. Then it flew into the", "target": "air"},
+    {"prompt": "Luna gave Tommy an apple because he was", "target": "hungry"},
+    {"prompt": "The red ball bounced off the wall and then it", "target": "stopped"}
+  ]
+}

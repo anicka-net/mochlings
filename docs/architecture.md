@@ -184,3 +184,36 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
 - Batch encodings and forward tensors are bound to the controller's configured device.
 - Model persistence (`save_weights`, `load_weights`) defaults to `map_location="cpu"`.
 - Automated tests and CI run strictly on CPU without CUDA dependencies.
+
+---
+
+## 7. Causal Ancestral Brain Architecture (`MochiCausalBrain`)
+
+Introduced in MVP-0.4, `MochiCausalBrain` incorporates pretrained causal language models (~27.4M parameter 6-layer GPT-2 from BabyLM 2026) as an ancestral substrate for embodied artificial life:
+
+### 7.1 Unified Sequence Prefix Structure
+The causal model operates over a unified token embedding sequence constructed via `inputs_embeds`:
+```
+[BODY] [ENTITY 1] [ENTITY 2] ... [ENTITY N] [ROLLING CONTEXT TOKENS] [ACTION QUERY]
+```
+1. **`[BODY]` Token:** Projected from normalized body drives $(\text{energy}, \text{hunger}, \text{fatigue}, \text{curiosity}) \in \mathbb{R}^4 \to \mathbb{R}^{d_{model}}$ via `BodyPrefixProjector`.
+2. **`[ENTITY i]` Tokens:** Projected from observable shape (4-dim one-hot), color (4-dim one-hot), and relative spatial geometry $(dx, dy, \text{distance}) \in \mathbb{R}^{11} \to \mathbb{R}^{d_{model}}$ via `EntityPrefixProjector`. Crucially, privileged simulator truth (`is_edible`, `nutrition`, `entity_type`, names) is strictly excluded.
+3. **`[ROLLING CONTEXT]` Tokens:** Pretrained vocabulary token embeddings representing recent interaction/dialogue history managed by `RollingInteractionContext`.
+4. **`[ACTION QUERY]` Token:** Dedicated learned query embedding position that gathers causal self-attention across body, sensory entities, and context tokens.
+
+### 7.2 Constrained Action Head & Pointer Mechanism
+Actions are strictly non-textual:
+- **`verb_head`:** Linear projection from the final hidden state of `[ACTION_QUERY]` to categorical logits over `ActionVerb`.
+- **`target_head`:** Scaled dot-product attention between the `[ACTION_QUERY]` representation and the visible `[ENTITY i]` representations, masked for valid visible entity slots.
+- **Safety Clamp:** The emitted `Action(verb, target_id)` passes through the simulation's `ActionValidator` and is clamped to `WAIT` if physically unaffordant or out of range.
+
+---
+
+## 8. Pre-Grounding Evaluation & Benchmarking Tooling
+
+Project Mochi provides a dedicated evaluation suite for measuring pretrained causal models prior to embodied grounding:
+
+- **`mochi-causal-benchmark`:** Measures CPU autoregressive generation latency (median and p95 TTFT, decode throughput tokens/sec) and process RSS across batch sizes and prompt lengths.
+- **`mochi-eval`:** Evaluates token perplexity across a curated 7-category battery (dialogue, grammar, colors, shapes, spatial relations, actions, pronouns).
+- **`mochi-probe`:** Extracts intermediate residual activations ($L=4$) and evaluates linear separability (LOOCV) and centroid cosine geometry across semantic concept pairs.
+- **`mochi-steer`:** Executes residual stream activation steering with matched controls (random direction, label shuffle, varying magnitudes).

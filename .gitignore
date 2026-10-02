@@ -27,6 +27,8 @@ env/
 *.bin
 *.safetensors
 checkpoints/
+.cache/
+hf_cache/
 
 # Experiment runs & logs
 logs/

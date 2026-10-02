@@ -12,6 +12,8 @@ dependencies = [
     "torch>=2.0.0",
     "numpy>=1.24.0",
     "pydantic>=2.0.0",
+    "transformers>=4.40.0",
+    "safetensors>=0.4.0",
 ]
 
 [project.optional-dependencies]
@@ -22,6 +24,10 @@ dev = [
 [project.scripts]
 mochi-demo = "mochi.demo:main"
 mochi-benchmark = "mochi.benchmarks.cpu_benchmark:main"
+mochi-eval = "mochi.evaluation.language_sanity:main"
+mochi-causal-benchmark = "mochi.benchmarks.causal_cpu_benchmark:main"
+mochi-probe = "mochi.evaluation.representation_probing:main"
+mochi-steer = "mochi.evaluation.activation_steering:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
