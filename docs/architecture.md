@@ -18,8 +18,8 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
    - *Design decision:* For MVP-0, decouple the **architectural contract** from fixed hyperparameter scales. Implement a configurable `MochiTransformerBrain` (defaulting to a fast, lightweight 72,375 parameter configuration suitable for sub-millisecond CPU testing and deterministic simulation) while supporting scaling up to the 21.3M–50M parameter architecture via configuration flags without changing interface code. Also provide a deterministic `HeuristicBrain` stub to validate simulation dynamics in isolation.
 
 2. **Perception Grounding vs. Language:**
-   - *Spec position:* Perception must be grounded in structured sensory features (color, shape, position, affordances) rather than prose text (e.g. no "You see a red ball").
-   - *Engineering agreement:* This is an essential architectural invariant. World state is emitted as strongly-typed numeric and categorical tensors (entity slots), embedded via categorical embedding tables and continuous linear projections.
+   - *Spec position:* Perception must be grounded in structured sensory features rather than prose text (e.g. no "You see a red ball").
+   - *Engineering refinement:* The simulator may retain semantic type and physical affordance truth for execution, audit logs, and explicitly privileged oracle baselines, but learned neural controllers must not receive answer-key fields such as `EntityType.FOOD`, `is_edible`, nutrition, or object names by default. The MVP-0 neural path encodes only shape, color, relative geometry, and body state. Useful affordances must therefore be learned from observable cues and outcomes.
 
 3. **Strict Action Typing & Code Safety:**
    - *Spec position:* Constrained action tokens and separate target selection. Never execute model text as arbitrary commands.
@@ -61,7 +61,7 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
 +--------------------------------------------------------------------------+
 |                      SENSORY OBSERVATION & ENCODING                      |
 | - Field of view & occlusion filtering                                    |
-| - Structured slot vectors (color, shape, relative position, affordance)  |
+| - Neural slots: color, shape, relative position only                     |
 | - Body drive normalization                                               |
 +------------------------------------+-------------------------------------+
                                      | (model input tensors)
@@ -133,22 +133,23 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
 ## 4. Model Architecture (PyTorch)
 
 - **Input Slots:** Fixed capacity $N$ entity slots (observed entities sorted by proximity, padded/masked) + 1 body state token.
-- **Entity Embedding:**
+- **Entity Embedding (learned-controller trust boundary):**
   - Shape embedding $\in \mathbb{R}^{d/4}$
   - Color embedding $\in \mathbb{R}^{d/4}$
-  - Type embedding $\in \mathbb{R}^{d/4}$
-  - Spatial projection $(dx, dy, distance, \text{edible}, \text{movable}, \text{inspectable}) \in \mathbb{R}^{d/4}$
+  - Spatial projection of observable $(dx, dy, distance)$ into the remaining entity width
+  - **Excluded from neural input:** semantic `EntityType`, edibility, nutrition, movability, inspectability, and object name
   - Fused via linear projection and LayerNorm $\to \mathbb{R}^{d}$.
 - **Body Embedding:**
   - Linear projection of $(\text{energy}, \text{hunger}, \text{fatigue}, \text{curiosity}) \in \mathbb{R}^{4} \to \mathbb{R}^{d}$ + LayerNorm.
 - **Backbone:**
   - Multi-layer Transformer Encoder with self-attention across entity slots and body token.
+  - This is intentionally a reactive, memoryless MVP-0 embodiment baseline. It is retained as an ablation and is not assumed to be the eventual causal language-capable ancestral Mochling brain.
 - **Output Heads:**
   - `verb_head`: Linear projection from body token (slot 0) to logits over `ActionVerb`.
   - `target_slot_head`: Linear score projection over entity tokens + scalar parameter for `None` target.
 - **Parameter Configurations:**
-  - *Fast / Test Default:* $d=64$, $L=2$, $H=4$, $d_{ff}=128$ $\to$ **72,375 parameters**.
-  - *Target Scale:* $d=512$, $L=8$, $H=8$, $d_{ff}=1536$ $\to$ **21,293,447 parameters** (~21.3M parameters).
+  - *Fast / Test Default:* $d=64$, $L=2$, $H=4$, $d_{ff}=128$ $\to$ **72,327 parameters**.
+  - *Target Scale:* $d=512$, $L=8$, $H=8$, $d_{ff}=1536$ $\to$ **21,293,063 parameters** (~21.3M parameters).
 
 ---
 
