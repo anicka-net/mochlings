@@ -7,25 +7,36 @@ from typing import Dict, List, Optional, Sequence
 
 import torch
 
-from mochi.core.entities import ColorType, EntityType, ShapeType
+from mochi.core.entities import ColorType, ShapeType
 from mochi.perception.observation import Observation
 
 
 @dataclass
 class EncodedSensoryBatch:
-    """Tensor representation of sensory inputs suitable for neural models."""
+    """Tensor representation of sensory inputs suitable for neural models.
+
+    This batch deliberately excludes privileged world-semantic labels such as
+    ``EntityType`` and affordance truth (for example, ``is_edible``). Learned
+    controllers must infer useful object properties from observable features
+    and interaction outcomes rather than reading simulator answer keys.
+    """
 
     shape_ids: torch.Tensor       # (batch_size, max_entities) - int64
     color_ids: torch.Tensor       # (batch_size, max_entities) - int64
-    type_ids: torch.Tensor        # (batch_size, max_entities) - int64
-    spatial_features: torch.Tensor  # (batch_size, max_entities, 6) - float32
+    spatial_features: torch.Tensor  # (batch_size, max_entities, 3) - float32
     entity_mask: torch.Tensor     # (batch_size, max_entities) - bool (True = valid entity)
     body_vector: torch.Tensor     # (batch_size, 4) - float32
     slot_to_entity_id: List[List[Optional[str]]]  # [batch_idx][slot_idx] -> entity_id or None
 
 
 class SensoryEncoder:
-    """Encodes structured non-linguistic observations into PyTorch tensors."""
+    """Encode grounded, non-linguistic *observable* features into tensors.
+
+    ``Observation`` currently carries some simulator truth for audit tooling and
+    the privileged heuristic baseline. This encoder is the trust boundary for
+    learned controllers and intentionally ignores semantic entity type,
+    edibility, movability, inspectability, nutrition, and object names.
+    """
 
     SHAPE_MAP: Dict[ShapeType, int] = {
         ShapeType.CIRCLE: 0,
@@ -41,13 +52,6 @@ class SensoryEncoder:
         ColorType.YELLOW: 3,
     }
 
-    TYPE_MAP: Dict[EntityType, int] = {
-        EntityType.FOOD: 0,
-        EntityType.TOY: 1,
-        EntityType.CREATURE: 2,
-        EntityType.OBSTACLE: 3,
-    }
-
     def __init__(self, max_entities: int = 8, max_distance: float = 15.0) -> None:
         self.max_entities = max_entities
         self.max_distance = max_distance
@@ -59,15 +63,13 @@ class SensoryEncoder:
 
         shape_ids = torch.zeros((batch_size, max_ent), dtype=torch.long)
         color_ids = torch.zeros((batch_size, max_ent), dtype=torch.long)
-        type_ids = torch.zeros((batch_size, max_ent), dtype=torch.long)
-        spatial_features = torch.zeros((batch_size, max_ent, 6), dtype=torch.float32)
+        spatial_features = torch.zeros((batch_size, max_ent, 3), dtype=torch.float32)
         entity_mask = torch.zeros((batch_size, max_ent), dtype=torch.bool)
         body_vectors = torch.zeros((batch_size, 4), dtype=torch.float32)
 
         slot_mappings: List[List[Optional[str]]] = []
 
         for b_idx, obs in enumerate(observations):
-            # Encode body state
             body_vectors[b_idx, 0] = obs.body_state.energy
             body_vectors[b_idx, 1] = obs.body_state.hunger
             body_vectors[b_idx, 2] = obs.body_state.fatigue
@@ -75,25 +77,18 @@ class SensoryEncoder:
 
             slots: List[Optional[str]] = [None] * max_ent
 
-            # Sort perceived entities by distance so closest occupy first slots
+            # Distance ordering is observable and gives stable slots. It is not
+            # a semantic label and therefore does not leak simulator ground truth.
             sorted_entities = sorted(obs.perceived_entities, key=lambda e: e.distance)
 
             for s_idx, entity in enumerate(sorted_entities[:max_ent]):
                 shape_ids[b_idx, s_idx] = self.SHAPE_MAP.get(entity.shape, 0)
                 color_ids[b_idx, s_idx] = self.COLOR_MAP.get(entity.color, 0)
-                type_ids[b_idx, s_idx] = self.TYPE_MAP.get(entity.entity_type, 0)
 
-                # Normalized spatial features
-                norm_dx = entity.rel_x / self.max_distance
-                norm_dy = entity.rel_y / self.max_distance
-                norm_dist = entity.distance / self.max_distance
-
-                spatial_features[b_idx, s_idx, 0] = norm_dx
-                spatial_features[b_idx, s_idx, 1] = norm_dy
-                spatial_features[b_idx, s_idx, 2] = norm_dist
-                spatial_features[b_idx, s_idx, 3] = 1.0 if entity.is_edible else 0.0
-                spatial_features[b_idx, s_idx, 4] = 1.0 if entity.is_movable else 0.0
-                spatial_features[b_idx, s_idx, 5] = 1.0 if entity.is_inspectable else 0.0
+                # Only observable relative geometry enters the neural controller.
+                spatial_features[b_idx, s_idx, 0] = entity.rel_x / self.max_distance
+                spatial_features[b_idx, s_idx, 1] = entity.rel_y / self.max_distance
+                spatial_features[b_idx, s_idx, 2] = entity.distance / self.max_distance
 
                 entity_mask[b_idx, s_idx] = True
                 slots[s_idx] = entity.id
@@ -103,7 +98,6 @@ class SensoryEncoder:
         return EncodedSensoryBatch(
             shape_ids=shape_ids,
             color_ids=color_ids,
-            type_ids=type_ids,
             spatial_features=spatial_features,
             entity_mask=entity_mask,
             body_vector=body_vectors,
