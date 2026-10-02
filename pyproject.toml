@@ -29,6 +29,12 @@ mochi-causal-benchmark = "mochi.benchmarks.causal_cpu_benchmark:main"
 mochi-probe = "mochi.evaluation.representation_probing:main"
 mochi-steer = "mochi.evaluation.activation_steering:main"
 mochi-memory-benchmark = "mochi.benchmarks.memory_cpu_benchmark:main"
+mochi-grounding-dataset = "mochi.grounding.cli:dataset_main"
+mochi-inspect-dataset = "mochi.grounding.cli:inspect_dataset_main"
+mochi-train = "mochi.grounding.cli:train_main"
+mochi-eval-grounding = "mochi.grounding.cli:eval_main"
+mochi-compare-ancestors = "mochi.grounding.cli:compare_main"
+mochi-closed-loop = "mochi.grounding.cli:closed_loop_main"
 
 [tool.setuptools.packages.find]
 where = ["."]

@@ -1,0 +1,331 @@
+"""Baseline controllers for frozen-ancestor grounding ablations."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from mochi.actions.schema import Action, ActionVerb
+from mochi.brain.base import BrainInterface
+from mochi.core.entities import ColorType, ShapeType
+from mochi.grounding.dataset import GroundingSample
+from mochi.memory.bank import EngramMemoryBank
+from mochi.memory.engram import Engram, build_retrieval_key
+from mochi.perception.encoder import EncodedSensoryBatch, SensoryEncoder
+from mochi.perception.observation import Observation
+
+
+class SimpleMLPController(nn.Module, BrainInterface):
+    """Shallow non-transformer baseline controller.
+
+    Takes identical structured inputs (body drives, entity slots, memory slots)
+    through a 2-layer MLP to verb and pointer heads.
+    Ablation benchmark: tests whether the ancestral Transformer adds cognitive value.
+    """
+
+    def __init__(
+        self,
+        max_entities: int = 8,
+        max_memories: int = 4,
+        hidden_dim: int = 256,
+        device: str | torch.device = "cpu",
+        seed: Optional[int] = None,
+    ) -> None:
+        super().__init__()
+        self.device = torch.device(device)
+        self.max_entities = max_entities
+        self.max_memories = max_memories
+        self.encoder = SensoryEncoder(max_entities=max_entities)
+        self.memory_bank: Optional[EngramMemoryBank] = None
+        self.memory_enabled: bool = True
+        self.last_memory_state: Optional[Dict[str, Any]] = None
+
+        if seed is not None:
+            torch.manual_seed(seed)
+
+        # Input dimension:
+        # body (4) + entities (max_entities * 11) + memories (max_memories * 23)
+        self.in_dim = 4 + (max_entities * 11) + (max_memories * 23)
+
+        self.backbone = nn.Sequential(
+            nn.Linear(self.in_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.ReLU(),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.ReLU(),
+        )
+
+        self.verb_list = list(ActionVerb)
+        self.verb_head = nn.Linear(hidden_dim, len(self.verb_list))
+        self.target_head = nn.Linear(hidden_dim, 1 + max_entities)
+
+        self.to(self.device)
+
+    def attach_memory_bank(self, bank: EngramMemoryBank) -> None:
+        self.memory_bank = bank
+
+    def reset(self, seed: Optional[int] = None) -> None:
+        if seed is not None:
+            torch.manual_seed(seed)
+        self.last_memory_state = None
+
+    def get_last_memory_state(self) -> Optional[Dict[str, Any]]:
+        return self.last_memory_state
+
+    def parameter_count(self) -> int:
+        return sum(p.numel() for p in self.parameters())
+
+    def _build_features_from_encoded(
+        self,
+        enc_batch: EncodedSensoryBatch,
+        memories: Optional[List[List[Engram]]] = None,
+        disable_memory: bool = False,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        bsz = enc_batch.body_vector.size(0)
+        body_vec = enc_batch.body_vector.to(self.device)
+
+        # Entity features [B, max_entities, 11]
+        ent_feats = torch.zeros((bsz, self.max_entities, 11), device=self.device)
+        for b in range(bsz):
+            for s in range(self.max_entities):
+                if enc_batch.entity_mask[b, s]:
+                    shape_id = int(enc_batch.shape_ids[b, s].item())
+                    color_id = int(enc_batch.color_ids[b, s].item())
+                    s_onehot = [1.0 if i == shape_id else 0.0 for i in range(4)]
+                    c_onehot = [1.0 if i == color_id else 0.0 for i in range(4)]
+                    geom = enc_batch.spatial_features[b, s].tolist()
+                    ent_feats[b, s] = torch.tensor(s_onehot + c_onehot + geom, device=self.device)
+
+        # Memory features [B, max_memories, 23]
+        mem_feats = torch.zeros((bsz, self.max_memories, 23), device=self.device)
+        if not disable_memory and memories is not None:
+            for b, mem_list in enumerate(memories):
+                for m_idx, eng in enumerate(mem_list[:self.max_memories]):
+                    mem_feats[b, m_idx] = eng.content.to_vector().to(self.device)
+
+        return body_vec, ent_feats, mem_feats
+
+    def forward(
+        self,
+        body_vec: torch.Tensor,
+        entity_features: torch.Tensor,
+        memory_features: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        bsz = body_vec.size(0)
+        flat_ent = entity_features.reshape(bsz, -1)
+        flat_mem = memory_features.reshape(bsz, -1)
+        x = torch.cat([body_vec, flat_ent, flat_mem], dim=-1)
+
+        h = self.backbone(x)
+        verb_logits = self.verb_head(h)
+        target_logits = self.target_head(h)
+        return verb_logits, target_logits
+
+    @torch.no_grad()
+    def decide(self, observation: Observation) -> Action:
+        self.eval()
+        enc_batch = self.encoder.encode([observation])
+        mem_list: List[Engram] = []
+
+        if self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
+            q_key = build_retrieval_key(observation)
+            retrieved = self.memory_bank.retrieve(q_key, top_k=self.max_memories)
+            mem_list = [e for e, _ in retrieved]
+            self.last_memory_state = {
+                "engrams_retrieved": [{"id": e.id, "sim": sim} for e, sim in retrieved],
+                "memory_retrieval_similarity": retrieved[0][1] if retrieved else 0.0,
+                "memory_bank_size": len(self.memory_bank),
+            }
+        else:
+            self.last_memory_state = {
+                "engrams_retrieved": [],
+                "memory_retrieval_similarity": 0.0,
+                "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
+            }
+
+        body_vec, ent_feats, mem_feats = self._build_features_from_encoded(
+            enc_batch, memories=[mem_list] if mem_list else None, disable_memory=not self.memory_enabled
+        )
+
+        verb_logits, target_logits = self.forward(body_vec, ent_feats, mem_feats)
+
+        verb_idx = int(torch.argmax(verb_logits[0]).item())
+        selected_verb = self.verb_list[verb_idx]
+
+        target_idx = int(torch.argmax(target_logits[0]).item())
+        selected_target_id = None
+        if target_idx > 0 and (target_idx - 1) < len(enc_batch.slot_to_entity_id[0]):
+            selected_target_id = enc_batch.slot_to_entity_id[0][target_idx - 1]
+
+        if selected_verb == ActionVerb.WAIT:
+            selected_target_id = None
+
+        return Action(verb=selected_verb, target_id=selected_target_id)
+
+    def get_model_input_summary(self, observation: Observation) -> Dict[str, Any]:
+        return {
+            "model_type": "SimpleMLPController",
+            "parameter_count": self.parameter_count(),
+            "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
+        }
+
+    def train_step(
+        self,
+        batch: List[GroundingSample],
+        optimizer: torch.optim.Optimizer,
+    ) -> Dict[str, float]:
+        self.train()
+        obs_list = [s.observation for s in batch]
+        enc_batch = self.encoder.encode(obs_list)
+        mem_lists = [s.retrieved_memories for s in batch]
+
+        body_vec, ent_feats, mem_feats = self._build_features_from_encoded(enc_batch, mem_lists)
+        verb_logits, target_logits = self.forward(body_vec, ent_feats, mem_feats)
+
+        verb_targets = torch.tensor(
+            [self.verb_list.index(s.target_verb) for s in batch],
+            dtype=torch.long,
+            device=self.device,
+        )
+        target_slots = torch.tensor(
+            [s.target_slot for s in batch],
+            dtype=torch.long,
+            device=self.device,
+        )
+
+        loss_verb = F.cross_entropy(verb_logits, verb_targets)
+        loss_target = F.cross_entropy(target_logits, target_slots)
+        total_loss = loss_verb + loss_target
+
+        optimizer.zero_grad()
+        total_loss.backward()
+        optimizer.step()
+
+        pred_verbs = torch.argmax(verb_logits, dim=-1)
+        pred_targets = torch.argmax(target_logits, dim=-1)
+
+        verb_acc = (pred_verbs == verb_targets).float().mean().item()
+        target_acc = (pred_targets == target_slots).float().mean().item()
+        action_acc = ((pred_verbs == verb_targets) & (pred_targets == target_slots)).float().mean().item()
+
+        return {
+            "loss": float(total_loss.item()),
+            "loss_verb": float(loss_verb.item()),
+            "loss_target": float(loss_target.item()),
+            "verb_acc": verb_acc,
+            "target_acc": target_acc,
+            "action_acc": action_acc,
+        }
+
+    def train_epochs(
+        self,
+        train_samples: List[GroundingSample],
+        val_samples: Optional[List[GroundingSample]] = None,
+        epochs: int = 5,
+        batch_size: int = 16,
+        lr: float = 1e-3,
+    ) -> List[Dict[str, float]]:
+        optimizer = torch.optim.AdamW(self.parameters(), lr=lr, weight_decay=1e-4)
+        history: List[Dict[str, float]] = []
+
+        for ep in range(epochs):
+            indices = torch.randperm(len(train_samples)).tolist()
+            ep_losses: List[float] = []
+            ep_action_accs: List[float] = []
+
+            for start in range(0, len(indices), batch_size):
+                batch_indices = indices[start : start + batch_size]
+                batch = [train_samples[i] for i in batch_indices]
+                metrics = self.train_step(batch, optimizer)
+                ep_losses.append(metrics["loss"])
+                ep_action_accs.append(metrics["action_acc"])
+
+            mean_loss = sum(ep_losses) / len(ep_losses) if ep_losses else 0.0
+            mean_acc = sum(ep_action_accs) / len(ep_action_accs) if ep_action_accs else 0.0
+
+            ep_record: Dict[str, float] = {
+                "epoch": ep + 1,
+                "train_loss": round(mean_loss, 4),
+                "train_action_acc": round(mean_acc, 4),
+            }
+
+            if val_samples:
+                val_eval = self.evaluate(val_samples)
+                ep_record["val_action_acc"] = val_eval["action_acc"]
+                ep_record["val_verb_acc"] = val_eval["verb_acc"]
+                ep_record["val_target_acc"] = val_eval["target_acc"]
+
+            history.append(ep_record)
+
+        self.eval()
+        return history
+
+    @torch.no_grad()
+    def evaluate(
+        self,
+        samples: List[GroundingSample],
+        disable_memory: bool = False,
+    ) -> Dict[str, float]:
+        self.eval()
+        if not samples:
+            return {"action_acc": 0.0, "verb_acc": 0.0, "target_acc": 0.0}
+
+        correct_verbs = 0
+        correct_targets = 0
+        correct_actions = 0
+        total = len(samples)
+
+        for s in samples:
+            enc_batch = self.encoder.encode([s.observation])
+            mem_lists = [s.retrieved_memories] if (not disable_memory and s.retrieved_memories) else None
+            body_vec, ent_feats, mem_feats = self._build_features_from_encoded(
+                enc_batch, mem_lists, disable_memory=disable_memory
+            )
+            verb_logits, target_logits = self.forward(body_vec, ent_feats, mem_feats)
+
+            pred_verb = int(torch.argmax(verb_logits[0]).item())
+            target_verb = self.verb_list.index(s.target_verb)
+
+            pred_target = int(torch.argmax(target_logits[0]).item())
+            target_slot = s.target_slot
+
+            v_ok = (pred_verb == target_verb)
+            t_ok = (pred_target == target_slot)
+
+            if v_ok:
+                correct_verbs += 1
+            if t_ok:
+                correct_targets += 1
+            if v_ok and t_ok:
+                correct_actions += 1
+
+        return {
+            "verb_acc": round(correct_verbs / total, 4),
+            "target_acc": round(correct_targets / total, 4),
+            "action_acc": round(correct_actions / total, 4),
+            "total_samples": total,
+        }
+
+    def save_checkpoint(self, filepath: str | Path) -> None:
+        path = Path(filepath)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {
+                "state_dict": self.state_dict(),
+                "in_dim": self.in_dim,
+                "max_entities": self.max_entities,
+                "max_memories": self.max_memories,
+                "param_count": self.parameter_count(),
+            },
+            path,
+        )
+
+    def load_checkpoint(self, filepath: str | Path) -> None:
+        data = torch.load(filepath, map_location=self.device, weights_only=False)
+        self.load_state_dict(data["state_dict"])
+        self.eval()
