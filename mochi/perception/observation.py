@@ -73,3 +73,12 @@ class Observation:
             "attended_target_id": self.attended_target_id,
             "tick": self.tick,
         }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> Observation:
+        return cls(
+            body_state=BodyState.from_dict(data["body_state"]),
+            perceived_entities=[PerceivedEntity.from_dict(e) for e in data.get("perceived_entities", [])],
+            attended_target_id=data.get("attended_target_id"),
+            tick=data.get("tick", 0),
+        )

@@ -318,3 +318,34 @@ Future genomic modulation will parameterize individual variations without overwr
 $$\Delta W_{\text{genome}} = \sum_i g_i B_i$$
 The low-dimensional inherited vector $\mathbf{g}$ modulates receptor sensitivity, memory write thresholds, and consolidation rates, while jointly seeding the reaction-diffusion visual coat phenotype.
 
+---
+
+## 14. Frozen-Ancestor Sensorimotor Grounding (MVP-0.6 Implementation)
+
+### 14.1 Information-Limited Teacher Policy (`mochi.grounding.teacher`)
+The reference policy decides actions strictly from an explicit, unprivileged information state:
+- Observable sensory cues (shape, color, relative distance/angle);
+- Internal body drives (energy, hunger, fatigue, curiosity);
+- Legitimate episodic memories retrieved from past interactions.
+It strictly respects the architectural trust boundary: no access to `EntityType`, `is_edible`, nutrition values, or simulator answer keys.
+
+### 14.2 Procedural Curriculum & Split Discipline (`mochi.grounding.dataset`)
+Generates balanced, procedural worlds with randomized appearance-to-outcome mappings across 6 curriculum families:
+1. `body_conditioned`: Varying physiological drive combinations (hunger, fatigue, satiation).
+2. `geometry_sequencing`: Varying relative distances and approach-vs-eat thresholds.
+3. `memory_conditioned`: Useful vs harmful vs absent memory conditioning.
+4. `distractor_robustness`: Visual target selection amidst distractors with distance-sorted slot permutations.
+5. `compositional_held_out`: Generalization across unseen shape-color pairings.
+6. `counterfactual`: Paired contrast worlds verifying that outcome memory flips action decisions.
+
+### 14.3 Frozen Ancestral Invariant (`mochi.grounding.trainer`)
+- All parameters of the ancestral language model ($W_{\text{ancestor}}$) are strictly frozen (`requires_grad = False`).
+- Programmatic assertions and bitwise tensor equality (`torch.equal`) guarantee zero parameter drift before and after training.
+- Checkpoints save only the ~525,000 trainable bridge parameters (`BodyPrefixProjector`, `EntityPrefixProjector`, `MemoryPrefixProjector`, `action_query_embed`, `verb_head`, `target_query_proj`, `target_entity_proj`, `null_target_logit`) along with the SHA-256 fingerprint of the ancestral backbone.
+
+### 14.4 Scientific Findings & Baseline Comparison
+- **Shallow MLP Baseline (`SimpleMLPController`):** Directly maps structured sensorimotor vectors to action heads, achieving 91.3% test action accuracy, 90.0% compositional accuracy, and a +70.1% accuracy gain from episodic memory ($\Delta_{\text{ablation}} = 0.701$).
+- **Frozen Causal Transformer (`MochiCausalBrain`):** Successfully learns target pointer scoring (90.7%–93.3% target accuracy) via dot-product query-key matching, but achieves only ~35–39% verb accuracy (~28–32% action accuracy) when mapping the terminus query token to verbs without adapting backbone self-attention weights.
+- **Architectural Takeaway:** Autoregressive causal LMs pretrained purely on text do not act as plug-and-play non-linguistic sensorimotor controllers out of the box when 100% frozen. Parameter-efficient modulation (IA³/FiLM in MVP-1) and language-grounded demonstrations (Training B) are required to guide attention routing between continuous prefixes and cognitive queries.
+
+
