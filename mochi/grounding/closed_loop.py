@@ -8,6 +8,14 @@ from typing import Any, Dict, List, Optional
 from mochi.brain.base import BrainInterface
 from mochi.brain.heuristic import HeuristicBrain
 from mochi.memory.bank import EngramMemoryBank
+from mochi.memory.engram import (
+    Engram,
+    EngramContent,
+    EngramMetadata,
+    build_perceptual_features,
+    build_retrieval_key,
+)
+from mochi.memory.salience import SalienceCalculator, SalienceSignal
 from mochi.runner.episode import EpisodeRunner
 from mochi.sim.world import ToyWorld
 
@@ -41,6 +49,7 @@ class ClosedLoopEvaluator:
         action_counts: Dict[str, int] = {}
         status_counts: Dict[str, int] = {}
         total_memories_written = 0
+        total_memories_retrieved = 0
         decision_times_ms: List[float] = []
 
         for ep in range(self.episodes):
@@ -59,14 +68,79 @@ class ClosedLoopEvaluator:
             ep_alive = True
 
             for _ in range(self.max_steps):
+                prev_obs = obs
+                body_snapshot = obs.body_state.to_dict()
+
                 t0 = time.perf_counter()
                 proposed = brain.decide(obs)
                 t1 = time.perf_counter()
                 decision_times_ms.append((t1 - t0) * 1000.0)
 
+                # Track memory retrievals
+                if hasattr(brain, "get_last_memory_state"):
+                    mem_state = brain.get_last_memory_state()
+                    if mem_state and "engrams_retrieved" in mem_state:
+                        total_memories_retrieved += len(mem_state["engrams_retrieved"])
+
                 obs, outcome, deltas = world.step(proposed)
                 ep_steps += 1
                 total_steps_executed += 1
+
+                # Production episodic memory formation
+                if attach_memory_bank and hasattr(brain, "memory_bank") and brain.memory_bank is not None:
+                    calc = getattr(brain, "salience_calculator", None) or SalienceCalculator()
+                    signal = SalienceSignal(
+                        body_state_before=body_snapshot,
+                        body_state_after=obs.body_state.to_dict(),
+                        outcome={
+                            "status": outcome.status.value,
+                            "reward": outcome.reward,
+                            "nutrition_gained": outcome.nutrition_gained,
+                        },
+                    )
+                    salience, should_write, reasons = calc.calculate(signal)
+                    if should_write:
+                        target_id = outcome.executed_action.target_id or outcome.proposed_action.target_id
+                        target_entity = None
+                        if target_id is not None:
+                            target_entity = next(
+                                (e for e in prev_obs.perceived_entities if e.id == target_id),
+                                None,
+                            )
+
+                        action_verb = (
+                            outcome.executed_action.verb.value
+                            if outcome.status.value == "success"
+                            else outcome.proposed_action.verb.value
+                        )
+
+                        key = build_retrieval_key(prev_obs, target_entity=target_entity)
+                        content = EngramContent(
+                            perceptual_features=build_perceptual_features(target_entity),
+                            body_state_before=body_snapshot,
+                            action_verb=action_verb,
+                            outcome_delta={
+                                "delta_energy": deltas.get("delta_energy", 0.0),
+                                "delta_hunger": deltas.get("delta_hunger", 0.0),
+                                "reward": outcome.reward,
+                                "status": outcome.status.value,
+                            },
+                            target_id=target_id,
+                        )
+                        metadata = EngramMetadata(
+                            timestamp=world.tick - 1,
+                            salience=salience,
+                            strength=1.0,
+                            salience_reasons=reasons,
+                        )
+                        engram = Engram.create(
+                            key=key,
+                            content=content,
+                            metadata=metadata,
+                            engram_id=brain.memory_bank.allocate_id(),
+                        )
+                        brain.memory_bank.insert(engram)
+                        total_memories_written += 1
 
                 # Track metrics
                 total_reward += outcome.reward
@@ -86,9 +160,6 @@ class ClosedLoopEvaluator:
 
             if ep_alive:
                 survived_episodes += 1
-
-            if hasattr(brain, "memory_bank") and brain.memory_bank is not None:
-                total_memories_written += len(brain.memory_bank)
 
         # Compute summary aggregates
         total_actions = sum(status_counts.values()) or 1
@@ -112,6 +183,9 @@ class ClosedLoopEvaluator:
             "invalid_action_rate": invalid_rate,
             "action_counts": action_counts,
             "status_counts": status_counts,
+            "total_memories_written": total_memories_written,
             "avg_memories_formed": round(total_memories_written / self.episodes, 2),
+            "total_memories_retrieved": total_memories_retrieved,
+            "avg_memories_retrieved": round(total_memories_retrieved / self.episodes, 2),
             "avg_cpu_decision_latency_ms": round(avg_latency, 2),
         }

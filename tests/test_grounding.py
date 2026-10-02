@@ -19,8 +19,11 @@ from mochi.grounding.dataset import (
     ProceduralDatasetGenerator,
     compute_dataset_statistics,
 )
-from mochi.grounding.evaluation import GroundingEvaluator
-from mochi.grounding.teacher import InformationLimitedTeacher
+from mochi.grounding.evaluation import GroundingEvaluator, evaluate_pointer_baselines
+from mochi.grounding.teacher import (
+    InformationLimitedTeacher,
+    InformationLimitedTeacherBrain,
+)
 from mochi.grounding.trainer import SensorimotorTrainer
 from mochi.memory.bank import EngramMemoryBank
 from mochi.perception.observation import Observation, PerceivedEntity
@@ -217,3 +220,107 @@ def test_closed_loop_evaluator_smoke():
     assert "avg_reward_per_episode" in metrics
     assert "invalid_action_rate" in metrics
     assert "avg_cpu_decision_latency_ms" in metrics
+
+
+def test_pointer_baselines_and_slot_imbalance():
+    """Verify pointer baselines detect target slot imbalances and trivial floors."""
+    generator = ProceduralDatasetGenerator(seed=42)
+    samples = generator.generate_curriculum_split(30, split_name="eval_test", seed=42)
+
+    baselines = evaluate_pointer_baselines(samples)
+    assert "always_slot_1" in baselines
+    assert "nearest_entity" in baselines
+    assert "null_aware_nearest" in baselines
+    assert "slot_distribution" in baselines
+    assert baselines["total_samples"] == 30
+    assert 0.0 <= baselines["always_slot_1"] <= 1.0
+
+
+def test_paired_memory_causality_analysis():
+    """Verify paired memory evaluation executes 4 conditions and computes change rates."""
+    brain = get_tiny_test_brain(seed=42)
+    evaluator = GroundingEvaluator(device="cpu")
+
+    generator = ProceduralDatasetGenerator(seed=42)
+    samples = generator.generate_curriculum_split(18, split_name="mem_test", seed=42)
+
+    res = evaluator.evaluate_paired_memory_causality(brain, samples)
+    assert "all_memory_samples" in res
+    assert "memory_conditioned_only" in res
+    assert "counterfactual_only" in res
+
+    all_mem = res["all_memory_samples"]
+    if all_mem["sample_count"] > 0:
+        assert "verb_change_rate_no_mem" in all_mem
+        assert "verb_change_rate_inverted" in all_mem
+        assert "probability_ordering_strict_rate" in all_mem
+        assert "mean_p_target_verb_correct" in all_mem
+
+
+def test_graded_body_sweeps():
+    """Verify continuous fatigue and hunger sweeps execute properly on GroundingEvaluator."""
+    brain = get_tiny_test_brain(seed=42)
+    evaluator = GroundingEvaluator(device="cpu")
+
+    generator = ProceduralDatasetGenerator(seed=42)
+    samples = generator.generate_curriculum_split(18, split_name="sweep_test", seed=42)
+
+    sweeps = evaluator.evaluate_graded_body_sweeps(brain, samples)
+    assert "fatigue_sweep" in sweeps
+    assert "hunger_sweep" in sweeps
+
+    fatigue_res = sweeps["fatigue_sweep"]
+    assert "0.0" in fatigue_res["sweep"]
+    assert "0.95" in fatigue_res["sweep"]
+    assert "mean_p_wait" in fatigue_res["sweep"]["0.95"]
+
+
+def test_information_limited_teacher_exploratory_sampling():
+    """Verify teacher uses bounded exploratory sampling (inspect -> sample) to break infinite LOOK loop."""
+    teacher = InformationLimitedTeacher(hunger_threshold=0.35, eating_range=1.0)
+    teacher.reset()
+
+    # Create unknown entity in reach
+    unknown_ent = PerceivedEntity(
+        id="unknown_berry_1",
+        shape=ShapeType.CIRCLE,
+        color=ColorType.RED,
+        entity_type=EntityType.FOOD,
+        rel_x=0.5,
+        rel_y=0.0,
+        distance=0.5,
+        is_edible=True,
+        is_movable=False,
+        is_inspectable=True,
+    )
+    obs = Observation(
+        body_state=BodyState(energy=0.4, hunger=0.8, fatigue=0.1),
+        perceived_entities=[unknown_ent],
+    )
+
+    # Tick 1: Hungry + Unknown in reach -> First encounter inspects (LOOK)
+    action1, meta1 = teacher.decide(obs, memories=[])
+    assert action1.verb == ActionVerb.LOOK
+    assert action1.target_id == "unknown_berry_1"
+    assert meta1["reason"] == "unknown_entity_inspect"
+
+    # Tick 2: Hungry + Still unknown in reach -> Takes cautious exploratory sample (EAT)
+    action2, meta2 = teacher.decide(obs, memories=[])
+    assert action2.verb == ActionVerb.EAT
+    assert action2.target_id == "unknown_berry_1"
+    assert meta2["reason"] == "exploratory_sample"
+
+
+def test_closed_loop_memory_formation():
+    """Verify ClosedLoopEvaluator writes engrams upon physiological deltas and tracks retrievals."""
+    teacher_brain = InformationLimitedTeacherBrain()
+    evaluator = ClosedLoopEvaluator(episodes=2, max_steps_per_episode=35, base_seed=42)
+    metrics = evaluator.evaluate_controller(
+        teacher_brain, controller_name="TeacherClosedLoop", attach_memory_bank=True
+    )
+
+    assert metrics["episodes_run"] == 2
+    assert metrics["total_memories_written"] > 0
+    assert metrics["avg_memories_formed"] > 0.0
+    assert "total_memories_retrieved" in metrics
+

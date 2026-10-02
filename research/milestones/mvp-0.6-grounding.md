@@ -36,7 +36,7 @@ Specifically, this experiment tests four questions:
 
 ## 3. Repository & Model State
 
-- **Git Commit SHA:** [`0bd32688746cba26ba19d36484e5d6541f5a5286`](https://github.com/anicka-net/mochlings/commit/0bd32688746cba26ba19d36484e5d6541f5a5286)
+- **Git Commit SHA:** [`0bd326833e1058698f9f50caf933b9a9cb040957`](https://github.com/anicka-net/mochlings/commit/0bd326833e1058698f9f50caf933b9a9cb040957)
 - **Base Checkpoints Evaluated:**
   - `qyxu1994/instanton-childes-heavy` (HF Hub, cached locally)
     - Weight Tensor SHA-256: `a46ef8a6c119f7331500303dce2cb934326f71de837637741f683479c9d66d63`
@@ -56,7 +56,7 @@ The experiment enforced strict parameter freezing on the ancestral Transformer:
 
 | Module | Parameters | Trainable? | Status / Description |
 | :--- | :---: | :---: | :--- |
-| **Ancestral Transformer** | **27,369,472** | **No (0%)** | 100% frozen GPT-2 small variant (4 layers, $d_{\text{model}}=512$, 8 heads) |
+| **Ancestral Transformer** | **27,369,472** | **No (0%)** | 100% frozen GPT-2 small variant (6 layers, $d_{\text{model}}=512$, 8 heads, context 512, ~27.4M params) |
 | `BodyPrefixProjector` | 3,584 | Yes | Linear($4 \to 512$) + LayerNorm |
 | `EntityPrefixProjector` | 265,728 | Yes | Shape embed ($4 \times 128$) + Color embed ($4 \times 128$) + Spatial linear ($3 \to 256$) + Out proj + LayerNorm |
 | `MemoryPrefixProjector` | 13,824 | Yes | Linear($23 \to 512$) + LayerNorm |
@@ -253,3 +253,34 @@ To resolve the competing hypotheses explaining the verb routing failure:
    - *Control:* Compare frozen LM, IA³-adapted LM, and unfrozen Layer 3 on the identical 600-sample dataset.
 3. **Experiment E-3 (Language-Mediated Grounding — Training B):**
    - *Question:* Does supplying a natural language communicative prompt (e.g. `"I feel hungry, where is food?"`) activate pretrained attention pathways to route memory and entity information into the output?
+
+---
+
+## 15. MVP-0.6a Evaluation Audit & Confound Resolutions
+
+A subsequent methodological audit (Milestone MVP-0.6a) identified critical confounds in the original MVP-0.6 evaluation protocols and documentation:
+
+### 15.1 Target Pointer Accuracy Confound (Target Slot 1 Imbalance)
+- **Observation:** In the procedural test split, target slot 1 accounted for **85.33%** (128/150) of all sample targets, with slot 0 (null/WAIT) accounting for **6.00%** (9/150). Slots 2+ accounted for only 8.67% of targets combined.
+- **Empirical Baseline:** A trivial heuristic predicting `null_aware_nearest` (slot 0 if WAIT, else slot 1) achieves **91.33% target accuracy** without any model parameters or training.
+- **Correction:** The original reported pointer accuracy of ~90.7%–91.3% was largely an artifact of distance-sorting aligning target entities into slot 1. When evaluated strictly on multi-entity scenes ($\ge 2$ perceived entities) or distractor robustness splits where targets are placed at non-nearest slots, true target pointing accuracy must be evaluated and macro-averaged across unique slot indices.
+
+### 15.2 Memory Sensitivity & Counterfactual Shift Confound
+- **Observation:** In MVP-0.6, memory ablation showed zero action difference ($\Delta_{\text{ablation}} = 0.0000$), yet counterfactual shift rate was reported as ~99%.
+- **Methodological Flaw:** The original counterfactual metric counted *any* action change away from appetitive actions (`EAT`/`APPROACH`) as a counterfactual shift, even if the model fell back to arbitrary actions or stayed at `WAIT`.
+- **Correction:** Paired prediction analysis under 4 controlled conditions (correct memory, ablated memory, outcome-inverted memory, shuffled memory) is required. Valid causal control requires:
+  1. Directional shift specifically toward avoidance (`RETREAT`) on inverted memories;
+  2. Monotonic probability rank ordering: $P(y \mid \text{correct}) > P(y \mid \text{no\_mem}) > P(y \mid \text{inverted})$.
+
+### 15.3 Closed-Loop Memory Formation Disconnection
+- **Observation:** Telemetry in MVP-0.6 reported 0 memories formed across closed-loop episodes.
+- **Root Cause:** The `ClosedLoopEvaluator` instantiated an `EngramMemoryBank` but failed to invoke `SalienceCalculator` and `memory_bank.insert(...)` during the transition loop. No memories were ever written to the bank by construction.
+- **Resolution:** Production salience calculation and engram formation are now integrated into every closed-loop transition, tracking both engrams written and engrams retrieved.
+
+### 15.4 Cold-Start Exploration Policy & Infinite Inspection Loop
+- **Observation:** In cold-start episodes where memory begins empty, the reference teacher policy repeatedly emitted `LOOK` for unknown items in reach. Because `LOOK` never consumed food or produced physiological changes, the creature starved at step 32 in an infinite inspection loop.
+- **Resolution:** Implemented bounded exploratory sampling: an unknown entity in reach is inspected on first encounter (`LOOK`), and if still unknown and the creature remains hungry on the next encounter, the creature takes a cautious exploratory sample (`EAT`) to discover its nutritional affordance and record an engram.
+
+### 15.5 De-Privileging Authorial Reward & Somatic Grounding
+- In adherence to Project Mochi core invariants, exogenous simulator `reward` is classified as researcher telemetry rather than an organism-accessible signal. Future milestones establish endogenous drive deltas and a dedicated `discomfort` (nociception) physiological variable to ground negative conditioning in somatic homeostasis rather than authorial integers.
+

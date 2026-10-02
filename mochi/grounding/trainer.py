@@ -217,55 +217,7 @@ class SensorimotorTrainer:
         disable_memory: bool = False,
     ) -> Dict[str, float]:
         """Evaluate accuracy and breakdowns across samples."""
-        self.brain.eval()
-        if not samples:
-            return {"action_acc": 0.0, "verb_acc": 0.0, "target_acc": 0.0}
-
-        correct_verbs = 0
-        correct_targets = 0
-        correct_actions = 0
-        total = len(samples)
-
-        for s in samples:
-            batch = self.brain.encoder.encode([s.observation])
-            if disable_memory or not s.retrieved_memories:
-                mem_embeds, mem_mask = None, None
-            else:
-                mem_embeds, mem_mask = self.brain.memory_projector.project_engrams(
-                    [s.retrieved_memories],
-                    max_memories=self.brain.max_retrieved_memories,
-                    device=self.device,
-                )
-
-            verb_logits, target_logits, _ = self.brain.forward_prefix_and_text(
-                batch,
-                text_ids=None,
-                memory_embeds=mem_embeds,
-                memory_mask=mem_mask,
-            )
-
-            pred_verb_idx = int(torch.argmax(verb_logits[0]).item())
-            target_verb_idx = self.brain.verb_list.index(s.target_verb)
-
-            pred_slot_idx = int(torch.argmax(target_logits[0]).item())
-            target_slot_idx = s.target_slot
-
-            v_ok = (pred_verb_idx == target_verb_idx)
-            t_ok = (pred_slot_idx == target_slot_idx)
-
-            if v_ok:
-                correct_verbs += 1
-            if t_ok:
-                correct_targets += 1
-            if v_ok and t_ok:
-                correct_actions += 1
-
-        return {
-            "verb_acc": round(correct_verbs / total, 4),
-            "target_acc": round(correct_targets / total, 4),
-            "action_acc": round(correct_actions / total, 4),
-            "total_samples": total,
-        }
+        return self.brain.evaluate(samples, disable_memory=disable_memory)
 
     def save_bridge_checkpoint(self, filepath: str | Path, extra_meta: Optional[Dict[str, Any]] = None) -> None:
         """Save ONLY trainable sensorimotor bridge weights without duplicating 27M ancestor."""
@@ -294,23 +246,4 @@ class SensorimotorTrainer:
 
     def load_bridge_checkpoint(self, filepath: str | Path) -> None:
         """Load trainable bridge weights into the brain."""
-        state = torch.load(filepath, map_location=self.device, weights_only=False)
-
-        # Invariant: Never silently load a checkpoint meant for a different ancestor
-        if "ancestor_model_name" in state:
-            expected = state["ancestor_model_name"]
-            if expected != self.brain.model_name and self.brain.model_name != "custom-config" and expected != "custom-config":
-                raise ValueError(
-                    f"CRITICAL MISMATCH: Checkpoint was trained for ancestor '{expected}', "
-                    f"but current brain is using '{self.brain.model_name}'!"
-                )
-
-        self.brain.body_projector.load_state_dict(state["body_projector"])
-        self.brain.entity_projector.load_state_dict(state["entity_projector"])
-        self.brain.memory_projector.load_state_dict(state["memory_projector"])
-        self.brain.verb_head.load_state_dict(state["verb_head"])
-        self.brain.target_query_proj.load_state_dict(state["target_query_proj"])
-        self.brain.target_entity_proj.load_state_dict(state["target_entity_proj"])
-        self.brain.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
-        self.brain.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
-        self.brain.eval()
+        self.brain.load_bridge_checkpoint(filepath, map_location=self.device)

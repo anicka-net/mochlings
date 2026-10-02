@@ -1,7 +1,7 @@
 {
   "milestone": "MVP-0.6",
   "experiment_name": "frozen_ancestor_sensorimotor_grounding",
-  "commit_sha": "0bd32688746cba26ba19d36484e5d6541f5a5286",
+  "commit_sha": "0bd326833e1058698f9f50caf933b9a9cb040957",
   "timestamp_iso": "2026-10-02T19:55:00+02:00",
   "execution_environment": {
     "os": "Linux x86_64",
