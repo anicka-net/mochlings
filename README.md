@@ -2,8 +2,8 @@
 
 A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996).
 
-> **Status:** MVP-0 Complete  
-> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, and scientific 7-dimension audit telemetry.
+> **Status:** MVP-0 & MVP-0.4 Complete  
+> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, and causal ancestral LM evaluation suite.
 
 ---
 
@@ -20,6 +20,8 @@ A Mochling is an autonomous artificial organism governed by grounded perception,
 - PyTorch >= 2.0
 - NumPy >= 1.24
 - Pydantic >= 2.0
+- Transformers >= 4.40
+- Safetensors >= 0.4
 - Pytest (for running tests)
 
 ### Environment Setup
@@ -46,14 +48,29 @@ or via `uv`:
 ```bash
 uv run pytest
 ```
-All 28 automated unit and integration tests execute in under 2 seconds.
+All 37 automated unit and integration tests execute in under 4 seconds on CPU.
 
 ### Running the CPU Inference Benchmark
 Measure CPU forward-pass latencies, parameter counts, and cognitive tick throughput:
 ```bash
-python3 -m mochi.benchmarks.cpu_benchmark
-# or via console script:
+# Non-causal reactive transformer benchmark:
 mochi-benchmark --threads 4
+
+# Pretrained causal BabyLM autoregressive benchmark:
+mochi-causal-benchmark --threads 4
+```
+
+### Pre-Training Language & Representation Evaluation
+Evaluate causal ancestral language models before embodied grounding:
+```bash
+# Language sanity perplexity across 7 curated categories:
+mochi-eval --model-id qyxu1994/instanton-childes-heavy
+
+# Intermediate representation probing (LOOCV linear probe & cosine geometry):
+mochi-probe --model-id qyxu1994/instanton-childes-heavy --layer 4
+
+# Residual stream activation steering with matched controls:
+mochi-steer --model-id qyxu1994/instanton-childes-heavy --alpha 3.0
 ```
 
 ### Running the Headless Demo
@@ -80,12 +97,15 @@ mochi-demo --seed 42 --steps 20 --save-log runs/episode_audit.jsonl
 
 ## 3. Architecture Overview
 
-The codebase maintains strict hard boundaries across eight decoupled subsystems:
+The codebase maintains strict hard boundaries across decoupled subsystems:
 
 1. **World Simulation (`mochi.sim`):** Deterministic 2D continuous space managing positions, entities, and physical transitions under explicit integer seeds.
-2. **Sensory Encoding (`mochi.perception`):** Filters world state through creature perceptual limits (distance, occlusion) into structured categorical and numerical slot tensors. Zero narrative English prose.
+2. **Sensory Encoding (`mochi.perception`):** Filters world state through creature perceptual limits (distance, occlusion) into structured categorical and numerical slot tensors. Zero narrative English prose. Privileged simulator truth is strictly excluded from neural inputs.
 3. **Physiology / Body State (`mochi.physiology`):** Independent homeostatic state machine (`energy`, `hunger`, `fatigue`, `curiosity`). The brain observes bodily state but cannot mutate it directly.
-4. **Brain / Model Controller (`mochi.brain`):** Modular controller interface (`BrainInterface`). Implements `MochiTransformerBrain` (PyTorch multi-slot Transformer) and `HeuristicBrain` (interpretable baseline).
+4. **Brain / Model Controller (`mochi.brain`):** Modular controller interface (`BrainInterface`). Implements:
+   - `MochiTransformerBrain`: Reactive non-linguistic multi-slot Transformer baseline.
+   - `MochiCausalBrain`: Causal ancestral BabyLM controller combining structured sensor/body prefix embeddings, rolling dialogue context, and constrained motor action query.
+   - `HeuristicBrain`: Interpretable rule baseline.
 5. **Action Validation & Dispatch (`mochi.actions`):** Strongly-typed action schema (`LOOK`, `APPROACH`, `RETREAT`, `EAT`, `WAIT`). Simulation validates affordances and proximity; illegal actions are safely clamped to `WAIT` and logged.
 6. **Experiment Runner (`mochi.runner`):** Coordinates deterministic stepping, multi-seed trials, and batch evaluations.
 7. **Logging & Telemetry (`mochi.logging`):** Rigorously logs 7 separate dimensions per tick (World State, Sensory Observation, Body State, Model Input, Proposed Action, Executed Action, Outcome/Reward).
@@ -93,7 +113,9 @@ The codebase maintains strict hard boundaries across eight decoupled subsystems:
 
 ---
 
-## 4. Documentation & Research Invariants
+## 4. Documentation & Research Notes
 
 - [AGENTS.md](AGENTS.md): Binding architectural invariants and development rules for future coding agents.
 - [docs/architecture.md](docs/architecture.md): Architectural design document, critical review of the spec, and milestone checklist.
+- [docs/causal_ancestral_models.md](docs/causal_ancestral_models.md): Detailed research evaluation of BabyLM 2026 causal models (CPU benchmarks, perplexity, probing, steering, prefix design).
+- [docs/licensing_third_party.md](docs/licensing_third_party.md): Third-party model licenses and dataset governance.
