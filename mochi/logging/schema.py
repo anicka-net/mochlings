@@ -28,9 +28,10 @@ class StepRecord:
     proposed_action: Dict[str, Any]
     executed_action: Dict[str, Any]
     outcome: Dict[str, Any]
+    memory_state: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        res = {
             "tick": self.tick,
             "world_state": self.world_state,
             "sensory_observation": self.sensory_observation,
@@ -40,6 +41,9 @@ class StepRecord:
             "executed_action": self.executed_action,
             "outcome": self.outcome,
         }
+        if self.memory_state is not None:
+            res["memory_state"] = self.memory_state
+        return res
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> StepRecord:
@@ -52,4 +56,6 @@ class StepRecord:
             proposed_action=data["proposed_action"],
             executed_action=data["executed_action"],
             outcome=data["outcome"],
+            memory_state=data.get("memory_state"),
         )
+

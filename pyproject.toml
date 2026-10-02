@@ -28,6 +28,7 @@ mochi-eval = "mochi.evaluation.language_sanity:main"
 mochi-causal-benchmark = "mochi.benchmarks.causal_cpu_benchmark:main"
 mochi-probe = "mochi.evaluation.representation_probing:main"
 mochi-steer = "mochi.evaluation.activation_steering:main"
+mochi-memory-benchmark = "mochi.benchmarks.memory_cpu_benchmark:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

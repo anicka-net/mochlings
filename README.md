@@ -2,8 +2,8 @@
 
 A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996).
 
-> **Status:** MVP-0 & MVP-0.4 Complete  
-> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, and causal ancestral LM evaluation suite.
+> **Status:** MVP-0, MVP-0.4 & MVP-0.5 Complete  
+> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, causal ancestral LM evaluation suite, and episodic memory bank (`EngramMemoryBank`).
 
 ---
 
@@ -48,16 +48,19 @@ or via `uv`:
 ```bash
 uv run pytest
 ```
-All 37 automated unit and integration tests execute in under 4 seconds on CPU.
+All 47 automated unit and integration tests execute in ~5 seconds on CPU.
 
-### Running the CPU Inference Benchmark
-Measure CPU forward-pass latencies, parameter counts, and cognitive tick throughput:
+### Running the CPU Inference & Memory Benchmarks
+Measure CPU forward-pass latencies, parameter counts, cognitive tick throughput, and memory bank retrieval:
 ```bash
 # Non-causal reactive transformer benchmark:
 mochi-benchmark --threads 4
 
 # Pretrained causal BabyLM autoregressive benchmark:
 mochi-causal-benchmark --threads 4
+
+# Episodic memory bank retrieval & consolidation benchmark:
+mochi-memory-benchmark
 ```
 
 ### Pre-Training Language & Representation Evaluation
@@ -108,8 +111,9 @@ The codebase maintains strict hard boundaries across decoupled subsystems:
    - `HeuristicBrain`: Interpretable rule baseline.
 5. **Action Validation & Dispatch (`mochi.actions`):** Strongly-typed action schema (`LOOK`, `APPROACH`, `RETREAT`, `EAT`, `WAIT`). Simulation validates affordances and proximity; illegal actions are safely clamped to `WAIT` and logged.
 6. **Experiment Runner (`mochi.runner`):** Coordinates deterministic stepping, multi-seed trials, and batch evaluations.
-7. **Logging & Telemetry (`mochi.logging`):** Rigorously logs 7 separate dimensions per tick (World State, Sensory Observation, Body State, Model Input, Proposed Action, Executed Action, Outcome/Reward).
+7. **Logging & Telemetry (`mochi.logging`):** Rigorously logs 7 separate dimensions per tick (World State, Sensory Observation, Body State, Model Input, Proposed Action, Executed Action, Outcome/Reward) plus episodic memory retrieval state.
 8. **Client / Visualizer (`mochi.demo`):** Headless ASCII inspection displaying 2D spatial maps, body gauges, action dispatches, and summary metrics.
+9. **Episodic Memory (`mochi.memory`):** Sparse, content-addressable memory bank (`EngramMemoryBank`) providing one-shot experience retention without weight updates, vectorized CPU retrieval (<100 µs), salience-governed writing, and sleep consolidation.
 
 ---
 
