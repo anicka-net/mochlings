@@ -161,23 +161,32 @@ def run_full_steering_battery(
 ) -> Dict[str, Any]:
     """Run steering experiment comparing targeted intervention against matched controls."""
     if alphas is None:
-        alphas = [0.0, 1.0, 3.0]
+        alphas = [0.5, 1.0, 3.0, 5.0]
 
     classes = PROBING_DATASETS[concept]
     class_names = list(classes.keys())
     pos_reps = extract_hidden_representations(model, tokenizer, classes[class_names[0]], layer_idx=layer_idx, device=device)
     neg_reps = extract_hidden_representations(model, tokenizer, classes[class_names[1]], layer_idx=layer_idx, device=device)
 
-    # 1. Target Concept Direction
+    # 1. Target concept direction. extract_hidden_representations interprets
+    # layer_idx as a Transformer block index, matching ActivationSteeringHook.
     true_direction = compute_mean_difference_vector(pos_reps, neg_reps)
 
-    # 2. Control 1: Random Direction with equal L2 norm
-    torch.manual_seed(12345)
-    random_dir = torch.randn_like(true_direction)
-    random_dir = (random_dir / torch.norm(random_dir)) * torch.norm(true_direction)
-
-    # 3. Control 2: Shuffled Labels Direction
+    # 2. Label-shuffled control direction.
     shuffled_dir = compute_shuffled_control_vector(pos_reps, neg_reps, seed=42)
+
+    # 3. Multiple random-direction controls. The hook normalizes every vector
+    # before applying alpha, so these controls are matched on intervention norm.
+    random_directions = []
+    for seed in range(8):
+        generator = torch.Generator(device="cpu")
+        generator.manual_seed(12345 + seed)
+        random_dir = torch.randn(
+            true_direction.shape,
+            generator=generator,
+            dtype=true_direction.dtype,
+        )
+        random_directions.append(random_dir)
 
     eval_prompts = STEERING_EVAL_PROMPTS.get(concept, [
         "Looking forward, I decide to",
@@ -194,24 +203,45 @@ def run_full_steering_battery(
     baseline_out = evaluate_steering_intervention(model, tokenizer, eval_prompts, steering_vec=None, alpha=0.0, device=device)
     results["interventions"]["baseline"] = baseline_out
 
-    # Evaluate Targeted Steering across alphas
+    # Evaluate targeted steering and matched controls at the SAME alphas.
+    # This harness records generations; semantic specificity still requires a
+    # quantitative scorer or blinded human labels and must not be inferred from
+    # a few cherry-picked examples.
     for a in alphas:
         if a == 0.0:
             continue
-        out_pos = evaluate_steering_intervention(model, tokenizer, eval_prompts, steering_vec=true_direction, layer_idx=layer_idx, alpha=a, device=device)
-        out_neg = evaluate_steering_intervention(model, tokenizer, eval_prompts, steering_vec=-true_direction, layer_idx=layer_idx, alpha=a, device=device)
+
+        out_pos = evaluate_steering_intervention(
+            model, tokenizer, eval_prompts,
+            steering_vec=true_direction, layer_idx=layer_idx, alpha=a, device=device
+        )
+        out_neg = evaluate_steering_intervention(
+            model, tokenizer, eval_prompts,
+            steering_vec=-true_direction, layer_idx=layer_idx, alpha=a, device=device
+        )
         results["interventions"][f"steer_+{class_names[0]}_alpha_{a}"] = out_pos
         results["interventions"][f"steer_+{class_names[1]}_alpha_{a}"] = out_neg
 
-    # Evaluate Controls at alpha = 2.0
-    control_alpha = 2.0
-    results["interventions"]["control_random_direction"] = evaluate_steering_intervention(
-        model, tokenizer, eval_prompts, steering_vec=random_dir, layer_idx=layer_idx, alpha=control_alpha, device=device
-    )
-    results["interventions"]["control_shuffled_labels"] = evaluate_steering_intervention(
-        model, tokenizer, eval_prompts, steering_vec=shuffled_dir, layer_idx=layer_idx, alpha=control_alpha, device=device
-    )
+        results["interventions"][f"control_shuffled_labels_alpha_{a}"] = (
+            evaluate_steering_intervention(
+                model, tokenizer, eval_prompts,
+                steering_vec=shuffled_dir, layer_idx=layer_idx, alpha=a, device=device
+            )
+        )
 
+        for idx, random_dir in enumerate(random_directions):
+            results["interventions"][f"control_random_{idx}_alpha_{a}"] = (
+                evaluate_steering_intervention(
+                    model, tokenizer, eval_prompts,
+                    steering_vec=random_dir, layer_idx=layer_idx, alpha=a, device=device
+                )
+            )
+
+    results["limitations"] = (
+        "Generated examples are qualitative diagnostics only. Claiming semantic "
+        "specificity requires a quantitative semantic scorer or blinded labels "
+        "and comparison against the distribution of matched random controls."
+    )
     return results
 
 
