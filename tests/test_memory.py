@@ -117,7 +117,8 @@ def test_memory_bank_vectorized_retrieval_and_reinforcement():
     e_y = Engram.create(key=key_y, content=content, metadata=EngramMetadata(timestamp=2, strength=0.5), engram_id="target_y")
     bank.insert(e_y)
 
-    # Query with direction close to +X
+    # Query with direction close to +X. Pure retrieval must not itself
+    # reinforce a memory merely because it appeared in top-k search.
     query = [0.9] + [0.1] * 14
     retrieved = bank.retrieve(query, top_k=1, current_tick=10)
 
@@ -125,9 +126,15 @@ def test_memory_bank_vectorized_retrieval_and_reinforcement():
     best_engram, sim = retrieved[0]
     assert best_engram.id == "target_x"
     assert sim > 0.8
-    assert best_engram.metadata.retrieval_count == 1
-    assert best_engram.metadata.last_retrieved_tick == 10
-    assert best_engram.metadata.strength == pytest.approx(0.6, abs=1e-3)  # 0.5 + 0.1 reinforcement
+    assert best_engram.metadata.retrieval_count == 0
+    assert best_engram.metadata.last_retrieved_tick is None
+    assert best_engram.metadata.strength == pytest.approx(0.5, abs=1e-3)
+
+    # Explicit rehearsal/use may reinforce it.
+    reinforced = bank.retrieve(query, top_k=1, current_tick=10, reinforce=True)
+    assert reinforced[0][0].metadata.retrieval_count == 1
+    assert reinforced[0][0].metadata.last_retrieved_tick == 10
+    assert reinforced[0][0].metadata.strength == pytest.approx(0.6, abs=1e-3)
 
 
 def test_memory_bank_decay_and_pruning():
@@ -179,6 +186,102 @@ def test_sleep_consolidation_merging_and_reinforcement():
     assert remaining.metadata.strength == pytest.approx(0.9, abs=1e-3)  # 0.7 + 0.2 boost
     assert remaining.metadata.consolidation_state == ConsolidationState.CONSOLIDATED
 
+
+
+def test_sleep_does_not_merge_similar_cues_with_conflicting_outcomes():
+    """Same-looking cue with opposite outcomes must remain two memories."""
+    bank = EngramMemoryBank(capacity=10)
+
+    good = _make_dummy_engram(
+        "good", 0.5, strength=0.7, action="eat", delta_hunger=-0.4, timestamp=1
+    )
+    bad = _make_dummy_engram(
+        "bad", 0.5, strength=0.7, action="eat", delta_hunger=0.4, timestamp=2
+    )
+    # Make retrieval cues deliberately identical.
+    bad.key = list(good.key)
+    good.content.outcome_delta["reward"] = 1.0
+    bad.content.outcome_delta["reward"] = -1.0
+
+    bank.insert(good)
+    bank.insert(bad)
+    report = bank.sleep_consolidate(merge_similarity_threshold=0.95)
+
+    assert report["merged_count"] == 0
+    assert {e.id for e in bank.engrams} == {"good", "bad"}
+
+
+def test_retrieval_key_fallback_uses_nearest_entity_not_list_order():
+    """Memory cue selection must not depend on simulator insertion order."""
+    body = BodyState(energy=0.5, hunger=0.5, fatigue=0.1, curiosity=0.2)
+
+    near = PerceivedEntity(
+        id="near",
+        shape=ShapeType.CIRCLE,
+        color=ColorType.RED,
+        entity_type=EntityType.TOY,
+        rel_x=0.5,
+        rel_y=0.0,
+        distance=0.5,
+        is_edible=False,
+        is_movable=True,
+        is_inspectable=True,
+    )
+    far = PerceivedEntity(
+        id="far",
+        shape=ShapeType.STAR,
+        color=ColorType.BLUE,
+        entity_type=EntityType.TOY,
+        rel_x=5.0,
+        rel_y=0.0,
+        distance=5.0,
+        is_edible=False,
+        is_movable=True,
+        is_inspectable=True,
+    )
+
+    key_a = build_retrieval_key(
+        Observation(body_state=body, perceived_entities=[far, near])
+    )
+    key_b = build_retrieval_key(
+        Observation(body_state=body, perceived_entities=[near, far])
+    )
+    assert torch.allclose(torch.tensor(key_a), torch.tensor(key_b), atol=1e-7)
+
+
+def test_memory_slot_positions_are_stable_when_no_memory_is_retrieved():
+    """Memory ablations must not shift GPT-2 absolute positions downstream."""
+    cfg = GPT2Config(vocab_size=100, n_positions=128, n_embd=64, n_layer=2, n_head=2)
+    brain = MochiCausalBrain(config=cfg, max_entities=4, device="cpu", seed=42)
+
+    obs = Observation(body_state=BodyState(), perceived_entities=[])
+    batch = brain.encoder.encode([obs])
+
+    _, _, hidden_without_memory = brain.forward_prefix_and_text(batch)
+
+    empty_embeds, empty_mask = brain.memory_projector.project_engrams(
+        [[]],
+        max_memories=brain.max_retrieved_memories,
+        device="cpu",
+    )
+    _, _, hidden_with_empty_slots = brain.forward_prefix_and_text(
+        batch,
+        memory_embeds=empty_embeds,
+        memory_mask=empty_mask,
+    )
+
+    assert hidden_without_memory.shape[1] == hidden_with_empty_slots.shape[1]
+    expected_len = 1 + brain.max_entities + brain.max_retrieved_memories + 1
+    assert hidden_without_memory.shape[1] == expected_len
+
+
+def test_memory_bank_ids_are_deterministic_and_survive_serialization():
+    bank = EngramMemoryBank(capacity=10)
+    assert bank.allocate_id() == "eng_00000000"
+    assert bank.allocate_id() == "eng_00000001"
+
+    restored = EngramMemoryBank.from_dict(bank.to_dict())
+    assert restored.allocate_id() == "eng_00000002"
 
 def test_salience_calculator_signals_and_reasons():
     """Salience calculator responds to drive changes, outcomes, and logs reasons."""
