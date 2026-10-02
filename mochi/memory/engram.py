@@ -69,7 +69,7 @@ class EngramContent:
         # 3. Action verb one-hot (5 dims)
         v_vec = [0.0] * len(ActionVerb)
         try:
-            verb_enum = ActionVerb(self.action_verb)
+            verb_enum = ActionVerb(self.action_verb.lower())
             v_idx = list(ActionVerb).index(verb_enum)
             v_vec[v_idx] = 1.0
         except (ValueError, KeyError):
@@ -199,27 +199,68 @@ class Engram:
         )
 
 
+def build_perceptual_features(
+    entity: Optional[PerceivedEntity],
+    max_distance: float = 15.0,
+) -> List[float]:
+    """Return the raw 11-dim observable feature payload stored in an engram.
+
+    Geometry is normalized to the same rough scale as categorical/body features
+    so distance does not dominate cosine retrieval merely by being numerically
+    larger.
+    """
+    if entity is None:
+        return [0.0] * 11
+
+    shape_vec = [1.0 if entity.shape == s else 0.0 for s in ShapeType]
+    color_vec = [1.0 if entity.color == c else 0.0 for c in ColorType]
+    scale = max(max_distance, 1e-6)
+    geom_vec = [
+        float(entity.rel_x) / scale,
+        float(entity.rel_y) / scale,
+        float(entity.distance) / scale,
+    ]
+    return shape_vec + color_vec + geom_vec
+
+
+def select_memory_cue_entity(
+    observation: Observation,
+    target_entity: Optional[PerceivedEntity] = None,
+) -> Optional[PerceivedEntity]:
+    """Choose the entity used as an episodic retrieval cue.
+
+    Explicit callers (for example, post-action memory writes) win. Otherwise
+    prefer the currently attended entity if it is still visible, then fall back
+    to the nearest visible entity. This avoids dependence on simulator insertion
+    order.
+    """
+    if target_entity is not None:
+        return target_entity
+
+    if observation.attended_target_id is not None:
+        for entity in observation.perceived_entities:
+            if entity.id == observation.attended_target_id:
+                return entity
+
+    if observation.perceived_entities:
+        return min(observation.perceived_entities, key=lambda entity: entity.distance)
+
+    return None
+
+
 def build_retrieval_key(
     observation: Observation,
     target_entity: Optional[PerceivedEntity] = None,
+    max_distance: float = 15.0,
 ) -> List[float]:
     """Construct an unprivileged 15-dim normalized retrieval key.
 
-    Combines:
-    - 11-dim observable sensory cues of attended / nearest entity (shape, color, geometry);
-    - 4-dim normalized internal body state (energy, hunger, fatigue, curiosity).
+    Combines observable sensory cues of the selected/nearest entity with current
+    body state. The key is for retrieval only; engram content stores the
+    unnormalized structured payload separately.
     """
-    ent = target_entity
-    if ent is None and observation.perceived_entities:
-        ent = observation.perceived_entities[0]
-
-    if ent is not None:
-        shape_vec = [1.0 if ent.shape == s else 0.0 for s in ShapeType]
-        color_vec = [1.0 if ent.color == c else 0.0 for c in ColorType]
-        geom_vec = [float(ent.rel_x), float(ent.rel_y), float(ent.distance)]
-        p_vec = shape_vec + color_vec + geom_vec
-    else:
-        p_vec = [0.0] * 11
+    ent = select_memory_cue_entity(observation, target_entity=target_entity)
+    p_vec = build_perceptual_features(ent, max_distance=max_distance)
 
     b_vec = [
         float(observation.body_state.energy),
