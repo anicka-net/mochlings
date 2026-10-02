@@ -10,7 +10,10 @@ from mochi.evaluation.activation_steering import (
     evaluate_steering_intervention,
 )
 from mochi.evaluation.language_sanity import evaluate_language_sanity
-from mochi.evaluation.representation_probing import evaluate_probe
+from mochi.evaluation.representation_probing import (
+    evaluate_probe,
+    extract_hidden_representations,
+)
 
 
 def get_mock_model_and_tokenizer():
@@ -61,8 +64,10 @@ def test_language_sanity_offline():
 
     res = evaluate_language_sanity(model, tokenizer, prompts_data=prompts, device="cpu", max_gen_tokens=4)
 
-    assert "overall_avg_loss" in res
-    assert "overall_perplexity" in res
+    assert "overall_conditional_target_avg_loss" in res
+    assert "overall_conditional_target_perplexity" in res
+    assert "overall_prompt_perplexity" in res
+    assert res["target_token_count"] > 0
     assert "test_category" in res["categories"]
     assert len(res["categories"]["test_category"]["samples"]) == 2
 
@@ -78,8 +83,41 @@ def test_evaluate_probe_math():
 
     assert stats["held_out_accuracy"] >= 0.875
     assert stats["centroid_cosine_similarity"] < 0.0
+    assert stats["chance_accuracy"] == 0.5
+    assert stats["permutation_p_value"] <= 0.05
     assert stats["total_samples"] == 16
 
+
+
+
+def test_hidden_state_layer_index_matches_transformer_block_output():
+    """Probe layer index 0 must mean GPT-2 block 0, not embedding output."""
+    model, _ = get_mock_model_and_tokenizer()
+    model.eval()
+
+    class MappingBatch(dict):
+        def to(self, device):
+            for key, value in list(self.items()):
+                self[key] = value.to(device)
+            return self
+
+    class MappingTokenizer:
+        def __call__(self, text, return_tensors="pt"):
+            return MappingBatch(
+                {"input_ids": torch.tensor([[1, 2, 3, 4]], dtype=torch.long)}
+            )
+
+    tokenizer = MappingTokenizer()
+    reps = extract_hidden_representations(
+        model, tokenizer, ["test"], layer_idx=0, device="cpu"
+    )
+
+    inputs = tokenizer("test").to("cpu")
+    with torch.no_grad():
+        out = model(**inputs, output_hidden_states=True)
+
+    expected = out.hidden_states[1][0, -1, :]
+    assert torch.allclose(reps[0], expected)
 
 def test_steering_hook_and_controls():
     """Verify ActivationSteeringHook modifies activations and safely detaches."""
