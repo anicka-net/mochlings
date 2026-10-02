@@ -22,6 +22,7 @@ Code must strictly respect the separation between these 8 subsystems:
 2. **Sensory Encoding (`mochi.perception`):**
    - Filters world state through creature perception limits (distance, occlusions, fields of view).
    - Produces structured numerical and categorical slots, never narrative English prose (no "You see a blue berry in front of you").
+   - **No privileged-label leakage:** learned controllers must not receive simulator-semantic answer keys such as `EntityType.FOOD`, `is_edible`, nutrition, object names, or other hidden affordance truth unless an experiment explicitly studies privileged information. They must infer useful properties from observable cues and interaction outcomes. Privileged heuristic/oracle baselines may use such fields only when clearly labelled as such.
 3. **Physiology / Body State (`mochi.physiology`):**
    - Internal state variables (energy, hunger, fatigue, curiosity).
    - Evolves through deterministic autonomous biological dynamics.
@@ -72,6 +73,8 @@ Code must strictly respect the separation between these 8 subsystems:
 2. **Schema Enforcement:** All actions between brain and environment must pass through validated typed schemas (Pydantic / dataclasses).
 3. **No Unapproved Dependencies:** Do not add heavy external frameworks or network-dependent services without explicit architectural review. Keep dependencies minimal (`torch`, `numpy`, `pydantic`, `pytest`).
 4. **Deterministic Reproducibility:** Every simulation run and test must be repeatable given an explicit seed.
+5. **Learning Integrity:** Behavioural success is not sufficient if it can be explained by leaked labels, slot identity, fixed object IDs, or other shortcuts. Training/evaluation splits must include counterfactual and held-out combinations that detect shortcut learning.
+6. **Baseline Honesty:** `MochiTransformerBrain` is currently a reactive, memoryless MVP-0 controller. Preserve it as a baseline/ablation; do not silently treat it as the final language-capable ancestral Mochling architecture.
 
 ---
 
