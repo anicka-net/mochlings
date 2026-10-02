@@ -399,6 +399,86 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.load_state_dict(state)
         self.to(self.device)
 
+    def load_bridge_checkpoint(
+        self, filepath: str | Path, map_location: Optional[str | torch.device] = None
+    ) -> None:
+        """Load trainable bridge weights into the brain."""
+        loc = map_location if map_location is not None else self.device
+        state = torch.load(filepath, map_location=loc, weights_only=False)
+
+        # Invariant: Never silently load a checkpoint meant for a different ancestor
+        if "ancestor_model_name" in state:
+            expected = state["ancestor_model_name"]
+            if expected != self.model_name and self.model_name != "custom-config" and expected != "custom-config":
+                raise ValueError(
+                    f"CRITICAL MISMATCH: Checkpoint was trained for ancestor '{expected}', "
+                    f"but current brain is using '{self.model_name}'!"
+                )
+
+        self.body_projector.load_state_dict(state["body_projector"])
+        self.entity_projector.load_state_dict(state["entity_projector"])
+        self.memory_projector.load_state_dict(state["memory_projector"])
+        self.verb_head.load_state_dict(state["verb_head"])
+        self.target_query_proj.load_state_dict(state["target_query_proj"])
+        self.target_entity_proj.load_state_dict(state["target_entity_proj"])
+        self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
+        self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
+        self.eval()
+
+    def evaluate(
+        self, samples: List[Any], disable_memory: bool = False
+    ) -> Dict[str, float]:
+        """Evaluate accuracy across a list of GroundingSamples."""
+        self.eval()
+        if not samples:
+            return {"action_acc": 0.0, "verb_acc": 0.0, "target_acc": 0.0, "total_samples": 0}
+
+        correct_verbs = 0
+        correct_targets = 0
+        correct_actions = 0
+        total = len(samples)
+
+        for s in samples:
+            batch = self.encoder.encode([s.observation])
+            if disable_memory or not s.retrieved_memories:
+                mem_embeds, mem_mask = None, None
+            else:
+                mem_embeds, mem_mask = self.memory_projector.project_engrams(
+                    [s.retrieved_memories],
+                    max_memories=self.max_retrieved_memories,
+                    device=self.device,
+                )
+
+            verb_logits, target_logits, _ = self.forward_prefix_and_text(
+                batch,
+                text_ids=None,
+                memory_embeds=mem_embeds,
+                memory_mask=mem_mask,
+            )
+
+            pred_verb_idx = int(torch.argmax(verb_logits[0]).item())
+            target_verb_idx = self.verb_list.index(s.target_verb)
+
+            pred_slot_idx = int(torch.argmax(target_logits[0]).item())
+            target_slot_idx = s.target_slot
+
+            v_ok = (pred_verb_idx == target_verb_idx)
+            t_ok = (pred_slot_idx == target_slot_idx)
+
+            if v_ok:
+                correct_verbs += 1
+            if t_ok:
+                correct_targets += 1
+            if v_ok and t_ok:
+                correct_actions += 1
+
+        return {
+            "verb_acc": round(correct_verbs / total, 4),
+            "target_acc": round(correct_targets / total, 4),
+            "action_acc": round(correct_actions / total, 4),
+            "total_samples": total,
+        }
+
     def get_last_memory_state(self) -> Optional[Dict[str, Any]]:
         """Return the episodic memory retrieval state from the last decision tick."""
         return self.last_memory_state

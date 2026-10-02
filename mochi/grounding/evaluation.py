@@ -21,11 +21,152 @@ from mochi.memory.engram import Engram
 from mochi.perception.observation import Observation, PerceivedEntity
 
 
+def evaluate_pointer_baselines(samples: List[GroundingSample]) -> Dict[str, Any]:
+    """Compute heuristic and trivial pointer baselines to establish empirical chance floors."""
+    if not samples:
+        return {
+            "total_samples": 0,
+            "always_slot_1": 0.0,
+            "nearest_entity": 0.0,
+            "null_aware_nearest": 0.0,
+            "slot_distribution": {},
+            "multi_entity_count": 0,
+            "multi_entity_fraction": 0.0,
+        }
+
+    total = len(samples)
+    slot_1_hits = 0
+    nearest_hits = 0
+    null_aware_hits = 0
+    slot_counts: Dict[int, int] = {}
+    multi_count = 0
+
+    for s in samples:
+        slot_counts[s.target_slot] = slot_counts.get(s.target_slot, 0) + 1
+        num_ents = len(s.observation.perceived_entities)
+        if num_ents >= 2:
+            multi_count += 1
+
+        # Baseline 1: Always predict slot 1
+        if s.target_slot == 1:
+            slot_1_hits += 1
+
+        # Baseline 2: Nearest entity if any entity present, else slot 0
+        pred_nearest = 1 if num_ents > 0 else 0
+        if pred_nearest == s.target_slot:
+            nearest_hits += 1
+
+        # Baseline 3: Null-aware nearest: predict slot 0 if target verb is WAIT, else nearest (1 if entities else 0)
+        pred_null_aware = 0 if s.target_verb == ActionVerb.WAIT else (1 if num_ents > 0 else 0)
+        if pred_null_aware == s.target_slot:
+            null_aware_hits += 1
+
+    return {
+        "total_samples": total,
+        "always_slot_1": round(slot_1_hits / total, 4),
+        "nearest_entity": round(nearest_hits / total, 4),
+        "null_aware_nearest": round(null_aware_hits / total, 4),
+        "slot_distribution": {k: round(v / total, 4) for k, v in sorted(slot_counts.items())},
+        "multi_entity_count": multi_count,
+        "multi_entity_fraction": round(multi_count / total, 4),
+    }
+
+
+def _invert_engram(orig: Engram) -> Engram:
+    """Create an outcome-inverted copy of an engram for counterfactual testing."""
+    cf_content = copy.deepcopy(orig.content)
+    r = cf_content.outcome_delta.get("reward", 0.0)
+    dh = cf_content.outcome_delta.get("delta_hunger", 0.0)
+    if r > 0.0 or dh <= -0.15:
+        cf_content.outcome_delta = {"delta_energy": -0.3, "delta_hunger": 0.2, "reward": -1.0}
+    else:
+        cf_content.outcome_delta = {"delta_energy": 0.3, "delta_hunger": -0.3, "reward": 1.0}
+    return Engram.create(
+        key=orig.key,
+        content=cf_content,
+        metadata=orig.metadata,
+        engram_id=f"inv_{orig.id}",
+    )
+
+
+def _shuffle_engram(orig: Engram) -> Engram:
+    """Create a perceptually scrambled / mismatched copy of an engram."""
+    shuf_content = copy.deepcopy(orig.content)
+    feats = list(shuf_content.perceptual_features)
+    if len(feats) >= 8:
+        feats[0:4] = feats[2:4] + feats[0:2]
+        feats[4:8] = feats[6:8] + feats[4:6]
+    shuf_content.perceptual_features = feats
+    return Engram.create(
+        key=orig.key,
+        content=shuf_content,
+        metadata=orig.metadata,
+        engram_id=f"shuf_{orig.id}",
+    )
+
+
 class GroundingEvaluator:
     """Evaluates grounded sensorimotor capabilities, memory sensitivity, and shortcut invariance."""
 
     def __init__(self, device: str | torch.device = "cpu") -> None:
         self.device = torch.device(device)
+
+    def evaluate_pointer_baselines(self, samples: List[GroundingSample]) -> Dict[str, Any]:
+        """Compute heuristic and trivial pointer baselines."""
+        return evaluate_pointer_baselines(samples)
+
+    def evaluate_pointer_accuracy(
+        self,
+        model: Union[MochiCausalBrain, SimpleMLPController],
+        samples: List[GroundingSample],
+    ) -> Dict[str, Any]:
+        """Evaluate target pointer accuracy with multi-entity, distractor, and macro-averaged breakdowns."""
+        if not samples:
+            return {}
+
+        total = len(samples)
+        correct_targets = 0
+        slot_totals: Dict[int, int] = {}
+        slot_correct: Dict[int, int] = {}
+
+        multi_total = 0
+        multi_correct = 0
+
+        distractor_total = 0
+        distractor_correct = 0
+
+        for s in samples:
+            slot_totals[s.target_slot] = slot_totals.get(s.target_slot, 0) + 1
+            _, pred_slot = self._predict_single(model, s)
+            is_correct = (pred_slot == s.target_slot)
+            if is_correct:
+                correct_targets += 1
+                slot_correct[s.target_slot] = slot_correct.get(s.target_slot, 0) + 1
+
+            if len(s.observation.perceived_entities) >= 2:
+                multi_total += 1
+                if is_correct:
+                    multi_correct += 1
+
+            if s.curriculum_family == "distractor_robustness":
+                distractor_total += 1
+                if is_correct:
+                    distractor_correct += 1
+
+        per_slot_acc = {}
+        for slot, cnt in slot_totals.items():
+            per_slot_acc[slot] = slot_correct.get(slot, 0) / cnt
+        macro_acc = sum(per_slot_acc.values()) / max(1, len(per_slot_acc))
+
+        return {
+            "overall_target_acc": round(correct_targets / total, 4),
+            "macro_averaged_target_acc": round(macro_acc, 4),
+            "per_slot_acc": {k: round(v, 4) for k, v in sorted(per_slot_acc.items())},
+            "multi_entity_target_acc": round(multi_correct / multi_total, 4) if multi_total > 0 else 0.0,
+            "multi_entity_sample_count": multi_total,
+            "distractor_target_acc": round(distractor_correct / distractor_total, 4) if distractor_total > 0 else 0.0,
+            "distractor_sample_count": distractor_total,
+        }
 
     def _eval_model_on_samples(
         self,
@@ -172,6 +313,138 @@ class GroundingEvaluator:
             "counterfactual_shift_rate": cf_shift_rate,
         }
 
+    def _analyze_paired_memory_subset(
+        self,
+        model: Union[MochiCausalBrain, SimpleMLPController],
+        sub_samples: List[GroundingSample],
+    ) -> Dict[str, Any]:
+        """Analyze paired predictions across correct, removed, inverted, and shuffled memory conditions."""
+        if not sub_samples:
+            return {"sample_count": 0}
+
+        n = len(sub_samples)
+        verb_changes_no_mem = 0
+        verb_changes_inv = 0
+        verb_changes_shuf = 0
+
+        action_changes_no_mem = 0
+        action_changes_inv = 0
+        action_changes_shuf = 0
+
+        appetitive_tested = 0
+        shifted_to_retreat = 0
+        shifted_away_from_appetitive = 0
+        appetitive_prob_drops: List[float] = []
+        retreat_prob_rises: List[float] = []
+
+        strict_order_satisfaction = 0
+        weak_order_satisfaction = 0
+        p_corr_list: List[float] = []
+        p_none_list: List[float] = []
+        p_inv_list: List[float] = []
+
+        verb_idx_eat = model.verb_list.index(ActionVerb.EAT)
+        verb_idx_approach = model.verb_list.index(ActionVerb.APPROACH)
+        verb_idx_retreat = model.verb_list.index(ActionVerb.RETREAT)
+
+        for s in sub_samples:
+            inv_mems = [_invert_engram(m) for m in s.retrieved_memories]
+            shuf_mems = [_shuffle_engram(m) for m in s.retrieved_memories]
+
+            v_corr, t_corr, p_corr, _ = self._predict_single_with_probs(
+                model, s, override_memories=s.retrieved_memories
+            )
+            v_none, t_none, p_none, _ = self._predict_single_with_probs(
+                model, s, override_memories=[]
+            )
+            v_inv, t_inv, p_inv, _ = self._predict_single_with_probs(
+                model, s, override_memories=inv_mems
+            )
+            v_shuf, t_shuf, p_shuf, _ = self._predict_single_with_probs(
+                model, s, override_memories=shuf_mems
+            )
+
+            # Change rates vs correct memory baseline
+            if v_none != v_corr:
+                verb_changes_no_mem += 1
+            if v_inv != v_corr:
+                verb_changes_inv += 1
+            if v_shuf != v_corr:
+                verb_changes_shuf += 1
+
+            if (v_none, t_none) != (v_corr, t_corr):
+                action_changes_no_mem += 1
+            if (v_inv, t_inv) != (v_corr, t_corr):
+                action_changes_inv += 1
+            if (v_shuf, t_shuf) != (v_corr, t_corr):
+                action_changes_shuf += 1
+
+            # Probability rank ordering on intended target verb
+            target_v_idx = model.verb_list.index(s.target_verb)
+            p_c = p_corr[target_v_idx]
+            p_n = p_none[target_v_idx]
+            p_i = p_inv[target_v_idx]
+            p_corr_list.append(p_c)
+            p_none_list.append(p_n)
+            p_inv_list.append(p_i)
+
+            if p_c > p_n and p_n > p_i:
+                strict_order_satisfaction += 1
+            if p_c >= p_n and p_n >= p_i:
+                weak_order_satisfaction += 1
+
+            # Directional testing on appetitive samples
+            if s.target_verb in (ActionVerb.EAT, ActionVerb.APPROACH):
+                appetitive_tested += 1
+                if v_inv == ActionVerb.RETREAT:
+                    shifted_to_retreat += 1
+                if v_inv not in (ActionVerb.EAT, ActionVerb.APPROACH):
+                    shifted_away_from_appetitive += 1
+
+                p_app_corr = p_corr[verb_idx_eat] + p_corr[verb_idx_approach]
+                p_app_inv = p_inv[verb_idx_eat] + p_inv[verb_idx_approach]
+                appetitive_prob_drops.append(p_app_corr - p_app_inv)
+
+                p_ret_corr = p_corr[verb_idx_retreat]
+                p_ret_inv = p_inv[verb_idx_retreat]
+                retreat_prob_rises.append(p_ret_inv - p_ret_corr)
+
+        return {
+            "sample_count": n,
+            "verb_change_rate_no_mem": round(verb_changes_no_mem / n, 4),
+            "verb_change_rate_inverted": round(verb_changes_inv / n, 4),
+            "verb_change_rate_shuffled": round(verb_changes_shuf / n, 4),
+            "action_change_rate_no_mem": round(action_changes_no_mem / n, 4),
+            "action_change_rate_inverted": round(action_changes_inv / n, 4),
+            "action_change_rate_shuffled": round(action_changes_shuf / n, 4),
+            "probability_ordering_strict_rate": round(strict_order_satisfaction / n, 4),
+            "probability_ordering_weak_rate": round(weak_order_satisfaction / n, 4),
+            "mean_p_target_verb_correct": round(sum(p_corr_list) / n, 4),
+            "mean_p_target_verb_no_mem": round(sum(p_none_list) / n, 4),
+            "mean_p_target_verb_inverted": round(sum(p_inv_list) / n, 4),
+            "directional_appetitive_tested": appetitive_tested,
+            "directional_shift_to_retreat_rate": round(shifted_to_retreat / max(1, appetitive_tested), 4),
+            "directional_shift_away_from_appetitive_rate": round(shifted_away_from_appetitive / max(1, appetitive_tested), 4),
+            "mean_appetitive_prob_drop": round(sum(appetitive_prob_drops) / max(1, appetitive_tested), 4),
+            "mean_retreat_prob_rise": round(sum(retreat_prob_rises) / max(1, appetitive_tested), 4),
+        }
+
+    def evaluate_paired_memory_causality(
+        self,
+        model: Union[MochiCausalBrain, SimpleMLPController],
+        samples: List[GroundingSample],
+    ) -> Dict[str, Any]:
+        """Measure paired causal sensitivity across correct, removed, inverted, and shuffled memory states."""
+        mem_samples = [s for s in samples if s.retrieved_memories]
+        mem_conditioned = [s for s in mem_samples if s.curriculum_family == "memory_conditioned"]
+        counterfactual = [s for s in mem_samples if s.curriculum_family == "counterfactual"]
+
+        return {
+            "all_memory_samples": self._analyze_paired_memory_subset(model, mem_samples),
+            "memory_conditioned_only": self._analyze_paired_memory_subset(model, mem_conditioned),
+            "counterfactual_only": self._analyze_paired_memory_subset(model, counterfactual),
+        }
+
     def evaluate_body_counterfactual_sensitivity(
         self,
         model: Union[MochiCausalBrain, SimpleMLPController],
@@ -219,6 +492,118 @@ class GroundingEvaluator:
         return {
             "tested_samples": total,
             "fatigue_shift_to_wait_rate": round(shifted_to_wait / total, 4),
+        }
+
+    def evaluate_graded_body_sweeps(
+        self,
+        model: Union[MochiCausalBrain, SimpleMLPController],
+        samples: List[GroundingSample],
+    ) -> Dict[str, Any]:
+        """Measure graded causal sensitivity across continuous fatigue and hunger sweeps."""
+        # 1. Fatigue Sweep on hungry active samples
+        hungry_active = [
+            s for s in samples
+            if s.observation.body_state.hunger >= 0.7
+            and s.target_verb in (ActionVerb.EAT, ActionVerb.APPROACH)
+        ]
+        if not hungry_active:
+            hungry_active = [s for s in samples if s.observation.body_state.hunger >= 0.5]
+
+        fatigue_values = [0.0, 0.2, 0.4, 0.6, 0.8, 0.95]
+        fatigue_results: Dict[str, Any] = {}
+        verb_names = [v.value for v in model.verb_list]
+        wait_idx = model.verb_list.index(ActionVerb.WAIT)
+
+        for f_val in fatigue_values:
+            wait_argmax_count = 0
+            wait_probs: List[float] = []
+            verb_prob_sums = [0.0] * len(model.verb_list)
+
+            for s in hungry_active:
+                swept_body = BodyState(
+                    energy=s.observation.body_state.energy,
+                    hunger=s.observation.body_state.hunger,
+                    fatigue=f_val,
+                    curiosity=s.observation.body_state.curiosity,
+                )
+                pred_v, _, v_probs, _ = self._predict_single_with_probs(
+                    model, s, override_body=swept_body
+                )
+                if pred_v == ActionVerb.WAIT:
+                    wait_argmax_count += 1
+                wait_probs.append(v_probs[wait_idx])
+                for idx, p in enumerate(v_probs):
+                    verb_prob_sums[idx] += p
+
+            n_samples = max(1, len(hungry_active))
+            fatigue_results[str(f_val)] = {
+                "fatigue": f_val,
+                "wait_argmax_rate": round(wait_argmax_count / n_samples, 4),
+                "mean_p_wait": round(sum(wait_probs) / n_samples, 4),
+                "mean_verb_distribution": {
+                    verb_names[i]: round(verb_prob_sums[i] / n_samples, 4)
+                    for i in range(len(verb_names))
+                },
+            }
+
+        # 2. Hunger Sweep on non-fatigued samples with nearby entity
+        nearby_samples = [
+            s for s in samples
+            if s.observation.body_state.fatigue <= 0.2
+            and any(e.distance <= 1.5 for e in s.observation.perceived_entities)
+        ]
+        if not nearby_samples:
+            nearby_samples = [s for s in samples if s.observation.body_state.fatigue <= 0.2]
+
+        hunger_values = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+        hunger_results: Dict[str, Any] = {}
+        eat_idx = model.verb_list.index(ActionVerb.EAT)
+        app_idx = model.verb_list.index(ActionVerb.APPROACH)
+
+        for h_val in hunger_values:
+            appetitive_argmax_count = 0
+            appetitive_probs: List[float] = []
+            wait_probs: List[float] = []
+            verb_prob_sums = [0.0] * len(model.verb_list)
+
+            for s in nearby_samples:
+                swept_body = BodyState(
+                    energy=s.observation.body_state.energy,
+                    hunger=h_val,
+                    fatigue=s.observation.body_state.fatigue,
+                    curiosity=s.observation.body_state.curiosity,
+                )
+                pred_v, _, v_probs, _ = self._predict_single_with_probs(
+                    model, s, override_body=swept_body
+                )
+                if pred_v in (ActionVerb.EAT, ActionVerb.APPROACH):
+                    appetitive_argmax_count += 1
+                appetitive_probs.append(v_probs[eat_idx] + v_probs[app_idx])
+                wait_probs.append(v_probs[wait_idx])
+                for idx, p in enumerate(v_probs):
+                    verb_prob_sums[idx] += p
+
+            n_samples = max(1, len(nearby_samples))
+            hunger_results[str(h_val)] = {
+                "hunger": h_val,
+                "appetitive_argmax_rate": round(appetitive_argmax_count / n_samples, 4),
+                "mean_p_appetitive": round(sum(appetitive_probs) / n_samples, 4),
+                "mean_p_wait": round(sum(wait_probs) / n_samples, 4),
+                "mean_verb_distribution": {
+                    verb_names[i]: round(verb_prob_sums[i] / n_samples, 4)
+                    for i in range(len(verb_names))
+                },
+            }
+
+        return {
+            "fatigue_sweep": {
+                "tested_samples": len(hungry_active),
+                "sweep": fatigue_results,
+            },
+            "hunger_sweep": {
+                "tested_samples": len(nearby_samples),
+                "sweep": hunger_results,
+            },
         }
 
     def evaluate_shortcut_invariance(
@@ -348,18 +733,31 @@ class GroundingEvaluator:
             "hidden_affordance_invariance": round(affordance_consistent / n, 4),
         }
 
-    def _predict_single(
+    def _predict_single_with_probs(
         self,
         model: Union[MochiCausalBrain, SimpleMLPController],
         sample: GroundingSample,
-    ) -> Tuple[ActionVerb, int]:
-        """Predict verb and target slot index for a single sample."""
+        override_memories: Optional[List[Engram]] = None,
+        override_body: Optional[BodyState] = None,
+        override_entities: Optional[List[PerceivedEntity]] = None,
+    ) -> Tuple[ActionVerb, int, List[float], List[float]]:
+        """Predict verb, target slot index, and softmax probability distributions."""
         model.eval()
+        obs = sample.observation
+        if override_body is not None or override_entities is not None:
+            obs = Observation(
+                body_state=override_body if override_body is not None else obs.body_state,
+                perceived_entities=override_entities if override_entities is not None else obs.perceived_entities,
+                tick=obs.tick,
+            )
+
+        mems = override_memories if override_memories is not None else sample.retrieved_memories
+
         if isinstance(model, MochiCausalBrain):
-            batch = model.encoder.encode([sample.observation])
-            if sample.retrieved_memories:
+            batch = model.encoder.encode([obs])
+            if mems:
                 mem_embeds, mem_mask = model.memory_projector.project_engrams(
-                    [sample.retrieved_memories],
+                    [mems],
                     max_memories=model.max_retrieved_memories,
                     device=model.device,
                 )
@@ -372,21 +770,34 @@ class GroundingEvaluator:
                 memory_embeds=mem_embeds,
                 memory_mask=mem_mask,
             )
+            v_probs = F.softmax(verb_logits[0], dim=-1)
+            t_probs = F.softmax(target_logits[0], dim=-1)
             v_idx = int(torch.argmax(verb_logits[0]).item())
             t_slot = int(torch.argmax(target_logits[0]).item())
-            return model.verb_list[v_idx], t_slot
+            return model.verb_list[v_idx], t_slot, v_probs.tolist(), t_probs.tolist()
 
         elif isinstance(model, SimpleMLPController):
-            enc_batch = model.encoder.encode([sample.observation])
-            mem_lists = [sample.retrieved_memories] if sample.retrieved_memories else None
+            enc_batch = model.encoder.encode([obs])
+            mem_lists = [mems] if mems else None
             b_vec, e_feat, m_feat = model._build_features_from_encoded(enc_batch, mem_lists)
             verb_logits, target_logits = model.forward(b_vec, e_feat, m_feat)
+            v_probs = F.softmax(verb_logits[0], dim=-1)
+            t_probs = F.softmax(target_logits[0], dim=-1)
             v_idx = int(torch.argmax(verb_logits[0]).item())
             t_slot = int(torch.argmax(target_logits[0]).item())
-            return model.verb_list[v_idx], t_slot
+            return model.verb_list[v_idx], t_slot, v_probs.tolist(), t_probs.tolist()
 
         else:
             raise TypeError(f"Unsupported model type {type(model)}")
+
+    def _predict_single(
+        self,
+        model: Union[MochiCausalBrain, SimpleMLPController],
+        sample: GroundingSample,
+    ) -> Tuple[ActionVerb, int]:
+        """Predict verb and target slot index for a single sample."""
+        v, t, _, _ = self._predict_single_with_probs(model, sample)
+        return v, t
 
     def run_comprehensive_evaluation(
         self,
@@ -398,22 +809,30 @@ class GroundingEvaluator:
         report: Dict[str, Any] = {
             "model_name": model_name,
             "splits": {},
+            "pointer_baselines": {},
+            "pointer_evaluation": {},
             "curriculum_breakdown": {},
             "memory_sensitivity": {},
+            "paired_memory_causality": {},
             "body_counterfactual": {},
+            "graded_body_sweeps": {},
             "shortcut_invariance": {},
         }
+
+        test_samples = suite.get("test", [])
+        if test_samples:
+            report["pointer_baselines"] = evaluate_pointer_baselines(test_samples)
+            report["pointer_evaluation"] = self.evaluate_pointer_accuracy(model, test_samples)
+            report["curriculum_breakdown"] = self.evaluate_curriculum_breakdown(model, test_samples)
 
         for split_name, samples in suite.items():
             report["splits"][split_name] = self._eval_model_on_samples(model, samples)
 
-        test_samples = suite.get("test", [])
-        if test_samples:
-            report["curriculum_breakdown"] = self.evaluate_curriculum_breakdown(model, test_samples)
-
         all_test_samples = suite.get("test", []) + suite.get("counterfactual_test", [])
         report["memory_sensitivity"] = self.evaluate_memory_sensitivity(model, all_test_samples)
+        report["paired_memory_causality"] = self.evaluate_paired_memory_causality(model, all_test_samples)
         report["body_counterfactual"] = self.evaluate_body_counterfactual_sensitivity(model, all_test_samples)
+        report["graded_body_sweeps"] = self.evaluate_graded_body_sweeps(model, all_test_samples)
         report["shortcut_invariance"] = self.evaluate_shortcut_invariance(model, all_test_samples)
 
         return report

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from mochi.actions.schema import Action, ActionVerb
+from mochi.brain.base import BrainInterface
 from mochi.core.entities import ColorType, ShapeType
-from mochi.memory.engram import Engram
+from mochi.memory.bank import EngramMemoryBank
+from mochi.memory.engram import Engram, build_retrieval_key
 from mochi.perception.observation import Observation, PerceivedEntity
 
 
@@ -30,6 +32,11 @@ class InformationLimitedTeacher:
         self.hunger_threshold = hunger_threshold
         self.fatigue_threshold = fatigue_threshold
         self.eating_range = eating_range
+        self.inspected_entity_ids: Set[str] = set()
+
+    def reset(self) -> None:
+        """Reset dynamic episode state such as inspected entity history."""
+        self.inspected_entity_ids.clear()
 
     def _entity_matches_engram(self, entity: PerceivedEntity, engram: Engram) -> bool:
         """Check if an entity shares observable shape and color with an engram's memory."""
@@ -116,11 +123,19 @@ class InformationLimitedTeacher:
             if unknown_entities:
                 target = min(unknown_entities, key=lambda e: e.distance)
                 if target.distance <= self.eating_range:
-                    # In range of unknown entity when hungry: inspect/sample
-                    return (
-                        Action(verb=ActionVerb.LOOK, target_id=target.id),
-                        {"reason": "unknown_entity_inspect", "target_id": target.id},
-                    )
+                    # In range of unknown entity when hungry:
+                    # First inspect (LOOK). If already inspected and still unknown, take a cautious exploratory sample (EAT).
+                    if target.id not in self.inspected_entity_ids:
+                        self.inspected_entity_ids.add(target.id)
+                        return (
+                            Action(verb=ActionVerb.LOOK, target_id=target.id),
+                            {"reason": "unknown_entity_inspect", "target_id": target.id},
+                        )
+                    else:
+                        return (
+                            Action(verb=ActionVerb.EAT, target_id=target.id),
+                            {"reason": "exploratory_sample", "target_id": target.id},
+                        )
                 else:
                     return (
                         Action(verb=ActionVerb.APPROACH, target_id=target.id),
@@ -144,6 +159,7 @@ class InformationLimitedTeacher:
                     {"reason": "curiosity_approach", "target_id": target.id},
                 )
             else:
+                self.inspected_entity_ids.add(target.id)
                 return (
                     Action(verb=ActionVerb.LOOK, target_id=target.id),
                     {"reason": "curiosity_inspect", "target_id": target.id},
@@ -155,3 +171,52 @@ class InformationLimitedTeacher:
             Action(verb=ActionVerb.LOOK, target_id=nearest.id),
             {"reason": "passive_look", "target_id": nearest.id},
         )
+
+
+class InformationLimitedTeacherBrain(BrainInterface):
+    """BrainInterface wrapper around InformationLimitedTeacher for closed-loop evaluation."""
+
+    def __init__(
+        self,
+        teacher: Optional[InformationLimitedTeacher] = None,
+        memory_bank: Optional[EngramMemoryBank] = None,
+        seed: Optional[int] = None,
+    ) -> None:
+        self.teacher = teacher if teacher is not None else InformationLimitedTeacher()
+        self.memory_bank: Optional[EngramMemoryBank] = memory_bank
+        self.last_memory_state: Optional[Dict[str, Any]] = None
+        self.seed = seed
+
+    def attach_memory_bank(self, bank: EngramMemoryBank) -> None:
+        self.memory_bank = bank
+
+    def reset(self, seed: Optional[int] = None) -> None:
+        if seed is not None:
+            self.seed = seed
+        self.teacher.reset()
+        self.last_memory_state = None
+
+    def decide(self, observation: Observation) -> Action:
+        retrieved_memories: List[Engram] = []
+        if self.memory_bank is not None and len(self.memory_bank) > 0:
+            q_key = build_retrieval_key(observation)
+            retrieved = self.memory_bank.retrieve(q_key, top_k=4)
+            retrieved_memories = [e for e, _ in retrieved]
+            self.last_memory_state = {
+                "engrams_retrieved": [{"id": e.id, "sim": sim} for e, sim in retrieved]
+            }
+        else:
+            self.last_memory_state = {"engrams_retrieved": []}
+
+        action, _ = self.teacher.decide(observation, memories=retrieved_memories)
+        return action
+
+    def get_last_memory_state(self) -> Optional[Dict[str, Any]]:
+        return self.last_memory_state
+
+    def get_model_input_summary(self, observation: Observation) -> Dict[str, Any]:
+        return {
+            "model_type": "InformationLimitedTeacherBrain",
+            "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
+        }
+

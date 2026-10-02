@@ -112,6 +112,27 @@ Project Mochi is a spiritual successor to *Creatures* (1996), framed as an artif
 - `fatigue: float` in `[0.0, 1.0]` (accumulates on movement, recovers on wait/rest)
 - `curiosity: float` in `[0.0, 1.0]` (arousal toward novel objects, decays when familiar)
 
+### 3.2.1 De-Privileging Reward & Moving to Organism-Accessible Feedback
+In classic reinforcement learning, an exogenous scalar `reward` is fed directly to the agent from an omniscient environment oracle. In Project Mochi artificial organisms, exogenous `reward` is treated strictly as an external authorial telemetry metric for the researcher, **not an endogenous signal accessible to the organism's brain**.
+
+A biologically grounded artificial creature cannot directly "read" an exogenous reward meter. Instead, its learning and memory formation must be governed purely by:
+1. **Interoceptive Physiological Deltas:** Real changes in endogenous bodily state:
+   $$\Delta \text{energy}, \quad \Delta \text{hunger}, \quad \Delta \text{fatigue}, \quad \Delta \text{curiosity}$$
+2. **Somatic Markers:** Immediate sensory outcomes of interaction (e.g. taste reception, mechanical resistance, metabolic relief).
+3. **Homeostatic Equilibrium:** Drive satisfaction as the primary reinforcement mechanism.
+
+While early prototypes (MVP-0 to MVP-0.6) used `reward` in the salience calculator and episodic outcome delta as a temporary scaffolding convenience, future milestones will progressively de-privilege this field until memory writing and behavioral adaptation are 100% endogenous.
+
+### 3.2.2 Design Note: Future Nociception / Discomfort Variable
+To replace negative authorial reward (e.g. `reward = -1.0` upon consuming poison or colliding with hazards) with an organism-accessible physiological mechanism, future milestones will introduce a dedicated bounded variable to `BodyState`:
+- `discomfort: float` in `[0.0, 1.0]` (representing nociception, physical strain, or toxic malaise).
+
+**Mechanics of Discomfort:**
+- **Baseline:** Maintains a low basal level ($0.0$).
+- **Triggers:** Spikes rapidly upon adverse physical events (ingesting toxins, thermal extremes, physical collision, or extreme energetic exhaustion).
+- **Decay:** Decays gradually via autonomous somatic recovery dynamics.
+- **Cognitive Influence:** A high `discomfort` delta ($\Delta \text{discomfort} > 0$) triggers high episodic memory salience and conditions aversive avoidance (e.g. `RETREAT`), grounding aversion in felt bodily trauma rather than an arbitrary negative integer from the simulator.
+
 ### 3.3 Action Schema
 - `ActionVerb`: `LOOK`, `APPROACH`, `RETREAT`, `EAT`, `WAIT`
 - `Action`:

@@ -184,6 +184,7 @@ class ProceduralDatasetGenerator:
                 sample_counter += 1
                 sid = f"{split_name}_{family}_{sample_counter:04d}"
                 w_seed = self.rng.randint(10000, 99999)
+                self.teacher.reset()
 
                 # Select shape/color pool based on split
                 if family == "compositional_held_out" or is_compositional_eval:
