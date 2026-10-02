@@ -69,8 +69,13 @@ class EngramMemoryBank:
         top_k: int = 3,
         min_similarity: float = 0.0,
         current_tick: Optional[int] = None,
+        reinforce: bool = False,
     ) -> List[Tuple[Engram, float]]:
         """Retrieve top-k most similar engrams via cosine similarity.
+
+        Retrieval is pure by default: merely being considered by similarity
+        search must not strengthen a memory. Explicit rehearsal/workspace use
+        may request reinforcement later with reinforce=True.
 
         Returns:
             List of (engram, similarity_score) sorted descending by similarity.
@@ -114,11 +119,13 @@ class EngramMemoryBank:
             engram_idx, score = scored_candidates[i]
             engram = self.engrams[engram_idx]
 
-            # Update usage metadata
-            engram.metadata.retrieval_count += 1
-            if current_tick is not None:
-                engram.metadata.last_retrieved_tick = current_tick
-            engram.metadata.strength = min(1.0, engram.metadata.strength + self.reinforcement_rate)
+            if reinforce:
+                engram.metadata.retrieval_count += 1
+                if current_tick is not None:
+                    engram.metadata.last_retrieved_tick = current_tick
+                engram.metadata.strength = min(
+                    1.0, engram.metadata.strength + self.reinforcement_rate
+                )
 
             results.append((engram, round(score, 4)))
 
@@ -140,6 +147,32 @@ class EngramMemoryBank:
         self.engrams = retained
         self._rebuild_keys_tensor()
         return pruned_count
+
+    @staticmethod
+    def _merge_compatible(a: Engram, b: Engram, epsilon: float = 0.05) -> bool:
+        """Return True only when similar cues also encode compatible episodes.
+
+        Similar sensory/body cues are not enough to declare two memories
+        redundant. Opposite outcomes are precisely the distinctions episodic
+        memory must preserve.
+        """
+        if a.content.action_verb.lower() != b.content.action_verb.lower():
+            return False
+
+        for key in ("delta_energy", "delta_hunger", "reward"):
+            va = float(a.content.outcome_delta.get(key, 0.0))
+            vb = float(b.content.outcome_delta.get(key, 0.0))
+
+            a_neutral = abs(va) <= epsilon
+            b_neutral = abs(vb) <= epsilon
+            if a_neutral and b_neutral:
+                continue
+            if a_neutral != b_neutral:
+                return False
+            if (va > 0) != (vb > 0):
+                return False
+
+        return True
 
     def sleep_consolidate(
         self,
@@ -190,7 +223,9 @@ class EngramMemoryBank:
                 k_j = torch.tensor(e_j.key, dtype=torch.float32)
 
                 sim = float(torch.dot(k_i, k_j).item())
-                if sim >= merge_similarity_threshold:
+                if sim >= merge_similarity_threshold and self._merge_compatible(e_i, e_j):
+                    # Merge only genuinely redundant episodes. Similar cues with
+                    # conflicting actions/outcomes remain separate memories.
                     # Merge weaker into stronger
                     if e_i.metadata.strength >= e_j.metadata.strength:
                         primary, secondary = e_i, e_j
