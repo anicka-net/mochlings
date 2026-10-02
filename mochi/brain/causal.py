@@ -119,6 +119,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         config: Optional[GPT2Config] = None,
         max_entities: int = 8,
         context_max_tokens: int = 128,
+        memory_min_similarity: float = 0.60,
         device: str | torch.device = "cpu",
         seed: Optional[int] = None,
     ) -> None:
@@ -162,6 +163,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.memory_projector = MemoryPrefixProjector(d_model=self.d_model)
         self.memory_bank: Optional[EngramMemoryBank] = None
         self.max_retrieved_memories: int = 4
+        self.memory_min_similarity = memory_min_similarity
         self.memory_enabled: bool = True
         self.last_memory_state: Optional[Dict[str, Any]] = None
 
@@ -238,8 +240,20 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             else:
                 memory_mask = memory_mask.to(self.device)
         else:
-            memory_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
-            memory_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
+            # Always reserve a fixed block of memory positions. Without this,
+            # toggling memory on/off shifts the absolute GPT-2 position of all
+            # following text and ACTION_QUERY tokens, confounding memory
+            # ablations with positional-embedding changes.
+            memory_embeds = torch.zeros(
+                (bsz, self.max_retrieved_memories, self.d_model),
+                dtype=body_prefix.dtype,
+                device=self.device,
+            )
+            memory_mask = torch.zeros(
+                (bsz, self.max_retrieved_memories),
+                dtype=torch.bool,
+                device=self.device,
+            )
 
         # 3. Embed text tokens if present
         wte = self.model.get_input_embeddings()
@@ -304,7 +318,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         mem_mask = None
         if self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
             q_key = build_retrieval_key(observation)
-            retrieved = self.memory_bank.retrieve(q_key, top_k=self.max_retrieved_memories)
+            retrieved = self.memory_bank.retrieve(
+                q_key,
+                top_k=self.max_retrieved_memories,
+                min_similarity=self.memory_min_similarity,
+                current_tick=observation.tick,
+                reinforce=False,
+            )
             self.last_memory_state = {
                 "engrams_retrieved": [
                     {
@@ -404,7 +424,6 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "context_tokens_len": len(self.context),
             "memory_enabled": self.memory_enabled,
             "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
+            "memory_min_similarity": self.memory_min_similarity,
         }
-        if self.last_memory_state is not None:
-            summary["memory_state"] = self.last_memory_state
         return summary
