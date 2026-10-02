@@ -263,15 +263,15 @@ Memory retrieval supports two operational pathways:
 
 ### 9.8 Sleep & Consolidation Dynamics
 Sleep is an explicit computational phase executing deterministic consolidation:
-1. **Redundancy Merging:** Clusters near-identical episodic traces (cosine similarity $\ge 0.95$), merging weaker traces into primary engrams while boosting strength.
-2. **Reinforcement:** Frequently retrieved or high-salience traces are marked `CONSOLIDATED` and protected from decay.
+1. **Redundancy Merging:** Candidate traces require both similar retrieval cues and compatible action/outcome polarity. Similar-looking experiences with conflicting outcomes must remain distinct.
+2. **Reinforcement:** Similarity lookup itself is pure and does not strengthen memory. Future explicit rehearsal/workspace use may reinforce a trace; high-salience traces may be marked `CONSOLIDATED`.
 3. **Decay & Pruning:** Unused traces decay exponentially; traces falling below prune thresholds are deleted.
 4. **Distillation (Future):** Distills recurring episodic associations into slow lifetime adapters ($\Delta W_{\text{life}}$).
 
 ### 9.9 Salience Evaluation & Memory Formation
 Engrams are written selectively, never on every tick:
 $$S = w_{\text{drive}} \cdot |\Delta\text{drive}| + w_{\text{outcome}} \cdot \text{outcome} + w_{\text{novelty}} \cdot \text{novelty} + w_{\text{social}} \cdot \text{social}$$
-Only events exceeding threshold ($S \ge 0.25$) trigger engram formation with logged, auditable reasons.
+Only events exceeding threshold ($S \ge 0.25$) trigger engram formation with logged, auditable reasons. The calculator already accepts novelty/social/surprise inputs, but the current MVP-0.5 episode runner supplies only drive and action-outcome signals; the remaining channels are intentionally not claimed as active yet.
 
 ### 9.10 Prediction Error & Surprise
 Auxiliary predictors estimate expected sensory and physiological outcomes; prediction error provides an intrinsic surprise signal driving salience and curiosity while strictly respecting non-privileged perception boundaries.
@@ -298,7 +298,7 @@ The `MochiCausalBrain` currently exhibits an intentional and documented separati
 - **`MemoryPrefixProjector` (`mochi.memory.projector`):** Projects retrieved engrams into $\mathbb{R}^{d_{model}}$ as dedicated `[MEMORY]` prefix slots with learned slot bias.
 - **Multimodal Sequence Layout:**
   `[BODY] [ENTITY 1 ... N] [MEMORY 1 ... K] [ROLLING CONTEXT] [ACTION QUERY]`
-- **Context-Reset Persistence:** Verified scientifically via `test_context_reset_experiment_demonstrates_episodic_persistence`: episodic traces survive complete working context purges and causally influence decision query states.
+- **Context-Reset Persistence:** The integration test verifies that episodic traces survive complete working-context purges, are retrieved again, and enter dedicated causal prefix slots. Meaningful behavioural influence is deliberately not claimed until the memory projector/action bridge is trained.
 
 ---
 
