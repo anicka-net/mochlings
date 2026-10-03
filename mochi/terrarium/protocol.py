@@ -10,12 +10,48 @@ from typing import Any, Dict, List, Optional, Union
 PROTOCOL_VERSION = "1.0"
 
 
+def decode_perceptual_features(features: Any) -> str:
+    """Decode raw 11-dimensional perceptual features into observable cue text.
+
+    Observables only: e.g. 'red circle', 'yellow square', 'blue star'.
+    Contains zero privileged simulator semantics (no 'food', 'obstacle', 'edible').
+    """
+    if features is None:
+        return "ambient"
+    vec = list(features)
+    if len(vec) < 8:
+        return "object"
+
+    shapes = ["circle", "square", "triangle", "star"]
+    colors = ["red", "blue", "green", "yellow"]
+
+    shape_name = ""
+    for idx, s in enumerate(shapes):
+        if idx < len(vec) and vec[idx] > 0.5:
+            shape_name = s
+            break
+
+    color_name = ""
+    for idx, c in enumerate(colors):
+        c_idx = 4 + idx
+        if c_idx < len(vec) and vec[c_idx] > 0.5:
+            color_name = c
+            break
+
+    if color_name and shape_name:
+        return f"{color_name} {shape_name}"
+    elif shape_name:
+        return shape_name
+    elif color_name:
+        return f"{color_name} object"
+    return "object"
+
+
 @dataclass
 class EntityView:
-    """Frontend-facing representation of a world entity (no privileged affordance leakage)."""
+    """Frontend-facing representation of a world entity (strictly observable features)."""
 
     id: str
-    visual_kind: str  # "food", "obstacle", "toy"
     position: Dict[str, float]  # {"x": float, "y": float}
     shape: str  # "circle", "square", "triangle", "star"
     color: str  # "red", "blue", "green", "yellow"

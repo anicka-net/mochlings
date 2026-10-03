@@ -103,7 +103,6 @@ def test_world_state_roundtrip():
     """Test round-trip JSON serialization and absence of privileged affordance leakage."""
     ent = EntityView(
         id="berry_1",
-        visual_kind="food",
         position={"x": 5.0, "y": 4.0},
         shape="circle",
         color="red",
@@ -118,7 +117,7 @@ def test_world_state_roundtrip():
         action={"verb": "look", "target_id": "berry_1"},
         action_status="success",
         body={"energy": 0.8, "hunger": 0.3, "fatigue": 0.1, "curiosity": 0.7},
-        working_state={"active_target_id": "berry_1", "consecutive_contact_steps": 0},
+        working_state={"last_action": "look", "last_target_shape": "circle", "last_target_color": "red"},
         appearance={"head_scale": 1.25, "body_scale": 1.0},
         retrieved_memories=[],
         memory_bank_count=5,
@@ -150,8 +149,9 @@ def test_world_state_roundtrip():
     assert isinstance(json_str, str)
     data = json.loads(json_str)
 
-    # Privileged leakage check: entities must NOT contain is_edible or nutrition
+    # Privileged leakage check: entities must NOT contain visual_kind, is_edible, nutrition
     for e in data["entities"]:
+        assert "visual_kind" not in e
         assert "is_edible" not in e
         assert "nutrition" not in e
         assert "affordances" not in e
@@ -165,3 +165,20 @@ def test_world_state_roundtrip():
     assert restored.mochling.body["hunger"] == 0.3
     assert restored.debug_telemetry is not None
     assert restored.debug_telemetry.decision_latency_ms == 35.2
+
+
+def test_decode_perceptual_features():
+    """Verify perceptual feature vector decodes to observable strings without affordance leakage."""
+    from mochi.terrarium.protocol import decode_perceptual_features
+
+    # 1. Red circle: shape 0 (circle) + color 0 (red)
+    red_circle = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.1, 0.2, 0.5]
+    assert decode_perceptual_features(red_circle) == "red circle"
+
+    # 2. Yellow square: shape 1 (square) + color 3 (yellow)
+    yellow_square = [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.1, 0.2, 0.5]
+    assert decode_perceptual_features(yellow_square) == "yellow square"
+
+    # 3. Blue star: shape 3 (star) + color 1 (blue)
+    blue_star = [0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.1, 0.2, 0.5]
+    assert decode_perceptual_features(blue_star) == "blue star"

@@ -101,14 +101,21 @@ def main(args=None) -> int:
     # Initialize authoritative Python session
     print("[*] Initializing neural brain and terrarium physics (CPU FP32)...")
     t0 = time.time()
-    session = TerrariumSession(
-        checkpoint_path=parsed.checkpoint,
-        ancestor_name=parsed.ancestor,
-        seed=parsed.seed,
-        device="cpu",
-        appearance=appearance,
-        log_session=parsed.log_session,
-    )
+    try:
+        session = TerrariumSession(
+            checkpoint_path=parsed.checkpoint,
+            ancestor_name=parsed.ancestor,
+            seed=parsed.seed,
+            device="cpu",
+            appearance=appearance,
+            log_session=parsed.log_session,
+        )
+    except FileNotFoundError as err:
+        print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")
+        print("[!] Expected path: " + parsed.checkpoint)
+        print("[!] The playable terrarium requires the trained MVP-0.7b bridge checkpoint.")
+        print("[!] Terminating cleanly.")
+        return 1
     print(f"[*] Brain initialized in {time.time() - t0:.2f}s.")
 
     # Load initial save if provided

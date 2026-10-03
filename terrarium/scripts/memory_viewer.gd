@@ -58,8 +58,8 @@ func update_memories(state: Dictionary) -> void:
 
 	for eng in recent_engrams:
 		var eid: String = str(eng.get("id", ""))
+		var cue: String = str(eng.get("cue", "object"))
 		var action: String = str(eng.get("action", "")).to_upper()
-		var target: String = str(eng.get("target_id", "object"))
 		var out: Dictionary = eng.get("outcome", {})
 		var status: String = str(out.get("status", "")).to_upper()
 		var d_hunger := float(out.get("delta_hunger", 0.0))
@@ -73,10 +73,10 @@ func update_memories(state: Dictionary) -> void:
 		var card_box := VBoxContainer.new()
 		card.add_child(card_box)
 
-		# Header line
+		# Header line: [eng_00000000] red circle -> EAT [ACTIVE RETRIEVAL]
 		var title_lbl := Label.new()
 		var active_badge := " [ACTIVE RETRIEVAL]" if is_active else ""
-		title_lbl.text = "[%s] %s -> %s %s" % [eid.substr(0, 8), action, target, active_badge]
+		title_lbl.text = "[%s] %s -> %s %s" % [eid.substr(0, 8), cue, action, active_badge]
 		if is_active:
 			title_lbl.modulate = Color("#FFE066")
 		card_box.add_child(title_lbl)
