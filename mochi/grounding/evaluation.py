@@ -779,8 +779,8 @@ class GroundingEvaluator:
         elif isinstance(model, SimpleMLPController):
             enc_batch = model.encoder.encode([obs])
             mem_lists = [mems] if mems else None
-            b_vec, e_feat, m_feat = model._build_features_from_encoded(enc_batch, mem_lists)
-            verb_logits, target_logits = model.forward(b_vec, e_feat, m_feat)
+            b_vec, e_feat, w_vec, m_feat = model._build_features_from_encoded(enc_batch, mem_lists)
+            verb_logits, target_logits = model.forward(b_vec, e_feat, w_vec, m_feat)
             v_probs = F.softmax(verb_logits[0], dim=-1)
             t_probs = F.softmax(target_logits[0], dim=-1)
             v_idx = int(torch.argmax(verb_logits[0]).item())

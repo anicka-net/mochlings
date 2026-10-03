@@ -11,11 +11,13 @@ from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Co
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
+from mochi.brain.selection import OrganismActionSelector, SelectionTelemetry, compute_valid_action_mask
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.engram import Engram, build_retrieval_key
 from mochi.memory.projector import MemoryPrefixProjector
 from mochi.perception.encoder import EncodedSensoryBatch, SensoryEncoder
 from mochi.perception.observation import Observation
+from mochi.perception.working_state import WorkingInteractionState
 
 
 class RollingInteractionContext:
@@ -61,6 +63,19 @@ class BodyPrefixProjector(nn.Module):
     def forward(self, body_vector: torch.Tensor) -> torch.Tensor:
         """Args: body_vector [B, 4]. Returns: [B, 1, d_model]."""
         return self.norm(self.proj(body_vector)).unsqueeze(1)
+
+
+class WorkingPrefixProjector(nn.Module):
+    """Projects 21D working interaction state into causal LM embedding space."""
+
+    def __init__(self, d_model: int, working_dim: int = 21) -> None:
+        super().__init__()
+        self.proj = nn.Linear(working_dim, d_model)
+        self.norm = nn.LayerNorm(d_model)
+
+    def forward(self, working_vector: torch.Tensor) -> torch.Tensor:
+        """Args: working_vector [B, 21]. Returns: [B, 1, d_model]."""
+        return self.norm(self.proj(working_vector)).unsqueeze(1)
 
 
 class EntityPrefixProjector(nn.Module):
@@ -150,6 +165,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         # 2. Grounded Prefix Projectors
         self.body_projector = BodyPrefixProjector(d_model=self.d_model)
         self.entity_projector = EntityPrefixProjector(d_model=self.d_model)
+        self.working_projector = WorkingPrefixProjector(d_model=self.d_model, working_dim=21)
         self.memory_projector = MemoryPrefixProjector(d_model=self.d_model)
         self.memory_bank: Optional[EngramMemoryBank] = None
         self.max_retrieved_memories: int = 4
@@ -160,9 +176,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         # 3. Dedicated Action Query embedding parameter
         self.action_query_embed = nn.Parameter(torch.randn(1, 1, self.d_model) * 0.02)
 
-        # 4. Action Heads
+        # 4. Action Heads and Organism Action Selector
         self.verb_list = list(ActionVerb)
         self.verb_head = nn.Linear(self.d_model, len(self.verb_list))
+        self.action_selector = OrganismActionSelector(verb_list=self.verb_list, seed=seed)
+        self.last_selection_telemetry: Optional[SelectionTelemetry] = None
 
         # Target pointer head (projects query state and scores against entity prefix states)
         self.target_query_proj = nn.Linear(self.d_model, self.d_model)
@@ -183,8 +201,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         """Reset internal episodic state and context buffer."""
         if seed is not None:
             torch.manual_seed(seed)
+            if hasattr(self, "action_selector"):
+                self.action_selector.set_seed(seed)
         self.context.clear()
         self.last_memory_state = None
+        self.last_selection_telemetry = None
 
     def parameter_count(self) -> int:
         """Return total parameter count."""
@@ -195,6 +216,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         bridge_modules = [
             self.body_projector,
             self.entity_projector,
+            self.working_projector,
             self.memory_projector,
             self.verb_head,
             self.target_query_proj,
@@ -214,7 +236,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         """Construct multimodal prefix sequence and perform forward pass.
 
         Sequence layout:
-            [BODY] [ENTITY 1 ... N] [MEMORY 1 ... K] [TEXT ...] [ACTION QUERY]
+            [BODY] [ENTITY 1 ... N] [WORKING_INTERACTION] [MEMORY 1 ... K] [TEXT ...] [ACTION QUERY]
 
         Returns:
             Tuple of (verb_logits [B, num_verbs], target_logits [B, 1 + max_entities], last_hidden_states).
@@ -234,7 +256,14 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             shape_ids, color_ids, spatial_features
         )
 
-        # 2. Project or format retrieved episodic memory embeddings if present
+        # 2. Project working interaction state
+        if hasattr(batch, "working_vector") and batch.working_vector is not None:
+            working_vec = batch.working_vector.to(self.device)
+        else:
+            working_vec = torch.zeros((bsz, 21), dtype=torch.float32, device=self.device)
+        working_prefix = self.working_projector(working_vec)        # [B, 1, d_model]
+
+        # 3. Project or format retrieved episodic memory embeddings if present
         if memory_embeds is not None and memory_embeds.size(1) > 0:
             memory_embeds = memory_embeds.to(self.device)
             if memory_mask is None:
@@ -259,7 +288,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 device=self.device,
             )
 
-        # 3. Embed text tokens if present
+        # 4. Embed text tokens if present
         wte = self.model.get_input_embeddings()
         if text_ids is not None and text_ids.numel() > 0:
             text_ids = text_ids.to(self.device)
@@ -269,19 +298,20 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             text_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
             text_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
 
-        # 4. Action query token at the sequence terminus
+        # 5. Action query token at the sequence terminus
         action_query = self.action_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
 
-        # 5. Concatenate multimodal sequence: [BODY, ENTITIES..., MEMORY..., TEXT..., QUERY]
+        # 6. Concatenate multimodal sequence: [BODY, ENTITIES..., WORKING, MEMORY..., TEXT..., QUERY]
         full_inputs_embeds = torch.cat(
-            [body_prefix, entity_prefix, memory_embeds, text_embeds, action_query], dim=1
+            [body_prefix, entity_prefix, working_prefix, memory_embeds, text_embeds, action_query], dim=1
         )
 
-        # 6. Attention mask: body=1, entity=entity_mask, memory=memory_mask, text=text_mask, query=1
+        # 7. Attention mask: body=1, entity=entity_mask, working=1, memory=memory_mask, text=text_mask, query=1
         body_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
+        working_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         query_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         full_mask = torch.cat(
-            [body_mask, entity_mask, memory_mask, text_mask, query_mask], dim=1
+            [body_mask, entity_mask, working_mask, memory_mask, text_mask, query_mask], dim=1
         ).long()
 
         # 7. Causal LM forward pass
@@ -359,25 +389,30 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
         )
 
-        # Greedily select verb
-        verb_idx = int(torch.argmax(verb_logits[0]).item())
-        selected_verb = self.verb_list[verb_idx]
+        # Check if any retrieved memory indicates known harmful
+        is_known_harmful = False
+        if self.last_memory_state and self.last_memory_state.get("engrams_retrieved"):
+            for m in self.last_memory_state["engrams_retrieved"]:
+                out = m.get("outcome", {})
+                if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
+                    is_known_harmful = True
+                    break
 
-        # Greedily select target pointer
-        target_idx = int(torch.argmax(target_logits[0]).item())
-        selected_target_id: Optional[str] = None
-        if target_idx > 0:
-            slot_idx = target_idx - 1
-            selected_target_id = batch.slot_to_entity_id[0][slot_idx]
+        action, telemetry = self.action_selector.select_action(
+            verb_logits=verb_logits,
+            target_logits=target_logits,
+            observation=observation,
+            slot_to_entity_id=batch.slot_to_entity_id[0],
+            is_known_harmful=is_known_harmful,
+        )
+        self.last_selection_telemetry = telemetry
+        return action
 
-        # Enforce action schema constraints
-        if selected_verb == ActionVerb.WAIT:
-            selected_target_id = None
-        elif selected_target_id is None and observation.perceived_entities:
-            if selected_verb in (ActionVerb.APPROACH, ActionVerb.EAT, ActionVerb.LOOK):
-                selected_target_id = observation.perceived_entities[0].id
-
-        return Action(verb=selected_verb, target_id=selected_target_id)
+    def get_last_selection_telemetry(self) -> Optional[Dict[str, Any]]:
+        """Return audit telemetry from the most recent action selection."""
+        if self.last_selection_telemetry is not None:
+            return self.last_selection_telemetry.to_dict()
+        return None
 
     @torch.no_grad()
     def get_action_probabilities(
@@ -417,11 +452,29 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
         )
 
+        is_known_harmful = False
+        mems_to_check = explicit_memories
+        if mems_to_check is None and self.memory_bank is not None and not force_disable_memory and len(self.memory_bank) > 0:
+            q_key = build_retrieval_key(observation)
+            ret = self.memory_bank.retrieve(q_key, top_k=self.max_retrieved_memories, min_similarity=self.memory_min_similarity, current_tick=observation.tick, reinforce=False)
+            mems_to_check = [e for e, _ in ret]
+        if mems_to_check:
+            for m in mems_to_check:
+                out = getattr(m.content, "outcome_delta", {}) if hasattr(m, "content") else (m.get("outcome", {}) if isinstance(m, dict) else {})
+                if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
+                    is_known_harmful = True
+                    break
+
+        verb_mask = compute_valid_action_mask(observation, self.verb_list, is_known_harmful=is_known_harmful)
+        masked_v = verb_logits[0].detach().cpu().clone()
+        masked_v[~verb_mask] = -1e9
+        post_mask_probs = torch.softmax(masked_v, dim=0).cpu().numpy().tolist()
+
         verb_probs = torch.softmax(verb_logits[0], dim=0).cpu().numpy().tolist()
         target_probs = torch.softmax(target_logits[0], dim=0).cpu().numpy().tolist()
 
         slots = batch.slot_to_entity_id[0]
-        selected_verb_idx = int(torch.argmax(verb_logits[0]).item())
+        selected_verb_idx = int(torch.argmax(masked_v).item())
         selected_slot_idx = int(torch.argmax(target_logits[0]).item())
         selected_target_id = None
         if selected_slot_idx > 0 and (selected_slot_idx - 1) < len(slots):
@@ -429,6 +482,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         return {
             "verb_probabilities": {v.value: round(verb_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "valid_verb_mask": {v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
+            "post_mask_verb_probabilities": {v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "target_probabilities": [round(p, 4) for p in target_probs],
             "selected_verb": self.verb_list[selected_verb_idx].value,
             "selected_slot": selected_slot_idx,
@@ -493,6 +548,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "bridge_parameter_count": self.trainable_parameter_count(),
             "body_projector": {k: v.cpu() for k, v in self.body_projector.state_dict().items()},
             "entity_projector": {k: v.cpu() for k, v in self.entity_projector.state_dict().items()},
+            "working_projector": {k: v.cpu() for k, v in self.working_projector.state_dict().items()},
             "memory_projector": {k: v.cpu() for k, v in self.memory_projector.state_dict().items()},
             "verb_head": {k: v.cpu() for k, v in self.verb_head.state_dict().items()},
             "target_query_proj": {k: v.cpu() for k, v in self.target_query_proj.state_dict().items()},
@@ -523,6 +579,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             # Pure bridge checkpoint
             self.body_projector.load_state_dict(state["body_projector"])
             self.entity_projector.load_state_dict(state["entity_projector"])
+            if "working_projector" in state:
+                self.working_projector.load_state_dict(state["working_projector"])
             self.memory_projector.load_state_dict(state["memory_projector"])
             self.verb_head.load_state_dict(state["verb_head"])
             self.target_query_proj.load_state_dict(state["target_query_proj"])

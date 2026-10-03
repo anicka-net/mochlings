@@ -18,12 +18,12 @@ Game development and scientific research overlap in Project Mochi, but they have
 
 ## 2. Current Scientific State
 
-As of milestone **MVP-0.6**, the project has established the following empirical baseline:
-1. **CPU Deployment Target:** The ~27M causal Transformer runs at interactive inference rates on standard commodity CPUs without GPU acceleration ([`docs/causal_ancestral_models.md`](../docs/causal_ancestral_models.md)).
-2. **Provisional Ancestor Selection:** `qyxu1994/instanton-childes-heavy` serves as the provisional ancestral checkpoint due to strong syntactic and dialogue continuations, while `qyxu1994/instanton-baseline` is retained as an active scientific contrast ([`docs/causal_ancestral_models.md`](../docs/causal_ancestral_models.md)).
-3. **Episodic Memory Persistence:** Structured engram banks retain experiences across working-context resets and feed dedicated causal prefix slots ([`tests/test_memory.py`](../tests/test_memory.py)).
-4. **Sensorimotor Grounding Asymmetry:** In a fully frozen ancestral Transformer with a trainable linear sensorimotor bridge (~811k params), target pointer selection trains effectively (>90% accuracy), but action-verb selection fails to route unfamiliar non-linguistic prefixes, achieving only 28–32% action accuracy ([`milestones/mvp-0.6-grounding.md`](milestones/mvp-0.6-grounding.md)).
-5. **Simple Learned Baseline Superiority:** A shallow 2-layer MLP (117k params) trained on the identical structured sensory and memory inputs achieves **91.3% test action accuracy** and a **+70.1% accuracy boost from episodic memory**, completely outperforming the frozen causal LM on the current non-linguistic task ([`milestones/mvp-0.6-grounding.md`](milestones/mvp-0.6-grounding.md)).
+As of milestone **MVP-0.7b**, the project has established the following empirical baseline:
+1. **CPU Deployment Target:** The ~27M causal Transformer runs at interactive inference rates (~25–45 ms/tick) on standard commodity CPUs without GPU acceleration ([`docs/causal_ancestral_models.md`](../docs/causal_ancestral_models.md)).
+2. **Provisional Ancestor Selection:** `qyxu1994/instanton-childes-heavy` serves as the primary ancestral checkpoint, achieving 98.00% offline action accuracy with structured multimodal prefixes.
+3. **Sensorimotor Routing via Pure Linear Bridge:** The frozen ancestral backbone routes continuous multimodal prefix tokens into discrete motor actions with 98.00% held-out test action accuracy without any fine-tuning or adapter weights ([`milestones/mvp-0.6a-evaluation-repair.md`](milestones/mvp-0.6a-evaluation-repair.md)).
+4. **Information Parity & Working State:** Integrating explicit 21-D `WorkingInteractionState` eliminates the teacher/student information mismatch and preserves absolute sequence position stability.
+5. **Grounded Autonomous Learning Loop Passed:** With action validity masking and curiosity/hunger-bounded exploration, cold-start `MochiCausalBrain` strictly passes all 6 Learned-Mochling acceptance criteria: autonomously sampling unknown objects, experiencing physical consequences, creating self-generated engrams, retrieving them to avoid hazards, consuming food to gain nutrition, and generalizing zero-shot to novel entity instances ([`milestones/mvp-0.7b-working-state-exploration.md`](milestones/mvp-0.7b-working-state-exploration.md)).
 
 ---
 
@@ -35,7 +35,11 @@ As of milestone **MVP-0.6**, the project has established the following empirical
   - [MVP-0.4: Ancestral Model Selection](../docs/causal_ancestral_models.md)
   - [MVP-0.5: Episodic Memory Architecture](../docs/architecture.md#11-episodic-memory-subsystem-mvp-05-implementation)
   - [MVP-0.6: Frozen-Ancestor Sensorimotor Grounding](milestones/mvp-0.6-grounding.md)
-- **Machine-Readable Run Results:** [`results/mvp-0.6/`](results/mvp-0.6/) — Provenance manifests, model metrics, and closed-loop data.
+  - [MVP-0.6a: Sensorimotor Grounding Evaluation Repair](milestones/mvp-0.6a-evaluation-repair.md)
+  - [MVP-0.7: Online Experience Loop & Closed-Loop Dynamics](milestones/mvp-0.7-online-experience.md)
+  - [MVP-0.7a: Learned-Mochling Acceptance Gate & Empirical Diagnosis](milestones/mvp-0.7a-learned-mochling.md)
+  - [MVP-0.7b: Working Interaction State & Bounded Exploration](milestones/mvp-0.7b-working-state-exploration.md)
+- **Machine-Readable Run Results:** [`results/`](results/) — Provenance manifests, model metrics, closed-loop telemetry, and canonical learned traces.
 
 ---
 

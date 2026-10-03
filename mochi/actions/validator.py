@@ -19,6 +19,7 @@ class ActionValidator:
         entities: Dict[str, Entity],
         reach_distance: float,
         view_distance: float,
+        contact_threshold: float = 0.25,
     ) -> Tuple[Action, ActionStatus, str]:
         """Validate an action proposal and clamp invalid actions to safe WAIT.
 
@@ -47,7 +48,22 @@ class ActionValidator:
         target_entity = entities[proposed.target_id]
         dist = creature_pos.distance_to(target_entity.position)
 
-        if proposed.verb in (ActionVerb.LOOK, ActionVerb.APPROACH, ActionVerb.RETREAT):
+        if proposed.verb == ActionVerb.APPROACH:
+            if dist > view_distance:
+                return (
+                    Action(ActionVerb.WAIT),
+                    ActionStatus.REJECTED_OUT_OF_RANGE,
+                    f"Target {proposed.target_id} is beyond sensory range ({dist:.2f} > {view_distance:.2f})",
+                )
+            if dist <= contact_threshold:
+                return (
+                    Action(ActionVerb.WAIT),
+                    ActionStatus.ALREADY_AT_TARGET,
+                    f"Target {proposed.target_id} is already at contact distance ({dist:.2f} <= {contact_threshold:.2f})",
+                )
+            return proposed, ActionStatus.SUCCESS, "Executing approach"
+
+        if proposed.verb in (ActionVerb.LOOK, ActionVerb.RETREAT):
             if dist > view_distance:
                 return (
                     Action(ActionVerb.WAIT),

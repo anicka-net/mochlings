@@ -26,6 +26,7 @@ from mochi.memory.engram import (
 from mochi.memory.experience import process_experience
 from mochi.perception.encoder import SensoryEncoder
 from mochi.perception.observation import Observation, PerceivedEntity
+from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.sim.world import ToyWorld
 
 
@@ -131,6 +132,7 @@ class BoundaryStateGenerator:
 
             shape = self.rng.choice(shapes)
             color = self.rng.choice(colors)
+            working: Optional[WorkingInteractionState] = None
 
             if b_type == "zero_distance_edible_hungry":
                 # Exact distance 0.0 on edible item when hungry -> Action must be EAT
@@ -146,7 +148,7 @@ class BoundaryStateGenerator:
                 memories = [mem]
 
             elif b_type == "zero_distance_unknown_hungry":
-                # Contact distance (0.0..0.15) on unknown item when hungry -> Exploratory sample (EAT)
+                # Contact distance (0.0..0.15) on unknown item when hungry
                 dist = self.rng.uniform(0.0, 0.15)
                 body = BodyState(energy=0.45, hunger=0.85, fatigue=0.1, curiosity=0.3)
                 ent = self._make_perceived_entity("e_unk", shape, color, dist=dist, is_edible=True)
@@ -156,7 +158,20 @@ class BoundaryStateGenerator:
                 ent_alt = self._make_perceived_entity("e_alt", shape_alt, color_alt, dist=dist_alt, is_edible=True)
                 entities = [ent, ent_alt] if self.rng.random() < 0.7 else [ent]
                 memories = []
-                self.teacher.inspected_entity_ids.add("e_unk")
+                # Balanced working state: half uninspected -> LOOK, half inspected -> EAT
+                is_inspected = (i % 2 == 1)
+                if is_inspected:
+                    working = WorkingInteractionState(
+                        last_action=ActionVerb.LOOK,
+                        last_target_shape=shape,
+                        last_target_color=color,
+                        last_outcome_status=ActionStatus.SUCCESS,
+                        ticks_since_action=0,
+                        recently_inspected=True,
+                        contact_state=True,
+                    )
+                else:
+                    working = WorkingInteractionState(contact_state=True)
 
             elif b_type == "zero_distance_inedible_hungry":
                 # Exact distance 0.0 on inedible item when hungry with harmful memory -> RETREAT
@@ -313,7 +328,9 @@ class BoundaryStateGenerator:
                 entities = [ent]
                 memories = []
 
-            obs = Observation(body_state=body, perceived_entities=entities)
+            if working is None:
+                working = WorkingInteractionState(contact_state=any(e.distance <= 0.25 for e in entities))
+            obs = Observation(body_state=body, perceived_entities=entities, working_state=working)
             target_action, teacher_meta = self.teacher.decide(obs, memories)
 
             enc_batch = self.encoder.encode([obs])
@@ -379,6 +396,14 @@ class RolloutCollector:
 
             prev_action = None
             prev_pos = None
+            working_state = WorkingInteractionState()
+            obs = Observation(
+                body_state=obs.body_state,
+                perceived_entities=obs.perceived_entities,
+                attended_target_id=obs.attended_target_id,
+                tick=obs.tick,
+                working_state=working_state,
+            )
 
             for step in range(max_steps):
                 total_ticks += 1
@@ -454,7 +479,7 @@ class RolloutCollector:
                     collected_samples.append(sample)
 
                 # 5. Step world with model's actual proposed action (true on-policy distribution)
-                obs, outcome, deltas = world.step(model_action)
+                new_obs, outcome, deltas = world.step(model_action)
                 if outcome.status != ActionStatus.SUCCESS:
                     rejection_count += 1
 
@@ -465,9 +490,30 @@ class RolloutCollector:
                     executed_action=outcome.executed_action,
                     outcome=outcome,
                     deltas=deltas,
-                    body_state_after=obs.body_state,
+                    body_state_after=new_obs.body_state,
                     memory_bank=bank,
                     tick=world.tick - 1,
+                )
+
+                # Evolve working interaction state
+                target_id = model_action.target_id or outcome.executed_action.target_id
+                target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
+                is_contact = any(e.distance <= 0.25 for e in new_obs.perceived_entities)
+                working_state = update_working_state(
+                    current=working_state,
+                    proposed_action=model_action,
+                    executed_action=outcome.executed_action,
+                    outcome_status=outcome.status,
+                    target_entity=target_entity,
+                    is_at_contact=is_contact,
+                )
+
+                obs = Observation(
+                    body_state=new_obs.body_state,
+                    perceived_entities=new_obs.perceived_entities,
+                    attended_target_id=new_obs.attended_target_id,
+                    tick=new_obs.tick,
+                    working_state=working_state,
                 )
 
                 prev_action = model_action

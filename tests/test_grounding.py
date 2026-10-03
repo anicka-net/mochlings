@@ -8,7 +8,7 @@ import pytest
 import torch
 from transformers import GPT2Config
 
-from mochi.actions.schema import ActionVerb
+from mochi.actions.schema import ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
 from mochi.core.entities import ColorType, EntityType, ShapeType
 from mochi.core.physiology import BodyState
@@ -280,15 +280,15 @@ def test_information_limited_teacher_exploratory_sampling():
     teacher = InformationLimitedTeacher(hunger_threshold=0.35, eating_range=1.0)
     teacher.reset()
 
-    # Create unknown entity in reach
+    # Create unknown entity at contact
     unknown_ent = PerceivedEntity(
         id="unknown_berry_1",
         shape=ShapeType.CIRCLE,
         color=ColorType.RED,
         entity_type=EntityType.FOOD,
-        rel_x=0.5,
+        rel_x=0.1,
         rel_y=0.0,
-        distance=0.5,
+        distance=0.1,
         is_edible=True,
         is_movable=False,
         is_inspectable=True,
@@ -298,14 +298,28 @@ def test_information_limited_teacher_exploratory_sampling():
         perceived_entities=[unknown_ent],
     )
 
-    # Tick 1: Hungry + Unknown in reach -> First encounter inspects (LOOK)
+    # Tick 1: Hungry + Unknown at contact + uninspected -> First encounter inspects (LOOK)
     action1, meta1 = teacher.decide(obs, memories=[])
     assert action1.verb == ActionVerb.LOOK
     assert action1.target_id == "unknown_berry_1"
     assert meta1["reason"] == "unknown_entity_inspect"
 
-    # Tick 2: Hungry + Still unknown in reach -> Takes cautious exploratory sample (EAT)
-    action2, meta2 = teacher.decide(obs, memories=[])
+    # Tick 2: Hungry + Unknown at contact + recently inspected -> Takes cautious exploratory sample (EAT)
+    from mochi.perception.working_state import update_working_state
+    working = update_working_state(
+        current=obs.working_state,
+        proposed_action=action1,
+        executed_action=action1,
+        outcome_status=ActionStatus.SUCCESS,
+        target_entity=unknown_ent,
+        is_at_contact=True,
+    )
+    obs2 = Observation(
+        body_state=BodyState(energy=0.4, hunger=0.8, fatigue=0.1),
+        perceived_entities=[unknown_ent],
+        working_state=working,
+    )
+    action2, meta2 = teacher.decide(obs2, memories=[])
     assert action2.verb == ActionVerb.EAT
     assert action2.target_id == "unknown_berry_1"
     assert meta2["reason"] == "exploratory_sample"

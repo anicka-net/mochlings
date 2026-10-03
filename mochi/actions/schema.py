@@ -21,6 +21,7 @@ class ActionStatus(str, Enum):
     """Validation and execution status of a proposed action."""
 
     SUCCESS = "success"
+    ALREADY_AT_TARGET = "already_at_target"
     REJECTED_OUT_OF_RANGE = "rejected_out_of_range"
     REJECTED_NOT_EDIBLE = "rejected_not_edible"
     REJECTED_UNKNOWN_TARGET = "rejected_unknown_target"

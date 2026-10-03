@@ -26,6 +26,7 @@ class EncodedSensoryBatch:
     spatial_features: torch.Tensor  # (batch_size, max_entities, 3) - float32
     entity_mask: torch.Tensor     # (batch_size, max_entities) - bool (True = valid entity)
     body_vector: torch.Tensor     # (batch_size, 4) - float32
+    working_vector: torch.Tensor  # (batch_size, 21) - float32
     slot_to_entity_id: List[List[Optional[str]]]  # [batch_idx][slot_idx] -> entity_id or None
 
 
@@ -66,6 +67,7 @@ class SensoryEncoder:
         spatial_features = torch.zeros((batch_size, max_ent, 3), dtype=torch.float32)
         entity_mask = torch.zeros((batch_size, max_ent), dtype=torch.bool)
         body_vectors = torch.zeros((batch_size, 4), dtype=torch.float32)
+        working_vectors = torch.zeros((batch_size, 21), dtype=torch.float32)
 
         slot_mappings: List[List[Optional[str]]] = []
 
@@ -74,6 +76,9 @@ class SensoryEncoder:
             body_vectors[b_idx, 1] = obs.body_state.hunger
             body_vectors[b_idx, 2] = obs.body_state.fatigue
             body_vectors[b_idx, 3] = obs.body_state.curiosity
+
+            if hasattr(obs, "working_state") and obs.working_state is not None and hasattr(obs.working_state, "to_vector"):
+                working_vectors[b_idx] = torch.tensor(obs.working_state.to_vector(), dtype=torch.float32)
 
             slots: List[Optional[str]] = [None] * max_ent
 
@@ -101,5 +106,6 @@ class SensoryEncoder:
             spatial_features=spatial_features,
             entity_mask=entity_mask,
             body_vector=body_vectors,
+            working_vector=working_vectors,
             slot_to_entity_id=slot_mappings,
         )

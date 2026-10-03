@@ -203,3 +203,62 @@ class ProvenanceVerifier:
 
         return verified
 
+    @staticmethod
+    def verify_mvp_07b(
+        report_path: Path | str = "research/milestones/mvp-0.7b-working-state-exploration.md",
+        results_dir: Path | str = "research/results/mvp-0.7b",
+    ) -> List[str]:
+        """Validate headline metrics in MVP-0.7b report against JSON result files.
+
+        Returns:
+            List of verified headline claims.
+        Raises:
+            AssertionError if any headline metric is missing or numerically drifted.
+        """
+        report_text = Path(report_path).read_text(encoding="utf-8")
+        res_dir = Path(results_dir)
+
+        trace = ProvenanceVerifier.load_json(res_dir / "learned_mochling_trace.json")
+        childes = ProvenanceVerifier.load_json(res_dir / "childes_metrics.json")
+        baseline = ProvenanceVerifier.load_json(res_dir / "baseline_metrics.json")
+        mlp = ProvenanceVerifier.load_json(res_dir / "simple_mlp_metrics.json")
+        cl = ProvenanceVerifier.load_json(res_dir / "closed_loop_comparison.json")
+
+        verified: List[str] = []
+
+        # 1. Controller Identity & Gate Passed
+        ctrl_type = trace["metadata"]["controller_type"]
+        assert ctrl_type == "MochiCausalBrain"
+        assert ctrl_type in report_text, f"Provenance mismatch for Controller Type: {ctrl_type}"
+        verified.append(f"Controller Type: {ctrl_type}")
+
+        gate_status = "PASSED" if trace["gate_passed"] else "FAILED"
+        assert gate_status in report_text, f"Provenance mismatch for Gate Status: {gate_status}"
+        verified.append(f"Gate Status: {gate_status}")
+
+        # 2. Holdout Test Action Accuracies
+        ch_test = f"{childes['splits']['test']['action_acc'] * 100:.2f}%"
+        b_test = f"{baseline['splits']['test']['action_acc'] * 100:.2f}%"
+        mlp_test = f"{mlp['splits']['test']['action_acc'] * 100:.2f}%"
+
+        for name, val in [("Childes Test Action", ch_test), ("Baseline Test Action", b_test), ("MLP Test Action", mlp_test)]:
+            assert val in report_text, f"Provenance mismatch for {name}: expected '{val}'"
+            verified.append(f"{name}: {val}")
+
+        # 3. Pointer Evaluation Multi-Entity
+        ch_multi = f"{childes['pointer_evaluation']['multi_entity_target_acc'] * 100:.2f}%"
+        assert ch_multi in report_text, f"Provenance mismatch for Childes Multi-Entity Target: {ch_multi}"
+        verified.append(f"Childes Multi-Entity Target: {ch_multi}")
+
+        # 4. Closed-Loop Metrics
+        cl_ch = cl["childes"]
+        ch_explore = f"{cl_ch['exploratory_competence_rate']:.2f}"
+        assert ch_explore in report_text, f"Provenance mismatch for Childes Exploratory Competence: {ch_explore}"
+        verified.append(f"Childes Exploratory Competence Rate: {ch_explore}")
+
+        ch_mem_reuse = f"{cl_ch['memory_reuse_rate']:.2f}"
+        assert ch_mem_reuse in report_text, f"Provenance mismatch for Childes Memory Reuse Rate: {ch_mem_reuse}"
+        verified.append(f"Childes Memory Reuse Rate: {ch_mem_reuse}")
+
+        return verified
+

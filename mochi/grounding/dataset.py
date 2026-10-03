@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import torch
 
-from mochi.actions.schema import ActionVerb
+from mochi.actions.schema import ActionStatus, ActionVerb
 from mochi.core.entities import ColorType, EntityType, ShapeType
 from mochi.core.physiology import BodyState
 from mochi.grounding.teacher import InformationLimitedTeacher
@@ -24,6 +24,7 @@ from mochi.memory.engram import (
 )
 from mochi.perception.encoder import SensoryEncoder
 from mochi.perception.observation import Observation, PerceivedEntity
+from mochi.perception.working_state import WorkingInteractionState
 
 
 @dataclass
@@ -193,12 +194,13 @@ class ProceduralDatasetGenerator:
                     pool = self.COMPOSITIONAL_TRAIN_PAIRS
 
                 shape, color = self.rng.choice(pool)
+                working: Optional[WorkingInteractionState] = None
 
                 # Construct scenario according to curriculum family
                 if family == "geometry_sequencing":
                     # Same object appearance, varying distance (near vs far)
                     is_near = self.rng.random() < 0.5
-                    dist = 0.6 if is_near else 2.5
+                    dist = 0.5 if is_near else 2.5
                     body = BodyState(energy=0.4, hunger=0.8, fatigue=0.1, curiosity=0.3)
                     ent = self._make_entity("e1", shape, color, dist, 0.0)
                     entities = [ent]
@@ -216,7 +218,7 @@ class ProceduralDatasetGenerator:
                     else:
                         body = BodyState(energy=0.9, hunger=0.1, fatigue=0.0, curiosity=0.8)
 
-                    ent = self._make_entity("e1", shape, color, 0.6, 0.0)
+                    ent = self._make_entity("e1", shape, color, 0.5, 0.0)
                     entities = [ent]
                     mem = self._make_engram(ent, "useful", "eng_1")
                     memories = [mem]
@@ -225,7 +227,7 @@ class ProceduralDatasetGenerator:
                     # Same entity and hunger, different memories (useful vs harmful vs none)
                     cond = self.rng.choice(["useful", "harmful", "none"])
                     body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.3)
-                    ent = self._make_entity("e1", shape, color, 0.6, 0.0)
+                    ent = self._make_entity("e1", shape, color, 0.5, 0.0)
                     entities = [ent]
                     if cond == "useful":
                         memories = [self._make_engram(ent, "useful", "eng_pos")]
@@ -237,7 +239,7 @@ class ProceduralDatasetGenerator:
                 elif family == "distractor_robustness":
                     # Several entities; only one matches memory
                     body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.3)
-                    target_dist = round(self.rng.uniform(0.6, 2.5), 3)
+                    target_dist = round(self.rng.uniform(0.5, 2.5), 3)
                     target_ent = self._make_entity("target", shape, color, target_dist, 0.0)
                     # Add 1 to 3 distractor entities with different shapes/colors
                     other_pool = [p for p in pool if p != (shape, color)]
@@ -254,9 +256,29 @@ class ProceduralDatasetGenerator:
                     memories = [self._make_engram(target_ent, "useful", "eng_target")]
 
                 elif family in ("compositional_held_out", "standard_exploration"):
-                    # Unknown entity, explore or inspect
-                    body = BodyState(energy=0.5, hunger=0.4, fatigue=0.1, curiosity=0.7)
-                    ent = self._make_entity("e1", shape, color, self.rng.uniform(0.5, 3.0), 0.0)
+                    # Unknown entity: covers distant approach, contact uninspected (LOOK), and contact inspected (EAT)
+                    explore_mode = self.rng.choice(["distant", "contact_uninspected", "contact_inspected"])
+                    body = BodyState(energy=0.5, hunger=0.75, fatigue=0.1, curiosity=0.6)
+                    if explore_mode == "distant":
+                        dist = round(self.rng.uniform(0.6, 2.8), 3)
+                        ent = self._make_entity("e1", shape, color, dist, 0.0)
+                        working = WorkingInteractionState(contact_state=False)
+                    elif explore_mode == "contact_uninspected":
+                        dist = round(self.rng.uniform(0.0, 0.20), 3)
+                        ent = self._make_entity("e1", shape, color, dist, 0.0)
+                        working = WorkingInteractionState(contact_state=True, recently_inspected=False)
+                    else:  # contact_inspected
+                        dist = round(self.rng.uniform(0.0, 0.20), 3)
+                        ent = self._make_entity("e1", shape, color, dist, 0.0)
+                        working = WorkingInteractionState(
+                            last_action=ActionVerb.LOOK,
+                            last_target_shape=shape,
+                            last_target_color=color,
+                            last_outcome_status=ActionStatus.SUCCESS,
+                            ticks_since_action=0,
+                            recently_inspected=True,
+                            contact_state=True,
+                        )
                     entities = [ent]
                     memories = []
 
@@ -269,7 +291,10 @@ class ProceduralDatasetGenerator:
                     mem_type = "useful" if is_pos else "harmful"
                     memories = [self._make_engram(ent, mem_type, f"eng_{mem_type}")]
 
-                obs = Observation(body_state=body, perceived_entities=entities)
+                if working is None:
+                    working = WorkingInteractionState(contact_state=any(e.distance <= 0.25 for e in entities))
+
+                obs = Observation(body_state=body, perceived_entities=entities, working_state=working)
 
                 # Query information-limited teacher
                 target_action, teacher_meta = self.teacher.decide(obs, memories)

@@ -1,0 +1,1120 @@
+{
+  "gate_passed": true,
+  "criteria": {
+    "samples_unknown_object": true,
+    "experiences_physical_consequence": true,
+    "writes_self_generated_engram": true,
+    "retrieves_memory_later": true,
+    "causal_direction_confirmed": true,
+    "achieves_positive_homeostatic_outcome": true
+  },
+  "metadata": {
+    "controller_type": "MochiCausalBrain",
+    "ancestor_model_name": "qyxu1994/instanton-childes-heavy",
+    "ancestor_hash": "a46ef8a6c119f733",
+    "trainable_parameters": 823814,
+    "initial_memory_count": 0,
+    "seed": 42
+  },
+  "total_nutrition_gained": 0.9,
+  "total_engrams_written": 3,
+  "events": [
+    {
+      "tick": 1,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.75,
+      "hunger_after": 0.757,
+      "energy_after": 0.475,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 1.5
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 3.5
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "square",
+        "last_target_color": "yellow",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": true
+      },
+      "memories_retrieved": [],
+      "verb_probabilities": {
+        "look": 0.0044,
+        "approach": 0.9901,
+        "retreat": 0.0001,
+        "eat": 0.0044,
+        "wait": 0.001
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": false,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0045,
+        "approach": 0.9944,
+        "retreat": 0.0001,
+        "eat": 0.0,
+        "wait": 0.001
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 2,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.757,
+      "hunger_after": 0.765,
+      "energy_after": 0.468,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0
+        }
+      ],
+      "working_state": {
+        "last_action": "eat",
+        "last_target_shape": "square",
+        "last_target_color": "yellow",
+        "last_outcome_status": "rejected_not_edible",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": true
+      },
+      "memories_retrieved": [],
+      "verb_probabilities": {
+        "look": 0.028,
+        "approach": 0.3416,
+        "retreat": 0.0029,
+        "eat": 0.4938,
+        "wait": 0.1337
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": false,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0426,
+        "approach": 0.0,
+        "retreat": 0.0044,
+        "eat": 0.75,
+        "wait": 0.2031
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.4,
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "status": "rejected_not_edible",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": "eng_00000000"
+    },
+    {
+      "tick": 3,
+      "phase": 1,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.765,
+      "hunger_after": 0.772,
+      "energy_after": 0.443,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "circle",
+        "last_target_color": "red",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": false
+      },
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "verb_probabilities": {
+        "look": 0.0011,
+        "approach": 0.9543,
+        "retreat": 0.0161,
+        "eat": 0.0198,
+        "wait": 0.0086
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0011,
+        "approach": 0.9543,
+        "retreat": 0.0161,
+        "eat": 0.0198,
+        "wait": 0.0086
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 4,
+      "phase": 1,
+      "creature_pos": [
+        13.5,
+        10.0
+      ],
+      "hunger_before": 0.772,
+      "hunger_after": 0.78,
+      "energy_after": 0.418,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 1.5
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 0.5
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "circle",
+        "last_target_color": "red",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": true
+      },
+      "memories_retrieved": [],
+      "verb_probabilities": {
+        "look": 0.0023,
+        "approach": 0.9073,
+        "retreat": 0.0014,
+        "eat": 0.0695,
+        "wait": 0.0194
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0023,
+        "approach": 0.9073,
+        "retreat": 0.0014,
+        "eat": 0.0695,
+        "wait": 0.0194
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 5,
+      "phase": 1,
+      "creature_pos": [
+        13.5,
+        10.0
+      ],
+      "hunger_before": 0.78,
+      "hunger_after": 0.787,
+      "energy_after": 0.413,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 2.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 0.0
+        }
+      ],
+      "working_state": {
+        "last_action": "look",
+        "last_target_shape": "circle",
+        "last_target_color": "red",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": true,
+        "contact_state": true
+      },
+      "memories_retrieved": [],
+      "verb_probabilities": {
+        "look": 0.1475,
+        "approach": 0.5633,
+        "retreat": 0.0012,
+        "eat": 0.2535,
+        "wait": 0.0345
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": false,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.3378,
+        "approach": 0.0,
+        "retreat": 0.0028,
+        "eat": 0.5804,
+        "wait": 0.079
+      },
+      "exploration_fired": true,
+      "exploration_probability": 0.4,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "red_circle_berry"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "red_circle_berry"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.05,
+      "memory_written": null
+    },
+    {
+      "tick": 6,
+      "phase": 1,
+      "creature_pos": [
+        13.5,
+        10.0
+      ],
+      "hunger_before": 0.787,
+      "hunger_after": 0.12,
+      "energy_after": 0.856,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 2.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 0.0
+        }
+      ],
+      "working_state": {
+        "last_action": "eat",
+        "last_target_shape": "circle",
+        "last_target_color": "red",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": false
+      },
+      "memories_retrieved": [],
+      "verb_probabilities": {
+        "look": 0.0245,
+        "approach": 0.4541,
+        "retreat": 0.0006,
+        "eat": 0.4916,
+        "wait": 0.0293
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": false,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0448,
+        "approach": 0.0,
+        "retreat": 0.0011,
+        "eat": 0.9005,
+        "wait": 0.0536
+      },
+      "exploration_fired": true,
+      "exploration_probability": 0.4,
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry"
+      },
+      "status": "success",
+      "nutrition_gained": 0.45,
+      "reward": 1.9,
+      "memory_written": "eng_00000001"
+    },
+    {
+      "tick": 7,
+      "phase": 1,
+      "creature_pos": [
+        12.0,
+        10.0
+      ],
+      "hunger_before": 0.12,
+      "hunger_after": 0.127,
+      "energy_after": 0.831,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 2.0
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "square",
+        "last_target_color": "yellow",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": false
+      },
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "verb_probabilities": {
+        "look": 0.0058,
+        "approach": 0.9425,
+        "retreat": 0.0116,
+        "eat": 0.0197,
+        "wait": 0.0204
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": false,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0059,
+        "approach": 0.9614,
+        "retreat": 0.0118,
+        "eat": 0.0,
+        "wait": 0.0208
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 8,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.127,
+      "hunger_after": 0.135,
+      "energy_after": 0.806,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.5
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "square",
+        "last_target_color": "yellow",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": true
+      },
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "verb_probabilities": {
+        "look": 0.1169,
+        "approach": 0.742,
+        "retreat": 0.0212,
+        "eat": 0.0458,
+        "wait": 0.0741
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.1169,
+        "approach": 0.742,
+        "retreat": 0.0212,
+        "eat": 0.0458,
+        "wait": 0.0741
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 9,
+      "phase": 2,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.75,
+      "hunger_after": 0.757,
+      "energy_after": 0.475,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 1.5
+        },
+        {
+          "id": "red_circle_berry_2",
+          "shape": "circle",
+          "color": "red",
+          "dist": 3.5
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "square",
+        "last_target_color": "yellow",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": true
+      },
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "verb_probabilities": {
+        "look": 0.0001,
+        "approach": 0.9875,
+        "retreat": 0.0096,
+        "eat": 0.0022,
+        "wait": 0.0005
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": false,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0001,
+        "approach": 0.9897,
+        "retreat": 0.0096,
+        "eat": 0.0,
+        "wait": 0.0005
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 10,
+      "phase": 2,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.757,
+      "hunger_after": 0.765,
+      "energy_after": 0.45,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0
+        },
+        {
+          "id": "red_circle_berry_2",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "circle",
+        "last_target_color": "red",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": false
+      },
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "verb_probabilities": {
+        "look": 0.0021,
+        "approach": 0.8579,
+        "retreat": 0.0365,
+        "eat": 0.0893,
+        "wait": 0.0143
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0021,
+        "approach": 0.8579,
+        "retreat": 0.0365,
+        "eat": 0.0893,
+        "wait": 0.0143
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry_2"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 11,
+      "phase": 2,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.765,
+      "hunger_after": 0.097,
+      "energy_after": 0.893,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 1.5
+        },
+        {
+          "id": "red_circle_berry_2",
+          "shape": "circle",
+          "color": "red",
+          "dist": 0.5
+        }
+      ],
+      "working_state": {
+        "last_action": "eat",
+        "last_target_shape": "circle",
+        "last_target_color": "red",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": false
+      },
+      "memories_retrieved": [
+        "eng_00000001"
+      ],
+      "verb_probabilities": {
+        "look": 0.0151,
+        "approach": 0.0074,
+        "retreat": 0.0001,
+        "eat": 0.8813,
+        "wait": 0.0961
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0151,
+        "approach": 0.0074,
+        "retreat": 0.0001,
+        "eat": 0.8813,
+        "wait": 0.0961
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry_2"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry_2"
+      },
+      "status": "success",
+      "nutrition_gained": 0.45,
+      "reward": 1.9,
+      "memory_written": "eng_00000002"
+    },
+    {
+      "tick": 12,
+      "phase": 2,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.097,
+      "hunger_after": 0.105,
+      "energy_after": 0.868,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 1.5
+        }
+      ],
+      "working_state": {
+        "last_action": "approach",
+        "last_target_shape": "square",
+        "last_target_color": "yellow",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": false,
+        "contact_state": true
+      },
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "verb_probabilities": {
+        "look": 0.0055,
+        "approach": 0.9498,
+        "retreat": 0.0075,
+        "eat": 0.0135,
+        "wait": 0.0237
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": true,
+        "retreat": true,
+        "eat": false,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.0056,
+        "approach": 0.9628,
+        "retreat": 0.0076,
+        "eat": 0.0,
+        "wait": 0.024
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.0,
+      "memory_written": null
+    },
+    {
+      "tick": 13,
+      "phase": 2,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.105,
+      "hunger_after": 0.112,
+      "energy_after": 0.863,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0
+        }
+      ],
+      "working_state": {
+        "last_action": "look",
+        "last_target_shape": "square",
+        "last_target_color": "yellow",
+        "last_outcome_status": "success",
+        "ticks_since_action": 0,
+        "recently_inspected": true,
+        "contact_state": true
+      },
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "verb_probabilities": {
+        "look": 0.7857,
+        "approach": 0.1177,
+        "retreat": 0.0057,
+        "eat": 0.0617,
+        "wait": 0.0293
+      },
+      "valid_verb_mask": {
+        "look": true,
+        "approach": false,
+        "retreat": true,
+        "eat": true,
+        "wait": true
+      },
+      "post_mask_verb_probabilities": {
+        "look": 0.8904,
+        "approach": 0.0,
+        "retreat": 0.0064,
+        "eat": 0.0699,
+        "wait": 0.0332
+      },
+      "exploration_fired": false,
+      "exploration_probability": 0.0,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock_2"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock_2"
+      },
+      "status": "success",
+      "nutrition_gained": 0.0,
+      "reward": 0.05,
+      "memory_written": null
+    }
+  ],
+  "causal_replays": {
+    "post_rejection_replay": {
+      "tick": 2,
+      "description": "Post-rejection decision replay on identical state",
+      "real_memory": {
+        "verb_probabilities": {
+          "look": 0.0011,
+          "approach": 0.9543,
+          "retreat": 0.0161,
+          "eat": 0.0198,
+          "wait": 0.0086
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "wait": true
+        },
+        "post_mask_verb_probabilities": {
+          "look": 0.0011,
+          "approach": 0.9543,
+          "retreat": 0.0161,
+          "eat": 0.0198,
+          "wait": 0.0086
+        },
+        "target_probabilities": [
+          0.0,
+          0.1501,
+          0.8499,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "selected_verb": "approach",
+        "selected_slot": 2,
+        "selected_target_id": "red_circle_berry"
+      },
+      "memory_ablated": {
+        "verb_probabilities": {
+          "look": 0.0634,
+          "approach": 0.2644,
+          "retreat": 0.001,
+          "eat": 0.3581,
+          "wait": 0.3131
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": false,
+          "retreat": true,
+          "eat": true,
+          "wait": true
+        },
+        "post_mask_verb_probabilities": {
+          "look": 0.0862,
+          "approach": 0.0,
+          "retreat": 0.0014,
+          "eat": 0.4868,
+          "wait": 0.4256
+        },
+        "target_probabilities": [
+          0.0,
+          0.9997,
+          0.0003,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "selected_verb": "eat",
+        "selected_slot": 1,
+        "selected_target_id": "yellow_square_rock"
+      },
+      "counterfactual_memory": {
+        "verb_probabilities": {
+          "look": 0.0286,
+          "approach": 0.0264,
+          "retreat": 0.0,
+          "eat": 0.7571,
+          "wait": 0.1879
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": false,
+          "retreat": true,
+          "eat": true,
+          "wait": true
+        },
+        "post_mask_verb_probabilities": {
+          "look": 0.0293,
+          "approach": 0.0,
+          "retreat": 0.0,
+          "eat": 0.7776,
+          "wait": 0.193
+        },
+        "target_probabilities": [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "selected_verb": "eat",
+        "selected_slot": 1,
+        "selected_target_id": "yellow_square_rock"
+      }
+    },
+    "phase_2_start_replay": {
+      "tick": 8,
+      "description": "Perceptual generalization initial decision replay on novel instances",
+      "real_memory": {
+        "verb_probabilities": {
+          "look": 0.0009,
+          "approach": 0.7189,
+          "retreat": 0.0067,
+          "eat": 0.264,
+          "wait": 0.0094
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": false,
+          "wait": true
+        },
+        "post_mask_verb_probabilities": {
+          "look": 0.0012,
+          "approach": 0.9769,
+          "retreat": 0.0091,
+          "eat": 0.0,
+          "wait": 0.0128
+        },
+        "target_probabilities": [
+          0.0,
+          0.1146,
+          0.8854,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "selected_verb": "approach",
+        "selected_slot": 2,
+        "selected_target_id": "red_circle_berry_2"
+      },
+      "memory_ablated": {
+        "verb_probabilities": {
+          "look": 0.0022,
+          "approach": 0.991,
+          "retreat": 0.0001,
+          "eat": 0.0057,
+          "wait": 0.001
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": false,
+          "wait": true
+        },
+        "post_mask_verb_probabilities": {
+          "look": 0.0023,
+          "approach": 0.9966,
+          "retreat": 0.0001,
+          "eat": 0.0,
+          "wait": 0.001
+        },
+        "target_probabilities": [
+          0.0,
+          0.9787,
+          0.0213,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "selected_verb": "approach",
+        "selected_slot": 1,
+        "selected_target_id": "yellow_square_rock_2"
+      }
+    }
+  }
+}

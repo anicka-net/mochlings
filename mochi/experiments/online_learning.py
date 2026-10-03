@@ -15,6 +15,7 @@ from mochi.grounding.teacher import InformationLimitedTeacherBrain
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.experience import process_experience
 from mochi.perception.observation import Observation
+from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.sim.world import ToyWorld
 
 
@@ -67,7 +68,15 @@ class CanonicalOnlineLearningExperiment:
         phase_1_steps = 8
 
         # --- Phase 1: Cold-Start Exploration ---
-        obs = world.get_observation()
+        raw_obs = world.get_observation()
+        working_state = WorkingInteractionState()
+        obs = Observation(
+            body_state=raw_obs.body_state,
+            perceived_entities=raw_obs.perceived_entities,
+            attended_target_id=raw_obs.attended_target_id,
+            tick=raw_obs.tick,
+            working_state=working_state,
+        )
         for step in range(phase_1_steps):
             prev_obs = obs
             body_before = obs.body_state.to_dict()
@@ -76,7 +85,7 @@ class CanonicalOnlineLearningExperiment:
             mem_state = brain.get_last_memory_state() or {}
             retrieved = mem_state.get("engrams_retrieved", [])
 
-            obs, outcome, deltas = world.step(action)
+            new_obs, outcome, deltas = world.step(action)
 
             # Canonical process_experience call
             engram, salience, wrote_memory, reasons = process_experience(
@@ -85,9 +94,29 @@ class CanonicalOnlineLearningExperiment:
                 executed_action=outcome.executed_action,
                 outcome=outcome,
                 deltas=deltas,
-                body_state_after=obs.body_state,
+                body_state_after=new_obs.body_state,
                 memory_bank=bank,
                 tick=world.tick - 1,
+            )
+
+            # Evolve working interaction state
+            target_id = action.target_id or outcome.executed_action.target_id
+            target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
+            is_contact = any(e.distance <= 0.25 for e in new_obs.perceived_entities)
+            working_state = update_working_state(
+                current=working_state,
+                proposed_action=action,
+                executed_action=outcome.executed_action,
+                outcome_status=outcome.status,
+                target_entity=target_entity,
+                is_at_contact=is_contact,
+            )
+            obs = Observation(
+                body_state=new_obs.body_state,
+                perceived_entities=new_obs.perceived_entities,
+                attended_target_id=new_obs.attended_target_id,
+                tick=new_obs.tick,
+                working_state=working_state,
             )
 
             event = {
@@ -125,9 +154,16 @@ class CanonicalOnlineLearningExperiment:
         world.creature_pos = Vec2D(10.0, 10.0)
         world.body_state = BodyState(energy=0.5, hunger=0.75, fatigue=0.1, curiosity=0.2)
         world.inspected_entity_ids.clear()
-        brain.teacher.inspected_entity_ids.clear()
 
-        obs = world.get_observation()
+        working_state_2 = WorkingInteractionState()
+        raw_obs_2 = world.get_observation()
+        obs = Observation(
+            body_state=raw_obs_2.body_state,
+            perceived_entities=raw_obs_2.perceived_entities,
+            attended_target_id=raw_obs_2.attended_target_id,
+            tick=raw_obs_2.tick,
+            working_state=working_state_2,
+        )
         # In step 1 of Phase 2, creature is in between yellow square and red berry.
         # With memories in bank, it should retrieve the yellow square memory (harmful/inedible)
         # and the red berry memory (useful/edible), leading to immediate preferential approach to red berry!
@@ -139,7 +175,7 @@ class CanonicalOnlineLearningExperiment:
             mem_state = brain.get_last_memory_state() or {}
             retrieved = mem_state.get("engrams_retrieved", [])
 
-            obs, outcome, deltas = world.step(action)
+            new_obs, outcome, deltas = world.step(action)
 
             engram, salience, wrote_memory, reasons = process_experience(
                 observation_before=prev_obs,
@@ -147,9 +183,29 @@ class CanonicalOnlineLearningExperiment:
                 executed_action=outcome.executed_action,
                 outcome=outcome,
                 deltas=deltas,
-                body_state_after=obs.body_state,
+                body_state_after=new_obs.body_state,
                 memory_bank=bank,
                 tick=world.tick - 1,
+            )
+
+            # Evolve working interaction state
+            target_id = action.target_id or outcome.executed_action.target_id
+            target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
+            is_contact = any(e.distance <= 0.25 for e in new_obs.perceived_entities)
+            working_state_2 = update_working_state(
+                current=working_state_2,
+                proposed_action=action,
+                executed_action=outcome.executed_action,
+                outcome_status=outcome.status,
+                target_entity=target_entity,
+                is_at_contact=is_contact,
+            )
+            obs = Observation(
+                body_state=new_obs.body_state,
+                perceived_entities=new_obs.perceived_entities,
+                attended_target_id=new_obs.attended_target_id,
+                tick=new_obs.tick,
+                working_state=working_state_2,
             )
 
             event = {
