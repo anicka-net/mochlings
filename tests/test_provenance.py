@@ -16,3 +16,9 @@ def test_mvp_07_report_provenance():
     verified = ProvenanceVerifier.verify_mvp_07()
     assert len(verified) >= 10
 
+
+def test_mvp_07a_report_provenance():
+    """Verify headline numbers in mvp-0.7a-learned-mochling.md match authoritative JSONs."""
+    verified = ProvenanceVerifier.verify_mvp_07a()
+    assert len(verified) >= 4
+

@@ -187,8 +187,22 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.last_memory_state = None
 
     def parameter_count(self) -> int:
-        """Return total trainable parameter count."""
+        """Return total parameter count."""
         return sum(p.numel() for p in self.parameters())
+
+    def trainable_parameter_count(self) -> int:
+        """Return count of trainable parameters (trainable bridge parameters)."""
+        bridge_modules = [
+            self.body_projector,
+            self.entity_projector,
+            self.memory_projector,
+            self.verb_head,
+            self.target_query_proj,
+            self.target_entity_proj,
+        ]
+        count = sum(sum(p.numel() for p in m.parameters()) for m in bridge_modules)
+        count += self.action_query_embed.numel() + self.null_target_logit.numel()
+        return count
 
     def forward_prefix_and_text(
         self,
@@ -366,6 +380,62 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         return Action(verb=selected_verb, target_id=selected_target_id)
 
     @torch.no_grad()
+    def get_action_probabilities(
+        self,
+        observation: Observation,
+        explicit_memories: Optional[List[Any]] = None,
+        force_disable_memory: bool = False,
+    ) -> Dict[str, Any]:
+        """Compute action and target probability distributions for causal replay and ablation analysis."""
+        batch = self.encoder.encode([observation])
+        text_ids = self.context.to_tensor(self.device)
+        mem_embeds = None
+        mem_mask = None
+
+        if not force_disable_memory:
+            if explicit_memories is not None:
+                if len(explicit_memories) > 0:
+                    mem_embeds, mem_mask = self.memory_projector.project_engrams(
+                        [explicit_memories], max_memories=self.max_retrieved_memories, device=self.device
+                    )
+            elif self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
+                q_key = build_retrieval_key(observation)
+                retrieved = self.memory_bank.retrieve(
+                    q_key,
+                    top_k=self.max_retrieved_memories,
+                    min_similarity=self.memory_min_similarity,
+                    current_tick=observation.tick,
+                    reinforce=False,
+                )
+                if retrieved:
+                    mem_list = [e for e, _ in retrieved]
+                    mem_embeds, mem_mask = self.memory_projector.project_engrams(
+                        [mem_list], max_memories=self.max_retrieved_memories, device=self.device
+                    )
+
+        verb_logits, target_logits, _ = self.forward_prefix_and_text(
+            batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
+        )
+
+        verb_probs = torch.softmax(verb_logits[0], dim=0).cpu().numpy().tolist()
+        target_probs = torch.softmax(target_logits[0], dim=0).cpu().numpy().tolist()
+
+        slots = batch.slot_to_entity_id[0]
+        selected_verb_idx = int(torch.argmax(verb_logits[0]).item())
+        selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        selected_target_id = None
+        if selected_slot_idx > 0 and (selected_slot_idx - 1) < len(slots):
+            selected_target_id = slots[selected_slot_idx - 1]
+
+        return {
+            "verb_probabilities": {v.value: round(verb_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "target_probabilities": [round(p, 4) for p in target_probs],
+            "selected_verb": self.verb_list[selected_verb_idx].value,
+            "selected_slot": selected_slot_idx,
+            "selected_target_id": selected_target_id,
+        }
+
+    @torch.no_grad()
     def generate_speech(
         self, prompt_text: str, max_new_tokens: int = 16, temperature: float = 0.8
     ) -> str:
@@ -399,10 +469,44 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.load_state_dict(state)
         self.to(self.device)
 
+    def get_ancestor_hash(self) -> str:
+        """Compute sha256 hash of frozen ancestor weights for provenance verification."""
+        import hashlib
+        h = hashlib.sha256()
+        with torch.no_grad():
+            for p in self.model.parameters():
+                h.update(p.detach().cpu().numpy().tobytes())
+        return h.hexdigest()[:16]
+
+    def save_bridge_checkpoint(
+        self,
+        filepath: str | Path,
+        extra_meta: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """Save ONLY trainable sensorimotor bridge weights without duplicating 27M ancestor."""
+        path = Path(filepath)
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+        payload = {
+            "ancestor_model_name": self.model_name,
+            "ancestor_hash": self.get_ancestor_hash(),
+            "bridge_parameter_count": self.trainable_parameter_count(),
+            "body_projector": {k: v.cpu() for k, v in self.body_projector.state_dict().items()},
+            "entity_projector": {k: v.cpu() for k, v in self.entity_projector.state_dict().items()},
+            "memory_projector": {k: v.cpu() for k, v in self.memory_projector.state_dict().items()},
+            "verb_head": {k: v.cpu() for k, v in self.verb_head.state_dict().items()},
+            "target_query_proj": {k: v.cpu() for k, v in self.target_query_proj.state_dict().items()},
+            "target_entity_proj": {k: v.cpu() for k, v in self.target_entity_proj.state_dict().items()},
+            "action_query_embed": self.action_query_embed.data.cpu(),
+            "null_target_logit": self.null_target_logit.data.cpu(),
+            "metadata": extra_meta or {},
+        }
+        torch.save(payload, path)
+
     def load_bridge_checkpoint(
         self, filepath: str | Path, map_location: Optional[str | torch.device] = None
     ) -> None:
-        """Load trainable bridge weights into the brain."""
+        """Load trainable bridge weights into the brain with backward compatibility."""
         loc = map_location if map_location is not None else self.device
         state = torch.load(filepath, map_location=loc, weights_only=False)
 
@@ -415,14 +519,39 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     f"but current brain is using '{self.model_name}'!"
                 )
 
-        self.body_projector.load_state_dict(state["body_projector"])
-        self.entity_projector.load_state_dict(state["entity_projector"])
-        self.memory_projector.load_state_dict(state["memory_projector"])
-        self.verb_head.load_state_dict(state["verb_head"])
-        self.target_query_proj.load_state_dict(state["target_query_proj"])
-        self.target_entity_proj.load_state_dict(state["target_entity_proj"])
-        self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
-        self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
+        if "verb_head" in state and isinstance(state["verb_head"], dict):
+            # Pure bridge checkpoint
+            self.body_projector.load_state_dict(state["body_projector"])
+            self.entity_projector.load_state_dict(state["entity_projector"])
+            self.memory_projector.load_state_dict(state["memory_projector"])
+            self.verb_head.load_state_dict(state["verb_head"])
+            self.target_query_proj.load_state_dict(state["target_query_proj"])
+            self.target_entity_proj.load_state_dict(state["target_entity_proj"])
+            self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
+            self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
+        else:
+            # Full model state dict migration support (MVP-0.7 full checkpoints)
+            prefix_keys = [
+                "body_projector",
+                "entity_projector",
+                "memory_projector",
+                "verb_head",
+                "target_query_proj",
+                "target_entity_proj",
+            ]
+            for sub_name in prefix_keys:
+                sub_state = {
+                    k[len(sub_name) + 1 :]: v
+                    for k, v in state.items()
+                    if k.startswith(sub_name + ".")
+                }
+                if sub_state:
+                    getattr(self, sub_name).load_state_dict(sub_state)
+            if "action_query_embed" in state:
+                self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
+            if "null_target_logit" in state:
+                self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
+
         self.eval()
 
     def evaluate(

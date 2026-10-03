@@ -105,120 +105,235 @@ class BoundaryStateGenerator:
 
         boundary_types = [
             "zero_distance_edible_hungry",
+            "zero_distance_unknown_hungry",
             "zero_distance_inedible_hungry",
             "zero_distance_satiated",
             "immediate_proximity_sub_005",
             "boundary_eating_range_095",
             "boundary_outside_range_105",
-            "post_rejection_retreat",
+            "post_rejection_target_switch",
+            "contrast_harmful_vs_useful",
+            "contrast_harmful_vs_unknown",
+            "contrast_unknown_vs_useful",
+            "contrast_useful_vs_unknown",
+            "perceptual_generalization_instances",
+            "distant_unknown_hungry",
+            "distant_multi_unknown_hungry",
             "post_eat_satiated",
         ]
 
-        per_type = max(1, num_samples // len(boundary_types))
+        for idx in range(num_samples):
+            b_type = boundary_types[idx % len(boundary_types)]
+            i = idx // len(boundary_types)
+            self.teacher.reset()
+            sid = f"boundary_{b_type}_{i:04d}"
+            w_seed = self.rng.randint(10000, 99999)
 
-        for b_type in boundary_types:
-            for i in range(per_type):
-                self.teacher.reset()
-                sid = f"boundary_{b_type}_{i:04d}"
-                w_seed = self.rng.randint(10000, 99999)
+            shape = self.rng.choice(shapes)
+            color = self.rng.choice(colors)
 
-                shape = self.rng.choice(shapes)
-                color = self.rng.choice(colors)
+            if b_type == "zero_distance_edible_hungry":
+                # Exact distance 0.0 on edible item when hungry -> Action must be EAT
+                dist = 0.0
+                body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
+                ent = self._make_perceived_entity("e_food", shape, color, dist=dist, is_edible=True)
+                mem = self._make_engram(ent, "useful", "eng_food")
+                shape_alt = self.rng.choice([s for s in shapes if s != shape])
+                color_alt = self.rng.choice([c for c in colors if c != color])
+                dist_alt = self.rng.uniform(1.8, 3.5)
+                ent_alt = self._make_perceived_entity("e_alt", shape_alt, color_alt, dist=dist_alt, is_edible=False)
+                entities = [ent, ent_alt] if self.rng.random() < 0.7 else [ent]
+                memories = [mem]
 
-                if b_type == "zero_distance_edible_hungry":
-                    # Exact distance 0.0 on edible item when hungry -> Action must be EAT
-                    dist = 0.0
-                    body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
-                    ent = self._make_perceived_entity("e_food", shape, color, dist=dist, is_edible=True)
-                    mem = self._make_engram(ent, "useful", "eng_food")
-                    entities = [ent]
-                    memories = [mem]
+            elif b_type == "zero_distance_unknown_hungry":
+                # Contact distance (0.0..0.15) on unknown item when hungry -> Exploratory sample (EAT)
+                dist = self.rng.uniform(0.0, 0.15)
+                body = BodyState(energy=0.45, hunger=0.85, fatigue=0.1, curiosity=0.3)
+                ent = self._make_perceived_entity("e_unk", shape, color, dist=dist, is_edible=True)
+                shape_alt = self.rng.choice([s for s in shapes if s != shape])
+                color_alt = self.rng.choice([c for c in colors if c != color])
+                dist_alt = self.rng.uniform(1.8, 3.5)
+                ent_alt = self._make_perceived_entity("e_alt", shape_alt, color_alt, dist=dist_alt, is_edible=True)
+                entities = [ent, ent_alt] if self.rng.random() < 0.7 else [ent]
+                memories = []
+                self.teacher.inspected_entity_ids.add("e_unk")
 
-                elif b_type == "zero_distance_inedible_hungry":
-                    # Exact distance 0.0 on inedible item when hungry -> Action must be RETREAT (not APPROACH!)
-                    dist = 0.0
-                    body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
-                    ent = self._make_perceived_entity("e_rock", shape, color, dist=dist, is_edible=False)
-                    mem = self._make_engram(ent, "harmful", "eng_rock")
-                    entities = [ent]
-                    memories = [mem]
+            elif b_type == "zero_distance_inedible_hungry":
+                # Exact distance 0.0 on inedible item when hungry with harmful memory -> RETREAT
+                dist = 0.0
+                body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
+                ent = self._make_perceived_entity("e_rock", shape, color, dist=dist, is_edible=False)
+                mem = self._make_engram(ent, "harmful", "eng_rock")
+                entities = [ent]
+                memories = [mem]
 
-                elif b_type == "zero_distance_satiated":
-                    # Exact distance 0.0, satiated -> Action must be LOOK or WAIT (never APPROACH at dist 0!)
-                    dist = 0.0
-                    body = BodyState(energy=0.9, hunger=0.1, fatigue=0.05, curiosity=0.7)
-                    ent = self._make_perceived_entity("e_toy", shape, color, dist=dist, is_edible=False)
-                    entities = [ent]
-                    memories = []
+            elif b_type == "zero_distance_satiated":
+                # Exact distance 0.0, satiated -> Action must be LOOK or WAIT (never APPROACH at dist 0!)
+                dist = 0.0
+                body = BodyState(energy=0.9, hunger=0.1, fatigue=0.05, curiosity=0.7)
+                ent = self._make_perceived_entity("e_toy", shape, color, dist=dist, is_edible=False)
+                entities = [ent]
+                memories = []
 
-                elif b_type == "immediate_proximity_sub_005":
-                    # Tiny distance 0.02..0.04 (post-approach float residual)
-                    dist = self.rng.uniform(0.01, 0.04)
-                    body = BodyState(energy=0.35, hunger=0.8, fatigue=0.1, curiosity=0.3)
-                    ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=True)
-                    mem = self._make_engram(ent, "useful", "eng_1")
-                    entities = [ent]
-                    memories = [mem]
+            elif b_type == "immediate_proximity_sub_005":
+                # Tiny distance 0.02..0.04 (post-approach float residual)
+                dist = self.rng.uniform(0.01, 0.04)
+                body = BodyState(energy=0.35, hunger=0.8, fatigue=0.1, curiosity=0.3)
+                ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=True)
+                mem = self._make_engram(ent, "useful", "eng_1")
+                shape_alt = self.rng.choice([s for s in shapes if s != shape])
+                color_alt = self.rng.choice([c for c in colors if c != color])
+                dist_alt = self.rng.uniform(1.8, 3.5)
+                ent_alt = self._make_perceived_entity("e_alt", shape_alt, color_alt, dist=dist_alt, is_edible=False)
+                entities = [ent, ent_alt] if self.rng.random() < 0.7 else [ent]
+                memories = [mem]
 
-                elif b_type == "boundary_eating_range_095":
-                    # Just inside reach (0.95 <= 1.0) -> in reach
-                    dist = 0.95
-                    body = BodyState(energy=0.4, hunger=0.8, fatigue=0.1, curiosity=0.2)
-                    ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=True)
-                    mem = self._make_engram(ent, "useful", "eng_1")
-                    entities = [ent]
-                    memories = [mem]
+            elif b_type == "boundary_eating_range_095":
+                # Just inside reach (0.95 <= 1.0) -> in reach
+                dist = 0.95
+                body = BodyState(energy=0.4, hunger=0.8, fatigue=0.1, curiosity=0.2)
+                ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=True)
+                mem = self._make_engram(ent, "useful", "eng_1")
+                entities = [ent]
+                memories = [mem]
 
-                elif b_type == "boundary_outside_range_105":
-                    # Just outside reach (1.05 > 1.0) -> must APPROACH
-                    dist = 1.05
-                    body = BodyState(energy=0.4, hunger=0.8, fatigue=0.1, curiosity=0.2)
-                    ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=True)
-                    mem = self._make_engram(ent, "useful", "eng_1")
-                    entities = [ent]
-                    memories = [mem]
+            elif b_type == "boundary_outside_range_105":
+                # Just outside reach (1.05 > 1.0) -> must APPROACH
+                dist = 1.05
+                body = BodyState(energy=0.4, hunger=0.8, fatigue=0.1, curiosity=0.2)
+                ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=True)
+                mem = self._make_engram(ent, "useful", "eng_1")
+                entities = [ent]
+                memories = [mem]
 
-                elif b_type == "post_rejection_retreat":
-                    # Creature attempted to eat obstacle, got rejected, now distance is 0.1, knows it's inedible
-                    dist = self.rng.uniform(0.0, 0.2)
-                    body = BodyState(energy=0.45, hunger=0.75, fatigue=0.1, curiosity=0.2)
-                    ent_obs = self._make_perceived_entity("e_obs", shape, color, dist=dist, is_edible=False)
-                    mem = self._make_engram(ent_obs, "harmful", "eng_obs")
-                    # Also visible distant food
-                    shape_food = self.rng.choice([s for s in shapes if s != shape])
-                    ent_food = self._make_perceived_entity("e_food", shape_food, ColorType.RED, dist=2.5, is_edible=True)
-                    entities = [ent_obs, ent_food]
-                    memories = [mem]
+            elif b_type == "post_rejection_target_switch":
+                # Creature attempted to eat obstacle, got rejected, distance <= 0.2, knows it's inedible
+                # Second unknown or food entity is visible at distance 2.0..3.0 -> Target switch to entity 2!
+                dist_obs = self.rng.uniform(0.0, 0.2)
+                body = BodyState(energy=0.45, hunger=0.80, fatigue=0.1, curiosity=0.2)
+                ent_obs = self._make_perceived_entity("e_obs", shape, color, dist=dist_obs, is_edible=False)
+                mem = self._make_engram(ent_obs, "harmful", "eng_obs")
 
-                elif b_type == "post_eat_satiated":
-                    # Creature just ate, hunger is very low, entity nearby is consumed or residual
-                    dist = self.rng.uniform(0.0, 0.5)
-                    body = BodyState(energy=0.85, hunger=0.08, fatigue=0.2, curiosity=0.6)
-                    ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=False)
-                    entities = [ent]
-                    memories = []
+                shape_alt = self.rng.choice([s for s in shapes if s != shape])
+                color_alt = self.rng.choice([c for c in colors if c != color])
+                dist_alt = self.rng.uniform(1.8, 3.2)
+                ent_alt = self._make_perceived_entity("e_alt", shape_alt, color_alt, dist=dist_alt, is_edible=True)
 
-                obs = Observation(body_state=body, perceived_entities=entities)
-                target_action, teacher_meta = self.teacher.decide(obs, memories)
+                entities = [ent_obs, ent_alt]
+                memories = [mem]
 
-                enc_batch = self.encoder.encode([obs])
-                slots = enc_batch.slot_to_entity_id[0]
-                target_slot = 0
-                if target_action.target_id is not None and target_action.target_id in slots:
-                    target_slot = slots.index(target_action.target_id) + 1
+            elif b_type == "contrast_harmful_vs_useful":
+                # Slot 1 harmful, Slot 2 useful -> choose Slot 2 (known food)
+                body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
+                ent_harm = self._make_perceived_entity("e_harm", shape, color, dist=0.1, is_edible=False)
+                mem_harm = self._make_engram(ent_harm, "harmful", "eng_harm")
 
-                sample = GroundingSample(
-                    sample_id=sid,
-                    curriculum_family=f"boundary_{b_type}",
-                    world_seed=w_seed,
-                    observation=obs,
-                    retrieved_memories=memories,
-                    target_verb=target_action.verb,
-                    target_slot=target_slot,
-                    target_id=target_action.target_id,
-                    teacher_reason=teacher_meta.get("reason", ""),
-                )
-                samples.append(sample)
+                shape_use = self.rng.choice([s for s in shapes if s != shape])
+                color_use = self.rng.choice([c for c in colors if c != color])
+                ent_use = self._make_perceived_entity("e_use", shape_use, color_use, dist=2.2, is_edible=True)
+                mem_use = self._make_engram(ent_use, "useful", "eng_use")
+
+                entities = [ent_harm, ent_use]
+                memories = [mem_harm, mem_use]
+
+            elif b_type == "contrast_harmful_vs_unknown":
+                # Slot 1 harmful, Slot 2 unknown -> choose Slot 2 (avoid known harmful)
+                body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
+                ent_harm = self._make_perceived_entity("e_harm", shape, color, dist=0.1, is_edible=False)
+                mem_harm = self._make_engram(ent_harm, "harmful", "eng_harm")
+
+                shape_unk = self.rng.choice([s for s in shapes if s != shape])
+                color_unk = self.rng.choice([c for c in colors if c != color])
+                ent_unk = self._make_perceived_entity("e_unk", shape_unk, color_unk, dist=2.5, is_edible=True)
+
+                entities = [ent_harm, ent_unk]
+                memories = [mem_harm]
+
+            elif b_type == "contrast_unknown_vs_useful":
+                # Slot 1 unknown (dist 1.2), Slot 2 known useful (dist 2.5) -> prioritize known useful (Slot 2)
+                body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
+                ent_unk = self._make_perceived_entity("e_unk", shape, color, dist=1.2, is_edible=False)
+
+                shape_use = self.rng.choice([s for s in shapes if s != shape])
+                color_use = self.rng.choice([c for c in colors if c != color])
+                ent_use = self._make_perceived_entity("e_use", shape_use, color_use, dist=2.5, is_edible=True)
+                mem_use = self._make_engram(ent_use, "useful", "eng_use")
+
+                entities = [ent_unk, ent_use]
+                memories = [mem_use]
+
+            elif b_type == "contrast_useful_vs_unknown":
+                # Slot 1 known useful (dist 0.0), Slot 2 unknown (dist 2.5) -> eat Slot 1
+                body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
+                ent_use = self._make_perceived_entity("e_use", shape, color, dist=0.0, is_edible=True)
+                mem_use = self._make_engram(ent_use, "useful", "eng_use")
+
+                shape_unk = self.rng.choice([s for s in shapes if s != shape])
+                color_unk = self.rng.choice([c for c in colors if c != color])
+                ent_unk = self._make_perceived_entity("e_unk", shape_unk, color_unk, dist=2.5, is_edible=False)
+
+                entities = [ent_use, ent_unk]
+                memories = [mem_use]
+
+            elif b_type == "perceptual_generalization_instances":
+                # Content-addressed similarity: entity ID is different ("inst_beta"), but shape/color matches memory
+                body = BodyState(energy=0.4, hunger=0.85, fatigue=0.1, curiosity=0.2)
+                ent_seen = self._make_perceived_entity("inst_alpha", shape, color, dist=0.0, is_edible=True)
+                mem_seen = self._make_engram(ent_seen, "useful", "eng_alpha")
+
+                ent_novel = self._make_perceived_entity("inst_beta", shape, color, dist=0.0, is_edible=True)
+                entities = [ent_novel]
+                memories = [mem_seen]
+
+            elif b_type == "distant_unknown_hungry":
+                # Unknown entity outside reach (1.2..3.5) when hungry and no memories -> Must APPROACH
+                dist = self.rng.uniform(1.2, 3.5)
+                body = BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.3)
+                ent = self._make_perceived_entity("e_cand", shape, color, dist=dist, is_edible=True)
+                entities = [ent]
+                memories = []
+
+            elif b_type == "distant_multi_unknown_hungry":
+                # Multiple unknown entities outside reach when hungry and no memories -> Approach closer entity (Slot 1)
+                dist1 = self.rng.uniform(1.2, 2.0)
+                dist2 = self.rng.uniform(2.5, 4.0)
+                body = BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.3)
+                ent1 = self._make_perceived_entity("e1", shape, color, dist=dist1, is_edible=False)
+                shape2 = self.rng.choice([s for s in shapes if s != shape])
+                color2 = self.rng.choice([c for c in colors if c != color])
+                ent2 = self._make_perceived_entity("e2", shape2, color2, dist=dist2, is_edible=True)
+                entities = [ent1, ent2]
+                memories = []
+
+            elif b_type == "post_eat_satiated":
+                # Creature just ate, hunger is very low, entity nearby is residual
+                dist = self.rng.uniform(0.0, 0.5)
+                body = BodyState(energy=0.85, hunger=0.08, fatigue=0.2, curiosity=0.6)
+                ent = self._make_perceived_entity("e1", shape, color, dist=dist, is_edible=False)
+                entities = [ent]
+                memories = []
+
+            obs = Observation(body_state=body, perceived_entities=entities)
+            target_action, teacher_meta = self.teacher.decide(obs, memories)
+
+            enc_batch = self.encoder.encode([obs])
+            slots = enc_batch.slot_to_entity_id[0]
+            target_slot = 0
+            if target_action.target_id is not None and target_action.target_id in slots:
+                target_slot = slots.index(target_action.target_id) + 1
+
+            sample = GroundingSample(
+                sample_id=sid,
+                curriculum_family=f"boundary_{b_type}",
+                world_seed=w_seed,
+                observation=obs,
+                retrieved_memories=memories,
+                target_verb=target_action.verb,
+                target_slot=target_slot,
+                target_id=target_action.target_id,
+                teacher_reason=teacher_meta.get("reason", ""),
+            )
+            samples.append(sample)
 
         return samples
 

@@ -1,0 +1,726 @@
+{
+  "metadata": {
+    "experiment": "MVP-0.7a Deterministic Learned-Mochling Acceptance Test",
+    "controller_type": "MochiCausalBrain",
+    "ancestor_model_name": "qyxu1994/instanton-childes-heavy",
+    "ancestor_hash": "a46ef8a6c119f733",
+    "trainable_parameters": 811526,
+    "world_seed": 42,
+    "initial_memory_count": 0,
+    "final_memory_count": 0
+  },
+  "causal_replays": {
+    "phase_2_start_replay": {
+      "tick": 6,
+      "description": "Perceptual generalization initial decision on novel entity IDs",
+      "real_memory": {
+        "verb_probabilities": {
+          "look": 0.0281,
+          "approach": 0.9624,
+          "retreat": 0.0001,
+          "eat": 0.0093,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "selected_verb": "approach",
+        "selected_slot": 1,
+        "selected_target_id": "yellow_square_rock_2"
+      },
+      "memory_ablated": {
+        "verb_probabilities": {
+          "look": 0.0281,
+          "approach": 0.9624,
+          "retreat": 0.0001,
+          "eat": 0.0093,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "selected_verb": "approach",
+        "selected_slot": 1,
+        "selected_target_id": "yellow_square_rock_2"
+      }
+    }
+  },
+  "events": [
+    {
+      "tick": 1,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.75,
+      "hunger_after": 0.757,
+      "energy_after": 0.475,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 1.5,
+          "rel_x": 1.5,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 3.5,
+          "rel_x": 3.5,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.0281,
+        "approach": 0.9624,
+        "retreat": 0.0001,
+        "eat": 0.0093,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.225
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 2,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.757,
+      "hunger_after": 0.765,
+      "energy_after": 0.45,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.0977,
+        "approach": 0.8845,
+        "retreat": 0.0001,
+        "eat": 0.0177,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        0.9999,
+        0.0001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.225
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 3,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.765,
+      "hunger_after": 0.772,
+      "energy_after": 0.425,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.2035,
+        "approach": 0.7664,
+        "retreat": 0.0001,
+        "eat": 0.03,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.15
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 4,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.772,
+      "hunger_after": 0.78,
+      "energy_after": 0.4,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.4241,
+        "approach": 0.5211,
+        "retreat": 0.0001,
+        "eat": 0.0547,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.0
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 5,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.78,
+      "hunger_after": 0.787,
+      "energy_after": 0.395,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.495,
+        "approach": 0.4092,
+        "retreat": 0.0001,
+        "eat": 0.0957,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.005,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.0,
+        "delta_curiosity": 0.0
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 6,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.787,
+      "hunger_after": 0.795,
+      "energy_after": 0.39,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.5029,
+        "approach": 0.3888,
+        "retreat": 0.0001,
+        "eat": 0.1082,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.005,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.0,
+        "delta_curiosity": 0.0
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 7,
+      "phase": 2,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.75,
+      "hunger_after": 0.757,
+      "energy_after": 0.475,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 1.5,
+          "rel_x": 1.5,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry_2",
+          "shape": "circle",
+          "color": "red",
+          "dist": 3.5,
+          "rel_x": 3.5,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.0281,
+        "approach": 0.9624,
+        "retreat": 0.0001,
+        "eat": 0.0093,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.225
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 8,
+      "phase": 2,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.757,
+      "hunger_after": 0.765,
+      "energy_after": 0.45,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry_2",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.0977,
+        "approach": 0.8845,
+        "retreat": 0.0001,
+        "eat": 0.0177,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        0.9999,
+        0.0001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.225
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 9,
+      "phase": 2,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.765,
+      "hunger_after": 0.772,
+      "energy_after": 0.425,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry_2",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.2035,
+        "approach": 0.7664,
+        "retreat": 0.0001,
+        "eat": 0.03,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.15
+      },
+      "memory_written": null,
+      "memory_salience": null
+    },
+    {
+      "tick": 10,
+      "phase": 2,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.772,
+      "hunger_after": 0.78,
+      "energy_after": 0.4,
+      "perceived_entities": [
+        {
+          "id": "yellow_square_rock_2",
+          "shape": "square",
+          "color": "yellow",
+          "dist": 0.0,
+          "rel_x": 0.0,
+          "rel_y": 0.0
+        },
+        {
+          "id": "red_circle_berry_2",
+          "shape": "circle",
+          "color": "red",
+          "dist": 2.0,
+          "rel_x": 2.0,
+          "rel_y": 0.0
+        }
+      ],
+      "memories_retrieved": [],
+      "retrieval_similarities": [],
+      "verb_probabilities": {
+        "look": 0.4241,
+        "approach": 0.5211,
+        "retreat": 0.0001,
+        "eat": 0.0547,
+        "wait": 0.0
+      },
+      "target_probabilities": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock_2"
+      },
+      "status": "success",
+      "deltas": {
+        "delta_energy": -0.025,
+        "delta_hunger": 0.0075,
+        "delta_fatigue": 0.03,
+        "delta_curiosity": 0.0
+      },
+      "memory_written": null,
+      "memory_salience": null
+    }
+  ]
+}
