@@ -149,4 +149,12 @@ Claims are classified according to the standard defined in [`methodology.md`](me
 - **Relevant Reports / Commits:** [`tests/test_learned_mochling_mvp07b.py`](../tests/test_learned_mochling_mvp07b.py), [`results/mvp-0.7b/learned_mochling_trace.json`](results/mvp-0.7b/learned_mochling_trace.json), [`milestones/mvp-0.7b-working-state-exploration.md`](milestones/mvp-0.7b-working-state-exploration.md).
 - **Falsification Criteria:** Inability of the trained neural controller to demonstrate directional policy shifts when comparing identical states with real self-generated memory versus ablated memory.
 
+### `CLAIM-014`: Authoritative Science Core Decoupling in Interactive Embodiment
+- **Statement:** An embodied artificial organism can be hosted in an interactive real-time game presentation tier (Godot 4) while maintaining 100% authoritative physical simulation, biological dynamics, and neural inference in an isolated Python science core without privileged-label leakage, without scripted animation cheats, and with sub-millisecond IPC latency.
+- **Status:** **Established**
+- **Evidence:** Delivered in MVP-0.8. `TerrariumServer` communicates over localhost TCP via line-delimited JSON (Protocol v1.0). Godot 4 renders procedural chibi phenotype and diegetic caretaker interactions at 60 FPS while Python executes `MochiCausalBrain` on CPU (~40–45 ms decision latency) at 2.5 Hz. Zero privileged simulator answer keys (`is_edible`, `nutrition`, `EntityType`) cross the IPC boundary. Real-time F1 science overlay and F2 engram card viewer confirm live neural logits, working interaction state, and episodic retrieval directly in the client.
+- **Scope:** Godot 4 client + Python 3 server over localhost TCP.
+- **Relevant Reports / Commits:** [`docs/playable_terrarium.md`](../docs/playable_terrarium.md), [`research/milestones/mvp-0.8-playable-terrarium.md`](milestones/mvp-0.8-playable-terrarium.md), [`tests/terrarium/`](../tests/terrarium/).
+- **Falsification Criteria:** Any cognitive decision, affordance calculation, or physiological transition executed by the client rather than the authoritative backend, or simulator answer keys leaked across the protocol.
+
 

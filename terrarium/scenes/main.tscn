@@ -1,0 +1,288 @@
+[gd_scene load_steps=8 format=3 uid="uid://mochiterrarium01"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/network_client.gd" id="2_net"]
+[ext_resource type="Script" path="res://scripts/terrarium_view.gd" id="3_terr"]
+[ext_resource type="Script" path="res://scripts/mochling_view.gd" id="4_moch"]
+[ext_resource type="Script" path="res://scripts/ui_controller.gd" id="5_ui"]
+[ext_resource type="Script" path="res://scripts/debug_overlay.gd" id="6_dbg"]
+[ext_resource type="Script" path="res://scripts/memory_viewer.gd" id="7_mem"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="NetworkClient" type="Node" parent="."]
+script = ExtResource("2_net")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.13, 0.17, 1)
+
+[node name="TerrariumView" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_terr")
+
+[node name="MochlingView" type="Node2D" parent="TerrariumView"]
+script = ExtResource("4_moch")
+
+[node name="UIController" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_ui")
+
+[node name="TopBar" type="PanelContainer" parent="UIController"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 48.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="UIController/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "  🌸 Mochi Terrarium"
+
+[node name="VSep1" type="VSeparator" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+
+[node name="BtnPlayPause" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "⏸ Pause"
+
+[node name="BtnStep" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+disabled = true
+text = "⏭ Step"
+
+[node name="VSep2" type="VSeparator" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+
+[node name="BtnSpeed1" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "1x"
+
+[node name="BtnSpeed2" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "2x"
+
+[node name="BtnSpeed4" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "4x"
+
+[node name="VSep3" type="VSeparator" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+
+[node name="BtnSave" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "💾 Save"
+
+[node name="BtnLoad" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "📂 Load"
+
+[node name="BtnReset" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "🔄 Reset"
+
+[node name="VSep4" type="VSeparator" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+
+[node name="BtnDebug" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "🔬 F1 Science"
+
+[node name="BtnMemory" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "🧠 F2 Memories"
+
+[node name="BtnHelp" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+text = "❓ Help"
+
+[node name="VSep5" type="VSeparator" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Connecting to server..."
+
+[node name="HelpPanel" type="PanelContainer" parent="UIController"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -180.0
+offset_right = 260.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UIController/HelpPanel"]
+layout_mode = 2
+
+[node name="HelpTitle" type="Label" parent="UIController/HelpPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "🌸 Terrarium Caretaker Controls"
+horizontal_alignment = 1
+
+[node name="HelpText" type="RichTextLabel" parent="UIController/HelpPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[b]Caretaker Hand:[/b]
+• [color=#FFE066]Left Click & Drag[/color]: Pick up and move objects (berries, blocks, toys)
+• [color=#FF9AA2]Left Click on Mochling[/color]: Pet/comfort the Mochling (gentle touch)
+• [color=#90E0EF]Right Click on Object[/color]: Point at object to guide attention
+• [color=#6C757D]Right Click Empty Space[/color]: Clear pointing attention
+
+[b]Simulation & Hotkeys:[/b]
+• [b]Space[/b]: Pause / Resume simulation
+• [b]F1[/b]: Toggle Real-Time Science & Neural Telemetry
+• [b]F2[/b]: Toggle Episodic Engram Memory Card Viewer
+• [b]Ctrl+S / Ctrl+L[/b]: Save / Load session
+• [b]Ctrl+R[/b]: Reset terrarium deterministically"
+
+[node name="DebugOverlay" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -380.0
+offset_top = 56.0
+offset_right = -16.0
+offset_bottom = 440.0
+grow_horizontal = 0
+script = ExtResource("6_dbg")
+
+[node name="VBox" type="VBoxContainer" parent="DebugOverlay"]
+layout_mode = 2
+
+[node name="HeaderLabel" type="Label" parent="DebugOverlay/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "🔬 Neural Science Telemetry"
+
+[node name="ModelInfoLabel" type="Label" parent="DebugOverlay/VBox"]
+layout_mode = 2
+text = "Model: MochiCausalBrain (Frozen Ancestor: 27M)"
+
+[node name="LatencyLabel" type="Label" parent="DebugOverlay/VBox"]
+layout_mode = 2
+text = "CPU Latency: -- ms"
+
+[node name="WorkingStateLabel" type="Label" parent="DebugOverlay/VBox"]
+layout_mode = 2
+text = "Target: none | Contact: 0"
+
+[node name="HSep1" type="HSeparator" parent="DebugOverlay/VBox"]
+layout_mode = 2
+
+[node name="ActionProbsText" type="RichTextLabel" parent="DebugOverlay/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "Verb Probabilities:"
+
+[node name="HSep2" type="HSeparator" parent="DebugOverlay/VBox"]
+layout_mode = 2
+
+[node name="PhysioTitle" type="Label" parent="DebugOverlay/VBox"]
+layout_mode = 2
+text = "Internal Drives:"
+
+[node name="PhysioGrid" type="GridContainer" parent="DebugOverlay/VBox"]
+layout_mode = 2
+columns = 2
+
+[node name="EnergyLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+text = "Energy:"
+
+[node name="EnergyBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 50.0
+
+[node name="HungerLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+text = "Hunger:"
+
+[node name="HungerBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 50.0
+
+[node name="FatigueLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+text = "Fatigue:"
+
+[node name="FatigueBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 20.0
+
+[node name="CuriosityLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+text = "Curiosity:"
+
+[node name="CuriosityBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+value = 60.0
+
+[node name="EpistemicLabel" type="Label" parent="DebugOverlay/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "✓ Zero Privileged Label Leakage (is_edible & nutrition hidden)"
+horizontal_alignment = 1
+
+[node name="MemoryViewer" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -280.0
+offset_right = 500.0
+offset_bottom = -16.0
+grow_vertical = 0
+script = ExtResource("7_mem")
+
+[node name="VBox" type="VBoxContainer" parent="MemoryViewer"]
+layout_mode = 2
+
+[node name="HeaderLabel" type="Label" parent="MemoryViewer/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "🧠 Episodic Engram Memory Bank"
+
+[node name="Scroll" type="ScrollContainer" parent="MemoryViewer/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CardsContainer" type="VBoxContainer" parent="MemoryViewer/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
