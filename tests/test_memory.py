@@ -450,3 +450,95 @@ def test_step_record_extended_telemetry_jsonl():
     assert restored.memory_state is not None
     assert restored.memory_state["engrams_retrieved"][0]["id"] == "eng_1"
     assert restored.memory_state["engram_written"] is True
+
+
+def test_process_experience_shared_semantics():
+    """Verify process_experience provides identical canonical engram formation for successes and rejections."""
+    from mochi.actions.schema import Action, ActionOutcome, ActionStatus, ActionVerb
+    from mochi.core.entities import ColorType, ShapeType
+    from mochi.core.physiology import BodyState
+    from mochi.memory.bank import EngramMemoryBank
+    from mochi.memory.experience import process_experience
+    from mochi.perception.observation import Observation, PerceivedEntity
+
+    body_before = BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.2)
+    ent_food = PerceivedEntity(
+        id="food_1",
+        shape=ShapeType.CIRCLE,
+        color=ColorType.RED,
+        entity_type=EntityType.FOOD,
+        rel_x=0.5,
+        rel_y=0.0,
+        distance=0.5,
+        is_edible=True,
+        is_movable=True,
+        is_inspectable=True,
+    )
+    ent_obs = PerceivedEntity(
+        id="obs_1",
+        shape=ShapeType.SQUARE,
+        color=ColorType.YELLOW,
+        entity_type=EntityType.OBSTACLE,
+        rel_x=0.5,
+        rel_y=0.0,
+        distance=0.5,
+        is_edible=False,
+        is_movable=False,
+        is_inspectable=True,
+    )
+    obs = Observation(body_state=body_before, perceived_entities=[ent_food, ent_obs], tick=5)
+
+    bank = EngramMemoryBank(capacity=10)
+
+    # 1. Test Successful Eat
+    outcome_succ = ActionOutcome(
+        proposed_action=Action(verb=ActionVerb.EAT, target_id="food_1"),
+        executed_action=Action(verb=ActionVerb.EAT, target_id="food_1"),
+        status=ActionStatus.SUCCESS,
+        nutrition_gained=0.45,
+        reward=1.9,
+    )
+    body_after_succ = BodyState(energy=0.8, hunger=0.2, fatigue=0.1, curiosity=0.2)
+    eng_succ, sal_succ, wrote_succ, reasons_succ = process_experience(
+        observation_before=obs,
+        proposed_action=outcome_succ.proposed_action,
+        executed_action=outcome_succ.executed_action,
+        outcome=outcome_succ,
+        deltas={"delta_energy": 0.3, "delta_hunger": -0.6},
+        body_state_after=body_after_succ,
+        memory_bank=bank,
+        tick=5,
+    )
+    assert wrote_succ is True
+    assert eng_succ is not None
+    assert eng_succ.content.target_id == "food_1"
+    assert eng_succ.content.action_verb == "eat"
+    assert eng_succ.content.outcome_delta["delta_hunger"] == -0.6
+    assert eng_succ.metadata.timestamp == 5
+
+    # 2. Test Rejected Eat on Obstacle (clamped to WAIT)
+    outcome_rej = ActionOutcome(
+        proposed_action=Action(verb=ActionVerb.EAT, target_id="obs_1"),
+        executed_action=Action(verb=ActionVerb.WAIT, target_id=None),
+        status=ActionStatus.REJECTED_NOT_EDIBLE,
+        nutrition_gained=0.0,
+        reward=0.0,
+    )
+    body_after_rej = BodyState(energy=0.49, hunger=0.81, fatigue=0.1, curiosity=0.2)
+    eng_rej, sal_rej, wrote_rej, reasons_rej = process_experience(
+        observation_before=obs,
+        proposed_action=outcome_rej.proposed_action,
+        executed_action=outcome_rej.executed_action,
+        outcome=outcome_rej,
+        deltas={"delta_energy": -0.01, "delta_hunger": 0.01},
+        body_state_after=body_after_rej,
+        memory_bank=bank,
+        tick=6,
+    )
+    assert wrote_rej is True
+    assert eng_rej is not None
+    # Must be bound to intended obstacle and attempted verb!
+    assert eng_rej.content.target_id == "obs_1"
+    assert eng_rej.content.action_verb == "eat"
+    assert eng_rej.content.outcome_delta["status"] == "rejected_not_edible"
+    assert len(bank) == 2

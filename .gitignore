@@ -38,6 +38,7 @@ runs/
 !tests/**/*.jsonl
 data/
 *_comparison.json
+!research/results/**
 
 # Editor and OS
 .DS_Store

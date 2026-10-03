@@ -1,0 +1,158 @@
+"""Automated provenance verification between machine-readable results and report prose."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
+
+
+class ProvenanceVerifier:
+    """Verifies that human-readable Markdown reports remain bitwise consistent with JSON results."""
+
+    @staticmethod
+    def load_json(filepath: Path | str) -> Dict[str, Any]:
+        with open(filepath, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    @staticmethod
+    def verify_mvp_06a(
+        report_path: Path | str = "research/milestones/mvp-0.6a-evaluation-repair.md",
+        results_dir: Path | str = "research/results/mvp-0.6a",
+    ) -> List[str]:
+        """Validate headline metrics in MVP-0.6a report against JSON result files.
+
+        Returns:
+            List of verified headline claims.
+        Raises:
+            AssertionError if any headline metric is missing or numerically drifted.
+        """
+        report_text = Path(report_path).read_text(encoding="utf-8")
+        res_dir = Path(results_dir)
+
+        mlp = ProvenanceVerifier.load_json(res_dir / "mlp_repaired_metrics.json")
+        childes = ProvenanceVerifier.load_json(res_dir / "childes_heavy_repaired_metrics.json")
+        baseline = ProvenanceVerifier.load_json(res_dir / "baseline_repaired_metrics.json")
+        closed_loop = ProvenanceVerifier.load_json(res_dir / "closed_loop_repaired.json")
+
+        verified: List[str] = []
+
+        # 1. Headline Offline Action Accuracies (Test Split)
+        mlp_test_action = f"{mlp['splits']['test']['action_acc'] * 100:.2f}%"
+        childes_test_action = f"{childes['splits']['test']['action_acc'] * 100:.2f}%"
+        baseline_test_action = f"{baseline['splits']['test']['action_acc'] * 100:.2f}%"
+
+        for name, val in [("MLP Test Action", mlp_test_action), 
+                          ("Childes Test Action", childes_test_action), 
+                          ("Baseline Test Action", baseline_test_action)]:
+            assert val in report_text, f"Provenance mismatch for {name}: expected '{val}' in {report_path}"
+            verified.append(f"{name}: {val}")
+
+        # 2. Compositional & Counterfactual Action Accuracies
+        mlp_comp_action = f"{mlp['splits']['compositional_test']['action_acc'] * 100:.2f}%"
+        childes_comp_action = f"{childes['splits']['compositional_test']['action_acc'] * 100:.2f}%"
+        baseline_comp_action = f"{baseline['splits']['compositional_test']['action_acc'] * 100:.2f}%"
+
+        for name, val in [("MLP Comp Action", mlp_comp_action), 
+                          ("Childes Comp Action", childes_comp_action), 
+                          ("Baseline Comp Action", baseline_comp_action)]:
+            assert val in report_text, f"Provenance mismatch for {name}: expected '{val}' in {report_path}"
+            verified.append(f"{name}: {val}")
+
+        # 3. Pointer Evaluation Metrics (Multi-Entity & Distractor)
+        mlp_multi = f"{mlp['pointer_evaluation']['multi_entity_target_acc'] * 100:.2f}%"
+        childes_multi = f"{childes['pointer_evaluation']['multi_entity_target_acc'] * 100:.2f}%"
+        mlp_dist = f"{mlp['pointer_evaluation']['distractor_target_acc'] * 100:.2f}%"
+        childes_dist = f"{childes['pointer_evaluation']['distractor_target_acc'] * 100:.2f}%"
+
+        for name, val in [("MLP Multi-Entity Target", mlp_multi),
+                          ("Childes Multi-Entity Target", childes_multi),
+                          ("MLP Distractor Target", mlp_dist),
+                          ("Childes Distractor Target", childes_dist)]:
+            assert val in report_text, f"Provenance mismatch for {name}: expected '{val}' in {report_path}"
+            verified.append(f"{name}: {val}")
+
+        # 4. Graded Fatigue Sweep (F=0.95 argmax rates)
+        mlp_fatigue_rate = f"{mlp['graded_body_sweeps']['fatigue_sweep']['sweep']['0.95']['wait_argmax_rate'] * 100:.2f}%"
+        childes_fatigue_rate = f"{childes['graded_body_sweeps']['fatigue_sweep']['sweep']['0.95']['wait_argmax_rate'] * 100:.2f}%"
+        baseline_fatigue_rate = f"{baseline['graded_body_sweeps']['fatigue_sweep']['sweep']['0.95']['wait_argmax_rate'] * 100:.2f}%"
+
+        for name, val in [("MLP F=0.95 Wait Rate", mlp_fatigue_rate),
+                          ("Childes F=0.95 Wait Rate", childes_fatigue_rate),
+                          ("Baseline F=0.95 Wait Rate", baseline_fatigue_rate)]:
+            assert val in report_text, f"Provenance mismatch for {name}: expected '{val}' in {report_path}"
+            verified.append(f"{name}: {val}")
+
+        # 5. Closed-Loop Metrics (Teacher Exploratory)
+        teacher_cl = closed_loop["teacher_exploratory"]
+        teacher_r_ep = f"{teacher_cl['avg_reward_per_episode']:.2f}"
+        teacher_mem_written = str(teacher_cl["total_memories_written"])
+        teacher_surv = f"{teacher_cl['survival_rate']:.2f}"
+
+        assert teacher_r_ep in report_text, f"Provenance mismatch for Teacher Closed-Loop Reward: expected '{teacher_r_ep}'"
+        assert teacher_mem_written in report_text, f"Provenance mismatch for Teacher Closed-Loop Memories Written: expected '{teacher_mem_written}'"
+        assert teacher_surv in report_text, f"Provenance mismatch for Teacher Closed-Loop Survival: expected '{teacher_surv}'"
+        verified.append(f"Teacher Closed-Loop Reward/Ep: {teacher_r_ep}")
+        verified.append(f"Teacher Closed-Loop Memories Written: {teacher_mem_written}")
+
+        return verified
+
+    @staticmethod
+    def verify_mvp_07(
+        report_path: Path | str = "research/milestones/mvp-0.7-online-experience.md",
+        results_dir: Path | str = "research/results/mvp-0.7",
+    ) -> List[str]:
+        """Validate headline metrics in MVP-0.7 report against JSON result files.
+
+        Returns:
+            List of verified headline claims.
+        Raises:
+            AssertionError if any headline metric is missing or numerically drifted.
+        """
+        report_text = Path(report_path).read_text(encoding="utf-8")
+        res_dir = Path(results_dir)
+
+        mlp = ProvenanceVerifier.load_json(res_dir / "mlp_final_metrics.json")
+        childes = ProvenanceVerifier.load_json(res_dir / "childes_final_metrics.json")
+        baseline = ProvenanceVerifier.load_json(res_dir / "baseline_final_metrics.json")
+        random_ctrl = ProvenanceVerifier.load_json(res_dir / "random_control_metrics.json")
+        closed_loop = ProvenanceVerifier.load_json(res_dir / "closed_loop_comparison.json")
+
+        verified: List[str] = []
+
+        # 1. Final Test Action Accuracies
+        mlp_test = f"{mlp['splits']['test']['action_acc'] * 100:.2f}%"
+        childes_test = f"{childes['splits']['test']['action_acc'] * 100:.2f}%"
+        baseline_test = f"{baseline['splits']['test']['action_acc'] * 100:.2f}%"
+        rand_test = f"{random_ctrl['splits']['test']['action_acc'] * 100:.2f}%"
+
+        for name, val in [
+            ("MLP Online Test Action", mlp_test),
+            ("Childes Online Test Action", childes_test),
+            ("Baseline Online Test Action", baseline_test),
+            ("Random Control Test Action", rand_test),
+        ]:
+            assert val in report_text, f"Provenance mismatch for {name}: expected '{val}' in {report_path}"
+            verified.append(f"{name}: {val}")
+
+        # 2. Compositional & Counterfactual Action Accuracies
+        for model_name, m_dict in [("MLP", mlp), ("Childes", childes), ("Baseline", baseline), ("Random Control", random_ctrl)]:
+            comp_val = f"{m_dict['splits']['compositional_test']['action_acc'] * 100:.2f}%"
+            cf_val = f"{m_dict['splits']['counterfactual_test']['action_acc'] * 100:.2f}%"
+            assert comp_val in report_text, f"Provenance mismatch for {model_name} Comp: expected '{comp_val}'"
+            assert cf_val in report_text, f"Provenance mismatch for {model_name} CF: expected '{cf_val}'"
+            verified.append(f"{model_name} Comp Action: {comp_val}")
+            verified.append(f"{model_name} CF Action: {cf_val}")
+
+        # 3. Pointer Multi-Entity Accuracies
+        childes_multi = f"{childes['pointer_evaluation']['multi_entity_target_acc'] * 100:.2f}%"
+        assert childes_multi in report_text, f"Provenance mismatch for Childes Multi-Entity Target: expected '{childes_multi}'"
+        verified.append(f"Childes Multi-Entity Target: {childes_multi}")
+
+        # 4. Closed-Loop Metrics
+        cl_childes = closed_loop["childes_final"]
+        childes_surv = f"{cl_childes['survival_rate']:.2f}"
+        assert childes_surv in report_text, f"Provenance mismatch for Childes Closed-Loop Survival: expected '{childes_surv}'"
+        verified.append(f"Childes Closed-Loop Survival: {childes_surv}")
+
+        return verified

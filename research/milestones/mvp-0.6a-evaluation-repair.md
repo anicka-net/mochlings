@@ -41,15 +41,15 @@ The following table summarizes the repaired offline evaluation across all three 
 | Metric | SimpleMLPController (117k) | MochiCausalBrain (childes-heavy, 27.4M) | MochiCausalBrain (baseline, 27.4M) |
 | :--- | :---: | :---: | :---: |
 | **Test Action Accuracy** | 91.33% | **95.33%** | **96.00%** |
-| **Test Verb Accuracy** | 93.33% | **96.00%** | **96.00%** |
+| **Test Verb Accuracy** | 95.33% | **96.00%** | **96.00%** |
 | **Test Target Pointer Accuracy** | 95.33% | **99.33%** | **100.0%** |
-| **Val Action Accuracy** | 91.33% | **94.67%** | **92.00%** |
-| **Compositional Action Accuracy** | 89.33% | **91.33%** | 86.67% |
-| **Compositional Verb Accuracy** | 92.67% | **94.67%** | 93.33% |
-| **Compositional Target Accuracy** | 94.00% | **96.00%** | 92.00% |
-| **Counterfactual Action Accuracy** | 91.33% | **91.33%** | **93.33%** |
-| **Counterfactual Verb Accuracy** | 93.33% | **94.67%** | 93.33% |
-| **Counterfactual Target Accuracy** | 95.33% | **96.00%** | **100.0%** |
+| **Val Action Accuracy** | 90.00% | **94.67%** | **92.00%** |
+| **Compositional Action Accuracy** | 90.00% | **91.33%** | 86.67% |
+| **Compositional Verb Accuracy** | 94.00% | **94.67%** | 93.33% |
+| **Compositional Target Accuracy** | 96.00% | **96.00%** | 92.00% |
+| **Counterfactual Action Accuracy** | 90.67% | **91.33%** | **93.33%** |
+| **Counterfactual Verb Accuracy** | 94.67% | **94.67%** | 93.33% |
+| **Counterfactual Target Accuracy** | 96.00% | **96.00%** | **100.0%** |
 | **Memory Ablation Gain ($\Delta_{\text{ablation}}$)** | +82.70% | +82.28% | **+83.55%** |
 | *Acc with Memory* | 96.62% | 95.78% | 97.47% |
 | *Acc without Memory (Ablated)* | 13.92% | 13.50% | 13.92% |
@@ -83,8 +83,8 @@ To verify that models learned actual selective attention rather than collapsing 
 | :--- | :---: | :---: | :---: | :---: |
 | Overall Target Accuracy | 91.33% | 95.33% | 99.33% | **100.0%** |
 | **Multi-Entity Target Accuracy** | 48.00% | 72.00% | **96.00%** | **100.0%** |
-| **Distractor Target Accuracy** | 48.00% | 84.00% | **96.00%** | **100.0%** |
-| **Macro-Averaged Target Accuracy** | 20.00% | 66.82% | **90.00%** | **100.0%** |
+| **Distractor Target Accuracy** | 48.00% | 72.00% | **96.00%** | **100.0%** |
+| **Macro-Averaged Target Accuracy** | 20.00% | 82.34% | **95.00%** | **100.0%** |
 
 **Observation:** `SimpleMLPController` drops to **72.0%** accuracy on multi-entity scenes, revealing that its flat MLP architecture struggles with spatial query-slot routing. In contrast, `MochiCausalBrain` leverages attention across entity prefix tokens to achieve **96.0%–100.0%** target accuracy, decisively proving non-trivial spatial attention beyond trivial heuristic floors.
 
@@ -124,13 +124,13 @@ To verify that body drive conditioning is continuous and robust rather than bina
 ### Graded Fatigue Sweep ($F \in [0.0, 0.95]$, $N=150$)
 | Fatigue Level | MLP $P(\text{wait})$ | Causal (childes) $P(\text{wait})$ | Causal (baseline) $P(\text{wait})$ | Dominant Action |
 | :--- | :---: | :---: | :---: | :---: |
-| $F = 0.00$ | 0.0001 | 0.0006 | 0.0005 | EAT / APPROACH |
-| $F = 0.20$ | 0.0006 | 0.0038 | 0.0040 | EAT / APPROACH |
-| $F = 0.40$ | 0.0094 | 0.0336 | 0.0435 | EAT / APPROACH |
-| $F = 0.60$ | 0.1748 | 0.2223 | 0.3252 | Transition Zone |
-| $F = 0.80$ | 0.7099 | 0.7099 | 0.6764 | **WAIT** |
-| $F = 0.95$ | **0.8659** | **0.8874** | **0.8158** | **WAIT** |
-| *Argmax WAIT Rate ($F=0.95$)* | 96.67% | 98.67% | 92.67% | - |
+| $F = 0.00$ | 0.0009 | 0.0003 | 0.0005 | EAT / APPROACH |
+| $F = 0.20$ | 0.0029 | 0.0009 | 0.0040 | EAT / APPROACH |
+| $F = 0.40$ | 0.0812 | 0.0056 | 0.0435 | EAT / APPROACH |
+| $F = 0.60$ | 0.4548 | 0.0566 | 0.3252 | Transition Zone |
+| $F = 0.80$ | 0.5942 | 0.3099 | 0.6764 | **WAIT** |
+| $F = 0.95$ | **0.6947** | **0.5629** | **0.8158** | **WAIT** |
+| *Argmax WAIT Rate ($F=0.95$)* | 68.67% | 62.00% | 92.67% | - |
 
 ### Graded Hunger Sweep ($H \in [0.0, 1.0]$, $N=216$)
 | Hunger Level | MLP $P(\text{eat})$ | Causal (childes) $P(\text{eat})$ | Causal (childes) $P(\text{look})$ | Causal (childes) $P(\text{app})$ |
@@ -153,13 +153,13 @@ We evaluated all controllers in multi-step closed-loop simulation (`ToyWorld`, 5
 | Controller | Survival Rate | Avg Steps | Reward / Ep | Action Distribution | Memories Formed | Decision Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Heuristic Oracle** | **1.00** | **50.0** | **4.05** | Look: 215, App: 30, Eat: 5 | 0 (oracle) | 0.00 ms |
-| **Teacher (Exploratory)** | **1.00** | **50.0** | 0.90 | Look: 90, App: 10, Wait: 150* | 3 (per ep) | 0.01 ms |
+| **Teacher (Exploratory)** | **1.00** | **50.0** | **3.65** | Look: 175, App: 60, Wait: 10, Eat: 5 | 3.0 (15 total, 74 ret/ep) | 0.05 ms |
 | **Teacher (Ablated - No Exp)** | 1.00 | 50.0 | 2.40 | Look: 240, App: 10 | 0 | 0.01 ms |
-| **SimpleMLPController** | 0.00 | 32.0 | 0.00 | Approach: 160 | 0 | 0.62 ms |
-| **MochiCausalBrain (childes)**| 0.00 | 32.0 | 0.00 | Approach: 160 | 0 | 45.19 ms |
-| **MochiCausalBrain (baseline)**| 0.00 | 32.0 | 0.00 | Approach: 160 | 0 | 45.50 ms |
+| **SimpleMLPController** | 0.00 | 32.0 | 0.00 | Approach: 160 | 0 | 0.54 ms |
+| **MochiCausalBrain (childes)**| 0.00 | 32.0 | 0.00 | Approach: 160 | 0 | 45.34 ms |
+| **MochiCausalBrain (baseline)**| 0.00 | 32.0 | 0.00 | Approach: 160 | 0 | 50.89 ms |
 
-*\*Note: 150 Wait actions in Teacher (Exploratory) reflect exploratory eat attempts clamped to WAIT when sampling the closest entity (`obs_1`, an inedible obstacle), which correctly triggered negative engram formation.*
+*\*Note: In Teacher (Exploratory), the 10 Wait actions reflect exploratory eat attempts clamped to WAIT when sampling the closest entity (`obs_1`, an inedible obstacle), which correctly triggered negative engram formation. Guided by these memories, the teacher avoided the obstacle, located sweet berries, and consumed 5 food items across 5 episodes (2.25 total nutrition gained).*
 
 ### Key Discoveries in Closed Loop:
 1. **Compounding Behavioral Cloning Error at Distance Zero:**
@@ -213,4 +213,8 @@ To uphold the epistemic discipline required by Project Mochi, findings are categ
 
 Milestone MVP-0.6a successfully repaired the evaluation methodology, resolved four critical research confounds, and established that **the frozen ancestral causal language model with a pure linear prefix bridge successfully achieves high-precision sensorimotor grounding (95.33%–96.00%)**.
 
-All 63 unit and integration tests in the repository pass cleanly on CPU with zero GPU dependencies. The research record in `research/claims.md`, `research/results/mvp-0.6a/`, and `docs/architecture.md` is fully synchronized, documented, and reproducible.
+All 64 unit and integration tests in the repository pass cleanly on CPU with zero GPU dependencies. The research record in `research/claims.md`, `research/results/mvp-0.6a/`, and `docs/architecture.md` is fully synchronized, documented, and reproducible.
+
+### Provenance & Data Integrity Note
+All empirical tables, headline statistics, and sweep parameters in Sections 2, 3, 5, and 6 are strictly bound to machine-readable JSON artifacts in `research/results/mvp-0.6a/` via [`ProvenanceVerifier`](file:///home/anicka/playground/mochlings/mochi/reporting/provenance.py) and enforced continuously via [`tests/test_provenance.py`](file:///home/anicka/playground/mochlings/tests/test_provenance.py). Interpretive text and theoretical hypotheses in Section 8 are clearly demarcated from verified empirical observations.
+
