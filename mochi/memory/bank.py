@@ -34,6 +34,12 @@ class EngramMemoryBank:
     def __len__(self) -> int:
         return len(self.engrams)
 
+    def clear(self) -> None:
+        """Clear all engrams from the memory bank."""
+        self.engrams.clear()
+        self._keys_tensor = None
+        self._next_id = 0
+
     def _rebuild_keys_tensor(self) -> None:
         """Reconstruct normalized CPU tensor of all retrieval keys."""
         if not self.engrams:

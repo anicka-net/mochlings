@@ -39,6 +39,7 @@ As of milestone **MVP-0.7b**, the project has established the following empirica
   - [MVP-0.7: Online Experience Loop & Closed-Loop Dynamics](milestones/mvp-0.7-online-experience.md)
   - [MVP-0.7a: Learned-Mochling Acceptance Gate & Empirical Diagnosis](milestones/mvp-0.7a-learned-mochling.md)
   - [MVP-0.7b: Working Interaction State & Bounded Exploration](milestones/mvp-0.7b-working-state-exploration.md)
+  - [MVP-0.8: Playable Terrarium Vertical Slice](milestones/mvp-0.8-playable-terrarium.md)
 - **Machine-Readable Run Results:** [`results/`](results/) — Provenance manifests, model metrics, closed-loop telemetry, and canonical learned traces.
 
 ---

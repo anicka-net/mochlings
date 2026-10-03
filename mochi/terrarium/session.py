@@ -1,0 +1,378 @@
+"""Terrarium session coordinating world simulation, neural cognition, and player interactions."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import time
+from typing import Any, Dict, List, Optional, Tuple
+
+import torch
+
+from mochi.actions.schema import Action, ActionStatus, ActionVerb
+from mochi.brain.causal import MochiCausalBrain
+from mochi.brain.selection import OrganismActionSelector
+from mochi.core.geometry import Vec2D
+from mochi.memory.bank import EngramMemoryBank
+from mochi.memory.experience import process_experience
+from mochi.perception.observation import Observation
+from mochi.perception.working_state import WorkingInteractionState
+from mochi.terrarium.appearance import MochlingAppearance
+from mochi.terrarium.habitat import TerrariumHabitat
+from mochi.terrarium.persistence import TerrariumSaveManager
+from mochi.terrarium.protocol import (
+    CaretakerView,
+    DebugTelemetryView,
+    EntityView,
+    LoadWorldCommand,
+    MochlingStateView,
+    MoveObjectCommand,
+    MovePointerCommand,
+    PauseCommand,
+    PlayerCommand,
+    PointAtCommand,
+    ResetWorldCommand,
+    ResumeCommand,
+    SaveWorldCommand,
+    SetSpeedCommand,
+    SpawnObjectCommand,
+    StepCommand,
+    TouchMochlingCommand,
+    WorldState,
+    parse_player_command,
+)
+
+
+class TerrariumSession:
+    """Authoritative local session driving one Mochling in a terrarium habitat."""
+
+    def __init__(
+        self,
+        checkpoint_path: str | Path = "checkpoints/grounding/childes_mvp07b_bridge.pt",
+        ancestor_name: str = "qyxu1994/instanton-childes-heavy",
+        seed: int = 42,
+        device: str = "cpu",
+        memory_capacity: int = 50,
+        appearance: Optional[MochlingAppearance] = None,
+        log_session: bool = False,
+        log_dir: str | Path = "logs/sessions",
+    ) -> None:
+        self.seed = seed
+        self.device = device
+        self.checkpoint_path = Path(checkpoint_path)
+        self.ancestor_name = ancestor_name
+
+        # 1. Physics & Terrarium Environment
+        self.habitat = TerrariumHabitat(seed=seed)
+
+        # 2. Episodic Memory Bank
+        self.memory_bank = EngramMemoryBank(capacity=memory_capacity)
+
+        # 3. Neural Brain Controller (100% frozen backbone, lightweight bridge)
+        self.brain = MochiCausalBrain(ancestor_name, device=device, seed=seed)
+        if self.checkpoint_path.exists():
+            self.brain.load_bridge_checkpoint(self.checkpoint_path)
+        self.brain.attach_memory_bank(self.memory_bank)
+
+        # 4. Action Selector with Validity Masking and Bounded Exploration
+        self.selector = OrganismActionSelector(
+            verb_list=self.brain.verb_list,
+            contact_threshold=0.25,
+            reach_distance=1.0,
+            seed=seed,
+        )
+
+        # 5. Phenotype Appearance
+        self.appearance = appearance or MochlingAppearance(pattern_seed=seed)
+
+        # 6. Session Runtime Control
+        self.is_paused: bool = False
+        self.speed_multiplier: float = 1.0
+        self.simulation_time: float = 0.0
+        self.latest_written_engram_id: Optional[str] = None
+        self.last_decision_latency_ms: float = 0.0
+
+        # 7. Session Telemetry Logging
+        self.log_session = log_session
+        self.log_file: Optional[Path] = None
+        if log_session:
+            log_path = Path(log_dir)
+            log_path.mkdir(parents=True, exist_ok=True)
+            self.session_id = f"terrarium_{int(time.time())}_seed{seed}"
+            self.log_file = log_path / f"{self.session_id}.jsonl"
+
+    def set_paused(self, paused: bool) -> None:
+        self.is_paused = paused
+
+    def set_speed(self, speed: float) -> None:
+        self.speed_multiplier = max(0.25, min(8.0, speed))
+
+    def reset_world(self, seed: Optional[int] = None) -> WorldState:
+        """Reset world habitat, memory bank, and working state deterministically."""
+        new_seed = seed if seed is not None else self.seed
+        self.seed = new_seed
+        self.habitat.reset(seed=new_seed)
+        self.memory_bank.clear()
+        self.selector.set_seed(new_seed)
+        self.simulation_time = 0.0
+        self.latest_written_engram_id = None
+        return self.get_world_state()
+
+    def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
+        """Dispatch and execute an incoming player command safely."""
+        if isinstance(cmd_input, (dict, str)):
+            cmd = parse_player_command(cmd_input)
+        else:
+            cmd = cmd_input
+
+        if isinstance(cmd, PointAtCommand):
+            self.habitat.set_caretaker_presence(pointed_entity_id=cmd.entity_id)
+            return {"status": "ok", "pointed_entity_id": cmd.entity_id}
+
+        elif isinstance(cmd, TouchMochlingCommand):
+            self.habitat.set_caretaker_presence(is_touching=cmd.is_touching)
+            return {"status": "ok", "is_touching": cmd.is_touching}
+
+        elif isinstance(cmd, MoveObjectCommand):
+            ok = self.habitat.move_entity(cmd.entity_id, cmd.x, cmd.y)
+            return {"status": "ok" if ok else "entity_not_found"}
+
+        elif isinstance(cmd, MovePointerCommand):
+            self.habitat.set_caretaker_presence(cursor_x=cmd.x, cursor_y=cmd.y)
+            return {"status": "ok"}
+
+        elif isinstance(cmd, SpawnObjectCommand):
+            eid = self.habitat.spawn_entity(
+                kind=cmd.kind,
+                shape=cmd.shape,
+                color=cmd.color,
+                x=cmd.x,
+                y=cmd.y,
+            )
+            return {"status": "ok", "entity_id": eid}
+
+        elif isinstance(cmd, PauseCommand):
+            self.set_paused(True)
+            return {"status": "ok", "is_paused": True}
+
+        elif isinstance(cmd, ResumeCommand):
+            self.set_paused(False)
+            return {"status": "ok", "is_paused": False}
+
+        elif isinstance(cmd, StepCommand):
+            # Single-step while paused
+            state = self.step(force_step=True)
+            return {"status": "ok", "tick": state.tick}
+
+        elif isinstance(cmd, SetSpeedCommand):
+            self.set_speed(cmd.speed)
+            return {"status": "ok", "speed": self.speed_multiplier}
+
+        elif isinstance(cmd, SaveWorldCommand):
+            path = cmd.filepath or f"saves/terrarium_seed{self.seed}.json"
+            saved_path = TerrariumSaveManager.save_to_file(
+                filepath=path,
+                habitat=self.habitat,
+                memory_bank=self.memory_bank,
+                appearance=self.appearance,
+                checkpoint_id=str(self.checkpoint_path),
+                seed=self.seed,
+            )
+            return {"status": "ok", "saved_path": str(saved_path)}
+
+        elif isinstance(cmd, LoadWorldCommand):
+            path = cmd.filepath or f"saves/terrarium_seed{self.seed}.json"
+            TerrariumSaveManager.load_from_file(
+                filepath=path,
+                habitat=self.habitat,
+                memory_bank=self.memory_bank,
+            )
+            return {"status": "ok", "loaded_path": str(path), "tick": self.habitat.tick}
+
+        elif isinstance(cmd, ResetWorldCommand):
+            self.reset_world(seed=cmd.seed)
+            return {"status": "ok", "seed": self.seed}
+
+        return None
+
+    def step(self, force_step: bool = False) -> WorldState:
+        """Execute one simulation and cognitive tick."""
+        if self.is_paused and not force_step:
+            return self.get_world_state()
+
+        start_time = time.perf_counter()
+
+        # 1. Sense world
+        current_obs = self.habitat.get_observation(attended_target_id=self.habitat.pointed_entity_id)
+        current_obs = Observation(
+            body_state=current_obs.body_state,
+            perceived_entities=current_obs.perceived_entities,
+            attended_target_id=current_obs.attended_target_id,
+            tick=current_obs.tick,
+            working_state=self.habitat.working_state,
+        )
+
+        # 2. Neural Forward & Action Probabilities
+        probs_info = self.brain.get_action_probabilities(current_obs)
+
+        # 3. Organism Action Selection with Bounded Exploration
+        action = self.brain.decide(current_obs)
+        telemetry = self.brain.get_last_selection_telemetry()
+        mem_state = self.brain.get_last_memory_state() or {}
+        retrieved = mem_state.get("engrams_retrieved", [])
+
+        # 4. Advance Physical Simulation & Evolve Working State
+        new_obs, outcome, deltas = self.habitat.step_simulation(action)
+
+        self.last_decision_latency_ms = (time.perf_counter() - start_time) * 1000.0
+
+        # 5. Process Experience (Episodic Memory Formation)
+        engram, salience, wrote_mem, reasons = process_experience(
+            observation_before=current_obs,
+            proposed_action=action,
+            executed_action=outcome.executed_action,
+            outcome=outcome,
+            deltas=deltas,
+            body_state_after=new_obs.body_state,
+            memory_bank=self.memory_bank,
+            tick=self.habitat.tick - 1,
+        )
+        if wrote_mem and engram:
+            self.latest_written_engram_id = engram.id
+
+        self.simulation_time += 1.0 * self.speed_multiplier
+
+        # 6. Session Telemetry Logging
+        if self.log_file:
+            log_entry = {
+                "tick": self.habitat.tick,
+                "creature_pos": [round(self.habitat.creature_pos.x, 2), round(self.habitat.creature_pos.y, 2)],
+                "proposed_action": {"verb": action.verb.value, "target_id": action.target_id},
+                "executed_action": {"verb": outcome.executed_action.verb.value, "target_id": outcome.executed_action.target_id},
+                "status": outcome.status.value,
+                "nutrition_gained": outcome.nutrition_gained,
+                "reward": outcome.reward,
+                "body_state": new_obs.body_state.to_dict(),
+                "working_state": self.habitat.working_state.to_dict(),
+                "memories_retrieved": [m["id"] for m in retrieved],
+                "memory_written": engram.id if wrote_mem and engram else None,
+                "caretaker_touching": self.habitat.is_caretaker_touching,
+                "decision_latency_ms": round(self.last_decision_latency_ms, 2),
+            }
+            with open(self.log_file, "a", encoding="utf-8") as f:
+                f.write(json.dumps(log_entry) + "\n")
+
+        return self.get_world_state()
+
+    def get_world_state(self) -> WorldState:
+        """Construct frontend-safe world state representation."""
+        # Entities view
+        entities_views = []
+        for eid, ent in self.habitat.entities.items():
+            dist = self.habitat.creature_pos.distance_to(ent.position)
+            entities_views.append(
+                EntityView(
+                    id=ent.id,
+                    visual_kind=ent.entity_type.value,
+                    position={"x": round(ent.position.x, 3), "y": round(ent.position.y, 3)},
+                    shape=ent.shape.value,
+                    color=ent.color.value,
+                    size=0.6 if ent.entity_type.value == "obstacle" else 0.5,
+                    is_movable=ent.affordances.is_movable,
+                    is_held=(eid == self.habitat.held_entity_id),
+                    distance_to_creature=round(dist, 3),
+                )
+            )
+
+        # Mochling view
+        last_action_obj = getattr(self.habitat, "last_action", None)
+        telemetry = self.brain.get_last_selection_telemetry()
+        mem_state = self.brain.get_last_memory_state() or {}
+        retrieved = mem_state.get("engrams_retrieved", [])
+
+        # Active proposed action
+        cur_verb = telemetry.get("selected_verb", "wait") if telemetry else "wait"
+        cur_target = telemetry.get("selected_target_id") if telemetry else None
+
+        mochling_view = MochlingStateView(
+            position={"x": round(self.habitat.creature_pos.x, 3), "y": round(self.habitat.creature_pos.y, 3)},
+            heading=round(self.habitat.creature_heading, 3),
+            action={"verb": cur_verb, "target_id": cur_target},
+            action_status=self.habitat.working_state.last_outcome_status.value if self.habitat.working_state.last_outcome_status else "success",
+            body={
+                "energy": round(self.habitat.body_state.energy, 3),
+                "hunger": round(self.habitat.body_state.hunger, 3),
+                "fatigue": round(self.habitat.body_state.fatigue, 3),
+                "curiosity": round(self.habitat.body_state.curiosity, 3),
+            },
+            working_state=self.habitat.working_state.to_dict(),
+            appearance=self.appearance.to_dict(),
+            retrieved_memories=[
+                {
+                    "id": m["id"],
+                    "similarity": round(m.get("similarity", 0.0), 3),
+                    "action": m.get("content", {}).get("action_verb", ""),
+                }
+                for m in retrieved
+            ],
+            memory_bank_count=len(self.memory_bank),
+            latest_memory_id=self.latest_written_engram_id,
+        )
+
+        # Caretaker view
+        player_view = CaretakerView(
+            cursor_pos={"x": round(self.habitat.caretaker_pos.x, 3), "y": round(self.habitat.caretaker_pos.y, 3)},
+            is_touching=self.habitat.is_caretaker_touching,
+            pointed_entity_id=self.habitat.pointed_entity_id,
+        )
+
+        # Science debug telemetry
+        debug_view = None
+        if telemetry:
+            debug_view = DebugTelemetryView(
+                raw_verb_probs=telemetry.get("raw_verb_probs", {}),
+                valid_verb_mask=telemetry.get("valid_verb_mask", {}),
+                post_mask_verb_probs=telemetry.get("post_mask_verb_probs", {}),
+                target_probabilities=telemetry.get("target_probabilities", []),
+                exploration_probability=telemetry.get("exploration_probability", 0.0),
+                exploration_fired=telemetry.get("exploration_fired", False),
+                decision_latency_ms=round(self.last_decision_latency_ms, 2),
+                model_name=self.brain.model_name,
+                ancestor_hash=self.brain.get_ancestor_hash(),
+                trainable_parameters=self.brain.trainable_parameter_count(),
+            )
+
+        # Recent engrams for memory viewer
+        recent_engrams = []
+        for eng in reversed(list(self.memory_bank.engrams)[-10:]):
+            out_delta = eng.content.outcome_delta
+            p_feat = eng.content.perceptual_features
+            # Extract shape and color if available
+            recent_engrams.append({
+                "id": eng.id,
+                "action": eng.content.action_verb,
+                "target_id": eng.content.target_id,
+                "outcome": {
+                    "status": out_delta.get("status", ""),
+                    "delta_hunger": round(out_delta.get("delta_hunger", 0.0), 3),
+                    "delta_energy": round(out_delta.get("delta_energy", 0.0), 3),
+                    "reward": round(out_delta.get("reward", 0.0), 2),
+                },
+                "salience": round(eng.metadata.salience, 3),
+                "strength": round(eng.metadata.strength, 3),
+                "retrieval_count": eng.metadata.retrieval_count,
+            })
+
+        return WorldState(
+            tick=self.habitat.tick,
+            sim_time=round(self.simulation_time, 2),
+            is_paused=self.is_paused,
+            speed_multiplier=self.speed_multiplier,
+            bounds={"width": self.habitat.width, "height": self.habitat.height},
+            nest={"x": self.habitat.nest_pos.x, "y": self.habitat.nest_pos.y, "radius": self.habitat.nest_radius},
+            entities=entities_views,
+            mochling=mochling_view,
+            player=player_view,
+            debug_telemetry=debug_view,
+            recent_engrams=recent_engrams,
+        )

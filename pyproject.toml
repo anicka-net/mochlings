@@ -35,6 +35,7 @@ mochi-train = "mochi.grounding.cli:train_main"
 mochi-eval-grounding = "mochi.grounding.cli:eval_main"
 mochi-compare-ancestors = "mochi.grounding.cli:compare_main"
 mochi-closed-loop = "mochi.grounding.cli:closed_loop_main"
+mochi-terrarium = "mochi.terrarium.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
