@@ -65,6 +65,13 @@ class Observation:
     perceived_entities: List[PerceivedEntity] = field(default_factory=list)
     attended_target_id: Optional[str] = None
     tick: int = 0
+    working_state: Any = field(default=None)
+
+    def __post_init__(self) -> None:
+        if self.working_state is None:
+            from mochi.perception.working_state import WorkingInteractionState
+
+            object.__setattr__(self, "working_state", WorkingInteractionState())
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -72,13 +79,22 @@ class Observation:
             "perceived_entities": [e.to_dict() for e in self.perceived_entities],
             "attended_target_id": self.attended_target_id,
             "tick": self.tick,
+            "working_state": self.working_state.to_dict() if hasattr(self.working_state, "to_dict") else None,
         }
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> Observation:
+        from mochi.perception.working_state import WorkingInteractionState
+
+        ws = (
+            WorkingInteractionState.from_dict(data["working_state"])
+            if data.get("working_state") is not None
+            else WorkingInteractionState()
+        )
         return cls(
             body_state=BodyState.from_dict(data["body_state"]),
             perceived_entities=[PerceivedEntity.from_dict(e) for e in data.get("perceived_entities", [])],
             attended_target_id=data.get("attended_target_id"),
             tick=data.get("tick", 0),
+            working_state=ws,
         )

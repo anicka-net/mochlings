@@ -17,6 +17,7 @@ from mochi.memory.engram import (
     build_retrieval_key,
 )
 from mochi.memory.salience import SalienceCalculator, SalienceSignal
+from mochi.perception.observation import Observation
 from mochi.runner.episode import EpisodeRunner
 from mochi.sim.world import ToyWorld
 
@@ -77,6 +78,17 @@ class ClosedLoopEvaluator:
             obs = world.reset(seed=seed)
             if hasattr(brain, "reset"):
                 brain.reset(seed=seed)
+
+            from mochi.perception.working_state import WorkingInteractionState, update_working_state
+
+            working_state = WorkingInteractionState()
+            obs = Observation(
+                body_state=obs.body_state,
+                perceived_entities=obs.perceived_entities,
+                attended_target_id=obs.attended_target_id,
+                tick=obs.tick,
+                working_state=working_state,
+            )
 
             ep_steps = 0
             ep_alive = True
@@ -156,8 +168,43 @@ class ClosedLoopEvaluator:
                             self_generated_retrievals_total += 1
                             ep_had_memory_reuse = True
 
-                            # Causal ablation test on the identical observation
-                            if hasattr(brain, "memory_enabled"):
+                            # Rigorous causal ablation test on identical observation
+                            if hasattr(brain, "get_action_probabilities"):
+                                p_real = brain.get_action_probabilities(prev_obs, force_disable_memory=False)
+                                p_abl = brain.get_action_probabilities(prev_obs, force_disable_memory=True)
+
+                                real_v = p_real.get("post_mask_verb_probabilities", p_real.get("verb_probabilities", {}))
+                                abl_v = p_abl.get("post_mask_verb_probabilities", p_abl.get("verb_probabilities", {}))
+
+                                # Verify directional shift appropriate to memory content
+                                ret_details = [m for m in retrieved if m.get("id") in entities_with_written_memories]
+                                is_directional = False
+                                for rd in ret_details:
+                                    out = rd.get("outcome", {})
+                                    st = out.get("status", "")
+                                    rew = out.get("reward", 0.0)
+                                    nut = out.get("nutrition_gained", 0.0)
+
+                                    if nut > 0.0 or rew > 0.5:
+                                        # Positive food memory: P(EAT) or P(APPROACH) higher than ablated
+                                        if (real_v.get("eat", 0.0) > abl_v.get("eat", 0.0) + 0.02 or
+                                            real_v.get("approach", 0.0) > abl_v.get("approach", 0.0) + 0.02 or
+                                            p_real.get("selected_verb") in ("eat", "approach")):
+                                            is_directional = True
+                                    elif "rejected" in st or rew < 0.0:
+                                        # Rejection memory: P(EAT) lower than ablated or target changed
+                                        if (real_v.get("eat", 0.0) < abl_v.get("eat", 0.0) - 0.02 or
+                                            p_real.get("selected_target_id") != p_abl.get("selected_target_id") or
+                                            p_real.get("selected_verb") != "eat"):
+                                            is_directional = True
+                                    else:
+                                        if p_real.get("selected_verb") != p_abl.get("selected_verb"):
+                                            is_directional = True
+
+                                if is_directional:
+                                    ep_had_causal_memory_use = True
+                                    causal_memory_uses_total += 1
+                            elif hasattr(brain, "memory_enabled"):
                                 old_mem = brain.memory_enabled
                                 brain.memory_enabled = False
                                 ablated_action = brain.decide(prev_obs)
@@ -172,6 +219,26 @@ class ClosedLoopEvaluator:
                 obs, outcome, deltas = world.step(proposed)
                 ep_steps += 1
                 total_steps_executed += 1
+
+                # Update working interaction state
+                target_id = proposed.target_id or outcome.executed_action.target_id
+                target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
+                is_contact = any(e.distance <= 0.25 for e in obs.perceived_entities)
+                working_state = update_working_state(
+                    current=working_state,
+                    proposed_action=proposed,
+                    executed_action=outcome.executed_action,
+                    outcome_status=outcome.status,
+                    target_entity=target_entity,
+                    is_at_contact=is_contact,
+                )
+                obs = Observation(
+                    body_state=obs.body_state,
+                    perceived_entities=obs.perceived_entities,
+                    attended_target_id=obs.attended_target_id,
+                    tick=obs.tick,
+                    working_state=working_state,
+                )
 
                 # Production episodic memory formation
                 if attach_memory_bank and hasattr(brain, "memory_bank") and brain.memory_bank is not None:

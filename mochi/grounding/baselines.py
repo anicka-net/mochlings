@@ -11,6 +11,7 @@ import torch.nn.functional as F
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
+from mochi.brain.selection import OrganismActionSelector, SelectionTelemetry, compute_valid_action_mask
 from mochi.core.entities import ColorType, ShapeType
 from mochi.grounding.dataset import GroundingSample
 from mochi.memory.bank import EngramMemoryBank
@@ -48,8 +49,9 @@ class SimpleMLPController(nn.Module, BrainInterface):
             torch.manual_seed(seed)
 
         # Input dimension:
-        # body (4) + entities (max_entities * 11) + memories (max_memories * 23)
-        self.in_dim = 4 + (max_entities * 11) + (max_memories * 23)
+        # body (4) + entities (max_entities * 11) + working_vector (21) + memories (max_memories * 23)
+        self.working_dim = 21
+        self.in_dim = 4 + (max_entities * 11) + self.working_dim + (max_memories * 23)
 
         self.backbone = nn.Sequential(
             nn.Linear(self.in_dim, hidden_dim),
@@ -63,6 +65,8 @@ class SimpleMLPController(nn.Module, BrainInterface):
         self.verb_list = list(ActionVerb)
         self.verb_head = nn.Linear(hidden_dim, len(self.verb_list))
         self.target_head = nn.Linear(hidden_dim, 1 + max_entities)
+        self.action_selector = OrganismActionSelector(verb_list=self.verb_list, seed=seed)
+        self.last_selection_telemetry: Optional[SelectionTelemetry] = None
 
         self.to(self.device)
 
@@ -72,10 +76,18 @@ class SimpleMLPController(nn.Module, BrainInterface):
     def reset(self, seed: Optional[int] = None) -> None:
         if seed is not None:
             torch.manual_seed(seed)
+            if hasattr(self, "action_selector"):
+                self.action_selector.set_seed(seed)
         self.last_memory_state = None
+        self.last_selection_telemetry = None
 
     def get_last_memory_state(self) -> Optional[Dict[str, Any]]:
         return self.last_memory_state
+
+    def get_last_selection_telemetry(self) -> Optional[Dict[str, Any]]:
+        if self.last_selection_telemetry is not None:
+            return self.last_selection_telemetry.to_dict()
+        return None
 
     def parameter_count(self) -> int:
         return sum(p.numel() for p in self.parameters())
@@ -85,7 +97,7 @@ class SimpleMLPController(nn.Module, BrainInterface):
         enc_batch: EncodedSensoryBatch,
         memories: Optional[List[List[Engram]]] = None,
         disable_memory: bool = False,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         bsz = enc_batch.body_vector.size(0)
         body_vec = enc_batch.body_vector.to(self.device)
 
@@ -101,6 +113,12 @@ class SimpleMLPController(nn.Module, BrainInterface):
                     geom = enc_batch.spatial_features[b, s].tolist()
                     ent_feats[b, s] = torch.tensor(s_onehot + c_onehot + geom, device=self.device)
 
+        # Working state features [B, 21]
+        if hasattr(enc_batch, "working_vector") and enc_batch.working_vector is not None:
+            working_vec = enc_batch.working_vector.to(self.device)
+        else:
+            working_vec = torch.zeros((bsz, self.working_dim), device=self.device)
+
         # Memory features [B, max_memories, 23]
         mem_feats = torch.zeros((bsz, self.max_memories, 23), device=self.device)
         if not disable_memory and memories is not None:
@@ -108,18 +126,19 @@ class SimpleMLPController(nn.Module, BrainInterface):
                 for m_idx, eng in enumerate(mem_list[:self.max_memories]):
                     mem_feats[b, m_idx] = eng.content.to_vector().to(self.device)
 
-        return body_vec, ent_feats, mem_feats
+        return body_vec, ent_feats, working_vec, mem_feats
 
     def forward(
         self,
         body_vec: torch.Tensor,
         entity_features: torch.Tensor,
+        working_vec: torch.Tensor,
         memory_features: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         bsz = body_vec.size(0)
         flat_ent = entity_features.reshape(bsz, -1)
         flat_mem = memory_features.reshape(bsz, -1)
-        x = torch.cat([body_vec, flat_ent, flat_mem], dim=-1)
+        x = torch.cat([body_vec, flat_ent, working_vec, flat_mem], dim=-1)
 
         h = self.backbone(x)
         verb_logits = self.verb_head(h)
@@ -148,24 +167,30 @@ class SimpleMLPController(nn.Module, BrainInterface):
                 "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
             }
 
-        body_vec, ent_feats, mem_feats = self._build_features_from_encoded(
+        body_vec, ent_feats, working_vec, mem_feats = self._build_features_from_encoded(
             enc_batch, memories=[mem_list] if mem_list else None, disable_memory=not self.memory_enabled
         )
 
-        verb_logits, target_logits = self.forward(body_vec, ent_feats, mem_feats)
+        verb_logits, target_logits = self.forward(body_vec, ent_feats, working_vec, mem_feats)
 
-        verb_idx = int(torch.argmax(verb_logits[0]).item())
-        selected_verb = self.verb_list[verb_idx]
+        # Check if any retrieved memory indicates known harmful
+        is_known_harmful = False
+        if self.last_memory_state and self.last_memory_state.get("engrams_retrieved"):
+            for m in self.last_memory_state["engrams_retrieved"]:
+                out = m.get("outcome", {})
+                if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
+                    is_known_harmful = True
+                    break
 
-        target_idx = int(torch.argmax(target_logits[0]).item())
-        selected_target_id = None
-        if target_idx > 0 and (target_idx - 1) < len(enc_batch.slot_to_entity_id[0]):
-            selected_target_id = enc_batch.slot_to_entity_id[0][target_idx - 1]
-
-        if selected_verb == ActionVerb.WAIT:
-            selected_target_id = None
-
-        return Action(verb=selected_verb, target_id=selected_target_id)
+        action, telemetry = self.action_selector.select_action(
+            verb_logits=verb_logits,
+            target_logits=target_logits,
+            observation=observation,
+            slot_to_entity_id=enc_batch.slot_to_entity_id[0],
+            is_known_harmful=is_known_harmful,
+        )
+        self.last_selection_telemetry = telemetry
+        return action
 
     def get_model_input_summary(self, observation: Observation) -> Dict[str, Any]:
         return {
@@ -184,8 +209,8 @@ class SimpleMLPController(nn.Module, BrainInterface):
         enc_batch = self.encoder.encode(obs_list)
         mem_lists = [s.retrieved_memories for s in batch]
 
-        body_vec, ent_feats, mem_feats = self._build_features_from_encoded(enc_batch, mem_lists)
-        verb_logits, target_logits = self.forward(body_vec, ent_feats, mem_feats)
+        body_vec, ent_feats, working_vec, mem_feats = self._build_features_from_encoded(enc_batch, mem_lists)
+        verb_logits, target_logits = self.forward(body_vec, ent_feats, working_vec, mem_feats)
 
         verb_targets = torch.tensor(
             [self.verb_list.index(s.target_verb) for s in batch],
@@ -283,10 +308,10 @@ class SimpleMLPController(nn.Module, BrainInterface):
         for s in samples:
             enc_batch = self.encoder.encode([s.observation])
             mem_lists = [s.retrieved_memories] if (not disable_memory and s.retrieved_memories) else None
-            body_vec, ent_feats, mem_feats = self._build_features_from_encoded(
+            body_vec, ent_feats, working_vec, mem_feats = self._build_features_from_encoded(
                 enc_batch, mem_lists, disable_memory=disable_memory
             )
-            verb_logits, target_logits = self.forward(body_vec, ent_feats, mem_feats)
+            verb_logits, target_logits = self.forward(body_vec, ent_feats, working_vec, mem_feats)
 
             pred_verb = int(torch.argmax(verb_logits[0]).item())
             target_verb = self.verb_list.index(s.target_verb)

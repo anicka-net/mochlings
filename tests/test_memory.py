@@ -271,7 +271,7 @@ def test_memory_slot_positions_are_stable_when_no_memory_is_retrieved():
     )
 
     assert hidden_without_memory.shape[1] == hidden_with_empty_slots.shape[1]
-    expected_len = 1 + brain.max_entities + brain.max_retrieved_memories + 1
+    expected_len = 1 + brain.max_entities + 1 + brain.max_retrieved_memories + 1  # body + entities + working + memories + query
     assert hidden_without_memory.shape[1] == expected_len
 
 

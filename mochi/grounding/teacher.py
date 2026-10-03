@@ -28,15 +28,16 @@ class InformationLimitedTeacher:
         hunger_threshold: float = 0.35,
         fatigue_threshold: float = 0.85,
         eating_range: float = 1.0,
+        contact_threshold: float = 0.25,
     ) -> None:
         self.hunger_threshold = hunger_threshold
         self.fatigue_threshold = fatigue_threshold
         self.eating_range = eating_range
-        self.inspected_entity_ids: Set[str] = set()
+        self.contact_threshold = contact_threshold
 
     def reset(self) -> None:
-        """Reset dynamic episode state such as inspected entity history."""
-        self.inspected_entity_ids.clear()
+        """Reset dynamic episode state."""
+        pass
 
     def _entity_matches_engram(self, entity: PerceivedEntity, engram: Engram) -> bool:
         """Check if an entity shares observable shape and color with an engram's memory."""
@@ -65,6 +66,7 @@ class InformationLimitedTeacher:
         body = observation.body_state
         entities = observation.perceived_entities
         mem_list = memories or []
+        working = getattr(observation, "working_state", None)
 
         # 1. Severe Fatigue Priority -> Rest
         if body.fatigue >= self.fatigue_threshold:
@@ -122,11 +124,20 @@ class InformationLimitedTeacher:
             # No known useful entity: explore unknown candidate if available
             if unknown_entities:
                 target = min(unknown_entities, key=lambda e: e.distance)
-                if target.distance <= self.eating_range:
-                    # In range of unknown entity when hungry:
-                    # First inspect (LOOK). If already inspected and still unknown, take a cautious exploratory sample (EAT).
-                    if target.id not in self.inspected_entity_ids:
-                        self.inspected_entity_ids.add(target.id)
+                if target.distance <= self.contact_threshold:
+                    # In contact range of unknown entity when hungry:
+                    # First inspect (LOOK). If already inspected in working memory, take cautious exploratory sample (EAT).
+                    is_recently_inspected = False
+                    if working is not None and getattr(working, "recently_inspected", False):
+                        if (
+                            working.last_action == ActionVerb.LOOK
+                            and hasattr(working, "matches_target")
+                            and working.matches_target(target)
+                            and working.ticks_since_action <= 2
+                        ):
+                            is_recently_inspected = True
+
+                    if not is_recently_inspected:
                         return (
                             Action(verb=ActionVerb.LOOK, target_id=target.id),
                             {"reason": "unknown_entity_inspect", "target_id": target.id},
@@ -153,13 +164,12 @@ class InformationLimitedTeacher:
         # 4. Decision Path: Satiated / Low Hunger -> Curiosity & Play
         if unknown_entities:
             target = min(unknown_entities, key=lambda e: e.distance)
-            if target.distance > self.eating_range:
+            if target.distance > self.contact_threshold:
                 return (
                     Action(verb=ActionVerb.APPROACH, target_id=target.id),
                     {"reason": "curiosity_approach", "target_id": target.id},
                 )
             else:
-                self.inspected_entity_ids.add(target.id)
                 return (
                     Action(verb=ActionVerb.LOOK, target_id=target.id),
                     {"reason": "curiosity_inspect", "target_id": target.id},

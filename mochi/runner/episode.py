@@ -7,6 +7,7 @@ from typing import Optional
 from mochi.brain.base import BrainInterface
 from mochi.logging.recorder import EpisodeRecorder
 from mochi.logging.schema import StepRecord
+from mochi.perception.observation import Observation
 from mochi.sim.world import ToyWorld
 
 
@@ -28,6 +29,17 @@ class EpisodeRunner:
         obs = self.world.reset(seed=seed)
         self.brain.reset(seed=seed)
         self.recorder.clear()
+
+        from mochi.perception.working_state import WorkingInteractionState, update_working_state
+
+        working_state = WorkingInteractionState()
+        obs = Observation(
+            body_state=obs.body_state,
+            perceived_entities=obs.perceived_entities,
+            attended_target_id=obs.attended_target_id,
+            tick=obs.tick,
+            working_state=working_state,
+        )
 
         for _ in range(max_steps):
             # Capture pre-transition states
@@ -62,7 +74,7 @@ class EpisodeRunner:
 
                 engram, salience, should_write, reasons = process_experience(
                     observation_before=obs,
-                    proposed_action=action,
+                    proposed_action=proposed_action,
                     executed_action=outcome.executed_action,
                     outcome=outcome,
                     deltas=deltas,
@@ -91,6 +103,25 @@ class EpisodeRunner:
             )
             self.recorder.record_step(record)
 
-            obs = new_obs
+            # Evolve working interaction state
+            target_id = proposed_action.target_id or outcome.executed_action.target_id
+            target_entity = next((e for e in obs.perceived_entities if e.id == target_id), None)
+            is_contact = any(e.distance <= 0.25 for e in new_obs.perceived_entities)
+            working_state = update_working_state(
+                current=working_state,
+                proposed_action=proposed_action,
+                executed_action=outcome.executed_action,
+                outcome_status=outcome.status,
+                target_entity=target_entity,
+                is_at_contact=is_contact,
+            )
+
+            obs = Observation(
+                body_state=new_obs.body_state,
+                perceived_entities=new_obs.perceived_entities,
+                attended_target_id=new_obs.attended_target_id,
+                tick=new_obs.tick,
+                working_state=working_state,
+            )
 
         return self.recorder

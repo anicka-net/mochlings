@@ -22,3 +22,9 @@ def test_mvp_07a_report_provenance():
     verified = ProvenanceVerifier.verify_mvp_07a()
     assert len(verified) >= 4
 
+
+def test_mvp_07b_report_provenance():
+    """Verify headline numbers in mvp-0.7b-working-state-exploration.md match authoritative JSONs."""
+    verified = ProvenanceVerifier.verify_mvp_07b()
+    assert len(verified) >= 6
+
