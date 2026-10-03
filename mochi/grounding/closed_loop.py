@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Optional
 
+from mochi.actions.schema import ActionVerb
 from mochi.brain.base import BrainInterface
 from mochi.brain.heuristic import HeuristicBrain
 from mochi.memory.bank import EngramMemoryBank
@@ -56,8 +57,13 @@ class ClosedLoopEvaluator:
         total_loops = 0
         max_loop_duration = 0
         total_loop_ticks = 0
-        productive_episodes = 0
-        learning_events_count = 0
+        homeostatic_success_episodes = 0
+        exploratory_competence_episodes = 0
+        memory_formation_episodes = 0
+        memory_reuse_episodes = 0
+        causal_memory_use_episodes = 0
+        self_generated_retrievals_total = 0
+        causal_memory_uses_total = 0
 
         for ep in range(self.episodes):
             seed = self.base_seed + ep
@@ -74,7 +80,11 @@ class ClosedLoopEvaluator:
 
             ep_steps = 0
             ep_alive = True
-            ep_had_productive_consequence = False
+            ep_had_homeostatic_success = False
+            ep_had_exploration = False
+            ep_had_memory_formation = False
+            ep_had_memory_reuse = False
+            ep_had_causal_memory_use = False
 
             # Loop tracking state
             prev_action_key = None
@@ -101,6 +111,11 @@ class ClosedLoopEvaluator:
                 v = proposed.verb.value
                 if is_near_zero:
                     zero_distance_actions[v] = zero_distance_actions.get(v, 0) + 1
+
+                # Track exploratory competence (action on initially un-memorized object)
+                if proposed.verb in (ActionVerb.EAT, ActionVerb.LOOK) and proposed.target_id is not None:
+                    if proposed.target_id not in entities_with_written_memories:
+                        ep_had_exploration = True
 
                 # Track loop behavior (same action proposed, negligible movement)
                 curr_pos = (world.creature_pos.x, world.creature_pos.y)
@@ -135,10 +150,24 @@ class ClosedLoopEvaluator:
                         total_memories_retrieved += len(retrieved)
                         retrieved_ids = [m["id"] for m in retrieved]
 
-                        # Check if a previously written engram was retrieved and influenced action
-                        for m in retrieved:
-                            if m.get("id") in entities_with_written_memories:
-                                learning_events_count += 1
+                        # Check if a previously written engram was retrieved
+                        has_self_gen = any(m.get("id") in entities_with_written_memories for m in retrieved)
+                        if has_self_gen:
+                            self_generated_retrievals_total += 1
+                            ep_had_memory_reuse = True
+
+                            # Causal ablation test on the identical observation
+                            if hasattr(brain, "memory_enabled"):
+                                old_mem = brain.memory_enabled
+                                brain.memory_enabled = False
+                                ablated_action = brain.decide(prev_obs)
+                                brain.memory_enabled = old_mem
+                                if (
+                                    ablated_action.verb != proposed.verb
+                                    or ablated_action.target_id != proposed.target_id
+                                ):
+                                    ep_had_causal_memory_use = True
+                                    causal_memory_uses_total += 1
 
                 obs, outcome, deltas = world.step(proposed)
                 ep_steps += 1
@@ -162,6 +191,7 @@ class ClosedLoopEvaluator:
                     if should_write and engram is not None:
                         total_memories_written += 1
                         entities_with_written_memories.add(engram.id)
+                        ep_had_memory_formation = True
 
                 # Track metrics
                 total_reward += outcome.reward
@@ -170,7 +200,7 @@ class ClosedLoopEvaluator:
                 hunger_sum += obs.body_state.hunger
 
                 if outcome.nutrition_gained > 0.0 or deltas.get("delta_hunger", 0.0) < -0.1:
-                    ep_had_productive_consequence = True
+                    ep_had_homeostatic_success = True
 
                 exec_v = outcome.executed_action.verb.value
                 action_counts[exec_v] = action_counts.get(exec_v, 0) + 1
@@ -184,8 +214,16 @@ class ClosedLoopEvaluator:
 
             if ep_alive:
                 survived_episodes += 1
-            if ep_had_productive_consequence:
-                productive_episodes += 1
+            if ep_had_homeostatic_success:
+                homeostatic_success_episodes += 1
+            if ep_had_exploration:
+                exploratory_competence_episodes += 1
+            if ep_had_memory_formation:
+                memory_formation_episodes += 1
+            if ep_had_memory_reuse:
+                memory_reuse_episodes += 1
+            if ep_had_causal_memory_use:
+                causal_memory_use_episodes += 1
 
         # Compute summary aggregates
         total_actions = sum(status_counts.values()) or 1
@@ -216,8 +254,15 @@ class ClosedLoopEvaluator:
                 "max_loop_duration": max_loop_duration,
                 "loop_fraction": loop_fraction,
             },
-            "productive_consequence_rate": round(productive_episodes / self.episodes, 3),
-            "learning_events_count": learning_events_count,
+            "homeostatic_success_rate": round(homeostatic_success_episodes / self.episodes, 3),
+            "exploratory_competence_rate": round(exploratory_competence_episodes / self.episodes, 3),
+            "memory_formation_rate": round(memory_formation_episodes / self.episodes, 3),
+            "memory_reuse_rate": round(memory_reuse_episodes / self.episodes, 3),
+            "causal_memory_use_rate": round(causal_memory_use_episodes / self.episodes, 3),
+            "self_generated_memory_retrieval_count": self_generated_retrievals_total,
+            "causal_memory_use_count": causal_memory_uses_total,
+            "productive_consequence_rate": round(homeostatic_success_episodes / self.episodes, 3),
+            "learning_events_count": self_generated_retrievals_total,
             "total_memories_written": total_memories_written,
             "avg_memories_formed": round(total_memories_written / self.episodes, 2),
             "total_memories_retrieved": total_memories_retrieved,

@@ -156,3 +156,50 @@ class ProvenanceVerifier:
         verified.append(f"Childes Closed-Loop Survival: {childes_surv}")
 
         return verified
+
+    @staticmethod
+    def verify_mvp_07a(
+        report_path: Path | str = "research/milestones/mvp-0.7a-learned-mochling.md",
+        results_dir: Path | str = "research/results/mvp-0.7a",
+    ) -> List[str]:
+        """Validate headline metrics in MVP-0.7a report against JSON result files.
+
+        Returns:
+            List of verified headline claims.
+        Raises:
+            AssertionError if any headline metric is missing or numerically drifted.
+        """
+        report_text = Path(report_path).read_text(encoding="utf-8")
+        res_dir = Path(results_dir)
+
+        trace = ProvenanceVerifier.load_json(res_dir / "learned_mochling_trace.json")
+        summary = ProvenanceVerifier.load_json(res_dir / "mvp_07a_summary.json")
+        rand_agg = ProvenanceVerifier.load_json(res_dir / "random_control_aggregate_metrics.json")
+        cl = ProvenanceVerifier.load_json(res_dir / "closed_loop_comparison.json")
+
+        verified: List[str] = []
+
+        # 1. Controller Identity Invariant
+        ctrl_type = trace["metadata"]["controller_type"]
+        assert ctrl_type == "MochiCausalBrain"
+        assert ctrl_type in report_text, f"Provenance mismatch for Controller Type: {ctrl_type}"
+        verified.append(f"Controller Type: {ctrl_type}")
+
+        # 2. Holdout Test Accuracies
+        ch_test = f"{summary['holdouts']['childes']['splits']['test']['action_acc'] * 100:.2f}%"
+        assert ch_test in report_text, f"Provenance mismatch for Childes Test Action: {ch_test}"
+        verified.append(f"Childes Test Action: {ch_test}")
+
+        # 3. Fair Random Control Aggregate Accuracies
+        rand_test = f"{rand_agg['test_action_acc_mean'] * 100:.2f}%"
+        assert rand_test in report_text, f"Provenance mismatch for Random Control Mean Test Action: {rand_test}"
+        verified.append(f"Random Control Mean Test Action: {rand_test}")
+
+        # 4. Closed-Loop Metrics
+        cl_ch = cl["childes"]
+        ch_homeo = f"{cl_ch['homeostatic_success_rate']:.2f}"
+        assert ch_homeo in report_text, f"Provenance mismatch for Childes Homeostatic Success Rate: {ch_homeo}"
+        verified.append(f"Childes Homeostatic Success Rate: {ch_homeo}")
+
+        return verified
+

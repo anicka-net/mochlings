@@ -1,0 +1,11 @@
+{
+  "num_seeds": 3,
+  "test_action_acc_mean": 0.92,
+  "test_action_acc_std": 0.0392,
+  "test_verb_acc_mean": 0.9222,
+  "test_target_acc_mean": 0.9978,
+  "compositional_action_acc_mean": 0.8822,
+  "counterfactual_action_acc_mean": 0.9133,
+  "delta_ablation_mean": 0.6442,
+  "multi_entity_target_acc_mean": 0.9867
+}
