@@ -1,0 +1,322 @@
+{
+  "seed": 42,
+  "bank_size_final": 3,
+  "events": [
+    {
+      "tick": 1,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.7,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "memories_retrieved": [],
+      "memory_written": null,
+      "salience": 0.115,
+      "hunger_after": 0.707
+    },
+    {
+      "tick": 2,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.707,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "memories_retrieved": [],
+      "memory_written": null,
+      "salience": 0.062,
+      "hunger_after": 0.715
+    },
+    {
+      "tick": 3,
+      "phase": 1,
+      "creature_pos": [
+        11.5,
+        10.0
+      ],
+      "hunger_before": 0.715,
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "status": "rejected_not_edible",
+      "memories_retrieved": [],
+      "memory_written": "eng_00000000",
+      "salience": 0.342,
+      "hunger_after": 0.722
+    },
+    {
+      "tick": 4,
+      "phase": 1,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.722,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "memory_written": null,
+      "salience": 0.067,
+      "hunger_after": 0.73
+    },
+    {
+      "tick": 5,
+      "phase": 1,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.73,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "red_circle_berry"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "red_circle_berry"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "memory_written": null,
+      "salience": 0.038,
+      "hunger_after": 0.737
+    },
+    {
+      "tick": 6,
+      "phase": 1,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.737,
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000"
+      ],
+      "memory_written": "eng_00000001",
+      "salience": 0.7,
+      "hunger_after": 0.07
+    },
+    {
+      "tick": 7,
+      "phase": 1,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.07,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000",
+        "eng_00000001"
+      ],
+      "memory_written": null,
+      "salience": 0.038,
+      "hunger_after": 0.077
+    },
+    {
+      "tick": 8,
+      "phase": 1,
+      "creature_pos": [
+        13.0,
+        10.0
+      ],
+      "hunger_before": 0.077,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000",
+        "eng_00000001"
+      ],
+      "memory_written": null,
+      "salience": 0.038,
+      "hunger_after": 0.085
+    },
+    {
+      "tick": 9,
+      "phase": 2,
+      "creature_pos": [
+        8.5,
+        10.0
+      ],
+      "hunger_before": 0.75,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry_2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_circle_berry_2"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000",
+        "eng_00000001"
+      ],
+      "memory_written": null,
+      "salience": 0.163,
+      "hunger_after": 0.757
+    },
+    {
+      "tick": 10,
+      "phase": 2,
+      "creature_pos": [
+        8.5,
+        10.0
+      ],
+      "hunger_before": 0.757,
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry_2"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_circle_berry_2"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000001",
+        "eng_00000000"
+      ],
+      "memory_written": "eng_00000002",
+      "salience": 0.7,
+      "hunger_after": 0.09
+    },
+    {
+      "tick": 11,
+      "phase": 2,
+      "creature_pos": [
+        8.5,
+        10.0
+      ],
+      "hunger_before": 0.09,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000",
+        "eng_00000001",
+        "eng_00000002"
+      ],
+      "memory_written": null,
+      "salience": 0.062,
+      "hunger_after": 0.097
+    },
+    {
+      "tick": 12,
+      "phase": 2,
+      "creature_pos": [
+        8.5,
+        10.0
+      ],
+      "hunger_before": 0.097,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000",
+        "eng_00000001",
+        "eng_00000002"
+      ],
+      "memory_written": null,
+      "salience": 0.062,
+      "hunger_after": 0.105
+    },
+    {
+      "tick": 13,
+      "phase": 2,
+      "creature_pos": [
+        8.5,
+        10.0
+      ],
+      "hunger_before": 0.105,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "yellow_square_rock"
+      },
+      "status": "success",
+      "memories_retrieved": [
+        "eng_00000000",
+        "eng_00000001",
+        "eng_00000002"
+      ],
+      "memory_written": null,
+      "salience": 0.028,
+      "hunger_after": 0.112
+    }
+  ]
+}

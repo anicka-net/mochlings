@@ -8,6 +8,7 @@ from mochi.memory.engram import (
     EngramMetadata,
     build_retrieval_key,
 )
+from mochi.memory.experience import process_experience
 from mochi.memory.projector import MemoryPrefixProjector
 from mochi.memory.salience import SalienceCalculator, SalienceSignal
 
@@ -21,4 +22,5 @@ __all__ = [
     "SalienceSignal",
     "MemoryPrefixProjector",
     "build_retrieval_key",
+    "process_experience",
 ]

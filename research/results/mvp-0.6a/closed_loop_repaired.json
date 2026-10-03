@@ -29,26 +29,27 @@
     "episodes_run": 5,
     "survival_rate": 1.0,
     "avg_steps_survived": 50.0,
-    "total_reward": 4.5,
-    "avg_reward_per_episode": 0.9,
-    "total_nutrition_gained": 0.0,
-    "avg_energy": 0.614,
-    "avg_hunger": 0.391,
-    "invalid_action_rate": 0.6,
+    "total_reward": 18.25,
+    "avg_reward_per_episode": 3.65,
+    "total_nutrition_gained": 2.25,
+    "avg_energy": 0.731,
+    "avg_hunger": 0.213,
+    "invalid_action_rate": 0.04,
     "action_counts": {
-      "approach": 10,
-      "look": 90,
-      "wait": 150
+      "approach": 60,
+      "look": 175,
+      "wait": 10,
+      "eat": 5
     },
     "status_counts": {
-      "success": 100,
-      "rejected_not_edible": 150
+      "success": 240,
+      "rejected_not_edible": 10
     },
-    "total_memories_written": 0,
-    "avg_memories_formed": 0.0,
-    "total_memories_retrieved": 0,
-    "avg_memories_retrieved": 0.0,
-    "avg_cpu_decision_latency_ms": 0.01
+    "total_memories_written": 15,
+    "avg_memories_formed": 3.0,
+    "total_memories_retrieved": 370,
+    "avg_memories_retrieved": 74.0,
+    "avg_cpu_decision_latency_ms": 0.05
   },
   "teacher_ablated_no_exploration": {
     "controller_name": "InformationLimitedTeacherBrain (No Exploratory Sampling - Ablated)",
@@ -95,7 +96,7 @@
     "avg_memories_formed": 0.0,
     "total_memories_retrieved": 0,
     "avg_memories_retrieved": 0.0,
-    "avg_cpu_decision_latency_ms": 0.62
+    "avg_cpu_decision_latency_ms": 0.54
   },
   "causal_childes": {
     "controller_name": "MochiCausalBrain (childes-heavy)",
@@ -118,7 +119,7 @@
     "avg_memories_formed": 0.0,
     "total_memories_retrieved": 0,
     "avg_memories_retrieved": 0.0,
-    "avg_cpu_decision_latency_ms": 45.19
+    "avg_cpu_decision_latency_ms": 45.34
   },
   "causal_baseline": {
     "controller_name": "MochiCausalBrain (baseline)",
@@ -141,6 +142,6 @@
     "avg_memories_formed": 0.0,
     "total_memories_retrieved": 0,
     "avg_memories_retrieved": 0.0,
-    "avg_cpu_decision_latency_ms": 45.5
+    "avg_cpu_decision_latency_ms": 50.89
   }
 }

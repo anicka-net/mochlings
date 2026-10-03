@@ -58,63 +58,19 @@ class EpisodeRunner:
 
             # Handle episodic memory formation if brain has an attached memory bank
             if hasattr(self.brain, "memory_bank") and self.brain.memory_bank is not None:
-                from mochi.memory.engram import (
-                    Engram,
-                    EngramContent,
-                    EngramMetadata,
-                    build_perceptual_features,
-                    build_retrieval_key,
-                )
-                from mochi.memory.salience import SalienceCalculator, SalienceSignal
+                from mochi.memory.experience import process_experience
 
-                calc = getattr(self.brain, "salience_calculator", None) or SalienceCalculator()
-                signal = SalienceSignal(
-                    body_state_before=body_snapshot,
-                    body_state_after=new_obs.body_state.to_dict(),
-                    outcome={
-                        "status": outcome.status.value,
-                        "reward": outcome.reward,
-                        "nutrition_gained": outcome.nutrition_gained,
-                    },
+                engram, salience, should_write, reasons = process_experience(
+                    observation_before=obs,
+                    proposed_action=action,
+                    executed_action=outcome.executed_action,
+                    outcome=outcome,
+                    deltas=deltas,
+                    body_state_after=new_obs.body_state,
+                    memory_bank=self.brain.memory_bank,
+                    salience_calculator=getattr(self.brain, "salience_calculator", None),
+                    tick=self.world.tick - 1,
                 )
-                salience, should_write, reasons = calc.calculate(signal)
-                if should_write:
-                    # Memory of an action must be bound to the entity that action
-                    # actually targeted, not whichever entity happened to be first
-                    # in simulator iteration order.
-                    target_entity = None
-                    target_id = outcome.executed_action.target_id
-                    if target_id is not None:
-                        target_entity = next(
-                            (e for e in obs.perceived_entities if e.id == target_id),
-                            None,
-                        )
-
-                    key = build_retrieval_key(obs, target_entity=target_entity)
-                    content = EngramContent(
-                        perceptual_features=build_perceptual_features(target_entity),
-                        body_state_before=body_snapshot,
-                        action_verb=outcome.executed_action.verb.value,
-                        outcome_delta={
-                            "delta_energy": deltas.get("delta_energy", 0.0),
-                            "delta_hunger": deltas.get("delta_hunger", 0.0),
-                            "reward": outcome.reward,
-                        },
-                        target_id=target_id,
-                    )
-                    metadata = EngramMetadata(
-                        timestamp=self.world.tick - 1,
-                        salience=salience,
-                        strength=1.0,
-                        salience_reasons=reasons,
-                    )
-                    engram = Engram.create(
-                        key=key,
-                        content=content,
-                        metadata=metadata,
-                        engram_id=self.brain.memory_bank.allocate_id(),
-                    )
-                    self.brain.memory_bank.insert(engram)
 
                 if memory_state is None:
                     memory_state = {}

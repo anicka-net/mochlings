@@ -109,11 +109,11 @@ Claims are classified according to the standard defined in [`methodology.md`](me
 
 ### `CLAIM-010`: Natural-Language Pretraining Advantage for Pure Sensorimotor Tasks
 - **Statement:** Pretraining on natural human language provides a beneficial inductive bias for learning non-linguistic sensorimotor mappings over non-pretrained architectures.
-- **Status:** **Open / Neutral**
-- **Evidence:** Both `instanton-childes-heavy` and `instanton-baseline` achieve high sensorimotor performance (~95.3%–96.0% action accuracy). In closed loop, both models suffer identical continuous rollout compounding error (running out of energy at step 32 due to repeating `approach` at zero distance). Demonstrating a distinct benefit from pretraining requires controlled comparisons against a randomly initialized frozen transformer backbone.
-- **Scope:** Non-linguistic sensorimotor control.
-- **Relevant Reports / Commits:** [`milestones/mvp-0.6a-evaluation-repair.md`](milestones/mvp-0.6a-evaluation-repair.md).
-- **Falsification Criteria:** Demonstrating that an untrained frozen causal transformer matches or exceeds language-pretrained backbones in convergence speed, sample efficiency, or out-of-distribution transfer.
+- **Status:** **Supported in Closed-Loop Exploration; Neutral in Offline Fitting**
+- **Evidence:** In MVP-0.7, a **Random Frozen Transformer Control** (`GPT2Config`, 6 layers, 512 hidden dimension, randomly initialized frozen weights) achieved **94.00%** test action accuracy on offline holdouts, confirming that a linear bridge can fit static multimodal patterns using random high-dimensional projections. However, in closed loop, the random control experienced complete behavioral degeneracy: it collapsed into 100% `look` actions (250/250 ticks, 94.0% loop fraction), performing zero zero-distance interactions and forming zero memories. In contrast, `instanton-childes-heavy` actively explored zero-distance entities, attempted 20 eating actions, experienced physical consequence feedback, formed 20 engrams, retrieved 260 engrams in closed loop, and cut repeated-action loop fraction down to 46.0%.
+- **Scope:** Closed-loop embodied exploration in 2D continuous ToyWorld.
+- **Relevant Reports / Commits:** [`milestones/mvp-0.7-online-experience.md`](milestones/mvp-0.7-online-experience.md), [`results/mvp-0.7/random_control_metrics.json`](results/mvp-0.7/random_control_metrics.json).
+- **Falsification Criteria:** Demonstrating a randomly initialized frozen transformer backbone that achieves equal or superior exploratory diversity and active memory formation in closed loop.
 
 ### `CLAIM-011`: Parameter-Efficient Adaptation (IA³ / FiLM) is Required for Sensorimotor Grounding
 - **Statement:** Parameter-efficient modulation of upper attention heads (e.g. IA³ or FiLM keys/values) is necessary to enable effective sensorimotor prefix routing in the causal LM.
@@ -122,3 +122,24 @@ Claims are classified according to the standard defined in [`methodology.md`](me
 - **Scope:** Non-linguistic sensorimotor routing.
 - **Relevant Reports / Commits:** [`milestones/mvp-0.6a-evaluation-repair.md`](milestones/mvp-0.6a-evaluation-repair.md).
 - **Falsification Criteria:** Demonstrating that genome-conditioned phenotypic variation cannot be realized via IA³/FiLM modulation layers.
+
+---
+
+## 5. Online Experience & Closed-Loop Dynamics Claims (MVP-0.7)
+
+### `CLAIM-012`: Closed-Loop Distribution Shift Recovery via Boundary Augmentation and On-Policy Rollouts
+- **Statement:** The compounding error deadlock (`APPROACH -> APPROACH` at zero distance) caused by absence of $\text{dist} < 0.50$ training data can be completely resolved by targeted boundary state injection and DAgger-style on-policy disagreement collection without degrading offline holdout generalization.
+- **Status:** **Established**
+- **Evidence:** In MVP-0.7, injecting 120 boundary states ($\text{dist} \in [0.0, 0.25]$) and 2 rounds of policy rollouts broke the zero-distance deadlock across all controllers. Closed-loop survival rate increased from **0.00** to **1.00** across all 50-step episodes. For `instanton-childes-heavy`, repeated-action loop fraction dropped from **78.12%** to **46.00%** and max loop duration dropped from 27 to 18 ticks, while offline test action accuracy remained at **96.00%** (100.00% multi-entity target accuracy) with zero catastrophic forgetting.
+- **Scope:** Bounded to 2D continuous navigation and interaction in ToyWorld.
+- **Relevant Reports / Commits:** [`milestones/mvp-0.7-online-experience.md`](milestones/mvp-0.7-online-experience.md), [`results/mvp-0.7/pipeline_summary.json`](results/mvp-0.7/pipeline_summary.json).
+- **Falsification Criteria:** Failure of boundary state augmentation to prevent policy deadlocks in continuous environments under varied entity configurations.
+
+### `CLAIM-013`: Grounded Online Episodic Plasticity from Physical Consequence Feedback
+- **Statement:** An organism starting from a cold state can perceive novel objects, experience physical interaction rejections, form salience-weighted episodic engrams via a unified memory pipeline (`process_experience`), retrieve those engrams upon subsequent encounters, and alter future behavior to satisfy homeostatic drives.
+- **Status:** **Established**
+- **Evidence:** The canonical deterministic cold-start trace ([`results/mvp-0.7/canonical_trace.md`](results/mvp-0.7/canonical_trace.md)) demonstrates that encountering an inedible obstacle generates an attempted `EAT` $\to$ simulator rejection (`rejected_not_edible` clamped to `WAIT`) $\to$ engram formation (`eng_00000000`, salience 0.34) $\to$ memory retrieval on next tick $\to$ redirection toward nutritious food $\to$ successful ingestion reducing hunger from 0.737 to 0.070 $\to$ positive engram formation (`eng_00000001`, salience 0.70). In Phase 2 re-encounter, the organism retrieves both engrams and immediately approaches and consumes food without re-testing the inedible obstacle. In multi-episode closed-loop rollouts, `childes-heavy` wrote 20 engrams and retrieved 260 engrams.
+- **Scope:** Episodic engram bank with cosine retrieval and linear memory prefix projection.
+- **Relevant Reports / Commits:** [`tests/test_online_learning.py`](../tests/test_online_learning.py), [`results/mvp-0.7/canonical_trace.json`](results/mvp-0.7/canonical_trace.json), [`milestones/mvp-0.7-online-experience.md`](milestones/mvp-0.7-online-experience.md).
+- **Falsification Criteria:** Inability of stored interaction outcomes to statistically alter target or verb selection upon re-encountering identical or similar perceptual keys.
+
