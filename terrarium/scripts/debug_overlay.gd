@@ -47,10 +47,18 @@ func update_telemetry(state: Dictionary) -> void:
 	# Working state
 	if moch.has("working_state") and lbl_working_state:
 		var ws: Dictionary = moch["working_state"]
-		lbl_working_state.text = "Target: %s | Contact Steps: %s | Last: %s" % [
-			str(ws.get("active_target_id", "none")),
-			str(ws.get("consecutive_contact_steps", 0)),
-			str(ws.get("last_outcome_status", "none"))
+		var last_act: String = str(ws.get("last_action", "none")).to_upper()
+		var s_shape: String = str(ws.get("last_target_shape", ""))
+		var s_color: String = str(ws.get("last_target_color", ""))
+		var target_str := (s_color + " " + s_shape).strip_edges()
+		if target_str == "": target_str = "none"
+		var outcome: String = str(ws.get("last_outcome_status", "none"))
+		var insp: String = "yes" if ws.get("recently_inspected", false) else "no"
+		var cont: String = "yes" if ws.get("contact_state", false) else "no"
+		var age: int = int(ws.get("ticks_since_action", 0))
+
+		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | Age: %d ticks" % [
+			last_act, target_str, outcome, insp, cont, age
 		]
 
 	# Debug telemetry
@@ -73,13 +81,18 @@ func update_telemetry(state: Dictionary) -> void:
 			var post_p: Dictionary = dbg.get("post_mask_verb_probs", {})
 			var mask: Dictionary = dbg.get("valid_verb_mask", {})
 
+			# Derive verb list from backend telemetry keys if available, else standard vocabulary
+			var verbs: Array = post_p.keys()
+			if verbs.is_empty():
+				verbs = ["look", "approach", "retreat", "eat", "wait"]
+
 			var text := "[b]Verb Probabilities (Raw -> Post-Mask):[/b]\n"
-			for verb in ["look", "approach", "eat", "interact", "sleep", "wait"]:
+			for verb in verbs:
 				var r := float(raw_p.get(verb, 0.0))
 				var p := float(post_p.get(verb, 0.0))
 				var m: bool = bool(mask.get(verb, true))
 				var col := "#90E0EF" if m else "#6C757D"
 				text += "[color=%s]%s[/color]: %.2f -> [b]%.2f[/b] %s\n" % [
-					col, verb.to_upper(), r, p, ("" if m else "[dim](masked)[/dim]")
+					col, str(verb).to_upper(), r, p, ("" if m else "[dim](masked)[/dim]")
 				]
 			lbl_probs.text = text

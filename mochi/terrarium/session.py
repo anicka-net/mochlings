@@ -11,7 +11,6 @@ import torch
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
-from mochi.brain.selection import OrganismActionSelector
 from mochi.core.geometry import Vec2D
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.experience import process_experience
@@ -39,6 +38,7 @@ from mochi.terrarium.protocol import (
     StepCommand,
     TouchMochlingCommand,
     WorldState,
+    decode_perceptual_features,
     parse_player_command,
 )
 
@@ -70,19 +70,17 @@ class TerrariumSession:
 
         # 3. Neural Brain Controller (100% frozen backbone, lightweight bridge)
         self.brain = MochiCausalBrain(ancestor_name, device=device, seed=seed)
-        if self.checkpoint_path.exists():
-            self.brain.load_bridge_checkpoint(self.checkpoint_path)
+        if not self.checkpoint_path.exists():
+            raise FileNotFoundError(
+                f"Trained bridge checkpoint not found at '{self.checkpoint_path}'. "
+                "The playable terrarium requires the trained MVP-0.7b bridge checkpoint "
+                "to provide sensorimotor grounding for the ancestral language model. "
+                "Silently substituting untrained random weights is forbidden."
+            )
+        self.brain.load_bridge_checkpoint(self.checkpoint_path)
         self.brain.attach_memory_bank(self.memory_bank)
 
-        # 4. Action Selector with Validity Masking and Bounded Exploration
-        self.selector = OrganismActionSelector(
-            verb_list=self.brain.verb_list,
-            contact_threshold=0.25,
-            reach_distance=1.0,
-            seed=seed,
-        )
-
-        # 5. Phenotype Appearance
+        # 4. Phenotype Appearance
         self.appearance = appearance or MochlingAppearance(pattern_seed=seed)
 
         # 6. Session Runtime Control
@@ -108,14 +106,16 @@ class TerrariumSession:
         self.speed_multiplier = max(0.25, min(8.0, speed))
 
     def reset_world(self, seed: Optional[int] = None) -> WorldState:
-        """Reset world habitat, memory bank, and working state deterministically."""
+        """Reset world habitat, memory bank, brain, and working state deterministically."""
         new_seed = seed if seed is not None else self.seed
         self.seed = new_seed
         self.habitat.reset(seed=new_seed)
         self.memory_bank.clear()
-        self.selector.set_seed(new_seed)
+        self.brain.reset(seed=new_seed)
+        torch.manual_seed(new_seed)
         self.simulation_time = 0.0
         self.latest_written_engram_id = None
+        self.last_decision_latency_ms = 0.0
         return self.get_world_state()
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
@@ -177,16 +177,31 @@ class TerrariumSession:
                 appearance=self.appearance,
                 checkpoint_id=str(self.checkpoint_path),
                 seed=self.seed,
+                brain=self.brain,
+                simulation_time=self.simulation_time,
+                is_paused=self.is_paused,
+                speed_multiplier=self.speed_multiplier,
             )
             return {"status": "ok", "saved_path": str(saved_path)}
 
         elif isinstance(cmd, LoadWorldCommand):
             path = cmd.filepath or f"saves/terrarium_seed{self.seed}.json"
-            TerrariumSaveManager.load_from_file(
+            load_meta = TerrariumSaveManager.load_from_file(
                 filepath=path,
                 habitat=self.habitat,
                 memory_bank=self.memory_bank,
+                brain=self.brain,
             )
+            if "appearance" in load_meta and load_meta["appearance"] is not None:
+                self.appearance = load_meta["appearance"]
+            if "simulation_time" in load_meta:
+                self.simulation_time = float(load_meta["simulation_time"])
+            if "seed" in load_meta and load_meta["seed"] is not None:
+                self.seed = int(load_meta["seed"])
+            if "is_paused" in load_meta and load_meta["is_paused"] is not None:
+                self.is_paused = bool(load_meta["is_paused"])
+            if "speed_multiplier" in load_meta and load_meta["speed_multiplier"] is not None:
+                self.speed_multiplier = float(load_meta["speed_multiplier"])
             return {"status": "ok", "loaded_path": str(path), "tick": self.habitat.tick}
 
         elif isinstance(cmd, ResetWorldCommand):
@@ -273,11 +288,10 @@ class TerrariumSession:
             entities_views.append(
                 EntityView(
                     id=ent.id,
-                    visual_kind=ent.entity_type.value,
                     position={"x": round(ent.position.x, 3), "y": round(ent.position.y, 3)},
                     shape=ent.shape.value,
                     color=ent.color.value,
-                    size=0.6 if ent.entity_type.value == "obstacle" else 0.5,
+                    size=0.6 if ent.shape.value == "square" else 0.5,
                     is_movable=ent.affordances.is_movable,
                     is_held=(eid == self.habitat.held_entity_id),
                     distance_to_creature=round(dist, 3),
@@ -311,7 +325,7 @@ class TerrariumSession:
                 {
                     "id": m["id"],
                     "similarity": round(m.get("similarity", 0.0), 3),
-                    "action": m.get("content", {}).get("action_verb", ""),
+                    "action": m.get("action", m.get("content", {}).get("action_verb", "")),
                 }
                 for m in retrieved
             ],
@@ -347,9 +361,10 @@ class TerrariumSession:
         for eng in reversed(list(self.memory_bank.engrams)[-10:]):
             out_delta = eng.content.outcome_delta
             p_feat = eng.content.perceptual_features
-            # Extract shape and color if available
+            cue = decode_perceptual_features(p_feat)
             recent_engrams.append({
                 "id": eng.id,
+                "cue": cue,
                 "action": eng.content.action_verb,
                 "target_id": eng.content.target_id,
                 "outcome": {

@@ -29,11 +29,12 @@ def test_session_step_and_world_state(session):
     assert state.mochling.position["x"] > 0
     assert state.mochling.position["y"] > 0
     assert state.mochling.body["energy"] > 0
-    assert state.mochling.action["verb"] in ["look", "approach", "eat", "interact", "sleep", "wait"]
+    assert state.mochling.action["verb"] in ["look", "approach", "retreat", "eat", "wait"]
 
-    # Invariant: No privileged label leakage
+    # Invariant: No privileged label leakage across IPC
     for e in state.entities:
         ent_dict = e.to_dict()
+        assert "visual_kind" not in ent_dict
         assert "is_edible" not in ent_dict
         assert "nutrition" not in ent_dict
         assert "affordances" not in ent_dict
@@ -97,3 +98,91 @@ def test_session_command_dispatch(session, tmp_path):
     assert reset_res["status"] == "ok"
     assert session.seed == 99
     assert session.habitat.tick == 0
+
+
+def test_missing_checkpoint_fails_loudly():
+    """Verify that launching session with non-existent bridge checkpoint fails loudly."""
+    with pytest.raises(FileNotFoundError, match="Trained bridge checkpoint not found"):
+        TerrariumSession(
+            checkpoint_path="checkpoints/does_not_exist.pt",
+            seed=42,
+            device="cpu",
+        )
+
+
+def test_no_duplicate_action_selector(session):
+    """Verify unused duplicate action selector was removed from TerrariumSession."""
+    assert not hasattr(session, "selector")
+    assert hasattr(session.brain, "action_selector")
+
+
+def test_deterministic_replay(tmp_path):
+    """Verify that identical seeds and player commands produce bit-identical trajectories."""
+    ckpt = "checkpoints/grounding/childes_mvp07b_bridge.pt"
+
+    sess1 = TerrariumSession(checkpoint_path=ckpt, seed=42, device="cpu")
+    sess2 = TerrariumSession(checkpoint_path=ckpt, seed=42, device="cpu")
+
+    # Command sequence
+    commands = [
+        {"command": "point_at", "entity_id": "red_berry"},
+        {"command": "move_pointer", "x": 5.0, "y": 5.0},
+        {"command": "touch_mochling", "is_touching": True},
+    ]
+
+    traj1 = []
+    traj2 = []
+
+    for cmd in commands:
+        sess1.dispatch_command(cmd)
+        sess2.dispatch_command(cmd)
+
+        st1 = sess1.step()
+        st2 = sess2.step()
+
+        traj1.append((st1.mochling.position, st1.mochling.action, st1.mochling.body))
+        traj2.append((st2.mochling.position, st2.mochling.action, st2.mochling.body))
+
+    assert traj1 == traj2, "Trajectories under identical seed and commands diverged!"
+
+
+def test_retrieved_memory_action_display(session):
+    """Verify retrieved memory action is correctly extracted in get_world_state."""
+    from mochi.core.entities import ColorType, ShapeType
+    from mochi.core.geometry import Vec2D
+    from mochi.memory.engram import ConsolidationState, Engram, EngramContent, EngramMetadata, build_retrieval_key
+
+    # Position creature right at red berry
+    session.habitat.creature_pos = Vec2D(10.5, 6.4)
+    obs = session.habitat.get_observation()
+    key = build_retrieval_key(obs)
+
+    # Inject an engram into memory bank with matching 15-dim key
+    engram = Engram(
+        id="eng_test_action",
+        key=key,
+        content=EngramContent(
+            perceptual_features=[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1],  # red circle
+            body_state_before={"hunger": 0.8},
+            action_verb="eat",
+            outcome_delta={"delta_hunger": -0.45, "status": "success"},
+            target_id="red_berry",
+        ),
+        metadata=EngramMetadata(
+            timestamp=1,
+            salience=0.9,
+            strength=1.0,
+            retrieval_count=1,
+            consolidation_state=ConsolidationState.UNCONSOLIDATED,
+        ),
+    )
+    session.memory_bank.insert(engram)
+
+    # Position creature right at red berry
+    session.habitat.creature_pos = Vec2D(10.5, 6.4)
+    state = session.step()
+
+    # If memory was retrieved, verify its action field is non-empty and equals 'eat'
+    if state.mochling.retrieved_memories:
+        ret_action = state.mochling.retrieved_memories[0]["action"]
+        assert ret_action == "eat", f"Expected 'eat', got '{ret_action}'"

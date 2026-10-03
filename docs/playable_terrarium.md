@@ -40,7 +40,7 @@ A human caretaker can launch the terrarium, look into a cozy enclosed habitat co
    - The Godot frontend performs zero cognitive decision-making, contains no duplicate physics logic, and cannot forge state.
 2. **Zero Privileged-Label Leakage:**
    - Neither the neural brain nor the Godot client receives privileged simulator ground truth (such as `is_edible`, `nutrition`, or `EntityType`).
-   - The client receives only visual percepts (`visual_kind`, `shape`, `color`, `position`, `distance_to_creature`).
+   - The client receives only non-privileged visual percepts (`shape`, `color`, `position`, `distance_to_creature`). `visual_kind` has been completely eliminated across IPC to ensure zero simulator semantic leakage.
    - The organism must infer affordances purely from observable physical cues and self-generated interaction outcomes.
 3. **100% CPU Runtime Invariant:**
    - Both the Python authoritative server and the Godot frontend run on commodity CPUs without discrete GPU or CUDA requirements.
@@ -68,12 +68,29 @@ mochi-terrarium
 python3 -m mochi.terrarium.cli
 ```
 
-### Headless Server Mode
-To run the authoritative simulation server without launching the Godot client (e.g., for automated testing, benchmarks, or remote rendering):
+### Running Authoritative Server and Godot Client Separately
+For development or remote execution:
+```bash
+# Terminal 1: Launch authoritative simulation server
+python3 -m mochi.terrarium.cli --headless --port 8765
 
+# Terminal 2: Launch Godot 4 frontend
+godot --path terrarium
+```
+
+### Headless Server Mode & Headless Godot Validation
+To run the server without GUI:
 ```bash
 python3 -m mochi.terrarium.cli --headless --port 8765
 ```
+
+To validate Godot 4 frontend scripts and scene loading headlessly (verifies exit code 0 and zero GDScript errors):
+```bash
+godot --headless --path terrarium --quit
+```
+
+### Strict Checkpoint Requirement
+`TerrariumSession` strictly requires the trained MVP-0.7b bridge checkpoint (`checkpoints/grounding/childes_mvp07b_bridge.pt`). If the file is missing, the server fails loudly on startup with an explicit `FileNotFoundError` and terminates cleanly—never silently falling back to untrained random weights.
 
 ### Command-Line Arguments
 | Option | Default | Description |
@@ -95,9 +112,10 @@ python3 -m mochi.terrarium.cli --headless --port 8765
 
 ### Caretaker Hand (Mouse Controls)
 - **Left-Click & Drag on Entity:**
-  Pick up and relocate movable objects (berries, blocks, toys). The Mochling will perceive the updated coordinates on its next sensory tick without privileged notifications.
+  Pick up and relocate movable objects (berries, rocks, toys). The Mochling will perceive the updated coordinates on its next sensory tick without privileged notifications.
 - **Left-Click on Mochling:**
-  Gently pet or comfort the Mochling. Touching the creature while within reach exerts a soothing physiological effect (slight reduction in fatigue and gentle boost in curiosity).
+  Pet the Mochling. Touching the creature while within reach exerts an embodied tactile physiological reflex (gentle reduction in fatigue and boost in curiosity).  
+  *Note on caretaker interaction semantics:* This is a built-in tactile reflex mechanism, NOT a learned cognitive attachment or emotional love bond. Diegetic visual feedback is a gentle warm touch glow on the creature (`#FFEAA7`), NOT a romantic or affection heart.
 - **Right-Click on Entity:**
   Point at an entity. A soft attention guide line appears, and the creature's attended sensory target is biased toward that entity.
 - **Right-Click on Empty Ground:**
@@ -122,18 +140,19 @@ python3 -m mochi.terrarium.cli --headless --port 8765
 The real-time science overlay exposes:
 - **Active Model & Parameter Count:** Verifies frozen 27M backbone + 3.25 MB bridge.
 - **Inference Latency:** Precise CPU decision time per cognitive step.
-- **Action Probabilities:** Raw transformer output probabilities vs. post-mask probabilities across `[LOOK, APPROACH, EAT, INTERACT, SLEEP, WAIT]`.
+- **Action Probabilities:** Raw transformer output probabilities vs. post-mask probabilities across the strictly constrained action vocabulary `[LOOK, APPROACH, RETREAT, EAT, WAIT]`.
 - **Exploration Telemetry:** Bounded exploration probability $P_{\text{expl}}$ and indicator showing when exploration fired.
 - **Internal Drives:** Real-time physiological gauges for Energy, Hunger, Fatigue, and Curiosity.
-- **Working Interaction State:** Currently tracked entity, consecutive steps at contact distance, and status of previous interaction.
+- **Working Interaction State:** Displays exact working state fields: `Last Action`, `Target Shape/Color`, `Outcome Status`, `Ticks Since Action`, `Recently Inspected`, and `Contact State`.
 
 ### F2 Episodic Engram Memory Viewer
 Displays the contents of the Mochling's `EngramMemoryBank`:
 - Total memories stored (out of bounded capacity 50).
 - Highlights memories currently retrieved via cosine similarity during the latest cognitive step (`[ACTIVE RETRIEVAL]`).
 - Individual memory cards detailing:
-  - Perceived cue (shape, color).
-  - Executed action (`EAT`, `INTERACT`, etc.).
+  - Header: `[eng_id] cue -> ACTION [ACTIVE RETRIEVAL]` (e.g. `[eng_00000000] red circle -> EAT [ACTIVE RETRIEVAL]`).
+  - Perceived cue (observable shape, color, spatial displacement).
+  - Executed action (`LOOK`, `APPROACH`, `RETREAT`, `EAT`, `WAIT`).
   - Observed consequence ($\Delta\text{hunger}$, $\Delta\text{energy}$, outcome status).
   - Salience score and lifetime retrieval count.
 
@@ -171,7 +190,6 @@ Emitted on every simulation tick and after state-mutating commands:
   "entities": [
     {
       "id": "red_berry",
-      "visual_kind": "food",
       "position": {"x": 10.5, "y": 6.5},
       "shape": "circle",
       "color": "red",
@@ -187,9 +205,17 @@ Emitted on every simulation tick and after state-mutating commands:
     "action": {"verb": "look", "target_id": "red_berry"},
     "action_status": "success",
     "body": {"energy": 0.55, "hunger": 0.75, "fatigue": 0.15, "curiosity": 0.60},
-    "working_state": {"active_target_id": "red_berry", "consecutive_contact_steps": 0},
-    "appearance": {"head_scale": 1.25, "body_scale": 1.0, "ear_shape": "tuft"},
-    "retrieved_memories": [{"id": "eng_00000001", "similarity": 0.82, "action": "eat"}],
+    "working_state": {
+      "last_action": "look",
+      "last_target_shape": "circle",
+      "last_target_color": "red",
+      "last_outcome_status": "success",
+      "ticks_since_action": 1,
+      "recently_inspected": true,
+      "contact_state": false
+    },
+    "appearance": {"head_scale": 1.25, "body_scale": 1.0, "ear_shape": "tuft", "base_color": "#FFDFD3", "accent_color": "#FF9AA2"},
+    "retrieved_memories": [{"id": "eng_00000001", "similarity": 0.82, "action": "eat", "cue": "red circle"}],
     "memory_bank_count": 3
   },
   "player": {
@@ -205,11 +231,22 @@ Emitted on every simulation tick and after state-mutating commands:
 
 ---
 
-## 7. Known Behavioral Characteristics & Limitations
+## 7. State Persistence & Replay Determinism
+
+1. **Option A (Exact Continuation) RNG Guarantee:**
+   Saving to JSON serializes `habitat.rng.getstate()` and `brain.action_selector.rng.getstate()`. Restoring sets these states, guaranteeing that a loaded session follows an identical pseudo-random trajectory bit-for-bit as an uninterrupted run.
+2. **Exact Affordance & Entity Preservation:**
+   Entities are restored with their exact individual properties (e.g. custom nutrition 0.45 rather than default 0.40, radius, movability, inspectability, edibility), avoiding lossy recreation via default spawn presets.
+3. **Session State & Appearance Restoration:**
+   Live sessions restore `appearance`, `simulation_time`, `is_paused`, `speed_multiplier`, and `memory_bank._next_id`.
+
+---
+
+## 8. Known Behavioral Characteristics & Limitations
 
 1. **Young Organism / Limited Cognitive Horizon:**
    The Mochling's neural policy was trained via sensorimotor grounding on short trajectories. It possesses short-term working interaction state and episodic retrieval, but does not yet maintain long-term multi-step plans.
 2. **Clumsy / Trial-and-Error Interactions:**
-   The Mochling may approach inedible blocks or toys and attempt to interact with or look at them before learning to avoid them. This is genuine organic behavior, not a defect—the creature forms engrams from negative outcomes and subsequently biases its policy away from repeated mistakes.
+   The Mochling may approach inedible blocks or rocks and attempt to interact with or look at them before learning to avoid them. This is genuine organic behavior, not a defect—the creature forms engrams from negative outcomes and subsequently biases its policy away from repeated mistakes.
 3. **CPU Execution:**
    Inference is optimized for CPU latency (~40 ms). The simulation tick rate defaults to 2.5 Hz, allowing comfortable human observation while running well within available CPU headroom.

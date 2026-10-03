@@ -5,7 +5,7 @@
 **Implementation Branch/Commit:** `main`  
 **Primary Checkpoint:** `checkpoints/grounding/childes_mvp07b_bridge.pt` (3.25 MB)  
 **Ancestral Model:** `qyxu1994/instanton-childes-heavy` (~27M parameters, frozen)  
-**Test Suite:** 100 passed, 4 xfailed (historical ablation) on 100% CPU  
+**Test Suite:** 108 passed, 4 xfailed (historical ablation) on 100% CPU  
 
 ---
 
@@ -64,7 +64,7 @@ Communication uses newline-delimited JSON strings over a localhost TCP socket (`
 
 The player's presence in the habitat is strictly embodied and diegetic:
 - **Object Manipulation:** The caretaker can pick up and reposition objects (e.g., bringing a red berry closer or moving an inedible obstacle away). The Mochling detects coordinate shifts via standard distance and field-of-view perception on subsequent ticks; no artificial notifications or privileged signals are sent.
-- **Physical Petting / Comfort:** Clicking and holding on the Mochling while the caretaker hand is within reach exerts gentle, comforting tactile feedback. This triggers a subtle physiological effect (minor fatigue reduction and curiosity boost), reflected visually by blushing cheeks and a gentle floating emote.
+- **Physical Petting / Comfort:** Clicking and holding on the Mochling while the caretaker hand is within reach exerts gentle tactile feedback. This triggers an embodied tactile physiological reflex (minor fatigue reduction and curiosity boost). Note: this is a built-in tactile reflex mechanism, NOT a learned cognitive attachment or emotional love bond. Feedback is a gentle warm touch glow on the creature (`#FFEAA7`), NOT a romantic or affection heart.
 - **Pointing & Attention Guidance:** Right-clicking on an object directs a soft attention beam toward it, setting `attended_target_id` in the sensory observation without forcing any action. The neural brain remains free to evaluate its own action probabilities.
 
 ---
@@ -79,9 +79,9 @@ The player's presence in the habitat is strictly embodied and diegetic:
 | **Bridge Checkpoint Size** | $\le 4$ MB | **3.25 MB** | Pass |
 | **Backbone Parameters** | Strictly Frozen | **27.4M (100% frozen)** | Pass |
 | **Trainable Parameters** | $\le 1$M | **852,485** | Pass |
-| **Privileged Label Leakage** | Zero | **0 fields leaked** (`is_edible`, `nutrition` hidden) | Pass |
+| **Privileged Label Leakage** | Zero | **0 fields leaked** (`is_edible`, `nutrition`, `visual_kind` eliminated) | Pass |
 | **Godot Client Compatibility** | Headless & GL | **Code 0, 0 errors** on Godot 4.6 | Pass |
-| **Full Test Suite** | All passing on CPU | **100 passed, 4 xfailed** | Pass |
+| **Full Test Suite** | All passing on CPU | **108 passed, 4 xfailed** | Pass |
 
 ### Deterministic Seed Trace (Seed 42)
 Running the terrarium with seed 42 demonstrates:
@@ -92,31 +92,49 @@ Running the terrarium with seed 42 demonstrates:
 
 ---
 
-## 5. Artifacts Created in MVP-0.8
+## 5. MVP-0.8.1 Stabilization Pass
+
+An audit following MVP-0.8 identified wiring, persistence, and telemetry inconsistencies that were resolved in MVP-0.8.1:
+
+1. **Strict Checkpoint Requirement:** Removed silent fallback to untrained weights. `TerrariumSession` raises an explicit `FileNotFoundError` if `checkpoints/grounding/childes_mvp07b_bridge.pt` is missing, and the CLI exits cleanly with code 1.
+2. **Single Action Selector:** Eliminated duplicate unused `self.selector` in `TerrariumSession`. All action validity masking and bounded exploration use `self.brain.action_selector`.
+3. **Deterministic Reset Semantics:** `reset_world(seed)` deterministically resets `habitat`, `brain`, clears `memory_bank`, reseeds PyTorch via `torch.manual_seed(seed)`, and clears simulation timing and telemetry.
+4. **Exact Entity & Affordance Fidelity:** Replaced lossy spawn recreation with full entity serialization preserving exact individual attributes (e.g. nutrition 0.45, custom radius, affordance flags).
+5. **Option A Exact Continuation RNG Guarantee:** Serializes `habitat.rng.getstate()` and `brain.action_selector.rng.getstate()` into JSON save files, ensuring bit-for-bit replay equivalence between reloaded and uninterrupted runs.
+6. **Zero Privileged Label Leakage Across IPC:** Completely removed `visual_kind` from `EntityView`. Added unprivileged `decode_perceptual_features` helper mapping observable feature one-hots to strings like `"red circle"` with zero affordance leakage.
+7. **Working State Schema Alignment:** F1 science overlay displays actual `WorkingInteractionState` fields (`Last Action`, `Target Shape/Color`, `Outcome Status`, `Ticks Since Action`, `Recently Inspected`, `Contact State`).
+8. **Retrieved Memory Action Extraction:** Fixed display key from `m.get("content", ...)` to `m.get("action", ...)`.
+9. **Tactile Touch Feedback:** Clarified touch semantics as built-in tactile physiology reflex (not learned emotional love bond) and updated Mochling rendering to a gentle warm contact glow (`#FFEAA7`) instead of a love heart.
+10. **Headless Verification & Standalone Demo:** Verified headless Godot execution (`godot --headless --path terrarium --quit`) and added standalone CPU demo (`python3 -m mochi.terrarium.demo`) demonstrating contact experience -> engram formation -> save -> reload -> memory retrieval.
+
+---
+
+## 6. Artifacts
 
 1. **Python Terrarium Engine (`mochi/terrarium/`):**
    - `appearance.py`: Phenotype dataclass (`MochlingAppearance`).
-   - `protocol.py`: Protocol v1.0 schemas and command parsers.
+   - `protocol.py`: Protocol v1.0 schemas and command parsers (zero-leakage `EntityView`).
    - `habitat.py`: `TerrariumHabitat` simulation with caretaker interactions.
-   - `persistence.py`: `TerrariumSaveManager` for session serialization.
+   - `persistence.py`: `TerrariumSaveManager` with Option A exact continuation RNG serialization.
    - `session.py`: Authoritative `TerrariumSession` coordinating simulation, brain, and memory.
    - `server.py`: Multi-threaded localhost TCP server.
    - `cli.py` & `__main__.py`: CLI runners supporting GUI and headless execution.
+   - `demo.py`: Deterministic standalone headless demonstration script.
 2. **Godot 4 Client (`terrarium/`):**
    - `project.godot`: Godot 4 configuration with `gl_compatibility` renderer.
    - `scenes/main.tscn`: Main interactive scene.
    - `scripts/main.gd`: Root orchestrator.
    - `scripts/network_client.gd`: Non-blocking TCP client.
-   - `scripts/mochling_view.gd`: Procedural chibi organism drawing and animations.
+   - `scripts/mochling_view.gd`: Procedural chibi organism drawing, tactile touch glow.
    - `scripts/terrarium_view.gd`: Habitat rendering, entities, and caretaker interactions.
-   - `scripts/debug_overlay.gd`: F1 science telemetry inspection overlay.
-   - `scripts/memory_viewer.gd`: F2 episodic engram card viewer.
+   - `scripts/debug_overlay.gd`: F1 science telemetry inspection overlay aligned to working state schema.
+   - `scripts/memory_viewer.gd`: F2 episodic engram card viewer showing decoded cues and actions.
    - `scripts/ui_controller.gd`: Top bar controls and help legend.
 3. **Comprehensive Test Suite (`tests/terrarium/`):**
    - `test_protocol.py`: Protocol parsing and zero-leakage checks.
    - `test_habitat.py`: Geometry, entity movement, touch interaction.
-   - `test_persistence.py`: Session save/restore round-trip fidelity.
-   - `test_session.py`: Authoritative stepping and command dispatching.
+   - `test_persistence.py`: Session save/restore round-trip fidelity, exact entity fidelity, RNG continuation, and learned memory persistence.
+   - `test_session.py`: Authoritative stepping, missing checkpoint error, single selector, deterministic replay, and retrieved memory display.
    - `test_server.py`: TCP socket integration test.
 4. **Documentation:**
    - `docs/playable_terrarium.md`: Architecture and user guide.
@@ -124,6 +142,6 @@ Running the terrarium with seed 42 demonstrates:
 
 ---
 
-## 6. Milestone Conclusion
+## 7. Milestone Conclusion
 
-MVP-0.8 successfully delivers a living, interactive vertical slice. The project has transitioned from headless academic benchmarking into a tangible digital terrarium where human caretakers can observe, interact with, and verify the cognitive and physiological dynamics of an embodied neural organism.
+MVP-0.8 and MVP-0.8.1 deliver a trustworthy, living, and scientifically grounded playable terrarium vertical slice. The project has demonstrated that an embodied neural organism powered by a frozen language model backbone can be hosted in an authoritative Python simulation with full save/load determinism, zero privileged leakage, real-time science telemetry, and an engaging Godot 4 interface.

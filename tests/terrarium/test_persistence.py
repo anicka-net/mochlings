@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from mochi.actions.schema import ActionStatus, ActionVerb
-from mochi.core.entities import ColorType, ShapeType
+from mochi.core.entities import Affordance, ColorType, Entity, EntityType, ShapeType
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
 from mochi.memory.bank import EngramMemoryBank
@@ -13,6 +13,7 @@ from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.persistence import TerrariumSaveManager
+from mochi.terrarium.session import TerrariumSession
 
 
 def test_persistence_roundtrip(tmp_path):
@@ -108,3 +109,168 @@ def test_persistence_roundtrip(tmp_path):
     assert restored_eng.metadata.retrieval_count == 2
     assert np.allclose(restored_eng.key, key)
     assert np.allclose(restored_eng.content.perceptual_features, feat)
+
+
+def test_exact_entity_fidelity_save_load(tmp_path):
+    """Verify that non-default entity attributes (nutrition, radius, affordances) survive save/load exactly."""
+    save_file = tmp_path / "entity_fidelity.json"
+    hab = TerrariumHabitat(seed=77)
+    hab.reset()
+
+    # Add custom entity with specific non-default properties
+    custom_entity = Entity(
+        id="golden_berry",
+        name="Golden Berry",
+        entity_type=EntityType.FOOD,
+        shape=ShapeType.CIRCLE,
+        color=ColorType.YELLOW,
+        position=Vec2D(5.5, 3.2),
+        radius=0.35,
+        affordances=Affordance(
+            is_edible=True,
+            nutrition=0.45,  # Note: distinct from default 0.40
+            is_movable=False,
+            is_inspectable=True,
+        ),
+    )
+    hab.entities["golden_berry"] = custom_entity
+
+    mem_bank = EngramMemoryBank()
+    TerrariumSaveManager.save_to_file(
+        filepath=save_file,
+        habitat=hab,
+        memory_bank=mem_bank,
+        appearance=MochlingAppearance(),
+        checkpoint_id="checkpoints/test.pt",
+        simulation_time=12.5,
+        is_paused=True,
+        speed_multiplier=2.0,
+    )
+
+    new_hab = TerrariumHabitat(seed=999)
+    new_hab.reset()
+    res = TerrariumSaveManager.load_from_file(save_file, habitat=new_hab)
+
+    assert res["simulation_time"] == pytest.approx(12.5)
+    assert res["is_paused"] is True
+    assert res["speed_multiplier"] == pytest.approx(2.0)
+
+    # Verify golden_berry was restored with exact properties
+    assert "golden_berry" in new_hab.entities
+    restored = new_hab.entities["golden_berry"]
+    assert restored.name == "Golden Berry"
+    assert restored.shape == ShapeType.CIRCLE
+    assert restored.color == ColorType.YELLOW
+    assert restored.position.x == pytest.approx(5.5)
+    assert restored.position.y == pytest.approx(3.2)
+    assert restored.radius == pytest.approx(0.35)
+    assert restored.affordances.is_edible is True
+    assert restored.affordances.nutrition == pytest.approx(0.45)
+    assert restored.affordances.is_movable is False
+    assert restored.affordances.is_inspectable is True
+
+
+def test_exact_rng_continuation_persistence(tmp_path):
+    """Verify Option A exact continuation: loaded session matches uninterrupted run bit-for-bit."""
+    ckpt = "checkpoints/grounding/childes_mvp07b_bridge.pt"
+    save_file = tmp_path / "rng_continuation.json"
+
+    # Branch 1: Control run (uninterrupted)
+    sess_control = TerrariumSession(
+        checkpoint_path=ckpt,
+        seed=42,
+        device="cpu",
+    )
+    # Step 2 ticks to advance RNG and habitat state
+    sess_control.step()
+    sess_control.step()
+
+    # Save state at tick 2 via session command dispatch
+    save_res = sess_control.dispatch_command({"command": "save_world", "filepath": str(save_file)})
+    assert save_res and save_res["status"] == "ok"
+
+    # Continue uninterrupted run for 3 more steps
+    control_actions = []
+    control_positions = []
+    for _ in range(3):
+        st = sess_control.step()
+        control_actions.append((st.mochling.action["verb"], st.mochling.action["target_id"]))
+        control_positions.append((st.mochling.position["x"], st.mochling.position["y"]))
+
+    # Branch 2: Restored run in a new session
+    sess_restored = TerrariumSession(
+        checkpoint_path=ckpt,
+        seed=999,  # Deliberately different initial seed
+        device="cpu",
+    )
+    load_res = sess_restored.dispatch_command({"command": "load_world", "filepath": str(save_file)})
+    assert load_res and load_res["status"] == "ok"
+
+    # Step restored session for 3 steps
+    restored_actions = []
+    restored_positions = []
+    for _ in range(3):
+        st = sess_restored.step()
+        restored_actions.append((st.mochling.action["verb"], st.mochling.action["target_id"]))
+        restored_positions.append((st.mochling.position["x"], st.mochling.position["y"]))
+
+    # Verify bit-for-bit equivalence across actions and positions
+    assert restored_actions == control_actions, (
+        f"Restored actions {restored_actions} did not match control actions {control_actions}"
+    )
+    assert restored_positions == pytest.approx(control_positions), (
+        f"Restored positions {restored_positions} did not match control positions {control_positions}"
+    )
+
+
+def test_causal_brain_memory_persistence(tmp_path):
+    """Verify authentic learned engram persistence and subsequent retrieval in a reloaded session."""
+    ckpt = "checkpoints/grounding/childes_mvp07b_bridge.pt"
+    save_file = tmp_path / "engram_persistence.json"
+
+    sess = TerrariumSession(
+        checkpoint_path=ckpt,
+        seed=42,
+        device="cpu",
+    )
+
+    # Place yellow_rock at contact distance to evoke authentic contact experience
+    sess.habitat.creature_pos = Vec2D(6.5, 4.3)
+    sess.habitat.entities["yellow_rock"].position = Vec2D(6.5, 4.5)
+
+    # Step to generate contact interaction and engram
+    sess.step()
+    sess.step()
+
+    assert len(sess.memory_bank) >= 1, "Expected at least one engram to form"
+    original_eng = sess.memory_bank.engrams[-1]
+    assert original_eng.content.action_verb == "eat"
+
+    # Save session
+    sess.dispatch_command({"command": "save_world", "filepath": str(save_file)})
+
+    # Create fresh session and restore
+    fresh_sess = TerrariumSession(
+        checkpoint_path=ckpt,
+        seed=1001,
+        device="cpu",
+    )
+    assert len(fresh_sess.memory_bank) == 0
+
+    fresh_sess.dispatch_command({"command": "load_world", "filepath": str(save_file)})
+    assert len(fresh_sess.memory_bank) >= 1
+
+    restored_eng = fresh_sess.memory_bank.engrams[-1]
+    assert restored_eng.id == original_eng.id
+    assert restored_eng.content.action_verb == original_eng.content.action_verb
+    assert np.allclose(restored_eng.key, original_eng.key)
+
+    # Step restored session and verify memory retrieval occurs
+    st = fresh_sess.step()
+    mem_state = fresh_sess.brain.get_last_memory_state() or {}
+    retrieved = mem_state.get("engrams_retrieved", [])
+    assert len(retrieved) >= 1
+    assert retrieved[0]["id"] == restored_eng.id
+    assert retrieved[0]["action"] == "eat"
+    assert retrieved[0]["similarity"] > 0.90
+

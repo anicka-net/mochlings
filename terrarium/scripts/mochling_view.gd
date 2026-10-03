@@ -207,12 +207,12 @@ func _draw() -> void:
 		draw_line(mouth_pos + Vector2(-2, 0), mouth_pos, eye_color, 1.5)
 		draw_line(mouth_pos, mouth_pos + Vector2(2, 0), eye_color, 1.5)
 
-	# 10. Action & Caretaker Mood Emotes
+	# 10. Action & Tactile Feedback Emotes
 	if is_touching:
-		# Little floating pink heart
-		var heart_bounce: float = sin(_anim_time * 4.0) * 3.0
-		var heart_pos := head_center + Vector2(0.0, -32.0 - heart_bounce)
-		_draw_heart(heart_pos, 7.0, Color("#FF4D6D"))
+		# Neutral tactile physical contact feedback (soft touch glow, not emotional affection)
+		var touch_bounce: float = sin(_anim_time * 4.0) * 2.0
+		var touch_pos := head_center + Vector2(0.0, -30.0 - touch_bounce)
+		_draw_touch_glow(touch_pos, 6.0, Color("#FFEAA7"))
 	elif current_action_verb == "eat":
 		# Food sparkles
 		var spk := head_center + Vector2(16.0, -20.0)
@@ -236,17 +236,10 @@ func _draw_ellipse(center: Vector2, rx: float, ry: float, color: Color) -> void:
 	draw_colored_polygon(points, color)
 
 
-func _draw_heart(center: Vector2, size: float, color: Color) -> void:
-	# Approximate a heart with two circles and a triangle
-	var r := size * 0.4
-	_draw_circle_shape(center + Vector2(-r, -r * 0.4), r, color)
-	_draw_circle_shape(center + Vector2(r, -r * 0.4), r, color)
-	var poly := PackedVector2Array([
-		center + Vector2(-size * 0.8, -r * 0.2),
-		center + Vector2(size * 0.8, -r * 0.2),
-		center + Vector2(0, size * 0.9),
-	])
-	draw_colored_polygon(poly, color)
+func _draw_touch_glow(center: Vector2, size: float, color: Color) -> void:
+	# Subtle contact glow ring indicating gentle tactile touch
+	draw_arc(center, size, 0.0, TAU, 16, Color(color.r, color.g, color.b, 0.45), 1.5)
+	draw_circle(center, size * 0.4, color)
 
 
 func _draw_sparkle(center: Vector2, size: float, color: Color) -> void:
