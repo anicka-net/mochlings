@@ -290,6 +290,41 @@ func _run_playtest() -> void:
 	print("    [PASS] Right-click empty ground clears pointed state.")
 	await _save_screenshot("playtest_5_cleared_point.png")
 
+	# =========================================================================
+	# TEST 6: Sequence Tracking & Stale Snapshot Reconciliation
+	# =========================================================================
+	print("\n--- TEST 6: Sequence Tracking & Stale Snapshot Reconciliation ---")
+	print("    Current sequence state: sent=%d, acked=%d" % [terr.last_sent_player_seq, terr.last_confirmed_player_seq])
+	assert(terr.last_sent_player_seq > 0, "Expected positive last_sent_player_seq!")
+	assert(terr.last_confirmed_player_seq > 0, "Expected positive last_confirmed_player_seq!")
+	assert(terr.last_confirmed_player_seq <= terr.last_sent_player_seq, "Confirmed seq cannot exceed sent seq!")
+
+	# Simulate stale snapshot with old sequence number
+	var stale_snapshot := latest_state.duplicate(true)
+	stale_snapshot["last_applied_player_seq"] = 1
+	var stale_entities: Array = stale_snapshot.get("entities", []).duplicate(true)
+	for i in range(stale_entities.size()):
+		if str(stale_entities[i].get("id", "")) == "red_berry":
+			stale_entities[i]["position"] = {"x": 1.0, "y": 1.0}
+	stale_snapshot["entities"] = stale_entities
+
+	# Set pending reconcile on red_berry to current sent sequence
+	terr.pending_reconcile_entity_id = "red_berry"
+	terr.pending_reconcile_seq = terr.last_sent_player_seq
+
+	# Apply stale state
+	terr.update_world_state(stale_snapshot)
+
+	# Verify red_berry did not snap back to (1.0, 1.0)
+	var rb_after_stale: Vector2 = Vector2.ZERO
+	for e in terr.entities_data:
+		if str(e.get("id", "")) == "red_berry":
+			rb_after_stale = Vector2(float(e["position"]["x"]), float(e["position"]["y"]))
+			break
+
+	assert(rb_after_stale.distance_to(Vector2(1.0, 1.0)) > 1.0, "Stale snapshot snapped entity back to old position!")
+	print("    [PASS] Stale snapshot safely rejected: entity position was preserved without snap-back.")
+
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
 	print("====================================================================")

@@ -18,7 +18,7 @@ from mochi.core.entities import (
 )
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState, PhysiologyEngine
-from mochi.perception.observation import Observation, PerceivedEntity
+from mochi.perception.observation import CaretakerGesture, CaretakerPercept, Observation, PerceivedEntity
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.sim.world import ToyWorld
 
@@ -45,6 +45,15 @@ class TerrariumHabitat(ToyWorld):
         dt: float = 1.0,
         seed: Optional[int] = None,
     ) -> None:
+        # Caretaker presence state
+        self.caretaker_pos = Vec2D(width / 2.0, height / 2.0)
+        self.is_caretaker_touching: bool = False
+        self.pointed_entity_id: Optional[str] = None
+        self.held_entity_id: Optional[str] = None
+        self.caretaker_gesture: CaretakerGesture = CaretakerGesture.NONE
+        self.last_applied_player_seq: int = 0
+        self.working_state = WorkingInteractionState()
+
         super().__init__(
             width=width,
             height=height,
@@ -57,15 +66,8 @@ class TerrariumHabitat(ToyWorld):
         self.nest_pos = Vec2D(self.DEFAULT_NEST_POS.x, self.DEFAULT_NEST_POS.y)
         self.nest_radius = self.DEFAULT_NEST_RADIUS
 
-        # Caretaker presence state
-        self.caretaker_pos = Vec2D(width / 2.0, height / 2.0)
-        self.is_caretaker_touching: bool = False
-        self.pointed_entity_id: Optional[str] = None
-        self.held_entity_id: Optional[str] = None
-
         # Creature starting position near nest
         self.creature_pos = Vec2D(3.5, 3.5)
-        self.working_state = WorkingInteractionState()
 
     def reset(self, seed: Optional[int] = None) -> Observation:
         """Reset terrarium to a fresh initial state."""
@@ -81,9 +83,12 @@ class TerrariumHabitat(ToyWorld):
         self.entities.clear()
         self.inspected_entity_ids.clear()
         self.working_state = WorkingInteractionState()
+        self.caretaker_pos = Vec2D(self.width / 2.0 if hasattr(self, "width") else 8.0, self.height / 2.0 if hasattr(self, "height") else 6.0)
         self.is_caretaker_touching = False
         self.pointed_entity_id = None
         self.held_entity_id = None
+        self.caretaker_gesture = CaretakerGesture.NONE
+        self.last_applied_player_seq = 0
 
         self._spawn_default_entities()
         return self.get_observation()
@@ -186,29 +191,136 @@ class TerrariumHabitat(ToyWorld):
         self.entities[eid] = ent
         return eid
 
+    def begin_grab(
+        self,
+        entity_id: str,
+        seq: int = 0,
+        x: Optional[float] = None,
+        y: Optional[float] = None,
+    ) -> bool:
+        """Initiate physical grab on an entity."""
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        if entity_id not in self.entities:
+            return False
+        self.held_entity_id = entity_id
+        self.caretaker_gesture = CaretakerGesture.HOLD_OBJECT
+        if x is not None and y is not None:
+            clamped_x = max(0.5, min(self.width - 0.5, x))
+            clamped_y = max(0.5, min(self.height - 0.5, y))
+            self.caretaker_pos = Vec2D(clamped_x, clamped_y)
+            self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+        else:
+            self.caretaker_pos = Vec2D(self.entities[entity_id].position.x, self.entities[entity_id].position.y)
+        return True
+
+    def move_grabbed(self, entity_id: str, x: float, y: float, seq: int = 0) -> bool:
+        """Update position of actively grabbed entity."""
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        clamped_x = max(0.5, min(self.width - 0.5, x))
+        clamped_y = max(0.5, min(self.height - 0.5, y))
+        self.caretaker_pos = Vec2D(clamped_x, clamped_y)
+        self.held_entity_id = entity_id
+        self.caretaker_gesture = CaretakerGesture.HOLD_OBJECT
+
+        if entity_id in self.entities:
+            self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+            return True
+        return False
+
+    def end_grab(self, entity_id: str, x: float, y: float, seq: int = 0) -> bool:
+        """Commit final position and release grabbed entity."""
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        clamped_x = max(0.5, min(self.width - 0.5, x))
+        clamped_y = max(0.5, min(self.height - 0.5, y))
+        self.caretaker_pos = Vec2D(clamped_x, clamped_y)
+        if entity_id in self.entities:
+            self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+        self.held_entity_id = None
+        self.caretaker_gesture = CaretakerGesture.NONE
+        return True
+
+    def move_hand(self, x: float, y: float, seq: int = 0) -> None:
+        """Update authoritative caretaker hand position."""
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        clamped_x = max(0.0, min(self.width, x))
+        clamped_y = max(0.0, min(self.height, y))
+        self.caretaker_pos = Vec2D(clamped_x, clamped_y)
+        if self.held_entity_id and self.held_entity_id in self.entities:
+            clamped_obj_x = max(0.5, min(self.width - 0.5, x))
+            clamped_obj_y = max(0.5, min(self.height - 0.5, y))
+            self.entities[self.held_entity_id].position = Vec2D(clamped_obj_x, clamped_obj_y)
+
+    def touch_mochling(self, is_touching: bool, seq: int = 0) -> None:
+        """Update touch interaction state."""
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        self.is_caretaker_touching = bool(is_touching)
+        if self.is_caretaker_touching:
+            self.caretaker_gesture = CaretakerGesture.TOUCH
+        elif self.caretaker_gesture == CaretakerGesture.TOUCH:
+            self.caretaker_gesture = CaretakerGesture.NONE
+
+    def point_at(self, entity_id: Optional[str], seq: int = 0) -> None:
+        """Update pointing gesture at entity or clear pointing."""
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        self.pointed_entity_id = entity_id if entity_id else None
+        if self.pointed_entity_id:
+            self.caretaker_gesture = CaretakerGesture.POINT
+        elif self.caretaker_gesture == CaretakerGesture.POINT:
+            self.caretaker_gesture = CaretakerGesture.NONE
+
     def set_caretaker_presence(
         self,
         cursor_x: Optional[float] = None,
         cursor_y: Optional[float] = None,
         is_touching: Optional[bool] = None,
         pointed_entity_id: Optional[str] = None,
+        seq: int = 0,
     ) -> None:
-        """Update caretaker cursor position and touch state."""
+        """Update caretaker cursor position and touch state (backward compatibility)."""
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         if cursor_x is not None and cursor_y is not None:
-            self.caretaker_pos = Vec2D(
-                max(0.0, min(self.width, cursor_x)),
-                max(0.0, min(self.height, cursor_y)),
-            )
+            self.move_hand(cursor_x, cursor_y, seq=seq)
         if is_touching is not None:
-            self.is_caretaker_touching = bool(is_touching)
+            self.touch_mochling(is_touching, seq=seq)
         if pointed_entity_id is not None or pointed_entity_id == "":
-            self.pointed_entity_id = pointed_entity_id if pointed_entity_id != "" else None
+            self.point_at(pointed_entity_id, seq=seq)
+
+    def get_observation(self, attended_target_id: Optional[str] = None) -> Observation:
+        """Construct grounded sensory observation within perceptual limits, including caretaker percept."""
+        raw_obs = super().get_observation(attended_target_id=attended_target_id)
+
+        # Compute structured caretaker percept
+        c_dist = self.creature_pos.distance_to(self.caretaker_pos)
+        rel_x = self.caretaker_pos.x - self.creature_pos.x
+        rel_y = self.caretaker_pos.y - self.creature_pos.y
+        touch_contact = 1.0 if (self.is_caretaker_touching and c_dist <= 1.5) else 0.0
+
+        caretaker_percept = CaretakerPercept(
+            present=True,
+            rel_x=rel_x,
+            rel_y=rel_y,
+            distance=c_dist,
+            gesture_type=self.caretaker_gesture,
+            pointed_entity_slot=-1,  # Evaluated by SensoryEncoder based on distance slots
+            touch_contact=touch_contact,
+            pointed_entity_id=self.pointed_entity_id,
+            held_entity_id=self.held_entity_id,
+        )
+
+        return Observation(
+            body_state=raw_obs.body_state,
+            perceived_entities=raw_obs.perceived_entities,
+            attended_target_id=raw_obs.attended_target_id,
+            tick=raw_obs.tick,
+            working_state=self.working_state,
+            caretaker=caretaker_percept,
+        )
 
     def step_simulation(
         self, proposed_action: Action
     ) -> Tuple[Observation, ActionOutcome, Dict[str, float]]:
         """Advance habitat simulation by one tick and evolve working interaction state."""
-        prev_obs = self.get_observation(attended_target_id=self.pointed_entity_id)
+        prev_obs = self.get_observation()
 
         # Standard ToyWorld physical transition
         new_obs, outcome, deltas = self.step(proposed_action)
@@ -243,11 +355,5 @@ class TerrariumHabitat(ToyWorld):
                     curiosity=new_curiosity,
                 )
 
-        evolved_obs = Observation(
-            body_state=new_obs.body_state,
-            perceived_entities=new_obs.perceived_entities,
-            attended_target_id=self.pointed_entity_id or new_obs.attended_target_id,
-            tick=new_obs.tick,
-            working_state=self.working_state,
-        )
+        evolved_obs = self.get_observation()
         return evolved_obs, outcome, deltas

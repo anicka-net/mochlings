@@ -148,16 +148,28 @@ class TerrariumServer:
             pass
 
     def _handle_client_message(self, client_sock: socket.socket, line: str) -> None:
-        """Parse command, execute on session, and broadcast state update."""
+        """Parse command, execute on session, send ack to client, and broadcast only structural state updates."""
         try:
             cmd_data = json.loads(line)
+            cmd_type = cmd_data.get("command", "")
             with self._session_lock:
                 result = self.session.dispatch_command(cmd_data)
-                # Broadcast updated state on state-mutating commands
-                state = self.session.get_world_state()
+                should_broadcast = cmd_type in {
+                    "pause",
+                    "resume",
+                    "step",
+                    "reset_world",
+                    "load_world",
+                    "spawn_object",
+                    "move_object",
+                } or (self.session.is_paused and cmd_type in {"begin_grab", "end_grab", "point_at", "touch_mochling"})
+                state = self.session.get_world_state() if should_broadcast else None
 
-            # Broadcast state update to all clients
-            self.broadcast(state.to_json() + "\n")
+            # If structural state changed, broadcast state; otherwise send ack directly to client
+            if state is not None:
+                self.broadcast(state.to_json() + "\n")
+            elif result is not None:
+                self._send_to_client(client_sock, json.dumps(result) + "\n")
         except Exception as err:
             error_response = json.dumps({"status": "error", "message": str(err)}) + "\n"
             self._send_to_client(client_sock, error_response)

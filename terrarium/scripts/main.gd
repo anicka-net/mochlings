@@ -14,6 +14,7 @@ func _ready() -> void:
 	network_client.connected.connect(_on_network_connected)
 	network_client.disconnected.connect(_on_network_disconnected)
 	network_client.world_state_updated.connect(_on_world_state_updated)
+	network_client.player_ack_received.connect(_on_player_ack_received)
 
 	# UI signals
 	ui_controller.command_requested.connect(_send_command)
@@ -43,6 +44,11 @@ func _on_world_state_updated(state: Dictionary) -> void:
 		debug_overlay.update_telemetry(state)
 	if memory_viewer:
 		memory_viewer.update_memories(state)
+
+
+func _on_player_ack_received(ack: Dictionary) -> void:
+	if terrarium_view and terrarium_view.has_method("receive_player_ack"):
+		terrarium_view.receive_player_ack(ack)
 
 
 func _on_toggle_debug() -> void:

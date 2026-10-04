@@ -78,6 +78,19 @@ class WorkingPrefixProjector(nn.Module):
         return self.norm(self.proj(working_vector)).unsqueeze(1)
 
 
+class CaretakerPrefixProjector(nn.Module):
+    """Projects 18D caretaker percept vector into causal LM embedding space."""
+
+    def __init__(self, d_model: int, caretaker_dim: int = 18) -> None:
+        super().__init__()
+        self.proj = nn.Linear(caretaker_dim, d_model)
+        self.norm = nn.LayerNorm(d_model)
+
+    def forward(self, caretaker_vector: torch.Tensor) -> torch.Tensor:
+        """Args: caretaker_vector [B, 18]. Returns: [B, 1, d_model]."""
+        return self.norm(self.proj(caretaker_vector)).unsqueeze(1)
+
+
 class EntityPrefixProjector(nn.Module):
     """Projects non-privileged observable entity features into LM embedding space.
 
@@ -165,6 +178,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         # 2. Grounded Prefix Projectors
         self.body_projector = BodyPrefixProjector(d_model=self.d_model)
         self.entity_projector = EntityPrefixProjector(d_model=self.d_model)
+        self.caretaker_projector = CaretakerPrefixProjector(d_model=self.d_model, caretaker_dim=18)
         self.working_projector = WorkingPrefixProjector(d_model=self.d_model, working_dim=21)
         self.memory_projector = MemoryPrefixProjector(d_model=self.d_model)
         self.memory_bank: Optional[EngramMemoryBank] = None
@@ -216,6 +230,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         bridge_modules = [
             self.body_projector,
             self.entity_projector,
+            self.caretaker_projector,
             self.working_projector,
             self.memory_projector,
             self.verb_head,
@@ -236,7 +251,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         """Construct multimodal prefix sequence and perform forward pass.
 
         Sequence layout:
-            [BODY] [ENTITY 1 ... N] [WORKING_INTERACTION] [MEMORY 1 ... K] [TEXT ...] [ACTION QUERY]
+            [BODY] [ENTITY 1 ... N] [CARETAKER] [WORKING_INTERACTION] [MEMORY 1 ... K] [TEXT ...] [ACTION QUERY]
 
         Returns:
             Tuple of (verb_logits [B, num_verbs], target_logits [B, 1 + max_entities], last_hidden_states).
@@ -256,14 +271,27 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             shape_ids, color_ids, spatial_features
         )
 
-        # 2. Project working interaction state
+        # 2. Project caretaker prefix
+        if hasattr(batch, "caretaker_vector") and batch.caretaker_vector is not None:
+            caretaker_vec = batch.caretaker_vector.to(self.device)
+            caretaker_mask = batch.caretaker_mask.to(self.device)
+        else:
+            caretaker_vec = torch.zeros((bsz, 18), dtype=torch.float32, device=self.device)
+            caretaker_mask = torch.zeros((bsz, 1), dtype=torch.bool, device=self.device)
+
+        caretaker_prefix = self.caretaker_projector(caretaker_vec)  # [B, 1, d_model]
+        # Preserve positional stability: if caretaker is absent, mask it out and zero it
+        if not caretaker_mask.any():
+            caretaker_prefix = torch.zeros_like(caretaker_prefix)
+
+        # 3. Project working interaction state
         if hasattr(batch, "working_vector") and batch.working_vector is not None:
             working_vec = batch.working_vector.to(self.device)
         else:
             working_vec = torch.zeros((bsz, 21), dtype=torch.float32, device=self.device)
         working_prefix = self.working_projector(working_vec)        # [B, 1, d_model]
 
-        # 3. Project or format retrieved episodic memory embeddings if present
+        # 4. Project or format retrieved episodic memory embeddings if present
         if memory_embeds is not None and memory_embeds.size(1) > 0:
             memory_embeds = memory_embeds.to(self.device)
             if memory_mask is None:
@@ -288,7 +316,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 device=self.device,
             )
 
-        # 4. Embed text tokens if present
+        # 5. Embed text tokens if present
         wte = self.model.get_input_embeddings()
         if text_ids is not None and text_ids.numel() > 0:
             text_ids = text_ids.to(self.device)
@@ -298,20 +326,20 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             text_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
             text_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
 
-        # 5. Action query token at the sequence terminus
+        # 6. Action query token at the sequence terminus
         action_query = self.action_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
 
-        # 6. Concatenate multimodal sequence: [BODY, ENTITIES..., WORKING, MEMORY..., TEXT..., QUERY]
+        # 7. Concatenate multimodal sequence: [BODY, ENTITIES..., CARETAKER, WORKING, MEMORY..., TEXT..., QUERY]
         full_inputs_embeds = torch.cat(
-            [body_prefix, entity_prefix, working_prefix, memory_embeds, text_embeds, action_query], dim=1
+            [body_prefix, entity_prefix, caretaker_prefix, working_prefix, memory_embeds, text_embeds, action_query], dim=1
         )
 
-        # 7. Attention mask: body=1, entity=entity_mask, working=1, memory=memory_mask, text=text_mask, query=1
+        # 8. Attention mask: body=1, entity=entity_mask, caretaker=caretaker_mask, working=1, memory=memory_mask, text=text_mask, query=1
         body_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         working_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         query_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         full_mask = torch.cat(
-            [body_mask, entity_mask, working_mask, memory_mask, text_mask, query_mask], dim=1
+            [body_mask, entity_mask, caretaker_mask, working_mask, memory_mask, text_mask, query_mask], dim=1
         ).long()
 
         # 7. Causal LM forward pass
@@ -548,6 +576,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "bridge_parameter_count": self.trainable_parameter_count(),
             "body_projector": {k: v.cpu() for k, v in self.body_projector.state_dict().items()},
             "entity_projector": {k: v.cpu() for k, v in self.entity_projector.state_dict().items()},
+            "caretaker_projector": {k: v.cpu() for k, v in self.caretaker_projector.state_dict().items()},
             "working_projector": {k: v.cpu() for k, v in self.working_projector.state_dict().items()},
             "memory_projector": {k: v.cpu() for k, v in self.memory_projector.state_dict().items()},
             "verb_head": {k: v.cpu() for k, v in self.verb_head.state_dict().items()},
@@ -579,6 +608,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             # Pure bridge checkpoint
             self.body_projector.load_state_dict(state["body_projector"])
             self.entity_projector.load_state_dict(state["entity_projector"])
+            if "caretaker_projector" in state:
+                self.caretaker_projector.load_state_dict(state["caretaker_projector"])
             if "working_projector" in state:
                 self.working_projector.load_state_dict(state["working_projector"])
             self.memory_projector.load_state_dict(state["memory_projector"])
@@ -592,6 +623,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             prefix_keys = [
                 "body_projector",
                 "entity_projector",
+                "caretaker_projector",
+                "working_projector",
                 "memory_projector",
                 "verb_head",
                 "target_query_proj",

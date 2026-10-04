@@ -181,17 +181,20 @@ def test_position_stability_working_token_fixed():
 
     _, _, hidden = brain.forward_prefix_and_text(batch)
 
-    # Expected sequence: 1 (body) + 4 (entities) + 1 (working) + 4 (memories) + 1 (query) = 11
-    expected_len = 1 + brain.max_entities + 1 + brain.max_retrieved_memories + 1
+    # Expected sequence: 1 (body) + 4 (entities) + 1 (caretaker) + 1 (working) + 4 (memories) + 1 (query) = 12
+    expected_len = 1 + brain.max_entities + 1 + 1 + brain.max_retrieved_memories + 1
     assert hidden.shape[1] == expected_len
 
-    # Multimodal prefix order check: [BODY, ENTITIES, WORKING, MEMORIES, QUERY]
-    # Working interaction token is at index 1 + brain.max_entities
-    working_token_idx = 1 + brain.max_entities
-    assert working_token_idx == 5
+    # Multimodal prefix order check: [BODY, ENTITIES, CARETAKER, WORKING, MEMORIES, QUERY]
+    # Caretaker token is at index 1 + brain.max_entities
+    caretaker_token_idx = 1 + brain.max_entities
+    assert caretaker_token_idx == 5
+    # Working interaction token is at index 1 + brain.max_entities + 1
+    working_token_idx = 1 + brain.max_entities + 1
+    assert working_token_idx == 6
     # Query token is at index expected_len - 1
     query_token_idx = expected_len - 1
-    assert query_token_idx == 10
+    assert query_token_idx == 11
 
 
 def test_contact_masking_prevents_approach_at_contact():

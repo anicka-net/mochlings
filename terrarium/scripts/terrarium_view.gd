@@ -13,10 +13,24 @@ var entities_data: Array = []
 var held_entity_id: String = ""
 var is_dragging: bool = false
 var drag_offset := Vector2.ZERO
+var pending_reconcile_entity_id: String = ""
+var pending_reconcile_seq: int = 0
 
-var caretaker_cursor := Vector2(8.0, 6.0)
+# Caretaker presence
+var caretaker_cursor := Vector2(8.0, 6.0) # Local mouse in sim coords (never overwritten by server snapshots)
 var is_caretaker_touching: bool = false
 var pointed_entity_id: String = ""
+
+# Backend acknowledged caretaker state
+var backend_hand_pos := Vector2(8.0, 6.0)
+var backend_gesture: String = "none"
+var backend_touch_contact: bool = false
+var backend_last_applied_seq: int = 0
+
+# Command sequencing and confirmation
+var player_seq: int = 0
+var last_sent_player_seq: int = 0
+var last_confirmed_player_seq: int = 0
 
 # References
 @onready var mochling_node: Node2D = $MochlingView
@@ -92,20 +106,26 @@ func _handle_input_event(event: InputEvent) -> void:
 			if target_pos.distance_to(last_sent_drag_pos) >= 0.05 or (current_time - last_drag_send_time) >= SEND_INTERVAL:
 				last_sent_drag_pos = target_pos
 				last_drag_send_time = current_time
+				player_seq += 1
+				last_sent_player_seq = player_seq
 				command_requested.emit({
-					"command": "move_object",
+					"command": "move_grabbed",
 					"entity_id": held_entity_id,
 					"x": snapped(target_pos.x, 0.05),
 					"y": snapped(target_pos.y, 0.05),
+					"player_seq": player_seq,
 				})
 		else:
-			if sim_pos.distance_to(last_sent_pointer_pos) >= 0.1 or (current_time - last_pointer_send_time) >= SEND_INTERVAL:
+			if sim_pos.distance_to(last_sent_pointer_pos) >= 0.05 or (current_time - last_pointer_send_time) >= SEND_INTERVAL:
 				last_sent_pointer_pos = sim_pos
 				last_pointer_send_time = current_time
+				player_seq += 1
+				last_sent_player_seq = player_seq
 				command_requested.emit({
-					"command": "move_pointer",
+					"command": "move_hand",
 					"x": snapped(sim_pos.x, 0.05),
 					"y": snapped(sim_pos.y, 0.05),
+					"player_seq": player_seq,
 				})
 
 		_update_debug_hud()
@@ -128,6 +148,15 @@ func _handle_input_event(event: InputEvent) -> void:
 						held_entity_id = str(clicked_ent.get("id", ""))
 						is_dragging = true
 						drag_offset = ent_p - sim_pos
+						player_seq += 1
+						last_sent_player_seq = player_seq
+						command_requested.emit({
+							"command": "begin_grab",
+							"entity_id": held_entity_id,
+							"x": snapped(ent_p.x, 0.05),
+							"y": snapped(ent_p.y, 0.05),
+							"player_seq": player_seq,
+						})
 						queue_redraw()
 						_update_debug_hud()
 						return
@@ -136,7 +165,13 @@ func _handle_input_event(event: InputEvent) -> void:
 				if mochling_node and dist_to_moch <= 1.0:
 					is_caretaker_touching = true
 					mochling_node.set_touching(true)
-					command_requested.emit({"command": "touch_mochling", "is_touching": true})
+					player_seq += 1
+					last_sent_player_seq = player_seq
+					command_requested.emit({
+						"command": "touch_mochling",
+						"is_touching": true,
+						"player_seq": player_seq,
+					})
 					queue_redraw()
 					_update_debug_hud()
 					return
@@ -144,16 +179,21 @@ func _handle_input_event(event: InputEvent) -> void:
 			else:
 				# Left mouse button released
 				if is_dragging:
+					var target_pos := sim_pos + drag_offset
+					target_pos.x = clampf(target_pos.x, 0.5, world_bounds.x - 0.5)
+					target_pos.y = clampf(target_pos.y, 0.5, world_bounds.y - 0.5)
 					if held_entity_id != "":
-						var target_pos := sim_pos + drag_offset
-						target_pos.x = clampf(target_pos.x, 0.5, world_bounds.x - 0.5)
-						target_pos.y = clampf(target_pos.y, 0.5, world_bounds.y - 0.5)
+						player_seq += 1
+						last_sent_player_seq = player_seq
 						command_requested.emit({
-							"command": "move_object",
+							"command": "end_grab",
 							"entity_id": held_entity_id,
 							"x": snapped(target_pos.x, 0.05),
 							"y": snapped(target_pos.y, 0.05),
+							"player_seq": player_seq,
 						})
+						pending_reconcile_entity_id = held_entity_id
+						pending_reconcile_seq = player_seq
 					is_dragging = false
 					held_entity_id = ""
 
@@ -161,7 +201,13 @@ func _handle_input_event(event: InputEvent) -> void:
 					is_caretaker_touching = false
 					if mochling_node:
 						mochling_node.set_touching(false)
-					command_requested.emit({"command": "touch_mochling", "is_touching": false})
+					player_seq += 1
+					last_sent_player_seq = player_seq
+					command_requested.emit({
+						"command": "touch_mochling",
+						"is_touching": false,
+						"player_seq": player_seq,
+					})
 
 				queue_redraw()
 				_update_debug_hud()
@@ -169,16 +215,33 @@ func _handle_input_event(event: InputEvent) -> void:
 		elif btn_event.button_index == MOUSE_BUTTON_RIGHT and btn_event.pressed:
 			# Point caretaker hand at entity or clear point
 			var pointed_ent := _find_entity_at(sim_pos, 0.9)
+			player_seq += 1
+			last_sent_player_seq = player_seq
 			if pointed_ent != {}:
 				var pid: String = str(pointed_ent.get("id", ""))
 				pointed_entity_id = pid
-				command_requested.emit({"command": "point_at", "entity_id": pid})
+				command_requested.emit({
+					"command": "point_at",
+					"entity_id": pid,
+					"player_seq": player_seq,
+				})
 			else:
 				pointed_entity_id = ""
-				command_requested.emit({"command": "point_at", "entity_id": ""})
+				command_requested.emit({
+					"command": "point_at",
+					"entity_id": "",
+					"player_seq": player_seq,
+				})
 
 			queue_redraw()
 			_update_debug_hud()
+
+
+func receive_player_ack(ack: Dictionary) -> void:
+	var ack_seq: int = int(ack.get("last_applied_player_seq", 0))
+	if ack_seq > last_confirmed_player_seq:
+		last_confirmed_player_seq = ack_seq
+	_update_debug_hud()
 
 
 func update_world_state(state: Dictionary) -> void:
@@ -189,30 +252,45 @@ func update_world_state(state: Dictionary) -> void:
 		nest_center = Vector2(float(state["nest"].get("x", 2.5)), float(state["nest"].get("y", 2.5)))
 		nest_radius = float(state["nest"].get("radius", 1.8))
 
+	var incoming_seq: int = int(state.get("last_applied_player_seq", 0))
+	if incoming_seq > backend_last_applied_seq:
+		backend_last_applied_seq = incoming_seq
+
 	if state.has("entities"):
 		var incoming: Array = state["entities"]
-		if is_dragging and held_entity_id != "":
-			# Preserve dragged object's local position during active drag
-			for i in range(incoming.size()):
-				if str(incoming[i].get("id", "")) == held_entity_id:
+		for i in range(incoming.size()):
+			var eid: String = str(incoming[i].get("id", ""))
+			# 1. Preserve local position during active drag
+			if is_dragging and eid == held_entity_id:
+				for local_ent in entities_data:
+					if str(local_ent.get("id", "")) == eid:
+						incoming[i]["position"] = local_ent["position"]
+						break
+			# 2. Preserve local position until backend acknowledges end_grab
+			elif eid == pending_reconcile_entity_id:
+				if incoming_seq < pending_reconcile_seq:
 					for local_ent in entities_data:
-						if str(local_ent.get("id", "")) == held_entity_id:
+						if str(local_ent.get("id", "")) == eid:
 							incoming[i]["position"] = local_ent["position"]
 							break
-					break
+				else:
+					pending_reconcile_entity_id = "" # Acknowledged and reconciled!
 		entities_data = incoming
 
 	if state.has("player"):
 		var p: Dictionary = state["player"]
-		if not is_dragging and not is_caretaker_touching:
-			if p.has("cursor_pos"):
-				caretaker_cursor = Vector2(float(p["cursor_pos"].get("x", 8.0)), float(p["cursor_pos"].get("y", 6.0)))
-			is_caretaker_touching = bool(p.get("is_touching", false))
-		var raw_pointed = p.get("pointed_entity_id")
-		if raw_pointed == null or str(raw_pointed) == "<null>" or str(raw_pointed) == "":
-			pointed_entity_id = ""
-		else:
-			pointed_entity_id = str(raw_pointed)
+		if p.has("cursor_pos"):
+			backend_hand_pos = Vector2(float(p["cursor_pos"].get("x", 8.0)), float(p["cursor_pos"].get("y", 6.0)))
+		backend_touch_contact = bool(p.get("touch_contact", p.get("is_touching", false)))
+		backend_gesture = str(p.get("gesture", "none"))
+
+		# Reconcile pointed entity when backend is caught up
+		if incoming_seq >= last_sent_player_seq:
+			var raw_pointed = p.get("pointed_entity_id")
+			if raw_pointed == null or str(raw_pointed) == "<null>" or str(raw_pointed) == "":
+				pointed_entity_id = ""
+			else:
+				pointed_entity_id = str(raw_pointed)
 
 	if state.has("mochling") and mochling_node:
 		mochling_node.update_from_state(state["mochling"], is_caretaker_touching)
@@ -261,10 +339,12 @@ func _update_debug_hud() -> void:
 	var drag_text := held_entity_id if (is_dragging and held_entity_id != "") else "none"
 	var touch_text := "ON" if is_caretaker_touching else "OFF"
 	var point_text := pointed_entity_id if (pointed_entity_id != "" and pointed_entity_id != "<null>") else "none"
-	input_telemetry_label.text = "🎯 Pointer: (%.2f, %.2f)m | Dragging: %s | Touch: %s | Pointed: %s" % [
-		caretaker_cursor.x, caretaker_cursor.y, drag_text, touch_text, point_text
+	input_telemetry_label.text = "Local: (%.2f, %.2f)m | Backend: (%.2f, %.2f)m | Seq: sent=%d ack=%d | Drag: %s | Touch: %s | Gesture: %s | Point: %s" % [
+		caretaker_cursor.x, caretaker_cursor.y,
+		backend_hand_pos.x, backend_hand_pos.y,
+		last_sent_player_seq, last_confirmed_player_seq,
+		drag_text, touch_text, backend_gesture, point_text
 	]
-
 
 
 func _draw() -> void:
