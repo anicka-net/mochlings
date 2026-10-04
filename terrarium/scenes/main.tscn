@@ -20,6 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0.12, 0.13, 0.17, 1)
 
 [node name="TerrariumView" type="Control" parent="."]
@@ -29,10 +30,28 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("3_terr")
 
 [node name="MochlingView" type="Node2D" parent="TerrariumView"]
 script = ExtResource("4_moch")
+
+[node name="InputTelemetryLabel" type="Label" parent="TerrariumView"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -28.0
+offset_right = -80.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.917647, 0.654902, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "🎯 Pointer: (8.00, 6.00)m | Dragging: none | Touch: OFF | Pointed: none"
 
 [node name="UIController" type="Control" parent="."]
 layout_mode = 3

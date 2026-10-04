@@ -1,0 +1,296 @@
+extends SceneTree
+
+# Manual playtest validator for Project Mochi Playable Terrarium.
+# Runs inside the live Godot engine and validates real pointer interactions against the backend.
+
+var main_node: Node
+var net: Node
+var terr: Control
+var moch: Node2D
+var latest_state: Dictionary = {}
+
+
+func _init() -> void:
+	print("====================================================================")
+	print(" 🌸 MOCHI TERRARIUM — IN-ENGINE POINTER PLAYTEST VALIDATOR 🌸")
+	print("====================================================================")
+
+	DirAccess.make_dir_absolute("saves")
+
+	var main_scene = load("res://scenes/main.tscn")
+	main_node = main_scene.instantiate()
+	root.add_child(main_node)
+
+	net = main_node.get_node("NetworkClient")
+	terr = main_node.get_node("TerrariumView")
+	moch = terr.get_node("MochlingView")
+
+	net.world_state_updated.connect(func(s): latest_state = s)
+
+	_run_playtest()
+
+
+func _send_motion(screen_pos: Vector2) -> void:
+	var ev = InputEventMouseMotion.new()
+	ev.position = screen_pos
+	ev.global_position = screen_pos
+	Input.parse_input_event(ev)
+
+
+func _send_button(screen_pos: Vector2, btn: MouseButton, pressed: bool) -> void:
+	var ev = InputEventMouseButton.new()
+	ev.position = screen_pos
+	ev.global_position = screen_pos
+	ev.button_index = btn
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+
+
+func _save_screenshot(filename: String) -> void:
+	await process_frame
+	await process_frame
+	var img: Image = root.get_texture().get_image()
+	if img:
+		img.save_png("saves/" + filename)
+		print("    [Screenshot] Saved saves/" + filename)
+
+
+func _run_playtest() -> void:
+	# 1. Connect to authoritative backend
+	print("[*] Waiting for connection to Python backend (127.0.0.1:8765)...")
+	var timeout := 12.0
+	var elapsed := 0.0
+	while not net._connected and elapsed < timeout:
+		await process_frame
+		elapsed += 1.0 / 60.0
+
+	assert(net._connected, "Failed to connect to backend on 127.0.0.1:8765")
+	print("[+] Connected to backend! Resetting world to seed 42 and pausing for deterministic playtest...")
+	net.send_command({"command": "reset_world", "seed": 42})
+	net.send_command({"command": "pause"})
+
+	elapsed = 0.0
+	var found_red_berry := false
+	while elapsed < 8.0:
+		await process_frame
+		for e in terr.entities_data:
+			if str(e.get("id", "")) == "red_berry":
+				found_red_berry = true
+				break
+		if found_red_berry:
+			break
+		elapsed += 1.0 / 60.0
+
+	assert(found_red_berry, "Failed to receive initial WorldState containing red_berry!")
+	print("[+] Initial WorldState received. Entities count: %d" % terr.entities_data.size())
+	await _save_screenshot("playtest_0_initial.png")
+
+	# =========================================================================
+	# TEST 1: Caretaker cursor follows mouse motion
+	# =========================================================================
+	print("\n--- TEST 1: Caretaker Cursor Follows Mouse Motion ---")
+	var target_sim_pos := Vector2(8.5, 6.2)
+	var target_screen_pos: Vector2 = terr.sim_to_screen(target_sim_pos)
+	print("    Moving mouse to screen %s (sim: %s)..." % [target_screen_pos, target_sim_pos])
+
+	_send_motion(target_screen_pos)
+	await process_frame
+	await process_frame
+
+	var cur_dist: float = terr.caretaker_cursor.distance_to(target_sim_pos)
+	print("    Resulting terr.caretaker_cursor: %s (diff: %.4f)" % [terr.caretaker_cursor, cur_dist])
+	assert(cur_dist < 0.1, "Caretaker cursor did not follow mouse to expected sim coordinates!")
+	print("    [PASS] Caretaker cursor follows mouse motion accurately.")
+	await _save_screenshot("playtest_1_cursor_motion.png")
+
+	# =========================================================================
+	# TEST 2: Drag red circle from A to B and verify backend coordinates update
+	# =========================================================================
+	print("\n--- TEST 2: Drag Red Circle From A to B ---")
+	var red_berry_ent: Dictionary = {}
+	for e in terr.entities_data:
+		if str(e.get("id", "")) == "red_berry":
+			red_berry_ent = e
+			break
+
+	assert(not red_berry_ent.is_empty(), "red_berry entity not found in terrarium!")
+	var pos_a := Vector2(float(red_berry_ent["position"]["x"]), float(red_berry_ent["position"]["y"]))
+	var screen_a: Vector2 = terr.sim_to_screen(pos_a)
+	print("    Position A: %s (screen: %s)" % [pos_a, screen_a])
+
+	# Click down on red circle
+	_send_motion(screen_a)
+	await process_frame
+	_send_button(screen_a, MOUSE_BUTTON_LEFT, true)
+	await process_frame
+	await process_frame
+
+	assert(terr.is_dragging, "Failed to initiate drag on red circle!")
+	assert(terr.held_entity_id == "red_berry", "Held entity is not red_berry!")
+	print("    [+] Successfully picked up red_berry (is_dragging=true, held_id=%s)" % terr.held_entity_id)
+
+	# Drag to Position B (7.0, 5.0)
+	var pos_b := Vector2(7.0, 5.0)
+	var screen_b: Vector2 = terr.sim_to_screen(pos_b)
+	print("    Dragging to Position B: %s (screen: %s)..." % [pos_b, screen_b])
+
+	# Smoothly move across multiple steps
+	for step in range(1, 6):
+		var intermediate_screen: Vector2 = screen_a.lerp(screen_b, step / 5.0)
+		_send_motion(intermediate_screen)
+		await process_frame
+		OS.delay_msec(15)
+
+	await _save_screenshot("playtest_2a_dragging_red_circle.png")
+
+	# Release left mouse button at Position B
+	_send_button(screen_b, MOUSE_BUTTON_LEFT, false)
+	await process_frame
+	await process_frame
+	assert(not terr.is_dragging, "is_dragging should be false after mouse release!")
+	print("    [+] Mouse released at Position B. Waiting for backend confirmation...")
+
+	# Wait up to 3 seconds for backend state confirmation
+	var updated_pos_b := Vector2.ZERO
+	for _wait in range(60):
+		await process_frame
+		for e in terr.entities_data:
+			if str(e.get("id", "")) == "red_berry":
+				updated_pos_b = Vector2(float(e["position"]["x"]), float(e["position"]["y"]))
+				break
+		if updated_pos_b.distance_to(pos_b) < 0.2:
+			break
+		OS.delay_msec(50)
+
+	print("    Updated backend red_berry position: %s" % updated_pos_b)
+	assert(updated_pos_b.distance_to(pos_b) < 0.2, "Backend coordinates failed to update to Position B!")
+	print("    [PASS] Red circle dragged from A to B; backend coordinates visibly updated.")
+	await _save_screenshot("playtest_2b_drag_completed.png")
+
+	# =========================================================================
+	# TEST 3: Click-and-hold visible Mochling sets touch state
+	# =========================================================================
+	print("\n--- TEST 3: Click-and-Hold Visible Mochling Sets Touch State ---")
+	var moch_screen_pos: Vector2 = moch.position
+	var moch_sim_pos: Vector2 = terr.screen_to_sim(moch_screen_pos)
+	print("    Visible Mochling screen pos: %s (sim: %s)" % [moch_screen_pos, moch_sim_pos])
+
+	# Move to Mochling and press left click
+	_send_motion(moch_screen_pos)
+	await process_frame
+	_send_button(moch_screen_pos, MOUSE_BUTTON_LEFT, true)
+	await process_frame
+	await process_frame
+
+	assert(terr.is_caretaker_touching, "terr.is_caretaker_touching should be true while holding Mochling!")
+	assert(moch.is_touching, "moch.is_touching should be true while holding Mochling!")
+	print("    [+] Touch active! is_caretaker_touching=true, moch.is_touching=true")
+
+	# Wait for backend confirmation
+	var backend_touching := false
+	for _wait in range(30):
+		await process_frame
+		if latest_state.has("player") and bool(latest_state["player"].get("is_touching", false)):
+			backend_touching = true
+			break
+		OS.delay_msec(40)
+
+	assert(backend_touching, "Backend did not confirm is_touching=true!")
+	print("    [+] Backend confirmed player.is_touching=true.")
+	await _save_screenshot("playtest_3a_touch_active.png")
+
+	# Release touch
+	_send_button(moch_screen_pos, MOUSE_BUTTON_LEFT, false)
+	await process_frame
+	await process_frame
+	assert(not terr.is_caretaker_touching, "terr.is_caretaker_touching should be false after release!")
+
+	# Wait for backend release confirmation
+	var backend_released := false
+	for _wait in range(30):
+		await process_frame
+		if latest_state.has("player") and not bool(latest_state["player"].get("is_touching", false)):
+			backend_released = true
+			break
+		OS.delay_msec(40)
+
+	assert(backend_released, "Backend did not confirm is_touching=false!")
+	print("    [PASS] Click-and-hold visible Mochling sets touch state; release clears touch state.")
+	await _save_screenshot("playtest_3b_touch_released.png")
+
+	# =========================================================================
+	# TEST 4: Right-click yellow square sets pointed state/highlight
+	# =========================================================================
+	print("\n--- TEST 4: Right-Click Yellow Square Sets Pointed State/Highlight ---")
+	var yellow_rock_ent: Dictionary = {}
+	for e in terr.entities_data:
+		if str(e.get("id", "")) == "yellow_rock":
+			yellow_rock_ent = e
+			break
+
+	assert(not yellow_rock_ent.is_empty(), "yellow_rock entity not found!")
+	var yellow_sim_pos := Vector2(float(yellow_rock_ent["position"]["x"]), float(yellow_rock_ent["position"]["y"]))
+	var yellow_screen_pos: Vector2 = terr.sim_to_screen(yellow_sim_pos)
+	print("    Yellow square (yellow_rock) at %s (screen: %s)" % [yellow_sim_pos, yellow_screen_pos])
+
+	_send_motion(yellow_screen_pos)
+	await process_frame
+	_send_button(yellow_screen_pos, MOUSE_BUTTON_RIGHT, true)
+	await process_frame
+	_send_button(yellow_screen_pos, MOUSE_BUTTON_RIGHT, false)
+	await process_frame
+	await process_frame
+
+	assert(terr.pointed_entity_id == "yellow_rock", "pointed_entity_id was not set to yellow_rock!")
+	print("    [+] Local terr.pointed_entity_id = yellow_rock")
+
+	# Wait for backend confirmation
+	var backend_pointed := false
+	for _wait in range(30):
+		await process_frame
+		if latest_state.has("player") and str(latest_state["player"].get("pointed_entity_id", "")) == "yellow_rock":
+			backend_pointed = true
+			break
+		OS.delay_msec(40)
+
+	assert(backend_pointed, "Backend did not confirm pointed_entity_id=yellow_rock!")
+	print("    [PASS] Right-click yellow square sets pointed state and highlight.")
+	await _save_screenshot("playtest_4_pointed_yellow_square.png")
+
+	# =========================================================================
+	# TEST 5: Right-click empty ground clears pointed state
+	# =========================================================================
+	print("\n--- TEST 5: Right-Click Empty Ground Clears Pointed State ---")
+	var empty_sim_pos := Vector2(1.5, 1.5)
+	var empty_screen_pos: Vector2 = terr.sim_to_screen(empty_sim_pos)
+	print("    Right-clicking empty ground at %s (screen: %s)..." % [empty_sim_pos, empty_screen_pos])
+
+	_send_motion(empty_screen_pos)
+	await process_frame
+	_send_button(empty_screen_pos, MOUSE_BUTTON_RIGHT, true)
+	await process_frame
+	_send_button(empty_screen_pos, MOUSE_BUTTON_RIGHT, false)
+	await process_frame
+	await process_frame
+
+	assert(terr.pointed_entity_id == "", "pointed_entity_id should be cleared!")
+
+	# Wait for backend confirmation
+	var backend_cleared := false
+	for _wait in range(30):
+		await process_frame
+		if latest_state.has("player"):
+			var pval = latest_state["player"].get("pointed_entity_id")
+			if pval == null or str(pval) == "<null>" or str(pval) == "":
+				backend_cleared = true
+				break
+		OS.delay_msec(40)
+
+	assert(backend_cleared, "Backend did not confirm pointed_entity_id cleared!")
+	print("    [PASS] Right-click empty ground clears pointed state.")
+	await _save_screenshot("playtest_5_cleared_point.png")
+
+	print("\n====================================================================")
+	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
+	print("====================================================================")
+	quit(0)

@@ -2,10 +2,9 @@ extends Node2D
 
 # Visual rendering and animation node for the Mochling organism
 
-@export var meter_to_pixels: float = 60.0
-
+# Coordinate transform is unified in TerrariumView; MochlingView maintains no separate scale or origin
 var target_sim_pos := Vector2(3.5, 3.5)
-var current_pos := Vector2(210.0, 210.0)
+var current_pos := Vector2.ZERO
 var target_heading: float = 0.0
 var current_heading: float = 0.0
 
@@ -35,11 +34,29 @@ var _is_moving: bool = false
 var _action_icon_timer: float = 0.0
 
 
+func _ready() -> void:
+	var terrarium_view = get_parent()
+	if terrarium_view and terrarium_view.has_method("sim_to_screen"):
+		current_pos = terrarium_view.sim_to_screen(target_sim_pos)
+		position = current_pos
+
+
+func set_touching(touching: bool) -> void:
+	is_touching = touching
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	_anim_time += delta
 	
-	# Smoothly interpolate position towards target
-	var dest_pixels := target_sim_pos * meter_to_pixels
+	# Smoothly interpolate position towards target using TerrariumView's unified coordinate transform
+	var terrarium_view = get_parent()
+	var dest_pixels: Vector2
+	if terrarium_view and terrarium_view.has_method("sim_to_screen"):
+		dest_pixels = terrarium_view.sim_to_screen(target_sim_pos)
+	else:
+		dest_pixels = target_sim_pos * 58.0
+
 	var dist := current_pos.distance_to(dest_pixels)
 	_is_moving = dist > 2.0
 	

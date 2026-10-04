@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -e
+
+mkdir -p saves
+rm -f /tmp/.X99-lock /tmp/.X11-unix/X99 || true
+
+echo "[+] Starting Xvfb on display :99..."
+Xvfb :99 -screen 0 1280x800x24 &
+XVFB_PID=$!
+sleep 1
+
+cleanup() {
+    echo "[*] Cleaning up processes..."
+    kill $SERVER_PID 2>/dev/null || true
+    kill $XVFB_PID 2>/dev/null || true
+    rm -f /tmp/.X99-lock /tmp/.X11-unix/X99 || true
+}
+trap cleanup EXIT
+
+echo "[+] Starting headless Python terrarium server..."
+python3 -m mochi.terrarium.cli --headless --port 8765 > saves/playtest_server.log 2>&1 &
+SERVER_PID=$!
+sleep 5
+
+echo "[+] Running Godot in-engine playtest validator..."
+DISPLAY=:99 godot --path terrarium -s res://scripts/playtest_validator.gd
+echo "[+] Godot validator finished successfully."
