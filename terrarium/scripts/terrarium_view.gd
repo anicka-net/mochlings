@@ -20,6 +20,14 @@ var pointed_entity_id: String = ""
 
 # References
 @onready var mochling_node: Node2D = $MochlingView
+@onready var input_telemetry_label: Label = $InputTelemetryLabel if has_node("InputTelemetryLabel") else null
+
+# Network throttling
+var last_sent_pointer_pos := Vector2(-999.0, -999.0)
+var last_pointer_send_time: float = 0.0
+var last_sent_drag_pos := Vector2(-999.0, -999.0)
+var last_drag_send_time: float = 0.0
+const SEND_INTERVAL: float = 0.05 # 20 Hz command rate limit
 
 # Visual color palette
 const COLOR_BG_FLOOR := Color("#353F36") # soft mossy terrarium floor
@@ -36,73 +44,141 @@ const COLOR_ENT_YELLOW := Color("#E9C46A")
 
 
 func _ready() -> void:
-	if mochling_node:
-		mochling_node.meter_to_pixels = meter_to_pixels
+	# Set mouse_filter to IGNORE so all input passes cleanly to _unhandled_input
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_update_debug_hud()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	_handle_input_event(event)
 
 
 func _gui_input(event: InputEvent) -> void:
+	_handle_input_event(event)
+
+
+func _handle_input_event(event: InputEvent) -> void:
+	if not (event is InputEventMouse):
+		return
+
+	var mouse_event := event as InputEventMouse
+	# Ignore clicks on top bar region (y < 48) unless actively dragging or touching
+	if mouse_event.position.y < 48.0 and not is_dragging and not is_caretaker_touching:
+		return
+
 	if event is InputEventMouseMotion:
-		var sim_pos := _screen_to_sim(event.position)
+		var sim_pos := screen_to_sim(mouse_event.position)
+		sim_pos.x = clampf(sim_pos.x, 0.0, world_bounds.x)
+		sim_pos.y = clampf(sim_pos.y, 0.0, world_bounds.y)
 		caretaker_cursor = sim_pos
-		command_requested.emit({
-			"command": "move_pointer",
-			"x": snapped(sim_pos.x, 0.05),
-			"y": snapped(sim_pos.y, 0.05),
-		})
+		queue_redraw()
+
+		var current_time := Time.get_ticks_msec() / 1000.0
 
 		if is_dragging and held_entity_id != "":
 			var target_pos := sim_pos + drag_offset
 			target_pos.x = clampf(target_pos.x, 0.5, world_bounds.x - 0.5)
 			target_pos.y = clampf(target_pos.y, 0.5, world_bounds.y - 0.5)
-			command_requested.emit({
-				"command": "move_object",
-				"entity_id": held_entity_id,
-				"x": snapped(target_pos.x, 0.05),
-				"y": snapped(target_pos.y, 0.05),
-			})
+
+			# Immediate local update for 60 FPS visual smoothness
+			for ent in entities_data:
+				if str(ent.get("id", "")) == held_entity_id:
+					var p_dict: Dictionary = ent.get("position", {})
+					p_dict["x"] = target_pos.x
+					p_dict["y"] = target_pos.y
+					ent["position"] = p_dict
+					break
+
+			if target_pos.distance_to(last_sent_drag_pos) >= 0.05 or (current_time - last_drag_send_time) >= SEND_INTERVAL:
+				last_sent_drag_pos = target_pos
+				last_drag_send_time = current_time
+				command_requested.emit({
+					"command": "move_object",
+					"entity_id": held_entity_id,
+					"x": snapped(target_pos.x, 0.05),
+					"y": snapped(target_pos.y, 0.05),
+				})
+		else:
+			if sim_pos.distance_to(last_sent_pointer_pos) >= 0.1 or (current_time - last_pointer_send_time) >= SEND_INTERVAL:
+				last_sent_pointer_pos = sim_pos
+				last_pointer_send_time = current_time
+				command_requested.emit({
+					"command": "move_pointer",
+					"x": snapped(sim_pos.x, 0.05),
+					"y": snapped(sim_pos.y, 0.05),
+				})
+
+		_update_debug_hud()
 
 	elif event is InputEventMouseButton:
-		var sim_pos := _screen_to_sim(event.position)
+		var btn_event := event as InputEventMouseButton
+		var sim_pos := screen_to_sim(btn_event.position)
 
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
+		if btn_event.button_index == MOUSE_BUTTON_LEFT:
+			if btn_event.pressed:
 				# Check if clicked on an entity
-				var clicked_ent := _find_entity_at(sim_pos)
-				if clicked_ent:
-					held_entity_id = str(clicked_ent.get("id", ""))
-					is_dragging = true
+				var clicked_ent := _find_entity_at(sim_pos, 0.9)
+				var moch_sim: Vector2 = mochling_node.target_sim_pos if mochling_node else Vector2(-999, -999)
+				var dist_to_moch := sim_pos.distance_to(moch_sim)
+
+				if clicked_ent != {}:
 					var ent_p := _get_ent_pos(clicked_ent)
-					drag_offset = ent_p - sim_pos
-					return
+					var dist_to_ent := sim_pos.distance_to(ent_p)
+					if dist_to_ent < dist_to_moch or dist_to_moch > 1.0:
+						held_entity_id = str(clicked_ent.get("id", ""))
+						is_dragging = true
+						drag_offset = ent_p - sim_pos
+						queue_redraw()
+						_update_debug_hud()
+						return
 
 				# Check if clicked on Mochling (to pet / touch)
-				if mochling_node:
-					var dist_to_moch := sim_pos.distance_to(mochling_node.target_sim_pos)
-					if dist_to_moch <= 1.2:
-						is_caretaker_touching = true
-						command_requested.emit({"command": "touch_mochling", "is_touching": true})
-						return
+				if mochling_node and dist_to_moch <= 1.0:
+					is_caretaker_touching = true
+					mochling_node.set_touching(true)
+					command_requested.emit({"command": "touch_mochling", "is_touching": true})
+					queue_redraw()
+					_update_debug_hud()
+					return
 
 			else:
 				# Left mouse button released
 				if is_dragging:
+					if held_entity_id != "":
+						var target_pos := sim_pos + drag_offset
+						target_pos.x = clampf(target_pos.x, 0.5, world_bounds.x - 0.5)
+						target_pos.y = clampf(target_pos.y, 0.5, world_bounds.y - 0.5)
+						command_requested.emit({
+							"command": "move_object",
+							"entity_id": held_entity_id,
+							"x": snapped(target_pos.x, 0.05),
+							"y": snapped(target_pos.y, 0.05),
+						})
 					is_dragging = false
 					held_entity_id = ""
 
 				if is_caretaker_touching:
 					is_caretaker_touching = false
+					if mochling_node:
+						mochling_node.set_touching(false)
 					command_requested.emit({"command": "touch_mochling", "is_touching": false})
 
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+				queue_redraw()
+				_update_debug_hud()
+
+		elif btn_event.button_index == MOUSE_BUTTON_RIGHT and btn_event.pressed:
 			# Point caretaker hand at entity or clear point
-			var pointed_ent := _find_entity_at(sim_pos)
-			if pointed_ent:
+			var pointed_ent := _find_entity_at(sim_pos, 0.9)
+			if pointed_ent != {}:
 				var pid: String = str(pointed_ent.get("id", ""))
 				pointed_entity_id = pid
 				command_requested.emit({"command": "point_at", "entity_id": pid})
 			else:
 				pointed_entity_id = ""
 				command_requested.emit({"command": "point_at", "entity_id": ""})
+
+			queue_redraw()
+			_update_debug_hud()
 
 
 func update_world_state(state: Dictionary) -> void:
@@ -114,27 +190,52 @@ func update_world_state(state: Dictionary) -> void:
 		nest_radius = float(state["nest"].get("radius", 1.8))
 
 	if state.has("entities"):
-		entities_data = state["entities"]
+		var incoming: Array = state["entities"]
+		if is_dragging and held_entity_id != "":
+			# Preserve dragged object's local position during active drag
+			for i in range(incoming.size()):
+				if str(incoming[i].get("id", "")) == held_entity_id:
+					for local_ent in entities_data:
+						if str(local_ent.get("id", "")) == held_entity_id:
+							incoming[i]["position"] = local_ent["position"]
+							break
+					break
+		entities_data = incoming
 
 	if state.has("player"):
 		var p: Dictionary = state["player"]
-		if p.has("cursor_pos"):
-			caretaker_cursor = Vector2(float(p["cursor_pos"].get("x", 8.0)), float(p["cursor_pos"].get("y", 6.0)))
-		is_caretaker_touching = bool(p.get("is_touching", false))
-		pointed_entity_id = str(p.get("pointed_entity_id", ""))
+		if not is_dragging and not is_caretaker_touching:
+			if p.has("cursor_pos"):
+				caretaker_cursor = Vector2(float(p["cursor_pos"].get("x", 8.0)), float(p["cursor_pos"].get("y", 6.0)))
+			is_caretaker_touching = bool(p.get("is_touching", false))
+		var raw_pointed = p.get("pointed_entity_id")
+		if raw_pointed == null or str(raw_pointed) == "<null>" or str(raw_pointed) == "":
+			pointed_entity_id = ""
+		else:
+			pointed_entity_id = str(raw_pointed)
 
 	if state.has("mochling") and mochling_node:
 		mochling_node.update_from_state(state["mochling"], is_caretaker_touching)
 
 	queue_redraw()
+	_update_debug_hud()
 
 
-func _sim_to_screen(p: Vector2) -> Vector2:
+# Unified world <-> screen coordinate transforms (single source of truth)
+func sim_to_screen(p: Vector2) -> Vector2:
 	return terrarium_origin + p * meter_to_pixels
 
 
-func _screen_to_sim(p: Vector2) -> Vector2:
+func screen_to_sim(p: Vector2) -> Vector2:
 	return (p - terrarium_origin) / meter_to_pixels
+
+
+func _sim_to_screen(p: Vector2) -> Vector2:
+	return sim_to_screen(p)
+
+
+func _screen_to_sim(p: Vector2) -> Vector2:
+	return screen_to_sim(p)
 
 
 func _get_ent_pos(ent: Dictionary) -> Vector2:
@@ -142,12 +243,28 @@ func _get_ent_pos(ent: Dictionary) -> Vector2:
 	return Vector2(float(p.get("x", 0.0)), float(p.get("y", 0.0)))
 
 
-func _find_entity_at(sim_pos: Vector2, radius_thresh: float = 0.8) -> Dictionary:
+func _find_entity_at(sim_pos: Vector2, radius_thresh: float = 0.9) -> Dictionary:
+	var best_ent: Dictionary = {}
+	var best_dist: float = radius_thresh
 	for ent in entities_data:
 		var p := _get_ent_pos(ent)
-		if sim_pos.distance_to(p) <= radius_thresh:
-			return ent
-	return {}
+		var d := sim_pos.distance_to(p)
+		if d < best_dist:
+			best_dist = d
+			best_ent = ent
+	return best_ent
+
+
+func _update_debug_hud() -> void:
+	if not input_telemetry_label:
+		return
+	var drag_text := held_entity_id if (is_dragging and held_entity_id != "") else "none"
+	var touch_text := "ON" if is_caretaker_touching else "OFF"
+	var point_text := pointed_entity_id if (pointed_entity_id != "" and pointed_entity_id != "<null>") else "none"
+	input_telemetry_label.text = "🎯 Pointer: (%.2f, %.2f)m | Dragging: %s | Touch: %s | Pointed: %s" % [
+		caretaker_cursor.x, caretaker_cursor.y, drag_text, touch_text, point_text
+	]
+
 
 
 func _draw() -> void:

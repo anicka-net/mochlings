@@ -89,6 +89,13 @@ To validate Godot 4 frontend scripts and scene loading headlessly (verifies exit
 godot --headless --path terrarium --quit
 ```
 
+### In-Engine Pointer Playtest Validation
+To execute automated end-to-end playtest validation of real Godot pointer interactions (verifying cursor following, dragging red circle A->B with backend position confirmation, click-and-hold touch state, and right-click pointing highlight / clearing) via Xvfb:
+```bash
+./scripts/run_playtest_validation.sh
+```
+This script runs `terrarium/scripts/playtest_validator.gd`, verifies assertions against the live backend protocol, and records visual screenshots in `terrarium/saves/playtest_*.png`.
+
 ### Strict Checkpoint Requirement
 `TerrariumSession` strictly requires the trained MVP-0.7b bridge checkpoint (`checkpoints/grounding/childes_mvp07b_bridge.pt`). If the file is missing, the server fails loudly on startup with an explicit `FileNotFoundError` and terminates cleanly—never silently falling back to untrained random weights.
 
