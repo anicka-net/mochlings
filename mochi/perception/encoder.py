@@ -27,6 +27,8 @@ class EncodedSensoryBatch:
     entity_mask: torch.Tensor     # (batch_size, max_entities) - bool (True = valid entity)
     body_vector: torch.Tensor     # (batch_size, 4) - float32
     working_vector: torch.Tensor  # (batch_size, 21) - float32
+    caretaker_vector: torch.Tensor  # (batch_size, 18) - float32
+    caretaker_mask: torch.Tensor    # (batch_size, 1) - bool
     slot_to_entity_id: List[List[Optional[str]]]  # [batch_idx][slot_idx] -> entity_id or None
 
 
@@ -68,6 +70,8 @@ class SensoryEncoder:
         entity_mask = torch.zeros((batch_size, max_ent), dtype=torch.bool)
         body_vectors = torch.zeros((batch_size, 4), dtype=torch.float32)
         working_vectors = torch.zeros((batch_size, 21), dtype=torch.float32)
+        caretaker_vectors = torch.zeros((batch_size, 18), dtype=torch.float32)
+        caretaker_masks = torch.zeros((batch_size, 1), dtype=torch.bool)
 
         slot_mappings: List[List[Optional[str]]] = []
 
@@ -100,6 +104,17 @@ class SensoryEncoder:
 
             slot_mappings.append(slots)
 
+            if hasattr(obs, "caretaker") and obs.caretaker is not None and getattr(obs.caretaker, "present", False):
+                caretaker_masks[b_idx, 0] = True
+                caretaker_vectors[b_idx] = torch.tensor(
+                    obs.caretaker.to_vector(
+                        max_entities=self.max_entities,
+                        max_distance=self.max_distance,
+                        slot_mappings=slots,
+                    ),
+                    dtype=torch.float32,
+                )
+
         return EncodedSensoryBatch(
             shape_ids=shape_ids,
             color_ids=color_ids,
@@ -107,5 +122,7 @@ class SensoryEncoder:
             entity_mask=entity_mask,
             body_vector=body_vectors,
             working_vector=working_vectors,
+            caretaker_vector=caretaker_vectors,
+            caretaker_mask=caretaker_masks,
             slot_to_entity_id=slot_mappings,
         )

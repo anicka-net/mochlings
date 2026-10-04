@@ -75,6 +75,8 @@ class SensorimotorTrainer:
         trainable_modules = [
             self.brain.body_projector,
             self.brain.entity_projector,
+            self.brain.caretaker_projector,
+            self.brain.working_projector,
             self.brain.memory_projector,
             self.brain.verb_head,
             self.brain.target_query_proj,

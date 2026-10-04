@@ -3,6 +3,7 @@ extends Node
 signal connected()
 signal disconnected()
 signal world_state_updated(state: Dictionary)
+signal player_ack_received(ack: Dictionary)
 
 @export var host: String = "127.0.0.1"
 @export var port: int = 8765
@@ -18,6 +19,8 @@ func _ready() -> void:
 
 
 func _connect_to_server() -> void:
+	if _tcp.get_status() != StreamPeerTCP.STATUS_NONE:
+		_tcp.disconnect_from_host()
 	_tcp.connect_to_host(host, port)
 
 
@@ -56,8 +59,12 @@ func _process(delta: float) -> void:
 
 func _parse_and_emit(line: String) -> void:
 	var parsed = JSON.parse_string(line)
-	if parsed is Dictionary and parsed.has("tick"):
-		world_state_updated.emit(parsed)
+	if parsed is Dictionary:
+		var type: String = str(parsed.get("type", ""))
+		if type == "player_ack":
+			player_ack_received.emit(parsed)
+		elif type == "world_state" or parsed.has("tick"):
+			world_state_updated.emit(parsed)
 
 
 func send_command(cmd: Dictionary) -> void:

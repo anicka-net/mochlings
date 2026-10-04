@@ -9,7 +9,7 @@ from mochi.brain.base import BrainInterface
 from mochi.core.entities import ColorType, ShapeType
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.engram import Engram, build_retrieval_key
-from mochi.perception.observation import Observation, PerceivedEntity
+from mochi.perception.observation import CaretakerGesture, Observation, PerceivedEntity
 
 
 class InformationLimitedTeacher:
@@ -67,6 +67,7 @@ class InformationLimitedTeacher:
         entities = observation.perceived_entities
         mem_list = memories or []
         working = getattr(observation, "working_state", None)
+        caretaker = getattr(observation, "caretaker", None)
 
         # 1. Severe Fatigue Priority -> Rest
         if body.fatigue >= self.fatigue_threshold:
@@ -75,6 +76,14 @@ class InformationLimitedTeacher:
                 {"reason": "fatigue_rest", "fatigue": body.fatigue},
             )
 
+        # 2. Caretaker Touch Response -> Soothe and pause
+        if caretaker is not None and caretaker.present:
+            if caretaker.gesture_type == CaretakerGesture.TOUCH or caretaker.touch_contact:
+                return (
+                    Action(verb=ActionVerb.WAIT, target_id=None),
+                    {"reason": "caretaker_touch_soothe"},
+                )
+
         if not entities:
             # Nothing visible -> Wait or look around
             return (
@@ -82,7 +91,18 @@ class InformationLimitedTeacher:
                 {"reason": "no_entities_visible"},
             )
 
-        # 2. Evaluate entities against episodic memory
+        # Identify pointed entity if caretaker is pointing
+        pointed_entity: Optional[PerceivedEntity] = None
+        if caretaker is not None and caretaker.present:
+            if caretaker.pointed_entity_slot is not None and 0 <= caretaker.pointed_entity_slot < len(entities):
+                pointed_entity = entities[caretaker.pointed_entity_slot]
+            elif caretaker.pointed_entity_id:
+                for e in entities:
+                    if e.id == caretaker.pointed_entity_id:
+                        pointed_entity = e
+                        break
+
+        # 3. Evaluate entities against episodic memory
         useful_entities: List[PerceivedEntity] = []
         harmful_entities: List[PerceivedEntity] = []
         unknown_entities: List[PerceivedEntity] = []
@@ -105,11 +125,15 @@ class InformationLimitedTeacher:
             else:
                 unknown_entities.append(ent)
 
-        # 3. Decision Path: High Hunger
+        # 4. Decision Path: High Hunger
         if body.hunger >= self.hunger_threshold:
             if useful_entities:
-                # Target closest known useful entity
-                target = min(useful_entities, key=lambda e: e.distance)
+                # Target pointed useful entity if available, otherwise closest known useful
+                if pointed_entity in useful_entities:
+                    target = pointed_entity
+                else:
+                    target = min(useful_entities, key=lambda e: e.distance)
+
                 if target.distance <= self.eating_range:
                     return (
                         Action(verb=ActionVerb.EAT, target_id=target.id),
@@ -123,7 +147,11 @@ class InformationLimitedTeacher:
 
             # No known useful entity: explore unknown candidate if available
             if unknown_entities:
-                target = min(unknown_entities, key=lambda e: e.distance)
+                if pointed_entity in unknown_entities:
+                    target = pointed_entity
+                else:
+                    target = min(unknown_entities, key=lambda e: e.distance)
+
                 if target.distance <= self.contact_threshold:
                     # In contact range of unknown entity when hungry:
                     # First inspect (LOOK). If already inspected in working memory, take cautious exploratory sample (EAT).
@@ -161,7 +189,20 @@ class InformationLimitedTeacher:
                     {"reason": "known_harmful_retreat", "target_id": nearest_harm.id},
                 )
 
-        # 4. Decision Path: Satiated / Low Hunger -> Curiosity & Play
+        # 5. Decision Path: Satiated / Low Hunger -> Curiosity & Play
+        if pointed_entity is not None and pointed_entity not in harmful_entities:
+            target = pointed_entity
+            if target.distance > self.contact_threshold:
+                return (
+                    Action(verb=ActionVerb.APPROACH, target_id=target.id),
+                    {"reason": "caretaker_pointed_approach", "target_id": target.id},
+                )
+            else:
+                return (
+                    Action(verb=ActionVerb.LOOK, target_id=target.id),
+                    {"reason": "caretaker_pointed_inspect", "target_id": target.id},
+                )
+
         if unknown_entities:
             target = min(unknown_entities, key=lambda e: e.distance)
             if target.distance > self.contact_threshold:

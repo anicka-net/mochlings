@@ -7,7 +7,7 @@ import json
 from typing import Any, Dict, List, Optional, Union
 
 
-PROTOCOL_VERSION = "1.0"
+PROTOCOL_VERSION = "1.1"
 
 
 def decode_perceptual_features(features: Any) -> str:
@@ -89,7 +89,11 @@ class CaretakerView:
 
     cursor_pos: Dict[str, float] = field(default_factory=lambda: {"x": 8.0, "y": 6.0})
     is_touching: bool = False
+    touch_contact: bool = False
     pointed_entity_id: Optional[str] = None
+    held_entity_id: Optional[str] = None
+    gesture: str = "none"
+    last_applied_player_seq: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -127,6 +131,8 @@ class WorldState:
     entities: List[EntityView]
     mochling: MochlingStateView
     player: CaretakerView
+    last_applied_player_seq: int = 0
+    type: str = "world_state"
     debug_telemetry: Optional[DebugTelemetryView] = None
     recent_engrams: List[Dict[str, Any]] = field(default_factory=list)
     protocol_version: str = PROTOCOL_VERSION
@@ -150,10 +156,28 @@ class WorldState:
             entities=[EntityView(**e) for e in data["entities"]],
             mochling=MochlingStateView(**data["mochling"]),
             player=CaretakerView(**data["player"]),
+            last_applied_player_seq=int(data.get("last_applied_player_seq", 0)),
+            type=str(data.get("type", "world_state")),
             debug_telemetry=DebugTelemetryView(**data["debug_telemetry"]) if data.get("debug_telemetry") else None,
             recent_engrams=data.get("recent_engrams", []),
             protocol_version=str(data.get("protocol_version", PROTOCOL_VERSION)),
         )
+
+
+@dataclass
+class PlayerAck:
+    """Acknowledgement of an applied player interaction command."""
+
+    last_applied_player_seq: int
+    type: str = "player_ack"
+    status: str = "ok"
+    command: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict())
 
 
 # --- Player Commands ---
@@ -161,12 +185,14 @@ class WorldState:
 @dataclass
 class PointAtCommand:
     entity_id: Optional[str] = None
+    player_seq: int = 0
     command: str = "point_at"
 
 
 @dataclass
 class TouchMochlingCommand:
     is_touching: bool = False
+    player_seq: int = 0
     command: str = "touch_mochling"
 
 
@@ -175,6 +201,7 @@ class MoveObjectCommand:
     entity_id: str
     x: float
     y: float
+    player_seq: int = 0
     command: str = "move_object"
 
 
@@ -182,7 +209,43 @@ class MoveObjectCommand:
 class MovePointerCommand:
     x: float
     y: float
+    player_seq: int = 0
     command: str = "move_pointer"
+
+
+@dataclass
+class MoveHandCommand:
+    x: float
+    y: float
+    player_seq: int = 0
+    command: str = "move_hand"
+
+
+@dataclass
+class BeginGrabCommand:
+    entity_id: str
+    player_seq: int = 0
+    command: str = "begin_grab"
+    x: Optional[float] = None
+    y: Optional[float] = None
+
+
+@dataclass
+class MoveGrabbedCommand:
+    entity_id: str
+    x: float
+    y: float
+    player_seq: int = 0
+    command: str = "move_grabbed"
+
+
+@dataclass
+class EndGrabCommand:
+    entity_id: str
+    x: float
+    y: float
+    player_seq: int = 0
+    command: str = "end_grab"
 
 
 @dataclass
@@ -192,45 +255,53 @@ class SpawnObjectCommand:
     color: str  # "red", "blue", "green", "yellow"
     x: float
     y: float
+    player_seq: int = 0
     command: str = "spawn_object"
 
 
 @dataclass
 class PauseCommand:
+    player_seq: int = 0
     command: str = "pause"
 
 
 @dataclass
 class ResumeCommand:
+    player_seq: int = 0
     command: str = "resume"
 
 
 @dataclass
 class StepCommand:
+    player_seq: int = 0
     command: str = "step"
 
 
 @dataclass
 class SetSpeedCommand:
     speed: float = 1.0
+    player_seq: int = 0
     command: str = "set_speed"
 
 
 @dataclass
 class SaveWorldCommand:
     filepath: Optional[str] = None
+    player_seq: int = 0
     command: str = "save_world"
 
 
 @dataclass
 class LoadWorldCommand:
     filepath: Optional[str] = None
+    player_seq: int = 0
     command: str = "load_world"
 
 
 @dataclass
 class ResetWorldCommand:
     seed: Optional[int] = None
+    player_seq: int = 0
     command: str = "reset_world"
 
 
@@ -239,6 +310,10 @@ PlayerCommand = Union[
     TouchMochlingCommand,
     MoveObjectCommand,
     MovePointerCommand,
+    MoveHandCommand,
+    BeginGrabCommand,
+    MoveGrabbedCommand,
+    EndGrabCommand,
     SpawnObjectCommand,
     PauseCommand,
     ResumeCommand,
@@ -269,11 +344,40 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         raise ValueError("Command payload must be a JSON object containing a 'command' key")
 
     cmd = data["command"]
+    seq = int(data.get("player_seq", 0))
 
     if cmd == "point_at":
-        return PointAtCommand(entity_id=data.get("entity_id"))
+        return PointAtCommand(entity_id=data.get("entity_id"), player_seq=seq)
     elif cmd == "touch_mochling":
-        return TouchMochlingCommand(is_touching=bool(data.get("is_touching", False)))
+        return TouchMochlingCommand(is_touching=bool(data.get("is_touching", False)), player_seq=seq)
+    elif cmd == "begin_grab":
+        if "entity_id" not in data:
+            raise ValueError("begin_grab requires 'entity_id'")
+        x_val = float(data["x"]) if "x" in data and data["x"] is not None else None
+        y_val = float(data["y"]) if "y" in data and data["y"] is not None else None
+        return BeginGrabCommand(entity_id=str(data["entity_id"]), player_seq=seq, x=x_val, y=y_val)
+    elif cmd == "move_grabbed":
+        if "entity_id" not in data or "x" not in data or "y" not in data:
+            raise ValueError("move_grabbed requires 'entity_id', 'x', and 'y'")
+        return MoveGrabbedCommand(
+            entity_id=str(data["entity_id"]),
+            x=float(data["x"]),
+            y=float(data["y"]),
+            player_seq=seq,
+        )
+    elif cmd == "end_grab":
+        if "entity_id" not in data or "x" not in data or "y" not in data:
+            raise ValueError("end_grab requires 'entity_id', 'x', and 'y'")
+        return EndGrabCommand(
+            entity_id=str(data["entity_id"]),
+            x=float(data["x"]),
+            y=float(data["y"]),
+            player_seq=seq,
+        )
+    elif cmd == "move_hand":
+        if "x" not in data or "y" not in data:
+            raise ValueError("move_hand requires 'x' and 'y'")
+        return MoveHandCommand(x=float(data["x"]), y=float(data["y"]), player_seq=seq)
     elif cmd == "move_object":
         if "entity_id" not in data or "x" not in data or "y" not in data:
             raise ValueError("move_object requires 'entity_id', 'x', and 'y'")
@@ -281,11 +385,12 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
             entity_id=str(data["entity_id"]),
             x=float(data["x"]),
             y=float(data["y"]),
+            player_seq=seq,
         )
     elif cmd == "move_pointer":
         if "x" not in data or "y" not in data:
             raise ValueError("move_pointer requires 'x' and 'y'")
-        return MovePointerCommand(x=float(data["x"]), y=float(data["y"]))
+        return MovePointerCommand(x=float(data["x"]), y=float(data["y"]), player_seq=seq)
     elif cmd == "spawn_object":
         for k in ["kind", "shape", "color", "x", "y"]:
             if k not in data:
@@ -296,21 +401,22 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
             color=str(data["color"]),
             x=float(data["x"]),
             y=float(data["y"]),
+            player_seq=seq,
         )
     elif cmd == "pause":
-        return PauseCommand()
+        return PauseCommand(player_seq=seq)
     elif cmd == "resume":
-        return ResumeCommand()
+        return ResumeCommand(player_seq=seq)
     elif cmd == "step":
-        return StepCommand()
+        return StepCommand(player_seq=seq)
     elif cmd == "set_speed":
-        return SetSpeedCommand(speed=float(data.get("speed", 1.0)))
+        return SetSpeedCommand(speed=float(data.get("speed", 1.0)), player_seq=seq)
     elif cmd == "save_world":
-        return SaveWorldCommand(filepath=data.get("filepath"))
+        return SaveWorldCommand(filepath=data.get("filepath"), player_seq=seq)
     elif cmd == "load_world":
-        return LoadWorldCommand(filepath=data.get("filepath"))
+        return LoadWorldCommand(filepath=data.get("filepath"), player_seq=seq)
     elif cmd == "reset_world":
         seed = int(data["seed"]) if data.get("seed") is not None else None
-        return ResetWorldCommand(seed=seed)
+        return ResetWorldCommand(seed=seed, player_seq=seq)
     else:
         raise ValueError(f"Unknown command: '{cmd}'")

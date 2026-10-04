@@ -20,14 +20,19 @@ from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.persistence import TerrariumSaveManager
 from mochi.terrarium.protocol import (
+    BeginGrabCommand,
     CaretakerView,
     DebugTelemetryView,
+    EndGrabCommand,
     EntityView,
     LoadWorldCommand,
     MochlingStateView,
+    MoveGrabbedCommand,
+    MoveHandCommand,
     MoveObjectCommand,
     MovePointerCommand,
     PauseCommand,
+    PlayerAck,
     PlayerCommand,
     PointAtCommand,
     ResetWorldCommand,
@@ -89,6 +94,7 @@ class TerrariumSession:
         self.simulation_time: float = 0.0
         self.latest_written_engram_id: Optional[str] = None
         self.last_decision_latency_ms: float = 0.0
+        self.last_applied_player_seq: int = 0
 
         # 7. Session Telemetry Logging
         self.log_session = log_session
@@ -116,6 +122,7 @@ class TerrariumSession:
         self.simulation_time = 0.0
         self.latest_written_engram_id = None
         self.last_decision_latency_ms = 0.0
+        self.last_applied_player_seq = 0
         return self.get_world_state()
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
@@ -125,21 +132,85 @@ class TerrariumSession:
         else:
             cmd = cmd_input
 
-        if isinstance(cmd, PointAtCommand):
-            self.habitat.set_caretaker_presence(pointed_entity_id=cmd.entity_id)
-            return {"status": "ok", "pointed_entity_id": cmd.entity_id}
+        seq = getattr(cmd, "player_seq", 0)
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+
+        if isinstance(cmd, BeginGrabCommand):
+            ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
+            return {
+                "type": "player_ack",
+                "status": "ok" if ok else "error",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "begin_grab",
+                "entity_id": cmd.entity_id,
+            }
+
+        elif isinstance(cmd, MoveGrabbedCommand):
+            ok = self.habitat.move_grabbed(cmd.entity_id, cmd.x, cmd.y, seq=seq)
+            return {
+                "type": "player_ack",
+                "status": "ok" if ok else "error",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "move_grabbed",
+                "entity_id": cmd.entity_id,
+            }
+
+        elif isinstance(cmd, EndGrabCommand):
+            ok = self.habitat.end_grab(cmd.entity_id, cmd.x, cmd.y, seq=seq)
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "end_grab",
+                "entity_id": cmd.entity_id,
+            }
+
+        elif isinstance(cmd, MoveHandCommand):
+            self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "move_hand",
+            }
+
+        elif isinstance(cmd, PointAtCommand):
+            self.habitat.point_at(cmd.entity_id, seq=seq)
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "point_at",
+                "pointed_entity_id": cmd.entity_id,
+            }
 
         elif isinstance(cmd, TouchMochlingCommand):
-            self.habitat.set_caretaker_presence(is_touching=cmd.is_touching)
-            return {"status": "ok", "is_touching": cmd.is_touching}
+            self.habitat.touch_mochling(cmd.is_touching, seq=seq)
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "touch_mochling",
+                "is_touching": cmd.is_touching,
+            }
 
         elif isinstance(cmd, MoveObjectCommand):
             ok = self.habitat.move_entity(cmd.entity_id, cmd.x, cmd.y)
-            return {"status": "ok" if ok else "entity_not_found"}
+            return {
+                "type": "player_ack",
+                "status": "ok" if ok else "entity_not_found",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "move_object",
+            }
 
         elif isinstance(cmd, MovePointerCommand):
-            self.habitat.set_caretaker_presence(cursor_x=cmd.x, cursor_y=cmd.y)
-            return {"status": "ok"}
+            self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "move_pointer",
+            }
 
         elif isinstance(cmd, SpawnObjectCommand):
             eid = self.habitat.spawn_entity(
@@ -149,24 +220,30 @@ class TerrariumSession:
                 x=cmd.x,
                 y=cmd.y,
             )
-            return {"status": "ok", "entity_id": eid}
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "spawn_object",
+                "entity_id": eid,
+            }
 
         elif isinstance(cmd, PauseCommand):
             self.set_paused(True)
-            return {"status": "ok", "is_paused": True}
+            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "is_paused": True}
 
         elif isinstance(cmd, ResumeCommand):
             self.set_paused(False)
-            return {"status": "ok", "is_paused": False}
+            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "is_paused": False}
 
         elif isinstance(cmd, StepCommand):
             # Single-step while paused
             state = self.step(force_step=True)
-            return {"status": "ok", "tick": state.tick}
+            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "tick": state.tick}
 
         elif isinstance(cmd, SetSpeedCommand):
             self.set_speed(cmd.speed)
-            return {"status": "ok", "speed": self.speed_multiplier}
+            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "speed": self.speed_multiplier}
 
         elif isinstance(cmd, SaveWorldCommand):
             path = cmd.filepath or f"saves/terrarium_seed{self.seed}.json"
@@ -182,7 +259,7 @@ class TerrariumSession:
                 is_paused=self.is_paused,
                 speed_multiplier=self.speed_multiplier,
             )
-            return {"status": "ok", "saved_path": str(saved_path)}
+            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
 
         elif isinstance(cmd, LoadWorldCommand):
             path = cmd.filepath or f"saves/terrarium_seed{self.seed}.json"
@@ -202,11 +279,11 @@ class TerrariumSession:
                 self.is_paused = bool(load_meta["is_paused"])
             if "speed_multiplier" in load_meta and load_meta["speed_multiplier"] is not None:
                 self.speed_multiplier = float(load_meta["speed_multiplier"])
-            return {"status": "ok", "loaded_path": str(path), "tick": self.habitat.tick}
+            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "loaded_path": str(path), "tick": self.habitat.tick}
 
         elif isinstance(cmd, ResetWorldCommand):
             self.reset_world(seed=cmd.seed)
-            return {"status": "ok", "seed": self.seed}
+            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None
 
@@ -218,14 +295,7 @@ class TerrariumSession:
         start_time = time.perf_counter()
 
         # 1. Sense world
-        current_obs = self.habitat.get_observation(attended_target_id=self.habitat.pointed_entity_id)
-        current_obs = Observation(
-            body_state=current_obs.body_state,
-            perceived_entities=current_obs.perceived_entities,
-            attended_target_id=current_obs.attended_target_id,
-            tick=current_obs.tick,
-            working_state=self.habitat.working_state,
-        )
+        current_obs = self.habitat.get_observation()
 
         # 2. Neural Forward & Action Probabilities
         probs_info = self.brain.get_action_probabilities(current_obs)
@@ -334,10 +404,19 @@ class TerrariumSession:
         )
 
         # Caretaker view
+        gesture_str = (
+            self.habitat.caretaker_gesture.value
+            if hasattr(self.habitat.caretaker_gesture, "value")
+            else str(self.habitat.caretaker_gesture)
+        )
         player_view = CaretakerView(
             cursor_pos={"x": round(self.habitat.caretaker_pos.x, 3), "y": round(self.habitat.caretaker_pos.y, 3)},
             is_touching=self.habitat.is_caretaker_touching,
+            touch_contact=self.habitat.is_caretaker_touching,
             pointed_entity_id=self.habitat.pointed_entity_id,
+            held_entity_id=self.habitat.held_entity_id,
+            gesture=gesture_str,
+            last_applied_player_seq=self.habitat.last_applied_player_seq,
         )
 
         # Science debug telemetry
@@ -388,6 +467,8 @@ class TerrariumSession:
             entities=entities_views,
             mochling=mochling_view,
             player=player_view,
+            last_applied_player_seq=self.habitat.last_applied_player_seq,
+            type="world_state",
             debug_telemetry=debug_view,
             recent_engrams=recent_engrams,
         )
