@@ -7,6 +7,8 @@ var target_sim_pos := Vector2(3.5, 3.5)
 var current_pos := Vector2.ZERO
 var target_heading: float = 0.0
 var current_heading: float = 0.0
+var current_velocity := Vector2.ZERO
+var motor_mode: String = "stopped"
 
 # Phenotype parameters from protocol
 var body_scale: float = 1.0
@@ -21,6 +23,7 @@ var eye_color := Color("#2B2D42")
 
 # Internal state
 var current_action_verb: String = "wait"
+var action_status: String = "success"
 var is_touching: bool = false
 var fatigue_level: float = 0.0
 var hunger_level: float = 0.0
@@ -31,7 +34,9 @@ var _blink_timer: float = 0.0
 var _is_blinking: bool = false
 var _waddle_phase: float = 0.0
 var _is_moving: bool = false
-var _action_icon_timer: float = 0.0
+var _head_tilt: float = 0.0
+var _recoil_timer: float = 0.0
+var _munch_particles: Array = []
 
 
 func _ready() -> void:
@@ -49,6 +54,9 @@ func set_touching(touching: bool) -> void:
 func _process(delta: float) -> void:
 	_anim_time += delta
 	
+	if _recoil_timer > 0.0:
+		_recoil_timer = maxf(0.0, _recoil_timer - delta)
+
 	# Smoothly interpolate position towards target using TerrariumView's unified coordinate transform
 	var terrarium_view = get_parent()
 	var dest_pixels: Vector2
@@ -58,19 +66,49 @@ func _process(delta: float) -> void:
 		dest_pixels = target_sim_pos * 58.0
 
 	var dist := current_pos.distance_to(dest_pixels)
-	_is_moving = dist > 2.0
-	
-	current_pos = current_pos.lerp(dest_pixels, clampf(delta * 7.0, 0.0, 1.0))
+	var vel_mag := current_velocity.length()
+	_is_moving = vel_mag > 0.05 or dist > 1.5
+
+	# Smooth continuous trajectory: combination of proportional lerp and minimum linear tracking
+	var follow_factor := clampf(delta * 10.0, 0.0, 1.0)
+	current_pos = current_pos.lerp(dest_pixels, follow_factor)
+	current_pos = current_pos.move_toward(dest_pixels, delta * 30.0)
 	position = current_pos
 
 	# Smoothly interpolate heading
-	current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 8.0, 0.0, 1.0))
+	current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 9.0, 0.0, 1.0))
 
-	# Waddle animation when moving
+	# Velocity-driven waddle animation
 	if _is_moving:
-		_waddle_phase += delta * 12.0
+		var speed_rate := 12.0 if vel_mag <= 0.05 else clampf(vel_mag * 15.0, 8.0, 20.0)
+		_waddle_phase += delta * speed_rate
 	else:
-		_waddle_phase = move_toward(_waddle_phase, 0.0, delta * 6.0)
+		_waddle_phase = move_toward(_waddle_phase, 0.0, delta * 8.0)
+
+	# Head stabilization: head counter-rotates body waddle tilt to keep gaze steady
+	var waddle_tilt := sin(_waddle_phase) * 0.12 if _is_moving else 0.0
+	_head_tilt = lerp_angle(_head_tilt, -waddle_tilt * 0.65, clampf(delta * 8.0, 0.0, 1.0))
+
+	# Update munch particles if eating
+	if current_action_verb == "eat":
+		if randf() < delta * 12.0:
+			_munch_particles.append({
+				"pos": Vector2(randf_range(-6.0, 6.0), 2.0),
+				"vel": Vector2(randf_range(-15.0, 15.0), randf_range(-20.0, 5.0)),
+				"life": 0.45,
+				"max_life": 0.45,
+				"color": Color("#FFE066").lerp(Color("#FF9AA2"), randf()),
+			})
+	
+	# Age munch particles
+	var surviving_particles: Array = []
+	for p in _munch_particles:
+		p["life"] -= delta
+		p["pos"] += p["vel"] * delta
+		p["vel"].y += 40.0 * delta # gentle gravity
+		if p["life"] > 0.0:
+			surviving_particles.append(p)
+	_munch_particles = surviving_particles
 
 	# Blinking logic (blink every 3.5 - 5 seconds)
 	_blink_timer += delta
@@ -92,8 +130,21 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	if moch_data.has("heading"):
 		target_heading = float(moch_data["heading"])
 
+	if moch_data.has("velocity"):
+		var v: Dictionary = moch_data["velocity"]
+		current_velocity = Vector2(float(v.get("x", 0.0)), float(v.get("y", 0.0)))
+
+	if moch_data.has("motor_mode"):
+		motor_mode = str(moch_data["motor_mode"])
+
 	if moch_data.has("action"):
 		current_action_verb = str(moch_data["action"].get("verb", "wait"))
+
+	if moch_data.has("action_status"):
+		var new_status := str(moch_data["action_status"])
+		if new_status in ["rejected", "illegal"] and action_status != new_status:
+			_recoil_timer = 0.55
+		action_status = new_status
 
 	if moch_data.has("body"):
 		var b: Dictionary = moch_data["body"]
@@ -120,18 +171,25 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 
 
 func _draw() -> void:
-	# Calculate breathing squish and waddle tilt
+	# Calculate breathing squish, waddle tilt, and recoil offset
 	var breath: float = sin(_anim_time * 2.8) * 0.03
 	var waddle_tilt: float = sin(_waddle_phase) * 0.12
 	var waddle_hop: float = absf(sin(_waddle_phase)) * 4.0
 
-	var root_offset := Vector2(0, -waddle_hop)
+	var recoil_offset := Vector2.ZERO
+	if _recoil_timer > 0.0:
+		var recoil_norm := _recoil_timer / 0.55
+		recoil_offset = Vector2(-sin(current_heading) * 6.0, -cos(current_heading) * 6.0) * recoil_norm
+
+	var root_offset := Vector2(0, -waddle_hop) + recoil_offset
 
 	# 1. Soft Shadow under creature
 	_draw_ellipse(Vector2(0, 18), 24.0 * body_scale, 8.0 * body_scale, Color(0.0, 0.0, 0.0, 0.20))
 
 	# 2. Tail (rendered behind body)
 	var tail_wiggle: float = sin(_anim_time * 4.0) * 4.0
+	if _is_moving:
+		tail_wiggle += sin(_waddle_phase) * 6.0
 	var tail_pos := root_offset + Vector2(-18.0 * body_scale, 2.0 + tail_wiggle)
 	if tail_shape == "curled":
 		_draw_ellipse(tail_pos, 7.0, 10.0, accent_color)
@@ -140,8 +198,8 @@ func _draw() -> void:
 		_draw_circle_shape(tail_pos + Vector2(2, 0), 5.0 * body_scale, base_color)
 
 	# 3. Waddling Feet
-	var foot_l_y: float = 14.0 + sin(_waddle_phase) * 3.0
-	var foot_r_y: float = 14.0 - sin(_waddle_phase) * 3.0
+	var foot_l_y: float = 14.0 + sin(_waddle_phase) * 4.0
+	var foot_r_y: float = 14.0 - sin(_waddle_phase) * 4.0
 	_draw_ellipse(root_offset + Vector2(-10.0, foot_l_y), 7.0, 5.0, accent_color)
 	_draw_ellipse(root_offset + Vector2(10.0, foot_r_y), 7.0, 5.0, accent_color)
 
@@ -152,17 +210,18 @@ func _draw() -> void:
 	# Subtle bottom belly shading
 	_draw_ellipse(root_offset + Vector2(0, 8), body_w * 0.8, body_h * 0.5, accent_color.lerp(base_color, 0.65))
 
-	# 5. Chibi Head (Slightly larger, overlapping front/top)
+	# 5. Chibi Head (With stabilized posture)
 	var head_center := root_offset + Vector2(0, -12.0)
 	var head_radius := 20.0 * head_scale
 	var head_w := head_radius * (1.0 - breath * 0.5)
 	var head_h := head_radius * (1.0 + breath * 0.5)
 	_draw_ellipse(head_center, head_w, head_h, base_color)
 
-	# 6. Ears / Tufts on top of head
+	# 6. Ears / Tufts on top of head (perk forward when LOOK)
 	var ear_dist: float = 12.0 * head_scale
-	var ear_l_pos := head_center + Vector2(-ear_dist, -head_h * 0.8)
-	var ear_r_pos := head_center + Vector2(ear_dist, -head_h * 0.8)
+	var ear_perk: float = -3.0 if current_action_verb == "look" else 0.0
+	var ear_l_pos := head_center + Vector2(-ear_dist, -head_h * 0.8 + ear_perk)
+	var ear_r_pos := head_center + Vector2(ear_dist, -head_h * 0.8 + ear_perk)
 	var ear_twitch: float = sin(_anim_time * 5.0) * 1.5 if is_touching else 0.0
 
 	if ear_shape == "round":
@@ -200,9 +259,15 @@ func _draw() -> void:
 	var eye_rad := 4.8 * eye_scale
 
 	if _is_blinking or fatigue_level > 0.85:
-		# Closed / sleepy curved arc eyes
+		# Sleepy / blinking arc
 		draw_arc(eye_l_pos, eye_rad, 0.1, PI - 0.1, 8, eye_color, 2.0)
 		draw_arc(eye_r_pos, eye_rad, 0.1, PI - 0.1, 8, eye_color, 2.0)
+	elif _recoil_timer > 0.0:
+		# Displeased / recoil squint (angled lines > <)
+		draw_line(eye_l_pos + Vector2(-3, -2), eye_l_pos + Vector2(3, 0), eye_color, 2.0)
+		draw_line(eye_l_pos + Vector2(-3, 2), eye_l_pos + Vector2(3, 0), eye_color, 2.0)
+		draw_line(eye_r_pos + Vector2(3, -2), eye_r_pos + Vector2(-3, 0), eye_color, 2.0)
+		draw_line(eye_r_pos + Vector2(3, 2), eye_r_pos + Vector2(-3, 0), eye_color, 2.0)
 	else:
 		# Open expressive eyes
 		_draw_circle_shape(eye_l_pos, eye_rad, eye_color)
@@ -214,30 +279,47 @@ func _draw() -> void:
 		_draw_circle_shape(eye_l_pos + Vector2(-1.2, 1.2), eye_rad * 0.18, Color.WHITE)
 		_draw_circle_shape(eye_r_pos + Vector2(-1.2, 1.2), eye_rad * 0.18, Color.WHITE)
 
-	# 9. Tiny cute mouth
+	# 9. Mouth (Chewing animation during EAT)
 	var mouth_pos := head_center + Vector2(0, 4.0)
 	if current_action_verb == "eat":
-		# Open happy munch mouth
-		_draw_circle_shape(mouth_pos, 2.5, eye_color)
+		var chew: float = absf(sin(_anim_time * 16.0)) * 2.5 + 1.5
+		_draw_ellipse(mouth_pos, 3.0, chew, eye_color)
+		# Draw active munch crumb particles
+		for p in _munch_particles:
+			var p_col: Color = p["color"]
+			p_col.a = clampf(p["life"] / p["max_life"], 0.0, 1.0)
+			draw_circle(mouth_pos + p["pos"], 2.0, p_col)
+	elif _recoil_timer > 0.0:
+		# Wobbly wavy line for rejection
+		draw_line(mouth_pos + Vector2(-3, 0), mouth_pos + Vector2(-1, 2), eye_color, 1.5)
+		draw_line(mouth_pos + Vector2(-1, 2), mouth_pos + Vector2(1, -1), eye_color, 1.5)
+		draw_line(mouth_pos + Vector2(1, -1), mouth_pos + Vector2(3, 1), eye_color, 1.5)
 	else:
 		# Tiny dot nose / soft cat mouth
 		draw_line(mouth_pos + Vector2(-2, 0), mouth_pos, eye_color, 1.5)
 		draw_line(mouth_pos, mouth_pos + Vector2(2, 0), eye_color, 1.5)
 
-	# 10. Action & Tactile Feedback Emotes
-	if is_touching:
-		# Neutral tactile physical contact feedback (soft touch glow, not emotional affection)
+	# 10. Emotes & Feedback
+	if _recoil_timer > 0.0:
+		# Displeased sweat drop
+		var sweat_pos := head_center + Vector2(16.0, -18.0)
+		draw_circle(sweat_pos, 3.5, Color("#48CAE4"))
+		draw_colored_polygon(PackedVector2Array([
+			sweat_pos + Vector2(-3.5, 0),
+			sweat_pos + Vector2(0, -6.0),
+			sweat_pos + Vector2(3.5, 0),
+		]), Color("#48CAE4"))
+	elif is_touching:
 		var touch_bounce: float = sin(_anim_time * 4.0) * 2.0
 		var touch_pos := head_center + Vector2(0.0, -30.0 - touch_bounce)
 		_draw_touch_glow(touch_pos, 6.0, Color("#FFEAA7"))
 	elif current_action_verb == "eat":
-		# Food sparkles
 		var spk := head_center + Vector2(16.0, -20.0)
 		_draw_sparkle(spk, 5.0, Color("#FFE066"))
 	elif current_action_verb == "look":
-		# Little curiosity bubble
 		var bubble := head_center + Vector2(0, -28.0)
 		_draw_circle_shape(bubble, 4.0, Color("#90E0EF"))
+		_draw_circle_shape(bubble + Vector2(-1.5, -1.5), 1.5, Color.WHITE)
 
 
 func _draw_circle_shape(center: Vector2, radius: float, color: Color) -> void:
@@ -254,7 +336,6 @@ func _draw_ellipse(center: Vector2, rx: float, ry: float, color: Color) -> void:
 
 
 func _draw_touch_glow(center: Vector2, size: float, color: Color) -> void:
-	# Subtle contact glow ring indicating gentle tactile touch
 	draw_arc(center, size, 0.0, TAU, 16, Color(color.r, color.g, color.b, 0.45), 1.5)
 	draw_circle(center, size * 0.4, color)
 

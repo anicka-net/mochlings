@@ -325,6 +325,89 @@ func _run_playtest() -> void:
 	assert(rb_after_stale.distance_to(Vector2(1.0, 1.0)) > 1.0, "Stale snapshot snapped entity back to old position!")
 	print("    [PASS] Stale snapshot safely rejected: entity position was preserved without snap-back.")
 
+	# =========================================================================
+	# TEST 7: Caretaker Supplies Shelf Drag-Drop Spawning
+	# =========================================================================
+	print("\n--- TEST 7: Caretaker Supplies Shelf Drag-Drop Spawning ---")
+	var initial_ent_count: int = terr.entities_data.size()
+	print("    Current habitat entity count: %d" % initial_ent_count)
+
+	# Click on Slot 0 (Sweet Berry) on the right shelf
+	var shelf_slot_0_pos := Vector2(terr.shelf_origin.x + 80.0, terr.shelf_origin.y + 100.0)
+	print("    Clicking shelf slot 0 at %s..." % shelf_slot_0_pos)
+	_send_motion(shelf_slot_0_pos)
+	await process_frame
+	_send_button(shelf_slot_0_pos, MOUSE_BUTTON_LEFT, true)
+	await process_frame
+	await process_frame
+
+	assert(terr.is_dragging_shelf_item, "Failed to start dragging from shelf!")
+	assert(terr.dragged_shelf_idx == 0, "Dragged shelf item should be slot 0!")
+	print("    [+] Successfully picked up Sweet Berry from shelf (is_dragging_shelf_item=true)")
+
+	# Drag into habitat floor at sim (8.0, 8.0)
+	var drop_sim_pos := Vector2(8.0, 8.0)
+	var drop_screen_pos: Vector2 = terr.sim_to_screen(drop_sim_pos)
+	print("    Dragging into habitat floor at sim %s (screen %s)..." % [drop_sim_pos, drop_screen_pos])
+
+	for step in range(1, 6):
+		var intermediate := shelf_slot_0_pos.lerp(drop_screen_pos, step / 5.0)
+		_send_motion(intermediate)
+		await process_frame
+		OS.delay_msec(15)
+
+	# Release left mouse button to spawn item
+	_send_button(drop_screen_pos, MOUSE_BUTTON_LEFT, false)
+	await process_frame
+	await process_frame
+
+	assert(not terr.is_dragging_shelf_item, "is_dragging_shelf_item should be false after release!")
+	print("    [+] Released over habitat. Waiting for backend spawn confirmation...")
+
+	# Wait up to 3 seconds for new entity in world state
+	var spawned_confirmed := false
+	for _wait in range(60):
+		await process_frame
+		if terr.entities_data.size() > initial_ent_count:
+			spawned_confirmed = true
+			break
+		OS.delay_msec(50)
+
+	assert(spawned_confirmed, "Backend failed to spawn new entity from shelf drag-drop!")
+	print("    [PASS] Caretaker shelf item dragged and dropped into habitat; entity spawned successfully (total: %d)." % terr.entities_data.size())
+	await _save_screenshot("playtest_7_shelf_spawned.png")
+
+	# =========================================================================
+	# TEST 8: Continuous Locomotion (No Instant Teleportation)
+	# =========================================================================
+	print("\n--- TEST 8: Continuous Locomotion & Living Terrarium Movement ---")
+	print("    Resuming simulation to observe continuous physical locomotion...")
+	net.send_command({"command": "resume"})
+	await process_frame
+
+	var pos_history: Array = []
+	for step in range(30):
+		await process_frame
+		if latest_state.has("mochling"):
+			var mp = latest_state["mochling"].get("position", {})
+			pos_history.append(Vector2(float(mp.get("x", 0.0)), float(mp.get("y", 0.0))))
+		OS.delay_msec(30)
+
+	net.send_command({"command": "pause"})
+	await process_frame
+
+	# Check that between consecutive updates, Mochling does not teleport > 1.0m in a single tick
+	var max_step_dist := 0.0
+	for i in range(1, pos_history.size()):
+		var d: float = pos_history[i - 1].distance_to(pos_history[i])
+		if d > max_step_dist:
+			max_step_dist = d
+
+	print("    Max observed single-step displacement: %.4f m" % max_step_dist)
+	assert(max_step_dist < 0.6, "Observed instantaneous teleportation jump (> 0.6m)!")
+	print("    [PASS] Mochling moves smoothly and continuously through habitat.")
+	await _save_screenshot("playtest_8_continuous_locomotion.png")
+
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
 	print("====================================================================")
