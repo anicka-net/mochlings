@@ -171,16 +171,18 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
-text = "[b]Caretaker Hand:[/b]
-• [color=#FFE066]Left Click & Drag[/color]: Pick up and move objects (berries, blocks, toys)
+text = "[b]Caretaker Hand & Habitat:[/b]
+• [color=#FFE066]Left Click & Drag in World[/color]: Pick up and move objects
+• [color=#588157]Nursery Shelf (Right)[/color]: Drag berries, herbs, blocks, or toys into habitat
 • [color=#FF9AA2]Left Click on Mochling[/color]: Pet/comfort the Mochling (gentle touch)
-• [color=#90E0EF]Right Click on Object[/color]: Point at object to guide attention
+• [color=#90E0EF]Right Click on Object[/color]: Point at object to guide Mochling attention
 • [color=#6C757D]Right Click Empty Space[/color]: Clear pointing attention
 
 [b]Simulation & Hotkeys:[/b]
 • [b]Space[/b]: Pause / Resume simulation
 • [b]F1[/b]: Toggle Real-Time Science & Neural Telemetry
 • [b]F2[/b]: Toggle Episodic Engram Memory Card Viewer
+• [b]F3[/b]: Toggle Input & Sequence Debug Telemetry
 • [b]Ctrl+S / Ctrl+L[/b]: Save / Load session
 • [b]Ctrl+R[/b]: Reset terrarium deterministically"
 

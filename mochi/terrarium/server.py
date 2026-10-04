@@ -20,7 +20,7 @@ class TerrariumServer:
         session: TerrariumSession,
         host: str = "127.0.0.1",
         port: int = 8765,
-        base_tick_rate: float = 2.5,
+        base_tick_rate: float = 20.0,
     ) -> None:
         self.session = session
         self.host = host
@@ -181,14 +181,14 @@ class TerrariumServer:
 
             if not self.session.is_paused:
                 with self._session_lock:
-                    state = self.session.step()
+                    effective_dt = 1.0 / max(0.1, self.base_tick_rate)
+                    state = self.session.step_physics(dt=effective_dt)
                 self.broadcast(state.to_json() + "\n")
 
-            # Calculate sleep duration based on base tick rate and speed multiplier
-            effective_rate = max(0.1, self.base_tick_rate * self.session.speed_multiplier)
-            target_period = 1.0 / effective_rate
+            # Calculate sleep duration based on base tick rate
+            target_period = 1.0 / max(0.1, self.base_tick_rate)
             elapsed = time.perf_counter() - step_start
-            sleep_time = max(0.01, target_period - elapsed)
+            sleep_time = max(0.005, target_period - elapsed)
 
             if self.session.is_paused:
                 # Sleep briefly when paused

@@ -42,6 +42,7 @@ class TerrariumHabitat(ToyWorld):
         view_distance: float = 12.0,
         reach_distance: float = 1.0,
         move_speed: float = 1.5,
+        walk_speed: float = 0.8,
         dt: float = 1.0,
         seed: Optional[int] = None,
     ) -> None:
@@ -53,6 +54,17 @@ class TerrariumHabitat(ToyWorld):
         self.caretaker_gesture: CaretakerGesture = CaretakerGesture.NONE
         self.last_applied_player_seq: int = 0
         self.working_state = WorkingInteractionState()
+
+        # Locomotion & motor parameters
+        self.walk_speed: float = walk_speed
+        self.motor_mode: str = "stopped"  # "stopped", "walking", "retreating"
+        self.motor_target_id: Optional[str] = None
+        self.motor_velocity: Vec2D = Vec2D(0.0, 0.0)
+        self.contact_distance: float = 0.25
+
+        # Replenishment ecology
+        self.replenishment_queue: List[Dict[str, Any]] = []
+        self.replenishment_counter: int = 0
 
         super().__init__(
             width=width,
@@ -90,11 +102,17 @@ class TerrariumHabitat(ToyWorld):
         self.caretaker_gesture = CaretakerGesture.NONE
         self.last_applied_player_seq = 0
 
+        self.motor_mode = "stopped"
+        self.motor_target_id = None
+        self.motor_velocity = Vec2D(0.0, 0.0)
+        self.replenishment_queue.clear()
+        self.replenishment_counter = 0
+
         self._spawn_default_entities()
         return self.get_observation()
 
     def _spawn_default_entities(self) -> None:
-        """Populate the compact terrarium with distinct interactable items."""
+        """Populate the compact terrarium with 6 distinct interactable items."""
         # 1. Primary nutritious food: Red Sweet Berry
         self.entities["red_berry"] = create_food(
             entity_id="red_berry",
@@ -104,7 +122,16 @@ class TerrariumHabitat(ToyWorld):
             nutrition=0.45,
             name="red_berry",
         )
-        # 2. Inedible obstacle: Yellow Rock / Wooden Block
+        # 2. Secondary food: Red Sweet Berry 2
+        self.entities["red_berry_2"] = create_food(
+            entity_id="red_berry_2",
+            position=Vec2D(13.0, 8.5),
+            color=ColorType.RED,
+            shape=ShapeType.CIRCLE,
+            nutrition=0.40,
+            name="red_berry_2",
+        )
+        # 3. Inedible obstacle: Yellow Rock / Wooden Block
         self.entities["yellow_rock"] = create_obstacle(
             entity_id="yellow_rock",
             position=Vec2D(6.5, 4.5),
@@ -112,7 +139,15 @@ class TerrariumHabitat(ToyWorld):
             shape=ShapeType.SQUARE,
             name="yellow_rock",
         )
-        # 3. Movable toy: Blue Sparkle Star
+        # 4. Inedible obstacle: Yellow Rock 2
+        self.entities["yellow_rock_2"] = create_obstacle(
+            entity_id="yellow_rock_2",
+            position=Vec2D(9.0, 2.5),
+            color=ColorType.YELLOW,
+            shape=ShapeType.SQUARE,
+            name="yellow_rock_2",
+        )
+        # 5. Movable toy: Blue Sparkle Star
         self.entities["blue_star"] = create_toy(
             entity_id="blue_star",
             position=Vec2D(12.5, 3.5),
@@ -120,7 +155,7 @@ class TerrariumHabitat(ToyWorld):
             shape=ShapeType.STAR,
             name="blue_star",
         )
-        # 4. Secondary food: Crisp Green Herb
+        # 6. Secondary food: Crisp Green Herb
         self.entities["green_herb"] = create_food(
             entity_id="green_herb",
             position=Vec2D(4.5, 9.0),
@@ -152,6 +187,7 @@ class TerrariumHabitat(ToyWorld):
         x: float,
         y: float,
         entity_id: Optional[str] = None,
+        nutrition: Optional[float] = None,
     ) -> str:
         """Spawn a new entity into the terrarium."""
         s_enum = ShapeType(shape) if isinstance(shape, str) else shape
@@ -168,7 +204,7 @@ class TerrariumHabitat(ToyWorld):
                 position=clamped_pos,
                 color=c_enum,
                 shape=s_enum,
-                nutrition=0.40,
+                nutrition=nutrition if nutrition is not None else 0.40,
                 name=eid,
             )
         elif kind == "obstacle":
@@ -316,19 +352,219 @@ class TerrariumHabitat(ToyWorld):
             caretaker=caretaker_percept,
         )
 
-    def step_simulation(
+    def queue_replenishment(self, entity: Entity, delay: float = 10.0) -> None:
+        """Queue replenishment of a consumed entity after a delay."""
+        prefix = "red_berry" if entity.color == ColorType.RED else "green_herb"
+        self.replenishment_queue.append({
+            "time_left": delay,
+            "kind": "food",
+            "shape": entity.shape,
+            "color": entity.color,
+            "nutrition": entity.affordances.nutrition,
+            "prefix": prefix,
+        })
+
+    def _spawn_replenished_entity(self, item: Dict[str, Any]) -> str:
+        """Spawn a replenished entity with unique ID in a valid foraging location."""
+        self.replenishment_counter += 1
+        eid = f"{item['prefix']}_{self.replenishment_counter + 2}"
+        candidate = Vec2D(10.0, 7.0)
+        for _ in range(25):
+            rx = self.rng.uniform(3.5, self.width - 2.0)
+            ry = self.rng.uniform(2.5, self.height - 2.0)
+            c = Vec2D(rx, ry)
+            if c.distance_to(self.nest_pos) > (self.nest_radius + 0.8) and c.distance_to(self.creature_pos) > 1.5:
+                candidate = c
+                break
+        return self.spawn_entity(
+            kind=item["kind"],
+            shape=item["shape"],
+            color=item["color"],
+            x=candidate.x,
+            y=candidate.y,
+            entity_id=eid,
+            nutrition=item.get("nutrition"),
+        )
+
+    def apply_cognitive_action(
         self, proposed_action: Action
+    ) -> Tuple[ActionOutcome, Dict[str, float]]:
+        """Validate and dispatch a cognitive decision to physical state/motor targets.
+        
+        Note: Does NOT step physiology or process experience.
+        Motor modes:
+          - APPROACH: enters 'walking' mode towards target entity
+          - RETREAT: enters 'retreating' mode away from target entity
+          - LOOK: turns heading towards target, marks inspected, stops motion
+          - EAT: if at contact/reach distance, consumes food, queues replenishment, stops motion
+          - WAIT: halts motion
+        """
+        executed_action, status, reason = ActionValidator.validate_and_clamp(
+            proposed=proposed_action,
+            creature_pos=self.creature_pos,
+            entities=self.entities,
+            reach_distance=self.reach_distance,
+            view_distance=self.view_distance,
+        )
+
+        nutrition_gained = 0.0
+        reward = 0.0
+
+        if executed_action.verb == ActionVerb.APPROACH and executed_action.target_id:
+            if executed_action.target_id in self.entities:
+                target = self.entities[executed_action.target_id]
+                self.motor_mode = "walking"
+                self.motor_target_id = executed_action.target_id
+                self.creature_heading = self.creature_pos.angle_to(target.position)
+            else:
+                self.motor_mode = "stopped"
+                self.motor_target_id = None
+                self.motor_velocity = Vec2D(0.0, 0.0)
+
+        elif executed_action.verb == ActionVerb.RETREAT and executed_action.target_id:
+            if executed_action.target_id in self.entities:
+                self.motor_mode = "retreating"
+                self.motor_target_id = executed_action.target_id
+            else:
+                self.motor_mode = "stopped"
+                self.motor_target_id = None
+                self.motor_velocity = Vec2D(0.0, 0.0)
+
+        elif executed_action.verb == ActionVerb.LOOK and executed_action.target_id:
+            self.motor_mode = "stopped"
+            self.motor_target_id = None
+            self.motor_velocity = Vec2D(0.0, 0.0)
+            if executed_action.target_id in self.entities:
+                target = self.entities[executed_action.target_id]
+                self.creature_heading = self.creature_pos.angle_to(target.position)
+                self.inspected_entity_ids.add(executed_action.target_id)
+                reward += 0.05
+
+        elif executed_action.verb == ActionVerb.EAT and executed_action.target_id:
+            self.motor_mode = "stopped"
+            self.motor_target_id = None
+            self.motor_velocity = Vec2D(0.0, 0.0)
+            if executed_action.target_id in self.entities:
+                target = self.entities[executed_action.target_id]
+                nutrition_gained = target.affordances.nutrition
+                reward += 1.0 + (nutrition_gained * 2.0)
+                self.queue_replenishment(target, delay=10.0)
+                del self.entities[executed_action.target_id]
+
+        else:  # WAIT or unhandled
+            self.motor_mode = "stopped"
+            self.motor_target_id = None
+            self.motor_velocity = Vec2D(0.0, 0.0)
+
+        outcome = ActionOutcome(
+            proposed_action=proposed_action,
+            executed_action=executed_action,
+            status=status,
+            nutrition_gained=nutrition_gained,
+            reward=reward,
+            message=reason,
+        )
+        return outcome, {"reward": reward, "nutrition_gained": nutrition_gained}
+
+    def step_physics(self, dt: float) -> None:
+        """Integrate continuous physical motion and replenishment timers over dt."""
+        # 1. Update replenishment timers
+        for item in list(self.replenishment_queue):
+            item["time_left"] -= dt
+            if item["time_left"] <= 0.0:
+                self.replenishment_queue.remove(item)
+                if len(self.entities) < 8:
+                    self._spawn_replenished_entity(item)
+
+        # 2. Continuous motor integration
+        if self.motor_mode == "walking" and self.motor_target_id:
+            if self.motor_target_id in self.entities:
+                target = self.entities[self.motor_target_id]
+                disp = target.position - self.creature_pos
+                dist = disp.norm()
+                if dist <= self.contact_distance:
+                    # Reached contact distance
+                    self.motor_mode = "stopped"
+                    self.motor_velocity = Vec2D(0.0, 0.0)
+                else:
+                    self.creature_heading = self.creature_pos.angle_to(target.position)
+                    step_dist = min(self.walk_speed * dt, dist - self.contact_distance)
+                    step_dist = max(0.0, step_dist)
+                    if step_dist > 1e-6 and dist > 1e-6:
+                        step_vec = disp.normalized() * step_dist
+                        self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
+                        self.motor_velocity = disp.normalized() * self.walk_speed
+                    else:
+                        self.motor_mode = "stopped"
+                        self.motor_velocity = Vec2D(0.0, 0.0)
+            else:
+                self.motor_mode = "stopped"
+                self.motor_target_id = None
+                self.motor_velocity = Vec2D(0.0, 0.0)
+
+        elif self.motor_mode == "retreating" and self.motor_target_id:
+            if self.motor_target_id in self.entities:
+                target = self.entities[self.motor_target_id]
+                disp = self.creature_pos - target.position
+                dist = disp.norm()
+                if dist > 1e-6:
+                    step_vec = disp.normalized() * (self.walk_speed * dt)
+                    self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
+                    self.motor_velocity = disp.normalized() * self.walk_speed
+                else:
+                    self.motor_velocity = Vec2D(0.0, 0.0)
+            else:
+                self.motor_mode = "stopped"
+                self.motor_target_id = None
+                self.motor_velocity = Vec2D(0.0, 0.0)
+
+        else:
+            self.motor_mode = "stopped"
+            self.motor_velocity = Vec2D(0.0, 0.0)
+
+    def count_novel_stimuli(self) -> int:
+        """Count observable uninspected entities within view distance."""
+        novel_count = 0
+        for e_id in self.entities:
+            dist = self.creature_pos.distance_to(self.entities[e_id].position)
+            if dist <= self.view_distance and e_id not in self.inspected_entity_ids:
+                novel_count += 1
+        return novel_count
+
+    def step_simulation(
+        self, proposed_action: Action, dt_physics: float = 0.4
     ) -> Tuple[Observation, ActionOutcome, Dict[str, float]]:
-        """Advance habitat simulation by one tick and evolve working interaction state."""
+        """Advance habitat simulation by one cognitive tick and evolve working interaction state."""
         prev_obs = self.get_observation()
 
-        # Standard ToyWorld physical transition
-        new_obs, outcome, deltas = self.step(proposed_action)
+        # 1. Apply cognitive action
+        outcome, action_deltas = self.apply_cognitive_action(proposed_action)
 
-        # Update short-term working interaction state
+        # 2. Physics integration over dt_physics (microsteps of 0.05s)
+        micro_dt = 0.05
+        steps = max(1, int(round(dt_physics / micro_dt)))
+        for _ in range(steps):
+            self.step_physics(micro_dt)
+
+        # 3. Novel stimuli count
+        novel_count = self.count_novel_stimuli()
+
+        # 4. Physiology engine step ONCE per cognitive tick
+        self.body_state, phys_deltas = self.physiology.step(
+            current=self.body_state,
+            action_verb=outcome.executed_action.verb.value,
+            nutrition_gained=outcome.nutrition_gained,
+            novel_stimuli_count=novel_count,
+        )
+        deltas = {**action_deltas, **phys_deltas}
+
+        self.tick += 1
+        new_obs = self.get_observation(attended_target_id=outcome.executed_action.target_id)
+
+        # 5. Update working interaction state
         target_id = proposed_action.target_id or outcome.executed_action.target_id
         target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
-        is_contact = any(e.distance <= self.reach_distance * 0.25 for e in new_obs.perceived_entities)
+        is_contact = any(e.distance <= self.contact_distance for e in new_obs.perceived_entities)
 
         self.working_state = update_working_state(
             current=self.working_state,
@@ -339,11 +575,10 @@ class TerrariumHabitat(ToyWorld):
             is_at_contact=is_contact,
         )
 
-        # Handle caretaker touch reaction (subtle physiological calming / gentle novelty)
+        # 6. Caretaker touch reaction (subtle physiological calming / gentle novelty)
         if self.is_caretaker_touching:
             c_dist = self.creature_pos.distance_to(self.caretaker_pos)
             if c_dist <= 1.5:
-                # Gentle comforting touch within range
                 deltas["delta_curiosity"] = deltas.get("delta_curiosity", 0.0) + 0.02
                 deltas["delta_fatigue"] = deltas.get("delta_fatigue", 0.0) - 0.01
                 new_curiosity = min(1.0, max(0.0, self.body_state.curiosity + 0.02))
@@ -355,5 +590,9 @@ class TerrariumHabitat(ToyWorld):
                     curiosity=new_curiosity,
                 )
 
-        evolved_obs = self.get_observation()
+        evolved_obs = self.get_observation(attended_target_id=outcome.executed_action.target_id)
         return evolved_obs, outcome, deltas
+
+    def step(self, proposed_action: Action) -> Tuple[Observation, ActionOutcome, Dict[str, float]]:
+        """Override ToyWorld.step to route through TerrariumHabitat's simulation step."""
+        return self.step_simulation(proposed_action)

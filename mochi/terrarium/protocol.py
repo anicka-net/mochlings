@@ -78,6 +78,8 @@ class MochlingStateView:
     retrieved_memories: List[Dict[str, Any]] = field(default_factory=list)
     memory_bank_count: int = 0
     latest_memory_id: Optional[str] = None
+    velocity: Dict[str, float] = field(default_factory=lambda: {"x": 0.0, "y": 0.0})
+    motor_mode: str = "stopped"
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

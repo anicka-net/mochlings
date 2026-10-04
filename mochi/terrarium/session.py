@@ -12,10 +12,11 @@ import torch
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
 from mochi.core.geometry import Vec2D
+from mochi.core.physiology import BodyState
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.experience import process_experience
 from mochi.perception.observation import Observation
-from mochi.perception.working_state import WorkingInteractionState
+from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.persistence import TerrariumSaveManager
@@ -92,6 +93,8 @@ class TerrariumSession:
         self.is_paused: bool = False
         self.speed_multiplier: float = 1.0
         self.simulation_time: float = 0.0
+        self.cognition_interval: float = 0.4  # ~2.5 Hz cognitive cadence
+        self.time_since_last_cognition: float = 0.0
         self.latest_written_engram_id: Optional[str] = None
         self.last_decision_latency_ms: float = 0.0
         self.last_applied_player_seq: int = 0
@@ -120,6 +123,7 @@ class TerrariumSession:
         self.brain.reset(seed=new_seed)
         torch.manual_seed(new_seed)
         self.simulation_time = 0.0
+        self.time_since_last_cognition = 0.0
         self.latest_written_engram_id = None
         self.last_decision_latency_ms = 0.0
         self.last_applied_player_seq = 0
@@ -287,47 +291,81 @@ class TerrariumSession:
 
         return None
 
-    def step(self, force_step: bool = False) -> WorldState:
-        """Execute one simulation and cognitive tick."""
-        if self.is_paused and not force_step:
-            return self.get_world_state()
-
+    def step_cognition(self) -> WorldState:
+        """Execute one cognitive decision tick, step physiology, and form episodic memories."""
         start_time = time.perf_counter()
 
         # 1. Sense world
         current_obs = self.habitat.get_observation()
 
-        # 2. Neural Forward & Action Probabilities
-        probs_info = self.brain.get_action_probabilities(current_obs)
-
-        # 3. Organism Action Selection with Bounded Exploration
+        # 2. Organism Action Selection with Bounded Exploration
         action = self.brain.decide(current_obs)
         telemetry = self.brain.get_last_selection_telemetry()
         mem_state = self.brain.get_last_memory_state() or {}
         retrieved = mem_state.get("engrams_retrieved", [])
 
-        # 4. Advance Physical Simulation & Evolve Working State
-        new_obs, outcome, deltas = self.habitat.step_simulation(action)
+        # 3. Apply cognitive action to habitat
+        outcome, action_deltas = self.habitat.apply_cognitive_action(action)
+
+        # 4. Physiology engine step ONCE per cognitive tick
+        novel_count = self.habitat.count_novel_stimuli()
+        self.habitat.body_state, phys_deltas = self.habitat.physiology.step(
+            current=self.habitat.body_state,
+            action_verb=outcome.executed_action.verb.value,
+            nutrition_gained=outcome.nutrition_gained,
+            novel_stimuli_count=novel_count,
+        )
+        deltas = {**action_deltas, **phys_deltas}
+
+        self.habitat.tick += 1
+        new_obs = self.habitat.get_observation(attended_target_id=outcome.executed_action.target_id)
+
+        # 5. Update working interaction state
+        target_id = action.target_id or outcome.executed_action.target_id
+        target_entity = next((e for e in current_obs.perceived_entities if e.id == target_id), None)
+        is_contact = any(e.distance <= self.habitat.contact_distance for e in new_obs.perceived_entities)
+
+        self.habitat.working_state = update_working_state(
+            current=self.habitat.working_state,
+            proposed_action=action,
+            executed_action=outcome.executed_action,
+            outcome_status=outcome.status,
+            target_entity=target_entity,
+            is_at_contact=is_contact,
+        )
+
+        # 6. Caretaker touch reaction (subtle physiological calming / gentle novelty)
+        if self.habitat.is_caretaker_touching:
+            c_dist = self.habitat.creature_pos.distance_to(self.habitat.caretaker_pos)
+            if c_dist <= 1.5:
+                deltas["delta_curiosity"] = deltas.get("delta_curiosity", 0.0) + 0.02
+                deltas["delta_fatigue"] = deltas.get("delta_fatigue", 0.0) - 0.01
+                new_curiosity = min(1.0, max(0.0, self.habitat.body_state.curiosity + 0.02))
+                new_fatigue = min(1.0, max(0.0, self.habitat.body_state.fatigue - 0.01))
+                self.habitat.body_state = BodyState(
+                    energy=self.habitat.body_state.energy,
+                    hunger=self.habitat.body_state.hunger,
+                    fatigue=new_fatigue,
+                    curiosity=new_curiosity,
+                )
 
         self.last_decision_latency_ms = (time.perf_counter() - start_time) * 1000.0
 
-        # 5. Process Experience (Episodic Memory Formation)
+        # 7. Process Experience (Episodic Memory Formation)
         engram, salience, wrote_mem, reasons = process_experience(
             observation_before=current_obs,
             proposed_action=action,
             executed_action=outcome.executed_action,
             outcome=outcome,
             deltas=deltas,
-            body_state_after=new_obs.body_state,
+            body_state_after=self.habitat.body_state,
             memory_bank=self.memory_bank,
             tick=self.habitat.tick - 1,
         )
         if wrote_mem and engram:
             self.latest_written_engram_id = engram.id
 
-        self.simulation_time += 1.0 * self.speed_multiplier
-
-        # 6. Session Telemetry Logging
+        # 8. Session Telemetry Logging
         if self.log_file:
             log_entry = {
                 "tick": self.habitat.tick,
@@ -337,7 +375,7 @@ class TerrariumSession:
                 "status": outcome.status.value,
                 "nutrition_gained": outcome.nutrition_gained,
                 "reward": outcome.reward,
-                "body_state": new_obs.body_state.to_dict(),
+                "body_state": self.habitat.body_state.to_dict(),
                 "working_state": self.habitat.working_state.to_dict(),
                 "memories_retrieved": [m["id"] for m in retrieved],
                 "memory_written": engram.id if wrote_mem and engram else None,
@@ -347,6 +385,46 @@ class TerrariumSession:
             with open(self.log_file, "a", encoding="utf-8") as f:
                 f.write(json.dumps(log_entry) + "\n")
 
+        return self.get_world_state()
+
+    def step_physics(self, dt: float = 0.05) -> WorldState:
+        """Step physical integration over dt seconds (e.g. 20 Hz microstep).
+        
+        Triggers step_cognition() when time_since_last_cognition reaches cognition_interval.
+        """
+        if self.is_paused:
+            return self.get_world_state()
+
+        effective_dt = dt * self.speed_multiplier
+        self.habitat.step_physics(effective_dt)
+        self.simulation_time += effective_dt
+        self.time_since_last_cognition += effective_dt
+
+        if self.time_since_last_cognition >= self.cognition_interval - 1e-5:
+            self.time_since_last_cognition = 0.0
+            self.step_cognition()
+
+        return self.get_world_state()
+
+    def step(self, force_step: bool = False) -> WorldState:
+        """Execute one cognitive decision and integrate physics across one cognitive interval.
+        
+        Preserves backward compatibility for headless benchmarks and existing tests.
+        """
+        if self.is_paused and not force_step:
+            return self.get_world_state()
+
+        # Execute cognitive decision
+        self.step_cognition()
+
+        # Integrate physics across cognition interval (microsteps of 0.05s)
+        micro_dt = 0.05
+        steps = max(1, int(round(self.cognition_interval / micro_dt)))
+        for _ in range(steps):
+            self.habitat.step_physics(micro_dt * self.speed_multiplier)
+
+        self.simulation_time += self.cognition_interval * self.speed_multiplier
+        self.time_since_last_cognition = 0.0
         return self.get_world_state()
 
     def get_world_state(self) -> WorldState:
@@ -401,6 +479,8 @@ class TerrariumSession:
             ],
             memory_bank_count=len(self.memory_bank),
             latest_memory_id=self.latest_written_engram_id,
+            velocity={"x": round(self.habitat.motor_velocity.x, 3), "y": round(self.habitat.motor_velocity.y, 3)},
+            motor_mode=self.habitat.motor_mode,
         )
 
         # Caretaker view
