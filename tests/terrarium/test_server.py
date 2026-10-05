@@ -57,12 +57,15 @@ def test_server_tcp_communication():
         # 3. Send pause command
         client.sendall(b'{"command": "pause"}\n')
 
-        while "\n" not in buffer:
-            chunk = client.recv(4096).decode("utf-8")
-            buffer += chunk
-
-        line, buffer = buffer.split("\n", 1)
-        paused_state = json.loads(line)
+        # ACKs and periodic snapshots share the stream; old resume frames may
+        # still be in flight. Wait for an authoritative paused snapshot.
+        while True:
+            while "\n" not in buffer:
+                buffer += client.recv(4096).decode("utf-8")
+            line, buffer = buffer.split("\n", 1)
+            paused_state = json.loads(line)
+            if "protocol_version" in paused_state and paused_state["is_paused"]:
+                break
         assert paused_state["is_paused"] is True
 
     finally:
@@ -182,4 +185,3 @@ def test_server_slow_consumer_does_not_block_simulation():
     fast_client.close()
     slow_client.close()
     server.stop()
-

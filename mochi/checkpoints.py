@@ -79,6 +79,13 @@ def sha256_file(path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def checkpoint_identity(path: str | Path, *, content: Optional[bytes] = None) -> Dict[str, str]:
+    """Identify bytes, independent of their local filename."""
+    digest = hashlib.sha256(content).hexdigest() if content is not None else sha256_file(path)
+    spec = next((s for s in CHECKPOINT_CATALOG.values() if s.expected_sha256 == digest), None)
+    return {"checkpoint_id": spec.checkpoint_id if spec else "explicit", "sha256": digest}
+
+
 def _default_download(*, repo_id: str, filename: str, revision: str) -> str:
     try:
         from huggingface_hub import hf_hub_download
@@ -130,6 +137,9 @@ def resolve_checkpoint(
                 f"Explicit checkpoint path does not exist: {path}. "
                 "No fallback checkpoint will be substituted."
             )
+        for spec in CHECKPOINT_CATALOG.values():
+            if path.resolve() == (root / spec.local_path).resolve() and sha256_file(path) != spec.expected_sha256:
+                raise ValueError(f"Canonical checkpoint path {path} does not match expected SHA-256 for {spec.checkpoint_id}")
         return path
 
     if checkpoint_id not in CHECKPOINT_CATALOG:
@@ -208,7 +218,13 @@ def resolve_checkpoint(
         "description": spec.description,
         "repo_id": target_repo,
         "requested_revision": target_revision,
-        "resolved_commit": target_revision,
+        # hf_hub_download returns .../snapshots/<immutable commit>/<filename>.
+        # Custom downloaders may not provide that information: do not invent it.
+        "resolved_commit": (
+            Path(cached_path).parent.name if Path(cached_path).parent.parent.name == "snapshots"
+            else target_revision if len(target_revision) == 40 and all(c in "0123456789abcdef" for c in target_revision)
+            else None
+        ),
         "filename": spec.filename,
         "local_path": str(local_path),
         "expected_sha256": spec.expected_sha256,

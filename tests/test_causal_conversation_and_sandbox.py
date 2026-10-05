@@ -214,7 +214,7 @@ class TestWanderingMoteAndCuriosityNovelty:
 
 
 class TestConversationAndGroundedSpeech:
-    """Test suite verifying dialogue commands, bounded context, and grounded speech generation."""
+    """Dialogue commands, bounded context, and experimental prefix-conditioned generation."""
 
     def test_say_command_parsing(self):
         """parse_player_command parses valid 'say' commands and bounds length."""

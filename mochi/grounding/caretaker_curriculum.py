@@ -175,6 +175,7 @@ class CaretakerCurriculumGenerator:
         ent_a = self._make_entity("close_ent", shape_a, color_a, distance=dist_a, angle=angle_a)
         ent_b = self._make_entity("distant_ent", shape_b, color_b, distance=dist_b, angle=angle_b)
         entities = [ent_a, ent_b]
+        self.rng.shuffle(entities)
 
         body = BodyState(
             energy=round(self.rng.uniform(0.5, 0.8), 2),
@@ -457,14 +458,22 @@ def evaluate_caretaker_metrics(
     brain.eval()
 
     for i in range(num_trials):
-        # 1. Counter-pointing test with independently varied held-out scenes
+        # Fresh-seed samples from the training generator, not a reserved composition split.
         ctrl_sample, pt_sample = gen.generate_counterpoint_pair(i)
 
         # Dynamic verification of zero semantic leakage in sensory batch
         batch_pt = brain.encoder.encode([pt_sample.observation])
         # Verify no simulator privileged truth is leaked in tensor representations
-        has_privileged = hasattr(batch_pt, "is_edible") or hasattr(batch_pt, "nutrition") or hasattr(batch_pt, "entity_type")
-        zero_leakage_checks.append(not has_privileged)
+        altered = replace(pt_sample.observation, perceived_entities=[
+            replace(e, entity_type=EntityType.FOOD, is_edible=not e.is_edible,
+                    is_movable=not e.is_movable, is_inspectable=not e.is_inspectable)
+            for e in pt_sample.observation.perceived_entities
+        ])
+        altered_batch = brain.encoder.encode([altered])
+        zero_leakage_checks.append(all(
+            torch.equal(v, getattr(altered_batch,k)) for k,v in vars(batch_pt).items()
+            if isinstance(v,torch.Tensor)
+        ))
 
         slots_pt = batch_pt.slot_to_entity_id[0]
         distant_slot_pt = slots_pt.index("distant_ent") + 1 if "distant_ent" in slots_pt else -1
@@ -511,6 +520,8 @@ def evaluate_caretaker_metrics(
     all_zero_leakage = all(zero_leakage_checks) if zero_leakage_checks else True
 
     return {
+        "evaluation_split": "fresh_seed_same_generator; no reserved compositional holdout",
+        "leakage_test_scope": "tensor invariance to entity type/edible/movable/inspectable",
         "num_trials": num_trials,
         "mean_pointing_prob_delta": round(mean_pointing_delta, 4),
         "pointing_responsiveness_rate": round(pointing_responsiveness, 4),

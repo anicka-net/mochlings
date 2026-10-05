@@ -45,10 +45,10 @@ class EngramContent:
     def to_vector(self) -> torch.Tensor:
         """Flatten content into a fixed-size numerical tensor for memory projection.
 
-        Layout (23 dimensions):
+        Layout (24 dimensions):
         - perceptual_features: 11 dims
         - body_state_before: 4 dims (energy, hunger, fatigue, curiosity)
-        - action_verb: 5 dims (one-hot across ActionVerb)
+        - action_verb: 6 dims (LOOK, APPROACH, RETREAT, EAT, PUSH, WAIT)
         - outcome_delta: 3 dims (delta_energy, delta_hunger, reward)
         """
         # 1. Perceptual features (11 dims)
@@ -66,7 +66,7 @@ class EngramContent:
             float(self.body_state_before.get("curiosity", 0.0)),
         ]
 
-        # 3. Action verb one-hot (5 dims)
+        # 3. Action verb one-hot (6 dims)
         v_vec = [0.0] * len(ActionVerb)
         try:
             verb_enum = ActionVerb(self.action_verb.lower())

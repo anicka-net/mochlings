@@ -69,7 +69,7 @@ def test_catalog_checkpoint_downloads_when_missing_and_records_provenance(tmp_pa
     text = provenance.read_text(encoding="utf-8")
     assert '"repo_id": "example/mochlings"' in text
     assert '"requested_revision": "test-revision"' in text
-    assert '"resolved_commit": "test-revision"' in text
+    assert '"resolved_commit": null' in text  # Custom downloader supplied no Hub commit.
     assert expected_digest in text
 
 
@@ -155,11 +155,12 @@ def test_legacy_5verb_checkpoint_masks_push(tmp_path):
     data = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     w = data["verb_head"]["weight"]
     b = data["verb_head"]["bias"]
-    data["verb_head"]["weight"] = w[:5]
-    data["verb_head"]["bias"] = b[:5]
+    data["verb_head"]["weight"] = w[[0, 1, 2, 3, 5]]
+    data["verb_head"]["bias"] = b[[0, 1, 2, 3, 5]]
+    del data["supported_verbs"]
     # Also adjust memory_projector to 23 dims to test memory migration
     mp_w = data["memory_projector"]["proj.weight"]
-    data["memory_projector"]["proj.weight"] = mp_w[:, :23]
+    data["memory_projector"]["proj.weight"] = torch.cat((mp_w[:, :19], mp_w[:, 20:]), dim=1)
     del data["speech_query_embed"]
     torch.save(data, ckpt_path)
 
@@ -245,5 +246,4 @@ def test_canonical_trainer_save_load_round_trip_preserves_all_modules(tmp_path):
     new_brain = MochiCausalBrain(config=config)
     new_trainer = SensorimotorTrainer(brain=new_brain)
     new_trainer.load_bridge_checkpoint(ckpt_path)
-
 

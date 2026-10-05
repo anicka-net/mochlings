@@ -102,7 +102,7 @@ def test_session_command_dispatch(session, tmp_path):
 
 def test_missing_checkpoint_fails_loudly():
     """Verify that launching session with non-existent bridge checkpoint fails loudly."""
-    with pytest.raises(FileNotFoundError, match="Trained bridge checkpoint not found"):
+    with pytest.raises(FileNotFoundError, match="Explicit checkpoint path does not exist"):
         TerrariumSession(
             checkpoint_path="checkpoints/does_not_exist.pt",
             seed=42,
@@ -239,4 +239,3 @@ def test_cognition_accumulator_subinterval_preservation():
         sess.step_physics(dt=0.06)
 
     assert cognition_ticks == 24, f"Expected 24 cognitive ticks, got {cognition_ticks}"
-

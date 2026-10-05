@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import copy
+import math
 import random
 from pathlib import Path
 import time
@@ -19,7 +21,19 @@ from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.habitat import TerrariumHabitat, CaretakerGesture
 
 
-SAVE_FORMAT_VERSION = "1.1"
+SAVE_FORMAT_VERSION = "1.2"
+
+
+def _runtime_configuration(brain):
+    return {
+        "memory_enabled": brain.memory_enabled,
+        "memory_min_similarity": brain.memory_min_similarity,
+        "max_retrieved_memories": brain.max_retrieved_memories,
+        "context_max_tokens": brain.context.max_tokens,
+        "supported_verbs": [v.value for v in brain.supported_verbs],
+        "selector": {k: getattr(brain.action_selector, k) for k in (
+            "contact_threshold", "reach_distance", "p_base", "w_curiosity", "w_hunger", "w_harmful", "p_max")},
+    }
 
 
 class TerrariumSaveManager:
@@ -43,7 +57,7 @@ class TerrariumSaveManager:
     ) -> Dict[str, Any]:
         """Serialize current session into a comprehensive dictionary bundle for exact continuation."""
         # 1. Serialize engrams
-        serialized_engrams = [eng.to_dict() for eng in memory_bank.engrams]
+        serialized_engrams = copy.deepcopy([eng.to_dict() for eng in memory_bank.engrams])
 
         # 2. Serialize entities with exact affordances (no lossy approximation)
         entities_dict = {}
@@ -81,7 +95,14 @@ class TerrariumSaveManager:
         # 4. Serialize brain metadata and context
         brain_data: Dict[str, Any] = {}
         if brain is not None:
+            identity = getattr(brain, "checkpoint_identity", None)
+            if not identity:
+                raise ValueError("Cannot save exact continuation without verified checkpoint identity")
+            brain_data["checkpoint_identity"] = dict(identity)
+            checkpoint_id = identity["checkpoint_id"]
             brain_data["model_name"] = getattr(brain, "model_name", "")
+            brain_data["ancestor_revision"] = getattr(brain, "ancestor_revision", None)
+            brain_data["runtime_configuration"] = _runtime_configuration(brain)
             if hasattr(brain, "get_ancestor_hash"):
                 brain_data["ancestor_hash"] = brain.get_ancestor_hash()
             if hasattr(brain, "context") and hasattr(brain.context, "token_ids"):
@@ -113,6 +134,13 @@ class TerrariumSaveManager:
                 },
             },
             "bounds": {"width": habitat.width, "height": habitat.height},
+            "habitat_configuration": {
+                "parameters": {k: getattr(habitat, k) for k in (
+                    "view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius")},
+                "nest_pos": {"x": habitat.nest_pos.x, "y": habitat.nest_pos.y},
+                "physiology": dict(vars(habitat.physiology)),
+            },
+            "caretaker_pos": {"x": habitat.caretaker_pos.x, "y": habitat.caretaker_pos.y},
             "entities": entities_dict,
             "memory_bank": {
                 "capacity": memory_bank.capacity,
@@ -126,7 +154,7 @@ class TerrariumSaveManager:
                 "x": habitat.mote_velocity.x if hasattr(habitat, "mote_velocity") else 0.25,
                 "y": habitat.mote_velocity.y if hasattr(habitat, "mote_velocity") else 0.18,
             },
-            "replenishment_queue": list(getattr(habitat, "replenishment_queue", [])),
+            "replenishment_queue": copy.deepcopy(getattr(habitat, "replenishment_queue", [])),
             "replenishment_counter": getattr(habitat, "replenishment_counter", 0),
             "held_entity_id": getattr(habitat, "held_entity_id", None),
             "pointed_entity_id": getattr(habitat, "pointed_entity_id", None),
@@ -205,10 +233,57 @@ class TerrariumSaveManager:
         memory_bank: Optional[EngramMemoryBank] = None,
         brain: Optional[Any] = None,
     ) -> Dict[str, Any]:
-        """Restore session from dictionary bundle with exact fidelity."""
-        version = data.get("format_version", "1.0")
+        """Preflight identity/schema, stage decoding, then commit complete state."""
+        version = data.get("format_version")
         if version != SAVE_FORMAT_VERSION:
-            pass  # Forward compatible
+            raise ValueError(f"Unsupported save format version {version!r}; supported: {SAVE_FORMAT_VERSION}")
+        if brain is not None:
+            saved = data.get("brain", {})
+            checks = {
+                "checkpoint_identity": getattr(brain, "checkpoint_identity", None),
+                "model_name": brain.model_name,
+                "ancestor_hash": brain.get_ancestor_hash(),
+                "ancestor_revision": brain.ancestor_revision,
+                "runtime_configuration": _runtime_configuration(brain),
+            }
+            if not checks["checkpoint_identity"] or any(saved.get(k) != v for k,v in checks.items()):
+                raise ValueError("Save brain identity/configuration mismatch; live session unchanged")
+            if data.get("checkpoint_id") != checks["checkpoint_identity"]["checkpoint_id"]:
+                raise ValueError("Save checkpoint identity mismatch")
+        for key in ("simulation_time", "time_since_last_cognition", "speed_multiplier"):
+            value = float(data[key])
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f"Invalid save timing: {key}")
+        if not .25 <= float(data["speed_multiplier"]) <= 8 or not 0 <= float(data["time_since_last_cognition"]) < .4:
+            raise ValueError("Invalid save speed/cognition remainder")
+        staged_habitat = copy.deepcopy(habitat)
+        staged_bank = copy.deepcopy(memory_bank)
+        staged_brain = copy.copy(brain) if brain is not None else None
+        if staged_brain is not None:
+            staged_brain.context = copy.deepcopy(brain.context)
+            staged_brain.action_selector = copy.deepcopy(brain.action_selector)
+        python_rng, torch_rng = random.getstate(), torch.get_rng_state()
+        try:
+            meta = cls._restore_decoded(data, staged_habitat, staged_bank, staged_brain)
+            restored_python, restored_torch = random.getstate(), torch.get_rng_state()
+        finally:
+            random.setstate(python_rng)
+            torch.set_rng_state(torch_rng)
+        if habitat is not None:
+            habitat.__dict__.update(staged_habitat.__dict__)
+        if memory_bank is not None:
+            memory_bank.__dict__.update(staged_bank.__dict__)
+        if brain is not None:
+            brain.context = staged_brain.context
+            brain.action_selector = staged_brain.action_selector
+            brain.last_selection_telemetry = staged_brain.last_selection_telemetry
+        random.setstate(restored_python)
+        torch.set_rng_state(restored_torch)
+        return meta
+
+    @classmethod
+    def _restore_decoded(cls, data, habitat, memory_bank, brain):
+        """Decode on staged objects. Exceptions discard all staged mutations."""
 
         # 1. Restore appearance
         appearance_dict = data.get("creature", {}).get("appearance", {})
@@ -216,6 +291,22 @@ class TerrariumSaveManager:
 
         # 2. Restore habitat if provided
         if habitat is not None:
+            habitat.seed = int(data["seed"])
+            habitat.width = float(data["bounds"]["width"])
+            habitat.height = float(data["bounds"]["height"])
+            habitat.caretaker_pos = Vec2D(**data["caretaker_pos"])
+            configuration = data["habitat_configuration"]
+            for key in ("view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius"):
+                value = float(configuration["parameters"][key])
+                if not math.isfinite(value) or value <= 0:
+                    raise ValueError(f"Invalid saved habitat parameter {key}")
+                setattr(habitat, key, value)
+            habitat.nest_pos = Vec2D(**configuration["nest_pos"])
+            for key in vars(habitat.physiology):
+                value = float(configuration["physiology"][key])
+                if not math.isfinite(value) or value < 0:
+                    raise ValueError(f"Invalid saved physiology parameter {key}")
+                setattr(habitat.physiology, key, value)
             habitat.tick = int(data.get("tick", 0))
             c_pos = data.get("creature", {}).get("position", {"x": 3.5, "y": 3.5})
             habitat.creature_pos = Vec2D(float(c_pos["x"]), float(c_pos["y"]))
@@ -258,10 +349,7 @@ class TerrariumSaveManager:
             if "last_applied_player_seq" in data:
                 habitat.last_applied_player_seq = int(data["last_applied_player_seq"])
             if "caretaker_gesture" in data:
-                try:
-                    habitat.caretaker_gesture = CaretakerGesture(data["caretaker_gesture"])
-                except Exception:
-                    habitat.caretaker_gesture = CaretakerGesture.NONE
+                habitat.caretaker_gesture = CaretakerGesture(data["caretaker_gesture"])
 
             # Restore entities with exact affordances (no lossy defaults)
             habitat.entities.clear()
@@ -296,15 +384,16 @@ class TerrariumSaveManager:
             ps = rng_data["python_random"]
             random.setstate((ps[0], tuple(ps[1]), ps[2]))
         if "torch" in rng_data:
-            try:
-                torch.set_rng_state(torch.tensor(rng_data["torch"], dtype=torch.uint8))
-            except Exception:
-                pass
+            torch.set_rng_state(torch.tensor(rng_data["torch"], dtype=torch.uint8))
 
         # 4. Restore memory bank if provided
         if memory_bank is not None:
             memory_bank.clear()
             mb_data = data.get("memory_bank", {})
+            memory_bank.capacity = int(mb_data["capacity"])
+            memory_bank.reinforcement_rate = float(mb_data["reinforcement_rate"])
+            if memory_bank.capacity < 1 or len(mb_data["engrams"]) > memory_bank.capacity:
+                raise ValueError("Invalid saved memory capacity")
             for eng_dict in mb_data.get("engrams", []):
                 memory_bank.insert(Engram.from_dict(eng_dict))
             if "next_id" in mb_data:
@@ -317,10 +406,7 @@ class TerrariumSaveManager:
                 brain.context.token_ids = list(b_info["context_tokens"])
             if "last_selection_telemetry" in b_info and hasattr(brain, "last_selection_telemetry"):
                 from mochi.brain.selection import SelectionTelemetry
-                try:
-                    brain.last_selection_telemetry = SelectionTelemetry.from_dict(b_info["last_selection_telemetry"])
-                except Exception:
-                    pass
+                brain.last_selection_telemetry = SelectionTelemetry.from_dict(b_info["last_selection_telemetry"])
 
         return {
             "checkpoint_id": data.get("checkpoint_id", ""),

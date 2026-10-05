@@ -4,7 +4,7 @@ Generates balanced training scenarios for:
 1. PUSH physical interaction (movable toys/items at reach distance);
 2. Referential language grounding (colors, shapes, combinations, attention phrases);
 3. Pointing + speech composition (congruent and conflicting cues);
-4. Conversational speech generation anchoring;
+4. Dialogue-context motor supervision (no next-token speech objective);
 5. Non-destructive anchor samples (autonomous food, memory avoidance, caretaker touch/pointing).
 
 Enforces:
@@ -315,6 +315,12 @@ def evaluate_language_causality(
     green_shift_successes = 0
     red_target_successes = 0
     green_target_successes = 0
+    nonsense_deltas = []
+    prompts = {w: brain.tokenizer.encode(f"Caretaker: {w}\nMochi:", add_special_tokens=False)
+               for w in ("red", "green", "xxx", "zzz")}
+    lengths = {w: len(ids) for w, ids in prompts.items()}
+    if len(set(lengths.values())) != 1:
+        raise ValueError(f"Language controls require matched token lengths: {lengths}")
 
     shapes = [ShapeType.CIRCLE, ShapeType.SQUARE, ShapeType.TRIANGLE, ShapeType.STAR]
 
@@ -356,7 +362,6 @@ def evaluate_language_causality(
         green_slot = slots.index("green_obj") + 1 if "green_obj" in slots else -1
 
         # 1. Baseline without text
-        brain.context.clear()
         with torch.no_grad():
             _, t_logits_base, _ = brain.forward_prefix_and_text(batch, None)
             base_t_probs = F.softmax(t_logits_base[0], dim=-1).cpu().numpy()
@@ -364,9 +369,7 @@ def evaluate_language_causality(
             base_p_green = float(base_t_probs[green_slot]) if green_slot > 0 else 0.0
 
         # 2. With "red"
-        brain.context.clear()
-        brain.context.append_text("Caretaker: red\nMochi:", brain.tokenizer)
-        text_ids_red = brain.context.to_tensor(brain.device)
+        text_ids_red = torch.tensor([prompts["red"]], dtype=torch.long, device=brain.device)
         with torch.no_grad():
             _, t_logits_red, _ = brain.forward_prefix_and_text(batch, text_ids_red)
             red_t_probs = F.softmax(t_logits_red[0], dim=-1).cpu().numpy()
@@ -374,14 +377,21 @@ def evaluate_language_causality(
             p_green_under_red = float(red_t_probs[green_slot]) if green_slot > 0 else 0.0
 
         # 3. With "green"
-        brain.context.clear()
-        brain.context.append_text("Caretaker: green\nMochi:", brain.tokenizer)
-        text_ids_green = brain.context.to_tensor(brain.device)
+        text_ids_green = torch.tensor([prompts["green"]], dtype=torch.long, device=brain.device)
         with torch.no_grad():
             _, t_logits_green, _ = brain.forward_prefix_and_text(batch, text_ids_green)
             green_t_probs = F.softmax(t_logits_green[0], dim=-1).cpu().numpy()
             p_green_under_green = float(green_t_probs[green_slot]) if green_slot > 0 else 0.0
             p_red_under_green = float(green_t_probs[red_slot]) if green_slot > 0 else 0.0
+
+        # Same layout and token count, with arbitrary nonreferential codes.
+        control_probs = []
+        with torch.no_grad():
+            for word in ("xxx", "zzz"):
+                ids = torch.tensor([prompts[word]], dtype=torch.long, device=brain.device)
+                _, logits, _ = brain.forward_prefix_and_text(batch, ids)
+                control_probs.append(float(F.softmax(logits[0], dim=-1)[red_slot]))
+        nonsense_deltas.append(abs(control_probs[0]-control_probs[1]))
 
         # Counterfactual causal language shift holding sequence layout and prompt frame constant
         cf_delta_red = p_red_under_red - p_red_under_green
@@ -399,14 +409,15 @@ def evaluate_language_causality(
         if int(np.argmax(green_t_probs)) == green_slot:
             green_target_successes += 1
 
-    brain.context.clear()
-
     mean_d_red = float(np.mean(red_deltas))
     mean_d_green = float(np.mean(green_deltas))
     red_rate = red_shift_successes / num_trials
     green_rate = green_shift_successes / num_trials
 
     return {
+        "evaluation_split": "fresh_seed_synthetic; no reserved compositional holdout",
+        "prompt_token_lengths": lengths,
+        "mean_absolute_nonsense_delta_p_red": round(float(np.mean(nonsense_deltas)), 4),
         "num_trials": num_trials,
         "mean_delta_p_red": round(mean_d_red, 4),
         "mean_delta_p_green": round(mean_d_green, 4),
@@ -428,7 +439,7 @@ def train_mvp010_bridge(
     device: str = "cpu",
     seed: int = 42,
 ) -> Tuple[MochiCausalBrain, Dict[str, Any]]:
-    """Train MVP-0.10 bridge with 6 verbs, grounded referential language, and speech query."""
+    """Train the 6-verb motor bridge with referential text; speech has no training loss."""
     base_path = Path(base_checkpoint_path)
     out_path = Path(output_checkpoint_path)
 

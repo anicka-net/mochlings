@@ -294,10 +294,8 @@ class TerrariumHabitat(ToyWorld):
     def end_grab(self, entity_id: str, x: float, y: float, seq: int = 0) -> bool:
         """Commit final position and release grabbed entity."""
         if seq > 0 and seq < self.last_applied_player_seq:
-            # Stale sequence: do not update position, but if releasing matching entity, ensure release commits
-            if self.held_entity_id == entity_id:
-                self.held_entity_id = None
-                self.caretaker_gesture = CaretakerGesture.NONE
+            return False
+        if self.held_entity_id != entity_id:
             return False
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         clamped_x = max(0.5, min(self.width - 0.5, x))
