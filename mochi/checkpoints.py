@@ -12,7 +12,7 @@ import shutil
 from typing import Callable, Optional
 
 
-DEFAULT_HF_REPO = os.environ.get("MOCHI_HF_CHECKPOINT_REPO", "barbonara/mochlings")
+DEFAULT_HF_REPO = os.environ.get("MOCHI_HF_CHECKPOINT_REPO", "anicka/mochlings")
 DEFAULT_HF_REVISION = os.environ.get("MOCHI_HF_CHECKPOINT_REVISION", "main")
 LATEST_CHECKPOINT_ID = "mvp-0.10"
 
