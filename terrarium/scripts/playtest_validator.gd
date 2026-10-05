@@ -396,7 +396,9 @@ func _run_playtest() -> void:
 	net.send_command({"command": "pause"})
 	await process_frame
 
-	# Check that between consecutive updates, Mochling does not teleport > 1.0m in a single tick
+	# At the intended 20 Hz physics rate and 0.8 m/s walk speed, one authoritative
+	# physics step is ~0.04m. Allow missed snapshots, but reject the old 2.5 Hz
+	# failure mode (~0.32m per update).
 	var max_step_dist := 0.0
 	for i in range(1, pos_history.size()):
 		var d: float = pos_history[i - 1].distance_to(pos_history[i])
@@ -404,8 +406,8 @@ func _run_playtest() -> void:
 			max_step_dist = d
 
 	print("    Max observed single-step displacement: %.4f m" % max_step_dist)
-	assert(max_step_dist < 0.6, "Observed instantaneous teleportation jump (> 0.6m)!")
-	print("    [PASS] Mochling moves smoothly and continuously through habitat.")
+	assert(max_step_dist < 0.18, "Physics cadence regression: authoritative movement step too large (expected 20 Hz; old 2.5 Hz path produced ~0.32m steps)!")
+	print("    [PASS] Mochling movement is consistent with the 20 Hz authoritative physics path.")
 	await _save_screenshot("playtest_8_continuous_locomotion.png")
 
 	# =========================================================================
