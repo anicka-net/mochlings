@@ -292,3 +292,18 @@ def test_checkpoint_identity_matches_deserialized_snapshot(tmp_path,monkeypatch)
     monkeypatch.setattr(checkpoints,'checkpoint_identity',replace_after_identifying)
     b.load_bridge_checkpoint(path)
     assert torch.equal(b.body_projector.proj.weight,original_weight)
+
+
+def test_existing_mvp010_training_initializes_push_before_supervision(tmp_path,monkeypatch):
+    import mochi.grounding.social_curriculum as curriculum
+    captured=[]
+    class StopBeforeTraining:
+        def __init__(self,brain,**kwargs):
+            captured.append((brain.supported_verbs,brain.verb_head.bias[4].item()))
+            raise RuntimeError('stop before any training')
+    monkeypatch.setattr(curriculum,'SensorimotorTrainer',StopBeforeTraining)
+    with pytest.raises(RuntimeError,match='stop before any training'):
+        curriculum.train_mvp010_bridge(output_checkpoint_path=tmp_path/'unused.pt')
+    assert ActionVerb.PUSH in captured[0][0]
+    assert abs(captured[0][1])<1
+    assert not (tmp_path/'unused.pt').exists()
