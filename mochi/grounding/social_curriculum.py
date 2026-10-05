@@ -453,6 +453,15 @@ def train_mvp010_bridge(
         print(f"[+] Loading and migrating base bridge checkpoint from {base_path}...")
         brain.load_bridge_checkpoint(base_path)
 
+    # Runtime migration deliberately disables an untrained PUSH. This existing
+    # training pipeline explicitly supervises PUSH, so initialize its row for
+    # training rather than carrying the -10000 runtime sentinel into the loss.
+    if ActionVerb.PUSH not in brain.supported_verbs:
+        with torch.no_grad():
+            brain.verb_head.weight[4].zero_()
+            brain.verb_head.bias[4].zero_()
+        brain.supported_verbs = list(ActionVerb)
+
     # 2. Generate MVP-0.10 social and PUSH curriculum
     print("[*] Generating social language and PUSH curriculum samples...")
     social_gen = SocialLanguageCurriculumGenerator(seed=seed)
