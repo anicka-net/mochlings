@@ -37,7 +37,7 @@ Project Mochi is an artificial life simulation centered on an autonomous embodie
 | - Useful nest (fatigue recovery)   |   | - Caretaker & Working Projectors   |
 | - Wandering mote (slow dynamics)   |   | - Episodic Engram Projector        |
 | - Event-based novelty tracking     |   | - 6-verb Action & Pointer Heads    |
-+------------------------------------+   | - Grounded Autoregressive Speech   |
++------------------------------------+   | - Experimental Prefix-Conditioned Speech |
                                          +------------------------------------+
 ```
 
@@ -48,7 +48,7 @@ Project Mochi is an artificial life simulation centered on an autonomous embodie
 4. `1cacd70` — Pointer interaction fix and coordinate system unification.
 5. `8892580` — **MVP-0.8.2**: Real caretaker embodiment, sequence/ack reconciliation, grab lifecycle, pointing/touch integration.
 6. `13079e1` — **MVP-0.9**: 20 Hz authoritative physics, continuous 0.8 m/s locomotion, 6-entity ecology, delayed replenishment, nursery shelf, game feel.
-7. Current — **MVP-0.10**: Consequential sandbox (useful nest, wandering mote, curiosity decay), PUSH action, dialogue protocol (`say`), grounded causal speech, breeding design spike.
+7. Current — **MVP-0.10**: Consequential sandbox (useful nest, wandering mote, curiosity decay), PUSH action, dialogue protocol (`say`), language-conditioned motor control, experimental prefix-conditioned speech, breeding design spike.
 
 ---
 
@@ -70,11 +70,9 @@ Project Mochi is an artificial life simulation centered on an autonomous embodie
 - **Migration Logic:** In `load_bridge_checkpoint()`, 5-verb weights `w[0:4]` map directly to indices 0..3, index 4 is initialized for `PUSH`, and old index 4 (`WAIT`) is copied to index 5.
 - **Memory Vector Migration:** Expanded from 23 to 24 dims. The projector migration preserves weights for columns 0..18 (perceptual, body, LOOK..EAT), maps old WAIT (19) to 20, and shifts outcome deltas from 20..22 to 21..23.
 
-### 2.4 Grounded Conversation & Speech Query
+### 2.4 Language-Conditioned Motor Control & Experimental Speech Query
 - **Dialogue Input:** Cleaned text from `SayCommand` is formatted as `Caretaker: {text}\nMochi:` and appended to `RollingInteractionContext` (bounded to 128 tokens).
-- **Grounded Speech Generation:** Does **not** call ungrounded LM generation. Concatenates prefix:
-  `[BODY] [ENTITIES] [CARETAKER] [WORKING] [MEMORIES] [TEXT] [SPEECH_QUERY]`
-  and autoregresses tokens through the causal LM head for a bounded window (max 16 tokens), conditioned on the organism's grounded state.
+- **Experimental Speech Generation:** Concatenates prefix `[BODY] [ENTITIES] [CARETAKER] [WORKING] [MEMORIES] [TEXT] [SPEECH_QUERY]` and autoregresses through the frozen LM head for a bounded window. The current trainer has no next-token speech objective; `SPEECH_QUERY` is therefore not a trained speech-policy query. Treat outputs as grounded-prefix-conditioned ancestral generation, not as evidence of trained grounded speech.
 - **Subsequent Action Conditioning:** The next physical action forward pass runs through the identical context buffer, causing the motor query state to be conditioned on the dialogue history.
 
 ---
@@ -101,7 +99,9 @@ Reviewers should pay close attention to these files:
    GPT-2 uses absolute learned position embeddings. When dialogue length varies from 0 to 20 tokens, the query token index varies from 15 to 35. Sensorimotor bridge training mitigates this via curriculum exposure, but future architectures may consider RoPE or relative position embeddings.
 2. **Nest Affordance in Sensory Key:**
    The nest is represented as a physical region in the habitat and a non-food obstacle entity for spatial localization. The organism learns nest efficacy through physiological outcome feedback rather than semantic annotation.
-3. **Mochling Vocalization Cadence:**
+3. **Speech Grounding Is Not Yet Trained:**
+   The referential language curriculum trains physical verb/target behaviour, not next-token speech. Current speech is an experimental conditioned-generation path. A proper speech objective and matched causal evaluation are deferred.
+4. **Mochling Vocalization Cadence:**
    Currently, Mochi speaks in direct response to caretaker dialogue input. Autonomous spontaneous vocalization (a `SPEAK` motor verb) is deferred to future milestones.
 
 ---
