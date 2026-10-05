@@ -1,4 +1,4 @@
-"""Checkpoint catalogue, download, and provenance helpers for Project Mochi."""
+"""Checkpoint catalogue, download, verification, and provenance helpers for Project Mochi."""
 
 from __future__ import annotations
 
@@ -9,34 +9,64 @@ import json
 import os
 from pathlib import Path
 import shutil
-from typing import Callable, Optional
+import tempfile
+from typing import Callable, Optional, Tuple, Dict, Any
 
 
-DEFAULT_HF_REPO = os.environ.get("MOCHI_HF_CHECKPOINT_REPO", "anicka/mochlings")
-DEFAULT_HF_REVISION = os.environ.get("MOCHI_HF_CHECKPOINT_REVISION", "main")
+DEFAULT_HF_REPO = "anicka/mochlings"
+DEFAULT_HF_REVISION = "main"
 LATEST_CHECKPOINT_ID = "mvp-0.10"
+
+# Upstream ancestor model pinned identities
+DEFAULT_ANCESTOR_REPO = "qyxu1994/instanton-childes-heavy"
+DEFAULT_ANCESTOR_REVISION = "46b523640cdf264b18f0683d71ca9fd8dd40a064"
+DEFAULT_ANCESTOR_HASH = "a46ef8a6c119f733"
 
 
 @dataclass(frozen=True)
 class CheckpointSpec:
     checkpoint_id: str
+    hf_repo: str
+    hf_commit: str
     filename: str
+    expected_sha256: str
+    expected_ancestor_repo: str
+    expected_ancestor_revision: str
+    expected_ancestor_hash: str
+    schema_version: str
+    action_vocabulary: Tuple[str, ...]
     local_path: str
     description: str
 
 
-CHECKPOINT_CATALOG = {
+CHECKPOINT_CATALOG: Dict[str, CheckpointSpec] = {
     "mvp-0.7b": CheckpointSpec(
         checkpoint_id="mvp-0.7b",
+        hf_repo="anicka/mochlings",
+        hf_commit="78bc621bf9897785cd3391fd2fc13183a0df9682",
         filename="childes_mvp07b_bridge.pt",
+        expected_sha256="e23ea741d66170298dd16b78b823ceb9006311622d83a22d7364156d1d621235",
+        expected_ancestor_repo="qyxu1994/instanton-childes-heavy",
+        expected_ancestor_revision="46b523640cdf264b18f0683d71ca9fd8dd40a064",
+        expected_ancestor_hash="a46ef8a6c119f733",
+        schema_version="0.7b",
+        action_vocabulary=("look", "approach", "retreat", "eat", "wait"),
         local_path="checkpoints/grounding/childes_mvp07b_bridge.pt",
-        description="MVP-0.7b working-state + episodic-memory sensorimotor bridge",
+        description="MVP-0.7b working-state + episodic-memory sensorimotor bridge (historical 5-action)",
     ),
     "mvp-0.10": CheckpointSpec(
         checkpoint_id="mvp-0.10",
+        hf_repo="anicka/mochlings",
+        hf_commit="78bc621bf9897785cd3391fd2fc13183a0df9682",
         filename="childes_mvp010_bridge.pt",
+        expected_sha256="768e476750af3b449ab6739a9801883f29f66532535b6f8ccc9c1c7fc59cb922",
+        expected_ancestor_repo="qyxu1994/instanton-childes-heavy",
+        expected_ancestor_revision="46b523640cdf264b18f0683d71ca9fd8dd40a064",
+        expected_ancestor_hash="a46ef8a6c119f733",
+        schema_version="1.0",
+        action_vocabulary=("look", "approach", "retreat", "eat", "push", "wait"),
         local_path="checkpoints/grounding/childes_mvp010_bridge.pt",
-        description="MVP-0.10 caretaker + PUSH + language-conditioned motor bridge",
+        description="MVP-0.10 caretaker + PUSH + language-conditioned motor bridge (6-action)",
     ),
 }
 
@@ -70,21 +100,24 @@ def resolve_checkpoint(
     *,
     explicit_path: str | Path | None = None,
     checkpoint_id: str = LATEST_CHECKPOINT_ID,
-    repo_id: str = DEFAULT_HF_REPO,
-    revision: str = DEFAULT_HF_REVISION,
+    repo_id: Optional[str] = None,
+    revision: Optional[str] = None,
     repo_root: str | Path | None = None,
     allow_download: bool = True,
     download_fn: Optional[Callable[..., str]] = None,
 ) -> Path:
-    """Resolve a bridge checkpoint without silently falling back to an older model.
+    """Resolve a bridge checkpoint with strict cryptographic verification.
 
     Explicit paths are strict: if the caller names a path and it does not exist,
     resolution fails rather than substituting another checkpoint.
 
-    Named catalogue checkpoints are looked up in the repository-local checkpoints
-    directory. If absent and downloads are allowed, the exact checkpoint filename
-    is fetched from the configured Hugging Face model repo, copied into the
-    expected local path, and accompanied by a SHA-256 provenance sidecar.
+    Named catalogue checkpoints represent canonical immutable artifacts:
+    1. If present locally, the SHA-256 digest is checked against the trusted
+       catalogue digest. Mismatches are rejected as corrupted/substituted.
+    2. If missing or corrupted, and downloads are allowed, the exact artifact is
+       fetched into a temporary file, verified against expected SHA-256, and
+       installed via atomic replacement.
+    3. The provenance sidecar records the immutable revision and verified hash.
     """
     root = Path(repo_root) if repo_root is not None else Path.cwd()
 
@@ -105,9 +138,26 @@ def resolve_checkpoint(
 
     spec = CHECKPOINT_CATALOG[checkpoint_id]
     local_path = root / spec.local_path
-    if local_path.exists():
-        return local_path
 
+    # Target repository and revision default to the pinned immutable values
+    target_repo = repo_id or spec.hf_repo
+    target_revision = revision or spec.hf_commit
+
+    # Check existing local file integrity
+    if local_path.exists():
+        observed_sha = sha256_file(local_path)
+        if observed_sha == spec.expected_sha256:
+            # Verified local match
+            return local_path
+        # Corrupted or substituted local file
+        if not allow_download:
+            raise ValueError(
+                f"Local checkpoint at '{local_path}' does not match expected SHA-256 for '{checkpoint_id}'. "
+                f"Expected {spec.expected_sha256}, got {observed_sha}. "
+                "Offline mode forbids redownloading the canonical artifact."
+            )
+
+    # File is missing or corrupted and redownload is permitted
     if not allow_download:
         raise FileNotFoundError(
             f"Required checkpoint '{checkpoint_id}' is missing at {local_path}. "
@@ -115,33 +165,59 @@ def resolve_checkpoint(
         )
 
     downloader = download_fn or _default_download
+
+    # Download to temporary location first to prevent half-written/invalid local states
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".tmp") as tmp_file:
+        tmp_path = Path(tmp_file.name)
+
     try:
-        cached_path = Path(
-            downloader(
-                repo_id=repo_id,
-                filename=spec.filename,
-                revision=revision,
+        try:
+            cached_path = Path(
+                downloader(
+                    repo_id=target_repo,
+                    filename=spec.filename,
+                    revision=target_revision,
+                )
             )
-        )
-    except Exception as err:
-        raise FileNotFoundError(
-            f"Required checkpoint '{checkpoint_id}' is missing locally and could not "
-            f"be fetched from Hugging Face repo '{repo_id}' at revision '{revision}' "
-            f"(expected file '{spec.filename}'). No older bridge will be used."
-        ) from err
+        except Exception as err:
+            raise FileNotFoundError(
+                f"Required checkpoint '{checkpoint_id}' is missing or corrupted locally and could not "
+                f"be fetched from Hugging Face repo '{target_repo}' at revision '{target_revision}' "
+                f"(expected file '{spec.filename}'). No older bridge will be used."
+            ) from err
 
-    local_path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(cached_path, local_path)
+        shutil.copy2(cached_path, tmp_path)
+        downloaded_sha = sha256_file(tmp_path)
 
+        if downloaded_sha != spec.expected_sha256:
+            raise ValueError(
+                f"Downloaded artifact for '{checkpoint_id}' failed SHA-256 verification. "
+                f"Expected {spec.expected_sha256}, got {downloaded_sha}. Refusing to install."
+            )
+
+        # Atomic replacement into canonical local path
+        local_path.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(tmp_path, local_path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    # Write verified provenance sidecar
     provenance = {
         "checkpoint_id": checkpoint_id,
         "description": spec.description,
-        "repo_id": repo_id,
-        "revision": revision,
+        "repo_id": target_repo,
+        "requested_revision": target_revision,
+        "resolved_commit": target_revision,
         "filename": spec.filename,
         "local_path": str(local_path),
-        "sha256": sha256_file(local_path),
+        "expected_sha256": spec.expected_sha256,
+        "observed_sha256": downloaded_sha,
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "ancestor_repo": spec.expected_ancestor_repo,
+        "ancestor_revision": spec.expected_ancestor_revision,
+        "ancestor_hash": spec.expected_ancestor_hash,
+        "schema_version": spec.schema_version,
+        "action_vocabulary": list(spec.action_vocabulary),
     }
     provenance_path = local_path.with_suffix(local_path.suffix + ".provenance.json")
     provenance_path.write_text(

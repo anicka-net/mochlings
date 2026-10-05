@@ -266,29 +266,8 @@ class SensorimotorTrainer:
         return self.brain.evaluate(samples, disable_memory=disable_memory)
 
     def save_bridge_checkpoint(self, filepath: str | Path, extra_meta: Optional[Dict[str, Any]] = None) -> None:
-        """Save ONLY trainable sensorimotor bridge weights without duplicating 27M ancestor."""
-        path = Path(filepath)
-        path.parent.mkdir(parents=True, exist_ok=True)
-
-        backbone_hash = hashlib.sha256(
-            b"".join(p.detach().cpu().numpy().tobytes() for p in self.brain.model.parameters())
-        ).hexdigest()
-
-        bridge_state = {
-            "body_projector": self.brain.body_projector.state_dict(),
-            "entity_projector": self.brain.entity_projector.state_dict(),
-            "memory_projector": self.brain.memory_projector.state_dict(),
-            "verb_head": self.brain.verb_head.state_dict(),
-            "target_query_proj": self.brain.target_query_proj.state_dict(),
-            "target_entity_proj": self.brain.target_entity_proj.state_dict(),
-            "action_query_embed": self.brain.action_query_embed.data.cpu(),
-            "null_target_logit": self.brain.null_target_logit.data.cpu(),
-            "ancestor_model_name": self.brain.model_name,
-            "ancestor_hash": backbone_hash,
-            "trainable_param_count": self.trainable_parameter_count(),
-            "metadata": extra_meta or {},
-        }
-        torch.save(bridge_state, path)
+        """Save ONLY trainable sensorimotor bridge weights via canonical brain serializer."""
+        self.brain.save_bridge_checkpoint(filepath, extra_meta=extra_meta)
 
     def load_bridge_checkpoint(self, filepath: str | Path) -> None:
         """Load trainable bridge weights into the brain."""

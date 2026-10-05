@@ -352,6 +352,8 @@ class SimpleMLPController(nn.Module, BrainInterface):
         )
 
     def load_checkpoint(self, filepath: str | Path) -> None:
-        data = torch.load(filepath, map_location=self.device, weights_only=False)
+        data = torch.load(filepath, map_location=self.device, weights_only=True)
+        if not isinstance(data, dict) or "state_dict" not in data:
+            raise ValueError(f"Invalid baseline checkpoint format in {filepath}: expected dictionary with 'state_dict'.")
         self.load_state_dict(data["state_dict"])
         self.eval()

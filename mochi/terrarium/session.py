@@ -11,6 +11,7 @@ import torch
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
+from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
 from mochi.memory.bank import EngramMemoryBank
@@ -71,9 +72,7 @@ class TerrariumSession:
         if checkpoint_path is not None:
             self.checkpoint_path = Path(checkpoint_path)
         else:
-            p010 = Path("checkpoints/grounding/childes_mvp010_bridge.pt")
-            p07b = Path("checkpoints/grounding/childes_mvp07b_bridge.pt")
-            self.checkpoint_path = p010 if p010.exists() else p07b
+            self.checkpoint_path = resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False)
 
         # 1. Physics & Terrarium Environment
         self.habitat = TerrariumHabitat(seed=seed)
