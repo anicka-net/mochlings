@@ -118,20 +118,21 @@ class TerrariumServer:
 
     def _client_handler(self, client_sock: socket.socket) -> None:
         """Read and dispatch newline-delimited JSON commands from a client."""
-        buffer = ""
+        client_sock.settimeout(1.0)
+        raw_buffer = bytearray()
         while self._running:
             try:
                 data = client_sock.recv(4096)
                 if not data:
                     break
-                buffer += data.decode("utf-8")
-                while "\n" in buffer:
-                    line, buffer = buffer.split("\n", 1)
-                    line = line.strip()
-                    if not line:
+                raw_buffer.extend(data)
+                while b"\n" in raw_buffer:
+                    line_bytes, raw_buffer = raw_buffer.split(b"\n", 1)
+                    line_str = line_bytes.decode("utf-8", errors="replace").strip()
+                    if not line_str:
                         continue
-                    self._handle_client_message(client_sock, line)
-            except (socket.timeout, UnicodeDecodeError):
+                    self._handle_client_message(client_sock, line_str)
+            except socket.timeout:
                 continue
             except OSError:
                 break
@@ -140,12 +141,15 @@ class TerrariumServer:
 
         # Cleanup client
         with self._clients_lock:
-            if client_sock in self._clients:
-                self._clients.remove(client_sock)
+            self._clients.discard(client_sock)
         try:
             client_sock.close()
         except Exception:
             pass
+
+        with self._session_lock:
+            if not self._clients:
+                self.session.clear_caretaker_interactions()
 
     def _handle_client_message(self, client_sock: socket.socket, line: str) -> None:
         """Parse command, execute on session, send ack to client, and broadcast only structural state updates."""
@@ -206,13 +210,17 @@ class TerrariumServer:
             return False
 
     def broadcast(self, message: str) -> None:
-        """Broadcast message to all connected clients."""
+        """Broadcast message to all connected clients without blocking the simulation thread."""
         msg_bytes = message.encode("utf-8")
         dead_clients = []
         with self._clients_lock:
-            for client in self._clients:
+            for client in list(self._clients):
                 try:
+                    client.settimeout(0.02)
                     client.sendall(msg_bytes)
+                except (socket.timeout, BlockingIOError):
+                    # Slow consumer: drop frame to keep physics loop real-time
+                    pass
                 except Exception:
                     dead_clients.append(client)
 

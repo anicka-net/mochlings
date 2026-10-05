@@ -38,6 +38,19 @@ class SelectionTelemetry:
             "selected_target_id": self.selected_target_id,
         }
 
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> SelectionTelemetry:
+        return cls(
+            raw_verb_probs=dict(data.get("raw_verb_probs", {})),
+            valid_verb_mask=dict(data.get("valid_verb_mask", {})),
+            post_mask_verb_probs=dict(data.get("post_mask_verb_probs", {})),
+            target_probabilities=list(data.get("target_probabilities", [])),
+            exploration_probability=float(data.get("exploration_probability", 0.0)),
+            exploration_fired=bool(data.get("exploration_fired", False)),
+            selected_verb=str(data.get("selected_verb", "wait")),
+            selected_target_id=data.get("selected_target_id"),
+        )
+
 
 def compute_valid_action_mask(
     observation: Observation,

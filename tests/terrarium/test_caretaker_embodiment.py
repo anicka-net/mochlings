@@ -218,3 +218,54 @@ def test_neural_caretaker_metrics():
     assert metrics["counterpoint_shift_rate"] >= 0.7
     assert metrics["touch_soothe_rate"] >= 0.8
     assert metrics["zero_semantic_leakage"] is True
+
+
+def test_stale_command_rejection_and_grab_ownership():
+    """Verify that commands with older sequence numbers are rejected and grab ownership is enforced."""
+    ckpt = "checkpoints/grounding/childes_mvp07b_bridge.pt"
+    sess = TerrariumSession(checkpoint_path=ckpt, seed=42, device="cpu")
+
+    # 1. Begin grab on red_berry at seq 10
+    ack1 = sess.dispatch_command({
+        "command": "begin_grab",
+        "entity_id": "red_berry",
+        "x": 10.0,
+        "y": 6.0,
+        "player_seq": 10,
+    })
+    assert ack1["status"] == "ok"
+    assert sess.habitat.held_entity_id == "red_berry"
+    assert sess.last_applied_player_seq == 10
+
+    # 2. Stale move command with seq 5 must be rejected and not mutate position
+    berry_pos_before = Vec2D(sess.habitat.entities["red_berry"].position.x, sess.habitat.entities["red_berry"].position.y)
+    ack_stale = sess.dispatch_command({
+        "command": "move_grabbed",
+        "entity_id": "red_berry",
+        "x": 2.0,
+        "y": 2.0,
+        "player_seq": 5,
+    })
+    assert ack_stale["status"] == "stale"
+    assert sess.habitat.entities["red_berry"].position.x == berry_pos_before.x
+    assert sess.habitat.entities["red_berry"].position.y == berry_pos_before.y
+
+    # 3. Ownership violation: trying to move an unheld entity (e.g. yellow_rock)
+    rock_pos_before = Vec2D(sess.habitat.entities["yellow_rock"].position.x, sess.habitat.entities["yellow_rock"].position.y)
+    ack_wrong_entity = sess.dispatch_command({
+        "command": "move_grabbed",
+        "entity_id": "yellow_rock",
+        "x": 3.0,
+        "y": 3.0,
+        "player_seq": 15,
+    })
+    assert ack_wrong_entity["status"] == "error"
+    assert sess.habitat.entities["yellow_rock"].position.x == rock_pos_before.x
+
+    # 4. Clear interactions clears all active manipulation state
+    sess.clear_caretaker_interactions()
+    assert sess.habitat.held_entity_id is None
+    assert sess.habitat.is_caretaker_touching is False
+    assert sess.habitat.pointed_entity_id is None
+    assert sess.habitat.caretaker_gesture == CaretakerGesture.NONE
+
