@@ -24,10 +24,10 @@ The ancestral Transformer remains frozen during Project Mochi bridge training.
 
 ## Published artifacts
 
-| Checkpoint | File | Meaning |
-|---|---|---|
-| MVP-0.7b | `childes_mvp07b_bridge.pt` | Working interaction state + episodic-memory sensorimotor bridge |
-| MVP-0.10 | `childes_mvp010_bridge.pt` | Caretaker embodiment + PUSH + language-conditioned motor control |
+| Checkpoint | File | SHA-256 | Meaning |
+|---|---|---|---|
+| MVP-0.7b | `childes_mvp07b_bridge.pt` | `e23ea741d66170298dd16b78b823ceb9006311622d83a22d7364156d1d621235` | Working interaction state + episodic-memory sensorimotor bridge |
+| MVP-0.10 | `childes_mvp010_bridge.pt` | `768e476750af3b449ab6739a9801883f29f66532535b6f8ccc9c1c7fc59cb922` | Caretaker embodiment + PUSH + language-conditioned motor control |
 
 Not every experimental run is published. The policy is to publish checkpoints at scientifically meaningful milestone boundaries.
 

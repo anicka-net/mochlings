@@ -106,7 +106,7 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
 |---|---|---|
 | `--checkpoint` | `None` | Strict explicit local bridge path; missing paths fail |
 | `--checkpoint-id` | `mvp-0.10` | Named catalogue checkpoint to resolve locally/HF |
-| `--checkpoint-repo` | `barbonara/mochlings` | Hugging Face model repo for published bridges |
+| `--checkpoint-repo` | `anicka/mochlings` | Hugging Face model repo for published bridges |
 | `--checkpoint-revision` | `main` | Hugging Face revision used for fetch |
 | `--offline` | `False` | Disable checkpoint downloads |
 | `--ancestor` | `qyxu1994/instanton-childes-heavy` | Ancestral transformer backbone |
