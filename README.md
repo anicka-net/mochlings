@@ -2,7 +2,7 @@
 
 A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996).
 
-> **Status:** MVP-0, MVP-0.4, MVP-0.5 & MVP-0.6 Complete  
+> **Status:** MVP-0 through MVP-0.10 implemented  
 > Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, causal ancestral LM evaluation suite, episodic memory bank (`EngramMemoryBank`), and frozen-ancestor sensorimotor grounding benchmark.
 
 ---
@@ -32,6 +32,7 @@ A Mochling is an autonomous artificial organism governed by grounded perception,
 - Pydantic >= 2.0
 - Transformers >= 4.40
 - Safetensors >= 0.4
+- Hugging Face Hub >= 0.25
 - Pytest (for running tests)
 
 ### Environment Setup
@@ -58,6 +59,9 @@ The default catalogue points to `barbonara/mochlings`; override it with `MOCHI_H
 ```bash
 # Fetches MVP-0.10 automatically if it is missing, then launches the game.
 mochi-terrarium
+
+# Or fetch explicitly without launching.
+python3 scripts/fetch_checkpoint.py --checkpoint-id mvp-0.10
 
 # Require local files only.
 mochi-terrarium --offline
