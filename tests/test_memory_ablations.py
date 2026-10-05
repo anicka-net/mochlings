@@ -37,7 +37,11 @@ def _create_contact_rejection_scene() -> tuple[Observation, Engram]:
     )
     obs = Observation(
         body_state=BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.2),
-        perceived_entities=[ent],
+        perceived_entities=[ent, PerceivedEntity(
+            id="distant_candidate", shape=ShapeType.CIRCLE, color=ColorType.BLUE,
+            entity_type=EntityType.TOY, rel_x=2., rel_y=0., distance=2.,
+            is_edible=False, is_movable=True, is_inspectable=True,
+        )],
         working_state=WorkingInteractionState(contact_state=True),
     )
     key = build_retrieval_key(obs)
@@ -97,6 +101,9 @@ def test_memory_ablation_modes_neural_vs_gating(brain: MochiCausalBrain):
     assert gating_res["valid_verb_mask"] == full_res["valid_verb_mask"]
     # Valid mask in neural_res must match none_res (both have is_known_harmful=False)
     assert neural_res["valid_verb_mask"] == none_res["valid_verb_mask"]
+    assert full_res["valid_verb_mask"]["approach"] is True
+    assert none_res["valid_verb_mask"]["approach"] is False
+    assert neural_res["raw_verb_probabilities"] != none_res["raw_verb_probabilities"]
 
 
 def test_propose_action_respects_memory_enabled_flag(brain: MochiCausalBrain):

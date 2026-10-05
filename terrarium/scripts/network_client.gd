@@ -11,7 +11,8 @@ signal player_ack_received(ack: Dictionary)
 var _tcp := StreamPeerTCP.new()
 var _connected: bool = false
 var _reconnect_timer: float = 0.0
-var _buffer: String = ""
+var _buffer := PackedByteArray()
+const MAX_FRAME_BYTES := 2 * 1024 * 1024
 
 
 func _ready() -> void:
@@ -19,6 +20,7 @@ func _ready() -> void:
 
 
 func _connect_to_server() -> void:
+	_buffer.clear()
 	if _tcp.get_status() != StreamPeerTCP.STATUS_NONE:
 		_tcp.disconnect_from_host()
 	_tcp.connect_to_host(host, port)
@@ -37,16 +39,10 @@ func _process(delta: float) -> void:
 		if avail > 0:
 			var bytes := _tcp.get_data(avail)
 			if bytes[0] == OK:
-				var chunk := (bytes[1] as PackedByteArray).get_string_from_utf8()
-				_buffer += chunk
-				while "\n" in _buffer:
-					var parts := _buffer.split("\n", true, 1)
-					var line := parts[0].strip_edges()
-					_buffer = parts[1] if parts.size() > 1 else ""
-					if line.length() > 0:
-						_parse_and_emit(line)
+				_consume_bytes(bytes[1] as PackedByteArray)
 
 	elif status == StreamPeerTCP.STATUS_ERROR or status == StreamPeerTCP.STATUS_NONE:
+		_buffer.clear()
 		if _connected:
 			_connected = false
 			disconnected.emit()
@@ -55,6 +51,24 @@ func _process(delta: float) -> void:
 		if _reconnect_timer >= 1.5:
 			_reconnect_timer = 0.0
 			_connect_to_server()
+
+
+func _consume_bytes(chunk: PackedByteArray) -> void:
+	_buffer.append_array(chunk)
+	var newline := _buffer.find(10)
+	while newline >= 0:
+		if newline > MAX_FRAME_BYTES:
+			_tcp.disconnect_from_host()
+			_buffer.clear()
+			return
+		var line := _buffer.slice(0, newline).get_string_from_utf8().strip_edges()
+		_buffer = _buffer.slice(newline + 1)
+		if not line.is_empty():
+			_parse_and_emit(line)
+		newline = _buffer.find(10)
+	if _buffer.size() > MAX_FRAME_BYTES:
+		_tcp.disconnect_from_host()
+		_buffer.clear()
 
 
 func _parse_and_emit(line: String) -> void:

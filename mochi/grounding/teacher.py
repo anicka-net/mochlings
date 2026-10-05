@@ -101,11 +101,10 @@ class InformationLimitedTeacher:
                     if e.id == caretaker.pointed_entity_id:
                         pointed_entity = e
                         break
-            elif caretaker.gesture_type == CaretakerGesture.HOLD_OBJECT and caretaker.held_entity_id:
-                for e in entities:
-                    if e.id == caretaker.held_entity_id:
-                        pointed_entity = e
-                        break
+            elif caretaker.gesture_type == CaretakerGesture.HOLD_OBJECT:
+                # held_entity_id is audit metadata, absent from the neural vector.
+                # Use the same observable hand/entity geometry available to policy.
+                pointed_entity = min(entities, key=lambda e: (e.rel_x-caretaker.rel_x)**2 + (e.rel_y-caretaker.rel_y)**2)
 
         # 3. Evaluate entities against episodic memory
         useful_entities: List[PerceivedEntity] = []
@@ -275,4 +274,3 @@ class InformationLimitedTeacherBrain(BrainInterface):
             "model_type": "InformationLimitedTeacherBrain",
             "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
         }
-
