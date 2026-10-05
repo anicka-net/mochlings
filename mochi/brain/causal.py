@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
 from mochi.actions.schema import Action, ActionVerb
@@ -187,8 +188,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.memory_enabled: bool = True
         self.last_memory_state: Optional[Dict[str, Any]] = None
 
-        # 3. Dedicated Action Query embedding parameter
+        # 3. Dedicated Action Query and Speech Query embedding parameters
         self.action_query_embed = nn.Parameter(torch.randn(1, 1, self.d_model) * 0.02)
+        self.speech_query_embed = nn.Parameter(torch.randn(1, 1, self.d_model) * 0.02)
 
         # 4. Action Heads and Organism Action Selector
         self.verb_list = list(ActionVerb)
@@ -238,20 +240,22 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.target_entity_proj,
         ]
         count = sum(sum(p.numel() for p in m.parameters()) for m in bridge_modules)
-        count += self.action_query_embed.numel() + self.null_target_logit.numel()
+        count += self.action_query_embed.numel() + self.speech_query_embed.numel() + self.null_target_logit.numel()
         return count
 
     def forward_prefix_and_text(
         self,
         batch: EncodedSensoryBatch,
         text_ids: Optional[torch.Tensor] = None,
+        text_mask: Optional[torch.Tensor] = None,
         memory_embeds: Optional[torch.Tensor] = None,
         memory_mask: Optional[torch.Tensor] = None,
+        query_type: str = "action",
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Construct multimodal prefix sequence and perform forward pass.
 
         Sequence layout:
-            [BODY] [ENTITY 1 ... N] [CARETAKER] [WORKING_INTERACTION] [MEMORY 1 ... K] [TEXT ...] [ACTION QUERY]
+            [BODY] [ENTITY 1 ... N] [CARETAKER] [WORKING_INTERACTION] [MEMORY 1 ... K] [TEXT ...] [ACTION / SPEECH QUERY]
 
         Returns:
             Tuple of (verb_logits [B, num_verbs], target_logits [B, 1 + max_entities], last_hidden_states).
@@ -321,17 +325,23 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         if text_ids is not None and text_ids.numel() > 0:
             text_ids = text_ids.to(self.device)
             text_embeds = wte(text_ids)                             # [B, L_text, d_model]
-            text_mask = torch.ones((bsz, text_ids.size(1)), dtype=torch.bool, device=self.device)
+            if text_mask is not None:
+                text_mask = text_mask.to(self.device).bool()
+            else:
+                text_mask = torch.ones((bsz, text_ids.size(1)), dtype=torch.bool, device=self.device)
         else:
             text_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
             text_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
 
-        # 6. Action query token at the sequence terminus
-        action_query = self.action_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
+        # 6. Query token at the sequence terminus (action query or speech query)
+        if query_type == "speech":
+            query_token = self.speech_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
+        else:
+            query_token = self.action_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
 
         # 7. Concatenate multimodal sequence: [BODY, ENTITIES..., CARETAKER, WORKING, MEMORY..., TEXT..., QUERY]
         full_inputs_embeds = torch.cat(
-            [body_prefix, entity_prefix, caretaker_prefix, working_prefix, memory_embeds, text_embeds, action_query], dim=1
+            [body_prefix, entity_prefix, caretaker_prefix, working_prefix, memory_embeds, text_embeds, query_token], dim=1
         )
 
         # 8. Attention mask: body=1, entity=entity_mask, caretaker=caretaker_mask, working=1, memory=memory_mask, text=text_mask, query=1
@@ -519,6 +529,134 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         }
 
     @torch.no_grad()
+    def generate_grounded_speech(
+        self,
+        observation: Observation,
+        max_new_tokens: int = 16,
+        temperature: float = 0.7,
+        top_k: int = 40,
+        explicit_memories: Optional[List[Any]] = None,
+    ) -> str:
+        """Generate short conversational continuation conditioned on multimodal prefix and speech query."""
+        if self.tokenizer is None:
+            return ""
+
+        batch = self.encoder.encode([observation])
+        bsz = 1
+
+        # 1. Project sensory prefix
+        body_vec = batch.body_vector.to(self.device)
+        shape_ids = batch.shape_ids.to(self.device)
+        color_ids = batch.color_ids.to(self.device)
+        spatial_features = batch.spatial_features.to(self.device)
+        entity_mask = batch.entity_mask.to(self.device)
+
+        body_prefix = self.body_projector(body_vec)
+        entity_prefix = self.entity_projector(shape_ids, color_ids, spatial_features)
+
+        if hasattr(batch, "caretaker_vector") and batch.caretaker_vector is not None:
+            caretaker_vec = batch.caretaker_vector.to(self.device)
+            caretaker_mask = batch.caretaker_mask.to(self.device)
+        else:
+            caretaker_vec = torch.zeros((bsz, 18), dtype=torch.float32, device=self.device)
+            caretaker_mask = torch.zeros((bsz, 1), dtype=torch.bool, device=self.device)
+        caretaker_prefix = self.caretaker_projector(caretaker_vec)
+        if not caretaker_mask.any():
+            caretaker_prefix = torch.zeros_like(caretaker_prefix)
+
+        if hasattr(batch, "working_vector") and batch.working_vector is not None:
+            working_vec = batch.working_vector.to(self.device)
+        else:
+            working_vec = torch.zeros((bsz, 21), dtype=torch.float32, device=self.device)
+        working_prefix = self.working_projector(working_vec)
+
+        # 2. Episodic memories
+        mem_embeds = None
+        mem_mask = None
+        if explicit_memories is not None and len(explicit_memories) > 0:
+            mem_embeds, mem_mask = self.memory_projector.project_engrams(
+                [explicit_memories], max_memories=self.max_retrieved_memories, device=self.device
+            )
+        elif self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
+            q_key = build_retrieval_key(observation)
+            retrieved = self.memory_bank.retrieve(
+                q_key, top_k=self.max_retrieved_memories, min_similarity=self.memory_min_similarity, current_tick=observation.tick, reinforce=False
+            )
+            if retrieved:
+                mem_list = [e for e, _ in retrieved]
+                mem_embeds, mem_mask = self.memory_projector.project_engrams(
+                    [mem_list], max_memories=self.max_retrieved_memories, device=self.device
+                )
+
+        if mem_embeds is None:
+            mem_embeds = torch.zeros(
+                (bsz, self.max_retrieved_memories, self.d_model),
+                dtype=body_prefix.dtype,
+                device=self.device,
+            )
+            mem_mask = torch.zeros(
+                (bsz, self.max_retrieved_memories),
+                dtype=torch.bool,
+                device=self.device,
+            )
+
+        # 3. Rolling context text tokens
+        wte = self.model.get_input_embeddings()
+        text_ids = self.context.to_tensor(self.device)
+        if text_ids is not None and text_ids.numel() > 0:
+            text_embeds = wte(text_ids)
+            text_mask = torch.ones((bsz, text_ids.size(1)), dtype=torch.bool, device=self.device)
+        else:
+            text_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
+            text_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
+
+        # 4. Speech query token
+        speech_query = self.speech_query_embed.expand(bsz, 1, -1)
+        query_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
+
+        body_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
+        working_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
+
+        inputs_embeds = torch.cat(
+            [body_prefix, entity_prefix, caretaker_prefix, working_prefix, mem_embeds, text_embeds, speech_query], dim=1
+        )
+        attn_mask = torch.cat(
+            [body_mask, entity_mask, caretaker_mask, working_mask, mem_mask, text_mask, query_mask], dim=1
+        ).long()
+
+        generated_tokens = []
+        for _ in range(max_new_tokens):
+            out = self.model(
+                inputs_embeds=inputs_embeds,
+                attention_mask=attn_mask,
+            )
+            next_token_logits = out.logits[:, -1, :]  # [1, vocab_size]
+            if temperature <= 0.0:
+                next_token = torch.argmax(next_token_logits, dim=-1, keepdim=True)
+            else:
+                scaled_logits = next_token_logits / temperature
+                if top_k > 0:
+                    v, _ = torch.topk(scaled_logits, min(top_k, scaled_logits.size(-1)))
+                    scaled_logits[scaled_logits < v[:, [-1]]] = -float("Inf")
+                probs = F.softmax(scaled_logits, dim=-1)
+                next_token = torch.multinomial(probs, num_samples=1)
+
+            token_id = int(next_token.item())
+            if token_id == self.tokenizer.eos_token_id:
+                break
+            generated_tokens.append(token_id)
+            decoded_part = self.tokenizer.decode([token_id])
+            if "\n" in decoded_part and len(generated_tokens) > 3:
+                break
+
+            tok_emb = wte(next_token)  # [1, 1, d_model]
+            inputs_embeds = torch.cat([inputs_embeds, tok_emb], dim=1)
+            attn_mask = torch.cat([attn_mask, torch.ones((1, 1), dtype=torch.long, device=self.device)], dim=1)
+
+        result = self.tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
+        return result
+
+    @torch.no_grad()
     def generate_speech(
         self, prompt_text: str, max_new_tokens: int = 16, temperature: float = 0.8
     ) -> str:
@@ -583,6 +721,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "target_query_proj": {k: v.cpu() for k, v in self.target_query_proj.state_dict().items()},
             "target_entity_proj": {k: v.cpu() for k, v in self.target_entity_proj.state_dict().items()},
             "action_query_embed": self.action_query_embed.data.cpu(),
+            "speech_query_embed": self.speech_query_embed.data.cpu(),
             "null_target_logit": self.null_target_logit.data.cpu(),
             "metadata": extra_meta or {},
         }
@@ -612,11 +751,45 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 self.caretaker_projector.load_state_dict(state["caretaker_projector"])
             if "working_projector" in state:
                 self.working_projector.load_state_dict(state["working_projector"])
-            self.memory_projector.load_state_dict(state["memory_projector"])
-            self.verb_head.load_state_dict(state["verb_head"])
+            # Memory projector with 23->24 content dim migration support
+            mp_state = state["memory_projector"]
+            if mp_state["proj.weight"].shape[1] == 23 and self.memory_projector.proj.weight.shape[1] == 24:
+                new_w = self.memory_projector.proj.weight.data.clone()
+                old_w = mp_state["proj.weight"]
+                new_w[:, 0:19] = old_w[:, 0:19]
+                new_w[:, 19] = 0.0
+                new_w[:, 20] = old_w[:, 19]
+                new_w[:, 21:24] = old_w[:, 20:23]
+                self.memory_projector.proj.weight.data.copy_(new_w)
+                self.memory_projector.proj.bias.data.copy_(mp_state["proj.bias"])
+                if "norm.weight" in mp_state:
+                    self.memory_projector.norm.weight.data.copy_(mp_state["norm.weight"])
+                if "norm.bias" in mp_state:
+                    self.memory_projector.norm.bias.data.copy_(mp_state["norm.bias"])
+                if "memory_type_embed" in mp_state:
+                    self.memory_projector.memory_type_embed.data.copy_(mp_state["memory_type_embed"])
+            else:
+                self.memory_projector.load_state_dict(mp_state)
+
+            # Verb head with 5->6 verb migration support
+            vh_state = state["verb_head"]
+            if vh_state["weight"].shape[0] == 5 and self.verb_head.weight.shape[0] == 6:
+                w6 = self.verb_head.weight.data.clone()
+                b6 = self.verb_head.bias.data.clone()
+                w6[0:4] = vh_state["weight"][0:4]
+                b6[0:4] = vh_state["bias"][0:4]
+                w6[5] = vh_state["weight"][4]
+                b6[5] = vh_state["bias"][4]
+                self.verb_head.weight.data.copy_(w6)
+                self.verb_head.bias.data.copy_(b6)
+            else:
+                self.verb_head.load_state_dict(vh_state)
+
             self.target_query_proj.load_state_dict(state["target_query_proj"])
             self.target_entity_proj.load_state_dict(state["target_entity_proj"])
             self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
+            if "speech_query_embed" in state:
+                self.speech_query_embed.data.copy_(state["speech_query_embed"].to(self.device))
             self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
         else:
             # Full model state dict migration support (MVP-0.7 full checkpoints)

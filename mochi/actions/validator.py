@@ -93,6 +93,24 @@ class ActionValidator:
 
             return proposed, ActionStatus.SUCCESS, f"Consuming {target_entity.name}"
 
+        if proposed.verb == ActionVerb.PUSH:
+            effective_reach = reach_distance + target_entity.radius
+            if dist > effective_reach:
+                return (
+                    Action(ActionVerb.WAIT),
+                    ActionStatus.REJECTED_OUT_OF_RANGE,
+                    f"Cannot push {proposed.target_id}: distance {dist:.2f} > reach {effective_reach:.2f}",
+                )
+
+            if not target_entity.affordances.is_movable:
+                return (
+                    Action(ActionVerb.WAIT),
+                    ActionStatus.REJECTED_NOT_MOVABLE,
+                    f"Entity {proposed.target_id} ({target_entity.name}) is not movable",
+                )
+
+            return proposed, ActionStatus.SUCCESS, f"Pushing {target_entity.name}"
+
         # Fallback safety clamp
         return (
             Action(ActionVerb.WAIT),

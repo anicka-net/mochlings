@@ -27,6 +27,7 @@ var action_status: String = "success"
 var is_touching: bool = false
 var fatigue_level: float = 0.0
 var hunger_level: float = 0.0
+var last_utterance: String = ""
 
 # Animation timers and state
 var _anim_time: float = 0.0
@@ -168,6 +169,11 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 			accent_color = Color(app["accent_color"])
 		if app.has("eye_color"):
 			eye_color = Color(app["eye_color"])
+
+	if moch_data.has("last_utterance") and moch_data["last_utterance"] != null:
+		last_utterance = str(moch_data["last_utterance"])
+	else:
+		last_utterance = ""
 
 
 func _draw() -> void:
@@ -320,6 +326,36 @@ func _draw() -> void:
 		var bubble := head_center + Vector2(0, -28.0)
 		_draw_circle_shape(bubble, 4.0, Color("#90E0EF"))
 		_draw_circle_shape(bubble + Vector2(-1.5, -1.5), 1.5, Color.WHITE)
+
+	if last_utterance != "":
+		_draw_speech_bubble(last_utterance)
+
+
+func _draw_speech_bubble(text: String) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var font_size := 12
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var pad := Vector2(10.0, 6.0)
+	var bubble_size := text_size + pad * 2.0
+	var bubble_pos := Vector2(-bubble_size.x * 0.5, -60.0 - bubble_size.y)
+	var rect := Rect2(bubble_pos, bubble_size)
+
+	# Bubble shadow and body
+	draw_rect(rect.grow(1.5), Color(0, 0, 0, 0.25), true)
+	draw_rect(rect, Color("#FFFDF5"), true)
+	draw_rect(rect, Color("#EE9B00"), false, 1.5)
+
+	# Tail pointing down
+	var tail_pts := PackedVector2Array([
+		Vector2(-4.0, bubble_pos.y + bubble_size.y),
+		Vector2(0.0, bubble_pos.y + bubble_size.y + 6.0),
+		Vector2(4.0, bubble_pos.y + bubble_size.y),
+	])
+	draw_colored_polygon(tail_pts, Color("#FFFDF5"))
+	draw_polyline(tail_pts, Color("#EE9B00"), 1.5)
+
+	# Text
+	draw_string(font, bubble_pos + Vector2(pad.x, pad.y + text_size.y * 0.8), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#2B2D42"))
 
 
 func _draw_circle_shape(center: Vector2, radius: float, color: Color) -> void:

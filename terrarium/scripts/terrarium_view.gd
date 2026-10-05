@@ -608,11 +608,14 @@ func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, siz
 
 
 func _draw_entity(ent: Dictionary) -> void:
+	var eid: String = str(ent.get("id", ""))
+	if eid == "nest":
+		return # Nest is already drawn as habitat resting zone
+
 	var sim_pos := _get_ent_pos(ent)
 	var screen_pos := _sim_to_screen(sim_pos)
 	var shape: String = str(ent.get("shape", "circle"))
 	var color_name: String = str(ent.get("color", "red"))
-	var eid: String = str(ent.get("id", ""))
 	var size: float = float(ent.get("size", 0.5)) * meter_to_pixels * 0.85
 
 	var col := COLOR_ENT_RED

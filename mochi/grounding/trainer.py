@@ -91,6 +91,10 @@ class SensorimotorTrainer:
         self.brain.action_query_embed.requires_grad = True
         params.append(self.brain.action_query_embed)
 
+        if hasattr(self.brain, "speech_query_embed"):
+            self.brain.speech_query_embed.requires_grad = True
+            params.append(self.brain.speech_query_embed)
+
         self.brain.null_target_logit.requires_grad = True
         params.append(self.brain.null_target_logit)
 
@@ -121,10 +125,34 @@ class SensorimotorTrainer:
             device=self.device,
         )
 
-        # 3. Forward pass through multimodal sequence
+        # 3. Tokenize dialogue texts if present in batch
+        has_dialogue = any(getattr(s, "dialogue_text", None) for s in batch)
+        text_ids_tensor = None
+        text_mask_tensor = None
+        if has_dialogue and self.brain.tokenizer is not None:
+            tokenized_list = [
+                self.brain.tokenizer.encode(s.dialogue_text, add_special_tokens=False)
+                if getattr(s, "dialogue_text", None) else []
+                for s in batch
+            ]
+            max_len = max(len(t) for t in tokenized_list)
+            if max_len > 0:
+                pad_id = self.brain.tokenizer.pad_token_id if self.brain.tokenizer.pad_token_id is not None else 0
+                padded_ids = []
+                mask_list = []
+                for t in tokenized_list:
+                    pad_len = max_len - len(t)
+                    # Left padding ensures text tokens immediately precede the query token
+                    padded_ids.append([pad_id] * pad_len + t)
+                    mask_list.append([0] * pad_len + [1] * len(t))
+                text_ids_tensor = torch.tensor(padded_ids, dtype=torch.long, device=self.device)
+                text_mask_tensor = torch.tensor(mask_list, dtype=torch.bool, device=self.device)
+
+        # 4. Forward pass through multimodal sequence
         verb_logits, target_logits, _ = self.brain.forward_prefix_and_text(
             enc_batch,
-            text_ids=None,
+            text_ids=text_ids_tensor,
+            text_mask=text_mask_tensor,
             memory_embeds=mem_embeds,
             memory_mask=mem_mask,
         )
@@ -178,14 +206,28 @@ class SensorimotorTrainer:
         history: List[Dict[str, float]] = []
 
         for ep in range(epochs):
-            # Shuffle training data
-            indices = torch.randperm(len(train_samples)).tolist()
+            # Partition samples into dialogue and non-dialogue to avoid cross-polluting sequence layouts
+            dialogue_samples = [s for s in train_samples if getattr(s, "dialogue_text", None)]
+            non_dialogue_samples = [s for s in train_samples if not getattr(s, "dialogue_text", None)]
+
+            batches = []
+            if dialogue_samples:
+                d_idx = torch.randperm(len(dialogue_samples)).tolist()
+                for start in range(0, len(d_idx), batch_size):
+                    batches.append([dialogue_samples[i] for i in d_idx[start : start + batch_size]])
+
+            if non_dialogue_samples:
+                nd_idx = torch.randperm(len(non_dialogue_samples)).tolist()
+                for start in range(0, len(nd_idx), batch_size):
+                    batches.append([non_dialogue_samples[i] for i in nd_idx[start : start + batch_size]])
+
+            # Shuffle batches
+            batch_order = torch.randperm(len(batches)).tolist()
             ep_losses: List[float] = []
             ep_action_accs: List[float] = []
 
-            for start in range(0, len(indices), batch_size):
-                batch_indices = indices[start : start + batch_size]
-                batch = [train_samples[i] for i in batch_indices]
+            for b_idx in batch_order:
+                batch = batches[b_idx]
                 step_metrics = self.train_step(batch)
                 ep_losses.append(step_metrics["loss"])
                 ep_action_accs.append(step_metrics["action_acc"])
@@ -206,6 +248,7 @@ class SensorimotorTrainer:
                 ep_record["val_target_acc"] = val_eval["target_acc"]
 
             history.append(ep_record)
+            print(f"  [Epoch {ep + 1}/{epochs}] Loss: {mean_loss:.4f} | Action Acc: {mean_acc * 100:.1f}%")
 
         # Assert ancestor remained untouched throughout training
         self.verify_backbone_unchanged()

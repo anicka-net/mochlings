@@ -408,6 +408,31 @@ func _run_playtest() -> void:
 	print("    [PASS] Mochling moves smoothly and continuously through habitat.")
 	await _save_screenshot("playtest_8_continuous_locomotion.png")
 
+	# =========================================================================
+	# TEST 9: Grounded Dialogue & Conversation
+	# =========================================================================
+	print("\n--- TEST 9: Grounded Dialogue & Conversation ('say' command) ---")
+	print("    Sending 'say' command: 'look at the sweet red berry'...")
+	net.send_command({"command": "say", "text": "look at the sweet red berry"})
+	await process_frame
+	await process_frame
+
+	# Wait for response ack or updated world state with last_utterance
+	var got_speech := false
+	for _wait in range(60):
+		await process_frame
+		if latest_state.has("mochling"):
+			var ut: String = str(latest_state["mochling"].get("last_utterance", ""))
+			if ut != "" and ut != "<null>":
+				got_speech = true
+				print("    [+] Mochling responded: \"%s\"" % ut)
+				break
+		OS.delay_msec(50)
+
+	assert(got_speech, "Mochling failed to produce grounded response to caretaker speech!")
+	print("    [PASS] Caretaker dialogue input and grounded Mochling response verified.")
+	await _save_screenshot("playtest_9_grounded_conversation.png")
+
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
 	print("====================================================================")

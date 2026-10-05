@@ -3,6 +3,8 @@ set -e
 
 mkdir -p saves
 rm -f /tmp/.X99-lock /tmp/.X11-unix/X99 || true
+fuser -k 8765/tcp 2>/dev/null || true
+pkill -f "mochi.terrarium.cli" 2>/dev/null || true
 
 echo "[+] Starting Xvfb on display :99..."
 Xvfb :99 -screen 0 1280x800x24 &

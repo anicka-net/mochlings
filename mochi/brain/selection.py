@@ -68,7 +68,7 @@ def compute_valid_action_mask(
     else:
         can_approach = has_distant_candidate
 
-    has_eat_candidate = any(e.distance <= reach_distance for e in entities)
+    has_reach_candidate = any(e.distance <= reach_distance for e in entities)
 
     mask = torch.zeros(len(verb_list), dtype=torch.bool)
     for idx, verb in enumerate(verb_list):
@@ -81,7 +81,9 @@ def compute_valid_action_mask(
         elif verb == ActionVerb.RETREAT:
             mask[idx] = has_entities
         elif verb == ActionVerb.EAT:
-            mask[idx] = has_eat_candidate
+            mask[idx] = has_reach_candidate
+        elif verb == ActionVerb.PUSH:
+            mask[idx] = has_reach_candidate
 
     return mask
 
@@ -221,7 +223,7 @@ class OrganismActionSelector:
 
                 if selected_verb == ActionVerb.APPROACH and ent.distance <= self.contact_threshold:
                     masked_t_logits[slot_col] = -1e9
-                elif selected_verb == ActionVerb.EAT and ent.distance > self.reach_distance:
+                elif selected_verb in (ActionVerb.EAT, ActionVerb.PUSH) and ent.distance > self.reach_distance:
                     masked_t_logits[slot_col] = -1e9
 
             # Null slot 0 is invalid if an active motor action was chosen and entities exist
@@ -237,7 +239,7 @@ class OrganismActionSelector:
                 valid_ents = [
                     e for e in observation.perceived_entities
                     if (selected_verb != ActionVerb.APPROACH or e.distance > self.contact_threshold)
-                    and (selected_verb != ActionVerb.EAT or e.distance <= self.reach_distance)
+                    and (selected_verb not in (ActionVerb.EAT, ActionVerb.PUSH) or e.distance <= self.reach_distance)
                 ]
                 if valid_ents:
                     selected_target_id = min(valid_ents, key=lambda e: e.distance).id

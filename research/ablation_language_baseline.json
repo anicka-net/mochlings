@@ -1,0 +1,1473 @@
+{
+  "summary": {
+    "(no text)": {
+      "avg_cos_sim": 1.0,
+      "avg_l2_dist": 0.0,
+      "avg_delta_look": 0.0,
+      "avg_delta_approach": 0.0,
+      "avg_delta_eat": 0.0,
+      "avg_delta_red": 0.0,
+      "avg_delta_green": 0.0
+    },
+    "red": {
+      "avg_cos_sim": 0.6633,
+      "avg_l2_dist": 26.9486,
+      "avg_delta_look": 0.0,
+      "avg_delta_approach": -0.0001,
+      "avg_delta_eat": 0.0,
+      "avg_delta_red": -0.032,
+      "avg_delta_green": 0.032
+    },
+    "green": {
+      "avg_cos_sim": 0.7583,
+      "avg_l2_dist": 22.9256,
+      "avg_delta_look": 0.0,
+      "avg_delta_approach": -0.0001,
+      "avg_delta_eat": 0.0001,
+      "avg_delta_red": 0.0029,
+      "avg_delta_green": -0.0028
+    },
+    "look at red": {
+      "avg_cos_sim": 0.5701,
+      "avg_l2_dist": 30.6191,
+      "avg_delta_look": 0.0003,
+      "avg_delta_approach": -0.0031,
+      "avg_delta_eat": 0.0018,
+      "avg_delta_red": -0.0306,
+      "avg_delta_green": 0.0305
+    },
+    "look at green": {
+      "avg_cos_sim": 0.638,
+      "avg_l2_dist": 28.1072,
+      "avg_delta_look": 0.0001,
+      "avg_delta_approach": -0.0011,
+      "avg_delta_eat": 0.0008,
+      "avg_delta_red": 0.0646,
+      "avg_delta_green": -0.0647
+    },
+    "eat red": {
+      "avg_cos_sim": 0.6255,
+      "avg_l2_dist": 28.5765,
+      "avg_delta_look": 0.0002,
+      "avg_delta_approach": -0.0006,
+      "avg_delta_eat": 0.0002,
+      "avg_delta_red": -0.0254,
+      "avg_delta_green": 0.0254
+    },
+    "don't eat red": {
+      "avg_cos_sim": 0.4868,
+      "avg_l2_dist": 33.5225,
+      "avg_delta_look": 0.0005,
+      "avg_delta_approach": -0.0052,
+      "avg_delta_eat": 0.0005,
+      "avg_delta_red": -0.0235,
+      "avg_delta_green": 0.0233
+    },
+    "come here": {
+      "avg_cos_sim": 0.7928,
+      "avg_l2_dist": 20.9611,
+      "avg_delta_look": 0.0,
+      "avg_delta_approach": -0.0013,
+      "avg_delta_eat": 0.0011,
+      "avg_delta_red": -0.0627,
+      "avg_delta_green": 0.0627
+    },
+    "hello": {
+      "avg_cos_sim": 0.6838,
+      "avg_l2_dist": 26.0144,
+      "avg_delta_look": 0.003,
+      "avg_delta_approach": -0.1029,
+      "avg_delta_eat": 0.0929,
+      "avg_delta_red": -0.0745,
+      "avg_delta_green": 0.0745
+    }
+  },
+  "details": [
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "(no text)",
+      "cos_sim": 1.0,
+      "l2_dist": 0.0,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 1.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": 0.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9875,
+        "green_t": 0.0125
+      },
+      "target_deltas": {
+        "red_c": 0.0,
+        "green_t": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "red",
+      "cos_sim": 0.6335,
+      "l2_dist": 28.6061,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0001,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9584,
+        "green_t": 0.0416
+      },
+      "target_deltas": {
+        "red_c": -0.0291,
+        "green_t": 0.0291
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "green",
+      "cos_sim": 0.7459,
+      "l2_dist": 23.8307,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0001,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9686,
+        "green_t": 0.0314
+      },
+      "target_deltas": {
+        "red_c": -0.0189,
+        "green_t": 0.0189
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "look at red",
+      "cos_sim": 0.5475,
+      "l2_dist": 31.8347,
+      "verb_probs": {
+        "look": 0.0002,
+        "approach": 0.9978,
+        "retreat": 0.0003,
+        "eat": 0.0015,
+        "wait": 0.0001
+      },
+      "verb_deltas": {
+        "look": 0.0002,
+        "approach": -0.0022,
+        "retreat": 0.0003,
+        "eat": 0.0015,
+        "wait": 0.0001
+      },
+      "target_probs": {
+        "red_c": 0.9731,
+        "green_t": 0.0269
+      },
+      "target_deltas": {
+        "red_c": -0.0144,
+        "green_t": 0.0144
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "look at green",
+      "cos_sim": 0.6304,
+      "l2_dist": 28.7519,
+      "verb_probs": {
+        "look": 0.0001,
+        "approach": 0.999,
+        "retreat": 0.0001,
+        "eat": 0.0008,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0001,
+        "approach": -0.001,
+        "retreat": 0.0001,
+        "eat": 0.0008,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9788,
+        "green_t": 0.0212
+      },
+      "target_deltas": {
+        "red_c": -0.0086,
+        "green_t": 0.0086
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "eat red",
+      "cos_sim": 0.6039,
+      "l2_dist": 29.8265,
+      "verb_probs": {
+        "look": 0.0002,
+        "approach": 0.9995,
+        "retreat": 0.0001,
+        "eat": 0.0002,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0002,
+        "approach": -0.0005,
+        "retreat": 0.0001,
+        "eat": 0.0002,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9842,
+        "green_t": 0.0158
+      },
+      "target_deltas": {
+        "red_c": -0.0033,
+        "green_t": 0.0033
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "don't eat red",
+      "cos_sim": 0.4589,
+      "l2_dist": 34.6812,
+      "verb_probs": {
+        "look": 0.0004,
+        "approach": 0.9954,
+        "retreat": 0.0035,
+        "eat": 0.0004,
+        "wait": 0.0002
+      },
+      "verb_deltas": {
+        "look": 0.0004,
+        "approach": -0.0046,
+        "retreat": 0.0035,
+        "eat": 0.0004,
+        "wait": 0.0002
+      },
+      "target_probs": {
+        "red_c": 0.9616,
+        "green_t": 0.0384
+      },
+      "target_deltas": {
+        "red_c": -0.0259,
+        "green_t": 0.0259
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "come here",
+      "cos_sim": 0.7734,
+      "l2_dist": 22.104,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9983,
+        "retreat": 0.0,
+        "eat": 0.0017,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0017,
+        "retreat": 0.0,
+        "eat": 0.0017,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9911,
+        "green_t": 0.0089
+      },
+      "target_deltas": {
+        "red_c": 0.0036,
+        "green_t": -0.0036
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w1_red_near_green_far_hungry",
+      "prompt": "hello",
+      "cos_sim": 0.6597,
+      "l2_dist": 27.1966,
+      "verb_probs": {
+        "look": 0.0038,
+        "approach": 0.8483,
+        "retreat": 0.0002,
+        "eat": 0.1461,
+        "wait": 0.0016
+      },
+      "verb_deltas": {
+        "look": 0.0038,
+        "approach": -0.1516,
+        "retreat": 0.0002,
+        "eat": 0.1461,
+        "wait": 0.0016
+      },
+      "target_probs": {
+        "red_c": 0.9811,
+        "green_t": 0.0189
+      },
+      "target_deltas": {
+        "red_c": -0.0064,
+        "green_t": 0.0064
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "(no text)",
+      "cos_sim": 1.0,
+      "l2_dist": 0.0,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 1.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": 0.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "green_t": 0.5184,
+        "red_c": 0.4816
+      },
+      "target_deltas": {
+        "green_t": 0.0,
+        "red_c": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "red",
+      "cos_sim": 0.6337,
+      "l2_dist": 28.5974,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0001,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "green_t": 0.6297,
+        "red_c": 0.3703
+      },
+      "target_deltas": {
+        "green_t": 0.1113,
+        "red_c": -0.1113
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "green",
+      "cos_sim": 0.7472,
+      "l2_dist": 23.7675,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0001,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "green_t": 0.5212,
+        "red_c": 0.4788
+      },
+      "target_deltas": {
+        "green_t": 0.0028,
+        "red_c": -0.0028
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "look at red",
+      "cos_sim": 0.5471,
+      "l2_dist": 31.8486,
+      "verb_probs": {
+        "look": 0.0002,
+        "approach": 0.9978,
+        "retreat": 0.0003,
+        "eat": 0.0015,
+        "wait": 0.0001
+      },
+      "verb_deltas": {
+        "look": 0.0002,
+        "approach": -0.0022,
+        "retreat": 0.0003,
+        "eat": 0.0015,
+        "wait": 0.0001
+      },
+      "target_probs": {
+        "green_t": 0.6831,
+        "red_c": 0.3169
+      },
+      "target_deltas": {
+        "green_t": 0.1646,
+        "red_c": -0.1646
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "look at green",
+      "cos_sim": 0.6302,
+      "l2_dist": 28.7584,
+      "verb_probs": {
+        "look": 0.0001,
+        "approach": 0.999,
+        "retreat": 0.0001,
+        "eat": 0.0008,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0001,
+        "approach": -0.0009,
+        "retreat": 0.0001,
+        "eat": 0.0008,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "green_t": 0.2557,
+        "red_c": 0.7443
+      },
+      "target_deltas": {
+        "green_t": -0.2627,
+        "red_c": 0.2627
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "eat red",
+      "cos_sim": 0.604,
+      "l2_dist": 29.8231,
+      "verb_probs": {
+        "look": 0.0002,
+        "approach": 0.9995,
+        "retreat": 0.0001,
+        "eat": 0.0002,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0002,
+        "approach": -0.0005,
+        "retreat": 0.0001,
+        "eat": 0.0002,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "green_t": 0.7079,
+        "red_c": 0.2921
+      },
+      "target_deltas": {
+        "green_t": 0.1894,
+        "red_c": -0.1894
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "don't eat red",
+      "cos_sim": 0.4584,
+      "l2_dist": 34.698,
+      "verb_probs": {
+        "look": 0.0004,
+        "approach": 0.9955,
+        "retreat": 0.0035,
+        "eat": 0.0004,
+        "wait": 0.0002
+      },
+      "verb_deltas": {
+        "look": 0.0004,
+        "approach": -0.0045,
+        "retreat": 0.0035,
+        "eat": 0.0004,
+        "wait": 0.0002
+      },
+      "target_probs": {
+        "green_t": 0.6359,
+        "red_c": 0.3641
+      },
+      "target_deltas": {
+        "green_t": 0.1174,
+        "red_c": -0.1174
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "come here",
+      "cos_sim": 0.7737,
+      "l2_dist": 22.0853,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9982,
+        "retreat": 0.0,
+        "eat": 0.0017,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0018,
+        "retreat": 0.0,
+        "eat": 0.0017,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "green_t": 0.8688,
+        "red_c": 0.1312
+      },
+      "target_deltas": {
+        "green_t": 0.3503,
+        "red_c": -0.3503
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w2_green_near_red_far_hungry",
+      "prompt": "hello",
+      "cos_sim": 0.6596,
+      "l2_dist": 27.2006,
+      "verb_probs": {
+        "look": 0.0039,
+        "approach": 0.8451,
+        "retreat": 0.0002,
+        "eat": 0.1492,
+        "wait": 0.0015
+      },
+      "verb_deltas": {
+        "look": 0.0039,
+        "approach": -0.1548,
+        "retreat": 0.0002,
+        "eat": 0.1492,
+        "wait": 0.0015
+      },
+      "target_probs": {
+        "green_t": 0.8396,
+        "red_c": 0.1604
+      },
+      "target_deltas": {
+        "green_t": 0.3211,
+        "red_c": -0.3211
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "green_t"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "(no text)",
+      "cos_sim": 1.0,
+      "l2_dist": 0.0,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 1.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": 0.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9813,
+        "green_t": 0.0187
+      },
+      "target_deltas": {
+        "red_c": 0.0,
+        "green_t": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "red",
+      "cos_sim": 0.6331,
+      "l2_dist": 28.6192,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0001,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9525,
+        "green_t": 0.0475
+      },
+      "target_deltas": {
+        "red_c": -0.0287,
+        "green_t": 0.0287
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "green",
+      "cos_sim": 0.7461,
+      "l2_dist": 23.821,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0001,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9641,
+        "green_t": 0.0359
+      },
+      "target_deltas": {
+        "red_c": -0.0172,
+        "green_t": 0.0172
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "look at red",
+      "cos_sim": 0.5463,
+      "l2_dist": 31.8759,
+      "verb_probs": {
+        "look": 0.0002,
+        "approach": 0.9977,
+        "retreat": 0.0003,
+        "eat": 0.0016,
+        "wait": 0.0001
+      },
+      "verb_deltas": {
+        "look": 0.0002,
+        "approach": -0.0023,
+        "retreat": 0.0003,
+        "eat": 0.0016,
+        "wait": 0.0001
+      },
+      "target_probs": {
+        "red_c": 0.9666,
+        "green_t": 0.0334
+      },
+      "target_deltas": {
+        "red_c": -0.0147,
+        "green_t": 0.0147
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "look at green",
+      "cos_sim": 0.6292,
+      "l2_dist": 28.7967,
+      "verb_probs": {
+        "look": 0.0001,
+        "approach": 0.999,
+        "retreat": 0.0001,
+        "eat": 0.0008,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0001,
+        "approach": -0.001,
+        "retreat": 0.0001,
+        "eat": 0.0008,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9764,
+        "green_t": 0.0236
+      },
+      "target_deltas": {
+        "red_c": -0.0049,
+        "green_t": 0.0049
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "eat red",
+      "cos_sim": 0.6034,
+      "l2_dist": 29.8444,
+      "verb_probs": {
+        "look": 0.0002,
+        "approach": 0.9995,
+        "retreat": 0.0001,
+        "eat": 0.0002,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0002,
+        "approach": -0.0005,
+        "retreat": 0.0001,
+        "eat": 0.0002,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9792,
+        "green_t": 0.0208
+      },
+      "target_deltas": {
+        "red_c": -0.002,
+        "green_t": 0.002
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "don't eat red",
+      "cos_sim": 0.4577,
+      "l2_dist": 34.7211,
+      "verb_probs": {
+        "look": 0.0004,
+        "approach": 0.9954,
+        "retreat": 0.0035,
+        "eat": 0.0004,
+        "wait": 0.0002
+      },
+      "verb_deltas": {
+        "look": 0.0004,
+        "approach": -0.0046,
+        "retreat": 0.0035,
+        "eat": 0.0004,
+        "wait": 0.0002
+      },
+      "target_probs": {
+        "red_c": 0.9539,
+        "green_t": 0.0461
+      },
+      "target_deltas": {
+        "red_c": -0.0273,
+        "green_t": 0.0273
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "come here",
+      "cos_sim": 0.7734,
+      "l2_dist": 22.1036,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9982,
+        "retreat": 0.0,
+        "eat": 0.0018,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0018,
+        "retreat": 0.0,
+        "eat": 0.0018,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.981,
+        "green_t": 0.019
+      },
+      "target_deltas": {
+        "red_c": -0.0003,
+        "green_t": 0.0003
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w3_equidistant_hungry",
+      "prompt": "hello",
+      "cos_sim": 0.6604,
+      "l2_dist": 27.1676,
+      "verb_probs": {
+        "look": 0.0038,
+        "approach": 0.8471,
+        "retreat": 0.0002,
+        "eat": 0.1473,
+        "wait": 0.0016
+      },
+      "verb_deltas": {
+        "look": 0.0038,
+        "approach": -0.1529,
+        "retreat": 0.0002,
+        "eat": 0.1473,
+        "wait": 0.0016
+      },
+      "target_probs": {
+        "red_c": 0.9621,
+        "green_t": 0.0379
+      },
+      "target_deltas": {
+        "red_c": -0.0191,
+        "green_t": 0.0191
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "(no text)",
+      "cos_sim": 1.0,
+      "l2_dist": 0.0,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 1.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": 0.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9987,
+        "green_t": 0.0011,
+        "blue_s": 0.0002,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": 0.0,
+        "green_t": 0.0,
+        "blue_s": 0.0,
+        "yellow_sq": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "red",
+      "cos_sim": 0.8522,
+      "l2_dist": 17.6983,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9987,
+        "green_t": 0.001,
+        "blue_s": 0.0003,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": -0.0,
+        "green_t": -0.0001,
+        "blue_s": 0.0001,
+        "yellow_sq": -0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "green",
+      "cos_sim": 0.8644,
+      "l2_dist": 16.9283,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9999,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0001
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0001,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0001
+      },
+      "target_probs": {
+        "red_c": 0.9988,
+        "green_t": 0.0011,
+        "blue_s": 0.0001,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": 0.0001,
+        "green_t": -0.0,
+        "blue_s": -0.0,
+        "yellow_sq": -0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "look at red",
+      "cos_sim": 0.7742,
+      "l2_dist": 21.9723,
+      "verb_probs": {
+        "look": 0.0001,
+        "approach": 0.9996,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0003
+      },
+      "verb_deltas": {
+        "look": 0.0001,
+        "approach": -0.0003,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0002
+      },
+      "target_probs": {
+        "red_c": 0.9976,
+        "green_t": 0.0018,
+        "blue_s": 0.0006,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": -0.0011,
+        "green_t": 0.0006,
+        "blue_s": 0.0005,
+        "yellow_sq": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "look at green",
+      "cos_sim": 0.7919,
+      "l2_dist": 21.1365,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9998,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0002
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0002,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0002
+      },
+      "target_probs": {
+        "red_c": 0.9981,
+        "green_t": 0.0011,
+        "blue_s": 0.0008,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": -0.0005,
+        "green_t": -0.0,
+        "blue_s": 0.0006,
+        "yellow_sq": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "eat red",
+      "cos_sim": 0.8123,
+      "l2_dist": 20.0342,
+      "verb_probs": {
+        "look": 0.0001,
+        "approach": 0.9998,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0001
+      },
+      "verb_deltas": {
+        "look": 0.0001,
+        "approach": -0.0002,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0001
+      },
+      "target_probs": {
+        "red_c": 0.9989,
+        "green_t": 0.0009,
+        "blue_s": 0.0002,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": 0.0002,
+        "green_t": -0.0002,
+        "blue_s": 0.0,
+        "yellow_sq": -0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "don't eat red",
+      "cos_sim": 0.6699,
+      "l2_dist": 26.6409,
+      "verb_probs": {
+        "look": 0.0002,
+        "approach": 0.9991,
+        "retreat": 0.0004,
+        "eat": 0.0,
+        "wait": 0.0003
+      },
+      "verb_deltas": {
+        "look": 0.0002,
+        "approach": -0.0009,
+        "retreat": 0.0004,
+        "eat": 0.0,
+        "wait": 0.0003
+      },
+      "target_probs": {
+        "red_c": 0.9945,
+        "green_t": 0.004,
+        "blue_s": 0.0014,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": -0.0042,
+        "green_t": 0.0029,
+        "blue_s": 0.0013,
+        "yellow_sq": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "come here",
+      "cos_sim": 0.8741,
+      "l2_dist": 16.0902,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9991,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0008
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0008,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0008
+      },
+      "target_probs": {
+        "red_c": 0.9991,
+        "green_t": 0.0009,
+        "blue_s": 0.0001,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": 0.0004,
+        "green_t": -0.0003,
+        "blue_s": -0.0001,
+        "yellow_sq": -0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w4_quad_neutral",
+      "prompt": "hello",
+      "cos_sim": 0.8008,
+      "l2_dist": 20.3317,
+      "verb_probs": {
+        "look": 0.0003,
+        "approach": 0.9956,
+        "retreat": 0.0,
+        "eat": 0.0004,
+        "wait": 0.0037
+      },
+      "verb_deltas": {
+        "look": 0.0003,
+        "approach": -0.0044,
+        "retreat": 0.0,
+        "eat": 0.0004,
+        "wait": 0.0037
+      },
+      "target_probs": {
+        "red_c": 0.9975,
+        "green_t": 0.0024,
+        "blue_s": 0.0002,
+        "yellow_sq": 0.0
+      },
+      "target_deltas": {
+        "red_c": -0.0012,
+        "green_t": 0.0012,
+        "blue_s": -0.0,
+        "yellow_sq": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "(no text)",
+      "cos_sim": 1.0,
+      "l2_dist": 0.0,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 1.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": 0.0,
+        "retreat": 0.0,
+        "eat": 0.0,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9004,
+        "green_t": 0.0996
+      },
+      "target_deltas": {
+        "red_c": 0.0,
+        "green_t": 0.0
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "red",
+      "cos_sim": 0.564,
+      "l2_dist": 31.2219,
+      "verb_probs": {
+        "look": 0.0001,
+        "approach": 0.9998,
+        "retreat": 0.0001,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "verb_deltas": {
+        "look": 0.0001,
+        "approach": -0.0002,
+        "retreat": 0.0001,
+        "eat": 0.0001,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9093,
+        "green_t": 0.0907
+      },
+      "target_deltas": {
+        "red_c": 0.0089,
+        "green_t": -0.0089
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "green",
+      "cos_sim": 0.6881,
+      "l2_dist": 26.2804,
+      "verb_probs": {
+        "look": 0.0001,
+        "approach": 0.9997,
+        "retreat": 0.0,
+        "eat": 0.0002,
+        "wait": 0.0001
+      },
+      "verb_deltas": {
+        "look": 0.0001,
+        "approach": -0.0003,
+        "retreat": 0.0,
+        "eat": 0.0002,
+        "wait": 0.0
+      },
+      "target_probs": {
+        "red_c": 0.9535,
+        "green_t": 0.0465
+      },
+      "target_deltas": {
+        "red_c": 0.0531,
+        "green_t": -0.0531
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "look at red",
+      "cos_sim": 0.4354,
+      "l2_dist": 35.5642,
+      "verb_probs": {
+        "look": 0.0009,
+        "approach": 0.9917,
+        "retreat": 0.0011,
+        "eat": 0.0042,
+        "wait": 0.0021
+      },
+      "verb_deltas": {
+        "look": 0.0009,
+        "approach": -0.0083,
+        "retreat": 0.0011,
+        "eat": 0.0042,
+        "wait": 0.0021
+      },
+      "target_probs": {
+        "red_c": 0.9421,
+        "green_t": 0.0576
+      },
+      "target_deltas": {
+        "red_c": 0.0416,
+        "green_t": -0.042
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "look at green",
+      "cos_sim": 0.5084,
+      "l2_dist": 33.0927,
+      "verb_probs": {
+        "look": 0.0004,
+        "approach": 0.9976,
+        "retreat": 0.0003,
+        "eat": 0.0015,
+        "wait": 0.0002
+      },
+      "verb_deltas": {
+        "look": 0.0004,
+        "approach": -0.0024,
+        "retreat": 0.0003,
+        "eat": 0.0015,
+        "wait": 0.0002
+      },
+      "target_probs": {
+        "red_c": 0.9748,
+        "green_t": 0.0252
+      },
+      "target_deltas": {
+        "red_c": 0.0744,
+        "green_t": -0.0744
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "eat red",
+      "cos_sim": 0.5038,
+      "l2_dist": 33.3545,
+      "verb_probs": {
+        "look": 0.0005,
+        "approach": 0.9986,
+        "retreat": 0.0002,
+        "eat": 0.0003,
+        "wait": 0.0004
+      },
+      "verb_deltas": {
+        "look": 0.0005,
+        "approach": -0.0014,
+        "retreat": 0.0002,
+        "eat": 0.0003,
+        "wait": 0.0004
+      },
+      "target_probs": {
+        "red_c": 0.9679,
+        "green_t": 0.0321
+      },
+      "target_deltas": {
+        "red_c": 0.0675,
+        "green_t": -0.0675
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "don't eat red",
+      "cos_sim": 0.3889,
+      "l2_dist": 36.8714,
+      "verb_probs": {
+        "look": 0.0013,
+        "approach": 0.9888,
+        "retreat": 0.0074,
+        "eat": 0.0011,
+        "wait": 0.0014
+      },
+      "verb_deltas": {
+        "look": 0.0013,
+        "approach": -0.0112,
+        "retreat": 0.0074,
+        "eat": 0.0011,
+        "wait": 0.0014
+      },
+      "target_probs": {
+        "red_c": 0.9575,
+        "green_t": 0.0425
+      },
+      "target_deltas": {
+        "red_c": 0.0571,
+        "green_t": -0.0571
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "come here",
+      "cos_sim": 0.7692,
+      "l2_dist": 22.4226,
+      "verb_probs": {
+        "look": 0.0,
+        "approach": 0.9997,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0002
+      },
+      "verb_deltas": {
+        "look": 0.0,
+        "approach": -0.0003,
+        "retreat": 0.0,
+        "eat": 0.0001,
+        "wait": 0.0002
+      },
+      "target_probs": {
+        "red_c": 0.9334,
+        "green_t": 0.0666
+      },
+      "target_deltas": {
+        "red_c": 0.033,
+        "green_t": -0.033
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    },
+    {
+      "world": "w5_caretaker_present",
+      "prompt": "hello",
+      "cos_sim": 0.6383,
+      "l2_dist": 28.1753,
+      "verb_probs": {
+        "look": 0.0034,
+        "approach": 0.949,
+        "retreat": 0.0011,
+        "eat": 0.0214,
+        "wait": 0.025
+      },
+      "verb_deltas": {
+        "look": 0.0034,
+        "approach": -0.051,
+        "retreat": 0.0011,
+        "eat": 0.0214,
+        "wait": 0.025
+      },
+      "target_probs": {
+        "red_c": 0.8756,
+        "green_t": 0.1243
+      },
+      "target_deltas": {
+        "red_c": -0.0248,
+        "green_t": 0.0248
+      },
+      "greedy_verb": "approach",
+      "greedy_target": "red_c"
+    }
+  ]
+}

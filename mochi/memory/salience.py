@@ -71,14 +71,15 @@ class SalienceCalculator:
                 f"drive_delta(Δenergy={delta_energy:.2f}, Δhunger={delta_hunger:.2f})"
             )
 
-        # 2. Outcome Significance (reward or status events)
+        # 2. Outcome Significance (reward, status events, or physical displacements)
         reward = abs(float(signal.outcome.get("reward", 0.0)))
         nutrition = abs(float(signal.outcome.get("nutrition_gained", 0.0)))
+        displacement = abs(float(signal.outcome.get("displacement", 0.0)))
         status = str(signal.outcome.get("status", "SUCCESS")).lower()
         rejection_penalty = 0.9 if "rejected" in status else 0.0
-        outcome_score = min(1.0, reward + nutrition * 2.0 + rejection_penalty)
+        outcome_score = min(1.0, reward + nutrition * 2.0 + rejection_penalty + displacement * 0.5)
         if outcome_score > 0.1:
-            reasons.append(f"outcome(status={status}, reward={reward:.2f})")
+            reasons.append(f"outcome(status={status}, reward={reward:.2f}, displacement={displacement:.2f})")
 
         # 3. Novelty
         novelty_score = max(0.0, min(1.0, signal.novelty))

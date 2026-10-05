@@ -22,6 +22,10 @@ var speed_multiplier: float = 1.0
 @onready var lbl_status: Label = $TopBar/HBox/StatusLabel
 @onready var panel_help: PanelContainer = $HelpPanel
 
+@onready var line_dialogue: LineEdit = $ConversationBar/HBox/DialogueInput if has_node("ConversationBar/HBox/DialogueInput") else null
+@onready var btn_say: Button = $ConversationBar/HBox/BtnSay if has_node("ConversationBar/HBox/BtnSay") else null
+@onready var lbl_dialogue_history: Label = $ConversationBar/HBox/DialogueHistory if has_node("ConversationBar/HBox/DialogueHistory") else null
+
 
 func _ready() -> void:
 	btn_play_pause.pressed.connect(_on_play_pause_pressed)
@@ -35,6 +39,11 @@ func _ready() -> void:
 	btn_debug.pressed.connect(func(): toggle_debug_requested.emit())
 	btn_memory.pressed.connect(func(): toggle_memory_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
+
+	if btn_say:
+		btn_say.pressed.connect(_on_say_pressed)
+	if line_dialogue:
+		line_dialogue.text_submitted.connect(_on_say_submitted)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -68,6 +77,31 @@ func update_from_state(state: Dictionary) -> void:
 	lbl_status.text = "Tick: %d (%.1fs) | Action: %s %s" % [
 		tick, sim_t, verb, ("-> " + tid if tid != "" and tid != "None" else "")
 	]
+
+	var p: Dictionary = state.get("player", {})
+	var last_caretaker_msg: String = str(p.get("last_utterance", ""))
+	var last_mochi_msg: String = str(moch.get("last_utterance", ""))
+	if lbl_dialogue_history:
+		if last_mochi_msg != "" and last_mochi_msg != "<null>":
+			lbl_dialogue_history.text = "Mochi: \"%s\"" % last_mochi_msg
+		elif last_caretaker_msg != "" and last_caretaker_msg != "<null>":
+			lbl_dialogue_history.text = "You: \"%s\"" % last_caretaker_msg
+
+
+func _on_say_pressed() -> void:
+	if line_dialogue and line_dialogue.text.strip_edges() != "":
+		_on_say_submitted(line_dialogue.text)
+
+
+func _on_say_submitted(text: String) -> void:
+	var clean := text.strip_edges()
+	if clean.length() == 0:
+		return
+	command_requested.emit({"command": "say", "text": clean})
+	if line_dialogue:
+		line_dialogue.text = ""
+	if lbl_dialogue_history:
+		lbl_dialogue_history.text = "You: \"%s\"" % clean
 
 
 func set_connection_status(is_online: bool) -> void:

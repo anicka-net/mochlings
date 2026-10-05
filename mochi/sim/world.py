@@ -146,6 +146,7 @@ class ToyWorld:
         )
 
         nutrition_gained = 0.0
+        displacement = 0.0
         reward = 0.0
 
         # 2. Physical execution of validated action
@@ -178,6 +179,17 @@ class ToyWorld:
             # Remove consumed food
             del self.entities[executed_action.target_id]
 
+        elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
+            if executed_action.target_id in self.entities:
+                target = self.entities[executed_action.target_id]
+                disp = target.position - self.creature_pos
+                push_dir = disp.normalized() if disp.norm() > 1e-6 else Vec2D(1.0, 0.0)
+                push_dist = 0.8
+                new_pos = (target.position + push_dir * push_dist).clamp(0.0, self.width, 0.0, self.height)
+                displacement = target.position.distance_to(new_pos)
+                target.position = new_pos
+                reward += 0.15
+
         # 3. Novel stimuli count for curiosity drive
         novel_count = 0
         for e_id in self.entities:
@@ -199,6 +211,7 @@ class ToyWorld:
             executed_action=executed_action,
             status=status,
             nutrition_gained=nutrition_gained,
+            displacement=displacement,
             reward=reward,
             message=reason,
         )

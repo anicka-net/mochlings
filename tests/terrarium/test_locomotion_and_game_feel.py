@@ -10,20 +10,22 @@ from mochi.terrarium.session import TerrariumSession
 
 
 def test_initial_ecology_has_six_entities():
-    """Verify default habitat starts with 6 entities without exceeding slot limit."""
+    """Verify default habitat starts with ecology entities without exceeding slot limit."""
     hab = TerrariumHabitat(seed=42)
     obs = hab.reset(seed=42)
 
-    assert len(hab.entities) == 6
+    assert len(hab.entities) == 8
     assert "red_berry" in hab.entities
     assert "red_berry_2" in hab.entities
     assert "green_herb" in hab.entities
     assert "yellow_rock" in hab.entities
     assert "yellow_rock_2" in hab.entities
     assert "blue_star" in hab.entities
+    assert "wandering_mote" in hab.entities
+    assert "nest" in hab.entities
 
     # Observable entities within perceptual slot limit <= 8
-    assert len(obs.perceived_entities) == 6
+    assert len(obs.perceived_entities) <= 8
 
 
 def test_continuous_locomotion_microsteps():

@@ -38,7 +38,7 @@ def test_server_tcp_communication():
 
         line, buffer = buffer.split("\n", 1)
         initial_state = json.loads(line)
-        assert initial_state["protocol_version"] == "1.1"
+        assert initial_state["protocol_version"] == "1.2"
         assert initial_state["tick"] == 0
         assert initial_state["is_paused"] is True
 

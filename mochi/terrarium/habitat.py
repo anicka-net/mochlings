@@ -66,6 +66,10 @@ class TerrariumHabitat(ToyWorld):
         self.replenishment_queue: List[Dict[str, Any]] = []
         self.replenishment_counter: int = 0
 
+        # Event-based curiosity and moving stimulus dynamics
+        self.seen_entity_ids: set[str] = set()
+        self.mote_velocity: Vec2D = Vec2D(0.25, 0.18)
+
         super().__init__(
             width=width,
             height=height,
@@ -94,6 +98,8 @@ class TerrariumHabitat(ToyWorld):
         self.body_state = BodyState(energy=0.55, hunger=0.75, fatigue=0.15, curiosity=0.60)
         self.entities.clear()
         self.inspected_entity_ids.clear()
+        self.seen_entity_ids.clear()
+        self.mote_velocity = Vec2D(0.25, 0.18)
         self.working_state = WorkingInteractionState()
         self.caretaker_pos = Vec2D(self.width / 2.0 if hasattr(self, "width") else 8.0, self.height / 2.0 if hasattr(self, "height") else 6.0)
         self.is_caretaker_touching = False
@@ -163,6 +169,22 @@ class TerrariumHabitat(ToyWorld):
             shape=ShapeType.TRIANGLE,
             nutrition=0.35,
             name="green_herb",
+        )
+        # 7. Slow moving environmental stimulus: Wandering Star Mote
+        self.entities["wandering_mote"] = create_toy(
+            entity_id="wandering_mote",
+            position=Vec2D(7.5, 8.5),
+            color=ColorType.BLUE,
+            shape=ShapeType.STAR,
+            name="wandering_mote",
+        )
+        # 8. Nest region environmental anchor
+        self.entities["nest"] = create_obstacle(
+            entity_id="nest",
+            position=Vec2D(self.DEFAULT_NEST_POS.x, self.DEFAULT_NEST_POS.y),
+            color=ColorType.YELLOW,
+            shape=ShapeType.CIRCLE,
+            name="nest",
         )
 
     def move_entity(self, entity_id: str, new_x: float, new_y: float) -> bool:
@@ -408,6 +430,7 @@ class TerrariumHabitat(ToyWorld):
         )
 
         nutrition_gained = 0.0
+        displacement = 0.0
         reward = 0.0
 
         if executed_action.verb == ActionVerb.APPROACH and executed_action.target_id:
@@ -451,6 +474,20 @@ class TerrariumHabitat(ToyWorld):
                 self.queue_replenishment(target, delay=10.0)
                 del self.entities[executed_action.target_id]
 
+        elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
+            self.motor_mode = "stopped"
+            self.motor_target_id = None
+            self.motor_velocity = Vec2D(0.0, 0.0)
+            if executed_action.target_id in self.entities:
+                target = self.entities[executed_action.target_id]
+                disp = target.position - self.creature_pos
+                push_dir = disp.normalized() if disp.norm() > 1e-6 else Vec2D(1.0, 0.0)
+                push_dist = 0.8
+                new_pos = (target.position + push_dir * push_dist).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
+                displacement = target.position.distance_to(new_pos)
+                target.position = new_pos
+                reward += 0.15
+
         else:  # WAIT or unhandled
             self.motor_mode = "stopped"
             self.motor_target_id = None
@@ -461,10 +498,11 @@ class TerrariumHabitat(ToyWorld):
             executed_action=executed_action,
             status=status,
             nutrition_gained=nutrition_gained,
+            displacement=displacement,
             reward=reward,
             message=reason,
         )
-        return outcome, {"reward": reward, "nutrition_gained": nutrition_gained}
+        return outcome, {"reward": reward, "nutrition_gained": nutrition_gained, "displacement": displacement}
 
     def step_physics(self, dt: float) -> None:
         """Integrate continuous physical motion and replenishment timers over dt."""
@@ -522,14 +560,40 @@ class TerrariumHabitat(ToyWorld):
             self.motor_mode = "stopped"
             self.motor_velocity = Vec2D(0.0, 0.0)
 
+        # 3. Autonomous moving stimulus integration (slow wandering mote)
+        if "wandering_mote" in self.entities:
+            mote = self.entities["wandering_mote"]
+            new_x = mote.position.x + self.mote_velocity.x * dt
+            new_y = mote.position.y + self.mote_velocity.y * dt
+            vx, vy = self.mote_velocity.x, self.mote_velocity.y
+            if new_x <= 1.0:
+                new_x = 1.0
+                vx = abs(vx)
+            elif new_x >= self.width - 1.0:
+                new_x = self.width - 1.0
+                vx = -abs(vx)
+            if new_y <= 1.0:
+                new_y = 1.0
+                vy = abs(vy)
+            elif new_y >= self.height - 1.0:
+                new_y = self.height - 1.0
+                vy = -abs(vy)
+            self.mote_velocity = Vec2D(vx, vy)
+            mote.position = Vec2D(new_x, new_y)
+
     def count_novel_stimuli(self) -> int:
-        """Count observable uninspected entities within view distance."""
+        """Count newly perceived entities within sensory range (event-based novelty)."""
         novel_count = 0
-        for e_id in self.entities:
-            dist = self.creature_pos.distance_to(self.entities[e_id].position)
-            if dist <= self.view_distance and e_id not in self.inspected_entity_ids:
+        for e_id, ent in self.entities.items():
+            dist = self.creature_pos.distance_to(ent.position)
+            if dist <= self.view_distance and e_id not in self.seen_entity_ids:
                 novel_count += 1
+                self.seen_entity_ids.add(e_id)
         return novel_count
+
+    def is_in_nest(self) -> bool:
+        """Return True if creature position is currently within nest zone radius."""
+        return self.creature_pos.distance_to(self.nest_pos) <= self.nest_radius
 
     def step_simulation(
         self, proposed_action: Action, dt_physics: float = 0.4
@@ -546,15 +610,17 @@ class TerrariumHabitat(ToyWorld):
         for _ in range(steps):
             self.step_physics(micro_dt)
 
-        # 3. Novel stimuli count
+        # 3. Novel stimuli count (event-oriented)
         novel_count = self.count_novel_stimuli()
 
-        # 4. Physiology engine step ONCE per cognitive tick
+        # 4. Physiology engine step ONCE per cognitive tick with nest recovery
+        in_nest = self.is_in_nest()
         self.body_state, phys_deltas = self.physiology.step(
             current=self.body_state,
             action_verb=outcome.executed_action.verb.value,
             nutrition_gained=outcome.nutrition_gained,
             novel_stimuli_count=novel_count,
+            in_nest=in_nest,
         )
         deltas = {**action_deltas, **phys_deltas}
 

@@ -73,14 +73,16 @@ class PhysiologyEngine:
         action_verb: str,
         nutrition_gained: float = 0.0,
         novel_stimuli_count: int = 0,
+        in_nest: bool = False,
     ) -> Tuple[BodyState, Dict[str, float]]:
         """Advance physiological state by one cognitive tick.
 
         Args:
             current: Current physiological state.
-            action_verb: String verb of executed action (e.g. 'wait', 'approach', 'eat').
+            action_verb: String verb of executed action (e.g. 'wait', 'approach', 'eat', 'push').
             nutrition_gained: Nutritional value consumed during tick (if eaten).
             novel_stimuli_count: Number of uninspected novel items perceived.
+            in_nest: Whether the organism is currently resting within the nest region.
 
         Returns:
             Tuple of (new_body_state, delta_dictionary).
@@ -89,8 +91,10 @@ class PhysiologyEngine:
         energy_delta = -self.base_metabolism
         if action_verb in ("approach", "retreat"):
             energy_delta -= self.movement_energy_cost
+        elif action_verb == "push":
+            energy_delta -= self.movement_energy_cost * 1.25
         elif action_verb == "wait":
-            energy_delta -= self.wait_energy_cost
+            energy_delta -= self.wait_energy_cost * (0.5 if in_nest else 1.0)
         elif action_verb == "eat":
             energy_delta -= self.wait_energy_cost
 
@@ -107,8 +111,10 @@ class PhysiologyEngine:
         # Fatigue dynamics
         if action_verb in ("approach", "retreat"):
             fatigue_delta = self.fatigue_buildup
+        elif action_verb == "push":
+            fatigue_delta = self.fatigue_buildup
         elif action_verb == "wait":
-            fatigue_delta = -self.fatigue_recovery
+            fatigue_delta = -self.fatigue_recovery * (3.0 if in_nest else 1.0)
         else:
             fatigue_delta = 0.0
         new_fatigue = max(0.0, min(1.0, current.fatigue + fatigue_delta))
