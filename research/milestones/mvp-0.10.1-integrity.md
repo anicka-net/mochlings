@@ -28,7 +28,7 @@ Manual review of MVP-0.10 found three integrity problems:
 
 Default repository:
 
-`barbonara/mochlings`
+`anicka/mochlings`
 
 Environment overrides:
 
