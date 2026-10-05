@@ -9,9 +9,13 @@
 
 ---
 
+## Superseding handoff
+
+The subsequent Codex audit of `c85bb64a567a83716b90323a43235ee39a9f5e02` found surviving defects. Use [codex-pr4-final-integrity-pass.md](codex-pr4-final-integrity-pass.md) and the resulting PR head for re-review. The earlier matrix and counts below are historical Gemini assertions, not independently confirmed closure.
+
 ## Overview
 
-In response to the independent audit by Sol 6.1 ([`research/reviews/sol61-pr4-mvp0101-review.md`](sol61-pr4-mvp0101-review.md), reviewed head SHA: `633003e17e2d23dc5d3e53a1075e4620a7cc9dfc`, verdict: `REQUEST CHANGES`), all **19 findings** (5 High, 12 Medium, 1 Low, 1 Nit) have been repaired, systematically tested on CPU, and documented.
+In response to the independent audit by Sol 6.1 ([`research/reviews/sol61-pr4-mvp0101-review.md`](sol61-pr4-mvp0101-review.md), reviewed head SHA: `633003e17e2d23dc5d3e53a1075e4620a7cc9dfc`, verdict: `REQUEST CHANGES`), Gemini initially claimed all **19 findings** (5 High, 12 Medium, 1 Low, 1 Nit) were repaired, systematically tested on CPU, and documented. The superseding Codex handoff above records which defects survived and their later repairs.
 
 The review report `sol61-pr4-mvp0101-review.md` has been preserved completely unchanged as authoritative historical audit evidence.
 

@@ -56,7 +56,7 @@ All verification commands were executed independently on CPU:
 3. **In-Engine Godot Playtest Validator (`scripts/run_playtest_validation.sh`):**
    - **Result:** Tests 1 through 9 all passed cleanly.
    - **Locomotion Cadence (TEST 8):** Max observed single-step displacement was **0.0403 m** (expected ~0.04 m for 0.8 m/s at 20 Hz physics, strictly below the 0.18 m rejection threshold).
-   - **Dialogue (TEST 9):** Grounded speech generation succeeded and received backend response acknowledgment.
+   - **Dialogue (TEST 9):** Nonempty prefix-conditioned ancestral generation succeeded and received backend response acknowledgment. This protocol test does not establish speech grounding.
 
 4. **Hugging Face Hub Checkpoint Publication & Fresh Download Verification:**
    - Model repo: [`anicka/mochlings`](https://huggingface.co/anicka/mochlings) (public)
@@ -64,4 +64,3 @@ All verification commands were executed independently on CPU:
      - `childes_mvp010_bridge.pt` (SHA-256: `768e476750af3b449ab6739a9801883f29f66532535b6f8ccc9c1c7fc59cb922`)
      - `childes_mvp07b_bridge.pt` (SHA-256: `e23ea741d66170298dd16b78b823ceb9006311622d83a22d7364156d1d621235`)
    - Fresh download from remote HF Hub into temporary directory verified: SHA-256 match, `.provenance.json` sidecar created, and safe `torch.load(..., weights_only=True)` succeeded.
-
