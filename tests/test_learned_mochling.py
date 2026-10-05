@@ -178,7 +178,7 @@ def test_bridge_checkpoint_size_and_freezing():
     size_mb = ch_ckpt.stat().st_size / (1024 * 1024)
     assert size_mb < 4.0, f"Checkpoint size {size_mb:.2f} MB exceeds 4.0 MB limit! Duplicating ancestor?"
 
-    state = torch.load(ch_ckpt, map_location="cpu", weights_only=False)
+    state = torch.load(ch_ckpt, map_location="cpu", weights_only=True)
     assert "ancestor_hash" in state, "Checkpoint must record ancestor hash!"
     assert "ancestor_model_name" in state
     assert state["ancestor_model_name"] == "qyxu1994/instanton-childes-heavy"

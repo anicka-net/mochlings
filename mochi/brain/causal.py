@@ -141,10 +141,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
     """
 
     DEFAULT_CHECKPOINT = "qyxu1994/instanton-childes-heavy"
+    DEFAULT_ANCESTOR_REVISION = "46b523640cdf264b18f0683d71ca9fd8dd40a064"
+    DEFAULT_ANCESTOR_HASH = "a46ef8a6c119f733"
 
     def __init__(
         self,
         model_name_or_path: Optional[str] = None,
+        ancestor_revision: Optional[str] = None,
         config: Optional[GPT2Config] = None,
         max_entities: int = 8,
         context_max_tokens: int = 128,
@@ -153,10 +156,15 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         seed: Optional[int] = None,
     ) -> None:
         super().__init__()
+        if seed is not None:
+            torch.manual_seed(seed)
         self.device = torch.device(device)
         self.max_entities = max_entities
         self.encoder = SensoryEncoder(max_entities=max_entities)
         self.context = RollingInteractionContext(max_tokens=context_max_tokens)
+        self._cached_ancestor_hash: Optional[str] = None
+        self.supported_verbs: List[ActionVerb] = list(ActionVerb)
+        self.has_speech_query: bool = True
 
         # 1. Initialize or load Hugging Face Causal LM
         if config is not None:
@@ -164,15 +172,18 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.model: GPT2LMHeadModel = GPT2LMHeadModel(config)
             self.tokenizer = None
             self.model_name = "custom-config"
+            self.ancestor_revision = "custom"
         else:
             ckpt = model_name_or_path or self.DEFAULT_CHECKPOINT
             self.model_name = ckpt
+            rev = ancestor_revision or (self.DEFAULT_ANCESTOR_REVISION if ckpt == self.DEFAULT_CHECKPOINT else None)
+            self.ancestor_revision = rev
             # Fail loudly if the requested ancestral checkpoint cannot be
             # loaded. Silently substituting fresh random weights would make a
             # grounding/training run scientifically uninterpretable. Offline
             # tests should pass an explicit GPT2Config instead.
-            self.model = AutoModelForCausalLM.from_pretrained(ckpt)
-            self.tokenizer = AutoTokenizer.from_pretrained(ckpt)
+            self.model = AutoModelForCausalLM.from_pretrained(ckpt, revision=rev)
+            self.tokenizer = AutoTokenizer.from_pretrained(ckpt, revision=rev)
 
         self.d_model = self.model.config.hidden_size
 
@@ -228,7 +239,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         return sum(p.numel() for p in self.parameters())
 
     def trainable_parameter_count(self) -> int:
-        """Return total bridge parameter count, including the experimental speech query.\n\n        This is a structural parameter count, not proof that every parameter received\n        gradient from the current training objective.\n        """
+        """Return total bridge parameter count, including the experimental speech query.
+
+        This is a structural parameter count, not proof that every parameter received
+        gradient from the current training objective.
+        """
         bridge_modules = [
             self.body_projector,
             self.entity_projector,
@@ -442,6 +457,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             observation=observation,
             slot_to_entity_id=batch.slot_to_entity_id[0],
             is_known_harmful=is_known_harmful,
+            supported_verbs=self.supported_verbs,
         )
         self.last_selection_telemetry = telemetry
         return action
@@ -458,14 +474,28 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         observation: Observation,
         explicit_memories: Optional[List[Any]] = None,
         force_disable_memory: bool = False,
+        memory_mode: str = "full",
     ) -> Dict[str, Any]:
-        """Compute action and target probability distributions for causal replay and ablation analysis."""
+        """Compute action and target probability distributions for causal replay and ablation analysis.
+
+        memory_mode options:
+            - 'full': memory prefix fed to neural network AND external gating active.
+            - 'none': memory prefix zeroed AND external gating inactive.
+            - 'neural_only': memory prefix fed to neural network, external gating inactive.
+            - 'gating_only': memory prefix zeroed, external gating active.
+        """
+        if force_disable_memory:
+            memory_mode = "none"
+
+        use_neural_mem = memory_mode in ("full", "neural_only")
+        use_gating_mem = memory_mode in ("full", "gating_only")
+
         batch = self.encoder.encode([observation])
         text_ids = self.context.to_tensor(self.device)
         mem_embeds = None
         mem_mask = None
 
-        if not force_disable_memory:
+        if use_neural_mem:
             if explicit_memories is not None:
                 if len(explicit_memories) > 0:
                     mem_embeds, mem_mask = self.memory_projector.project_engrams(
@@ -491,19 +521,28 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         )
 
         is_known_harmful = False
-        mems_to_check = explicit_memories
-        if mems_to_check is None and self.memory_bank is not None and not force_disable_memory and len(self.memory_bank) > 0:
-            q_key = build_retrieval_key(observation)
-            ret = self.memory_bank.retrieve(q_key, top_k=self.max_retrieved_memories, min_similarity=self.memory_min_similarity, current_tick=observation.tick, reinforce=False)
-            mems_to_check = [e for e, _ in ret]
-        if mems_to_check:
-            for m in mems_to_check:
-                out = getattr(m.content, "outcome_delta", {}) if hasattr(m, "content") else (m.get("outcome", {}) if isinstance(m, dict) else {})
-                if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
-                    is_known_harmful = True
-                    break
+        if use_gating_mem:
+            mems_to_check = explicit_memories
+            if mems_to_check is None and self.memory_bank is not None and len(self.memory_bank) > 0:
+                q_key = build_retrieval_key(observation)
+                ret = self.memory_bank.retrieve(
+                    q_key,
+                    top_k=self.max_retrieved_memories,
+                    min_similarity=self.memory_min_similarity,
+                    current_tick=observation.tick,
+                    reinforce=False,
+                )
+                mems_to_check = [e for e, _ in ret]
+            if mems_to_check:
+                for m in mems_to_check:
+                    out = getattr(m.content, "outcome_delta", {}) if hasattr(m, "content") else (m.get("outcome", {}) if isinstance(m, dict) else {})
+                    if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
+                        is_known_harmful = True
+                        break
 
-        verb_mask = compute_valid_action_mask(observation, self.verb_list, is_known_harmful=is_known_harmful)
+        verb_mask = compute_valid_action_mask(
+            observation, self.verb_list, is_known_harmful=is_known_harmful, supported_verbs=self.supported_verbs
+        )
         masked_v = verb_logits[0].detach().cpu().clone()
         masked_v[~verb_mask] = -1e9
         post_mask_probs = torch.softmax(masked_v, dim=0).cpu().numpy().tolist()
@@ -519,6 +558,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             selected_target_id = slots[selected_slot_idx - 1]
 
         return {
+            "memory_mode": memory_mode,
+            "is_known_harmful": is_known_harmful,
+            "raw_verb_probabilities": {v.value: round(verb_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "verb_probabilities": {v.value: round(verb_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "valid_verb_mask": {v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
             "post_mask_verb_probabilities": {v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
@@ -696,13 +738,16 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.to(self.device)
 
     def get_ancestor_hash(self) -> str:
-        """Compute sha256 hash of frozen ancestor weights for provenance verification."""
+        """Compute or return cached sha256 hash of frozen ancestor weights for provenance verification."""
+        if self._cached_ancestor_hash is not None:
+            return self._cached_ancestor_hash
         import hashlib
         h = hashlib.sha256()
         with torch.no_grad():
             for p in self.model.parameters():
                 h.update(p.detach().cpu().numpy().tobytes())
-        return h.hexdigest()[:16]
+        self._cached_ancestor_hash = h.hexdigest()[:16]
+        return self._cached_ancestor_hash
 
     def save_bridge_checkpoint(
         self,
@@ -735,29 +780,68 @@ class MochiCausalBrain(nn.Module, BrainInterface):
     def load_bridge_checkpoint(
         self, filepath: str | Path, map_location: Optional[str | torch.device] = None
     ) -> None:
-        """Load trainable bridge weights into the brain with backward compatibility."""
+        """Load trainable bridge weights into the brain with backward compatibility and strict validation."""
         loc = map_location if map_location is not None else self.device
-        # Bridge checkpoints may be downloaded from a model hub. They contain only
-        # tensors and primitive metadata, so never enable arbitrary pickle execution.
         state = torch.load(filepath, map_location=loc, weights_only=True)
 
-        # Invariant: Never silently load a checkpoint meant for a different ancestor
+        if not isinstance(state, dict):
+            raise ValueError(f"Invalid checkpoint: expected dict, got {type(state).__name__}")
+        if not state:
+            raise ValueError("Invalid checkpoint: checkpoint dictionary is empty")
+
+        # Validate ancestor identity
         if "ancestor_model_name" in state:
             expected = state["ancestor_model_name"]
-            if expected != self.model_name and self.model_name != "custom-config" and expected != "custom-config":
+            if self.model_name == "custom-config":
+                if expected != "custom-config":
+                    raise ValueError(
+                        f"CRITICAL MISMATCH: Checkpoint was trained for ancestor '{expected}', "
+                        f"cannot be loaded on custom-config test brain"
+                    )
+            else:
+                if expected == "custom-config":
+                    raise ValueError(
+                        f"CRITICAL MISMATCH: Checkpoint was trained with mock 'custom-config', "
+                        f"cannot be loaded on production brain '{self.model_name}'"
+                    )
+                elif expected != self.model_name:
+                    raise ValueError(
+                        f"CRITICAL MISMATCH: Checkpoint was trained for ancestor '{expected}', "
+                        f"but current brain is using '{self.model_name}'!"
+                    )
+
+        if self.model_name != "custom-config" and "ancestor_hash" in state:
+            expected_hash = state["ancestor_hash"]
+            actual_hash = self.get_ancestor_hash()
+            if expected_hash != actual_hash:
                 raise ValueError(
-                    f"CRITICAL MISMATCH: Checkpoint was trained for ancestor '{expected}', "
-                    f"but current brain is using '{self.model_name}'!"
+                    f"CRITICAL ANCESTOR HASH MISMATCH: Checkpoint expects ancestor hash '{expected_hash}', "
+                    f"but current brain has '{actual_hash}'!"
                 )
 
         if "verb_head" in state and isinstance(state["verb_head"], dict):
             # Pure bridge checkpoint
+            required_modules = [
+                "body_projector",
+                "entity_projector",
+                "caretaker_projector",
+                "working_projector",
+                "memory_projector",
+                "verb_head",
+                "target_query_proj",
+                "target_entity_proj",
+                "action_query_embed",
+                "null_target_logit",
+            ]
+            missing = [k for k in required_modules if k not in state]
+            if missing:
+                raise ValueError(f"Incomplete bridge checkpoint: missing required modules: {missing}")
+
             self.body_projector.load_state_dict(state["body_projector"])
             self.entity_projector.load_state_dict(state["entity_projector"])
-            if "caretaker_projector" in state:
-                self.caretaker_projector.load_state_dict(state["caretaker_projector"])
-            if "working_projector" in state:
-                self.working_projector.load_state_dict(state["working_projector"])
+            self.caretaker_projector.load_state_dict(state["caretaker_projector"])
+            self.working_projector.load_state_dict(state["working_projector"])
+
             # Memory projector with 23->24 content dim migration support
             mp_state = state["memory_projector"]
             if mp_state["proj.weight"].shape[1] == 23 and self.memory_projector.proj.weight.shape[1] == 24:
@@ -785,18 +869,33 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 b6 = self.verb_head.bias.data.clone()
                 w6[0:4] = vh_state["weight"][0:4]
                 b6[0:4] = vh_state["bias"][0:4]
+                w6[4] = 0.0
+                b6[4] = -10000.0
                 w6[5] = vh_state["weight"][4]
                 b6[5] = vh_state["bias"][4]
                 self.verb_head.weight.data.copy_(w6)
                 self.verb_head.bias.data.copy_(b6)
-            else:
+                self.supported_verbs = [
+                    ActionVerb.LOOK,
+                    ActionVerb.APPROACH,
+                    ActionVerb.RETREAT,
+                    ActionVerb.EAT,
+                    ActionVerb.WAIT,
+                ]
+            elif vh_state["weight"].shape[0] == 6:
                 self.verb_head.load_state_dict(vh_state)
+                self.supported_verbs = list(ActionVerb)
+            else:
+                raise ValueError(f"Unsupported verb_head weight shape: {vh_state['weight'].shape}")
 
             self.target_query_proj.load_state_dict(state["target_query_proj"])
             self.target_entity_proj.load_state_dict(state["target_entity_proj"])
             self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
             if "speech_query_embed" in state:
                 self.speech_query_embed.data.copy_(state["speech_query_embed"].to(self.device))
+                self.has_speech_query = True
+            else:
+                self.has_speech_query = False
             self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
         else:
             # Full model state dict migration support (MVP-0.7 full checkpoints)
@@ -810,6 +909,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 "target_query_proj",
                 "target_entity_proj",
             ]
+            loaded_any = False
             for sub_name in prefix_keys:
                 sub_state = {
                     k[len(sub_name) + 1 :]: v
@@ -818,10 +918,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 }
                 if sub_state:
                     getattr(self, sub_name).load_state_dict(sub_state)
-            if "action_query_embed" in state:
-                self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
-            if "null_target_logit" in state:
-                self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
+                    loaded_any = True
+            if not loaded_any or "action_query_embed" not in state or "null_target_logit" not in state:
+                raise ValueError("Invalid or incomplete checkpoint: missing essential bridge modules")
+            self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
+            self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
+            self.has_speech_query = ("speech_query_embed" in state)
 
         self.eval()
 

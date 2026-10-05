@@ -45,6 +45,7 @@ def compute_valid_action_mask(
     contact_threshold: float = 0.25,
     reach_distance: float = 1.0,
     is_known_harmful: bool = False,
+    supported_verbs: Optional[Collection[ActionVerb]] = None,
 ) -> torch.Tensor:
     """Compute boolean validity mask for action verbs.
 
@@ -72,6 +73,9 @@ def compute_valid_action_mask(
 
     mask = torch.zeros(len(verb_list), dtype=torch.bool)
     for idx, verb in enumerate(verb_list):
+        if supported_verbs is not None and verb not in supported_verbs:
+            mask[idx] = False
+            continue
         if verb == ActionVerb.WAIT:
             mask[idx] = True
         elif verb == ActionVerb.LOOK:
@@ -129,6 +133,7 @@ class OrganismActionSelector:
         observation: Observation,
         slot_to_entity_id: List[Optional[str]],
         is_known_harmful: bool = False,
+        supported_verbs: Optional[Collection[ActionVerb]] = None,
     ) -> Tuple[Action, SelectionTelemetry]:
         """Select action via post-mask probability calculation and bounded exploration."""
         bsz = verb_logits.size(0)
@@ -148,6 +153,7 @@ class OrganismActionSelector:
             contact_threshold=self.contact_threshold,
             reach_distance=self.reach_distance,
             is_known_harmful=is_known_harmful,
+            supported_verbs=supported_verbs,
         )
         valid_verb_mask_dict = {
             self.verb_list[i].value: bool(verb_mask[i].item())
