@@ -477,7 +477,9 @@ def train_mvp010_bridge(
         **c_metrics,
         **l_metrics,
         "ancestor_hash": brain.get_ancestor_hash(),
-        "trainable_parameters": brain.trainable_parameter_count(),
+        "bridge_parameters": brain.trainable_parameter_count(),
+        "supervised_trainable_parameters": trainer.trainable_parameter_count(),
+        "speech_query_supervised": False,
         "verb_list": [v.value for v in brain.verb_list],
     }
 
