@@ -537,7 +537,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         top_k: int = 40,
         explicit_memories: Optional[List[Any]] = None,
     ) -> str:
-        """Generate short conversational continuation conditioned on multimodal prefix and speech query."""
+        """Generate experimental speech conditioned on the multimodal prefix.\n\n        The ancestral LM and grounded sensory projectors condition this path, but as of\n        MVP-0.10 there is no supervised next-token speech objective. Do not interpret\n        generated utterances as a separately trained grounded speech policy.\n        """
         if self.tokenizer is None:
             return ""
 
@@ -732,7 +732,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
     ) -> None:
         """Load trainable bridge weights into the brain with backward compatibility."""
         loc = map_location if map_location is not None else self.device
-        state = torch.load(filepath, map_location=loc, weights_only=False)
+        # Bridge checkpoints may be downloaded from a model hub. They contain only\n        # tensors and primitive metadata, so never enable arbitrary pickle execution.\n        state = torch.load(filepath, map_location=loc, weights_only=True)
 
         # Invariant: Never silently load a checkpoint meant for a different ancestor
         if "ancestor_model_name" in state:
