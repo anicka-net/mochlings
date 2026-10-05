@@ -54,7 +54,7 @@ pip install -e ".[dev]"
 
 Large bridge checkpoints are intentionally not stored in Git. The launcher resolves a named checkpoint from the local `checkpoints/` directory and, if it is absent, downloads the exact file from Hugging Face. It never silently substitutes an older bridge.
 
-The default catalogue points to `barbonara/mochlings`; override it with `MOCHI_HF_CHECKPOINT_REPO` or `--checkpoint-repo`.
+The default catalogue points to `anicka/mochlings`; override it with `MOCHI_HF_CHECKPOINT_REPO` or `--checkpoint-repo`.
 
 ```bash
 # Fetches MVP-0.10 automatically if it is missing, then launches the game.
@@ -70,7 +70,7 @@ mochi-terrarium --offline
 mochi-terrarium --checkpoint-id mvp-0.7b
 
 # Publish a locally trained catalogue checkpoint (requires HF authentication).
-python3 scripts/publish_checkpoint.py --checkpoint-id mvp-0.10 --repo-id barbonara/mochlings
+python3 scripts/publish_checkpoint.py --checkpoint-id mvp-0.10 --repo-id anicka/mochlings
 ```
 
 Downloaded files receive a local `.provenance.json` sidecar containing the Hugging Face repo/revision and SHA-256 digest. Explicit `--checkpoint PATH` arguments are strict: a missing path is an error, not a fallback request.
