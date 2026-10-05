@@ -1,0 +1,35 @@
+{
+  "language": {
+    "evaluation_split": "fresh_seed_synthetic; no reserved compositional holdout",
+    "prompt_token_lengths": {
+      "red": 10,
+      "green": 10,
+      "xxx": 10,
+      "zzz": 10
+    },
+    "mean_absolute_nonsense_delta_p_red": 0.0944,
+    "num_trials": 40,
+    "mean_delta_p_red": 0.4854,
+    "mean_delta_p_green": 0.4854,
+    "red_shift_rate": 1.0,
+    "green_shift_rate": 1.0,
+    "red_target_accuracy": 0.9,
+    "green_target_accuracy": 0.85,
+    "overall_language_causal_rate": 1.0
+  },
+  "pointing": {
+    "evaluation_split": "fresh_seed_same_generator; no reserved compositional holdout",
+    "leakage_test_scope": "tensor invariance to entity type/edible/movable/inspectable",
+    "num_trials": 40,
+    "mean_pointing_prob_delta": 0.3871,
+    "pointing_responsiveness_rate": 0.825,
+    "counterpoint_shift_rate": 0.875,
+    "counterpoint_control_rate": 0.55,
+    "touch_soothe_rate": 1.0,
+    "zero_semantic_leakage": true
+  },
+  "seed": 20261005,
+  "checkpoint_id": "mvp-0.10",
+  "checkpoint_sha256": "768e476750af3b449ab6739a9801883f29f66532535b6f8ccc9c1c7fc59cb922",
+  "ancestor_revision": "46b523640cdf264b18f0683d71ca9fd8dd40a064"
+}

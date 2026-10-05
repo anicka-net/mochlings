@@ -1,0 +1,81 @@
+Artifacts: /tmp/mochi-final-playtest-24kv1gqz
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+
+PASS: split UTF-8, reconnect framing, frame bound, local drag cleanup
+
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 26.0.6 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.4, 256 bits)
+
+====================================================================
+ 🌸 MOCHI TERRARIUM — IN-ENGINE POINTER PLAYTEST VALIDATOR 🌸
+====================================================================
+[*] Waiting for connection to Python backend (127.0.0.1:47843)...
+[+] Connected to backend! Resetting world to seed 42 and pausing for deterministic playtest...
+[+] Initial WorldState received. Entities count: 8
+    [Screenshot] Saved saves/playtest_0_initial.png
+
+--- TEST 1: Caretaker Cursor Follows Mouse Motion ---
+    Moving mouse to screen (573.0, 429.6) (sim: (8.5, 6.2))...
+    Resulting terr.caretaker_cursor: (8.5, 6.2) (diff: 0.0000)
+    [PASS] Caretaker cursor follows mouse motion accurately.
+    [Screenshot] Saved saves/playtest_1_cursor_motion.png
+
+--- TEST 2: Drag Red Circle From A to B ---
+    Position A: (10.5, 6.5) (screen: (689.0, 447.0))
+    [+] Successfully picked up red_berry (is_dragging=true, held_id=red_berry)
+    Dragging to Position B: (7.0, 5.0) (screen: (486.0, 360.0))...
+    [Screenshot] Saved saves/playtest_2a_dragging_red_circle.png
+    [+] Mouse released at Position B. Waiting for backend confirmation...
+    Updated backend red_berry position: (7.0, 5.0)
+    [PASS] Red circle dragged from A to B; backend coordinates visibly updated.
+    [Screenshot] Saved saves/playtest_2b_drag_completed.png
+
+--- TEST 3: Click-and-Hold Visible Mochling Sets Touch State ---
+    Visible Mochling screen pos: (283.0, 273.0) (sim: (3.5, 3.5))
+    [+] Touch active! is_caretaker_touching=true, moch.is_touching=true
+    [+] Backend confirmed player.is_touching=true.
+    [Screenshot] Saved saves/playtest_3a_touch_active.png
+    [PASS] Click-and-hold visible Mochling sets touch state; release clears touch state.
+    [Screenshot] Saved saves/playtest_3b_touch_released.png
+
+--- TEST 4: Right-Click Yellow Square Sets Pointed State/Highlight ---
+    Yellow square (yellow_rock) at (6.5, 4.5) (screen: (457.0, 331.0))
+    [+] Local terr.pointed_entity_id = yellow_rock
+    [PASS] Right-click yellow square sets pointed state and highlight.
+    [Screenshot] Saved saves/playtest_4_pointed_yellow_square.png
+
+--- TEST 5: Right-Click Empty Ground Clears Pointed State ---
+    Right-clicking empty ground at (1.5, 1.5) (screen: (167.0, 157.0))...
+    [PASS] Right-click empty ground clears pointed state.
+    [Screenshot] Saved saves/playtest_5_cleared_point.png
+
+--- TEST 6: Sequence Tracking & Stale Snapshot Reconciliation ---
+    Current sequence state: sent=16, acked=16
+    [PASS] Stale snapshot safely rejected: entity position was preserved without snap-back.
+
+--- TEST 7: Caretaker Supplies Shelf Drag-Drop Spawning ---
+    Current habitat entity count: 8
+    Clicking shelf slot 0 at (1108.0, 170.0)...
+    [+] Successfully picked up Sweet Berry from shelf (is_dragging_shelf_item=true)
+    Dragging into habitat floor at sim (8.0, 8.0) (screen (544.0, 534.0))...
+    [+] Released over habitat. Waiting for backend spawn confirmation...
+    [PASS] Caretaker shelf item dragged and dropped into habitat; entity spawned successfully (total: 9).
+    [Screenshot] Saved saves/playtest_7_shelf_spawned.png
+
+--- TEST 8: Continuous Locomotion & Living Terrarium Movement ---
+    Resuming simulation to observe continuous physical locomotion...
+    Max observed single-step displacement: 0.0806 m
+    [PASS] Mochling movement is consistent with the 20 Hz authoritative physics path.
+    [Screenshot] Saved saves/playtest_8_continuous_locomotion.png
+
+--- TEST 9: Caretaker Dialogue Protocol & Prefix-Conditioned Generation ('say' command) ---
+    Sending 'say' command: 'look at the sweet red berry'...
+    [+] Mochling responded: "h.cha got the right down the back and a big red berry Hawk"
+    [PASS] Caretaker dialogue input and prefix-conditioned Mochling response verified.
+    [Screenshot] Saved saves/playtest_9_dialogue_protocol.png
+
+====================================================================
+ ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY
+====================================================================
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
