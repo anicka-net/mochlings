@@ -91,9 +91,10 @@ class SensorimotorTrainer:
         self.brain.action_query_embed.requires_grad = True
         params.append(self.brain.action_query_embed)
 
+        # MVP-0.10 does not define a next-token speech training objective.
+        # Keep the experimental speech query fixed instead of counting it as trained.
         if hasattr(self.brain, "speech_query_embed"):
-            self.brain.speech_query_embed.requires_grad = True
-            params.append(self.brain.speech_query_embed)
+            self.brain.speech_query_embed.requires_grad = False
 
         self.brain.null_target_logit.requires_grad = True
         params.append(self.brain.null_target_logit)
