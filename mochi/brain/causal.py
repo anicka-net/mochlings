@@ -228,7 +228,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         return sum(p.numel() for p in self.parameters())
 
     def trainable_parameter_count(self) -> int:
-        """Return count of trainable parameters (trainable bridge parameters)."""
+        """Return total bridge parameter count, including the experimental speech query.\n\n        This is a structural parameter count, not proof that every parameter received\n        gradient from the current training objective.\n        """
         bridge_modules = [
             self.body_projector,
             self.entity_projector,
