@@ -307,3 +307,13 @@ def test_existing_mvp010_training_initializes_push_before_supervision(tmp_path,m
     assert ActionVerb.PUSH in captured[0][0]
     assert abs(captured[0][1])<1
     assert not (tmp_path/'unused.pt').exists()
+
+
+def test_canonical_filename_identity_does_not_depend_on_working_directory(brains,tmp_path,monkeypatch):
+    path=tmp_path/CHECKPOINT_CATALOG['mvp-0.10'].filename
+    path.write_bytes(brains[0].checkpoint_path.read_bytes())
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValueError,match='expected SHA-256'):
+        resolve_checkpoint(explicit_path=path,allow_download=False)
+    with pytest.raises(ValueError,match='expected SHA-256'):
+        brains[1].brain.load_bridge_checkpoint(path)

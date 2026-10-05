@@ -82,6 +82,9 @@ def sha256_file(path: str | Path) -> str:
 def checkpoint_identity(path: str | Path, *, content: Optional[bytes] = None) -> Dict[str, str]:
     """Identify bytes, independent of their local filename."""
     digest = hashlib.sha256(content).hexdigest() if content is not None else sha256_file(path)
+    for named in CHECKPOINT_CATALOG.values():
+        if Path(path).name == named.filename and digest != named.expected_sha256:
+            raise ValueError(f"Canonical checkpoint {path} does not match expected SHA-256 for {named.checkpoint_id}")
     spec = next((s for s in CHECKPOINT_CATALOG.values() if s.expected_sha256 == digest), None)
     return {"checkpoint_id": spec.checkpoint_id if spec else "explicit", "sha256": digest}
 
@@ -137,9 +140,8 @@ def resolve_checkpoint(
                 f"Explicit checkpoint path does not exist: {path}. "
                 "No fallback checkpoint will be substituted."
             )
-        for spec in CHECKPOINT_CATALOG.values():
-            if path.resolve() == (root / spec.local_path).resolve() and sha256_file(path) != spec.expected_sha256:
-                raise ValueError(f"Canonical checkpoint path {path} does not match expected SHA-256 for {spec.checkpoint_id}")
+        if any(path.name == spec.filename for spec in CHECKPOINT_CATALOG.values()):
+            checkpoint_identity(path)
         return path
 
     if checkpoint_id not in CHECKPOINT_CATALOG:
