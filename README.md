@@ -27,7 +27,7 @@ A Mochling is an autonomous artificial organism governed by grounded perception,
 
 ### Prerequisites
 - Python >= 3.10
-- PyTorch >= 2.0
+- PyTorch >= 2.10.0
 - NumPy >= 1.24
 - Pydantic >= 2.0
 - Transformers >= 4.40
@@ -54,7 +54,7 @@ pip install -e ".[dev]"
 
 Large bridge checkpoints are intentionally not stored in Git. The launcher resolves a named checkpoint from the local `checkpoints/` directory and, if it is absent, downloads the exact file from Hugging Face. It never silently substitutes an older bridge.
 
-The default catalogue points to `anicka/mochlings`; override it with `MOCHI_HF_CHECKPOINT_REPO` or `--checkpoint-repo`.
+The default catalogue points to `anicka/mochlings` at pinned immutable release commits; override it with `MOCHI_HF_CHECKPOINT_REPO` or `--checkpoint-repo`.
 
 ```bash
 # Fetches MVP-0.10 automatically if it is missing, then launches the game.
@@ -69,8 +69,8 @@ mochi-terrarium --offline
 # Reproduce an older named bridge explicitly.
 mochi-terrarium --checkpoint-id mvp-0.7b
 
-# Publish a locally trained catalogue checkpoint (requires HF authentication).
-python3 scripts/publish_checkpoint.py --checkpoint-id mvp-0.10 --repo-id anicka/mochlings
+# Publish locally trained catalogue checkpoints atomically (requires HF authentication).
+python3 scripts/publish_checkpoint.py --checkpoint-id all --repo-id anicka/mochlings
 ```
 
 Downloaded files receive a local `.provenance.json` sidecar containing the Hugging Face repo/revision and SHA-256 digest. Explicit `--checkpoint PATH` arguments are strict: a missing path is an error, not a fallback request.
@@ -84,7 +84,7 @@ or via `uv`:
 ```bash
 uv run pytest
 ```
-All 47 automated unit and integration tests execute in ~5 seconds on CPU.
+All 158 automated unit and integration tests execute in ~30 seconds on CPU.
 
 ### Running the CPU Inference & Memory Benchmarks
 Measure CPU forward-pass latencies, parameter counts, cognitive tick throughput, and memory bank retrieval:
