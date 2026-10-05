@@ -257,6 +257,8 @@ class TerrariumHabitat(ToyWorld):
         y: Optional[float] = None,
     ) -> bool:
         """Initiate physical grab on an entity."""
+        if seq > 0 and seq < self.last_applied_player_seq:
+            return False
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         if entity_id not in self.entities:
             return False
@@ -273,6 +275,10 @@ class TerrariumHabitat(ToyWorld):
 
     def move_grabbed(self, entity_id: str, x: float, y: float, seq: int = 0) -> bool:
         """Update position of actively grabbed entity."""
+        if seq > 0 and seq < self.last_applied_player_seq:
+            return False
+        if self.held_entity_id != entity_id:
+            return False
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         clamped_x = max(0.5, min(self.width - 0.5, x))
         clamped_y = max(0.5, min(self.height - 0.5, y))
@@ -287,6 +293,12 @@ class TerrariumHabitat(ToyWorld):
 
     def end_grab(self, entity_id: str, x: float, y: float, seq: int = 0) -> bool:
         """Commit final position and release grabbed entity."""
+        if seq > 0 and seq < self.last_applied_player_seq:
+            # Stale sequence: do not update position, but if releasing matching entity, ensure release commits
+            if self.held_entity_id == entity_id:
+                self.held_entity_id = None
+                self.caretaker_gesture = CaretakerGesture.NONE
+            return False
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         clamped_x = max(0.5, min(self.width - 0.5, x))
         clamped_y = max(0.5, min(self.height - 0.5, y))
@@ -297,8 +309,10 @@ class TerrariumHabitat(ToyWorld):
         self.caretaker_gesture = CaretakerGesture.NONE
         return True
 
-    def move_hand(self, x: float, y: float, seq: int = 0) -> None:
+    def move_hand(self, x: float, y: float, seq: int = 0) -> bool:
         """Update authoritative caretaker hand position."""
+        if seq > 0 and seq < self.last_applied_player_seq:
+            return False
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         clamped_x = max(0.0, min(self.width, x))
         clamped_y = max(0.0, min(self.height, y))
@@ -307,24 +321,38 @@ class TerrariumHabitat(ToyWorld):
             clamped_obj_x = max(0.5, min(self.width - 0.5, x))
             clamped_obj_y = max(0.5, min(self.height - 0.5, y))
             self.entities[self.held_entity_id].position = Vec2D(clamped_obj_x, clamped_obj_y)
+        return True
 
-    def touch_mochling(self, is_touching: bool, seq: int = 0) -> None:
+    def touch_mochling(self, is_touching: bool, seq: int = 0) -> bool:
         """Update touch interaction state."""
+        if seq > 0 and seq < self.last_applied_player_seq:
+            return False
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         self.is_caretaker_touching = bool(is_touching)
         if self.is_caretaker_touching:
             self.caretaker_gesture = CaretakerGesture.TOUCH
         elif self.caretaker_gesture == CaretakerGesture.TOUCH:
             self.caretaker_gesture = CaretakerGesture.NONE
+        return True
 
-    def point_at(self, entity_id: Optional[str], seq: int = 0) -> None:
+    def point_at(self, entity_id: Optional[str], seq: int = 0) -> bool:
         """Update pointing gesture at entity or clear pointing."""
+        if seq > 0 and seq < self.last_applied_player_seq:
+            return False
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         self.pointed_entity_id = entity_id if entity_id else None
         if self.pointed_entity_id:
             self.caretaker_gesture = CaretakerGesture.POINT
         elif self.caretaker_gesture == CaretakerGesture.POINT:
             self.caretaker_gesture = CaretakerGesture.NONE
+        return True
+
+    def clear_caretaker_interactions(self) -> None:
+        """Clear all ongoing caretaker physical manipulations upon disconnect or focus loss."""
+        self.held_entity_id = None
+        self.is_caretaker_touching = False
+        self.pointed_entity_id = None
+        self.caretaker_gesture = CaretakerGesture.NONE
 
     def set_caretaker_presence(
         self,

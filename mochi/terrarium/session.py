@@ -149,13 +149,15 @@ class TerrariumSession:
             cmd = cmd_input
 
         seq = getattr(cmd, "player_seq", 0)
-        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        is_stale = (seq > 0 and seq < self.last_applied_player_seq)
+        if not is_stale:
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
 
         if isinstance(cmd, BeginGrabCommand):
             ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
             return {
                 "type": "player_ack",
-                "status": "ok" if ok else "error",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "begin_grab",
                 "entity_id": cmd.entity_id,
@@ -165,7 +167,7 @@ class TerrariumSession:
             ok = self.habitat.move_grabbed(cmd.entity_id, cmd.x, cmd.y, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok" if ok else "error",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "move_grabbed",
                 "entity_id": cmd.entity_id,
@@ -175,36 +177,36 @@ class TerrariumSession:
             ok = self.habitat.end_grab(cmd.entity_id, cmd.x, cmd.y, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "end_grab",
                 "entity_id": cmd.entity_id,
             }
 
         elif isinstance(cmd, MoveHandCommand):
-            self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
+            ok = self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "move_hand",
             }
 
         elif isinstance(cmd, PointAtCommand):
-            self.habitat.point_at(cmd.entity_id, seq=seq)
+            ok = self.habitat.point_at(cmd.entity_id, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "point_at",
                 "pointed_entity_id": cmd.entity_id,
             }
 
         elif isinstance(cmd, TouchMochlingCommand):
-            self.habitat.touch_mochling(cmd.is_touching, seq=seq)
+            ok = self.habitat.touch_mochling(cmd.is_touching, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "touch_mochling",
                 "is_touching": cmd.is_touching,
@@ -274,6 +276,10 @@ class TerrariumSession:
                 simulation_time=self.simulation_time,
                 is_paused=self.is_paused,
                 speed_multiplier=self.speed_multiplier,
+                time_since_last_cognition=self.time_since_last_cognition,
+                last_caretaker_utterance=self.last_caretaker_utterance,
+                last_mochi_utterance=self.last_mochi_utterance,
+                last_applied_player_seq=self.last_applied_player_seq,
             )
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
 
@@ -289,6 +295,14 @@ class TerrariumSession:
                 self.appearance = load_meta["appearance"]
             if "simulation_time" in load_meta:
                 self.simulation_time = float(load_meta["simulation_time"])
+            if "time_since_last_cognition" in load_meta:
+                self.time_since_last_cognition = float(load_meta["time_since_last_cognition"])
+            if "last_applied_player_seq" in load_meta:
+                self.last_applied_player_seq = int(load_meta["last_applied_player_seq"])
+            if "last_caretaker_utterance" in load_meta:
+                self.last_caretaker_utterance = load_meta["last_caretaker_utterance"]
+            if "last_mochi_utterance" in load_meta:
+                self.last_mochi_utterance = load_meta["last_mochi_utterance"]
             if "seed" in load_meta and load_meta["seed"] is not None:
                 self.seed = int(load_meta["seed"])
             if "is_paused" in load_meta and load_meta["is_paused"] is not None:
@@ -371,13 +385,15 @@ class TerrariumSession:
         # 3. Apply cognitive action to habitat
         outcome, action_deltas = self.habitat.apply_cognitive_action(action)
 
-        # 4. Physiology engine step ONCE per cognitive tick
+        # 4. Physiology engine step ONCE per cognitive tick (including nest rest bonus)
         novel_count = self.habitat.count_novel_stimuli()
+        in_nest = self.habitat.is_in_nest()
         self.habitat.body_state, phys_deltas = self.habitat.physiology.step(
             current=self.habitat.body_state,
             action_verb=outcome.executed_action.verb.value,
             nutrition_gained=outcome.nutrition_gained,
             novel_stimuli_count=novel_count,
+            in_nest=in_nest,
         )
         deltas = {**action_deltas, **phys_deltas}
 
@@ -451,22 +467,39 @@ class TerrariumSession:
 
         return self.get_world_state()
 
+    def clear_caretaker_interactions(self) -> None:
+        """Clear active caretaker manipulation state when client disconnects."""
+        self.habitat.clear_caretaker_interactions()
+
     def step_physics(self, dt: float = 0.05) -> WorldState:
         """Step physical integration over dt seconds (e.g. 20 Hz microstep).
         
         Triggers step_cognition() when time_since_last_cognition reaches cognition_interval.
+        Deducts cognition_interval rather than resetting to zero so sub-interval residuals
+        are preserved across varying physics frames.
         """
         if self.is_paused:
             return self.get_world_state()
 
         effective_dt = dt * self.speed_multiplier
-        self.habitat.step_physics(effective_dt)
+        # Substep physics if effective_dt exceeds the canonical 20 Hz microstep (0.05s)
+        micro_dt = 0.05
+        remaining = effective_dt
+        while remaining > 1e-6:
+            step_dt = min(remaining, micro_dt)
+            self.habitat.step_physics(step_dt)
+            remaining -= step_dt
+
         self.simulation_time += effective_dt
         self.time_since_last_cognition += effective_dt
 
-        if self.time_since_last_cognition >= self.cognition_interval - 1e-5:
-            self.time_since_last_cognition = 0.0
+        while self.time_since_last_cognition >= self.cognition_interval - 1e-5:
+            self.time_since_last_cognition -= self.cognition_interval
             self.step_cognition()
+            # Clamp accumulator to avoid backlog spiral under severe lag
+            if self.time_since_last_cognition > self.cognition_interval:
+                self.time_since_last_cognition = 0.0
+                break
 
         return self.get_world_state()
 

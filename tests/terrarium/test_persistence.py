@@ -274,3 +274,65 @@ def test_causal_brain_memory_persistence(tmp_path):
     assert retrieved[0]["action"] == original_eng.content.action_verb
     assert retrieved[0]["similarity"] > 0.90
 
+
+def test_exact_continuation_midflight_physics(tmp_path):
+    """Verify that an in-flight trajectory with intermediate timers and velocities resumes identically."""
+    ckpt = "checkpoints/grounding/childes_mvp07b_bridge.pt"
+    save_file = tmp_path / "midflight_save.json"
+
+    sess1 = TerrariumSession(checkpoint_path=ckpt, seed=42, device="cpu")
+
+    # Advance 3 cognitive cycles and then 3 intermediate 0.05s physics steps
+    for _ in range(3):
+        sess1.step()
+    for _ in range(3):
+        sess1.step_physics(0.05)
+
+    assert sess1.time_since_last_cognition > 0.0
+    saved_accumulator = sess1.time_since_last_cognition
+
+    # Save state mid-flight
+    sess1.dispatch_command({"command": "save_world", "filepath": str(save_file)})
+
+    # Advance original session 10 physics steps
+    traj1 = []
+    for _ in range(10):
+        st = sess1.step_physics(0.05)
+        traj1.append((
+            st.mochling.position["x"],
+            st.mochling.position["y"],
+            st.mochling.velocity["x"],
+            st.mochling.velocity["y"],
+            st.mochling.body["energy"],
+            st.mochling.body["hunger"],
+            st.mochling.body["fatigue"],
+            st.mochling.action["verb"],
+        ))
+
+    # Create fresh session with different seed and restore
+    sess2 = TerrariumSession(checkpoint_path=ckpt, seed=999, device="cpu")
+    load_res = sess2.dispatch_command({"command": "load_world", "filepath": str(save_file)})
+    assert load_res["status"] == "ok"
+    assert sess2.time_since_last_cognition == pytest.approx(saved_accumulator)
+
+    # Advance restored session 10 physics steps
+    traj2 = []
+    for _ in range(10):
+        st = sess2.step_physics(0.05)
+        traj2.append((
+            st.mochling.position["x"],
+            st.mochling.position["y"],
+            st.mochling.velocity["x"],
+            st.mochling.velocity["y"],
+            st.mochling.body["energy"],
+            st.mochling.body["hunger"],
+            st.mochling.body["fatigue"],
+            st.mochling.action["verb"],
+        ))
+
+    assert len(traj1) == len(traj2)
+    for t1, t2 in zip(traj1, traj2):
+        assert t1[:7] == pytest.approx(t2[:7])
+        assert t1[7] == t2[7]
+
+
