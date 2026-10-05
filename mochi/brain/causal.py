@@ -951,9 +951,15 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     device=self.device,
                 )
 
+            text_ids = None
+            if getattr(s, "dialogue_text", None) and self.tokenizer is not None:
+                toks = self.tokenizer.encode(s.dialogue_text, add_special_tokens=False)
+                if toks:
+                    text_ids = torch.tensor([toks], dtype=torch.long, device=self.device)
+
             verb_logits, target_logits, _ = self.forward_prefix_and_text(
                 batch,
-                text_ids=None,
+                text_ids=text_ids,
                 memory_embeds=mem_embeds,
                 memory_mask=mem_mask,
             )

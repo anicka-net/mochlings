@@ -329,7 +329,7 @@ class TerrariumSession:
         return None
 
     def handle_say(self, text: str) -> str:
-        """Handle caretaker dialogue input, update rolling context, and generate grounded Mochling speech."""
+        """Handle caretaker dialogue input, update rolling context, and generate prefix-conditioned Mochling speech."""
         clean_text = text.strip()
         if not clean_text:
             return ""
@@ -445,18 +445,51 @@ class TerrariumSession:
         if wrote_mem and engram:
             self.latest_written_engram_id = engram.id
 
-        # 8. Session Telemetry Logging
+        # 8. Session Telemetry Logging (7-dimensional scientific audit record)
         if self.log_file:
             log_entry = {
+                "telemetry_format": "scientific_audit_v1",
                 "tick": self.habitat.tick,
-                "creature_pos": [round(self.habitat.creature_pos.x, 2), round(self.habitat.creature_pos.y, 2)],
+                # 1. Ground truth world state
+                "world_state": {
+                    "creature_pos": [round(self.habitat.creature_pos.x, 3), round(self.habitat.creature_pos.y, 3)],
+                    "entities": {eid: e.to_dict() for eid, e in self.habitat.entities.items()},
+                    "held_entity_id": self.habitat.held_entity_id,
+                    "is_caretaker_touching": self.habitat.is_caretaker_touching,
+                },
+                # 2. Sensory observation
+                "observation": current_obs.to_dict(),
+                # 3. Body state
+                "body_state": self.habitat.body_state.to_dict(),
+                "working_state": self.habitat.working_state.to_dict(),
+                # 4. Model input representations & context
+                "model_inputs": {
+                    "dialogue_context_tokens": list(self.brain.context.token_ids) if hasattr(self.brain, "context") else [],
+                    "last_caretaker_utterance": self.last_caretaker_utterance,
+                    "last_selection_telemetry": self.brain.get_last_selection_telemetry() if hasattr(self.brain, "get_last_selection_telemetry") else None,
+                    "memories_retrieved": [m["id"] for m in retrieved],
+                },
+                # 5. Proposed action
                 "proposed_action": {"verb": action.verb.value, "target_id": action.target_id},
-                "executed_action": {"verb": outcome.executed_action.verb.value, "target_id": outcome.executed_action.target_id},
+                # 6. Executed action (with status code)
+                "executed_action": {
+                    "verb": outcome.executed_action.verb.value,
+                    "target_id": outcome.executed_action.target_id,
+                    "status": outcome.status.value,
+                },
+                # 7. Outcome / reward / physiological delta
+                "outcome": {
+                    "status": outcome.status.value,
+                    "nutrition_gained": outcome.nutrition_gained,
+                    "reward": outcome.reward,
+                    "deltas": deltas,
+                    "memory_written": engram.id if wrote_mem and engram else None,
+                },
+                # Convenience flat fields for log consumers
+                "creature_pos": [round(self.habitat.creature_pos.x, 2), round(self.habitat.creature_pos.y, 2)],
                 "status": outcome.status.value,
                 "nutrition_gained": outcome.nutrition_gained,
                 "reward": outcome.reward,
-                "body_state": self.habitat.body_state.to_dict(),
-                "working_state": self.habitat.working_state.to_dict(),
                 "memories_retrieved": [m["id"] for m in retrieved],
                 "memory_written": engram.id if wrote_mem and engram else None,
                 "caretaker_touching": self.habitat.is_caretaker_touching,

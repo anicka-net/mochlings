@@ -14,7 +14,7 @@ from typing import Callable, Optional, Tuple, Dict, Any
 
 
 DEFAULT_HF_REPO = "anicka/mochlings"
-DEFAULT_HF_REVISION = "main"
+DEFAULT_HF_REVISION = "d93f05159c57d62368168e39810e050cde55eff7"
 LATEST_CHECKPOINT_ID = "mvp-0.10"
 
 # Upstream ancestor model pinned identities
@@ -43,7 +43,7 @@ CHECKPOINT_CATALOG: Dict[str, CheckpointSpec] = {
     "mvp-0.7b": CheckpointSpec(
         checkpoint_id="mvp-0.7b",
         hf_repo="anicka/mochlings",
-        hf_commit="78bc621bf9897785cd3391fd2fc13183a0df9682",
+        hf_commit="d93f05159c57d62368168e39810e050cde55eff7",
         filename="childes_mvp07b_bridge.pt",
         expected_sha256="e23ea741d66170298dd16b78b823ceb9006311622d83a22d7364156d1d621235",
         expected_ancestor_repo="qyxu1994/instanton-childes-heavy",
@@ -57,7 +57,7 @@ CHECKPOINT_CATALOG: Dict[str, CheckpointSpec] = {
     "mvp-0.10": CheckpointSpec(
         checkpoint_id="mvp-0.10",
         hf_repo="anicka/mochlings",
-        hf_commit="78bc621bf9897785cd3391fd2fc13183a0df9682",
+        hf_commit="d93f05159c57d62368168e39810e050cde55eff7",
         filename="childes_mvp010_bridge.pt",
         expected_sha256="768e476750af3b449ab6739a9801883f29f66532535b6f8ccc9c1c7fc59cb922",
         expected_ancestor_repo="qyxu1994/instanton-childes-heavy",
@@ -166,8 +166,9 @@ def resolve_checkpoint(
 
     downloader = download_fn or _default_download
 
-    # Download to temporary location first to prevent half-written/invalid local states
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".tmp") as tmp_file:
+    # Download to temporary location in target parent directory to guarantee atomic same-filesystem replacement
+    local_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=local_path.parent, delete=False, suffix=".tmp") as tmp_file:
         tmp_path = Path(tmp_file.name)
 
     try:

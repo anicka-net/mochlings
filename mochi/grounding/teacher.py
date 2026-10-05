@@ -101,6 +101,11 @@ class InformationLimitedTeacher:
                     if e.id == caretaker.pointed_entity_id:
                         pointed_entity = e
                         break
+            elif caretaker.gesture_type == CaretakerGesture.HOLD_OBJECT and caretaker.held_entity_id:
+                for e in entities:
+                    if e.id == caretaker.held_entity_id:
+                        pointed_entity = e
+                        break
 
         # 3. Evaluate entities against episodic memory
         useful_entities: List[PerceivedEntity] = []

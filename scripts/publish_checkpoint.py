@@ -1,23 +1,34 @@
 #!/usr/bin/env python3
-"""Publish a Project Mochi bridge checkpoint to the Hugging Face Hub."""
+"""Publish Project Mochi bridge checkpoints atomically to the Hugging Face Hub."""
 
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
-import tempfile
+from typing import List
 
-from huggingface_hub import HfApi
+from huggingface_hub import CommitOperationAdd, HfApi
+import torch
 
-from mochi.checkpoints import CHECKPOINT_CATALOG, DEFAULT_HF_REPO, LATEST_CHECKPOINT_ID, sha256_file
+from mochi.checkpoints import (
+    CHECKPOINT_CATALOG,
+    DEFAULT_HF_REPO,
+    LATEST_CHECKPOINT_ID,
+    sha256_file,
+)
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Publish a Project Mochi bridge checkpoint to Hugging Face")
-    parser.add_argument("--checkpoint-id", default=LATEST_CHECKPOINT_ID, choices=sorted(CHECKPOINT_CATALOG))
+    parser = argparse.ArgumentParser(description="Publish Project Mochi bridge checkpoints atomically to Hugging Face")
+    parser.add_argument(
+        "--checkpoint-id",
+        default="all",
+        choices=["all"] + sorted(CHECKPOINT_CATALOG),
+        help="Checkpoint ID to publish, or 'all' to publish all catalogue checkpoints in one commit",
+    )
     parser.add_argument("--repo-id", default=DEFAULT_HF_REPO)
-    parser.add_argument("--path", default=None, help="Override local checkpoint path")
+    parser.add_argument("--path", default=None, help="Override local checkpoint path (only when a single checkpoint-id is specified)")
     parser.add_argument("--revision", default="main", help="Target HF revision/branch")
     parser.add_argument("--private", action="store_true", help="Create the HF model repo as private if it does not exist")
     parser.add_argument(
@@ -30,61 +41,98 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    spec = CHECKPOINT_CATALOG[args.checkpoint_id]
-    path = Path(args.path or spec.local_path)
-    if not path.exists():
-        raise FileNotFoundError(f"Checkpoint not found: {path}")
 
-    digest = sha256_file(path)
+    if args.checkpoint_id == "all":
+        target_specs = list(CHECKPOINT_CATALOG.values())
+        if args.path is not None:
+            raise ValueError("--path cannot be used with --checkpoint-id all")
+    else:
+        target_specs = [CHECKPOINT_CATALOG[args.checkpoint_id]]
+
+    operations: List[CommitOperationAdd] = []
+
+    # 1. Stage model card
+    card_path = Path(args.model_card)
+    if card_path.exists():
+        operations.append(CommitOperationAdd(path_in_repo="README.md", path_or_fileobj=str(card_path)))
+
+    # 2. Validate and stage each checkpoint + manifest
+    for spec in target_specs:
+        path = Path(args.path) if (args.path and len(target_specs) == 1) else Path(spec.local_path)
+        if not path.exists():
+            raise FileNotFoundError(f"Checkpoint not found for {spec.checkpoint_id}: {path}")
+
+        # Compute digest and verify against catalogue expected SHA if set
+        digest = sha256_file(path)
+        if spec.expected_sha256 and digest != spec.expected_sha256:
+            raise ValueError(f"Digest mismatch for {path}: expected {spec.expected_sha256}, got {digest}")
+
+        # Validate checkpoint schema and deserialization
+        payload = torch.load(path, map_location="cpu", weights_only=True)
+        if not isinstance(payload, dict):
+            raise ValueError(f"Invalid payload format in {path}: expected dict, got {type(payload)}")
+
+        required_keys = {
+            "ancestor_model_name",
+            "ancestor_hash",
+            "body_projector",
+            "entity_projector",
+            "caretaker_projector",
+            "working_projector",
+            "memory_projector",
+            "verb_head",
+            "target_query_proj",
+            "target_entity_proj",
+            "action_query_embed",
+            "null_target_logit",
+        }
+        missing = required_keys - set(payload.keys())
+        if missing:
+            raise ValueError(f"Checkpoint {path} missing required schema keys: {sorted(missing)}")
+
+        # Construct validated manifest from payload
+        manifest = {
+            "checkpoint_id": spec.checkpoint_id,
+            "filename": spec.filename,
+            "description": spec.description,
+            "sha256": digest,
+            "ancestor_model": payload.get("ancestor_model_name", "qyxu1994/instanton-childes-heavy"),
+            "ancestor_hash": payload.get("ancestor_hash", ""),
+            "format_version": payload.get("format_version", 1.0),
+            "supported_verbs": [
+                v.value if hasattr(v, "value") else str(v)
+                for v in payload.get("metadata", {}).get("supported_verbs", spec.action_vocabulary)
+            ],
+        }
+
+        # Stage checkpoint binary
+        operations.append(CommitOperationAdd(path_in_repo=spec.filename, path_or_fileobj=str(path)))
+
+        # Stage manifest JSON
+        manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        operations.append(
+            CommitOperationAdd(path_in_repo=f"{spec.filename}.manifest.json", path_or_fileobj=manifest_bytes)
+        )
+        print(f"Validated {spec.checkpoint_id}: {spec.filename} (sha256={digest})")
+
     api = HfApi()
     api.create_repo(repo_id=args.repo_id, repo_type="model", private=args.private, exist_ok=True)
 
-    card = Path(args.model_card)
-    if card.exists():
-        api.upload_file(
-            path_or_fileobj=str(card),
-            path_in_repo="README.md",
-            repo_id=args.repo_id,
-            repo_type="model",
-            revision=args.revision,
-            commit_message="Update Project Mochi checkpoint model card",
-        )
-
-    api.upload_file(
-        path_or_fileobj=str(path),
-        path_in_repo=spec.filename,
+    commit_desc = "all checkpoints" if len(target_specs) > 1 else target_specs[0].checkpoint_id
+    commit_info = api.create_commit(
         repo_id=args.repo_id,
         repo_type="model",
+        operations=operations,
+        commit_message=f"Atomic release of Project Mochi {commit_desc} and model card",
         revision=args.revision,
-        commit_message=f"Publish Project Mochi {args.checkpoint_id} bridge",
     )
 
-    manifest = {
-        "checkpoint_id": args.checkpoint_id,
-        "filename": spec.filename,
-        "description": spec.description,
-        "sha256": digest,
-        "ancestor_model": "qyxu1994/instanton-childes-heavy",
-    }
-    with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as handle:
-        json.dump(manifest, handle, indent=2, sort_keys=True)
-        handle.write("\n")
-        manifest_path = Path(handle.name)
-
-    try:
-        api.upload_file(
-            path_or_fileobj=str(manifest_path),
-            path_in_repo=f"{spec.filename}.manifest.json",
-            repo_id=args.repo_id,
-            repo_type="model",
-            revision=args.revision,
-            commit_message=f"Record provenance for Project Mochi {args.checkpoint_id}",
-        )
-    finally:
-        manifest_path.unlink(missing_ok=True)
-
-    print(f"Published {args.checkpoint_id}: {args.repo_id}/{spec.filename}")
-    print(f"sha256={digest}")
+    print("\n====================================================================")
+    print(" ✅ ATOMIC RELEASE SUCCESSFUL")
+    print(f"    Repository: {args.repo_id}")
+    print(f"    Commit SHA: {commit_info.oid}")
+    print(f"    Operations: {len(operations)} files staged and committed atomically")
+    print("====================================================================")
     return 0
 
 
