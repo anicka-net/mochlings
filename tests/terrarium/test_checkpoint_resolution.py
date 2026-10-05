@@ -52,3 +52,26 @@ def test_offline_missing_catalog_checkpoint_fails_loudly(tmp_path):
             repo_root=tmp_path,
             allow_download=False,
         )
+
+
+def test_unknown_checkpoint_id_fails_loudly(tmp_path):
+    with pytest.raises(ValueError, match="Unknown checkpoint id"):
+        resolve_checkpoint(
+            checkpoint_id="mvp-nonexistent",
+            repo_root=tmp_path,
+        )
+
+
+def test_safe_bridge_checkpoint_loading(tmp_path):
+    from transformers import GPT2Config
+    from mochi.brain.causal import MochiCausalBrain
+
+    config = GPT2Config(vocab_size=100, n_positions=64, n_embd=32, n_layer=1, n_head=2)
+    brain = MochiCausalBrain(config=config)
+    ckpt_path = tmp_path / "test_bridge.pt"
+    brain.save_bridge_checkpoint(ckpt_path)
+
+    # Load should work cleanly with weights_only=True
+    brain_target = MochiCausalBrain(config=config)
+    brain_target.load_bridge_checkpoint(ckpt_path)
+

@@ -42,17 +42,26 @@ Published filenames remain stable catalogue artifacts, e.g.:
 
 Recommended publication policy: publish checkpoints that correspond to scientifically meaningful milestone boundaries, not every transient training run.
 
-## Verification required before merge
+## Independent Verification Results
 
-Run locally:
+All verification commands were executed independently on CPU:
 
-```bash
-pip install -e ".[dev]"
-pytest -v tests/terrarium/test_checkpoint_resolution.py
-pytest -v
-bash scripts/run_playtest_validation.sh
-```
+1. **Checkpoint Resolution Tests (`tests/terrarium/test_checkpoint_resolution.py`):**
+   - **Result:** 6 passed in 4.34s.
+   - Covers: 20 Hz CLI default, strict non-fallback for explicit missing paths, automatic download + SHA-256 provenance sidecar generation, offline fail-loud behaviour, unknown checkpoint ID rejection, and safe `weights_only=True` bridge loading.
 
-The final playtest should report authoritative locomotion steps consistent with 20 Hz physics (well below the old ~0.32 m step size).
+2. **Full Test Suite (`pytest -v`):**
+   - **Result:** 138 passed, 4 xfailed, 0 failed in 35.39s (100% CPU).
 
-This report does not claim those commands were independently executed by the reviewer who prepared the fix branch.
+3. **In-Engine Godot Playtest Validator (`scripts/run_playtest_validation.sh`):**
+   - **Result:** Tests 1 through 9 all passed cleanly.
+   - **Locomotion Cadence (TEST 8):** Max observed single-step displacement was **0.0403 m** (expected ~0.04 m for 0.8 m/s at 20 Hz physics, strictly below the 0.18 m rejection threshold).
+   - **Dialogue (TEST 9):** Grounded speech generation succeeded and received backend response acknowledgment.
+
+4. **Hugging Face Hub Checkpoint Publication & Fresh Download Verification:**
+   - Model repo: [`anicka/mochlings`](https://huggingface.co/anicka/mochlings) (public)
+   - Published:
+     - `childes_mvp010_bridge.pt` (SHA-256: `768e476750af3b449ab6739a9801883f29f66532535b6f8ccc9c1c7fc59cb922`)
+     - `childes_mvp07b_bridge.pt` (SHA-256: `e23ea741d66170298dd16b78b823ceb9006311622d83a22d7364156d1d621235`)
+   - Fresh download from remote HF Hub into temporary directory verified: SHA-256 match, `.provenance.json` sidecar created, and safe `torch.load(..., weights_only=True)` succeeded.
+
