@@ -313,11 +313,16 @@ def evaluate_language_causality(
     green_deltas = []
     red_shift_successes = 0
     green_shift_successes = 0
+    red_target_successes = 0
+    green_target_successes = 0
+
+    shapes = [ShapeType.CIRCLE, ShapeType.SQUARE, ShapeType.TRIANGLE, ShapeType.STAR]
 
     brain.eval()
 
     for i in range(num_trials):
         # Create matched world with Red and Green entities in symmetric inspectable framing
+        # Randomize shapes independently to decouple color from shape cues
         dist = round(rng.uniform(1.2, 1.8), 3)
         angle = round(rng.uniform(0.2, 0.6), 3)
         rx = round(dist * math.cos(angle), 3)
@@ -325,12 +330,15 @@ def evaluate_language_causality(
         gx = round(dist * math.cos(-angle), 3)
         gy = round(dist * math.sin(-angle), 3)
 
+        sh_r = rng.choice(shapes)
+        sh_g = rng.choice(shapes)
+
         if rng.random() < 0.5:
-            red_ent = PerceivedEntity("red_c", ShapeType.CIRCLE, ColorType.RED, EntityType.TOY, rx, ry, dist, False, True, True)
-            green_ent = PerceivedEntity("green_t", ShapeType.TRIANGLE, ColorType.GREEN, EntityType.TOY, gx, gy, dist, False, True, True)
+            red_ent = PerceivedEntity("red_obj", sh_r, ColorType.RED, EntityType.TOY, rx, ry, dist, False, True, True)
+            green_ent = PerceivedEntity("green_obj", sh_g, ColorType.GREEN, EntityType.TOY, gx, gy, dist, False, True, True)
         else:
-            red_ent = PerceivedEntity("red_c", ShapeType.CIRCLE, ColorType.RED, EntityType.TOY, gx, gy, dist, False, True, True)
-            green_ent = PerceivedEntity("green_t", ShapeType.TRIANGLE, ColorType.GREEN, EntityType.TOY, rx, ry, dist, False, True, True)
+            red_ent = PerceivedEntity("red_obj", sh_r, ColorType.RED, EntityType.TOY, gx, gy, dist, False, True, True)
+            green_ent = PerceivedEntity("green_obj", sh_g, ColorType.GREEN, EntityType.TOY, rx, ry, dist, False, True, True)
 
         entities = [red_ent, green_ent]
         rng.shuffle(entities)
@@ -344,8 +352,8 @@ def evaluate_language_causality(
 
         batch = brain.encoder.encode([obs])
         slots = batch.slot_to_entity_id[0]
-        red_slot = slots.index("red_c") + 1 if "red_c" in slots else -1
-        green_slot = slots.index("green_t") + 1 if "green_t" in slots else -1
+        red_slot = slots.index("red_obj") + 1 if "red_obj" in slots else -1
+        green_slot = slots.index("green_obj") + 1 if "green_obj" in slots else -1
 
         # 1. Baseline without text
         brain.context.clear()
@@ -373,7 +381,7 @@ def evaluate_language_causality(
             _, t_logits_green, _ = brain.forward_prefix_and_text(batch, text_ids_green)
             green_t_probs = F.softmax(t_logits_green[0], dim=-1).cpu().numpy()
             p_green_under_green = float(green_t_probs[green_slot]) if green_slot > 0 else 0.0
-            p_red_under_green = float(green_t_probs[red_slot]) if red_slot > 0 else 0.0
+            p_red_under_green = float(green_t_probs[red_slot]) if green_slot > 0 else 0.0
 
         # Counterfactual causal language shift holding sequence layout and prompt frame constant
         cf_delta_red = p_red_under_red - p_red_under_green
@@ -385,6 +393,11 @@ def evaluate_language_causality(
             red_shift_successes += 1
         if cf_delta_green > 0.0:
             green_shift_successes += 1
+
+        if int(np.argmax(red_t_probs)) == red_slot:
+            red_target_successes += 1
+        if int(np.argmax(green_t_probs)) == green_slot:
+            green_target_successes += 1
 
     brain.context.clear()
 
@@ -399,6 +412,8 @@ def evaluate_language_causality(
         "mean_delta_p_green": round(mean_d_green, 4),
         "red_shift_rate": round(red_rate, 4),
         "green_shift_rate": round(green_rate, 4),
+        "red_target_accuracy": round(red_target_successes / num_trials, 4),
+        "green_target_accuracy": round(green_target_successes / num_trials, 4),
         "overall_language_causal_rate": round((red_rate + green_rate) / 2.0, 4),
     }
 

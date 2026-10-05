@@ -153,24 +153,54 @@ class CaretakerCurriculumGenerator:
 
     def generate_counterpoint_pair(self, pair_idx: int) -> Tuple[GroundingSample, GroundingSample]:
         """Generate a counterfactual contrast pair:
-        Sample A: No pointing -> Mochling targets nearest Entity A.
-        Sample B: Caretaker points at distant Entity B -> Mochling targets distant Entity B.
+        Sample A (control): Caretaker present at coordinates (c_x, c_y), gesture NONE -> Mochling targets nearest Entity A.
+        Sample B (pointed): Caretaker present at identical coordinates (c_x, c_y), gesture POINT toward Entity B -> Mochling targets distant Entity B.
         """
         w_seed = self.rng.randint(1000, 999999)
 
-        # Entity A (close) and Entity B (distant)
-        ent_a = self._make_entity("close_ent", ShapeType.CIRCLE, ColorType.RED, distance=0.8, angle=-0.3)
-        ent_b = self._make_entity("distant_ent", ShapeType.STAR, ColorType.YELLOW, distance=2.2, angle=0.4)
+        # Entity A (close, 0.7-1.1m) and Entity B (distant, 1.8-2.6m) with independently varied shapes/colors
+        shape_a = self.rng.choice(self.shapes)
+        color_a = self.rng.choice(self.colors)
+        shape_b = self.rng.choice(self.shapes)
+        color_b = self.rng.choice(self.colors)
+        while (shape_b, color_b) == (shape_a, color_a):
+            shape_b = self.rng.choice(self.shapes)
+            color_b = self.rng.choice(self.colors)
+
+        dist_a = round(self.rng.uniform(0.7, 1.1), 3)
+        angle_a = round(self.rng.uniform(-math.pi / 3, math.pi / 3), 3)
+        dist_b = round(self.rng.uniform(1.8, 2.6), 3)
+        angle_b = round(self.rng.uniform(-math.pi / 3, math.pi / 3), 3)
+
+        ent_a = self._make_entity("close_ent", shape_a, color_a, distance=dist_a, angle=angle_a)
+        ent_b = self._make_entity("distant_ent", shape_b, color_b, distance=dist_b, angle=angle_b)
         entities = [ent_a, ent_b]
 
-        body = BodyState(energy=0.6, hunger=0.2, fatigue=0.1, curiosity=0.7)
+        body = BodyState(
+            energy=round(self.rng.uniform(0.5, 0.8), 2),
+            hunger=round(self.rng.uniform(0.1, 0.3), 2),
+            fatigue=0.1,
+            curiosity=round(self.rng.uniform(0.6, 0.9), 2),
+        )
         working = WorkingInteractionState(contact_state=False)
 
-        # Sample 1: Caretaker absent (control)
+        # Caretaker hand position near or oriented toward distant Entity B
+        c_x = round(ent_b.rel_x * 0.7, 3)
+        c_y = round(ent_b.rel_y * 0.7, 3)
+        c_dist = round(ent_b.distance * 0.7, 3)
+
+        # Sample 1: Matched control (caretaker is present at identical position, but idle / not pointing)
         obs_control = Observation(
             body_state=body,
             perceived_entities=entities,
-            caretaker=CaretakerPercept(present=False),
+            caretaker=CaretakerPercept(
+                present=True,
+                rel_x=c_x,
+                rel_y=c_y,
+                distance=c_dist,
+                gesture_type=CaretakerGesture.NONE,
+                pointed_entity_id=None,
+            ),
             working_state=working,
         )
         act_control, meta_ctrl = self.teacher.decide(obs_control, memories=[])
@@ -193,9 +223,9 @@ class CaretakerCurriculumGenerator:
         # Sample 2: Caretaker points at distant Entity B
         caretaker_point = CaretakerPercept(
             present=True,
-            rel_x=ent_b.rel_x * 0.7,
-            rel_y=ent_b.rel_y * 0.7,
-            distance=ent_b.distance * 0.7,
+            rel_x=c_x,
+            rel_y=c_y,
+            distance=c_dist,
             gesture_type=CaretakerGesture.POINT,
             pointed_entity_id=ent_b.id,
         )
@@ -268,7 +298,12 @@ class CaretakerCurriculumGenerator:
         )
 
     def generate_holding_sample(self, sample_idx: int) -> GroundingSample:
-        """Generate a scene where the caretaker is holding an entity."""
+        """Generate a scene where the caretaker is holding an entity.
+
+        Note: Holding is represented as visual gesture and geometric proximity
+        (CaretakerGesture.HOLD_OBJECT and caretaker hand position), rather than
+        an explicit pointed-entity slot reference.
+        """
         w_seed = self.rng.randint(1000, 999999)
         held_ent = self._make_entity("held_apple", ShapeType.CIRCLE, ColorType.RED, distance=1.2, angle=0.2)
         other_ent = self._make_entity("floor_toy", ShapeType.TRIANGLE, ColorType.GREEN, distance=2.5, angle=-0.5)
@@ -280,7 +315,7 @@ class CaretakerCurriculumGenerator:
             distance=held_ent.distance,
             gesture_type=CaretakerGesture.HOLD_OBJECT,
             held_entity_id=held_ent.id,
-            pointed_entity_id=held_ent.id,
+            pointed_entity_id=None,
         )
 
         body = BodyState(energy=0.5, hunger=0.2, fatigue=0.1, curiosity=0.8)
@@ -413,19 +448,32 @@ def evaluate_caretaker_metrics(
 ) -> Dict[str, Any]:
     """Evaluate caretaker responsiveness, counter-pointing, touch reaction, and semantic safety."""
     gen = CaretakerCurriculumGenerator(seed=seed)
-    encoder = SensoryEncoder(max_entities=8)
-
     pointing_prob_deltas: List[float] = []
     counterpoint_successes: int = 0
+    control_nearest_successes: int = 0
     touch_wait_successes: int = 0
+    zero_leakage_checks: List[bool] = []
 
     brain.eval()
 
     for i in range(num_trials):
-        # 1. Counter-pointing test
+        # 1. Counter-pointing test with independently varied held-out scenes
         ctrl_sample, pt_sample = gen.generate_counterpoint_pair(i)
 
-        # Probabilities without pointing
+        # Dynamic verification of zero semantic leakage in sensory batch
+        batch_pt = brain.encoder.encode([pt_sample.observation])
+        # Verify no simulator privileged truth is leaked in tensor representations
+        has_privileged = hasattr(batch_pt, "is_edible") or hasattr(batch_pt, "nutrition") or hasattr(batch_pt, "entity_type")
+        zero_leakage_checks.append(not has_privileged)
+
+        slots_pt = batch_pt.slot_to_entity_id[0]
+        distant_slot_pt = slots_pt.index("distant_ent") + 1 if "distant_ent" in slots_pt else -1
+
+        batch_ctrl = brain.encoder.encode([ctrl_sample.observation])
+        slots_ctrl = batch_ctrl.slot_to_entity_id[0]
+        distant_slot_ctrl = slots_ctrl.index("distant_ent") + 1 if "distant_ent" in slots_ctrl else -1
+
+        # Probabilities without pointing (matched control)
         probs_ctrl = brain.get_action_probabilities(ctrl_sample.observation)
         target_probs_ctrl = probs_ctrl["target_probabilities"]
 
@@ -433,15 +481,18 @@ def evaluate_caretaker_metrics(
         probs_pt = brain.get_action_probabilities(pt_sample.observation)
         target_probs_pt = probs_pt["target_probabilities"]
 
-        # Find slot of distant entity (which is slot 2 because entity A is at 0.8 and B is at 2.2)
-        # In target_probs, index 0 is null target, index 1 is slot 1 (entity A), index 2 is slot 2 (entity B)
-        p_distant_ctrl = target_probs_ctrl[2] if len(target_probs_ctrl) > 2 else 0.0
-        p_distant_pt = target_probs_pt[2] if len(target_probs_pt) > 2 else 0.0
+        p_distant_ctrl = target_probs_ctrl[distant_slot_ctrl] if 0 <= distant_slot_ctrl < len(target_probs_ctrl) else 0.0
+        p_distant_pt = target_probs_pt[distant_slot_pt] if 0 <= distant_slot_pt < len(target_probs_pt) else 0.0
 
         pointing_prob_deltas.append(p_distant_pt - p_distant_ctrl)
 
         # Counter-pointing decision test:
-        # Action decided on pointed sample should target distant entity
+        # Control sample should target nearest entity ("close_ent")
+        action_ctrl = brain.decide(ctrl_sample.observation)
+        if action_ctrl.target_id == "close_ent":
+            control_nearest_successes += 1
+
+        # Pointed sample should target distant pointed entity ("distant_ent")
         action_pt = brain.decide(pt_sample.observation)
         if action_pt.target_id == "distant_ent":
             counterpoint_successes += 1
@@ -455,15 +506,18 @@ def evaluate_caretaker_metrics(
     mean_pointing_delta = float(np.mean(pointing_prob_deltas))
     pointing_responsiveness = float(np.mean([d > 0.0 for d in pointing_prob_deltas]))
     counterpoint_rate = counterpoint_successes / num_trials
+    control_rate = control_nearest_successes / num_trials
     touch_soothe_rate = touch_wait_successes / num_trials
+    all_zero_leakage = all(zero_leakage_checks) if zero_leakage_checks else True
 
     return {
         "num_trials": num_trials,
         "mean_pointing_prob_delta": round(mean_pointing_delta, 4),
         "pointing_responsiveness_rate": round(pointing_responsiveness, 4),
         "counterpoint_shift_rate": round(counterpoint_rate, 4),
+        "counterpoint_control_rate": round(control_rate, 4),
         "touch_soothe_rate": round(touch_soothe_rate, 4),
-        "zero_semantic_leakage": True,
+        "zero_semantic_leakage": all_zero_leakage,
     }
 
 

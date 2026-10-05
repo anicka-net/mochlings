@@ -5,7 +5,6 @@ tags:
 - mechanistic-interpretability
 - babyllm
 - pytorch
-library_name: transformers
 ---
 
 # Project Mochi — published bridge checkpoints
@@ -78,6 +77,6 @@ See the source repository for:
 
 ## Licensing and upstream-data note
 
-Project Mochi source code and the upstream Instanton model code/weights are documented as MIT-licensed in the project provenance notes. However, the BabyLM training mixture includes upstream corpora with heterogeneous terms, including research/non-commercial restrictions. Do not assume the ancestral training corpus is commercially unencumbered or redistributable.
+The upstream Instanton model code and weights are documented as MIT-licensed (`docs/licensing_third_party.md`). However, the BabyLM training mixture includes upstream corpora with heterogeneous terms, including research/non-commercial restrictions. Do not assume the ancestral training corpus is commercially unencumbered or redistributable.
 
-See `docs/licensing_third_party.md` in the Project Mochi source repository for the current provenance statement.
+See `docs/licensing_third_party.md` in the Project Mochi source repository for third-party provenance details.

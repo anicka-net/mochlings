@@ -764,9 +764,15 @@ class GroundingEvaluator:
             else:
                 mem_embeds, mem_mask = None, None
 
+            text_ids = None
+            if getattr(sample, "dialogue_text", None) and getattr(model, "tokenizer", None) is not None:
+                toks = model.tokenizer.encode(sample.dialogue_text, add_special_tokens=False)
+                if toks:
+                    text_ids = torch.tensor([toks], dtype=torch.long, device=model.device)
+
             verb_logits, target_logits, _ = model.forward_prefix_and_text(
                 batch,
-                text_ids=None,
+                text_ids=text_ids,
                 memory_embeds=mem_embeds,
                 memory_mask=mem_mask,
             )

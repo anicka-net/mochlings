@@ -411,9 +411,9 @@ func _run_playtest() -> void:
 	await _save_screenshot("playtest_8_continuous_locomotion.png")
 
 	# =========================================================================
-	# TEST 9: Grounded Dialogue & Conversation
+	# TEST 9: Caretaker Dialogue Protocol & Prefix-Conditioned Generation
 	# =========================================================================
-	print("\n--- TEST 9: Grounded Dialogue & Conversation ('say' command) ---")
+	print("\n--- TEST 9: Caretaker Dialogue Protocol & Prefix-Conditioned Generation ('say' command) ---")
 	print("    Sending 'say' command: 'look at the sweet red berry'...")
 	net.send_command({"command": "say", "text": "look at the sweet red berry"})
 	await process_frame
@@ -431,9 +431,9 @@ func _run_playtest() -> void:
 				break
 		OS.delay_msec(50)
 
-	assert(got_speech, "Mochling failed to produce grounded response to caretaker speech!")
-	print("    [PASS] Caretaker dialogue input and grounded Mochling response verified.")
-	await _save_screenshot("playtest_9_grounded_conversation.png")
+	assert(got_speech, "Mochling failed to produce speech response to caretaker input!")
+	print("    [PASS] Caretaker dialogue input and prefix-conditioned Mochling response verified.")
+	await _save_screenshot("playtest_9_dialogue_protocol.png")
 
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
