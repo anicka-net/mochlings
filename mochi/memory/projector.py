@@ -17,7 +17,7 @@ class MemoryPrefixProjector(nn.Module):
     and retrieved past episodic memories via dedicated linear projection and slot bias.
     """
 
-    def __init__(self, d_model: int, content_dim: int = 23) -> None:
+    def __init__(self, d_model: int, content_dim: int = 24) -> None:
         super().__init__()
         self.d_model = d_model
         self.content_dim = content_dim

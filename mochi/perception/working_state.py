@@ -66,6 +66,7 @@ class WorkingInteractionState:
                 ActionVerb.APPROACH: 1,
                 ActionVerb.RETREAT: 2,
                 ActionVerb.EAT: 3,
+                ActionVerb.PUSH: 3,
                 ActionVerb.WAIT: 4,
             }
             if self.last_action in verb_map:
@@ -98,6 +99,7 @@ class WorkingInteractionState:
             status_map = {
                 ActionStatus.SUCCESS: 13,
                 ActionStatus.REJECTED_NOT_EDIBLE: 14,
+                ActionStatus.REJECTED_NOT_MOVABLE: 14,
                 ActionStatus.REJECTED_OUT_OF_RANGE: 15,
                 ActionStatus.ALREADY_AT_TARGET: 16,
                 ActionStatus.CLAMPED_TO_WAIT: 17,

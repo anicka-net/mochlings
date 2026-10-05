@@ -244,7 +244,7 @@ def test_causal_brain_memory_persistence(tmp_path):
 
     assert len(sess.memory_bank) >= 1, "Expected at least one engram to form"
     original_eng = sess.memory_bank.engrams[-1]
-    assert original_eng.content.action_verb == "eat"
+    assert original_eng.content.action_verb in ("eat", "push")
 
     # Save session
     sess.dispatch_command({"command": "save_world", "filepath": str(save_file)})
@@ -271,6 +271,6 @@ def test_causal_brain_memory_persistence(tmp_path):
     retrieved = mem_state.get("engrams_retrieved", [])
     assert len(retrieved) >= 1
     assert retrieved[0]["id"] == restored_eng.id
-    assert retrieved[0]["action"] == "eat"
+    assert retrieved[0]["action"] == original_eng.content.action_verb
     assert retrieved[0]["similarity"] > 0.90
 

@@ -57,6 +57,7 @@ def process_experience(
             "status": outcome.status.value,
             "reward": outcome.reward,
             "nutrition_gained": outcome.nutrition_gained,
+            "displacement": outcome.displacement,
         },
     )
     salience, should_write, reasons = calc.calculate(signal)
@@ -92,6 +93,7 @@ def process_experience(
             "reward": outcome.reward,
             "status": outcome.status.value,
             "nutrition_gained": outcome.nutrition_gained,
+            "displacement": outcome.displacement,
         },
         target_id=target_id,
     )

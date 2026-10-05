@@ -55,7 +55,7 @@ def test_engram_schema_serialization_and_vectors():
     # 1. Vector conversion layout
     vec = eng.content.to_vector()
     assert isinstance(vec, torch.Tensor)
-    assert vec.shape == (23,)  # 11 perception + 4 body + 5 verb + 3 outcome
+    assert vec.shape == (24,)  # 11 perception + 4 body + 6 verb + 3 outcome
 
     # 2. Key normalization
     k_tensor = torch.tensor(eng.key, dtype=torch.float32)
@@ -314,7 +314,7 @@ def test_salience_calculator_signals_and_reasons():
 def test_memory_prefix_projector_shapes_and_types():
     """MemoryPrefixProjector maps engram content into LM hidden dimension."""
     d_model = 64
-    proj = MemoryPrefixProjector(d_model=d_model, content_dim=23)
+    proj = MemoryPrefixProjector(d_model=d_model, content_dim=24)
 
     eng = _make_dummy_engram("e1", 0.5)
     embeds, mask = proj.project_engrams([[eng]], max_memories=2, device="cpu")

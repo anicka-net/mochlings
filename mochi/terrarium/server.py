@@ -162,6 +162,7 @@ class TerrariumServer:
                     "load_world",
                     "spawn_object",
                     "move_object",
+                    "say",
                 } or (self.session.is_paused and cmd_type in {"begin_grab", "end_grab", "point_at", "touch_mochling"})
                 state = self.session.get_world_state() if should_broadcast else None
 

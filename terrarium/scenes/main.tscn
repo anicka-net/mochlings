@@ -186,6 +186,44 @@ text = "[b]Caretaker Hand & Habitat:[/b]
 • [b]Ctrl+S / Ctrl+L[/b]: Save / Load session
 • [b]Ctrl+R[/b]: Reset terrarium deterministically"
 
+[node name="ConversationBar" type="PanelContainer" parent="UIController"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -68.0
+offset_right = -300.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HBox" type="HBoxContainer" parent="UIController/ConversationBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="UIController/ConversationBar/HBox"]
+layout_mode = 2
+text = "💬 Say:"
+
+[node name="DialogueInput" type="LineEdit" parent="UIController/ConversationBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Talk to Mochi (e.g. red, look circle)..."
+
+[node name="BtnSay" type="Button" parent="UIController/ConversationBar/HBox"]
+layout_mode = 2
+text = "Speak"
+
+[node name="VSep" type="VSeparator" parent="UIController/ConversationBar/HBox"]
+layout_mode = 2
+
+[node name="DialogueHistory" type="Label" parent="UIController/ConversationBar/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
+text = "Ready to talk"
+
 [node name="DebugOverlay" type="PanelContainer" parent="."]
 visible = false
 anchors_preset = 1

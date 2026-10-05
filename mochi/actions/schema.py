@@ -14,6 +14,7 @@ class ActionVerb(str, Enum):
     APPROACH = "approach"
     RETREAT = "retreat"
     EAT = "eat"
+    PUSH = "push"
     WAIT = "wait"
 
 
@@ -24,6 +25,7 @@ class ActionStatus(str, Enum):
     ALREADY_AT_TARGET = "already_at_target"
     REJECTED_OUT_OF_RANGE = "rejected_out_of_range"
     REJECTED_NOT_EDIBLE = "rejected_not_edible"
+    REJECTED_NOT_MOVABLE = "rejected_not_movable"
     REJECTED_UNKNOWN_TARGET = "rejected_unknown_target"
     REJECTED_MISSING_TARGET = "rejected_missing_target"
     CLAMPED_TO_WAIT = "clamped_to_wait"
@@ -70,6 +72,7 @@ class ActionOutcome:
     executed_action: Action
     status: ActionStatus
     nutrition_gained: float = 0.0
+    displacement: float = 0.0
     reward: float = 0.0
     message: str = ""
 
@@ -79,6 +82,7 @@ class ActionOutcome:
             "executed_action": self.executed_action.to_dict(),
             "status": self.status.value,
             "nutrition_gained": self.nutrition_gained,
+            "displacement": self.displacement,
             "reward": self.reward,
             "message": self.message,
         }

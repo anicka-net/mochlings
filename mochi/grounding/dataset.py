@@ -40,6 +40,7 @@ class GroundingSample:
     target_slot: int  # 0 for null target, 1..N for entity slot index
     target_id: Optional[str]
     teacher_reason: str
+    dialogue_text: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -52,6 +53,7 @@ class GroundingSample:
             "target_slot": self.target_slot,
             "target_id": self.target_id,
             "teacher_reason": self.teacher_reason,
+            "dialogue_text": self.dialogue_text,
         }
 
     @classmethod
@@ -68,6 +70,7 @@ class GroundingSample:
             target_slot=data["target_slot"],
             target_id=data.get("target_id"),
             teacher_reason=data.get("teacher_reason", ""),
+            dialogue_text=data.get("dialogue_text"),
         )
 
 

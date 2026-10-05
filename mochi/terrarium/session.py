@@ -39,6 +39,7 @@ from mochi.terrarium.protocol import (
     ResetWorldCommand,
     ResumeCommand,
     SaveWorldCommand,
+    SayCommand,
     SetSpeedCommand,
     SpawnObjectCommand,
     StepCommand,
@@ -54,7 +55,7 @@ class TerrariumSession:
 
     def __init__(
         self,
-        checkpoint_path: str | Path = "checkpoints/grounding/childes_mvp07b_bridge.pt",
+        checkpoint_path: Optional[str | Path] = None,
         ancestor_name: str = "qyxu1994/instanton-childes-heavy",
         seed: int = 42,
         device: str = "cpu",
@@ -65,8 +66,14 @@ class TerrariumSession:
     ) -> None:
         self.seed = seed
         self.device = device
-        self.checkpoint_path = Path(checkpoint_path)
         self.ancestor_name = ancestor_name
+
+        if checkpoint_path is not None:
+            self.checkpoint_path = Path(checkpoint_path)
+        else:
+            p010 = Path("checkpoints/grounding/childes_mvp010_bridge.pt")
+            p07b = Path("checkpoints/grounding/childes_mvp07b_bridge.pt")
+            self.checkpoint_path = p010 if p010.exists() else p07b
 
         # 1. Physics & Terrarium Environment
         self.habitat = TerrariumHabitat(seed=seed)
@@ -79,7 +86,7 @@ class TerrariumSession:
         if not self.checkpoint_path.exists():
             raise FileNotFoundError(
                 f"Trained bridge checkpoint not found at '{self.checkpoint_path}'. "
-                "The playable terrarium requires the trained MVP-0.7b bridge checkpoint "
+                "The playable terrarium requires a trained bridge checkpoint "
                 "to provide sensorimotor grounding for the ancestral language model. "
                 "Silently substituting untrained random weights is forbidden."
             )
@@ -98,6 +105,9 @@ class TerrariumSession:
         self.latest_written_engram_id: Optional[str] = None
         self.last_decision_latency_ms: float = 0.0
         self.last_applied_player_seq: int = 0
+        self.last_caretaker_utterance: Optional[str] = None
+        self.last_mochi_utterance: Optional[str] = None
+        self.last_paired_prob_deltas: Optional[Dict[str, float]] = None
 
         # 7. Session Telemetry Logging
         self.log_session = log_session
@@ -127,6 +137,9 @@ class TerrariumSession:
         self.latest_written_engram_id = None
         self.last_decision_latency_ms = 0.0
         self.last_applied_player_seq = 0
+        self.last_caretaker_utterance = None
+        self.last_mochi_utterance = None
+        self.last_paired_prob_deltas = None
         return self.get_world_state()
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
@@ -285,11 +298,63 @@ class TerrariumSession:
                 self.speed_multiplier = float(load_meta["speed_multiplier"])
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "loaded_path": str(path), "tick": self.habitat.tick}
 
+        elif isinstance(cmd, SayCommand):
+            response = self.handle_say(cmd.text)
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "say",
+                "text": cmd.text,
+                "mochi_response": response,
+            }
+
         elif isinstance(cmd, ResetWorldCommand):
             self.reset_world(seed=cmd.seed)
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None
+
+    def handle_say(self, text: str) -> str:
+        """Handle caretaker dialogue input, update rolling context, and generate grounded Mochling speech."""
+        clean_text = text.strip()
+        if not clean_text:
+            return ""
+
+        self.last_caretaker_utterance = clean_text
+        formatted_prompt = f"Caretaker: {clean_text}\nMochi:"
+        self.brain.context.append_text(formatted_prompt, self.brain.tokenizer)
+
+        # Generate grounded speech from current embodied observation
+        current_obs = self.habitat.get_observation()
+        raw_response = self.brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0.7)
+        mochi_text = raw_response.split("\n")[0].strip()
+        if not mochi_text:
+            mochi_text = "..."
+        self.last_mochi_utterance = mochi_text
+
+        # Append response to rolling context
+        self.brain.context.append_text(f" {mochi_text}\n", self.brain.tokenizer)
+
+        # Diagnostic paired probability evaluation (with text vs without text)
+        try:
+            with_text_probs = self.brain.get_action_probabilities(current_obs)
+            saved_tokens = list(self.brain.context.token_ids)
+            self.brain.context.token_ids = []
+            no_text_probs = self.brain.get_action_probabilities(current_obs)
+            self.brain.context.token_ids = saved_tokens
+
+            deltas = {}
+            for v in self.brain.verb_list:
+                v_name = v.value
+                p_with = with_text_probs["verb_probabilities"].get(v_name, 0.0)
+                p_no = no_text_probs["verb_probabilities"].get(v_name, 0.0)
+                deltas[f"delta_p_{v_name}"] = round(p_with - p_no, 4)
+            self.last_paired_prob_deltas = deltas
+        except Exception:
+            self.last_paired_prob_deltas = None
+
+        return mochi_text
 
     def step_cognition(self) -> WorldState:
         """Execute one cognitive decision tick, step physiology, and form episodic memories."""
@@ -481,6 +546,7 @@ class TerrariumSession:
             latest_memory_id=self.latest_written_engram_id,
             velocity={"x": round(self.habitat.motor_velocity.x, 3), "y": round(self.habitat.motor_velocity.y, 3)},
             motor_mode=self.habitat.motor_mode,
+            last_utterance=self.last_mochi_utterance,
         )
 
         # Caretaker view
@@ -497,6 +563,7 @@ class TerrariumSession:
             held_entity_id=self.habitat.held_entity_id,
             gesture=gesture_str,
             last_applied_player_seq=self.habitat.last_applied_player_seq,
+            last_utterance=self.last_caretaker_utterance,
         )
 
         # Science debug telemetry
@@ -513,6 +580,10 @@ class TerrariumSession:
                 model_name=self.brain.model_name,
                 ancestor_hash=self.brain.get_ancestor_hash(),
                 trainable_parameters=self.brain.trainable_parameter_count(),
+                last_caretaker_utterance=self.last_caretaker_utterance,
+                last_mochi_utterance=self.last_mochi_utterance,
+                context_token_count=len(self.brain.context),
+                paired_prob_deltas=self.last_paired_prob_deltas,
             )
 
         # Recent engrams for memory viewer

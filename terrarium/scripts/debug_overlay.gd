@@ -95,4 +95,19 @@ func update_telemetry(state: Dictionary) -> void:
 				text += "[color=%s]%s[/color]: %.2f -> [b]%.2f[/b] %s\n" % [
 					col, str(verb).to_upper(), r, p, ("" if m else "[dim](masked)[/dim]")
 				]
+
+			if dbg.has("last_caretaker_utterance") and dbg["last_caretaker_utterance"] != null:
+				text += "\n[b]Language Telemetry:[/b]\n"
+				text += "Caretaker: \"%s\"\n" % str(dbg["last_caretaker_utterance"])
+				if dbg.has("last_mochi_utterance") and dbg["last_mochi_utterance"] != null:
+					text += "Mochi: \"%s\"\n" % str(dbg["last_mochi_utterance"])
+				text += "Context Tokens: %d\n" % int(dbg.get("context_token_count", 0))
+				if dbg.has("paired_prob_deltas") and dbg["paired_prob_deltas"] != null:
+					var deltas: Dictionary = dbg["paired_prob_deltas"]
+					text += "[b]Paired ΔP (Text vs Ablated):[/b]\n"
+					for k in deltas.keys():
+						var val: float = float(deltas[k])
+						var sign_str := "+" if val >= 0.0 else ""
+						text += "%s: %s%.3f\n" % [k, sign_str, val]
+
 			lbl_probs.text = text

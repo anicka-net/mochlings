@@ -49,9 +49,10 @@ class SimpleMLPController(nn.Module, BrainInterface):
             torch.manual_seed(seed)
 
         # Input dimension:
-        # body (4) + entities (max_entities * 11) + working_vector (21) + memories (max_memories * 23)
+        # body (4) + entities (max_entities * 11) + working_vector (21) + memories (max_memories * 24)
         self.working_dim = 21
-        self.in_dim = 4 + (max_entities * 11) + self.working_dim + (max_memories * 23)
+        self.memory_content_dim = 24
+        self.in_dim = 4 + (max_entities * 11) + self.working_dim + (max_memories * self.memory_content_dim)
 
         self.backbone = nn.Sequential(
             nn.Linear(self.in_dim, hidden_dim),
@@ -119,8 +120,8 @@ class SimpleMLPController(nn.Module, BrainInterface):
         else:
             working_vec = torch.zeros((bsz, self.working_dim), device=self.device)
 
-        # Memory features [B, max_memories, 23]
-        mem_feats = torch.zeros((bsz, self.max_memories, 23), device=self.device)
+        # Memory features [B, max_memories, memory_content_dim]
+        mem_feats = torch.zeros((bsz, self.max_memories, self.memory_content_dim), device=self.device)
         if not disable_memory and memories is not None:
             for b, mem_list in enumerate(memories):
                 for m_idx, eng in enumerate(mem_list[:self.max_memories]):

@@ -7,7 +7,7 @@ import json
 from typing import Any, Dict, List, Optional, Union
 
 
-PROTOCOL_VERSION = "1.1"
+PROTOCOL_VERSION = "1.2"
 
 
 def decode_perceptual_features(features: Any) -> str:
@@ -80,6 +80,7 @@ class MochlingStateView:
     latest_memory_id: Optional[str] = None
     velocity: Dict[str, float] = field(default_factory=lambda: {"x": 0.0, "y": 0.0})
     motor_mode: str = "stopped"
+    last_utterance: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -96,6 +97,7 @@ class CaretakerView:
     held_entity_id: Optional[str] = None
     gesture: str = "none"
     last_applied_player_seq: int = 0
+    last_utterance: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -115,6 +117,10 @@ class DebugTelemetryView:
     model_name: str = ""
     ancestor_hash: str = ""
     trainable_parameters: int = 0
+    last_caretaker_utterance: Optional[str] = None
+    last_mochi_utterance: Optional[str] = None
+    context_token_count: int = 0
+    paired_prob_deltas: Optional[Dict[str, float]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -262,6 +268,16 @@ class SpawnObjectCommand:
 
 
 @dataclass
+class SayCommand:
+    text: str
+    player_seq: int = 0
+    command: str = "say"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
 class PauseCommand:
     player_seq: int = 0
     command: str = "pause"
@@ -317,6 +333,7 @@ PlayerCommand = Union[
     MoveGrabbedCommand,
     EndGrabCommand,
     SpawnObjectCommand,
+    SayCommand,
     PauseCommand,
     ResumeCommand,
     StepCommand,
@@ -348,7 +365,10 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     cmd = data["command"]
     seq = int(data.get("player_seq", 0))
 
-    if cmd == "point_at":
+    if cmd == "say":
+        raw_text = str(data.get("text", "")).strip()[:128]
+        return SayCommand(text=raw_text, player_seq=seq)
+    elif cmd == "point_at":
         return PointAtCommand(entity_id=data.get("entity_id"), player_seq=seq)
     elif cmd == "touch_mochling":
         return TouchMochlingCommand(is_touching=bool(data.get("is_touching", False)), player_seq=seq)

@@ -20,10 +20,15 @@ def parse_args(args=None) -> argparse.Namespace:
         description="Project Mochi — Playable Terrarium Vertical Slice",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    default_ckpt = (
+        "checkpoints/grounding/childes_mvp010_bridge.pt"
+        if Path("checkpoints/grounding/childes_mvp010_bridge.pt").exists()
+        else "checkpoints/grounding/childes_mvp07b_bridge.pt"
+    )
     parser.add_argument(
         "--checkpoint",
         type=str,
-        default="checkpoints/grounding/childes_mvp07b_bridge.pt",
+        default=default_ckpt,
         help="Path to trained bridge checkpoint",
     )
     parser.add_argument(
