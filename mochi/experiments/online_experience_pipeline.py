@@ -12,7 +12,7 @@ import torch
 from transformers import GPT2Config
 
 from mochi.actions.schema import ActionVerb
-from mochi.brain.causal import MochiCausalBrain
+from mochi.brain.causal import MochiCausalBrain, load_historical_bridge_checkpoint
 from mochi.grounding.baselines import SimpleMLPController
 from mochi.grounding.closed_loop import ClosedLoopEvaluator
 from mochi.grounding.dataset import GroundingSample, ProceduralDatasetGenerator
@@ -53,14 +53,18 @@ def run_mvp_07_pipeline(
     # ROUND 0: Existing Checkpoints Evaluation
     # =========================================================================
     print("\n=== ROUND 0: Evaluating Existing Checkpoints ===")
+    # Round-0 checkpoints are pre-caretaker/pre-working-state era artifacts;
+    # they are loaded through the documented historical loader (see its
+    # docstring for the positional-layout caveat) and serve only as rollout
+    # policies for on-policy data collection.
     mlp_r0 = SimpleMLPController(device=device)
-    mlp_r0.load_checkpoint(ckpt_path / "simple_mlp_bridge.pt")
+    mlp_r0.load_legacy_checkpoint(ckpt_path / "simple_mlp_bridge.pt")
 
     childes_r0 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device)
-    childes_r0.load_bridge_checkpoint(ckpt_path / "qyxu1994_instanton-childes-heavy_bridge.pt")
+    load_historical_bridge_checkpoint(childes_r0, ckpt_path / "qyxu1994_instanton-childes-heavy_bridge.pt")
 
     baseline_r0 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device)
-    baseline_r0.load_bridge_checkpoint(ckpt_path / "qyxu1994_instanton-baseline_bridge.pt")
+    load_historical_bridge_checkpoint(baseline_r0, ckpt_path / "qyxu1994_instanton-baseline_bridge.pt")
 
     r0_closed_loop = {
         "mlp": closed_loop_eval.evaluate_controller(mlp_r0, "SimpleMLP_R0", attach_memory_bank=True),
