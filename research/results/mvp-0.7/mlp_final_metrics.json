@@ -2,26 +2,26 @@
   "model_name": "SimpleMLPController (Online)",
   "splits": {
     "val": {
-      "verb_acc": 0.96,
-      "target_acc": 0.9467,
-      "action_acc": 0.9133,
+      "verb_acc": 0.94,
+      "target_acc": 0.9867,
+      "action_acc": 0.9333,
       "total_samples": 150
     },
     "test": {
-      "verb_acc": 0.96,
-      "target_acc": 0.9667,
-      "action_acc": 0.9267,
+      "verb_acc": 0.94,
+      "target_acc": 0.98,
+      "action_acc": 0.92,
       "total_samples": 150
     },
     "compositional_test": {
-      "verb_acc": 0.88,
-      "target_acc": 0.9133,
-      "action_acc": 0.8133,
+      "verb_acc": 0.98,
+      "target_acc": 0.9667,
+      "action_acc": 0.9533,
       "total_samples": 150
     },
     "counterfactual_test": {
-      "verb_acc": 0.9733,
-      "target_acc": 0.9533,
+      "verb_acc": 0.9533,
+      "target_acc": 0.9733,
       "action_acc": 0.9267,
       "total_samples": 150
     }
@@ -34,26 +34,26 @@
     "slot_distribution": {
       "0": 0.06,
       "1": 0.8533,
-      "2": 0.0533,
-      "3": 0.0267,
+      "2": 0.06,
+      "3": 0.02,
       "4": 0.0067
     },
     "multi_entity_count": 25,
     "multi_entity_fraction": 0.1667
   },
   "pointer_evaluation": {
-    "overall_target_acc": 0.9667,
-    "macro_averaged_target_acc": 0.8734,
+    "overall_target_acc": 0.98,
+    "macro_averaged_target_acc": 0.954,
     "per_slot_acc": {
       "0": 1.0,
       "1": 0.9922,
-      "2": 0.625,
-      "3": 0.75,
+      "2": 0.7778,
+      "3": 1.0,
       "4": 1.0
     },
-    "multi_entity_target_acc": 0.8,
+    "multi_entity_target_acc": 0.88,
     "multi_entity_sample_count": 25,
-    "distractor_target_acc": 0.8,
+    "distractor_target_acc": 0.88,
     "distractor_sample_count": 25
   },
   "curriculum_breakdown": {
@@ -71,15 +71,15 @@
     },
     "distractor_robustness": {
       "count": 25,
-      "verb_acc": 0.92,
-      "target_acc": 0.8,
-      "action_acc": 0.72
+      "verb_acc": 0.76,
+      "target_acc": 0.88,
+      "action_acc": 0.64
     },
     "geometry_sequencing": {
       "count": 25,
-      "verb_acc": 1.0,
+      "verb_acc": 0.88,
       "target_acc": 1.0,
-      "action_acc": 1.0
+      "action_acc": 0.88
     },
     "memory_conditioned": {
       "count": 25,
@@ -89,239 +89,251 @@
     },
     "standard_exploration": {
       "count": 25,
-      "verb_acc": 0.84,
+      "verb_acc": 1.0,
       "target_acc": 1.0,
-      "action_acc": 0.84
+      "action_acc": 1.0
     }
   },
   "memory_sensitivity": {
     "num_memory_samples": 237,
-    "acc_with_memory": 0.9367,
-    "acc_no_memory": 0.346,
-    "delta_ablation": 0.5907,
-    "num_counterfactual_probed": 150,
-    "counterfactual_shift_rate": 0.9133
+    "acc_with_memory": 0.903,
+    "acc_no_memory": 0.2574,
+    "delta_ablation": 0.6456,
+    "num_counterfactual_probed": 156,
+    "counterfactual_shift_rate": 0.7179
   },
   "paired_memory_causality": {
     "all_memory_samples": {
       "sample_count": 237,
-      "verb_change_rate_no_mem": 0.5485,
-      "verb_change_rate_inverted": 0.9451,
-      "verb_change_rate_shuffled": 0.0886,
-      "action_change_rate_no_mem": 0.6329,
-      "action_change_rate_inverted": 0.9662,
-      "action_change_rate_shuffled": 0.1772,
-      "probability_ordering_strict_rate": 0.8819,
-      "probability_ordering_weak_rate": 0.8819,
-      "mean_p_target_verb_correct": 0.978,
-      "mean_p_target_verb_no_mem": 0.4296,
-      "mean_p_target_verb_inverted": 0.0842,
-      "directional_appetitive_tested": 150,
-      "directional_shift_to_retreat_rate": 0.9133,
-      "directional_shift_away_from_appetitive_rate": 0.9133,
-      "mean_appetitive_prob_drop": 0.8773,
-      "mean_retreat_prob_rise": 0.8784
+      "verb_change_rate_no_mem": 0.6878,
+      "verb_change_rate_inverted": 0.8523,
+      "verb_change_rate_shuffled": 0.0928,
+      "action_change_rate_no_mem": 0.7806,
+      "action_change_rate_inverted": 0.9283,
+      "action_change_rate_shuffled": 0.1519,
+      "probability_ordering_strict_rate": 0.7131,
+      "probability_ordering_weak_rate": 0.7131,
+      "mean_p_target_verb_correct": 0.9116,
+      "mean_p_target_verb_no_mem": 0.3617,
+      "mean_p_target_verb_inverted": 0.1625,
+      "directional_appetitive_tested": 156,
+      "directional_shift_to_retreat_rate": 0.7179,
+      "directional_shift_away_from_appetitive_rate": 0.7179,
+      "mean_appetitive_prob_drop": 0.7363,
+      "mean_retreat_prob_rise": 0.7368
     },
     "memory_conditioned_only": {
       "sample_count": 37,
       "verb_change_rate_no_mem": 1.0,
       "verb_change_rate_inverted": 1.0,
-      "verb_change_rate_shuffled": 0.0811,
+      "verb_change_rate_shuffled": 0.0,
       "action_change_rate_no_mem": 1.0,
       "action_change_rate_inverted": 1.0,
-      "action_change_rate_shuffled": 0.0811,
-      "probability_ordering_strict_rate": 0.7297,
-      "probability_ordering_weak_rate": 0.7297,
-      "mean_p_target_verb_correct": 0.9955,
-      "mean_p_target_verb_no_mem": 0.0037,
-      "mean_p_target_verb_inverted": 0.0027,
+      "action_change_rate_shuffled": 0.0,
+      "probability_ordering_strict_rate": 1.0,
+      "probability_ordering_weak_rate": 1.0,
+      "mean_p_target_verb_correct": 0.9983,
+      "mean_p_target_verb_no_mem": 0.0021,
+      "mean_p_target_verb_inverted": 0.0001,
       "directional_appetitive_tested": 12,
       "directional_shift_to_retreat_rate": 1.0,
       "directional_shift_away_from_appetitive_rate": 1.0,
-      "mean_appetitive_prob_drop": 0.9951,
-      "mean_retreat_prob_rise": 0.9975
+      "mean_appetitive_prob_drop": 0.997,
+      "mean_retreat_prob_rise": 0.9977
     },
     "counterfactual_only": {
       "sample_count": 50,
       "verb_change_rate_no_mem": 1.0,
       "verb_change_rate_inverted": 1.0,
-      "verb_change_rate_shuffled": 0.08,
+      "verb_change_rate_shuffled": 0.0,
       "action_change_rate_no_mem": 1.0,
       "action_change_rate_inverted": 1.0,
-      "action_change_rate_shuffled": 0.08,
-      "probability_ordering_strict_rate": 0.84,
-      "probability_ordering_weak_rate": 0.84,
-      "mean_p_target_verb_correct": 0.9949,
-      "mean_p_target_verb_no_mem": 0.0057,
-      "mean_p_target_verb_inverted": 0.0028,
-      "directional_appetitive_tested": 23,
+      "action_change_rate_shuffled": 0.0,
+      "probability_ordering_strict_rate": 1.0,
+      "probability_ordering_weak_rate": 1.0,
+      "mean_p_target_verb_correct": 0.9976,
+      "mean_p_target_verb_no_mem": 0.0023,
+      "mean_p_target_verb_inverted": 0.0001,
+      "directional_appetitive_tested": 29,
       "directional_shift_to_retreat_rate": 1.0,
       "directional_shift_away_from_appetitive_rate": 1.0,
-      "mean_appetitive_prob_drop": 0.9946,
-      "mean_retreat_prob_rise": 0.9968
+      "mean_appetitive_prob_drop": 0.9971,
+      "mean_retreat_prob_rise": 0.9979
     }
   },
   "body_counterfactual": {
-    "tested_samples": 150,
-    "fatigue_shift_to_wait_rate": 0.98
+    "tested_samples": 206,
+    "fatigue_shift_to_wait_rate": 0.665
   },
   "graded_body_sweeps": {
     "fatigue_sweep": {
-      "tested_samples": 150,
+      "tested_samples": 206,
       "sweep": {
         "0.0": {
           "fatigue": 0.0,
           "wait_argmax_rate": 0.0,
-          "mean_p_wait": 0.0006,
+          "mean_p_wait": 0.0003,
           "mean_verb_distribution": {
-            "look": 0.0018,
-            "approach": 0.4913,
-            "retreat": 0.0011,
-            "eat": 0.5052,
-            "wait": 0.0006
+            "look": 0.0024,
+            "approach": 0.4281,
+            "retreat": 0.0004,
+            "eat": 0.5688,
+            "push": 0.0001,
+            "wait": 0.0003
           }
         },
         "0.2": {
           "fatigue": 0.2,
           "wait_argmax_rate": 0.0,
-          "mean_p_wait": 0.0024,
+          "mean_p_wait": 0.0008,
           "mean_verb_distribution": {
-            "look": 0.0011,
-            "approach": 0.4929,
-            "retreat": 0.0013,
-            "eat": 0.5023,
-            "wait": 0.0024
+            "look": 0.002,
+            "approach": 0.4493,
+            "retreat": 0.0005,
+            "eat": 0.5474,
+            "push": 0.0001,
+            "wait": 0.0008
           }
         },
         "0.4": {
           "fatigue": 0.4,
           "wait_argmax_rate": 0.0,
-          "mean_p_wait": 0.0565,
+          "mean_p_wait": 0.0052,
           "mean_verb_distribution": {
-            "look": 0.001,
-            "approach": 0.489,
-            "retreat": 0.003,
-            "eat": 0.4505,
-            "wait": 0.0565
+            "look": 0.0018,
+            "approach": 0.4705,
+            "retreat": 0.0006,
+            "eat": 0.5217,
+            "push": 0.0002,
+            "wait": 0.0052
           }
         },
         "0.6": {
           "fatigue": 0.6,
-          "wait_argmax_rate": 0.5,
-          "mean_p_wait": 0.4397,
+          "wait_argmax_rate": 0.0,
+          "mean_p_wait": 0.0858,
           "mean_verb_distribution": {
-            "look": 0.0007,
-            "approach": 0.4502,
-            "retreat": 0.0022,
-            "eat": 0.1072,
-            "wait": 0.4397
+            "look": 0.002,
+            "approach": 0.4654,
+            "retreat": 0.0009,
+            "eat": 0.4457,
+            "push": 0.0002,
+            "wait": 0.0858
           }
         },
         "0.8": {
           "fatigue": 0.8,
-          "wait_argmax_rate": 0.64,
-          "mean_p_wait": 0.6528,
+          "wait_argmax_rate": 0.3835,
+          "mean_p_wait": 0.3453,
           "mean_verb_distribution": {
-            "look": 0.0005,
-            "approach": 0.3204,
-            "retreat": 0.0011,
-            "eat": 0.0251,
-            "wait": 0.6528
+            "look": 0.0021,
+            "approach": 0.4141,
+            "retreat": 0.0008,
+            "eat": 0.2373,
+            "push": 0.0003,
+            "wait": 0.3453
           }
         },
         "0.95": {
           "fatigue": 0.95,
-          "wait_argmax_rate": 0.8667,
-          "mean_p_wait": 0.7929,
+          "wait_argmax_rate": 0.4854,
+          "mean_p_wait": 0.4816,
           "mean_verb_distribution": {
-            "look": 0.0005,
-            "approach": 0.1892,
-            "retreat": 0.001,
-            "eat": 0.0165,
-            "wait": 0.7929
+            "look": 0.0021,
+            "approach": 0.3743,
+            "retreat": 0.0008,
+            "eat": 0.1409,
+            "push": 0.0003,
+            "wait": 0.4816
           }
         }
       }
     },
     "hunger_sweep": {
-      "tested_samples": 216,
+      "tested_samples": 233,
       "sweep": {
         "0.0": {
           "hunger": 0.0,
-          "appetitive_argmax_rate": 0.2778,
-          "mean_p_appetitive": 0.3249,
-          "mean_p_wait": 0.0017,
+          "appetitive_argmax_rate": 0.618,
+          "mean_p_appetitive": 0.5665,
+          "mean_p_wait": 0.0035,
           "mean_verb_distribution": {
-            "look": 0.4322,
-            "approach": 0.2364,
-            "retreat": 0.2412,
-            "eat": 0.0885,
-            "wait": 0.0017
+            "look": 0.2332,
+            "approach": 0.2161,
+            "retreat": 0.1966,
+            "eat": 0.3504,
+            "push": 0.0002,
+            "wait": 0.0035
           }
         },
         "0.2": {
           "hunger": 0.2,
-          "appetitive_argmax_rate": 0.4769,
-          "mean_p_appetitive": 0.4786,
-          "mean_p_wait": 0.0016,
+          "appetitive_argmax_rate": 0.6609,
+          "mean_p_appetitive": 0.6425,
+          "mean_p_wait": 0.0014,
           "mean_verb_distribution": {
-            "look": 0.2779,
-            "approach": 0.2468,
-            "retreat": 0.2419,
-            "eat": 0.2318,
-            "wait": 0.0016
+            "look": 0.1589,
+            "approach": 0.2206,
+            "retreat": 0.197,
+            "eat": 0.4219,
+            "push": 0.0001,
+            "wait": 0.0014
           }
         },
         "0.4": {
           "hunger": 0.4,
-          "appetitive_argmax_rate": 0.5833,
-          "mean_p_appetitive": 0.5656,
-          "mean_p_wait": 0.0011,
+          "appetitive_argmax_rate": 0.6609,
+          "mean_p_appetitive": 0.6694,
+          "mean_p_wait": 0.0007,
           "mean_verb_distribution": {
-            "look": 0.1915,
-            "approach": 0.2411,
-            "retreat": 0.2418,
-            "eat": 0.3245,
-            "wait": 0.0011
+            "look": 0.1325,
+            "approach": 0.2199,
+            "retreat": 0.1972,
+            "eat": 0.4495,
+            "push": 0.0001,
+            "wait": 0.0007
           }
         },
         "0.6": {
           "hunger": 0.6,
-          "appetitive_argmax_rate": 0.5741,
-          "mean_p_appetitive": 0.5762,
-          "mean_p_wait": 0.0008,
+          "appetitive_argmax_rate": 0.6824,
+          "mean_p_appetitive": 0.6965,
+          "mean_p_wait": 0.0005,
           "mean_verb_distribution": {
-            "look": 0.1814,
-            "approach": 0.2283,
-            "retreat": 0.2416,
-            "eat": 0.3479,
-            "wait": 0.0008
+            "look": 0.1056,
+            "approach": 0.2169,
+            "retreat": 0.1973,
+            "eat": 0.4796,
+            "push": 0.0001,
+            "wait": 0.0005
           }
         },
         "0.8": {
           "hunger": 0.8,
-          "appetitive_argmax_rate": 0.5648,
-          "mean_p_appetitive": 0.5747,
-          "mean_p_wait": 0.0008,
+          "appetitive_argmax_rate": 0.7382,
+          "mean_p_appetitive": 0.7275,
+          "mean_p_wait": 0.0004,
           "mean_verb_distribution": {
-            "look": 0.1829,
-            "approach": 0.2101,
-            "retreat": 0.2416,
-            "eat": 0.3645,
-            "wait": 0.0008
+            "look": 0.0746,
+            "approach": 0.2127,
+            "retreat": 0.1973,
+            "eat": 0.5148,
+            "push": 0.0001,
+            "wait": 0.0004
           }
         },
         "1.0": {
           "hunger": 1.0,
-          "appetitive_argmax_rate": 0.5509,
-          "mean_p_appetitive": 0.5783,
-          "mean_p_wait": 0.0008,
+          "appetitive_argmax_rate": 0.7468,
+          "mean_p_appetitive": 0.7462,
+          "mean_p_wait": 0.0003,
           "mean_verb_distribution": {
-            "look": 0.1791,
-            "approach": 0.1889,
-            "retreat": 0.2418,
-            "eat": 0.3894,
-            "wait": 0.0008
+            "look": 0.056,
+            "approach": 0.2078,
+            "retreat": 0.1974,
+            "eat": 0.5384,
+            "push": 0.0001,
+            "wait": 0.0003
           }
         }
       }

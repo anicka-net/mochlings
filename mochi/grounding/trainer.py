@@ -202,8 +202,15 @@ class SensorimotorTrainer:
         val_samples: Optional[List[GroundingSample]] = None,
         epochs: int = 5,
         batch_size: int = 16,
+        shuffle_seed: Optional[int] = None,
     ) -> List[Dict[str, float]]:
-        """Train across multiple epochs with periodic validation."""
+        """Train across multiple epochs with periodic validation.
+
+        When ``shuffle_seed`` is provided, epoch shuffling uses a dedicated
+        generator seeded per epoch, making the training run reproducible
+        given the same data and initial weights. Without it, the global torch
+        RNG is used (irreproducible if the ambient state is uncontrolled).
+        """
         history: List[Dict[str, float]] = []
 
         for ep in range(epochs):
@@ -211,19 +218,24 @@ class SensorimotorTrainer:
             dialogue_samples = [s for s in train_samples if getattr(s, "dialogue_text", None)]
             non_dialogue_samples = [s for s in train_samples if not getattr(s, "dialogue_text", None)]
 
+            generator = None
+            if shuffle_seed is not None:
+                generator = torch.Generator()
+                generator.manual_seed(shuffle_seed + ep)
+
             batches = []
             if dialogue_samples:
-                d_idx = torch.randperm(len(dialogue_samples)).tolist()
+                d_idx = torch.randperm(len(dialogue_samples), generator=generator).tolist()
                 for start in range(0, len(d_idx), batch_size):
                     batches.append([dialogue_samples[i] for i in d_idx[start : start + batch_size]])
 
             if non_dialogue_samples:
-                nd_idx = torch.randperm(len(non_dialogue_samples)).tolist()
+                nd_idx = torch.randperm(len(non_dialogue_samples), generator=generator).tolist()
                 for start in range(0, len(nd_idx), batch_size):
                     batches.append([non_dialogue_samples[i] for i in nd_idx[start : start + batch_size]])
 
             # Shuffle batches
-            batch_order = torch.randperm(len(batches)).tolist()
+            batch_order = torch.randperm(len(batches), generator=generator).tolist()
             ep_losses: List[float] = []
             ep_action_accs: List[float] = []
 
