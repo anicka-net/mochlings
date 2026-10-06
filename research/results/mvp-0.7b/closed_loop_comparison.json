@@ -35,15 +35,19 @@
     "memory_formation_rate": 1.0,
     "memory_reuse_rate": 1.0,
     "causal_memory_use_rate": 1.0,
+    "causal_memory_use_neural_rate": 1.0,
+    "causal_memory_use_gating_rate": 1.0,
     "self_generated_memory_retrieval_count": 157,
     "causal_memory_use_count": 61,
+    "causal_memory_use_neural_count": 36,
+    "causal_memory_use_gating_count": 61,
     "productive_consequence_rate": 0.0,
     "learning_events_count": 157,
     "total_memories_written": 10,
     "avg_memories_formed": 1.0,
     "total_memories_retrieved": 157,
     "avg_memories_retrieved": 15.7,
-    "avg_cpu_decision_latency_ms": 44.5
+    "avg_cpu_decision_latency_ms": 47.65
   },
   "baseline": {
     "controller_name": "Baseline",
@@ -80,15 +84,19 @@
     "memory_formation_rate": 1.0,
     "memory_reuse_rate": 1.0,
     "causal_memory_use_rate": 1.0,
+    "causal_memory_use_neural_rate": 0.9,
+    "causal_memory_use_gating_rate": 1.0,
     "self_generated_memory_retrieval_count": 129,
     "causal_memory_use_count": 129,
+    "causal_memory_use_neural_count": 113,
+    "causal_memory_use_gating_count": 129,
     "productive_consequence_rate": 0.0,
     "learning_events_count": 129,
     "total_memories_written": 10,
     "avg_memories_formed": 1.0,
     "total_memories_retrieved": 129,
     "avg_memories_retrieved": 12.9,
-    "avg_cpu_decision_latency_ms": 44.35
+    "avg_cpu_decision_latency_ms": 48.8
   },
   "simple_mlp": {
     "controller_name": "SimpleMLP",
@@ -126,15 +134,19 @@
     "memory_formation_rate": 1.0,
     "memory_reuse_rate": 1.0,
     "causal_memory_use_rate": 1.0,
+    "causal_memory_use_neural_rate": 1.0,
+    "causal_memory_use_gating_rate": 1.0,
     "self_generated_memory_retrieval_count": 320,
-    "causal_memory_use_count": 310,
+    "causal_memory_use_count": 280,
+    "causal_memory_use_neural_count": 280,
+    "causal_memory_use_gating_count": 10,
     "productive_consequence_rate": 0.0,
     "learning_events_count": 320,
     "total_memories_written": 20,
     "avg_memories_formed": 2.0,
     "total_memories_retrieved": 610,
     "avg_memories_retrieved": 61.0,
-    "avg_cpu_decision_latency_ms": 0.74
+    "avg_cpu_decision_latency_ms": 0.93
   },
   "teacher": {
     "controller_name": "Teacher_Reference",
@@ -172,22 +184,27 @@
     "memory_formation_rate": 1.0,
     "memory_reuse_rate": 1.0,
     "causal_memory_use_rate": 0.0,
+    "causal_memory_use_neural_rate": 0.0,
+    "causal_memory_use_gating_rate": 0.0,
     "self_generated_memory_retrieval_count": 290,
     "causal_memory_use_count": 0,
+    "causal_memory_use_neural_count": 0,
+    "causal_memory_use_gating_count": 0,
     "productive_consequence_rate": 1.0,
     "learning_events_count": 290,
     "total_memories_written": 30,
     "avg_memories_formed": 3.0,
     "total_memories_retrieved": 720,
     "avg_memories_retrieved": 72.0,
-    "avg_cpu_decision_latency_ms": 0.05
+    "avg_cpu_decision_latency_ms": 0.06
   },
   "provenance": {
-    "metrics_semantics_version": "2",
-    "checkpoint_sha256": {
-      "checkpoints/grounding/childes_mvp07b_bridge.pt": "e23ea741d66170298dd16b78b823ceb9006311622d83a22d7364156d1d621235",
-      "checkpoints/grounding/baseline_mvp07b_bridge.pt": "577916bc3294bf8cda5e3e7ebecc8f718a2a7c1886bd57d765159b75cf3f4a1e",
-      "checkpoints/grounding/simple_mlp_mvp07b.pt": "c3ca26b5252c495d80dcdd8a004a7d76fa9ea6e89cd41b4298862a5de773a17e"
+    "metrics_semantics_version": "3",
+    "checkpoint_sha256": {},
+    "model_digests": {
+      "childes": "a1c77711b5f4316c9a3b71123bf4bf2e3900e7e7f21c135bef787c3250726925",
+      "baseline": "f1dca119021f819ced8a7712b2ae18f354e438c80efba27e088ab390e6cb64b7",
+      "simple_mlp": "ae534f51bba83009687a0a4eb20c9f0b7f914b96b139aae8d2f7ec40c6684859"
     },
     "episodes": 10,
     "max_steps": 50,

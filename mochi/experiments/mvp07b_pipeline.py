@@ -24,7 +24,14 @@ from transformers import GPT2Config
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.brain.causal import MochiCausalBrain
-from mochi.checkpoints import load_stamped_result, metrics_provenance_stamp, save_stamped_result
+from mochi.checkpoints import (
+    load_stamped_result,
+    metrics_provenance_stamp,
+    model_config_fingerprint,
+    model_effective_digest,
+    save_stamped_result,
+    suite_content_digest,
+)
 from mochi.core.entities import ColorType, ShapeType, create_food, create_obstacle
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
@@ -189,18 +196,10 @@ def train_mvp07b_models(
     return models
 
 
-MVP07B_CHECKPOINT_FILES = {
-    "childes": "childes_mvp07b_bridge.pt",
-    "baseline": "baseline_mvp07b_bridge.pt",
-    "simple_mlp": "simple_mlp_mvp07b.pt",
-}
-
-
 def evaluate_offline_holdouts(
     models: Dict[str, Any],
     suite: Dict[str, List[GroundingSample]],
     results_dir: str | Path = "research/results/mvp-0.7b",
-    checkpoints_dir: str | Path = "checkpoints/grounding",
     device: str = "cpu",
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
@@ -213,17 +212,18 @@ def evaluate_offline_holdouts(
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
     evaluator = GroundingEvaluator(device=device)
-    suite_fingerprint = {name: len(samples) for name, samples in suite.items()}
-    ckpt_dir = Path(checkpoints_dir)
+    # Stamp binds the cache to the actual sample CONTENTS and the live model's
+    # effective weights/configuration, not to file names or sample counts.
+    suite_digest = {name: suite_content_digest(samples) for name, samples in suite.items()}
 
     holdout_reports: Dict[str, Any] = {}
     for key, mod in models.items():
         p = res_path / f"{key}_metrics.json"
-        ckpt_file = MVP07B_CHECKPOINT_FILES.get(key)
         stamp = metrics_provenance_stamp(
-            [ckpt_dir / ckpt_file] if ckpt_file else [],
+            [],
             model_key=key,
-            suite_sizes=suite_fingerprint,
+            model_digest=model_effective_digest(mod, extra=model_config_fingerprint(mod)),
+            suite_digest=suite_digest,
         )
         if not force_recompute:
             cached = load_stamped_result(p, stamp)
@@ -247,7 +247,6 @@ def evaluate_closed_loop_comparison(
     episodes: int = 10,
     max_steps: int = 50,
     base_seed: int = 100,
-    checkpoints_dir: str | Path = "checkpoints/grounding",
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
     """Run 10-world-seed closed-loop evaluations tracking all learning criteria."""
@@ -255,13 +254,12 @@ def evaluate_closed_loop_comparison(
     res_path.mkdir(parents=True, exist_ok=True)
     cl_path = res_path / "closed_loop_comparison.json"
 
-    ckpt_paths = [
-        Path(checkpoints_dir) / fname
-        for key, fname in MVP07B_CHECKPOINT_FILES.items()
-        if key in models
-    ]
     stamp = metrics_provenance_stamp(
-        ckpt_paths,
+        [],
+        model_digests={
+            key: model_effective_digest(mod, extra=model_config_fingerprint(mod))
+            for key, mod in models.items()
+        },
         episodes=episodes,
         max_steps=max_steps,
         base_seed=base_seed,

@@ -28,13 +28,15 @@ Milestone MVP-0.6a established that a frozen 27M causal language model equipped 
 
 **Milestone MVP-0.7 resolves this closed-loop distribution collapse without modifying the frozen ancestral language models or altering untouched holdout evaluation splits.**
 
-> **Re-measurement note (2026-10-06).** All pipeline numbers below were re-measured
-> with the fixed metric definitions (`tests/test_review_fixes.py`), the fair
-> random-frozen control (now trained on the identical final dataset), and a
-> fully seeded, reproducible pipeline (model construction, shuffling, and data
-> generation). The Round-0 policies are era artifacts predating the
-> working-state and caretaker prefix tokens; they load through the documented
-> historical loader and behave as a layout port (see
+> **Re-measurement note (2026-10-06).** The pipeline tables in sections 4, 5,
+> and 6 were re-measured with the fixed metric definitions
+> (`tests/test_review_fixes.py`), the fair random-frozen control (trained on
+> the identical final dataset), and a fully seeded, reproducible pipeline.
+> Section 2's geometry audit and section 3's canonical trace are historical
+> artifacts of the original milestone run and are labeled as such below. The
+> Round-0 policies are era artifacts predating the working-state and
+> caretaker prefix tokens; they load through the documented historical loader
+> and behave as a layout port (see
 > `mochi/brain/causal.py:load_historical_bridge_checkpoint`), so today's
 > Round-0 numbers describe the ported policies, not the era-measured collapse
 > (which is preserved in the parent milestone history). The era collapse
@@ -45,7 +47,7 @@ Milestone MVP-0.6a established that a frozen 27M causal language model equipped 
 1. **Resolution of Closed-Loop Collapse:**
    - In the final Round 2 closed-loop evaluation, `childes-heavy` and `SimpleMLP` survive **1.00** (100%) of episodes; the `baseline` ancestor and the random control do not (survival 0.00, energy exhaustion under approach-heavy loops).
    - For `childes-heavy`, the repeated-action loop fraction is **31.20%** (vs. the teacher reference at 52.00%), with a maximum loop duration of only 14 ticks.
-   - The zero-distance deadlock was broken at the data level: Round 1 rollouts collected 152–156 zero-distance states per controller; Round 2 rollouts collected **zero**.
+   - The zero-distance deadlock was addressed at the data level: Round 1 rollouts collected 148–152 zero-distance states per controller; Round 2 rollouts collected **zero**. (Reduced contact *exposure*, not demonstrated contact *escape* — see the caveat below.)
 2. **Active Closed-Loop Episodic Learning:**
    - In closed loop, `childes-heavy` proposed **58 EAT actions at contact distance**; each was physically rejected/clamped, written as engrams (**58 written**), and retrieved **255 times** to guide subsequent actions.
 3. **No Catastrophic Forgetting on Untouched Holdout Splits:**
@@ -55,11 +57,19 @@ Milestone MVP-0.6a established that a frozen 27M causal language model equipped 
    - We evaluated a **Random Frozen Transformer Control** (`GPT2Config`, 6 layers, 512 embedding, random frozen weights) under the identical bridge, dataset (final Round 2 aggregation, $N=1344$), and training protocol.
    - On offline holdouts, random projections achieved **92.67%** test action accuracy, confirming that linear heads can fit fixed static patterns even with random representations.
    - In closed loop, however, the random control collapsed into an approach-heavy loop (140 `approach`, 100 `look`), failed the survival criterion in every episode (0.00; energy depletion at or before the window boundary), and formed only 10 engrams.
-   - In contrast, the language-pretrained `childes-heavy` backbone survived every episode, actively sampled entities at contact (58 EAT proposals), and formed and retrieved engrams continuously.
+   - In contrast, the language-pretrained `childes-heavy` backbone survived every episode, actively sampled entities at contact (58 EAT proposals), and formed and retrieved engrams continuously. **Scope caveat:** this is one observed comparison between this childes-heavy run and one random-control run under matched data. The two conditions differ in bridge initialization seed (42 vs. 123) and ancestor vocabulary (16k vs. 50,257), and there is one training run per condition, so pretraining is a *suggestive* explanation, not an identified causal effect. Notably the pretrained `baseline` ancestor fails survival in this run, so the contrast is childes-heavy vs. random control specifically.
 
 ---
 
-## 2. Geometry Audit & Root-Cause Diagnosis
+## 2. Geometry Audit & Root-Cause Diagnosis (historical, original milestone run)
+
+> The following audit was performed on the original milestone-era dataset and
+> rollout collection. The reproducible re-run's collected counts differ
+> (Round 1: 308 states, Round 2: 316; see `pipeline_summary.json`) because
+> the rollouts are re-collected from the ported Round-0 policies. The audit's
+> structural conclusion — the offline curriculum contained no
+> $\text{dist} < 0.50$ states — is a property of the fixed benchmark splits
+> and is unchanged.
 
 An audit of the offline training dataset (`data/grounding/train.jsonl`, 600 samples) revealed the underlying structural cause of the closed-loop failure:
 
@@ -76,9 +86,18 @@ In continuous 2D space, executing `APPROACH` on an entity brings the creature's 
 
 ---
 
-## 3. Canonical Cold-Start Online Learning Trace
+## 3. Canonical Cold-Start Online Learning Trace (historical teacher demonstration)
 
-To verify that the unified `process_experience` pipeline enables real-time adaptation from experience, we executed the canonical cold-start protocol ([`research/results/mvp-0.7/canonical_trace.md`](../results/mvp-0.7/canonical_trace.md)):
+> **Attribution:** this trace was produced by the `InformationLimitedTeacherBrain`
+> reference controller (the `online_learning.py` demo, original milestone
+> commit era) — **not** by the trained neural controllers. It is preserved as
+> a historical demonstration of the `process_experience` pipeline and the
+> teacher's foraging competence under the canonical protocol. The neural
+> controllers' behavior is measured in sections 4–6; no learned controller
+> closes the foraging loop in the fixed-layout closed loop. The trace is not
+> regenerated by the re-run.
+
+To verify that the unified `process_experience` pipeline enables real-time adaptation from experience, the teacher reference executed the canonical cold-start protocol ([`research/results/mvp-0.7/canonical_trace.md`](../results/mvp-0.7/canonical_trace.md)):
 
 ```mermaid
 sequenceDiagram
@@ -130,7 +149,9 @@ We executed a 2-round online data aggregation protocol (DAgger-style disagreemen
 | `SimpleMLPController` | 160 | 50.0% | 152 | 160 | 97.5% | 0 |
 | `MochiCausalBrain (childes-heavy)` | 160 | 55.0% | 148 | 160 | 100.0% | 0 |
 
-In Round 1, zero-distance states accounted for over 90% of rollout ticks. In Round 2, zero-distance states collapsed to **0 ticks for both controllers**, demonstrating that the policy learned to transition out of zero distance before teacher disagreement occurred. Round 2 disagreement rates rise to 97.5–100% because the refined policies rarely revisit the teacher's disagreement states while the collector retains every visited state under the disagreement/near-zero retention rule.
+In Round 1, zero-distance states accounted for over 90% of rollout ticks. In Round 2, zero-distance states dropped to **0 ticks for both controllers**.
+
+**Interpretation caveat (review finding 6).** Zero contact states in Round 2 mean *reduced observed contact exposure*, not demonstrated escape from contact. A replay of the Round-1 policies through the Round-2 collection seed shows both controllers performing one `APPROACH` and then sitting in a distant `LOOK` loop (nearest distance 1.33–2.89 m, 38/40 looped ticks, 39–40/40 teacher disagreements) — they avoid contact by never re-approaching, which is a degenerate stationary policy, not evidence of a learned transition out of contact. The near-100% Round-2 disagreement rates reflect exactly this: every looped `LOOK` step disagrees with the teacher. The defensible claims from this table are (a) reduced contact exposure in the collected data and (b) the separately measured closed-loop survival of the final controllers.
 
 ---
 
@@ -167,29 +188,38 @@ The table below contrasts initial Round 0 performance (era policies loaded via t
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Survival Rate** | 1.00 (port) / 0.00 (era) | **1.00** | **1.00** | 0.00 | 0.00 | **1.00** |
 | **Avg Steps Survived** | 50.0 (port) / 32.0 (era) | 50.0 | 50.0 | 39.4 | 50.0 | 50.0 |
-| **Avg Reward / Episode** | 0.0–0.1 | 2.00 | 1.70 | 0.39 | 1.00 | 3.60 |
+| **Avg Reward / Episode** | 2.35–2.48 (port) | 2.00 | 1.70 | 0.39 | 1.00 | 3.60 |
 | **Action Distribution** | `look`-dominated | `look`: 200, `app`: 40, `wait`: 10 | `look`: 170, `wait`: 58, `app`: 22 | `app`: 153, `look`: 39, `wait`: 5 | `app`: 140, `look`: 100, `wait`: 10 | `look`: 170, `app`: 65, `wait`: 10, `eat`: 5 |
 | **Zero-Distance Proposals** | `look`-heavy | `look`: 200, `eat`: 10, `app`: 5 | `look`: 170, **`eat`: 58**, `app`: 6 | `look`: 39, `eat`: 5, `app`: 72 | `look`: 100, `eat`: 10, `app`: 65 | `look`: 170, `eat`: 15, `app`: 10 |
 | **Repeated Action Loops** | 5–13 loops | 9 loops | 10 loops | 4 loops | 9 loops | 10 loops |
 | **Max Loop Duration** | 27–47 ticks | 38 ticks | **14 ticks** | 10 ticks | 18 ticks | 17 ticks |
 | **Loop Fraction** | 68.8%–90.0% | 68.8% | **31.2%** | 13.2% | 28.8% | 52.0% |
-| **Memories Written** | 0 | 10 | **58** | 5 | 10 | 15 |
+| **Memories Written** | 0–1 | 10 | **58** | 5 | 10 | 15 |
 | **Memories Retrieved** | 0 | 179 | **255** | 72 | 191 | 360 |
+| **Causal Memory Use Rate (aggregate)** | 0 | **1.00** | **1.00** | **1.00** | **1.00** | 0.00 |
+| **— of which neural-prefix rate** | — | **1.00** (144 steps) | **1.00** (120 steps) | **1.00** (13 steps)* | **1.00** (121 steps) | 0.00 |
+| **— of which external-gating rate** | — | 0.00 (0 steps) | **1.00** (50 steps) | 0.00 (0 steps) | **1.00** (20 steps) | 0.00 |
 | **Learning Events Count** | 0 | 149 | **120** | 72 | 126 | 145 |
-| **CPU Decision Latency** | 36–37 ms (port) | 0.77 ms | **45.20 ms** | 46.29 ms | 82.61 ms | 0.05 ms |
+| **CPU Decision Latency** | 36–37 ms (port) | 0.68 ms | **45.09 ms** | 46.67 ms | 84.86 ms | 0.05 ms |
+
+\* Rates are per-episode; step counts are in parentheses. The baseline's aggregate directional steps (66) exceed its neural-only (13) and gating-only (0) step counts: most of its full-memory effects require the neural prefix and the authored gating mask *together* to cross the directional threshold. The decomposition is reported honestly rather than forced to sum.
+
+### Metric definitions (as re-measured)
+`causal_memory_use_rate` now requires a **deterministic probability replay** on the identical observation (real vs. memory-ablated), for every controller type: the previous MLP fallback re-ran a stochastic `decide()`, consumed selector RNG, and counted independent draws as memory effects. The aggregate rate includes both the neural memory-prefix route and the authored external gating route; the two indented rows decompose it. A memory-blind stochastic controller scores zero on the aggregate.
 
 ### Key Behavioral Observations:
 1. **Loop Breaking:** `childes-heavy` achieves a **31.2%** loop fraction — substantially below the teacher reference's 52.0% — with a max loop duration of 14 ticks. The `baseline` ancestor shows the lowest raw loop fraction (13.2%) but at the cost of an approach-dominant policy that exhausts its energy before the episode window closes (survival 0.00), so low looping alone is not competence.
 2. **Exploratory Tasting & Memory Utilization:** `childes-heavy` is the only surviving learned model that actively proposes eating interactions at contact distance (58 proposals, all physically rejected or clamped), converting them into 58 engrams retrieved 255 times during episode rollouts. No learned controller gained nutrition in this fixed-layout world; only the teacher reference closed the foraging loop (2.25 nutrition).
-3. **Random Control Failure:** The random control fits the offline task (92.67% test accuracy) under data parity yet fails the closed-loop survival criterion (0.00): its energy reaches zero at or before the end of every episode (avg 50.0 steps — depletion lands exactly at the window boundary), with an approach-heavy loop (140 proposals, 28.8% loop fraction) and only 10 engrams. Language pretraining in `childes-heavy` produces a markedly more dynamic exploratory policy; note that in this run the `baseline` ancestor shares the random control's failure mode, so the pretraining-advantage contrast is specifically `childes-heavy` vs. random control, not pretrained-vs-random as a class.
+3. **Random Control Failure:** The random control fits the offline task (92.67% test accuracy) under data parity yet fails the closed-loop survival criterion (0.00): its energy reaches zero at or before the end of every episode (avg 50.0 steps — depletion lands exactly at the window boundary), with an approach-heavy loop (140 proposals, 28.8% loop fraction) and only 10 engrams. `childes-heavy` shows the more dynamic exploratory policy in this comparison; the contrast is an observed single-run difference between this childes-heavy run and one random-control run (bridge seeds 42 vs. 123, one training run per condition), not an identified causal effect of pretraining. The `baseline` ancestor shares the random control's failure mode.
+4. **Memory-Effect Attribution:** All four learned controllers show genuine neural-prefix memory effects under the deterministic probability replay (neural rates 1.00), including the random-frozen control — its *bridge* is trained, so it can read memory slots even on random representations. The authored rejection-gating route additionally contributes for childes-heavy and the random control. The aggregate `causal_memory_use_rate` includes both routes; only the decomposed rows above support any claim about learned (neural) memory use.
 
 ---
 
 ## 7. Computational Runtime & Invariant Compliance
 
 1. **CPU Runtime Invariant (`CLAIM-001`):**
-   - Forward pass latency for `childes-heavy` averaged **45.20 ms** on standard laptop CPU.
-   - Forward pass latency for `baseline` averaged **46.29 ms**.
+   - Forward pass latency for `childes-heavy` averaged **45.09 ms** on standard laptop CPU.
+   - Forward pass latency for `baseline` averaged **46.67 ms**.
    - Maximum allowable cognitive latency is 333 ms (~3 ticks/sec); actual execution is **7.4× faster than budget**.
    - No GPU or CUDA code was invoked.
 2. **Ancestral Freezing Invariant:**
@@ -206,9 +236,9 @@ The table below contrasts initial Round 0 performance (era policies loaded via t
 | Claim ID | Title | Status Prior to MVP-0.7 | Status Post MVP-0.7 | Key Evidence |
 | :--- | :--- | :---: | :---: | :--- |
 | `CLAIM-007` | Frozen-LM Sensorimotor Grounding | Established | **Established & Expanded** | Retained 96.67% test action accuracy and 84.00% multi-entity target accuracy after online retraining. |
-| `CLAIM-010` | Pretraining Advantage for Sensorimotor Tasks | Open / Neutral | **Supported in Closed Loop (childes vs. random control)** | Random frozen Transformer matches offline fit under data parity (92.67%) but fails closed-loop survival (0.00) with an approach-heavy loop. `childes-heavy` survives every episode and actively samples entities at contact (58 EAT proposals). Note: the `baseline` ancestor also fails survival in this run, so the contrast is childes-heavy vs. random control, not pretrained-vs-random as a class. |
-| `CLAIM-012` | Closed-Loop Distribution Shift Recovery | Unclaimed | **Established at the data level** | Boundary states and DAgger aggregation eliminate zero-distance deadlock states from Round 2 rollouts (152/148 → 0/0); `childes-heavy` and MLP survive 100% of episodes. |
-| `CLAIM-013` | Closed-Loop Online Episodic Plasticity | Unclaimed | **Established** | `childes-heavy` forms 58 engrams from physical rejections and retrieves 255 engrams in closed loop to alter action trajectories; real-vs-ablated causal comparisons shift in all retrieval steps. |
+| `CLAIM-010` | Pretraining Advantage for Sensorimotor Tasks | Open / Neutral | **Suggestive single-run comparison** | Random frozen Transformer matches offline fit under data parity (92.67%) but fails closed-loop survival (0.00) with an approach-heavy loop, while `childes-heavy` survives every episode and actively samples entities at contact (58 EAT proposals). Not an identified causal effect: bridge seeds differ (42 vs. 123), vocabularies differ, one training run per condition, and the pretrained `baseline` ancestor also fails survival. |
+| `CLAIM-012` | Closed-Loop Distribution Shift Recovery | Unclaimed | **Partially: reduced contact exposure** | Boundary states and DAgger aggregation reduce collected zero-distance states from 152/148 (Round 1) to 0/0 (Round 2), and `childes-heavy` and MLP survive 100% of closed-loop episodes. This is *not* demonstrated contact-escape learning: replayed Round-1 policies avoid contact via distant `LOOK` loops rather than transitioning out of it. |
+| `CLAIM-013` | Closed-Loop Online Episodic Plasticity | Unclaimed | **Established (neural route)** | `childes-heavy` forms 58 engrams from physical rejections and retrieves 255 engrams in closed loop; the deterministic probability replay attributes directional shifts to the neural memory prefix (rate 1.00, 120 steps) in addition to authored gating (50 steps). |
 
 ### Caveats (re-measurement):
 1. No learned controller gains nutrition in the fixed-layout `ToyWorld` closed loop; only the teacher reference closes the foraging loop. Homeostatic success in closed loop remains a teacher-only property in this milestone.

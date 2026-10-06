@@ -155,8 +155,11 @@ def run_mvp_07_pipeline(
     baseline_final.save_weights(ckpt_path / "baseline_online_final.pt")
 
     # Train Random Frozen Transformer Control on the SAME final dataset as the
-    # other finals, so any gap vs them is attributable to the random backbone
-    # rather than to a smaller training set.
+    # other finals, removing the training-set confound. Remaining differences
+    # vs. the pretrained finals (bridge init seed 123 vs. 42, ancestor
+    # vocabulary, one run per condition) mean any gap is an observed
+    # single-run comparison, not an identified causal effect of the random
+    # backbone.
     print("\nTraining Random Frozen Transformer Control (Round 2, final dataset)...")
     rand_config = GPT2Config(vocab_size=50257, n_positions=512, n_embd=512, n_layer=6, n_head=8)
     random_brain = MochiCausalBrain(config=rand_config, device=device, seed=123)

@@ -964,25 +964,45 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     production loader, which refuses to invent revisions for unpublished
     artifacts. This loader keeps every check that can still be made honestly:
 
+    - a file carrying a catalogue-reserved canonical filename must match its
+      trusted digest (same rule as the strict loader; no side-door for
+      substituted canonical artifacts);
     - ``ancestor_model_name`` must match the live brain's ancestor;
     - ``ancestor_hash`` must match the live ancestor's computed hash
       (historical payloads may store the full 64-char digest while
       ``get_ancestor_hash`` returns its 16-char prefix);
-    - every present module is applied via strict ``load_state_dict`` (key and
-      shape mismatches raise);
+    - all era-essential modules and query parameters must be present; only
+      the documented later additions (``caretaker_projector``,
+      ``working_projector``, ``speech_query_embed``) may be absent;
+    - every payload tensor is preflighted against the live module (exact key
+      set, shape, dtype, finiteness) BEFORE anything is applied, so a failed
+      load leaves the brain bit-identical;
     - the historical 5-verb -> 6-verb migrations (PUSH row sentinel and the
-      23-dim memory-content column) replicate ``load_bridge_checkpoint``.
+      23-dim memory-content column) replicate ``load_bridge_checkpoint``,
+      including rejection of contradictory historical PUSH capabilities.
 
-    Modules absent from the artifact (``working_projector``,
-    ``caretaker_projector``, ``speech_query_embed``) stay at their seeded
-    initialization. For artifacts that predate those prefix tokens this is a
+    A successful load INVALIDATES ``brain.checkpoint_identity``: a layout
+    port must never inherit an earlier strict load's exact-continuation
+    attestation. Provenance for research use is recorded separately in
+    ``brain.historical_checkpoint_provenance`` (source digest, schema,
+    migrations, seeded-init modules).
+
+    Modules absent from the artifact stay at their (seeded) initialization.
+    For artifacts that predate the working/caretaker prefix tokens this is a
     layout port, not a faithful re-instantiation: the current architecture
-    always emits working and caretaker tokens, shifting all later positions.
-    Measured behavior therefore differs from the artifact's native era; use
-    only for re-measurement, comparison, or rollout collection where the
-    positional drift is acceptable and documented.
+    always emits those tokens, shifting later positions. Measured behavior
+    therefore differs from the artifact's native era; use only for
+    re-measurement, comparison, or rollout collection where the positional
+    drift is acceptable and documented.
     """
-    state = torch.load(Path(path), map_location="cpu", weights_only=True)
+    from mochi.checkpoints import checkpoint_identity, sha256_file
+
+    path = Path(path)
+    # No side-door for substituted canonical artifacts: a reserved filename
+    # must carry its trusted catalogue digest.
+    checkpoint_identity(path)
+
+    state = torch.load(path, map_location="cpu", weights_only=True)
     if not isinstance(state, dict) or not state:
         raise ValueError(f"Invalid historical bridge checkpoint: {path}")
 
@@ -999,43 +1019,108 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
                 f"Historical checkpoint ancestor hash mismatch for {path}: {stored_hash!r} vs {live_hash!r}"
             )
 
-    # 5-verb -> 6-verb migrations, mirroring load_bridge_checkpoint.
-    mp = dict(state.get("memory_projector", {}))
+    era_essential_modules = (
+        "body_projector", "entity_projector", "memory_projector",
+        "verb_head", "target_query_proj", "target_entity_proj",
+    )
+    later_optional_modules = ("caretaker_projector", "working_projector")
+    era_essential_params = ("action_query_embed", "null_target_logit")
+    later_optional_params = ("speech_query_embed",)
+
+    missing_essential = [m for m in era_essential_modules if m not in state]
+    missing_essential += [p for p in era_essential_params if p not in state]
+    if missing_essential:
+        raise ValueError(
+            f"Historical checkpoint {path.name} is missing era-essential modules: {missing_essential}. "
+            "A truncated artifact must not be accepted as a trained historical controller."
+        )
+
+    # 5-verb -> 6-verb migrations, mirroring load_bridge_checkpoint. Applied
+    # to copies; the preflight below validates the migrated tensors.
+    migrations_applied: list = []
+    payload: dict = {k: v for k, v in state.items()}
+
+    mp = dict(payload["memory_projector"])
     old_mp = mp.get("proj.weight")
     if isinstance(old_mp, torch.Tensor) and old_mp.shape[1] == 23:
         mp["proj.weight"] = torch.cat((old_mp[:, :19], torch.zeros_like(old_mp[:, :1]), old_mp[:, 19:]), dim=1)
-        state["memory_projector"] = mp
+        payload["memory_projector"] = mp
+        migrations_applied.append("memory_projector:23to24")
 
-    vh = dict(state.get("verb_head", {}))
+    vh = dict(payload["verb_head"])
     historical = isinstance(vh.get("weight"), torch.Tensor) and vh["weight"].shape[0] == 5
     if historical:
         vh["weight"] = torch.cat((vh["weight"][:4], torch.zeros_like(vh["weight"][:1]), vh["weight"][4:]), dim=0)
         vh["bias"] = torch.cat((vh["bias"][:4], torch.full_like(vh["bias"][:1], -10000), vh["bias"][4:]), dim=0)
-        state["verb_head"] = vh
+        payload["verb_head"] = vh
+        migrations_applied.append("verb_head:5to6")
 
-    supported_verbs = state.get("supported_verbs")
+    supported_verbs = payload.get("supported_verbs")
     if supported_verbs is None:
         supported_verbs = [v.value for v in ActionVerb if not historical or v != ActionVerb.PUSH]
+    if historical and ActionVerb.PUSH.value in supported_verbs:
+        raise ValueError(f"Invalid historical action capabilities in {path}: 5-verb payload declares PUSH")
 
-    legacy_modules = (
-        "body_projector", "entity_projector", "caretaker_projector", "working_projector",
-        "memory_projector", "verb_head", "target_query_proj", "target_entity_proj",
-    )
-    present = [m for m in legacy_modules if m in state]
-    missing = [m for m in legacy_modules if m not in state]
-    print(
-        f"[historical-load] {Path(path).name}: 5-verb-era={historical}, "
-        f"modules filled from seeded init: {missing or 'none'}"
-    )
+    # Preflight every tensor against the live brain BEFORE any mutation:
+    # exact key sets, shapes, dtypes, finiteness. A failure here leaves the
+    # brain bit-identical.
+    present_modules = [m for m in era_essential_modules + later_optional_modules if m in payload]
+    for mod_name in present_modules:
+        expected = getattr(brain, mod_name).state_dict()
+        module_payload = payload[mod_name]
+        if not isinstance(module_payload, dict) or set(module_payload) != set(expected):
+            raise ValueError(f"Incomplete or incompatible historical {mod_name} keys in {path}")
+        for key, tensor in module_payload.items():
+            reference = expected[key]
+            if (
+                not isinstance(tensor, torch.Tensor)
+                or tensor.shape != reference.shape
+                or tensor.dtype != reference.dtype
+                or not torch.isfinite(tensor).all()
+            ):
+                raise ValueError(f"Incompatible historical tensor {mod_name}.{key} in {path}")
 
-    for mod_name in present:
-        getattr(brain, mod_name).load_state_dict(state[mod_name])
+    for p_name in era_essential_params + later_optional_params:
+        if p_name not in payload:
+            continue
+        tensor = payload[p_name]
+        reference = getattr(brain, p_name)
+        if (
+            not isinstance(tensor, torch.Tensor)
+            or tensor.shape != reference.shape
+            or tensor.dtype != reference.dtype
+            or not torch.isfinite(tensor).all()
+        ):
+            raise ValueError(f"Incompatible historical tensor {p_name} in {path}")
+
+    seeded_init_modules = [m for m in later_optional_modules if m not in payload]
+    seeded_init_modules += [p for p in later_optional_params if p not in payload]
+
+    # All checks passed: apply.
+    for mod_name in present_modules:
+        getattr(brain, mod_name).load_state_dict(payload[mod_name])
 
     with torch.no_grad():
-        for p_name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
-            if p_name in state:
-                getattr(brain, p_name).copy_(state[p_name])
+        for p_name in era_essential_params + later_optional_params:
+            if p_name in payload:
+                getattr(brain, p_name).copy_(payload[p_name])
 
     brain.supported_verbs = [ActionVerb(v) for v in supported_verbs]
-    brain.has_speech_query = "speech_query_embed" in state and state.get("has_speech_query", True)
+    brain.has_speech_query = "speech_query_embed" in payload and payload.get("has_speech_query", True)
+
+    # A layout port never inherits a strict load's exact-continuation
+    # attestation; record research provenance separately instead.
+    brain.checkpoint_identity = None
+    brain.historical_checkpoint_provenance = {
+        "source_path": str(path),
+        "source_sha256": sha256_file(path),
+        "schema": "historical-5verb" if historical else "current-layout",
+        "migrations_applied": migrations_applied,
+        "modules_from_seeded_init": seeded_init_modules,
+    }
+    print(
+        f"[historical-load] {path.name}: 5-verb-era={historical}, "
+        f"modules filled from seeded init: {seeded_init_modules or 'none'}, "
+        f"identity invalidated (layout port)"
+    )
     brain.eval()

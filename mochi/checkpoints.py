@@ -20,7 +20,7 @@ LATEST_CHECKPOINT_ID = "mvp-0.10"
 # Bumped whenever the semantics of cached experiment metrics change (metric
 # definitions, gate criteria, evaluation inputs). Cached result files stamped
 # with an older version are recomputed instead of silently reused.
-METRICS_SEMANTICS_VERSION = "2"
+METRICS_SEMANTICS_VERSION = "3"
 
 # Upstream ancestor model pinned identities
 DEFAULT_ANCESTOR_REPO = "qyxu1994/instanton-childes-heavy"
@@ -102,6 +102,52 @@ def metrics_provenance_stamp(
     }
     stamp.update(extra)
     return stamp
+
+
+def suite_content_digest(samples: Any) -> str:
+    """Digest of the actual evaluation samples, not just their count.
+
+    Serializes each sample (via ``to_dict`` when available) in canonical
+    JSON order, so equal-size splits with different observations, memories,
+    dialogue, or labels produce different digests.
+    """
+    digest = hashlib.sha256()
+    for s in samples:
+        payload = s.to_dict() if hasattr(s, "to_dict") else s
+        digest.update(json.dumps(payload, sort_keys=True, default=str).encode("utf-8"))
+    return digest.hexdigest()
+
+
+def model_effective_digest(model: Any, extra: Optional[Dict[str, Any]] = None) -> str:
+    """Digest of the live evaluated model's effective state.
+
+    Binds cached results to the object that actually produced them (its
+    weights AND evaluation-relevant configuration), independent of any
+    neighboring checkpoint file.
+    """
+    digest = hashlib.sha256()
+    state = model.state_dict()
+    for key in sorted(state.keys()):
+        tensor = state[key].detach().cpu().contiguous()
+        digest.update(key.encode("utf-8"))
+        digest.update(str(tuple(tensor.shape)).encode("utf-8"))
+        digest.update(tensor.numpy().tobytes())
+    if extra:
+        digest.update(json.dumps(extra, sort_keys=True, default=str).encode("utf-8"))
+    return digest.hexdigest()
+
+
+def model_config_fingerprint(model: Any) -> Dict[str, Any]:
+    """Evaluation-relevant runtime configuration of a controller."""
+    config: Dict[str, Any] = {}
+    for attr in ("memory_enabled", "memory_min_similarity", "max_retrieved_memories", "device"):
+        value = getattr(model, attr, None)
+        if value is not None and not hasattr(value, "state_dict"):
+            config[attr] = str(value)
+    supported = getattr(model, "supported_verbs", None)
+    if supported is not None:
+        config["supported_verbs"] = [str(v) for v in supported]
+    return config
 
 
 def load_stamped_result(path: str | Path, expected_stamp: Dict[str, Any]) -> Optional[Dict[str, Any]]:

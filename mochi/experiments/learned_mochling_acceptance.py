@@ -20,7 +20,14 @@ from transformers import GPT2Config
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
-from mochi.checkpoints import load_stamped_result, metrics_provenance_stamp, save_stamped_result
+from mochi.checkpoints import (
+    load_stamped_result,
+    metrics_provenance_stamp,
+    model_config_fingerprint,
+    model_effective_digest,
+    save_stamped_result,
+    suite_content_digest,
+)
 from mochi.core.entities import ColorType, ShapeType, create_food, create_obstacle
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
@@ -159,18 +166,10 @@ def train_models(
     return results
 
 
-MVP07A_CHECKPOINT_FILES = {
-    "childes": "childes_mvp07a_bridge.pt",
-    "baseline": "baseline_mvp07a_bridge.pt",
-    "simple_mlp": "simple_mlp_mvp07a.pt",
-}
-
-
 def run_holdout_evaluations(
     models: Dict[str, Any],
     suite: Dict[str, List[GroundingSample]],
     results_dir: str | Path = "research/results/mvp-0.7a",
-    checkpoints_dir: str | Path = "checkpoints/grounding",
     device: str = "cpu",
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
@@ -182,18 +181,15 @@ def run_holdout_evaluations(
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
     evaluator = GroundingEvaluator(device=device)
-    ckpt_dir = Path(checkpoints_dir)
-    suite_fingerprint = {name: len(samples) for name, samples in suite.items()}
+    suite_digest = {name: suite_content_digest(samples) for name, samples in suite.items()}
 
     def _load_or_eval(key: str, mod: Any) -> Dict[str, Any]:
         p = res_path / f"{key}_metrics.json"
-        ckpt_file = MVP07A_CHECKPOINT_FILES.get(key) or (
-            f"{key}_bridge.pt" if key.startswith("random_control_seed") else None
-        )
         stamp = metrics_provenance_stamp(
-            [ckpt_dir / ckpt_file] if ckpt_file else [],
+            [],
             model_key=key,
-            suite_sizes=suite_fingerprint,
+            model_digest=model_effective_digest(mod, extra=model_config_fingerprint(mod)),
+            suite_digest=suite_digest,
         )
         if not force_recompute:
             cached = load_stamped_result(p, stamp)
@@ -222,9 +218,13 @@ def run_holdout_evaluations(
 
     agg_path = res_path / "random_control_aggregate_metrics.json"
     agg_stamp = metrics_provenance_stamp(
-        [ckpt_dir / f"random_control_seed{s}_bridge.pt" for s, _ in models["random_controls"]],
+        [],
         model_key="random_control_aggregate",
-        suite_sizes=suite_fingerprint,
+        model_digests={
+            f"random_control_seed{s}": model_effective_digest(mod, extra=model_config_fingerprint(mod))
+            for s, mod in models["random_controls"]
+        },
+        suite_digest=suite_digest,
     )
     rand_agg = None
     if not force_recompute:
@@ -263,17 +263,23 @@ def run_closed_loop_evaluations(
     episodes: int = 10,
     max_steps: int = 50,
     base_seed: int = 100,
-    checkpoints_dir: str | Path = "checkpoints/grounding",
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
     """Run 10-world-seed closed-loop evaluations tracking all strict learning criteria."""
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
     cl_path = res_path / "closed_loop_comparison.json"
-    ckpt_dir = Path(checkpoints_dir)
     stamp = metrics_provenance_stamp(
-        [ckpt_dir / fname for fname in MVP07A_CHECKPOINT_FILES.values()]
-        + [ckpt_dir / f"random_control_seed{s}_bridge.pt" for s, _ in models["random_controls"]],
+        [],
+        model_digests={
+            key: model_effective_digest(mod, extra=model_config_fingerprint(mod))
+            for key, mod in models.items()
+            if key != "random_controls"
+        }
+        | {
+            f"random_control_seed{s}": model_effective_digest(mod, extra=model_config_fingerprint(mod))
+            for s, mod in models["random_controls"]
+        },
         episodes=episodes,
         max_steps=max_steps,
         base_seed=base_seed,
@@ -698,7 +704,6 @@ def run_mvp_07a_acceptance_pipeline(
         models=models,
         suite=suite,
         results_dir=results_dir,
-        checkpoints_dir=checkpoints_dir,
         device=device,
         force_recompute=force_retrain,
     )
@@ -711,7 +716,6 @@ def run_mvp_07a_acceptance_pipeline(
         episodes=10,
         max_steps=50,
         base_seed=100,
-        checkpoints_dir=checkpoints_dir,
         force_recompute=force_retrain,
     )
 
