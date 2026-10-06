@@ -346,16 +346,15 @@
     "hidden_affordance_invariance": 1.0
   },
   "provenance": {
-    "metrics_semantics_version": "2",
-    "checkpoint_sha256": {
-      "checkpoints/grounding/childes_mvp07b_bridge.pt": "e23ea741d66170298dd16b78b823ceb9006311622d83a22d7364156d1d621235"
-    },
+    "metrics_semantics_version": "3",
+    "checkpoint_sha256": {},
     "model_key": "childes",
-    "suite_sizes": {
-      "val": 150,
-      "test": 150,
-      "compositional_test": 150,
-      "counterfactual_test": 150
+    "model_digest": "a1c77711b5f4316c9a3b71123bf4bf2e3900e7e7f21c135bef787c3250726925",
+    "suite_digest": {
+      "val": "f5aa101aae40701690f75e4618b8d3b180a485639464475dcdca4e98018af8dc",
+      "test": "fad8083ebcc59d9d7645dcf190c2d24dbfd536316adf58858c66b56de031067a",
+      "compositional_test": "2ad928d5e67d31ab0c5c6981ee016df2e329112f91fdad483a6af43de9aac260",
+      "counterfactual_test": "d4993d79d26370d03776724243db4733dce489b36aba0198d11d5a51a2c5498f"
     }
   }
 }

@@ -136,15 +136,17 @@ Evaluated across 10 independent world seeds (50 steps per episode):
 | **Exploratory Competence Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
 | **Memory Formation Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
 | **Memory Reuse Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
-| **Causal Memory Use Rate** | **1.00** | **1.00** | **1.00** | 0.00 |
+| **Causal Memory Use Rate (aggregate)** | **1.00** | **1.00** | **1.00** | 0.00 |
+| **— of which neural-prefix rate** | **1.00** (36) | 0.90 (113) | **1.00** (280) | 0.00 (0) |
+| **— of which external-gating rate** | **1.00** (61) | **1.00** (129) | **1.00** (10) | 0.00 (0) |
 | **Total Memories Formed** | 10 | 10 | 20 | 30 |
-| **Causal Memory Use Count** | **61** | **129** | **310** | 0 |
+| **Causal Memory Use Count (aggregate steps)** | **61** | **129** | **280** | 0 |
 | **Repeated Action Loop Fraction** | **0.1144** | **0.2426** | 0.0000 | 0.5200 |
-| **CPU Decision Latency** | 44.50 ms | 44.35 ms | 0.74 ms | 0.05 ms |
+| **CPU Decision Latency** | 47.65 ms | 48.80 ms | 0.93 ms | 0.06 ms |
 
 Both language-pretrained models (`childes-heavy` and `baseline`) achieve a **1.00** exploratory competence rate and **1.00** memory reuse rate, actively forming and retrieving self-generated engrams across 100% of evaluation episodes.
 
-**Metric definitions (as re-measured):** `exploratory_competence_rate` counts EAT/LOOK actions on entities for which no self-written engram exists (previously it compared entity ids against engram ids and was structurally 1.0 for every controller); `causal_memory_use_rate` requires a directional real-vs-ablated probability comparison on identical observations (previously satisfiable without any ablated comparison). The teacher reference scores 0.00 causal memory use because it exposes no ablation pathway to the harness, not because it ignores memories. The MLP baseline's closed-loop behavior changed versus the earlier recording because its harmful-memory gate was dead code (retrieval state lacked outcome data) and is now functional; with rejection memories actively suppressing EAT it forms fewer engrams (20 vs 65) and no longer survives the 50-step episodes in this fixed-layout world.
+**Metric definitions (as re-measured):** `exploratory_competence_rate` counts EAT/LOOK actions on entities for which no self-written engram exists (previously it compared entity ids against engram ids and was structurally 1.0 for every controller); `causal_memory_use_rate` requires a **deterministic probability replay** (real vs. memory-ablated, identical observation) for every controller type — the previous MLP fallback re-ran a stochastic `decide()`, consumed selector RNG, and counted independent draws as memory effects. A memory-blind stochastic controller scores zero on the aggregate. The aggregate includes both the neural memory-prefix route and the authored external gating route; the two indented rows decompose it (per-episode rates, step counts in parentheses). The teacher reference scores 0.00 because it exposes no probability-replay pathway to the harness, not because it ignores memories. The MLP baseline's closed-loop behavior changed versus the earlier recording because its harmful-memory gate was dead code (retrieval state lacked outcome data) and is now functional; with rejection memories actively suppressing EAT it forms fewer engrams (20 vs 65) and no longer survives the 50-step episodes in this fixed-layout world.
 
 ---
 

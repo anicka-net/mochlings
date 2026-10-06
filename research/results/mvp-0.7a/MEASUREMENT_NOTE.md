@@ -25,5 +25,13 @@ without evidential value). The other closed-loop columns (survival, reward,
 nutrition, memory formation/reuse counts, latency) were computed with logic
 that did not change and remain valid.
 
+This directory is treated as immutable evidence:
+`scripts/rerun_evaluations.py` defaults to the supported 0.7b re-measurement
+only. An explicitly requested 0.7a layout-port evaluation
+(`RERUN_ONLY=07a-port`) is written to
+`research/results/mvp-0.7a-layout-port/` with seeded constructions and a
+`PORT_PROVENANCE.json` recording source digests, layout, and initialization
+seeds; the script refuses to write into this directory.
+
 The MVP-0.7b results directory is the first one measured entirely under the
 fixed definitions with provenance-stamped result files.

@@ -205,6 +205,91 @@ class SimpleMLPController(nn.Module, BrainInterface):
             "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
         }
 
+    @torch.no_grad()
+    def get_action_probabilities(
+        self,
+        observation: Observation,
+        explicit_memories: Optional[List[Any]] = None,
+        force_disable_memory: bool = False,
+        memory_mode: str = "full",
+    ) -> Dict[str, Any]:
+        """Deterministic probability replay for causal memory analysis.
+
+        Mirrors ``MochiCausalBrain.get_action_probabilities`` semantics:
+
+        - ``full``: memory features fed to the network AND external
+          harmful-memory gating active;
+        - ``none``: memory features zeroed AND gating inactive;
+        - ``neural_only``: memory features fed, gating inactive;
+        - ``gating_only``: memory features zeroed, gating active.
+
+        Consumes no RNG: the returned distributions and selections are pure
+        functions of the observation and the memory condition, so identical
+        real/ablated replays are possible without stochastic contamination.
+        """
+        if memory_mode not in ("full", "none", "neural_only", "gating_only"):
+            raise ValueError(f"Unknown memory mode: {memory_mode}")
+        if force_disable_memory or (explicit_memories is None and not self.memory_enabled):
+            memory_mode = "none"
+
+        use_neural = memory_mode in ("full", "neural_only")
+        use_gating = memory_mode in ("full", "gating_only")
+
+        enc_batch = self.encoder.encode([observation])
+        mem_list: List[Engram] = []
+        if use_neural or use_gating:
+            if explicit_memories is not None:
+                mem_list = [m for m in explicit_memories][: self.max_memories]
+            elif self.memory_bank is not None and len(self.memory_bank) > 0:
+                q_key = build_retrieval_key(observation)
+                retrieved = self.memory_bank.retrieve(q_key, top_k=self.max_memories)
+                mem_list = [e for e, _ in retrieved]
+
+        body_vec, ent_feats, working_vec, mem_feats = self._build_features_from_encoded(
+            enc_batch,
+            memories=[mem_list] if mem_list else None,
+            disable_memory=not use_neural,
+        )
+        verb_logits, target_logits = self.forward(body_vec, ent_feats, working_vec, mem_feats)
+
+        is_known_harmful = False
+        if use_gating and mem_list:
+            for m in mem_list:
+                out = getattr(m, "content", None)
+                outcome = out.outcome_delta if out is not None else (m.get("outcome", {}) if isinstance(m, dict) else {})
+                if outcome.get("status") == "rejected_not_edible" or outcome.get("reward", 0.0) < 0:
+                    is_known_harmful = True
+                    break
+
+        verb_mask = compute_valid_action_mask(
+            observation, self.verb_list, is_known_harmful=is_known_harmful
+        )
+        masked_v = verb_logits[0].detach().cpu().clone()
+        masked_v[~verb_mask] = -1e9
+        post_mask_probs = torch.softmax(masked_v, dim=0).tolist()
+        raw_probs = torch.softmax(verb_logits[0].detach().cpu(), dim=0).tolist()
+        target_probs = torch.softmax(target_logits[0].detach().cpu(), dim=-1).tolist()
+
+        slots = enc_batch.slot_to_entity_id[0]
+        selected_verb_idx = int(torch.argmax(masked_v).item())
+        selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        selected_target_id = None
+        if 0 < selected_slot_idx <= len(slots):
+            selected_target_id = slots[selected_slot_idx - 1]
+
+        return {
+            "memory_mode": memory_mode,
+            "is_known_harmful": is_known_harmful,
+            "raw_verb_probabilities": {v.value: round(raw_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "verb_probabilities": {v.value: round(raw_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "valid_verb_mask": {v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
+            "post_mask_verb_probabilities": {v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "target_probabilities": [round(p, 4) for p in target_probs],
+            "selected_verb": self.verb_list[selected_verb_idx].value,
+            "selected_slot": selected_slot_idx,
+            "selected_target_id": selected_target_id,
+        }
+
     def train_step(
         self,
         batch: List[GroundingSample],

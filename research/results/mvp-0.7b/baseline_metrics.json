@@ -346,16 +346,15 @@
     "hidden_affordance_invariance": 1.0
   },
   "provenance": {
-    "metrics_semantics_version": "2",
-    "checkpoint_sha256": {
-      "checkpoints/grounding/baseline_mvp07b_bridge.pt": "577916bc3294bf8cda5e3e7ebecc8f718a2a7c1886bd57d765159b75cf3f4a1e"
-    },
+    "metrics_semantics_version": "3",
+    "checkpoint_sha256": {},
     "model_key": "baseline",
-    "suite_sizes": {
-      "val": 150,
-      "test": 150,
-      "compositional_test": 150,
-      "counterfactual_test": 150
+    "model_digest": "f1dca119021f819ced8a7712b2ae18f354e438c80efba27e088ab390e6cb64b7",
+    "suite_digest": {
+      "val": "f5aa101aae40701690f75e4618b8d3b180a485639464475dcdca4e98018af8dc",
+      "test": "fad8083ebcc59d9d7645dcf190c2d24dbfd536316adf58858c66b56de031067a",
+      "compositional_test": "2ad928d5e67d31ab0c5c6981ee016df2e329112f91fdad483a6af43de9aac260",
+      "counterfactual_test": "d4993d79d26370d03776724243db4733dce489b36aba0198d11d5a51a2c5498f"
     }
   }
 }

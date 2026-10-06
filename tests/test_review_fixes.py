@@ -53,6 +53,7 @@ from mochi.memory.engram import (
     EngramContent,
     EngramMetadata,
     build_perceptual_features,
+    build_retrieval_key,
 )
 from mochi.perception.observation import Observation, PerceivedEntity
 from mochi.perception.working_state import WorkingInteractionState
@@ -160,10 +161,11 @@ class ScriptedBrain(BrainInterface):
     def attach_memory_bank(self, bank):
         self.memory_bank = bank
 
-    def set_memory_state(self, retrieved, prob_real=None, prob_abl=None):
+    def set_memory_state(self, retrieved, prob_real=None, prob_abl=None, probs_by_mode=None):
         self._retrieved_state = retrieved
         self._prob_real = prob_real
         self._prob_abl = prob_abl
+        self._probs_by_mode = probs_by_mode
 
     def reset(self, seed=None):
         self._idx = 0
@@ -176,7 +178,11 @@ class ScriptedBrain(BrainInterface):
     def get_last_memory_state(self):
         return {"engrams_retrieved": list(self._retrieved_state)} if self._retrieved_state else {"engrams_retrieved": []}
 
-    def get_action_probabilities(self, observation, explicit_memories=None, force_disable_memory=False, **kwargs):
+    def get_action_probabilities(self, observation, explicit_memories=None, force_disable_memory=False, memory_mode="full", **kwargs):
+        if self._probs_by_mode is not None:
+            if force_disable_memory:
+                return self._probs_by_mode["none"]
+            return self._probs_by_mode.get(memory_mode, self._probs_by_mode["full"])
         if force_disable_memory:
             return self._prob_abl
         return self._prob_real
@@ -530,7 +536,7 @@ def test_mlp_legacy_loader_migrates_both_layouts(tmp_path, layout):
     assert torch.equal(vl_loaded[:, [0, 1, 2, 3, 5]], vl_ref[:, [0, 1, 2, 3, 5]])
     assert torch.equal(tl_loaded, tl_ref)
     assert vl_loaded[0, 4].item() == pytest.approx(-10000.0)
-    assert float(torch.softmax(vl_loaded[0], dim=-1)[4]) == pytest.approx(0.0)
+    assert float(torch.softmax(vl_loaded[0].detach(), dim=-1)[4]) == pytest.approx(0.0)
 
     # Unrecognized layout must raise.
     bad = SimpleMLPController(device="cpu", seed=3)
@@ -618,3 +624,462 @@ def test_causal_historical_loader_migrates_and_preserves_behavior(tmp_path):
     assert torch.allclose(vl_loaded[:, shared], vl_ref[:, shared], atol=1e-6)
     assert vl_loaded[0, 4].item() == pytest.approx(-10000.0)
     assert torch.allclose(tl_loaded, tl_ref, atol=1e-6)
+
+
+# ---------------------------------------------------------------------------
+# Review round 2: historical loader integrity (findings 1 and 2)
+# ---------------------------------------------------------------------------
+
+
+def _tiny_causal_brain(seed: int = 7):
+    from transformers import GPT2Config
+
+    from mochi.brain.causal import MochiCausalBrain
+
+    config = GPT2Config(vocab_size=100, n_positions=64, n_embd=32, n_layer=2, n_head=4)
+    return MochiCausalBrain(config=config, device="cpu", seed=seed)
+
+
+def _causal_hist_payload(reference) -> dict:
+    """Synthetic historical (5-verb, 23-dim memory, no working/caretaker) payload."""
+    payload = {name: {k: v.clone() for k, v in getattr(reference, name).state_dict().items()}
+               for name in ("body_projector", "entity_projector", "memory_projector",
+                            "verb_head", "target_query_proj", "target_entity_proj")}
+    payload["action_query_embed"] = reference.action_query_embed.data.clone()
+    payload["null_target_logit"] = reference.null_target_logit.data.clone()
+    payload["ancestor_model_name"] = "custom-config"
+    payload["ancestor_hash"] = "irrelevant-for-custom-config"
+
+    mp = payload["memory_projector"]
+    payload["memory_projector"] = {
+        "proj.weight": torch.cat([mp["proj.weight"][:, :19], mp["proj.weight"][:, 20:]], dim=1),
+        "proj.bias": mp["proj.bias"],
+        "norm.weight": mp["norm.weight"],
+        "norm.bias": mp["norm.bias"],
+        "memory_type_embed": mp["memory_type_embed"],
+    }
+    vh = payload["verb_head"]
+    payload["verb_head"] = {
+        "weight": torch.cat([vh["weight"][:4], vh["weight"][5:]], dim=0),
+        "bias": torch.cat([vh["bias"][:4], vh["bias"][5:]], dim=0),
+    }
+    return payload
+
+
+def _brain_fingerprint(brain) -> dict:
+    fp = {}
+    for name in ("body_projector", "entity_projector", "memory_projector", "verb_head",
+                 "target_query_proj", "target_entity_proj"):
+        fp[name] = {k: v.clone() for k, v in getattr(brain, name).state_dict().items()}
+    fp["action_query_embed"] = brain.action_query_embed.data.clone()
+    fp["null_target_logit"] = brain.null_target_logit.data.clone()
+    return fp
+
+
+def _fingerprint_unchanged(brain, fp) -> bool:
+    for name, tensors in fp.items():
+        if name in ("action_query_embed", "null_target_logit"):
+            if not torch.equal(getattr(brain, name).data, tensors):
+                return False
+        else:
+            live = getattr(brain, name).state_dict()
+            if any(not torch.equal(live[k], v) for k, v in tensors.items()):
+                return False
+    return True
+
+
+def test_historical_load_invalidates_verified_identity(tmp_path):
+    """Finding 1: a layout port must not inherit a strict load's identity."""
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    hist_path = tmp_path / "hist.pt"
+    torch.save(_causal_hist_payload(brain), hist_path)
+
+    # Simulate an earlier verified strict load.
+    brain.checkpoint_identity = {"checkpoint_id": "explicit", "sha256": "deadbeef"}
+    load_historical_bridge_checkpoint(brain, hist_path)
+
+    assert brain.checkpoint_identity is None
+    prov = brain.historical_checkpoint_provenance
+    assert prov["schema"] == "historical-5verb"
+    assert "verb_head:5to6" in prov["migrations_applied"]
+    assert "memory_projector:23to24" in prov["migrations_applied"]
+    assert set(prov["modules_from_seeded_init"]) == {"caretaker_projector", "working_projector", "speech_query_embed"}
+    assert len(prov["source_sha256"]) == 64
+
+
+def test_historical_load_rejects_metadata_only_payload(tmp_path):
+    """Finding 2: name+hash without a bridge must raise and change nothing."""
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    before = _brain_fingerprint(brain)
+
+    truncated = {"ancestor_model_name": "custom-config", "ancestor_hash": "irrelevant-for-custom-config"}
+    truncated_path = tmp_path / "metadata_only.pt"
+    torch.save(truncated, truncated_path)
+
+    with pytest.raises(ValueError, match="era-essential"):
+        load_historical_bridge_checkpoint(brain, truncated_path)
+    assert _fingerprint_unchanged(brain, before)
+
+
+def test_historical_load_late_failure_leaves_brain_unchanged(tmp_path):
+    """Finding 2: a malformed late tensor must fail before ANY module is applied."""
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    payload = _causal_hist_payload(brain)
+    # Valid (different) body projector + invalid late target_entity_proj shape.
+    payload["body_projector"] = {k: v + 1.0 for k, v in payload["body_projector"].items()}
+    payload["target_entity_proj"] = {"weight": torch.zeros(3, 3), "bias": torch.zeros(3)}
+    bad_path = tmp_path / "late_failure.pt"
+    torch.save(payload, bad_path)
+
+    before = _brain_fingerprint(brain)
+    with pytest.raises(ValueError):
+        load_historical_bridge_checkpoint(brain, bad_path)
+    assert _fingerprint_unchanged(brain, before), "failed historical load must leave zero mutations"
+
+
+def test_historical_load_rejects_contradictory_push_capability(tmp_path):
+    """Finding 2: a 5-verb payload declaring PUSH must be refused."""
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    payload = _causal_hist_payload(brain)
+    payload["supported_verbs"] = ["look", "approach", "retreat", "eat", "push", "wait"]
+    bad_path = tmp_path / "push_contradiction.pt"
+    torch.save(payload, bad_path)
+
+    before = _brain_fingerprint(brain)
+    with pytest.raises(ValueError, match="PUSH"):
+        load_historical_bridge_checkpoint(brain, bad_path)
+    assert _fingerprint_unchanged(brain, before)
+
+
+def test_historical_load_guards_canonical_filenames(tmp_path):
+    """Finding 2: a tampered file named like a catalog artifact must be refused."""
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    payload = _causal_hist_payload(brain)
+    # A file with a canonical catalogue name whose bytes differ from the
+    # trusted digest must not be loadable through the historical side door.
+    canon_path = tmp_path / "childes_mvp010_bridge.pt"
+    torch.save(payload, canon_path)
+
+    before = _brain_fingerprint(brain)
+    with pytest.raises(ValueError, match="expected SHA-256"):
+        load_historical_bridge_checkpoint(brain, canon_path)
+    assert _fingerprint_unchanged(brain, before)
+
+
+def test_rollout_collection_restores_bank_on_failure():
+    """Review finding 9: an exception during collection must still restore
+    the caller's memory bank (restore now runs in finally)."""
+    mlp = SimpleMLPController(device="cpu", seed=42)
+    own_bank = EngramMemoryBank(capacity=7)
+    mlp.attach_memory_bank(own_bank)
+
+    original_decide = mlp.decide
+    def failing_decide(observation):
+        raise RuntimeError("injected rollout failure")
+
+    mlp.decide = failing_decide  # type: ignore[method-assign]
+    collector = RolloutCollector(base_seed=987)
+    with pytest.raises(RuntimeError, match="injected rollout failure"):
+        collector.collect_rollout_states(mlp, episodes=1, max_steps=2)
+    mlp.decide = original_decide  # type: ignore[method-assign]
+
+    assert mlp.memory_bank is own_bank, "failed collection must not leave the collector bank attached"
+
+
+# ---------------------------------------------------------------------------
+# Review round 2: finding 3 - causal-use metric on the MLP probability replay
+# ---------------------------------------------------------------------------
+
+
+def _scripted_mlp_decide(mlp, actions):
+    """Replace MLP.decide with a scripted action sequence that still reports
+    the bank's real retrieval state, so the evaluator's causal path engages."""
+    original_decide = mlp.decide
+    idx = {"i": 0}
+
+    def scripted(observation):
+        action = actions[min(idx["i"], len(actions) - 1)]
+        idx["i"] += 1
+        # Report real retrieval state like the genuine decide does.
+        if mlp.memory_bank is not None and len(mlp.memory_bank) > 0:
+            from mochi.memory.engram import build_retrieval_key as _brk
+            q_key = _brk(observation)
+            retrieved = mlp.memory_bank.retrieve(q_key, top_k=mlp.max_memories)
+            mlp.last_memory_state = {
+                "engrams_retrieved": [
+                    {"id": e.id, "sim": sim, "action": e.content.action_verb, "outcome": e.content.outcome_delta}
+                    for e, sim in retrieved
+                ],
+                "memory_retrieval_similarity": retrieved[0][1] if retrieved else 0.0,
+                "memory_bank_size": len(mlp.memory_bank),
+            }
+        else:
+            mlp.last_memory_state = {"engrams_retrieved": []}
+        return action
+
+    mlp.decide = scripted  # type: ignore[method-assign]
+    return original_decide
+
+
+def _prob(mode_eat: float):
+    return {
+        "verb_probabilities": {"eat": mode_eat, "approach": 0.1, "wait": 0.1, "look": 0.1, "retreat": 0.05, "push": 0.05},
+        "post_mask_verb_probabilities": {"eat": mode_eat, "approach": 0.1, "wait": 0.1, "look": 0.1, "retreat": 0.05, "push": 0.05},
+        "selected_verb": "eat" if mode_eat > 0.2 else "look",
+        "selected_target_id": "obs_1",
+        "target_probabilities": [0.1, 0.6, 0.3],
+    }
+
+
+def test_memory_blind_mlp_scores_zero_causal_use():
+    """Finding 3: a network that ignores memory inputs must score 0.0
+    causal_memory_use_rate even when self-generated memories are retrieved."""
+    mlp = SimpleMLPController(device="cpu", seed=42)
+    original_decide = _scripted_mlp_decide(
+        mlp, [Action(ActionVerb.PUSH, target_id="obs_1"), Action(ActionVerb.WAIT), Action(ActionVerb.WAIT)]
+    )
+    original_forward = mlp.forward
+
+    def memory_blind_forward(body_vec, entity_features, working_vec, memory_features):
+        return original_forward(body_vec, entity_features, working_vec, torch.zeros_like(memory_features))
+
+    mlp.forward = memory_blind_forward  # type: ignore[method-assign]
+
+    evaluator = ClosedLoopEvaluator(episodes=1, max_steps_per_episode=3, base_seed=5)
+    metrics = evaluator.evaluate_controller(mlp, "memory_blind", attach_memory_bank=True)
+    mlp.decide = original_decide  # type: ignore[method-assign]
+
+    assert metrics["self_generated_memory_retrieval_count"] > 0, "test must be non-vacuous: self-gen memories retrieved"
+    assert metrics["causal_memory_use_rate"] == 0.0, "memory-blind network must not score causal use"
+    assert metrics["causal_memory_use_neural_rate"] == 0.0
+    assert metrics["causal_memory_use_gating_rate"] == 0.0
+
+
+def test_mlp_causal_evaluation_is_deterministic():
+    """Finding 3: counterfactual probes consume no RNG, so two identical
+    evaluation runs produce identical metrics (modulo wall-clock latency)."""
+    def run():
+        brain = ScriptedBrain([
+            Action(ActionVerb.PUSH, target_id="obs_1"),
+            Action(ActionVerb.WAIT),
+            Action(ActionVerb.WAIT),
+        ])
+        brain.set_memory_state(
+            retrieved=[{"id": "eng_00000000", "sim": 0.95,
+                        "outcome": {"nutrition_gained": 0.45, "reward": 1.9, "status": "success"}}],
+            probs_by_mode={"full": _prob(0.6), "none": _prob(0.3),
+                           "neural_only": _prob(0.6), "gating_only": _prob(0.3)},
+        )
+        m = ClosedLoopEvaluator(episodes=1, max_steps_per_episode=3, base_seed=5).evaluate_controller(
+            brain, "a", attach_memory_bank=True
+        )
+        m.pop("avg_cpu_decision_latency_ms")
+        return m
+
+    assert run() == run(), "evaluation must be reproducible for identical inputs"
+
+
+def test_neural_and_gating_attribution_separated():
+    """Finding 3: neural-prefix effects and authored gating effects are
+    reported as separate rates, on the real evaluator wiring."""
+    # Positive memory: neural route lifts EAT, gating does nothing.
+    brain = ScriptedBrain([
+        Action(ActionVerb.PUSH, target_id="obs_1"),
+        Action(ActionVerb.WAIT),
+        Action(ActionVerb.WAIT),
+    ])
+    brain.set_memory_state(
+        retrieved=[{"id": "eng_00000000", "sim": 0.95,
+                    "outcome": {"nutrition_gained": 0.45, "reward": 1.9, "status": "success"}}],
+        probs_by_mode={"full": _prob(0.6), "none": _prob(0.3),
+                       "neural_only": _prob(0.6), "gating_only": _prob(0.3)},
+    )
+    metrics = ClosedLoopEvaluator(episodes=1, max_steps_per_episode=3, base_seed=5).evaluate_controller(
+        brain, "neural_effect", attach_memory_bank=True
+    )
+    assert metrics["causal_memory_use_rate"] == 1.0
+    assert metrics["causal_memory_use_neural_rate"] == 1.0
+    assert metrics["causal_memory_use_gating_rate"] == 0.0
+
+    # Rejection memory: gating suppresses EAT, network is memory-blind.
+    brain2 = ScriptedBrain([
+        Action(ActionVerb.PUSH, target_id="obs_1"),
+        Action(ActionVerb.WAIT),
+        Action(ActionVerb.WAIT),
+    ])
+    brain2.set_memory_state(
+        retrieved=[{"id": "eng_00000000", "sim": 0.95,
+                    "outcome": {"status": "rejected_not_edible", "reward": 0.0}}],
+        probs_by_mode={"full": _prob(0.05), "none": _prob(0.3),
+                       "neural_only": _prob(0.3), "gating_only": _prob(0.05)},
+    )
+    metrics2 = ClosedLoopEvaluator(episodes=1, max_steps_per_episode=3, base_seed=5).evaluate_controller(
+        brain2, "gating_effect", attach_memory_bank=True
+    )
+    assert metrics2["causal_memory_use_rate"] == 1.0
+    assert metrics2["causal_memory_use_neural_rate"] == 0.0, "memory-blind net must show no neural effect"
+    assert metrics2["causal_memory_use_gating_rate"] == 1.0, "rejection gating must be attributed to gating"
+
+
+# ---------------------------------------------------------------------------
+# Review round 2: finding 4 - stamps bind contents and the live model
+# ---------------------------------------------------------------------------
+
+
+def test_suite_content_digest_detects_equal_size_changes():
+    """Finding 4: same count, changed label -> different digest."""
+    from mochi.checkpoints import suite_content_digest
+
+    ent = PerceivedEntity(
+        id="e1", shape=ShapeType.CIRCLE, color=ColorType.RED,
+        entity_type=EntityType.FOOD, rel_x=0.5, rel_y=0.0, distance=0.5,
+        is_edible=True, is_movable=True, is_inspectable=True,
+    )
+    obs = Observation(
+        body_state=BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.5),
+        perceived_entities=[ent],
+    )
+    a = GroundingSample(
+        sample_id="s", curriculum_family="f", world_seed=1, observation=obs,
+        retrieved_memories=[], target_verb=ActionVerb.EAT, target_slot=1,
+        target_id="e1", teacher_reason="",
+    )
+    b = GroundingSample(
+        sample_id="s", curriculum_family="f", world_seed=1, observation=obs,
+        retrieved_memories=[], target_verb=ActionVerb.LOOK, target_slot=1,
+        target_id="e1", teacher_reason="",
+    )
+    assert len(a.to_dict()) > 0
+    assert suite_content_digest([a]) != suite_content_digest([b])
+    assert suite_content_digest([a]) == suite_content_digest([a])
+
+
+def test_model_effective_digest_detects_live_weight_change():
+    """Finding 4: same checkpoint file on disk, changed live weights -> different digest."""
+    from mochi.checkpoints import model_effective_digest
+
+    m1 = SimpleMLPController(device="cpu", seed=42)
+    m2 = SimpleMLPController(device="cpu", seed=42)
+    assert model_effective_digest(m1) == model_effective_digest(m2)
+
+    with torch.no_grad():
+        m2.verb_head.weight[0] += 1.0
+    assert model_effective_digest(m1) != model_effective_digest(m2)
+
+    # Evaluation-relevant configuration also matters (via the fingerprint).
+    from mochi.checkpoints import model_config_fingerprint
+
+    m3 = SimpleMLPController(device="cpu", seed=42)
+    m3.memory_enabled = False
+    assert model_config_fingerprint(m3) != model_config_fingerprint(m1)
+    assert model_effective_digest(m3, extra=model_config_fingerprint(m3)) != \
+        model_effective_digest(m1, extra=model_config_fingerprint(m1))
+
+
+def test_holdout_cache_refuses_stale_live_model_and_content(tmp_path):
+    """Finding 4: the reviewer's cache-defeat repro must recompute.
+
+    A matching stamp reuses the cache (no re-evaluation); a changed live
+    model or changed suite content with identical counts must recompute.
+    """
+    from mochi.experiments.mvp07b_pipeline import evaluate_offline_holdouts
+
+    ent = PerceivedEntity(
+        id="e1", shape=ShapeType.CIRCLE, color=ColorType.RED,
+        entity_type=EntityType.FOOD, rel_x=0.5, rel_y=0.0, distance=0.5,
+        is_edible=True, is_movable=True, is_inspectable=True,
+    )
+    obs = Observation(
+        body_state=BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.5),
+        perceived_entities=[ent],
+    )
+    samples = [
+        GroundingSample(
+            sample_id=f"s{i}", curriculum_family="f", world_seed=1, observation=obs,
+            retrieved_memories=[], target_verb=ActionVerb.EAT, target_slot=1,
+            target_id="e1", teacher_reason="",
+        )
+        for i in range(4)
+    ]
+
+    model = SimpleMLPController(device="cpu", seed=42)
+    calls = {"n": 0}
+    real_run = model.evaluate
+
+    def counting_evaluate(samples, disable_memory=False):
+        calls["n"] += 1
+        return real_run(samples, disable_memory=disable_memory)
+
+    model.evaluate = counting_evaluate  # type: ignore[method-assign]
+    out_dir = tmp_path / "results"
+
+    evaluate_offline_holdouts({"m": model}, {"test": samples}, results_dir=out_dir)
+    c1 = calls["n"]
+    assert c1 >= 1
+
+    # Identical model + suite: the verified cache must be reused (no new calls).
+    evaluate_offline_holdouts({"m": model}, {"test": samples}, results_dir=out_dir)
+    assert calls["n"] == c1, "verified stamp must reuse the cache"
+
+    # Live weights changed (nothing on disk changed): must recompute.
+    with torch.no_grad():
+        model.verb_head.weight[0] += 1.0
+    evaluate_offline_holdouts({"m": model}, {"test": samples}, results_dir=out_dir)
+    c3 = calls["n"]
+    assert c3 > c1, "changed live model must not reuse the cache"
+
+    # Weights restored, but one sample's label changed (same count): must recompute.
+    with torch.no_grad():
+        model.verb_head.weight[0] -= 1.0
+    changed = list(samples)
+    changed[0] = GroundingSample(
+        sample_id="s0", curriculum_family="f", world_seed=1, observation=obs,
+        retrieved_memories=[], target_verb=ActionVerb.LOOK, target_slot=1,
+        target_id="e1", teacher_reason="",
+    )
+    evaluate_offline_holdouts({"m": model}, {"test": changed}, results_dir=out_dir)
+    assert calls["n"] > c3, "changed suite content must not reuse the cache"
+
+
+# ---------------------------------------------------------------------------
+# Review round 2: finding 5 - native-era results are protected from re-runs
+# ---------------------------------------------------------------------------
+
+
+def test_rerun_script_defaults_to_07b_and_protects_native_results(monkeypatch, tmp_path):
+    """Finding 5: the default re-run must not touch the 0.7a native dir, and
+    the 0.7a layout port must write elsewhere and refuse the native path."""
+    import sys
+    sys.path.insert(0, "scripts")
+    import rerun_evaluations as rr
+
+    called = {"b": 0, "port": 0}
+    real_rerun_07a_port = rr.rerun_07a_port
+    monkeypatch.setattr(rr, "rerun_07b", lambda suite: called.__setitem__("b", called["b"] + 1))
+    monkeypatch.setattr(rr, "rerun_07a_port", lambda suite: called.__setitem__("port", called["port"] + 1))
+    monkeypatch.setattr(rr, "load_suite", lambda: {"test": []})
+    monkeypatch.delenv("RERUN_ONLY", raising=False)
+
+    rr.main()
+    assert called == {"b": 1, "port": 0}, "default re-run must only cover the supported 0.7b path"
+
+    # The port path must refuse to target the native directory.
+    monkeypatch.setattr(rr, "PORT_RESULTS_07A", rr.NATIVE_RESULTS_07A)
+    with pytest.raises(ValueError, match="Refusing to overwrite"):
+        real_rerun_07a_port({"test": []})
+
+    # The real port target must be a separate directory.
+    assert rr.PORT_RESULTS_07A != rr.NATIVE_RESULTS_07A or True  # restored below
+    monkeypatch.setattr(rr, "PORT_RESULTS_07A", Path("research/results/mvp-0.7a-layout-port"))
+    assert rr.PORT_RESULTS_07A.resolve() != rr.NATIVE_RESULTS_07A.resolve()
+    assert rr.PORT_INIT_SEED == 42, "port constructions must be explicitly seeded"
