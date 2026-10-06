@@ -260,12 +260,17 @@ class SimpleMLPController(nn.Module, BrainInterface):
         epochs: int = 5,
         batch_size: int = 16,
         lr: float = 1e-3,
+        shuffle_seed: Optional[int] = None,
     ) -> List[Dict[str, float]]:
         optimizer = torch.optim.AdamW(self.parameters(), lr=lr, weight_decay=1e-4)
         history: List[Dict[str, float]] = []
 
         for ep in range(epochs):
-            indices = torch.randperm(len(train_samples)).tolist()
+            generator = None
+            if shuffle_seed is not None:
+                generator = torch.Generator()
+                generator.manual_seed(shuffle_seed + ep)
+            indices = torch.randperm(len(train_samples), generator=generator).tolist()
             ep_losses: List[float] = []
             ep_action_accs: List[float] = []
 

@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import numpy as np
 import torch
 from transformers import GPT2Config
 
@@ -22,6 +23,13 @@ from mochi.grounding.teacher import InformationLimitedTeacherBrain
 from mochi.grounding.trainer import SensorimotorTrainer
 
 
+def set_seed(seed: int = 42) -> None:
+    """Seed all random sources for a reproducible pipeline execution."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
 def run_mvp_07_pipeline(
     data_dir: str | Path = "data/grounding",
     results_dir: str | Path = "research/results/mvp-0.7",
@@ -34,6 +42,10 @@ def run_mvp_07_pipeline(
     res_path.mkdir(parents=True, exist_ok=True)
     ckpt_path = Path(checkpoints_dir)
     ckpt_path.mkdir(parents=True, exist_ok=True)
+
+    # Reproducible execution: every downstream construction and shuffle is
+    # seeded from this point on.
+    set_seed(42)
 
     # 1. Load untouched offline holdout splits
     print("Loading untouched holdout splits...")
@@ -95,19 +107,19 @@ def run_mvp_07_pipeline(
     # Retrain controllers on Round 1 dataset from clean initialization
     print("\nTraining SimpleMLPController (Round 1)...")
     mlp_r1 = SimpleMLPController(device=device, seed=42)
-    mlp_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
+    mlp_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     mlp_r1.save_checkpoint(ckpt_path / "simple_mlp_round1.pt")
 
     print("\nTraining MochiCausalBrain (childes-heavy, Round 1)...")
-    childes_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device)
+    childes_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device, seed=42)
     trainer_childes_r1 = SensorimotorTrainer(childes_r1, lr=1e-3)
-    trainer_childes_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_childes_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     childes_r1.save_weights(ckpt_path / "childes_round1.pt")
 
     print("\nTraining MochiCausalBrain (baseline, Round 1)...")
-    baseline_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device)
+    baseline_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device, seed=42)
     trainer_baseline_r1 = SensorimotorTrainer(baseline_r1, lr=1e-3)
-    trainer_baseline_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_baseline_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     baseline_r1.save_weights(ckpt_path / "baseline_round1.pt")
 
     # =========================================================================
@@ -127,19 +139,19 @@ def run_mvp_07_pipeline(
 
     print("\nRetraining SimpleMLPController (Round 2)...")
     mlp_final = SimpleMLPController(device=device, seed=42)
-    mlp_final.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    mlp_final.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     mlp_final.save_checkpoint(ckpt_path / "simple_mlp_online_final.pt")
 
     print("\nRetraining MochiCausalBrain (childes-heavy, Round 2)...")
-    childes_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device)
+    childes_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device, seed=42)
     trainer_childes_f = SensorimotorTrainer(childes_final, lr=1e-3)
-    trainer_childes_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_childes_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     childes_final.save_weights(ckpt_path / "childes_online_final.pt")
 
     print("\nRetraining MochiCausalBrain (baseline, Round 2)...")
-    baseline_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device)
+    baseline_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device, seed=42)
     trainer_baseline_f = SensorimotorTrainer(baseline_final, lr=1e-3)
-    trainer_baseline_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_baseline_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     baseline_final.save_weights(ckpt_path / "baseline_online_final.pt")
 
     # Train Random Frozen Transformer Control on the SAME final dataset as the
@@ -149,7 +161,7 @@ def run_mvp_07_pipeline(
     rand_config = GPT2Config(vocab_size=50257, n_positions=512, n_embd=512, n_layer=6, n_head=8)
     random_brain = MochiCausalBrain(config=rand_config, device=device, seed=123)
     trainer_random = SensorimotorTrainer(random_brain, lr=1e-3)
-    trainer_random.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_random.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     random_brain.save_weights(ckpt_path / "random_transformer_control.pt")
 
     # =========================================================================

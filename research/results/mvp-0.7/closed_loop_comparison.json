@@ -4,10 +4,49 @@
     "episodes_run": 5,
     "survival_rate": 1.0,
     "avg_steps_survived": 50.0,
+    "total_reward": 12.25,
+    "avg_reward_per_episode": 2.45,
+    "total_nutrition_gained": 0.0,
+    "avg_energy": 0.652,
+    "avg_hunger": 0.391,
+    "invalid_action_rate": 0.0,
+    "action_counts": {
+      "approach": 5,
+      "look": 245
+    },
+    "status_counts": {
+      "success": 250
+    },
+    "zero_distance_action_counts": {},
+    "repeated_action_loops": {
+      "loop_count": 5,
+      "max_loop_duration": 48,
+      "loop_fraction": 0.92
+    },
+    "homeostatic_success_rate": 0.0,
+    "exploratory_competence_rate": 1.0,
+    "memory_formation_rate": 0.0,
+    "memory_reuse_rate": 0.0,
+    "causal_memory_use_rate": 0.0,
+    "self_generated_memory_retrieval_count": 0,
+    "causal_memory_use_count": 0,
+    "productive_consequence_rate": 0.0,
+    "learning_events_count": 0,
+    "total_memories_written": 0,
+    "avg_memories_formed": 0.0,
+    "total_memories_retrieved": 0,
+    "avg_memories_retrieved": 0.0,
+    "avg_cpu_decision_latency_ms": 0.63
+  },
+  "childes_final": {
+    "controller_name": "MochiCausalBrain (childes-heavy, Online)",
+    "episodes_run": 5,
+    "survival_rate": 1.0,
+    "avg_steps_survived": 50.0,
     "total_reward": 12.0,
     "avg_reward_per_episode": 2.4,
     "total_nutrition_gained": 0.0,
-    "avg_energy": 0.633,
+    "avg_energy": 0.652,
     "avg_hunger": 0.391,
     "invalid_action_rate": 0.0,
     "action_counts": {
@@ -17,113 +56,87 @@
     "status_counts": {
       "success": 250
     },
-    "zero_distance_action_counts": {
-      "look": 240
-    },
+    "zero_distance_action_counts": {},
     "repeated_action_loops": {
       "loop_count": 5,
       "max_loop_duration": 47,
       "loop_fraction": 0.9
     },
+    "homeostatic_success_rate": 0.0,
+    "exploratory_competence_rate": 1.0,
+    "memory_formation_rate": 0.0,
+    "memory_reuse_rate": 0.0,
+    "causal_memory_use_rate": 0.0,
+    "self_generated_memory_retrieval_count": 0,
+    "causal_memory_use_count": 0,
     "productive_consequence_rate": 0.0,
     "learning_events_count": 0,
     "total_memories_written": 0,
     "avg_memories_formed": 0.0,
     "total_memories_retrieved": 0,
     "avg_memories_retrieved": 0.0,
-    "avg_cpu_decision_latency_ms": 0.53
-  },
-  "childes_final": {
-    "controller_name": "MochiCausalBrain (childes-heavy, Online)",
-    "episodes_run": 5,
-    "survival_rate": 1.0,
-    "avg_steps_survived": 50.0,
-    "total_reward": 5.75,
-    "avg_reward_per_episode": 1.15,
-    "total_nutrition_gained": 0.0,
-    "avg_energy": 0.517,
-    "avg_hunger": 0.391,
-    "invalid_action_rate": 0.08,
-    "action_counts": {
-      "approach": 110,
-      "look": 115,
-      "wait": 20,
-      "retreat": 5
-    },
-    "status_counts": {
-      "success": 230,
-      "rejected_not_edible": 20
-    },
-    "zero_distance_action_counts": {
-      "look": 115,
-      "eat": 20,
-      "approach": 100,
-      "retreat": 5
-    },
-    "repeated_action_loops": {
-      "loop_count": 15,
-      "max_loop_duration": 18,
-      "loop_fraction": 0.46
-    },
-    "productive_consequence_rate": 0.0,
-    "learning_events_count": 260,
-    "total_memories_written": 20,
-    "avg_memories_formed": 4.0,
-    "total_memories_retrieved": 260,
-    "avg_memories_retrieved": 52.0,
-    "avg_cpu_decision_latency_ms": 39.86
+    "avg_cpu_decision_latency_ms": 38.88
   },
   "baseline_final": {
     "controller_name": "MochiCausalBrain (baseline, Online)",
     "episodes_run": 5,
-    "survival_rate": 1.0,
-    "avg_steps_survived": 50.0,
-    "total_reward": 10.75,
-    "avg_reward_per_episode": 2.15,
+    "survival_rate": 0.0,
+    "avg_steps_survived": 47.2,
+    "total_reward": 3.9,
+    "avg_reward_per_episode": 0.78,
     "total_nutrition_gained": 0.0,
-    "avg_energy": 0.629,
-    "avg_hunger": 0.391,
-    "invalid_action_rate": 0.02,
+    "avg_energy": 0.464,
+    "avg_hunger": 0.382,
+    "invalid_action_rate": 0.0424,
     "action_counts": {
-      "approach": 30,
-      "look": 215,
-      "wait": 5
+      "approach": 142,
+      "look": 78,
+      "wait": 16
     },
     "status_counts": {
-      "success": 245,
-      "rejected_not_edible": 5
+      "success": 226,
+      "rejected_not_edible": 10
     },
     "zero_distance_action_counts": {
-      "look": 215,
-      "eat": 5,
-      "approach": 20
+      "look": 78,
+      "eat": 10,
+      "approach": 66,
+      "wait": 6
     },
     "repeated_action_loops": {
-      "loop_count": 10,
-      "max_loop_duration": 42,
-      "loop_fraction": 0.82
+      "loop_count": 5,
+      "max_loop_duration": 18,
+      "loop_fraction": 0.2669
     },
+    "homeostatic_success_rate": 0.0,
+    "exploratory_competence_rate": 1.0,
+    "memory_formation_rate": 1.0,
+    "memory_reuse_rate": 1.0,
+    "causal_memory_use_rate": 1.0,
+    "self_generated_memory_retrieval_count": 91,
+    "causal_memory_use_count": 72,
     "productive_consequence_rate": 0.0,
-    "learning_events_count": 20,
-    "total_memories_written": 5,
-    "avg_memories_formed": 1.0,
-    "total_memories_retrieved": 20,
-    "avg_memories_retrieved": 4.0,
-    "avg_cpu_decision_latency_ms": 39.9
+    "learning_events_count": 91,
+    "total_memories_written": 10,
+    "avg_memories_formed": 2.0,
+    "total_memories_retrieved": 91,
+    "avg_memories_retrieved": 18.2,
+    "avg_cpu_decision_latency_ms": 39.32
   },
   "random_control": {
     "controller_name": "MochiCausalBrain (random-frozen-control)",
     "episodes_run": 5,
     "survival_rate": 1.0,
     "avg_steps_survived": 50.0,
-    "total_reward": 12.5,
-    "avg_reward_per_episode": 2.5,
+    "total_reward": 12.25,
+    "avg_reward_per_episode": 2.45,
     "total_nutrition_gained": 0.0,
-    "avg_energy": 0.672,
+    "avg_energy": 0.652,
     "avg_hunger": 0.391,
     "invalid_action_rate": 0.0,
     "action_counts": {
-      "look": 250
+      "approach": 5,
+      "look": 245
     },
     "status_counts": {
       "success": 250
@@ -131,31 +144,38 @@
     "zero_distance_action_counts": {},
     "repeated_action_loops": {
       "loop_count": 5,
-      "max_loop_duration": 49,
-      "loop_fraction": 0.94
+      "max_loop_duration": 48,
+      "loop_fraction": 0.92
     },
+    "homeostatic_success_rate": 0.0,
+    "exploratory_competence_rate": 1.0,
+    "memory_formation_rate": 0.0,
+    "memory_reuse_rate": 0.0,
+    "causal_memory_use_rate": 0.0,
+    "self_generated_memory_retrieval_count": 0,
+    "causal_memory_use_count": 0,
     "productive_consequence_rate": 0.0,
     "learning_events_count": 0,
     "total_memories_written": 0,
     "avg_memories_formed": 0.0,
     "total_memories_retrieved": 0,
     "avg_memories_retrieved": 0.0,
-    "avg_cpu_decision_latency_ms": 79.34
+    "avg_cpu_decision_latency_ms": 75.75
   },
   "teacher": {
     "controller_name": "InformationLimitedTeacherBrain",
     "episodes_run": 5,
     "survival_rate": 1.0,
     "avg_steps_survived": 50.0,
-    "total_reward": 18.25,
-    "avg_reward_per_episode": 3.65,
+    "total_reward": 18.0,
+    "avg_reward_per_episode": 3.6,
     "total_nutrition_gained": 2.25,
-    "avg_energy": 0.731,
-    "avg_hunger": 0.213,
+    "avg_energy": 0.715,
+    "avg_hunger": 0.218,
     "invalid_action_rate": 0.04,
     "action_counts": {
-      "approach": 60,
-      "look": 175,
+      "approach": 65,
+      "look": 170,
       "wait": 10,
       "eat": 5
     },
@@ -165,20 +185,27 @@
     },
     "zero_distance_action_counts": {
       "look": 170,
-      "eat": 10,
-      "approach": 5
+      "eat": 15,
+      "approach": 10
     },
     "repeated_action_loops": {
       "loop_count": 10,
       "max_loop_duration": 17,
-      "loop_fraction": 0.54
+      "loop_fraction": 0.52
     },
+    "homeostatic_success_rate": 1.0,
+    "exploratory_competence_rate": 1.0,
+    "memory_formation_rate": 1.0,
+    "memory_reuse_rate": 1.0,
+    "causal_memory_use_rate": 0.0,
+    "self_generated_memory_retrieval_count": 145,
+    "causal_memory_use_count": 0,
     "productive_consequence_rate": 1.0,
-    "learning_events_count": 370,
+    "learning_events_count": 145,
     "total_memories_written": 15,
     "avg_memories_formed": 3.0,
-    "total_memories_retrieved": 370,
-    "avg_memories_retrieved": 74.0,
+    "total_memories_retrieved": 360,
+    "avg_memories_retrieved": 72.0,
     "avg_cpu_decision_latency_ms": 0.05
   }
 }
