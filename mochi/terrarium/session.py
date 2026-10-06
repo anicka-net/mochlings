@@ -387,8 +387,10 @@ class TerrariumSession:
             before = TerrariumSaveManager.save_to_dict(
                 self.habitat, self.memory_bank, self.appearance, str(self.checkpoint_path),
                 brain=self.brain, simulation_time=self.simulation_time,
+                is_paused=self.is_paused,
                 speed_multiplier=self.speed_multiplier,
                 time_since_last_cognition=self.time_since_last_cognition,
+                last_applied_player_seq=self.last_applied_player_seq,
             )
             encoded = self.brain.encoder.encode([current_obs])
             input_tensors = {

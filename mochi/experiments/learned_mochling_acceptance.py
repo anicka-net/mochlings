@@ -20,6 +20,7 @@ from transformers import GPT2Config
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
+from mochi.checkpoints import load_stamped_result, metrics_provenance_stamp, save_stamped_result
 from mochi.core.entities import ColorType, ShapeType, create_food, create_obstacle
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
@@ -158,60 +159,79 @@ def train_models(
     return results
 
 
+MVP07A_CHECKPOINT_FILES = {
+    "childes": "childes_mvp07a_bridge.pt",
+    "baseline": "baseline_mvp07a_bridge.pt",
+    "simple_mlp": "simple_mlp_mvp07a.pt",
+}
+
+
 def run_holdout_evaluations(
     models: Dict[str, Any],
     suite: Dict[str, List[GroundingSample]],
     results_dir: str | Path = "research/results/mvp-0.7a",
+    checkpoints_dir: str | Path = "checkpoints/grounding",
     device: str = "cpu",
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
-    """Run comprehensive evaluation on untouched holdouts and compile metrics."""
+    """Run comprehensive evaluation on untouched holdouts and compile metrics.
+
+    Cached metrics are reused only when their provenance stamp matches the
+    current checkpoint bytes, metric semantics version, and suite sizes.
+    """
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
     evaluator = GroundingEvaluator(device=device)
+    ckpt_dir = Path(checkpoints_dir)
+    suite_fingerprint = {name: len(samples) for name, samples in suite.items()}
+
+    def _load_or_eval(key: str, mod: Any) -> Dict[str, Any]:
+        p = res_path / f"{key}_metrics.json"
+        ckpt_file = MVP07A_CHECKPOINT_FILES.get(key) or (
+            f"{key}_bridge.pt" if key.startswith("random_control_seed") else None
+        )
+        stamp = metrics_provenance_stamp(
+            [ckpt_dir / ckpt_file] if ckpt_file else [],
+            model_key=key,
+            suite_sizes=suite_fingerprint,
+        )
+        if not force_recompute:
+            cached = load_stamped_result(p, stamp)
+            if cached is not None:
+                print(f"Loading existing holdout metrics for {key} (stamp verified)...")
+                return cached
+            if p.exists():
+                print(f"Stale cached holdout metrics for {key}; recomputing...")
+        print(f"Evaluating holdouts for {key}...")
+        report = evaluator.run_comprehensive_evaluation(mod, suite, model_name=key)
+        save_stamped_result(p, report, stamp)
+        return report
 
     holdout_reports: Dict[str, Any] = {}
 
     # Evaluate Childes, Baseline, SimpleMLP
-    for key, mod in [
-        ("childes", models["childes"]),
-        ("baseline", models["baseline"]),
-        ("simple_mlp", models["simple_mlp"]),
-    ]:
-        p = res_path / f"{key}_metrics.json"
-        if p.exists() and not force_recompute:
-            print(f"Loading existing holdout metrics for {key}...")
-            with open(p, "r") as f:
-                report = json.load(f)
-        else:
-            print(f"Evaluating holdouts for {key}...")
-            report = evaluator.run_comprehensive_evaluation(mod, suite, model_name=key)
-            with open(p, "w") as f:
-                json.dump(report, f, indent=2)
-        holdout_reports[key] = report
+    for key in ("childes", "baseline", "simple_mlp"):
+        holdout_reports[key] = _load_or_eval(key, models[key])
 
     # Evaluate Random Controls
     rand_reports = []
     for s, rand_brain in models["random_controls"]:
         r_key = f"random_control_seed{s}"
-        p = res_path / f"{r_key}_metrics.json"
-        if p.exists() and not force_recompute:
-            print(f"Loading existing holdout metrics for {r_key}...")
-            with open(p, "r") as f:
-                report = json.load(f)
-        else:
-            print(f"Evaluating holdouts for {r_key}...")
-            report = evaluator.run_comprehensive_evaluation(rand_brain, suite, model_name=r_key)
-            with open(p, "w") as f:
-                json.dump(report, f, indent=2)
-        holdout_reports[r_key] = report
-        rand_reports.append(report)
+        holdout_reports[r_key] = _load_or_eval(r_key, rand_brain)
+        rand_reports.append(holdout_reports[r_key])
 
     agg_path = res_path / "random_control_aggregate_metrics.json"
-    if agg_path.exists() and not force_recompute:
-        with open(agg_path, "r") as f:
-            rand_agg = json.load(f)
-    else:
+    agg_stamp = metrics_provenance_stamp(
+        [ckpt_dir / f"random_control_seed{s}_bridge.pt" for s, _ in models["random_controls"]],
+        model_key="random_control_aggregate",
+        suite_sizes=suite_fingerprint,
+    )
+    rand_agg = None
+    if not force_recompute:
+        rand_agg = load_stamped_result(agg_path, agg_stamp)
+        if rand_agg is None and agg_path.exists():
+            print("Stale cached random-control aggregate; recomputing...")
+    if rand_agg is None:
         test_accs = [r["splits"]["test"]["action_acc"] for r in rand_reports]
         verb_accs = [r["splits"]["test"]["verb_acc"] for r in rand_reports]
         target_accs = [r["splits"]["test"]["target_acc"] for r in rand_reports]
@@ -231,8 +251,7 @@ def run_holdout_evaluations(
             "delta_ablation_mean": round(float(np.mean(delta_abs)), 4),
             "multi_entity_target_acc_mean": round(float(np.mean(multi_targets)), 4),
         }
-        with open(agg_path, "w") as f:
-            json.dump(rand_agg, f, indent=2)
+        save_stamped_result(agg_path, rand_agg, agg_stamp)
 
     holdout_reports["random_control_aggregate"] = rand_agg
     return holdout_reports
@@ -244,16 +263,28 @@ def run_closed_loop_evaluations(
     episodes: int = 10,
     max_steps: int = 50,
     base_seed: int = 100,
+    checkpoints_dir: str | Path = "checkpoints/grounding",
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
     """Run 10-world-seed closed-loop evaluations tracking all strict learning criteria."""
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
     cl_path = res_path / "closed_loop_comparison.json"
-    if cl_path.exists() and not force_recompute:
-        print("Loading existing closed-loop comparison from disk...")
-        with open(cl_path, "r") as f:
-            return json.load(f)
+    ckpt_dir = Path(checkpoints_dir)
+    stamp = metrics_provenance_stamp(
+        [ckpt_dir / fname for fname in MVP07A_CHECKPOINT_FILES.values()]
+        + [ckpt_dir / f"random_control_seed{s}_bridge.pt" for s, _ in models["random_controls"]],
+        episodes=episodes,
+        max_steps=max_steps,
+        base_seed=base_seed,
+    )
+    if not force_recompute:
+        cached = load_stamped_result(cl_path, stamp)
+        if cached is not None:
+            print("Loading existing closed-loop comparison from disk (stamp verified)...")
+            return cached
+        if cl_path.exists():
+            print("Stale cached closed-loop comparison; recomputing...")
 
     closed_eval = ClosedLoopEvaluator(episodes=episodes, max_steps_per_episode=max_steps, base_seed=base_seed)
     cl_results: Dict[str, Any] = {}
@@ -296,8 +327,7 @@ def run_closed_loop_evaluations(
         "loop_fraction_mean": round(float(np.mean([r["repeated_action_loops"]["loop_fraction"] for r in rand_cl_reports])), 3),
     }
 
-    with open(cl_path, "w") as f:
-        json.dump(cl_results, f, indent=2)
+    save_stamped_result(cl_path, cl_results, stamp)
 
     return cl_results
 
@@ -668,6 +698,7 @@ def run_mvp_07a_acceptance_pipeline(
         models=models,
         suite=suite,
         results_dir=results_dir,
+        checkpoints_dir=checkpoints_dir,
         device=device,
         force_recompute=force_retrain,
     )
@@ -680,6 +711,7 @@ def run_mvp_07a_acceptance_pipeline(
         episodes=10,
         max_steps=50,
         base_seed=100,
+        checkpoints_dir=checkpoints_dir,
         force_recompute=force_retrain,
     )
 

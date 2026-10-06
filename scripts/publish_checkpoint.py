@@ -91,6 +91,9 @@ def main() -> int:
             raise ValueError(f"Checkpoint {path} missing required schema keys: {sorted(missing)}")
 
         # Construct validated manifest from payload
+        # supported_verbs: the payload's own top-level vocabulary is authoritative;
+        # metadata is arbitrary extra context and must never override it.
+        supported_verbs_payload = payload.get("supported_verbs")
         manifest = {
             "checkpoint_id": spec.checkpoint_id,
             "filename": spec.filename,
@@ -101,7 +104,11 @@ def main() -> int:
             "format_version": payload.get("format_version", 1.0),
             "supported_verbs": [
                 v.value if hasattr(v, "value") else str(v)
-                for v in payload.get("metadata", {}).get("supported_verbs", spec.action_vocabulary)
+                for v in (
+                    supported_verbs_payload
+                    if supported_verbs_payload is not None
+                    else spec.action_vocabulary
+                )
             ],
         }
 

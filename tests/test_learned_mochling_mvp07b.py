@@ -136,8 +136,10 @@ def test_identical_state_causal_replay_probability_shifts():
     p_eat_ablated = rep["memory_ablated"]["verb_probabilities"].get("eat", 0.0)
     p_eat_cf = rep["counterfactual_memory"]["verb_probabilities"].get("eat", 0.0)
 
-    # Real rejection memory suppresses P(EAT) relative to ablated or positive counterfactual
-    assert p_eat_real <= p_eat_ablated or p_eat_real <= p_eat_cf
+    # Real rejection memory suppresses P(EAT) relative to ablated or positive
+    # counterfactual. Strict inequality: equality is the null (memory has no
+    # effect) and must not confirm causal direction.
+    assert p_eat_real < p_eat_ablated or p_eat_real < p_eat_cf
 
 
 def test_bridge_checkpoint_size_and_freezing():

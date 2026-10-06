@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.brain.base import BrainInterface
 from mochi.core.entities import ColorType, EntityType, ShapeType, create_food, create_obstacle, create_toy
 from mochi.core.geometry import Vec2D
@@ -47,15 +49,15 @@ class BoundaryStateGenerator:
         angle: float = 0.0,
         is_edible: bool = False,
     ) -> PerceivedEntity:
-        rel_x = dist * 1.0  # along x for simplicity or angle
-        rel_y = 0.0
+        rel_x = dist * math.cos(angle)
+        rel_y = dist * math.sin(angle)
         return PerceivedEntity(
             id=eid,
             shape=shape,
             color=color,
             entity_type=EntityType.FOOD if is_edible else EntityType.OBSTACLE,
-            rel_x=rel_x,
-            rel_y=rel_y,
+            rel_x=round(rel_x, 3),
+            rel_y=round(rel_y, 3),
             distance=dist,
             is_edible=is_edible,
             is_movable=False,
@@ -329,7 +331,7 @@ class BoundaryStateGenerator:
                 memories = []
 
             if working is None:
-                working = WorkingInteractionState(contact_state=any(e.distance <= 0.25 for e in entities))
+                working = WorkingInteractionState(contact_state=any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in entities))
             obs = Observation(body_state=body, perceived_entities=entities, working_state=working)
             target_action, teacher_meta = self.teacher.decide(obs, memories)
 
@@ -382,6 +384,8 @@ class RolloutCollector:
         loop_state_count = 0
         rejection_count = 0
 
+        prior_bank = getattr(brain, "memory_bank", None)
+
         for ep in range(episodes):
             seed = self.base_seed + ep
             world = ToyWorld(seed=seed)
@@ -432,7 +436,7 @@ class RolloutCollector:
                     disagreement_count += 1
 
                 nearest_dist = min([e.distance for e in obs.perceived_entities], default=999.0)
-                is_near_zero = nearest_dist <= 0.25
+                is_near_zero = nearest_dist <= DEFAULT_CONTACT_THRESHOLD
                 if is_near_zero:
                     zero_distance_count += 1
 
@@ -498,7 +502,7 @@ class RolloutCollector:
                 # Evolve working interaction state
                 target_id = model_action.target_id or outcome.executed_action.target_id
                 target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
-                is_contact = any(e.distance <= 0.25 for e in new_obs.perceived_entities)
+                is_contact = any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in new_obs.perceived_entities)
                 working_state = update_working_state(
                     current=working_state,
                     proposed_action=model_action,
@@ -521,6 +525,13 @@ class RolloutCollector:
 
                 if obs.body_state.energy <= 0.0:
                     break
+
+        # Restore the brain's own memory bank so collection has no persistent side effect.
+        if hasattr(brain, "memory_bank"):
+            if prior_bank is not None:
+                brain.attach_memory_bank(prior_bank)
+            else:
+                brain.memory_bank = None
 
         stats = {
             "total_rollout_ticks": total_ticks,

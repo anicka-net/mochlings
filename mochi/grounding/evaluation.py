@@ -473,6 +473,8 @@ class GroundingEvaluator:
                 body_state=fatigued_body,
                 perceived_entities=s.observation.perceived_entities,
                 tick=s.observation.tick,
+                working_state=s.observation.working_state,
+                caretaker=s.observation.caretaker,
             )
             fatigued_sample = GroundingSample(
                 sample_id=f"body_cf_{s.sample_id}",
@@ -632,6 +634,8 @@ class GroundingEvaluator:
                 body_state=s.observation.body_state,
                 perceived_entities=shuffled_ents,
                 tick=s.observation.tick,
+                working_state=s.observation.working_state,
+                caretaker=s.observation.caretaker,
             )
             shuffled_sample = GroundingSample(
                 sample_id=f"shuf_{s.sample_id}",
@@ -671,6 +675,8 @@ class GroundingEvaluator:
                 body_state=s.observation.body_state,
                 perceived_entities=scrambled_ents,
                 tick=s.observation.tick,
+                working_state=s.observation.working_state,
+                caretaker=s.observation.caretaker,
             )
             scrambled_sample = GroundingSample(
                 sample_id=f"id_scr_{s.sample_id}",
@@ -709,6 +715,8 @@ class GroundingEvaluator:
                 body_state=s.observation.body_state,
                 perceived_entities=tampered_ents,
                 tick=s.observation.tick,
+                working_state=s.observation.working_state,
+                caretaker=s.observation.caretaker,
             )
             tampered_sample = GroundingSample(
                 sample_id=f"tamper_{s.sample_id}",
@@ -745,10 +753,15 @@ class GroundingEvaluator:
         model.eval()
         obs = sample.observation
         if override_body is not None or override_entities is not None:
+            # Preserve working_state and caretaker: overriding only body or
+            # entities must not silently reset the interaction history, or
+            # sweeps confound the overridden variable with working-state loss.
             obs = Observation(
                 body_state=override_body if override_body is not None else obs.body_state,
                 perceived_entities=override_entities if override_entities is not None else obs.perceived_entities,
                 tick=obs.tick,
+                working_state=obs.working_state,
+                caretaker=obs.caretaker,
             )
 
         mems = override_memories if override_memories is not None else sample.retrieved_memories

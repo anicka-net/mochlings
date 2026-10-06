@@ -156,8 +156,13 @@ class SimpleMLPController(nn.Module, BrainInterface):
             q_key = build_retrieval_key(observation)
             retrieved = self.memory_bank.retrieve(q_key, top_k=self.max_memories)
             mem_list = [e for e, _ in retrieved]
+            # Include outcome so the external harmful-memory gate below can read
+            # it, mirroring MochiCausalBrain.decide's retrieval state.
             self.last_memory_state = {
-                "engrams_retrieved": [{"id": e.id, "sim": sim} for e, sim in retrieved],
+                "engrams_retrieved": [
+                    {"id": e.id, "sim": sim, "action": e.content.action_verb, "outcome": e.content.outcome_delta}
+                    for e, sim in retrieved
+                ],
                 "memory_retrieval_similarity": retrieved[0][1] if retrieved else 0.0,
                 "memory_bank_size": len(self.memory_bank),
             }
