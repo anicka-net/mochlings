@@ -28,10 +28,11 @@ def dataset_main() -> None:
     parser.add_argument("--output-dir", type=str, default="data/grounding", help="Output directory")
     parser.add_argument("--num-train", type=int, default=600, help="Number of training samples")
     parser.add_argument("--num-eval", type=int, default=150, help="Number of eval samples per split")
-    parser.add_argument("--seed", type=int, default=42, help="Master generation seed")
     args = parser.parse_args()
 
-    generator = ProceduralDatasetGenerator(seed=args.seed)
+    # Split seeds are fixed (10001..50001) so the benchmark suite is a canonical,
+    # comparable dataset across regenerations.
+    generator = ProceduralDatasetGenerator(seed=42)
     paths = generator.generate_benchmark_suite(
         output_dir=args.output_dir,
         num_train=args.num_train,

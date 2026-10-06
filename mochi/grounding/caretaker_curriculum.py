@@ -533,7 +533,8 @@ def evaluate_caretaker_metrics(
 
 
 def train_caretaker_bridge(
-    checkpoint_path: str | Path = "checkpoints/grounding/childes_mvp07b_bridge.pt",
+    base_checkpoint_path: str | Path = "checkpoints/grounding/childes_mvp07b_bridge.pt",
+    output_checkpoint_path: str | Path = "checkpoints/grounding/childes_caretaker_bridge.pt",
     model_name: str = "qyxu1994/instanton-childes-heavy",
     epochs: int = 4,
     batch_size: int = 16,
@@ -541,19 +542,26 @@ def train_caretaker_bridge(
     device: str = "cpu",
     seed: int = 42,
 ) -> Tuple[MochiCausalBrain, Dict[str, Any]]:
-    """Train the sensorimotor bridge on caretaker interaction scenarios while preserving existing competencies."""
-    ckpt_path = Path(checkpoint_path)
+    """Train the sensorimotor bridge on caretaker interaction scenarios while preserving existing competencies.
+
+    The base checkpoint is only ever read; the retrained bridge is saved to a
+    separate output path so canonical, hash-pinned artifacts are never
+    overwritten in place.
+    """
+    base_path = Path(base_checkpoint_path)
+    out_path = Path(output_checkpoint_path)
+
     print(f"\n====================================================================")
-    print(f" 🌸 TRAINING CARETAKER EMBODIMENT BRIDGE (MVP-0.8.2) 🌸")
+    print(f" TRAINING CARETAKER EMBODIMENT BRIDGE (MVP-0.8.2)")
     print(f"====================================================================")
 
     # 1. Initialize brain with frozen ancestor
     brain = MochiCausalBrain(model_name, device=device, seed=seed)
 
     # Load existing trained weights if present
-    if ckpt_path.exists():
-        print(f"[+] Loading base bridge checkpoint from {ckpt_path}...")
-        brain.load_bridge_checkpoint(ckpt_path)
+    if base_path.exists():
+        print(f"[+] Loading base bridge checkpoint from {base_path}...")
+        brain.load_bridge_checkpoint(base_path)
 
     # 2. Generate caretaker curriculum samples
     print("[*] Generating balanced caretaker embodiment curriculum...")
@@ -617,8 +625,8 @@ def train_caretaker_bridge(
     assert metrics["touch_soothe_rate"] >= 0.8, "Touch soothe rate too low!"
 
     # 7. Save updated bridge checkpoint
-    print(f"\n[+] Saving updated bridge checkpoint to {ckpt_path}...")
-    brain.save_bridge_checkpoint(ckpt_path, extra_meta=metrics)
+    print(f"\n[+] Saving updated bridge checkpoint to {out_path}...")
+    brain.save_bridge_checkpoint(out_path, extra_meta=metrics)
     print("    Done saving checkpoint.")
 
     return brain, metrics

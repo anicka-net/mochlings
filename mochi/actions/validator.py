@@ -8,6 +8,11 @@ from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.core.entities import Entity
 from mochi.core.geometry import Vec2D
 
+# Canonical contact distance shared by validation, action selection, and
+# working-state updates. Sites that evolve WorkingInteractionState must use
+# the same threshold the validator clamps with.
+DEFAULT_CONTACT_THRESHOLD: float = 0.25
+
 
 class ActionValidator:
     """Validates proposed actions against physical environment affordances."""
@@ -19,7 +24,7 @@ class ActionValidator:
         entities: Dict[str, Entity],
         reach_distance: float,
         view_distance: float,
-        contact_threshold: float = 0.25,
+        contact_threshold: float = DEFAULT_CONTACT_THRESHOLD,
     ) -> Tuple[Action, ActionStatus, str]:
         """Validate an action proposal and clamp invalid actions to safe WAIT.
 

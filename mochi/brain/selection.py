@@ -10,6 +10,7 @@ import torch
 import torch.nn.functional as F
 
 from mochi.actions.schema import Action, ActionVerb
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.perception.observation import Observation, PerceivedEntity
 
 
@@ -55,7 +56,7 @@ class SelectionTelemetry:
 def compute_valid_action_mask(
     observation: Observation,
     verb_list: List[ActionVerb],
-    contact_threshold: float = 0.25,
+    contact_threshold: float = DEFAULT_CONTACT_THRESHOLD,
     reach_distance: float = 1.0,
     is_known_harmful: bool = False,
     supported_verbs: Optional[Collection[ActionVerb]] = None,
@@ -117,7 +118,7 @@ class OrganismActionSelector:
     def __init__(
         self,
         verb_list: List[ActionVerb],
-        contact_threshold: float = 0.25,
+        contact_threshold: float = DEFAULT_CONTACT_THRESHOLD,
         reach_distance: float = 1.0,
         p_base: float = 0.05,
         w_curiosity: float = 0.35,

@@ -6,6 +6,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from mochi.actions.schema import ActionVerb
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.brain.base import BrainInterface
 from mochi.brain.heuristic import HeuristicBrain
 from mochi.memory.bank import EngramMemoryBank
@@ -105,7 +106,11 @@ class ClosedLoopEvaluator:
             in_loop = False
 
             # Learning event tracking state
-            entities_with_written_memories = set()
+            # written_engram_ids holds engram ids (for self-generated retrieval checks);
+            # memorized_target_ids holds the entity ids those engrams are about
+            # (for exploratory-competence checks). The two must not be conflated.
+            written_engram_ids = set()
+            memorized_target_ids = set()
 
             for _ in range(self.max_steps):
                 prev_obs = obs
@@ -113,7 +118,7 @@ class ClosedLoopEvaluator:
 
                 # Check if near zero distance to any entity
                 nearest_dist = min([e.distance for e in obs.perceived_entities], default=999.0)
-                is_near_zero = nearest_dist <= 0.25
+                is_near_zero = nearest_dist <= DEFAULT_CONTACT_THRESHOLD
 
                 t0 = time.perf_counter()
                 proposed = brain.decide(obs)
@@ -126,7 +131,7 @@ class ClosedLoopEvaluator:
 
                 # Track exploratory competence (action on initially un-memorized object)
                 if proposed.verb in (ActionVerb.EAT, ActionVerb.LOOK) and proposed.target_id is not None:
-                    if proposed.target_id not in entities_with_written_memories:
+                    if proposed.target_id not in memorized_target_ids:
                         ep_had_exploration = True
 
                 # Track loop behavior (same action proposed, negligible movement)
@@ -163,7 +168,7 @@ class ClosedLoopEvaluator:
                         retrieved_ids = [m["id"] for m in retrieved]
 
                         # Check if a previously written engram was retrieved
-                        has_self_gen = any(m.get("id") in entities_with_written_memories for m in retrieved)
+                        has_self_gen = any(m.get("id") in written_engram_ids for m in retrieved)
                         if has_self_gen:
                             self_generated_retrievals_total += 1
                             ep_had_memory_reuse = True
@@ -176,8 +181,11 @@ class ClosedLoopEvaluator:
                                 real_v = p_real.get("post_mask_verb_probabilities", p_real.get("verb_probabilities", {}))
                                 abl_v = p_abl.get("post_mask_verb_probabilities", p_abl.get("verb_probabilities", {}))
 
-                                # Verify directional shift appropriate to memory content
-                                ret_details = [m for m in retrieved if m.get("id") in entities_with_written_memories]
+                                # Verify directional shift appropriate to memory content.
+                                # Every criterion compares the real-memory decision against
+                                # the memory-ablated decision on the identical observation:
+                                # an effect with no ablated counterpart does not count.
+                                ret_details = [m for m in retrieved if m.get("id") in written_engram_ids]
                                 is_directional = False
                                 for rd in ret_details:
                                     out = rd.get("outcome", {})
@@ -188,14 +196,12 @@ class ClosedLoopEvaluator:
                                     if nut > 0.0 or rew > 0.5:
                                         # Positive food memory: P(EAT) or P(APPROACH) higher than ablated
                                         if (real_v.get("eat", 0.0) > abl_v.get("eat", 0.0) + 0.02 or
-                                            real_v.get("approach", 0.0) > abl_v.get("approach", 0.0) + 0.02 or
-                                            p_real.get("selected_verb") in ("eat", "approach")):
+                                            real_v.get("approach", 0.0) > abl_v.get("approach", 0.0) + 0.02):
                                             is_directional = True
                                     elif "rejected" in st or rew < 0.0:
                                         # Rejection memory: P(EAT) lower than ablated or target changed
                                         if (real_v.get("eat", 0.0) < abl_v.get("eat", 0.0) - 0.02 or
-                                            p_real.get("selected_target_id") != p_abl.get("selected_target_id") or
-                                            p_real.get("selected_verb") != "eat"):
+                                            p_real.get("selected_target_id") != p_abl.get("selected_target_id")):
                                             is_directional = True
                                     else:
                                         if p_real.get("selected_verb") != p_abl.get("selected_verb"):
@@ -223,7 +229,7 @@ class ClosedLoopEvaluator:
                 # Update working interaction state
                 target_id = proposed.target_id or outcome.executed_action.target_id
                 target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
-                is_contact = any(e.distance <= 0.25 for e in obs.perceived_entities)
+                is_contact = any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in obs.perceived_entities)
                 working_state = update_working_state(
                     current=working_state,
                     proposed_action=proposed,
@@ -257,7 +263,9 @@ class ClosedLoopEvaluator:
                     )
                     if should_write and engram is not None:
                         total_memories_written += 1
-                        entities_with_written_memories.add(engram.id)
+                        written_engram_ids.add(engram.id)
+                        if engram.content.target_id is not None:
+                            memorized_target_ids.add(engram.content.target_id)
                         ep_had_memory_formation = True
 
                 # Track metrics

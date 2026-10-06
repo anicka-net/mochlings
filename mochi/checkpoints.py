@@ -17,6 +17,11 @@ DEFAULT_HF_REPO = "anicka/mochlings"
 DEFAULT_HF_REVISION = "d93f05159c57d62368168e39810e050cde55eff7"
 LATEST_CHECKPOINT_ID = "mvp-0.10"
 
+# Bumped whenever the semantics of cached experiment metrics change (metric
+# definitions, gate criteria, evaluation inputs). Cached result files stamped
+# with an older version are recomputed instead of silently reused.
+METRICS_SEMANTICS_VERSION = "2"
+
 # Upstream ancestor model pinned identities
 DEFAULT_ANCESTOR_REPO = "qyxu1994/instanton-childes-heavy"
 DEFAULT_ANCESTOR_REVISION = "46b523640cdf264b18f0683d71ca9fd8dd40a064"
@@ -77,6 +82,47 @@ def sha256_file(path: str | Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def metrics_provenance_stamp(
+    checkpoint_paths: "list[str | Path]" = (),
+    **extra: Any,
+) -> Dict[str, Any]:
+    """Provenance stamp binding a cached metrics file to its inputs.
+
+    A cached result may only be reused when its stamp matches the stamp computed
+    from the current checkpoints, metric semantics version, and any dataset
+    fingerprints passed as ``extra``.
+    """
+    stamp: Dict[str, Any] = {
+        "metrics_semantics_version": METRICS_SEMANTICS_VERSION,
+        "checkpoint_sha256": {
+            str(Path(p)): sha256_file(p) for p in checkpoint_paths
+        },
+    }
+    stamp.update(extra)
+    return stamp
+
+
+def load_stamped_result(path: str | Path, expected_stamp: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Load a cached JSON result only if its provenance stamp matches exactly."""
+    try:
+        with Path(path).open("r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("provenance") != expected_stamp:
+        return None
+    return data
+
+
+def save_stamped_result(path: str | Path, result: Dict[str, Any], stamp: Dict[str, Any]) -> None:
+    """Persist a metrics result together with its provenance stamp."""
+    payload = dict(result)
+    payload["provenance"] = stamp
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with Path(path).open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
 
 
 def checkpoint_identity(path: str | Path, *, content: Optional[bytes] = None) -> Dict[str, str]:

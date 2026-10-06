@@ -106,14 +106,6 @@ def run_mvp_07_pipeline(
     trainer_baseline_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
     baseline_r1.save_weights(ckpt_path / "baseline_round1.pt")
 
-    # Train Random Frozen Transformer Control (Section 14)
-    print("\nTraining Random Frozen Transformer Control (Round 1)...")
-    rand_config = GPT2Config(vocab_size=50257, n_positions=512, n_embd=512, n_layer=6, n_head=8)
-    random_brain = MochiCausalBrain(config=rand_config, device=device, seed=123)
-    trainer_random = SensorimotorTrainer(random_brain, lr=1e-3)
-    trainer_random.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
-    random_brain.save_weights(ckpt_path / "random_transformer_control.pt")
-
     # =========================================================================
     # ROUND 2: Second Rollout Collection & Final Aggregation
     # =========================================================================
@@ -145,6 +137,16 @@ def run_mvp_07_pipeline(
     trainer_baseline_f = SensorimotorTrainer(baseline_final, lr=1e-3)
     trainer_baseline_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
     baseline_final.save_weights(ckpt_path / "baseline_online_final.pt")
+
+    # Train Random Frozen Transformer Control on the SAME final dataset as the
+    # other finals, so any gap vs them is attributable to the random backbone
+    # rather than to a smaller training set.
+    print("\nTraining Random Frozen Transformer Control (Round 2, final dataset)...")
+    rand_config = GPT2Config(vocab_size=50257, n_positions=512, n_embd=512, n_layer=6, n_head=8)
+    random_brain = MochiCausalBrain(config=rand_config, device=device, seed=123)
+    trainer_random = SensorimotorTrainer(random_brain, lr=1e-3)
+    trainer_random.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    random_brain.save_weights(ckpt_path / "random_transformer_control.pt")
 
     # =========================================================================
     # COMPREHENSIVE EVALUATION ON UNTOUCHED HOLDOUTS & CLOSED LOOP
