@@ -48,7 +48,12 @@ from mochi.grounding.evaluation import GroundingEvaluator
 from mochi.grounding.rollout import BoundaryStateGenerator, RolloutCollector
 from mochi.logging.schema import StepRecord
 from mochi.memory.bank import EngramMemoryBank
-from mochi.memory.engram import Engram, EngramContent, EngramMetadata
+from mochi.memory.engram import (
+    Engram,
+    EngramContent,
+    EngramMetadata,
+    build_perceptual_features,
+)
 from mochi.perception.observation import Observation, PerceivedEntity
 from mochi.perception.working_state import WorkingInteractionState
 from mochi.sim.world import ToyWorld
@@ -456,3 +461,160 @@ def test_stamped_result_cache_round_trip_and_staleness(tmp_path):
     corrupt = tmp_path / "corrupt.json"
     corrupt.write_text("{not json")
     assert load_stamped_result(corrupt, stamp_v1) is None
+
+
+# ---------------------------------------------------------------------------
+# Historical checkpoint loaders
+# ---------------------------------------------------------------------------
+
+
+def _mlp_historical_state(model: SimpleMLPController, layout: str) -> dict:
+    """Build a synthetic historical MLP state dict from a current-schema model.
+
+    layout '205': 5 verbs, working block present (drop PUSH columns only).
+    layout '184': 5 verbs, no working block (drop PUSH columns and working).
+    """
+    sd = {k: v.clone() for k, v in model.state_dict().items()}
+    w = sd["backbone.0.weight"]
+    working_start = 4 + model.max_entities * 11
+
+    if layout == "184":
+        w = torch.cat([w[:, :working_start], w[:, working_start + model.working_dim :]], dim=1)
+
+    # Drop the PUSH column of each 24-dim memory chunk (local index 19).
+    chunks = []
+    for c in range(model.max_memories):
+        start = (w.shape[1] - model.max_memories * 24) + c * 24
+        chunks.append(w[:, start:start + 19])
+        chunks.append(w[:, start + 20:start + 24])
+    prefix = w[:, : w.shape[1] - model.max_memories * 24]
+    sd["backbone.0.weight"] = torch.cat([prefix] + chunks, dim=1)
+
+    sd["verb_head.weight"] = torch.cat(
+        [sd["verb_head.weight"][:4], sd["verb_head.weight"][5:]], dim=0
+    )
+    sd["verb_head.bias"] = torch.cat([sd["verb_head.bias"][:4], sd["verb_head.bias"][5:]], dim=0)
+    return sd
+
+
+@pytest.mark.parametrize("layout", ["205", "184"])
+def test_mlp_legacy_loader_migrates_both_layouts(tmp_path, layout):
+    """Migrated historical weights must reproduce the current model on PUSH-free inputs."""
+    reference = SimpleMLPController(device="cpu", seed=11)
+    ref_sd = {k: v.clone() for k, v in reference.state_dict().items()}
+
+    hist_path = tmp_path / f"hist_{layout}.pt"
+    torch.save({"state_dict": _mlp_historical_state(reference, layout)}, hist_path)
+
+    loaded = SimpleMLPController(device="cpu", seed=99)
+    loaded.load_legacy_checkpoint(hist_path)
+
+    # PUSH is sentinel-suppressed after migration.
+    ent = PerceivedEntity(
+        id="e1", shape=ShapeType.STAR, color=ColorType.GREEN,
+        entity_type=EntityType.TOY, rel_x=0.5, rel_y=0.0, distance=0.5,
+        is_edible=False, is_movable=True, is_inspectable=True,
+    )
+    obs = Observation(
+        body_state=BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.5),
+        perceived_entities=[ent],
+    )
+    batch = loaded.encoder.encode([obs])
+    b, e, w, m = loaded._build_features_from_encoded(batch, None)
+    vl_loaded, tl_loaded = loaded.forward(b, e, w, m)
+
+    reference.load_state_dict(ref_sd)
+    b2, e2, w2, m2 = reference._build_features_from_encoded(batch, None)
+    vl_ref, tl_ref = reference.forward(b2, e2, w2, m2)
+
+    assert torch.equal(vl_loaded[:, [0, 1, 2, 3, 5]], vl_ref[:, [0, 1, 2, 3, 5]])
+    assert torch.equal(tl_loaded, tl_ref)
+    assert vl_loaded[0, 4].item() == pytest.approx(-10000.0)
+    assert float(torch.softmax(vl_loaded[0], dim=-1)[4]) == pytest.approx(0.0)
+
+    # Unrecognized layout must raise.
+    bad = SimpleMLPController(device="cpu", seed=3)
+    bad_path = tmp_path / "bad.pt"
+    sd_bad = _mlp_historical_state(bad, "205")
+    sd_bad["backbone.0.weight"] = sd_bad["backbone.0.weight"][:, :-1]
+    torch.save({"state_dict": sd_bad}, bad_path)
+    with pytest.raises(ValueError):
+        loaded.load_legacy_checkpoint(bad_path)
+
+
+def test_causal_historical_loader_migrates_and_preserves_behavior(tmp_path):
+    """Historical 5-verb bridge must load, drop PUSH, and match on PUSH-free memories."""
+    from transformers import GPT2Config
+
+    from mochi.brain.causal import MochiCausalBrain, load_historical_bridge_checkpoint
+
+    config = GPT2Config(vocab_size=100, n_positions=64, n_embd=32, n_layer=2, n_head=4)
+    reference = MochiCausalBrain(config=config, device="cpu", seed=7)
+    ref_modules = {name: {k: v.clone() for k, v in getattr(reference, name).state_dict().items()}
+                  for name in ("body_projector", "entity_projector", "memory_projector",
+                               "verb_head", "target_query_proj", "target_entity_proj")}
+
+    payload = dict(ref_modules)
+    payload["action_query_embed"] = reference.action_query_embed.data.clone()
+    payload["null_target_logit"] = reference.null_target_logit.data.clone()
+    payload["ancestor_model_name"] = "custom-config"
+    payload["ancestor_hash"] = "irrelevant-for-custom-config"
+
+    # Historical memory projector consumed 23-dim content (drop the PUSH column).
+    mp = payload["memory_projector"]
+    payload["memory_projector"] = {
+        "proj.weight": torch.cat([mp["proj.weight"][:, :19], mp["proj.weight"][:, 20:]], dim=1),
+        "proj.bias": mp["proj.bias"],
+        "norm.weight": mp["norm.weight"],
+        "norm.bias": mp["norm.bias"],
+        "memory_type_embed": mp["memory_type_embed"],
+    }
+    # Historical verb head had 5 rows (drop PUSH).
+    vh = payload["verb_head"]
+    payload["verb_head"] = {
+        "weight": torch.cat([vh["weight"][:4], vh["weight"][5:]], dim=0),
+        "bias": torch.cat([vh["bias"][:4], vh["bias"][5:]], dim=0),
+    }
+    hist_path = tmp_path / "hist_bridge.pt"
+    torch.save(payload, hist_path)
+
+    loaded = MochiCausalBrain(config=config, device="cpu", seed=7)
+    load_historical_bridge_checkpoint(loaded, hist_path)
+
+    assert ActionVerb.PUSH not in loaded.supported_verbs
+
+    ent = PerceivedEntity(
+        id="e1", shape=ShapeType.STAR, color=ColorType.GREEN,
+        entity_type=EntityType.TOY, rel_x=0.5, rel_y=0.0, distance=0.5,
+        is_edible=False, is_movable=True, is_inspectable=True,
+    )
+    obs = Observation(
+        body_state=BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.5),
+        perceived_entities=[ent],
+    )
+    mem = Engram.create(
+        key=[0.1] * 15,
+        content=EngramContent(
+            perceptual_features=build_perceptual_features(ent),
+            body_state_before={"energy": 0.5, "hunger": 0.8, "fatigue": 0.1, "curiosity": 0.5},
+            action_verb="eat",
+            outcome_delta={"delta_energy": 0.3, "delta_hunger": -0.6, "reward": 1.0},
+            target_id="e1",
+        ),
+        metadata=EngramMetadata(timestamp=0, salience=0.9, strength=1.0),
+        engram_id="eng_t",
+    )
+
+    batch = loaded.encoder.encode([obs])
+    mem_embeds, mem_mask = loaded.memory_projector.project_engrams([[mem]], max_memories=4, device="cpu")
+    vl_loaded, tl_loaded, _ = loaded.forward_prefix_and_text(batch, memory_embeds=mem_embeds, memory_mask=mem_mask)
+
+    for name, mod_sd in ref_modules.items():
+        getattr(reference, name).load_state_dict(mod_sd)
+    mem_embeds_r, mem_mask_r = reference.memory_projector.project_engrams([[mem]], max_memories=4, device="cpu")
+    vl_ref, tl_ref, _ = reference.forward_prefix_and_text(batch, memory_embeds=mem_embeds_r, memory_mask=mem_mask_r)
+
+    shared = [0, 1, 2, 3, 5]
+    assert torch.allclose(vl_loaded[:, shared], vl_ref[:, shared], atol=1e-6)
+    assert vl_loaded[0, 4].item() == pytest.approx(-10000.0)
+    assert torch.allclose(tl_loaded, tl_ref, atol=1e-6)

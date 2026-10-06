@@ -362,3 +362,68 @@ class SimpleMLPController(nn.Module, BrainInterface):
             raise ValueError(f"Invalid baseline checkpoint format in {filepath}: expected dictionary with 'state_dict'.")
         self.load_state_dict(data["state_dict"])
         self.eval()
+
+    def load_legacy_checkpoint(self, filepath: str | Path) -> None:
+        """Load a historical checkpoint for re-measurement.
+
+        Historical checkpoints predate the 6-verb vocabulary (and, in the
+        oldest layout, the 21-dim working-state block):
+
+        - ``in_dim - 4``: 5 verbs, 23-dim engram content, working block present;
+        - ``in_dim - 25``: 5 verbs, 23-dim engram content, no working block.
+
+        Migration mirrors the causal-brain loader: a zero PUSH column is
+        inserted at verb index 4 of each 23-dim memory chunk, a sentinel PUSH
+        row (weight zero, bias -10000) is inserted in the verb head, and a
+        missing working block is filled with zero columns. Checkpoints already
+        matching the current schema are loaded untouched.
+        """
+        data = torch.load(filepath, map_location=self.device, weights_only=True)
+        if not isinstance(data, dict) or "state_dict" not in data:
+            raise ValueError(f"Invalid baseline checkpoint format in {filepath}: expected dictionary with 'state_dict'.")
+        sd = dict(data["state_dict"])
+
+        first_weight = sd["backbone.0.weight"]
+        dim = first_weight.shape[1]
+        n_verbs_old = sd["verb_head.weight"].shape[0]
+
+        if dim == self.in_dim and n_verbs_old == len(self.verb_list):
+            self.load_state_dict(sd)
+            self.eval()
+            return
+
+        mem_offset = dim - self.max_memories * 23
+        missing_working = dim == self.in_dim - 25
+        expected_mem_offset = 4 + self.max_entities * 11 + (0 if missing_working else self.working_dim)
+        if not (
+            n_verbs_old == len(self.verb_list) - 1
+            and dim in (self.in_dim - 4, self.in_dim - 25)
+            and mem_offset == expected_mem_offset
+        ):
+            raise ValueError(
+                f"Unrecognized historical MLP layout in {filepath}: input {dim}, verbs {n_verbs_old}"
+            )
+
+        rows = [first_weight[:, :mem_offset]]
+        for chunk in range(self.max_memories):
+            start = mem_offset + chunk * 23
+            rows.append(first_weight[:, start:start + 19])
+            rows.append(torch.zeros(first_weight.shape[0], 1))
+            rows.append(first_weight[:, start + 19:start + 23])
+        sd["backbone.0.weight"] = torch.cat(rows, dim=1)
+
+        if missing_working:
+            sd["backbone.0.weight"] = torch.cat(
+                [sd["backbone.0.weight"][:, :4 + self.max_entities * 11],
+                 torch.zeros(first_weight.shape[0], self.working_dim),
+                 sd["backbone.0.weight"][:, 4 + self.max_entities * 11:]],
+                dim=1,
+            )
+
+        vh_w = sd["verb_head.weight"]
+        vh_b = sd["verb_head.bias"]
+        sd["verb_head.weight"] = torch.cat((vh_w[:4], torch.zeros_like(vh_w[:1]), vh_w[4:]), dim=0)
+        sd["verb_head.bias"] = torch.cat((vh_b[:4], torch.full_like(vh_b[:1], -10000.0), vh_b[4:]), dim=0)
+
+        self.load_state_dict(sd)
+        self.eval()

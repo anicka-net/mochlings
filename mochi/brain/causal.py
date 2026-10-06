@@ -741,6 +741,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.checkpoint_identity = None
         self.to(self.device)
 
+
     def get_ancestor_hash(self) -> str:
         """Compute or return cached sha256 hash of frozen ancestor weights for provenance verification."""
         if self._cached_ancestor_hash is not None:
@@ -953,3 +954,88 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "memory_min_similarity": self.memory_min_similarity,
         }
         return summary
+
+
+def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Path) -> None:
+    """Load a historical bridge checkpoint for re-measurement or data collection.
+
+    Historical artifacts (pre-caretaker/pre-working-state era, 5-verb
+    vocabulary) carry no ``ancestor_revision`` and cannot pass the strict
+    production loader, which refuses to invent revisions for unpublished
+    artifacts. This loader keeps every check that can still be made honestly:
+
+    - ``ancestor_model_name`` must match the live brain's ancestor;
+    - ``ancestor_hash`` must match the live ancestor's computed hash
+      (historical payloads may store the full 64-char digest while
+      ``get_ancestor_hash`` returns its 16-char prefix);
+    - every present module is applied via strict ``load_state_dict`` (key and
+      shape mismatches raise);
+    - the historical 5-verb -> 6-verb migrations (PUSH row sentinel and the
+      23-dim memory-content column) replicate ``load_bridge_checkpoint``.
+
+    Modules absent from the artifact (``working_projector``,
+    ``caretaker_projector``, ``speech_query_embed``) stay at their seeded
+    initialization. For artifacts that predate those prefix tokens this is a
+    layout port, not a faithful re-instantiation: the current architecture
+    always emits working and caretaker tokens, shifting all later positions.
+    Measured behavior therefore differs from the artifact's native era; use
+    only for re-measurement, comparison, or rollout collection where the
+    positional drift is acceptable and documented.
+    """
+    state = torch.load(Path(path), map_location="cpu", weights_only=True)
+    if not isinstance(state, dict) or not state:
+        raise ValueError(f"Invalid historical bridge checkpoint: {path}")
+
+    expected_name = state.get("ancestor_model_name")
+    if expected_name != brain.model_name:
+        raise ValueError(
+            f"Historical checkpoint ancestor mismatch for {path}: {expected_name!r} != {brain.model_name!r}"
+        )
+    if brain.model_name != "custom-config":
+        stored_hash = str(state.get("ancestor_hash", ""))
+        live_hash = brain.get_ancestor_hash()
+        if stored_hash != live_hash and not stored_hash.startswith(live_hash):
+            raise ValueError(
+                f"Historical checkpoint ancestor hash mismatch for {path}: {stored_hash!r} vs {live_hash!r}"
+            )
+
+    # 5-verb -> 6-verb migrations, mirroring load_bridge_checkpoint.
+    mp = dict(state.get("memory_projector", {}))
+    old_mp = mp.get("proj.weight")
+    if isinstance(old_mp, torch.Tensor) and old_mp.shape[1] == 23:
+        mp["proj.weight"] = torch.cat((old_mp[:, :19], torch.zeros_like(old_mp[:, :1]), old_mp[:, 19:]), dim=1)
+        state["memory_projector"] = mp
+
+    vh = dict(state.get("verb_head", {}))
+    historical = isinstance(vh.get("weight"), torch.Tensor) and vh["weight"].shape[0] == 5
+    if historical:
+        vh["weight"] = torch.cat((vh["weight"][:4], torch.zeros_like(vh["weight"][:1]), vh["weight"][4:]), dim=0)
+        vh["bias"] = torch.cat((vh["bias"][:4], torch.full_like(vh["bias"][:1], -10000), vh["bias"][4:]), dim=0)
+        state["verb_head"] = vh
+
+    supported_verbs = state.get("supported_verbs")
+    if supported_verbs is None:
+        supported_verbs = [v.value for v in ActionVerb if not historical or v != ActionVerb.PUSH]
+
+    legacy_modules = (
+        "body_projector", "entity_projector", "caretaker_projector", "working_projector",
+        "memory_projector", "verb_head", "target_query_proj", "target_entity_proj",
+    )
+    present = [m for m in legacy_modules if m in state]
+    missing = [m for m in legacy_modules if m not in state]
+    print(
+        f"[historical-load] {Path(path).name}: 5-verb-era={historical}, "
+        f"modules filled from seeded init: {missing or 'none'}"
+    )
+
+    for mod_name in present:
+        getattr(brain, mod_name).load_state_dict(state[mod_name])
+
+    with torch.no_grad():
+        for p_name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
+            if p_name in state:
+                getattr(brain, p_name).copy_(state[p_name])
+
+    brain.supported_verbs = [ActionVerb(v) for v in supported_verbs]
+    brain.has_speech_query = "speech_query_embed" in state and state.get("has_speech_query", True)
+    brain.eval()
