@@ -641,8 +641,15 @@ def run_canonical_acceptance_trace(
 
     # Render markdown summary
     trace_md_path = res_path / "learned_mochling_trace.md"
+    # The legacy profile keeps the historical MVP-0.7b title so regeneration
+    # of the frozen 0.7b evidence stays byte-identical; other dynamics
+    # profiles are labelled with their own profile name.
+    if dynamics == "legacy":
+        trace_title = "MVP-0.7b Learned Mochling Acceptance Trace"
+    else:
+        trace_title = f"MVP Learned Mochling Acceptance Trace (world dynamics: {dynamics})"
     with open(trace_md_path, "w") as f:
-        f.write("# MVP-0.7b Learned Mochling Acceptance Trace\n\n")
+        f.write(f"# {trace_title}\n\n")
         f.write(f"**Gate Status:** {'PASSED' if gate_passed else 'FAILED'}\n\n")
         f.write("### Acceptance Criteria\n")
         for crit, val in report["criteria"].items():

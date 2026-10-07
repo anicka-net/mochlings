@@ -18,7 +18,70 @@ def test_cli_defaults_to_20hz_physics_and_latest_checkpoint():
     args = parse_args([])
     assert args.tick_rate == 20.0
     assert args.checkpoint is None
-    assert args.checkpoint_id == "mvp-0.11"
+    assert args.checkpoint_id == "mvp-0.10"
+
+
+def test_default_checkpoint_resolves_from_empty_checkout(tmp_path):
+    """The distributed default must be obtainable from a fresh installation.
+
+    The default id must point at a catalogued checkpoint with a real pinned
+    Hub revision (an unpublished "pending-publication" artifact would break
+    the ordinary launch path), and resolving it from an empty root must
+    request exactly that pinned revision and install the downloaded bytes.
+    """
+    import hashlib
+
+    from mochi.checkpoints import LATEST_CHECKPOINT_ID
+
+    spec = CHECKPOINT_CATALOG[LATEST_CHECKPOINT_ID]
+    assert spec.hf_commit != "pending-publication"
+    assert len(spec.hf_commit) == 40 and all(c in "0123456789abcdef" for c in spec.hf_commit)
+
+    payload = b"published-default-checkpoint-bytes"
+    payload_digest = hashlib.sha256(payload).hexdigest()
+    requests: list[dict] = []
+
+    def fake_download(**kwargs):
+        requests.append(dict(kwargs))
+        source = tmp_path / "hub_source.pt"
+        source.write_bytes(payload)
+        return str(source)
+
+    orig_spec = CHECKPOINT_CATALOG[LATEST_CHECKPOINT_ID]
+    patched = CheckpointSpec(
+        checkpoint_id=orig_spec.checkpoint_id,
+        hf_repo=orig_spec.hf_repo,
+        hf_commit=orig_spec.hf_commit,
+        filename=orig_spec.filename,
+        expected_sha256=payload_digest,
+        expected_ancestor_repo=orig_spec.expected_ancestor_repo,
+        expected_ancestor_revision=orig_spec.expected_ancestor_revision,
+        expected_ancestor_hash=orig_spec.expected_ancestor_hash,
+        schema_version=orig_spec.schema_version,
+        action_vocabulary=orig_spec.action_vocabulary,
+        local_path=orig_spec.local_path,
+        description=orig_spec.description,
+    )
+    import pytest as _pytest
+
+    with _pytest.MonkeyPatch.context() as mp:
+        mp.setitem(CHECKPOINT_CATALOG, LATEST_CHECKPOINT_ID, patched)
+        resolved = resolve_checkpoint(
+            checkpoint_id=LATEST_CHECKPOINT_ID,
+            repo_root=tmp_path,
+            allow_download=True,
+            download_fn=fake_download,
+        )
+
+    assert resolved == tmp_path / spec.local_path
+    assert resolved.read_bytes() == payload
+    assert requests == [
+        {
+            "repo_id": spec.hf_repo,
+            "filename": spec.filename,
+            "revision": spec.hf_commit,
+        }
+    ]
 
 
 def test_explicit_missing_checkpoint_never_falls_back(tmp_path):

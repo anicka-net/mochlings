@@ -1,4 +1,4 @@
-# MVP-0.7b Learned Mochling Acceptance Trace
+# MVP Learned Mochling Acceptance Trace (world dynamics: mvp-0.11)
 
 **Gate Status:** PASSED
 

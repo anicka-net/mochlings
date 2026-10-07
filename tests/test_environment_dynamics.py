@@ -220,6 +220,27 @@ class TestSeededLayouts:
             for e in world.entities.values():
                 assert world.creature_pos.distance_to(e.position) >= 1.5
 
+    def test_cramped_world_raises_instead_of_violating_distances(self):
+        """Placement exhaustion must fail loudly, not return an invalid position.
+
+        Regression for the review finding that a 6x6 world silently produced
+        a 0.19m creature distance and 0.36m entity-pair distance after the
+        50-attempt search gave up.
+        """
+        with pytest.raises(ValueError, match="Cannot place 'food_"):
+            ToyWorld(seed=42, width=6, height=6, dynamics="mvp-0.11")
+
+    def test_placement_invariants_hold_across_many_default_worlds(self):
+        """No default-size world may ever violate the declared minimums."""
+        for seed in range(50):
+            world = ToyWorld(seed=seed, dynamics="mvp-0.11")
+            positions = [e.position for e in world.entities.values()]
+            for pos in positions:
+                assert world.creature_pos.distance_to(pos) >= 1.5
+            for i, a in enumerate(positions):
+                for b in positions[i + 1 :]:
+                    assert a.distance_to(b) >= 1.0
+
 
 class TestSerialization:
     def test_to_dict_records_profile_and_seen_ids(self):

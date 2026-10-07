@@ -437,3 +437,198 @@ new configuration fingerprint instead of silently reusing them.
    full CPU suite and isolated Godot validation. GLM branch incorporation
    is a fast-forward to the reviewed input, preserving its entire history;
    the authorized final push/merge SHA is recorded in PR #4.
+
+## Round 4 — MVP-0.11 milestone review (codex-mvp011-review.md)
+
+Review verdict: REQUEST CHANGES (0 Critical / 1 High / 4 Medium / 1 Low).
+Reviewed head: `86dd2d0`. The reviewer independently reproduced every
+substantive recorded result (closed-loop for all three controllers,
+acceptance trace, caretaker/language metrics, suite 271 passed / 4 xfailed).
+All six findings are addressed below with executed evidence.
+
+### Finding 1 (High) — default launch requires an unpublished checkpoint
+
+Status: FIXED.
+
+`LATEST_CHECKPOINT_ID` is reverted to `mvp-0.10` with an explanatory comment;
+the mvp-0.11 entry stays catalogued with `hf_commit="pending-publication"`
+(download fails closed). New regression
+`test_default_checkpoint_resolves_from_empty_checkout` resolves the default
+from an EMPTY root, asserts the pinned revision is a real 40-hex commit (not
+`pending-publication`), and asserts the downloader received exactly
+`{repo_id, filename, revision}`. The CLI-default assertion returns to
+`mvp-0.10`.
+
+```
+$ .venv/bin/python -m pytest tests/terrarium/test_checkpoint_resolution.py -q
+..............                                                           [100%]
+14 passed in 3.50s
+```
+
+### Finding 2 (Medium) — full pipeline cannot reuse its own baseline artifact
+
+Status: FIXED.
+
+`train_mvp011_models` now loads a cached `baseline_mvp011_bridge.pt` via
+`load_historical_bridge_checkpoint` (same handling as the 0.7b baseline in
+`rerun_evaluations.py`; the loader keeps the single-read snapshot, digest,
+ancestor-hash, and preflight-before-mutate checks, and the log confirms no
+migration and no seeded module filling for this current-layout payload). The
+cached childes path additionally recovers training provenance from the
+artifact's recorded `metadata.base_checkpoint_sha256` and refuses to proceed
+if it disagrees with the current base artifact's digest. New executed test
+`test_cached_pipeline_loads_all_three_saved_artifacts` runs the reviewer's
+exact scenario against the real saved artifacts:
+
+```
+$ HF_HUB_OFFLINE=1 .venv/bin/python - <<'PY'
+from mochi.experiments.mvp011_pipeline import train_mvp011_models
+models, meta = train_mvp011_models([], [], epochs=0, force_retrain=False)
+PY
+--- Loading Existing Childes-Heavy Checkpoint (childes_mvp011_bridge.pt) ---
+--- Loading Existing Baseline Checkpoint (baseline_mvp011_bridge.pt) ---
+[historical-load] baseline_mvp011_bridge.pt: 5-verb-era=False, modules filled from seeded init: none, identity invalidated (layout port)
+--- Loading Existing SimpleMLP Checkpoint (simple_mlp_mvp011.pt) ---
+loaded keys: ['baseline', 'childes', 'simple_mlp']
+training_meta: {'childes': {'base_checkpoint_sha256': '768e476750af3b449ab6739a9801883f29f66532535b6f8ccc9c1c7fc59cb922', 'training_run': 'cached_artifact'}}
+CACHED PATH OK
+```
+
+### Finding 3 (Medium) — caretaker regression depends on leftover memory
+
+Status: FIXED.
+
+`evaluate_mvp011_caretaker_language` now defines the state contract in code:
+an empty episodic bank is attached for the measurement and the caller's bank
+is restored in `finally`; the metrics JSON records `evaluation_state` with
+the contract. Executed reproduction of the reviewer's state table (same
+verified checkpoint, seed 777):
+
+```
+cold-1 (fresh brain):            delta=0.9502 resp=1.000
+bank after acceptance trace:     4
+cold-2 (after acceptance trace): delta=0.9502 resp=1.000   <- order-independent
+caller bank restored:           4
+warm raw (no contract):          delta=0.5285 resp=0.825   <- the confound is real
+```
+
+cold-1/cold-2 match the reviewer's independent fresh-brain measurement
+(0.9502 / 100.0%) exactly. The committed
+`research/results/mvp-0.11/caretaker_language_metrics.json` was regenerated
+under the cold contract (thresholds still pass). New tests
+`test_caretaker_regression_uses_cold_empty_bank_and_restores_caller_state`
+and `..._restores_state_on_evaluator_failure` verify the contract and the
+failure path with a stub brain (bank empty during evaluation, caller bank
+restored even when the evaluator raises).
+
+### Finding 4 (Medium) — rerun leaves a stale successful summary
+
+Status: FIXED.
+
+`rerun_evaluations.py` gains `sync_011_summary(results_dir, acceptance,
+caretaker)`, called at the end of `rerun_011`: it refreshes `gate_passed`,
+`criteria`, and `caretaker_language_regression_passed` from the freshly
+recomputed reports, preserves historical fields, and records the refresh in
+`summary["remeasured"]`. Executed pass-to-fail regression
+(`test_rerun_summary_sync_flips_pass_to_fail`):
+
+```
+$ .venv/bin/python -m pytest tests/test_mvp011_pipeline.py -q
+...........                                                             [100%]
+11 passed in 4.53s
+```
+
+(with the summary fixture starting `gate_passed: true` and the recomputed
+reports failing; the test asserts the summary flips to false while
+`training` provenance is preserved). The committed summary was also synced
+from the current reports:
+
+```
+summary: gate=True caretaker=True remeasured=rerun_evaluations RERUN_ONLY=011
+```
+
+### Finding 5 (Medium) — comparison claim too strong
+
+Status: FIXED (wording only, no new training).
+
+`research/milestones/mvp-0.11-environment-dynamics.md` §3.2 now states the
+descriptive result in the reviewer's terms ("In this run, the continued
+Childes controller survived 9/10 ... compared with 4/10 ... and 2/10 ..."),
+explicitly names the unmatched prior training (MVP-0.10 supervised bridge on
+a different pretrained ancestor vs fresh controllers), states that
+backbone/pretraining/supervision are not held constant, and states that a
+same-ancestor continuation ablation would be required for any causal claim
+about the training procedure.
+
+### Finding 6 (Low) — seeded spawn fallback violates distance constraints
+
+Status: FIXED.
+
+`_spawn_seeded_layout._sample_position` now raises a clear `ValueError`
+naming the entity, world size, and constraints instead of returning the last
+rejected position. Executed:
+
+```
+$ .venv/bin/python -m pytest tests/test_environment_dynamics.py -q
+......................                                                  [100%]
+22 passed in 1.17s
+```
+
+including the reviewer's exact scenario
+(`ToyWorld(seed=42, width=6, height=6, dynamics="mvp-0.11")` now raises
+`ValueError: Cannot place 'food_...`) and a new sweep asserting the 1.5 m /
+1.0 m invariants hold across 50 default-size seeded worlds.
+
+### Documentation cleanup observations (not numbered findings)
+
+Status: FIXED.
+
+- Milestone report suite count corrected (264 -> 271, now 278 with the new
+  regression tests) and "byte-for-byte" limited to legacy stepping behavior,
+  noting the additive `to_dict()` logging keys.
+- `learned_mochling_trace.md` title is now profile-aware: legacy keeps the
+  historical "MVP-0.7b" title (frozen evidence regenerates identically);
+  the mvp-0.11 trace is titled "MVP Learned Mochling Acceptance Trace (world
+  dynamics: mvp-0.11)". The committed trace was regenerated and its JSON
+  verified bit-identical to the committed record:
+
+```
+gate: True
+title: # MVP Learned Mochling Acceptance Trace (world dynamics: mvp-0.11)
+regenerated trace JSON identical to committed record
+```
+
+- §3.4 and §5 of the milestone report updated for the cold-contract
+  caretaker numbers and the reverted default checkpoint.
+
+### Full-suite evidence
+
+```
+$ .venv/bin/python -m pytest tests -q
+278 passed, 4 xfailed in 38.18s
+```
+
+No pytest warnings. The four xfails remain the strict historical MVP-0.7a
+acceptance failures.
+
+### Final self-check
+
+1. Not verified by running code: the empty-checkout default resolution test
+   uses a stub downloader (real Hub fetch would need network and the real
+   published bytes; the test verifies the request contract and the installed
+   artifact instead). Everything else was executed and pasted above.
+2. Every claim corresponds to the diff (`mochi/checkpoints.py`,
+   `mochi/experiments/mvp011_pipeline.py`, `mochi/experiments/mvp07b_pipeline.py`,
+   `mochi/sim/world.py`, `scripts/rerun_evaluations.py`, the milestone
+   report, the mvp-0.11 result files, and the three test files) or to a
+   pasted command output above.
+3. The review's merge-gate/test-gap list is covered: (1) empty-checkout
+   default resolution + default kept on the published checkpoint; (2)
+   executed cached full-pipeline load with the real saved baseline and
+   research-loader alignment; (3) caretaker state contract with restoration
+   including the failure path, order-independence verified by execution;
+   (4) pass-to-fail summary sync regression; (5) narrowed claim wording and
+   exhausted-placement error. No retraining, no offline-holdout
+   recomputation beyond what is shown, and no HF publication were
+   performed; the reviewer's executed reproductions of the training-era
+   results remain valid.

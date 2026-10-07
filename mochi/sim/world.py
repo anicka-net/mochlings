@@ -141,22 +141,29 @@ class ToyWorld:
         toy_shapes = (ShapeType.STAR, ShapeType.SQUARE)
         occupied: List[Vec2D] = []
 
-        def _sample_position() -> Vec2D:
+        def _sample_position(kind: str) -> Vec2D:
+            last_pos: Optional[Vec2D] = None
             for _ in range(50):
                 pos = Vec2D(
                     self.rng.uniform(2.0, self.width - 2.0),
                     self.rng.uniform(2.0, self.height - 2.0),
                 )
+                last_pos = pos
                 if pos.distance_to(self.creature_pos) < 1.5:
                     continue
                 if any(pos.distance_to(other) < 1.0 for other in occupied):
                     continue
                 return pos
-            return pos
+            raise ValueError(
+                f"Cannot place '{kind}' in a {self.width}x{self.height} world: no valid "
+                f"position found after 50 attempts (need >=1.5m from creature and "
+                f">=1.0m from {len(occupied)} existing entities). Reduce the entity "
+                "counts or enlarge the world."
+            )
 
         num_food = self.rng.randint(2, 4)
         for i in range(1, num_food + 1):
-            pos = _sample_position()
+            pos = _sample_position(f"food_{i}")
             occupied.append(pos)
             self.entities[f"food_{i}"] = create_food(
                 entity_id=f"food_{i}",
@@ -169,7 +176,7 @@ class ToyWorld:
 
         num_toy = self.rng.randint(1, 3)
         for i in range(1, num_toy + 1):
-            pos = _sample_position()
+            pos = _sample_position(f"toy_{i}")
             occupied.append(pos)
             self.entities[f"toy_{i}"] = create_toy(
                 entity_id=f"toy_{i}",
@@ -181,7 +188,7 @@ class ToyWorld:
 
         num_obs = self.rng.randint(1, 2)
         for i in range(1, num_obs + 1):
-            pos = _sample_position()
+            pos = _sample_position(f"obs_{i}")
             occupied.append(pos)
             self.entities[f"obs_{i}"] = create_obstacle(
                 entity_id=f"obs_{i}",
