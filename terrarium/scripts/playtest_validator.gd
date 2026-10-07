@@ -129,8 +129,8 @@ func _run_playtest() -> void:
 	assert(terr.held_entity_id == "red_berry", "Held entity is not red_berry!")
 	print("    [+] Successfully picked up red_berry (is_dragging=true, held_id=%s)" % terr.held_entity_id)
 
-	# Drag to Position B (7.0, 5.0)
-	var pos_b := Vector2(7.0, 5.0)
+	# Drag to Position B (settles on Level 1 nursery shelf at y=8.0 in layered habitat, or 7.0, 5.0 in flat)
+	var pos_b := Vector2(10.0, 8.0) if terr.habitat_profile == "layered_habitat" else Vector2(7.0, 5.0)
 	var screen_b: Vector2 = terr.sim_to_screen(pos_b)
 	print("    Dragging to Position B: %s (screen: %s)..." % [pos_b, screen_b])
 
@@ -434,6 +434,56 @@ func _run_playtest() -> void:
 	assert(got_speech, "Mochling failed to produce speech response to caretaker input!")
 	print("    [PASS] Caretaker dialogue input and prefix-conditioned Mochling response verified.")
 	await _save_screenshot("playtest_9_dialogue_protocol.png")
+
+	# =========================================================================
+	# TEST 10: Layered Habitat Topology, Scrolling Camera, & Reconnection
+	# =========================================================================
+	print("\n--- TEST 10: Layered Habitat Topology, Scrolling Camera, & Reconnection ---")
+	if terr.habitat_profile == "layered_habitat":
+		assert(terr.world_bounds.x == 36.0 and terr.world_bounds.y == 14.0, "Expected 36x14 layered habitat bounds!")
+		print("    [+] Authoritative 36x14 layered habitat bounds confirmed.")
+
+		# Test camera tracking when creature moves eastward
+		var old_scroll: float = terr.camera_scroll_x
+		moch.target_sim_pos = Vector2(25.0, 3.5)
+		for _f in range(30):
+			await process_frame
+			OS.delay_msec(20)
+
+		print("    Camera scroll before: %.1f px, after: %.1f px" % [old_scroll, terr.camera_scroll_x])
+		assert(terr.camera_scroll_x > 100.0, "Camera did not follow Mochling eastward!")
+		print("    [+] Camera scroll tracked creature across horizontal habitat.")
+
+		# Verify coordinate mapping invertibility while camera is scrolled
+		var test_sim := Vector2(22.0, 3.5)
+		var test_screen: Vector2 = terr.sim_to_screen(test_sim)
+		var back_sim: Vector2 = terr.screen_to_sim(test_screen)
+		assert(test_sim.distance_to(back_sim) < 0.05, "Coordinate transform failed round-trip under camera scroll!")
+		print("    [+] Coordinate transform is exact under camera scroll.")
+		await _save_screenshot("playtest_10_layered_camera_scrolled.png")
+
+	# Verify wandering mote stimulus
+	var found_mote := false
+	for e in terr.entities_data:
+		if str(e.get("id", "")) == "wandering_mote":
+			found_mote = true
+			break
+	assert(found_mote, "wandering_mote entity not found in habitat!")
+	print("    [+] Ethereal wandering mote stimulus verified.")
+
+	# Verify network reconnect
+	print("    Testing socket reconnect...")
+	net._tcp.disconnect_from_host()
+	net._connected = false
+	var reconnected := false
+	for _wait in range(60):
+		await process_frame
+		if net._connected:
+			reconnected = true
+			break
+		OS.delay_msec(50)
+	assert(reconnected, "Failed to reconnect to server after disconnect!")
+	print("    [+] Clean reconnection confirmed.")
 
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")

@@ -45,11 +45,17 @@ def main():
                                        cwd=output,env=env,capture_output=True,text=True,timeout=15)
                 print(framing.stdout+framing.stderr,flush=True)
                 if framing.returncode: return framing.returncode
-                result=subprocess.run(['godot','--path',str(output/'terrarium'),'-s','res://scripts/playtest_validator.gd'],
-                                      cwd=output,env=env,capture_output=True,text=True,timeout=60)
-                (output/'validator.log').write_text(result.stdout+result.stderr)
-                print(result.stdout+result.stderr,flush=True)
-                return result.returncode
+                try:
+                    result=subprocess.run(['godot','--path',str(output/'terrarium'),'-s','res://scripts/playtest_validator.gd'],
+                                          cwd=output,env=env,capture_output=True,text=True,timeout=120)
+                    (output/'validator.log').write_text(result.stdout+result.stderr)
+                    print(result.stdout+result.stderr,flush=True)
+                    return result.returncode
+                except subprocess.TimeoutExpired as exc:
+                    out = str(exc.stdout or "") + str(exc.stderr or "")
+                    (output/'validator.log').write_text(out)
+                    print("TIMEOUT output:\n" + out, flush=True)
+                    raise
     finally:
         for process in (server,display):
             if process is not None and process.poll() is None:
