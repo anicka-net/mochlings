@@ -7,7 +7,7 @@
 **Trained Bridge Checkpoint:** `checkpoints/grounding/childes_mvp011_bridge.pt`  
 **Base Checkpoint:** `childes_mvp010_bridge.pt` (sha256 `768e4767…`, verified before training)  
 **World Dynamics Profile:** `mvp-0.11`  
-**HF Publication:** Pending (catalogued locally; Hub upload gated on explicit approval)
+**HF Publication:** Published at commit `df4a18ac71a883885fd43cb77e7b423c2cd2f164` (`anicka/mochlings`)
 
 ---
 
@@ -182,8 +182,8 @@ thresholds pass under the contract.
   profiles either.
 - **Terrarium runtime untouched:** MVP-0.11 changes `ToyWorld` only.
   `TerrariumHabitat` already implements event novelty; its game feel is
-  unchanged, and the terrarium keeps resolving `LATEST_CHECKPOINT_ID` (still
-  the published `mvp-0.10`) until the mvp-0.11 artifact is published.
+  unchanged. After the authorized publication the terrarium now resolves
+  `LATEST_CHECKPOINT_ID` to the published mvp-0.11 bridge.
 
 ## 5. Checkpoint Catalog & Publication
 
@@ -193,14 +193,15 @@ New catalog entry `mvp-0.11` (schema `1.1`, 6-action vocabulary):
   `03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb`
 - Comparison artifacts (not catalogued): `baseline_mvp011_bridge.pt`,
   `simple_mlp_mvp011.pt`
-- `LATEST_CHECKPOINT_ID` remains `mvp-0.10` until the authorized Hub
-  publication completes: the distributed default must always point at a
-  published, fetchable artifact, and the mvp-0.11 Hub revision is still
-  `pending-publication`. Promotion of the default happens together with the
-  publish, not before it.
-- The Hub commit field is `pending-publication`: local verification succeeds,
-  download fails closed until the gated `scripts/publish_checkpoint.py` run
-  replaces it with the real commit.
+- `LATEST_CHECKPOINT_ID` is now `mvp-0.11`. The promotion happened together
+  with the authorized publication, not before it: the atomic Hub commit was
+  recorded first and the default was switched only afterwards. `mvp-0.10`
+  remains catalogued as an immutable historical artifact.
+- Published atomically to `anicka/mochlings` at commit
+  `df4a18ac71a883885fd43cb77e7b423c2cd2f164` (checkpoint + manifest + model
+  card). The downloaded artifact was independently re-verified: its SHA-256
+  matches both the catalogue entry and the uploaded manifest
+  (`03b754aa…`).
 
 ## 6. Reproducibility
 
