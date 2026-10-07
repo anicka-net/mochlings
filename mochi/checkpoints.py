@@ -15,11 +15,9 @@ from typing import Callable, Optional, Tuple, Dict, Any
 
 DEFAULT_HF_REPO = "anicka/mochlings"
 DEFAULT_HF_REVISION = "d93f05159c57d62368168e39810e050cde55eff7"
-# The distributed default stays on the latest PUBLISHED checkpoint. mvp-0.11
-# is catalogued but its Hub revision is still "pending-publication"; the
-# default is promoted only after the authorized atomic publication records
-# the immutable release commit.
-LATEST_CHECKPOINT_ID = "mvp-0.10"
+# The distributed default. Promoted to mvp-0.11 only after its atomic Hub
+# publication completed and the immutable release commit was recorded.
+LATEST_CHECKPOINT_ID = "mvp-0.11"
 
 # Bumped whenever the semantics of cached experiment metrics change (metric
 # definitions, gate criteria, evaluation inputs). Cached result files stamped
@@ -80,10 +78,7 @@ CHECKPOINT_CATALOG: Dict[str, CheckpointSpec] = {
     "mvp-0.11": CheckpointSpec(
         checkpoint_id="mvp-0.11",
         hf_repo="anicka/mochlings",
-        # Not yet published to the Hugging Face Hub. The catalogued artifact is
-        # the local file below; a download attempt fails closed until the
-        # gated publish replaces this pending revision with the real commit.
-        hf_commit="pending-publication",
+        hf_commit="df4a18ac71a883885fd43cb77e7b423c2cd2f164",
         filename="childes_mvp011_bridge.pt",
         expected_sha256="03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
         expected_ancestor_repo="qyxu1994/instanton-childes-heavy",

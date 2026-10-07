@@ -18,7 +18,7 @@ def test_cli_defaults_to_20hz_physics_and_latest_checkpoint():
     args = parse_args([])
     assert args.tick_rate == 20.0
     assert args.checkpoint is None
-    assert args.checkpoint_id == "mvp-0.10"
+    assert args.checkpoint_id == "mvp-0.11"
 
 
 def test_default_checkpoint_resolves_from_empty_checkout(tmp_path):

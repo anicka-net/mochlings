@@ -739,3 +739,62 @@ regression, which loads the 27M ancestor and runs two 40-trial evaluators.
    isolated copies + no-write assertion) — done; (3) descriptive wording,
    released mvp-0.10 default, and current checkpoint bytes are preserved
    untouched in this commit.
+
+## Round 6 — authorized MVP-0.11 publication and default promotion
+
+User-authorized ("go for both") after the re-review. No review findings
+were open at this point; this records the gated release actions.
+
+### 1. Atomic Hub publication
+
+```
+$ HF_TOKEN=$(cat ~/.hf-token) .venv/bin/python scripts/publish_checkpoint.py --checkpoint-id mvp-0.11
+Validated mvp-0.11: childes_mvp011_bridge.pt (sha256=03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb)
+ ✅ ATOMIC RELEASE SUCCESSFUL
+    Repository: anicka/mochlings
+    Commit SHA: df4a18ac71a883885fd43cb77e7b423c2cd2f164
+    Operations: 3 files staged and committed atomically
+```
+
+The uploaded manifest records checkpoint id, filename, sha256, ancestor
+model/hash, and the payload's own 6-verb vocabulary. The published artifact
+was independently re-downloaded from the pinned revision and its SHA-256
+verified against both the catalogue and the manifest (executed above:
+`HUB ARTIFACT VERIFIED`).
+
+### 2. Default promotion
+
+`mvp-0.11` catalogue `hf_commit` is now the immutable release commit
+`df4a18ac71a883885fd43cb77e7b423c2cd2f164` and `LATEST_CHECKPOINT_ID` is
+`mvp-0.11`. The CLI-default and empty-checkout resolution tests follow the
+catalogue. Executed live end-to-end resolution of the default from a
+genuinely empty root (real Hub download, not a stub):
+
+```
+resolved: /tmp/.../checkpoints/grounding/childes_mvp011_bridge.pt
+sha256: 03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb
+provenance sidecar: True
+EMPTY-ROOT DEFAULT RESOLUTION OK (live Hub download, digest verified)
+```
+
+### Full-suite evidence
+
+```
+$ .venv/bin/python -m pytest tests -q
+279 passed, 4 xfailed in 71.11s (0:01:11)
+```
+
+No pytest warnings. The four xfails remain the strict historical MVP-0.7a
+acceptance failures. Milestone report §5, the header, and the terrarium
+note now record the published commit and the promoted default.
+
+### Final self-check
+
+1. Nothing unverified: publication, Hub re-download verification, and the
+   live empty-root default resolution were all executed and pasted above.
+2. Every claim corresponds to the diff (`mochi/checkpoints.py`,
+   `tests/terrarium/test_checkpoint_resolution.py`, the milestone report)
+   or to pasted output.
+3. The original review's distribution concern is closed by construction:
+   the default now points at an immutable published revision, verified by a
+   real download, not only by a stubbed transport.
