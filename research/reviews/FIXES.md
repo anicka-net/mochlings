@@ -632,3 +632,110 @@ acceptance failures.
    recomputation beyond what is shown, and no HF publication were
    performed; the reviewer's executed reproductions of the training-era
    results remain valid.
+
+## Round 5 — MVP-0.11 re-review (codex-mvp011-rereview.md)
+
+Review verdict: REQUEST CHANGES (0 Critical / 0 High / 1 Medium / 1 Low).
+Reviewed head: `ab186f9`. Five of the six original findings closed; this
+round closes the remaining two.
+
+### Re-review finding 1 (Medium) — caretaker state contract incomplete
+(dialogue context not isolated; None bank not restored)
+
+Status: FIXED.
+
+`evaluate_mvp011_caretaker_language` now snapshots BOTH the caller's bank
+reference (including `None`) and the caller's `context.token_ids` list,
+installs an empty bank AND clears the dialogue context for the evaluation,
+and restores both in `finally` unconditionally (the `if prior_bank is not
+None` condition is gone, so an originally absent bank is restored as absent
+on success and on evaluator failure). The recorded `evaluation_state` field
+now states the full contract
+(`caller_state_restored: memory_bank_and_dialogue_context_including_absent_bank`).
+
+New tests:
+
+- Stub tests run with both an existing bank and `bank=None`, asserting the
+  bank is empty and the context is empty during both evaluators, and the
+  caller's exact bank object and context tokens are restored — including
+  when the evaluator raises
+  (`test_caretaker_regression_uses_cold_state_and_restores_caller_state`,
+  `test_caretaker_regression_restores_state_on_evaluator_failure`).
+- A real-brain order-independence regression
+  (`test_caretaker_regression_is_dialogue_order_independent_real_brain`)
+  reproduces the re-review's dialogue condition against the actual
+  checkpoint: the brain holds the legitimate frame "Caretaker: red\nMochi:"
+  (10 tokens via the real tokenizer) and no attached bank. Executed:
+
+```
+$ .venv/bin/python -m pytest tests/test_mvp011_pipeline.py -q
+............                                                           [100%]
+12 passed in 43.20s
+```
+
+The test asserts the cold metrics (+0.9502 delta, 100% responsiveness,
+100% touch-soothe — vs. the re-review's retained-dialogue 0.4819 / 100% /
+5% without the contract), the dialogue tokens intact afterwards, and
+`memory_bank is None` afterwards. RNG behavior is unchanged, per the
+re-review.
+
+The committed `caretaker_language_metrics.json` was regenerated under the
+completed contract (same cold numbers; new `evaluation_state` record):
+
+```
+delta=0.9502 resp=1.000 touch=1.000 thresholds=True
+evaluation_state: {'memory_bank': 'empty_cold_start',
+ 'dialogue_context': 'cleared_during_evaluation',
+ 'caller_state_restored': 'memory_bank_and_dialogue_context_including_absent_bank',
+ 'note': 'checkpoint-only retention; independent of preceding experiments'}
+```
+
+### Re-review finding 2 (Low) — cached-artifact test creates checkpoints
+when prerequisites are missing
+
+Status: FIXED.
+
+`test_cached_pipeline_loads_all_three_saved_artifacts` now:
+
+1. checks ALL THREE saved artifacts (`childes_mvp011_bridge.pt`,
+   `baseline_mvp011_bridge.pt`, `simple_mlp_mvp011.pt`) plus the base
+   checkpoint, and skips with an explicit prerequisite message naming what is
+   missing (an ordinary state on a machine holding only the published base);
+2. runs against isolated copies in `tmp_path`
+   (`checkpoints_dir=tmp_path`), so the repository's
+   `checkpoints/grounding` can never receive files from this test;
+3. asserts the file set in `tmp_path` is unchanged after the call — the
+   fresh-training branch can never be entered silently.
+
+Executed in the suite run below. The re-review's redirected-empty-directory
+scenario now skips instead of creating `baseline_mvp011_bridge.pt`,
+`childes_mvp011_bridge.pt`, and `simple_mlp_mvp011.pt`.
+
+### Full-suite evidence
+
+```
+$ .venv/bin/python -m pytest tests -q
+279 passed, 4 xfailed in 83.14s (0:01:23)
+```
+
+No pytest warnings. The four xfails remain the strict historical MVP-0.7a
+acceptance failures. Suite runtime grew ~45s from the real-brain dialogue
+regression, which loads the 27M ancestor and runs two 40-trial evaluators.
+
+### Final self-check
+
+1. Nothing is CHANGED-UNVERIFIED: both fixes were verified by executed
+   regressions, including the real-checkpoint dialogue condition from the
+   re-review's own reproduction table. No training, no closed-loop or
+   holdout recomputation, and no HF publication were performed or needed;
+   the re-review confirms those recorded results remain valid on this head.
+2. Every claim corresponds to the diff
+   (`mochi/experiments/mvp011_pipeline.py`,
+   `tests/test_mvp011_pipeline.py`, the milestone report §3.4, and the
+   regenerated `caretaker_language_metrics.json`) or to pasted output above.
+3. The re-review's merge gate: (1) dialogue + bank isolation with None
+   restoration and executed success/failure regressions — done and pasted;
+   (2) cached-load regression harmless when artifacts are absent (skip +
+   isolated copies + no-write assertion) — done; (3) descriptive wording,
+   released mvp-0.10 default, and current checkpoint bytes are preserved
+   untouched in this commit.
