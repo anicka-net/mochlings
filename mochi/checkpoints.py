@@ -15,7 +15,7 @@ from typing import Callable, Optional, Tuple, Dict, Any
 
 DEFAULT_HF_REPO = "anicka/mochlings"
 DEFAULT_HF_REVISION = "d93f05159c57d62368168e39810e050cde55eff7"
-LATEST_CHECKPOINT_ID = "mvp-0.10"
+LATEST_CHECKPOINT_ID = "mvp-0.11"
 
 # Bumped whenever the semantics of cached experiment metrics change (metric
 # definitions, gate criteria, evaluation inputs). Cached result files stamped
@@ -72,6 +72,23 @@ CHECKPOINT_CATALOG: Dict[str, CheckpointSpec] = {
         action_vocabulary=("look", "approach", "retreat", "eat", "push", "wait"),
         local_path="checkpoints/grounding/childes_mvp010_bridge.pt",
         description="MVP-0.10 caretaker + PUSH + language-conditioned motor bridge (6-action)",
+    ),
+    "mvp-0.11": CheckpointSpec(
+        checkpoint_id="mvp-0.11",
+        hf_repo="anicka/mochlings",
+        # Not yet published to the Hugging Face Hub. The catalogued artifact is
+        # the local file below; a download attempt fails closed until the
+        # gated publish replaces this pending revision with the real commit.
+        hf_commit="pending-publication",
+        filename="childes_mvp011_bridge.pt",
+        expected_sha256="03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+        expected_ancestor_repo="qyxu1994/instanton-childes-heavy",
+        expected_ancestor_revision="46b523640cdf264b18f0683d71ca9fd8dd40a064",
+        expected_ancestor_hash="a46ef8a6c119f733",
+        schema_version="1.1",
+        action_vocabulary=("look", "approach", "retreat", "eat", "push", "wait"),
+        local_path="checkpoints/grounding/childes_mvp011_bridge.pt",
+        description="MVP-0.11 environment-dynamics bridge (6-action; event-based novelty, need-modulated reward)",
     ),
 }
 

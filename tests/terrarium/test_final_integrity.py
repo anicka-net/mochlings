@@ -23,7 +23,7 @@ def brains():
 
 
 def test_cross_checkpoint_save_rejected_without_mutation(brains, tmp_path):
-    a, b = brains
+    a, b = brains[:2]
     a.reset_world(); b.reset_world(seed=99)
     a.habitat.tick = 17
     path = tmp_path / 'save.json'
@@ -130,7 +130,7 @@ def test_missing_ancestor_identity_rejected(brains, tmp_path):
 
 
 def test_real_artifact_substitution_local_and_remote(brains, tmp_path):
-    a,b=brains
+    a,b=brains[:2]
     target=tmp_path/CHECKPOINT_CATALOG['mvp-0.10'].local_path
     target.parent.mkdir(parents=True)
     target.write_bytes(a.checkpoint_path.read_bytes())

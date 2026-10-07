@@ -69,10 +69,12 @@ class ClosedLoopEvaluator:
         episodes: int = 5,
         max_steps_per_episode: int = 50,
         base_seed: int = 100,
+        world_dynamics: str = "legacy",
     ) -> None:
         self.episodes = episodes
         self.max_steps = max_steps_per_episode
         self.base_seed = base_seed
+        self.world_dynamics = world_dynamics
 
     def evaluate_controller(
         self,
@@ -111,7 +113,7 @@ class ClosedLoopEvaluator:
 
         for ep in range(self.episodes):
             seed = self.base_seed + ep
-            world = ToyWorld(seed=seed)
+            world = ToyWorld(seed=seed, dynamics=self.world_dynamics)
 
             # Ensure memory bank is fresh per episode
             if attach_memory_bank and hasattr(brain, "attach_memory_bank"):
