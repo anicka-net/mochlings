@@ -104,7 +104,7 @@ def run_demo(save_path: str = "saves/demo_session.json", seed: int = 42) -> bool
     assert fresh_session.habitat.entities["red_berry"].affordances.nutrition == saved_berry_nutrition, "Nutrition altered!"
     assert fresh_session.appearance.head_scale == 1.35, "Appearance not restored into live session!"
     assert len(fresh_session.memory_bank) >= 1, "Memory bank not restored!"
-    print("[+] All state restored with 100% exact fidelity (nutrition, appearance, timing, engrams)!")
+    print("[+] Checked restored nutrition, appearance, timing, and engram fields.")
 
     # 6. Step with Restored Memory — Observe Retrieval
     print("\n[*] Stepping restored session to observe memory retrieval...")

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.brain.base import BrainInterface
 from mochi.core.entities import ColorType, EntityType, ShapeType, create_food, create_obstacle, create_toy
 from mochi.core.geometry import Vec2D
@@ -47,15 +49,15 @@ class BoundaryStateGenerator:
         angle: float = 0.0,
         is_edible: bool = False,
     ) -> PerceivedEntity:
-        rel_x = dist * 1.0  # along x for simplicity or angle
-        rel_y = 0.0
+        rel_x = dist * math.cos(angle)
+        rel_y = dist * math.sin(angle)
         return PerceivedEntity(
             id=eid,
             shape=shape,
             color=color,
             entity_type=EntityType.FOOD if is_edible else EntityType.OBSTACLE,
-            rel_x=rel_x,
-            rel_y=rel_y,
+            rel_x=round(rel_x, 3),
+            rel_y=round(rel_y, 3),
             distance=dist,
             is_edible=is_edible,
             is_movable=False,
@@ -329,7 +331,7 @@ class BoundaryStateGenerator:
                 memories = []
 
             if working is None:
-                working = WorkingInteractionState(contact_state=any(e.distance <= 0.25 for e in entities))
+                working = WorkingInteractionState(contact_state=any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in entities))
             obs = Observation(body_state=body, perceived_entities=entities, working_state=working)
             target_action, teacher_meta = self.teacher.decide(obs, memories)
 
@@ -382,145 +384,157 @@ class RolloutCollector:
         loop_state_count = 0
         rejection_count = 0
 
-        for ep in range(episodes):
-            seed = self.base_seed + ep
-            world = ToyWorld(seed=seed)
-            bank = EngramMemoryBank(capacity=50)
-            if hasattr(brain, "attach_memory_bank"):
-                brain.attach_memory_bank(bank)
+        prior_bank = getattr(brain, "memory_bank", None)
 
-            obs = world.reset(seed=seed)
-            if hasattr(brain, "reset"):
-                brain.reset(seed=seed)
-            self.teacher.reset()
+        try:
+            for ep in range(episodes):
+                seed = self.base_seed + ep
+                world = ToyWorld(seed=seed)
+                bank = EngramMemoryBank(capacity=50)
+                if hasattr(brain, "attach_memory_bank"):
+                    brain.attach_memory_bank(bank)
 
-            prev_action = None
-            prev_pos = None
-            working_state = WorkingInteractionState()
-            obs = Observation(
-                body_state=obs.body_state,
-                perceived_entities=obs.perceived_entities,
-                attended_target_id=obs.attended_target_id,
-                tick=obs.tick,
-                working_state=working_state,
-            )
+                obs = world.reset(seed=seed)
+                if hasattr(brain, "reset"):
+                    brain.reset(seed=seed)
+                self.teacher.reset()
 
-            for step in range(max_steps):
-                total_ticks += 1
-                prev_obs = obs
-                body_snapshot = obs.body_state.to_dict()
-
-                # 1. Retrieve legitimate memories
-                retrieved_mems: List[Engram] = []
-                if bank and len(bank) > 0:
-                    q_key = build_retrieval_key(obs)
-                    retrieved = bank.retrieve(q_key, top_k=4)
-                    retrieved_mems = [e for e, _ in retrieved]
-
-                # 2. Query Teacher under legitimate information state
-                teacher_action, teacher_meta = self.teacher.decide(obs, memories=retrieved_mems)
-
-                # 3. Query Model under test
-                model_action = brain.decide(obs)
-
-                # 4. Check priority conditions
-                is_disagreement = (
-                    model_action.verb != teacher_action.verb
-                    or model_action.target_id != teacher_action.target_id
-                )
-                if is_disagreement:
-                    disagreement_count += 1
-
-                nearest_dist = min([e.distance for e in obs.perceived_entities], default=999.0)
-                is_near_zero = nearest_dist <= 0.25
-                if is_near_zero:
-                    zero_distance_count += 1
-
-                curr_pos = (world.creature_pos.x, world.creature_pos.y)
-                pos_disp = (
-                    abs(curr_pos[0] - prev_pos[0]) + abs(curr_pos[1] - prev_pos[1])
-                    if prev_pos is not None
-                    else 999.0
-                )
-                is_looping = (
-                    prev_action is not None
-                    and model_action.verb == prev_action.verb
-                    and model_action.target_id == prev_action.target_id
-                    and pos_disp < 0.02
-                )
-                if is_looping:
-                    loop_state_count += 1
-
-                # Decide whether to retain this state
-                should_retain = (
-                    (is_disagreement or not disagreement_only)
-                    or is_near_zero
-                    or is_looping
-                )
-
-                if should_retain:
-                    enc_batch = self.encoder.encode([obs])
-                    slots = enc_batch.slot_to_entity_id[0]
-                    target_slot = 0
-                    if teacher_action.target_id is not None and teacher_action.target_id in slots:
-                        target_slot = slots.index(teacher_action.target_id) + 1
-
-                    sample = GroundingSample(
-                        sample_id=f"rollout_ep{ep}_step{step}",
-                        curriculum_family="rollout_disagreement" if is_disagreement else "rollout_visited",
-                        world_seed=seed,
-                        observation=obs,
-                        retrieved_memories=retrieved_mems,
-                        target_verb=teacher_action.verb,
-                        target_slot=target_slot,
-                        target_id=teacher_action.target_id,
-                        teacher_reason=teacher_meta.get("reason", ""),
-                    )
-                    collected_samples.append(sample)
-
-                # 5. Step world with model's actual proposed action (true on-policy distribution)
-                new_obs, outcome, deltas = world.step(model_action)
-                if outcome.status != ActionStatus.SUCCESS:
-                    rejection_count += 1
-
-                # 6. Form episodic memories canonically
-                process_experience(
-                    observation_before=prev_obs,
-                    proposed_action=model_action,
-                    executed_action=outcome.executed_action,
-                    outcome=outcome,
-                    deltas=deltas,
-                    body_state_after=new_obs.body_state,
-                    memory_bank=bank,
-                    tick=world.tick - 1,
-                )
-
-                # Evolve working interaction state
-                target_id = model_action.target_id or outcome.executed_action.target_id
-                target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
-                is_contact = any(e.distance <= 0.25 for e in new_obs.perceived_entities)
-                working_state = update_working_state(
-                    current=working_state,
-                    proposed_action=model_action,
-                    executed_action=outcome.executed_action,
-                    outcome_status=outcome.status,
-                    target_entity=target_entity,
-                    is_at_contact=is_contact,
-                )
-
+                prev_action = None
+                prev_pos = None
+                working_state = WorkingInteractionState()
                 obs = Observation(
-                    body_state=new_obs.body_state,
-                    perceived_entities=new_obs.perceived_entities,
-                    attended_target_id=new_obs.attended_target_id,
-                    tick=new_obs.tick,
+                    body_state=obs.body_state,
+                    perceived_entities=obs.perceived_entities,
+                    attended_target_id=obs.attended_target_id,
+                    tick=obs.tick,
                     working_state=working_state,
                 )
 
-                prev_action = model_action
-                prev_pos = curr_pos
+                for step in range(max_steps):
+                    total_ticks += 1
+                    prev_obs = obs
+                    body_snapshot = obs.body_state.to_dict()
 
-                if obs.body_state.energy <= 0.0:
-                    break
+                    # 1. Retrieve legitimate memories
+                    retrieved_mems: List[Engram] = []
+                    if bank and len(bank) > 0:
+                        q_key = build_retrieval_key(obs)
+                        retrieved = bank.retrieve(q_key, top_k=4)
+                        retrieved_mems = [e for e, _ in retrieved]
+
+                    # 2. Query Teacher under legitimate information state
+                    teacher_action, teacher_meta = self.teacher.decide(obs, memories=retrieved_mems)
+
+                    # 3. Query Model under test
+                    model_action = brain.decide(obs)
+
+                    # 4. Check priority conditions
+                    is_disagreement = (
+                        model_action.verb != teacher_action.verb
+                        or model_action.target_id != teacher_action.target_id
+                    )
+                    if is_disagreement:
+                        disagreement_count += 1
+
+                    nearest_dist = min([e.distance for e in obs.perceived_entities], default=999.0)
+                    is_near_zero = nearest_dist <= DEFAULT_CONTACT_THRESHOLD
+                    if is_near_zero:
+                        zero_distance_count += 1
+
+                    curr_pos = (world.creature_pos.x, world.creature_pos.y)
+                    pos_disp = (
+                        abs(curr_pos[0] - prev_pos[0]) + abs(curr_pos[1] - prev_pos[1])
+                        if prev_pos is not None
+                        else 999.0
+                    )
+                    is_looping = (
+                        prev_action is not None
+                        and model_action.verb == prev_action.verb
+                        and model_action.target_id == prev_action.target_id
+                        and pos_disp < 0.02
+                    )
+                    if is_looping:
+                        loop_state_count += 1
+
+                    # Decide whether to retain this state
+                    should_retain = (
+                        (is_disagreement or not disagreement_only)
+                        or is_near_zero
+                        or is_looping
+                    )
+
+                    if should_retain:
+                        enc_batch = self.encoder.encode([obs])
+                        slots = enc_batch.slot_to_entity_id[0]
+                        target_slot = 0
+                        if teacher_action.target_id is not None and teacher_action.target_id in slots:
+                            target_slot = slots.index(teacher_action.target_id) + 1
+
+                        sample = GroundingSample(
+                            sample_id=f"rollout_ep{ep}_step{step}",
+                            curriculum_family="rollout_disagreement" if is_disagreement else "rollout_visited",
+                            world_seed=seed,
+                            observation=obs,
+                            retrieved_memories=retrieved_mems,
+                            target_verb=teacher_action.verb,
+                            target_slot=target_slot,
+                            target_id=teacher_action.target_id,
+                            teacher_reason=teacher_meta.get("reason", ""),
+                        )
+                        collected_samples.append(sample)
+
+                    # 5. Step world with model's actual proposed action (true on-policy distribution)
+                    new_obs, outcome, deltas = world.step(model_action)
+                    if outcome.status != ActionStatus.SUCCESS:
+                        rejection_count += 1
+
+                    # 6. Form episodic memories canonically
+                    process_experience(
+                        observation_before=prev_obs,
+                        proposed_action=model_action,
+                        executed_action=outcome.executed_action,
+                        outcome=outcome,
+                        deltas=deltas,
+                        body_state_after=new_obs.body_state,
+                        memory_bank=bank,
+                        tick=world.tick - 1,
+                    )
+
+                    # Evolve working interaction state
+                    target_id = model_action.target_id or outcome.executed_action.target_id
+                    target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
+                    is_contact = any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in new_obs.perceived_entities)
+                    working_state = update_working_state(
+                        current=working_state,
+                        proposed_action=model_action,
+                        executed_action=outcome.executed_action,
+                        outcome_status=outcome.status,
+                        target_entity=target_entity,
+                        is_at_contact=is_contact,
+                    )
+
+                    obs = Observation(
+                        body_state=new_obs.body_state,
+                        perceived_entities=new_obs.perceived_entities,
+                        attended_target_id=new_obs.attended_target_id,
+                        tick=new_obs.tick,
+                        working_state=working_state,
+                    )
+
+                    prev_action = model_action
+                    prev_pos = curr_pos
+
+                    if obs.body_state.energy <= 0.0:
+                        break
+
+        finally:
+            # Restore the brain's own memory bank (only the bank: collection
+            # also intentionally resets context, selector state, and telemetry).
+            if hasattr(brain, "memory_bank"):
+                if prior_bank is not None:
+                    brain.attach_memory_bank(prior_bank)
+                else:
+                    brain.memory_bank = None
 
         stats = {
             "total_rollout_ticks": total_ticks,

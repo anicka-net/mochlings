@@ -1,0 +1,679 @@
+mochi-final-before.txt
+FFFFFFFFFFFFF.FF.FFFFF.FF                                                [100%]
+=================================== FAILURES ===================================
+_____________ test_cross_checkpoint_save_rejected_without_mutation _____________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-170/test_cross_checkpoint_save_rej0')
+
+    def test_cross_checkpoint_save_rejected_without_mutation(brains, tmp_path):
+        a, b = brains
+        a.reset_world(); b.reset_world(seed=99)
+        a.habitat.tick = 17
+        path = tmp_path / 'save.json'
+        a.dispatch_command(dict(command='save_world', filepath=str(path)))
+        before = copy.deepcopy(b.habitat.__dict__)
+        seq_before = b.last_applied_player_seq
+>       with pytest.raises(ValueError, match='identity'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:33: Failed
+---------------------------- Captured stderr setup -----------------------------
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 12988.11it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10794.32it/s]
+_______________ test_save_ancestor_identity_checked[model_name] ________________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+field = 'model_name'
+
+    @pytest.mark.parametrize('field', ['model_name', 'ancestor_hash', 'ancestor_revision'])
+    def test_save_ancestor_identity_checked(brains, field):
+        a = brains[0]
+        data = TerrariumSaveManager.save_to_dict(a.habitat, a.memory_bank, a.appearance, str(a.checkpoint_path), brain=a.brain)
+        data['brain'][field] = 'wrong'
+>       with pytest.raises(ValueError, match='identity'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:45: Failed
+______________ test_save_ancestor_identity_checked[ancestor_hash] ______________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+field = 'ancestor_hash'
+
+    @pytest.mark.parametrize('field', ['model_name', 'ancestor_hash', 'ancestor_revision'])
+    def test_save_ancestor_identity_checked(brains, field):
+        a = brains[0]
+        data = TerrariumSaveManager.save_to_dict(a.habitat, a.memory_bank, a.appearance, str(a.checkpoint_path), brain=a.brain)
+        data['brain'][field] = 'wrong'
+>       with pytest.raises(ValueError, match='identity'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:45: Failed
+____________ test_save_ancestor_identity_checked[ancestor_revision] ____________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+field = 'ancestor_revision'
+
+    @pytest.mark.parametrize('field', ['model_name', 'ancestor_hash', 'ancestor_revision'])
+    def test_save_ancestor_identity_checked(brains, field):
+        a = brains[0]
+        data = TerrariumSaveManager.save_to_dict(a.habitat, a.memory_bank, a.appearance, str(a.checkpoint_path), brain=a.brain)
+        data['brain'][field] = 'wrong'
+>       with pytest.raises(ValueError, match='identity'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:45: Failed
+__________________ test_unsupported_save_schema_rejected[999] __________________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+version = '999'
+
+    @pytest.mark.parametrize('version', ['999', '1.0', '1.1', None])
+    def test_unsupported_save_schema_rejected(brains, version):
+        a=brains[0]
+        data = TerrariumSaveManager.save_to_dict(a.habitat, a.memory_bank, a.appearance, str(a.checkpoint_path), brain=a.brain)
+        data['format_version'] = version
+        data['tick'] = 999
+        tick = a.habitat.tick
+>       with pytest.raises(ValueError, match='version'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:56: Failed
+__________________ test_unsupported_save_schema_rejected[1.0] __________________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+version = '1.0'
+
+    @pytest.mark.parametrize('version', ['999', '1.0', '1.1', None])
+    def test_unsupported_save_schema_rejected(brains, version):
+        a=brains[0]
+        data = TerrariumSaveManager.save_to_dict(a.habitat, a.memory_bank, a.appearance, str(a.checkpoint_path), brain=a.brain)
+        data['format_version'] = version
+        data['tick'] = 999
+        tick = a.habitat.tick
+>       with pytest.raises(ValueError, match='version'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:56: Failed
+__________________ test_unsupported_save_schema_rejected[1.1] __________________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+version = '1.1'
+
+    @pytest.mark.parametrize('version', ['999', '1.0', '1.1', None])
+    def test_unsupported_save_schema_rejected(brains, version):
+        a=brains[0]
+        data = TerrariumSaveManager.save_to_dict(a.habitat, a.memory_bank, a.appearance, str(a.checkpoint_path), brain=a.brain)
+        data['format_version'] = version
+        data['tick'] = 999
+        tick = a.habitat.tick
+>       with pytest.raises(ValueError, match='version'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:56: Failed
+_________________ test_unsupported_save_schema_rejected[None] __________________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+version = None
+
+    @pytest.mark.parametrize('version', ['999', '1.0', '1.1', None])
+    def test_unsupported_save_schema_rejected(brains, version):
+        a=brains[0]
+        data = TerrariumSaveManager.save_to_dict(a.habitat, a.memory_bank, a.appearance, str(a.checkpoint_path), brain=a.brain)
+        data['format_version'] = version
+        data['tick'] = 999
+        tick = a.habitat.tick
+>       with pytest.raises(ValueError, match='version'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:56: Failed
+________________ test_stale_release_does_not_cancel_newer_grab _________________
+
+    def test_stale_release_does_not_cancel_newer_grab():
+        h = TerrariumHabitat()
+        assert h.begin_grab('red_berry', seq=12)
+        pos = h.entities['red_berry'].position
+        assert not h.end_grab('red_berry', 1, 1, seq=11)
+>       assert h.held_entity_id == 'red_berry'
+E       AssertionError: assert None == 'red_berry'
+E        +  where None = <mochi.terrarium.habitat.TerrariumHabitat object at 0x7f9d57834a50>.held_entity_id
+
+tests/terrarium/test_final_integrity.py:66: AssertionError
+_____________ test_all_timing_routes_use_fixed_microsteps[step-1] ______________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d578a4c30>
+speed = 1, route = 'step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+        assert max(durations) <= .05
+        assert sum(durations) == pytest.approx(.4 * speed)
+        assert len(cognition_times) == speed
+>       assert cognition_times == pytest.approx([.4*i for i in range(1,speed+1)])
+E       assert [0.0] == approx([0.4 ± 4.0e-07])
+E
+E         comparison failed. Mismatched elements: 1 / 1:
+E         Max absolute difference: 0.4
+E         Max relative difference: inf
+E         Index | Obtained | Expected
+E         0     | 0.0      | 0.4 ± 4.0e-07
+
+tests/terrarium/test_final_integrity.py:89: AssertionError
+_____________ test_all_timing_routes_use_fixed_microsteps[step-3] ______________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d578a50f0>
+speed = 3, route = 'step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+>       assert max(durations) <= .05
+E       assert 0.15000000000000002 <= 0.05
+E        +  where 0.15000000000000002 = max([0.15000000000000002, 0.15000000000000002, 0.15000000000000002, 0.15000000000000002, 0.15000000000000002, 0.15000000000000002, ...])
+
+tests/terrarium/test_final_integrity.py:86: AssertionError
+_____________ test_all_timing_routes_use_fixed_microsteps[step-5] ______________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9e4ba64710>
+speed = 5, route = 'step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+>       assert max(durations) <= .05
+E       assert 0.25 <= 0.05
+E        +  where 0.25 = max([0.25, 0.25, 0.25, 0.25, 0.25, 0.25, ...])
+
+tests/terrarium/test_final_integrity.py:86: AssertionError
+_____________ test_all_timing_routes_use_fixed_microsteps[step-8] ______________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d59a0dae0>
+speed = 8, route = 'step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+>       assert max(durations) <= .05
+E       assert 0.4 <= 0.05
+E        +  where 0.4 = max([0.4, 0.4, 0.4, 0.4, 0.4, 0.4, ...])
+
+tests/terrarium/test_final_integrity.py:86: AssertionError
+____________ test_all_timing_routes_use_fixed_microsteps[physics-3] ____________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d57907450>
+speed = 3, route = 'physics'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+        assert max(durations) <= .05
+        assert sum(durations) == pytest.approx(.4 * speed)
+        assert len(cognition_times) == speed
+>       assert cognition_times == pytest.approx([.4*i for i in range(1,speed+1)])
+E       assert [0.4500000000...0000000000002] == approx([0.4 ±...02 ± 1.2e-06])
+E
+E         comparison failed. Mismatched elements: 2 / 3:
+E         Max absolute difference: 0.10000000000000009
+E         Max relative difference: 0.11111111111111119
+E         Index | Obtained            | Expected
+E         0     | 0.45000000000000007 | 0.4 ± 4.0e-07
+E         1     | 0.9000000000000001  | 0.8 ± 8.0e-07
+
+tests/terrarium/test_final_integrity.py:89: AssertionError
+____________ test_all_timing_routes_use_fixed_microsteps[physics-5] ____________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d57907950>
+speed = 5, route = 'physics'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+        assert max(durations) <= .05
+        assert sum(durations) == pytest.approx(.4 * speed)
+        assert len(cognition_times) == speed
+>       assert cognition_times == pytest.approx([.4*i for i in range(1,speed+1)])
+E       assert [0.5, 1.0, 1.25, 1.75, 2.0] == approx([0.4 ±....0 ± 2.0e-06])
+E
+E         comparison failed. Mismatched elements: 4 / 5:
+E         Max absolute difference: 0.19999999999999996
+E         Max relative difference: 0.19999999999999996
+E         Index | Obtained | Expected
+E         0     | 0.5      | 0.4 ± 4.0e-07
+E         1     | 1.0      | 0.8 ± 8.0e-07
+E         2     | 1.25     | 1.2000000000000002 ± 1.2e-06
+E         3     | 1.75     | 1.6 ± 1.6e-06
+
+tests/terrarium/test_final_integrity.py:89: AssertionError
+__________ test_all_timing_routes_use_fixed_microsteps[paused_step-1] __________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d599df4d0>
+speed = 1, route = 'paused_step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+        assert max(durations) <= .05
+        assert sum(durations) == pytest.approx(.4 * speed)
+        assert len(cognition_times) == speed
+>       assert cognition_times == pytest.approx([.4*i for i in range(1,speed+1)])
+E       assert [0.0] == approx([0.4 ± 4.0e-07])
+E
+E         comparison failed. Mismatched elements: 1 / 1:
+E         Max absolute difference: 0.4
+E         Max relative difference: inf
+E         Index | Obtained | Expected
+E         0     | 0.0      | 0.4 ± 4.0e-07
+
+tests/terrarium/test_final_integrity.py:89: AssertionError
+__________ test_all_timing_routes_use_fixed_microsteps[paused_step-3] __________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d57843bd0>
+speed = 3, route = 'paused_step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+>       assert max(durations) <= .05
+E       assert 0.15000000000000002 <= 0.05
+E        +  where 0.15000000000000002 = max([0.15000000000000002, 0.15000000000000002, 0.15000000000000002, 0.15000000000000002, 0.15000000000000002, 0.15000000000000002, ...])
+
+tests/terrarium/test_final_integrity.py:86: AssertionError
+__________ test_all_timing_routes_use_fixed_microsteps[paused_step-5] __________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d578420b0>
+speed = 5, route = 'paused_step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+>       assert max(durations) <= .05
+E       assert 0.25 <= 0.05
+E        +  where 0.25 = max([0.25, 0.25, 0.25, 0.25, 0.25, 0.25, ...])
+
+tests/terrarium/test_final_integrity.py:86: AssertionError
+__________ test_all_timing_routes_use_fixed_microsteps[paused_step-8] __________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9d56cf2750>
+speed = 8, route = 'paused_step'
+
+    @pytest.mark.parametrize('speed', [1, 3, 5, 8])
+    @pytest.mark.parametrize('route', ['step', 'physics', 'paused_step'])
+    def test_all_timing_routes_use_fixed_microsteps(brains, monkeypatch, speed, route):
+        s=brains[1]; s.reset_world(); s.set_speed(speed)
+        durations=[]; cognition_times=[]
+        original=s.habitat.step_physics
+        monkeypatch.setattr(s.habitat, 'step_physics', lambda dt: (durations.append(dt), original(dt))[1])
+        monkeypatch.setattr(s, 'step_cognition', lambda: cognition_times.append(s.simulation_time))
+        s.set_paused(route == 'paused_step')
+        if route == 'physics':
+            for _ in range(8): s.step_physics(.05)
+        else: s.step(force_step=True)
+>       assert max(durations) <= .05
+E       assert 0.4 <= 0.05
+E        +  where 0.4 = max([0.4, 0.4, 0.4, 0.4, 0.4, 0.4, ...])
+
+tests/terrarium/test_final_integrity.py:86: AssertionError
+____________________ test_partial_flat_checkpoint_rejected _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-170/test_partial_flat_checkpoint_r0')
+
+    def test_partial_flat_checkpoint_rejected(tmp_path):
+        b=MochiCausalBrain(config=GPT2Config(vocab_size=100,n_positions=64,n_embd=32,n_layer=1,n_head=2))
+        state={'body_projector.'+k:v for k,v in b.body_projector.state_dict().items()}
+        state.update(action_query_embed=b.action_query_embed, null_target_logit=b.null_target_logit)
+        p=tmp_path/'partial.pt';torch.save(state,p)
+>       with pytest.raises(ValueError, match='Incomplete'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:99: Failed
+----------------------------- Captured stderr call -----------------------------
+[transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+[transformers] Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+------------------------------ Captured log call -------------------------------
+WARNING  transformers.configuration_utils:logging.py:340 Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+WARNING  transformers.configuration_utils:logging.py:340 Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+______________ test_real_historical_rows_and_resave_capabilities _______________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-170/test_real_historical_rows_and_0')
+
+    def test_real_historical_rows_and_resave_capabilities(brains, tmp_path):
+        s=brains[0];s.reset_world()
+        state=torch.load(s.checkpoint_path,map_location='cpu',weights_only=True)
+        assert sha256_file(s.checkpoint_path) == CHECKPOINT_CATALOG['mvp-0.7b'].expected_sha256
+        assert torch.equal(s.brain.verb_head.weight[5], state['verb_head']['weight'][4])
+        old=state['memory_projector']['proj.weight'];new=s.brain.memory_projector.proj.weight
+        assert torch.equal(old[:,:19],new[:,:19])
+        assert torch.equal(old[:,19:],new[:,20:])
+        assert new[:,19].abs().sum() == 0
+        p=tmp_path/'resaved.pt';s.brain.save_bridge_checkpoint(p)
+        s.brain.load_bridge_checkpoint(p)
+>       assert ActionVerb.PUSH not in s.brain.supported_verbs
+E       AssertionError: assert <ActionVerb.PUSH: 'push'> not in [<ActionVerb.LOOK: 'look'>, <ActionVerb.APPROACH: 'approach'>, <ActionVerb.RETREAT: 'retreat'>, <ActionVerb.EAT: 'eat'>, <ActionVerb.PUSH: 'push'>, <ActionVerb.WAIT: 'wait'>]
+E        +  where <ActionVerb.PUSH: 'push'> = ActionVerb.PUSH
+E        +  and   [<ActionVerb.LOOK: 'look'>, <ActionVerb.APPROACH: 'approach'>, <ActionVerb.RETREAT: 'retreat'>, <ActionVerb.EAT: 'eat'>, <ActionVerb.PUSH: 'push'>, <ActionVerb.WAIT: 'wait'>] = MochiCausalBrain(\n  (model): GPT2LMHeadModel(\n    (transformer): GPT2Model(\n      (wte): Embedding(16000, 512)\n      (...atures=512, out_features=512, bias=True)\n  (target_entity_proj): Linear(in_features=512, out_features=512, bias=True)\n).supported_verbs
+E        +    where MochiCausalBrain(\n  (model): GPT2LMHeadModel(\n    (transformer): GPT2Model(\n      (wte): Embedding(16000, 512)\n      (...atures=512, out_features=512, bias=True)\n  (target_entity_proj): Linear(in_features=512, out_features=512, bias=True)\n) = <mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>.brain
+
+tests/terrarium/test_final_integrity.py:121: AssertionError
+___________________ test_missing_ancestor_identity_rejected ____________________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9e4ba54980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9d59972350>]
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-170/test_missing_ancestor_identity0')
+
+    def test_missing_ancestor_identity_rejected(brains, tmp_path):
+        b=brains[1].brain
+        state=torch.load(brains[1].checkpoint_path,map_location='cpu',weights_only=True)
+        del state['ancestor_hash'];p=tmp_path/'no_identity.pt';torch.save(state,p)
+>       with pytest.raises(ValueError, match='identity'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_final_integrity.py:128: Failed
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_final_integrity.py::test_cross_checkpoint_save_rejected_without_mutation
+FAILED tests/terrarium/test_final_integrity.py::test_save_ancestor_identity_checked[model_name]
+FAILED tests/terrarium/test_final_integrity.py::test_save_ancestor_identity_checked[ancestor_hash]
+FAILED tests/terrarium/test_final_integrity.py::test_save_ancestor_identity_checked[ancestor_revision]
+FAILED tests/terrarium/test_final_integrity.py::test_unsupported_save_schema_rejected[999]
+FAILED tests/terrarium/test_final_integrity.py::test_unsupported_save_schema_rejected[1.0]
+FAILED tests/terrarium/test_final_integrity.py::test_unsupported_save_schema_rejected[1.1]
+FAILED tests/terrarium/test_final_integrity.py::test_unsupported_save_schema_rejected[None]
+FAILED tests/terrarium/test_final_integrity.py::test_stale_release_does_not_cancel_newer_grab
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[step-1]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[step-3]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[step-5]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[step-8]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[physics-3]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[physics-5]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[paused_step-1]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[paused_step-3]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[paused_step-5]
+FAILED tests/terrarium/test_final_integrity.py::test_all_timing_routes_use_fixed_microsteps[paused_step-8]
+FAILED tests/terrarium/test_final_integrity.py::test_partial_flat_checkpoint_rejected
+FAILED tests/terrarium/test_final_integrity.py::test_real_historical_rows_and_resave_capabilities
+FAILED tests/terrarium/test_final_integrity.py::test_missing_ancestor_identity_rejected
+22 failed, 3 passed in 4.12s
+
+
+mochi-final-holding-before.txt
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_holding_teacher_uses_observable_geometry _________________
+
+    def test_holding_teacher_uses_observable_geometry():
+        gen=CaretakerCurriculumGenerator(seed=41)
+        obs=gen.generate_holding_sample(0).observation
+        corrupted=replace(obs, caretaker=replace(obs.caretaker, held_entity_id='floor_toy'))
+>       assert gen.teacher.decide(obs,[])[0] == gen.teacher.decide(corrupted,[])[0]
+E       AssertionError: assert Action(verb=<...='held_apple') == Action(verb=<...d='floor_toy')
+E
+E         Omitting 1 identical items, use -vv to show
+E         Differing attributes:
+E         ['target_id']
+E
+E         Drill down into differing attribute target_id:
+E           target_id: 'held_apple' != 'floor_toy'
+E           - floor_toy
+E           + held_apple
+
+tests/terrarium/test_final_integrity.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_final_integrity.py::test_holding_teacher_uses_observable_geometry
+1 failed in 3.34s
+
+
+mochi-final-dialogue-before.txt
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_dialogue_ablation_error_preserves_context ________________
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f9b73158980>, <mochi.terrarium.session.TerrariumSession object at 0x7f9a8114e210>]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9abd120d60>
+
+    def test_dialogue_ablation_error_preserves_context(brains,monkeypatch):
+        s=brains[1];s.reset_world()
+        monkeypatch.setattr(s.brain,'generate_grounded_speech',lambda *a,**kw:'prefix output')
+        seen=[]
+        def fail_second(*a,**kw):
+            seen.append(list(s.brain.context.token_ids))
+            if len(seen)==2:raise ValueError('injected measurement failure')
+            return {'verb_probabilities':{v.value:.1 for v in ActionVerb}}
+        monkeypatch.setattr(s.brain,'get_action_probabilities',fail_second)
+        s.handle_say('red')
+        assert len(seen)==2 and seen[1]==[]
+>       assert s.brain.context.token_ids==seen[0]
+E       assert [] == [318, 4742, 4...080, 145, ...]
+E
+E         Right contains 14 more items, first extra item: 318
+E         Use -v to get more diff
+
+tests/terrarium/test_final_integrity.py:276: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 17173.10it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10872.37it/s]
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_final_integrity.py::test_dialogue_ablation_error_preserves_context
+1 failed in 3.92s
+
+
+mochi-final-snapshot-before.txt
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_checkpoint_identity_matches_deserialized_snapshot ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-179/test_checkpoint_identity_match0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ff7eef18e90>
+
+    def test_checkpoint_identity_matches_deserialized_snapshot(tmp_path,monkeypatch):
+        import mochi.checkpoints as checkpoints
+        b=MochiCausalBrain(config=GPT2Config(vocab_size=100,n_positions=64,n_embd=32,n_layer=1,n_head=2))
+        path=tmp_path/'bridge.pt';replacement=tmp_path/'other.pt'
+        b.save_bridge_checkpoint(path)
+        original_weight=b.body_projector.proj.weight.detach().clone()
+        with torch.no_grad():b.body_projector.proj.weight.add_(1)
+        b.save_bridge_checkpoint(replacement)
+        identify=checkpoints.checkpoint_identity
+        def replace_after_identifying(filepath,**kwargs):
+            result=identify(filepath,**kwargs)
+            path.write_bytes(replacement.read_bytes())
+            return result
+        monkeypatch.setattr(checkpoints,'checkpoint_identity',replace_after_identifying)
+        b.load_bridge_checkpoint(path)
+>       assert torch.equal(b.body_projector.proj.weight,original_weight)
+E       assert False
+E        +  where False = <built-in method equal of type object at 0x7ff8226a84e0>(Parameter containing:\ntensor([[0.9472, 1.3825, 1.1061, 0.8388],\n        [0.9228, 1.0917, 0.8093, 0.7585],\n        [1.4...0693, 1.2106],\n        [1.0464, 0.7134, 0.6877, 1.0504],\n        [0.8379, 0.8327, 0.5101, 1.3243]], requires_grad=True), tensor([[-0.0528,  0.3825,  0.1061, -0.1612],\n        [-0.0772,  0.0917, -0.1907, -0.2415],\n        [ 0.4377, -0.1162,...0.1018,  0.0693,  0.2106],\n        [ 0.0464, -0.2866, -0.3123,  0.0504],\n        [-0.1621, -0.1673, -0.4899,  0.3243]]))
+E        +    where <built-in method equal of type object at 0x7ff8226a84e0> = torch.equal
+E        +    and   Parameter containing:\ntensor([[0.9472, 1.3825, 1.1061, 0.8388],\n        [0.9228, 1.0917, 0.8093, 0.7585],\n        [1.4...0693, 1.2106],\n        [1.0464, 0.7134, 0.6877, 1.0504],\n        [0.8379, 0.8327, 0.5101, 1.3243]], requires_grad=True) = Linear(in_features=4, out_features=32, bias=True).weight
+E        +      where Linear(in_features=4, out_features=32, bias=True) = BodyPrefixProjector(\n  (proj): Linear(in_features=4, out_features=32, bias=True)\n  (norm): LayerNorm((32,), eps=1e-05, elementwise_affine=True, bias=True)\n).proj
+E        +        where BodyPrefixProjector(\n  (proj): Linear(in_features=4, out_features=32, bias=True)\n  (norm): LayerNorm((32,), eps=1e-05, elementwise_affine=True, bias=True)\n) = MochiCausalBrain(\n  (model): GPT2LMHeadModel(\n    (transformer): GPT2Model(\n      (wte): Embedding(100, 32)\n      (wpe...n_features=32, out_features=32, bias=True)\n  (target_entity_proj): Linear(in_features=32, out_features=32, bias=True)\n).body_projector
+
+tests/terrarium/test_final_integrity.py:294: AssertionError
+----------------------------- Captured stderr call -----------------------------
+[transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+[transformers] Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+------------------------------ Captured log call -------------------------------
+WARNING  transformers.configuration_utils:logging.py:340 Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+WARNING  transformers.configuration_utils:logging.py:340 Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 99), got 50256. This may result in unexpected behavior.
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_final_integrity.py::test_checkpoint_identity_matches_deserialized_snapshot
+1 failed in 3.39s
+
+
+mochi-final-canonical-before.txt
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_canonical_filename_identity_does_not_depend_on_working_directory _____
+
+brains = [<mochi.terrarium.session.TerrariumSession object at 0x7f5f12654980>, <mochi.terrarium.session.TerrariumSession object at 0x7f5e20676210>]
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-183/test_canonical_filename_identi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5e207cb230>
+
+    def test_canonical_filename_identity_does_not_depend_on_working_directory(brains,tmp_path,monkeypatch):
+        path=tmp_path/CHECKPOINT_CATALOG['mvp-0.10'].filename
+        path.write_bytes(brains[0].checkpoint_path.read_bytes())
+        monkeypatch.chdir(tmp_path)
+>       with pytest.raises(ValueError,match='expected SHA-256'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+/home/anicka/playground/mochlings/tests/terrarium/test_final_integrity.py:316: Failed
+---------------------------- Captured stderr setup -----------------------------
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 28172.08it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10238.22it/s]
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_final_integrity.py::test_canonical_filename_identity_does_not_depend_on_working_directory
+1 failed in 3.97s
+
+
+mochi-final-push-training-before.txt
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_existing_mvp010_training_initializes_push_before_supervision _______
+
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-181/test_existing_mvp010_training_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f46a5d14e90>
+
+    def test_existing_mvp010_training_initializes_push_before_supervision(tmp_path,monkeypatch):
+        import mochi.grounding.social_curriculum as curriculum
+        captured=[]
+        class StopBeforeTraining:
+            def __init__(self,brain,**kwargs):
+                captured.append((brain.supported_verbs,brain.verb_head.bias[4].item()))
+                raise RuntimeError('stop before any training')
+        monkeypatch.setattr(curriculum,'SensorimotorTrainer',StopBeforeTraining)
+        with pytest.raises(RuntimeError,match='stop before any training'):
+            curriculum.train_mvp010_bridge(output_checkpoint_path=tmp_path/'unused.pt')
+>       assert ActionVerb.PUSH in captured[0][0]
+E       AssertionError: assert <ActionVerb.PUSH: 'push'> in [<ActionVerb.LOOK: 'look'>, <ActionVerb.APPROACH: 'approach'>, <ActionVerb.RETREAT: 'retreat'>, <ActionVerb.EAT: 'eat'>, <ActionVerb.WAIT: 'wait'>]
+E        +  where <ActionVerb.PUSH: 'push'> = ActionVerb.PUSH
+
+tests/terrarium/test_final_integrity.py:307: AssertionError
+----------------------------- Captured stdout call -----------------------------
+====================================================================
+ 🌸 TRAINING MVP-0.10 CONSEQUENTIAL SANDBOX & LANGUAGE BRIDGE 🌸
+====================================================================
+[+] Loading and migrating base bridge checkpoint from checkpoints/grounding/childes_mvp07b_bridge.pt...
+[*] Generating social language and PUSH curriculum samples...
+[*] Generating caretaker embodiment anchor samples...
+[*] Generating autonomous anchor samples...
+[+] Total combined training samples: 1046
+----------------------------- Captured stderr call -----------------------------
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 14939.64it/s]
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_final_integrity.py::test_existing_mvp010_training_initializes_push_before_supervision
+1 failed in 3.88s

@@ -1,11 +1,11 @@
 # MVP-0.7b Experiment Report: Working Interaction State & Bounded Exploration
 
 **Milestone:** MVP-0.7b  
-**Date:** October 3, 2026  
+**Date:** October 3, 2026 (results re-measured October 6, 2026 under fixed metric definitions)  
 **Status:** **GATE PASSED (Officially Cleared to Proceed to MVP-0.8 Playable Terrarium Vertical Slice)**  
 **Evaluated Controllers:**  
-- `checkpoints/grounding/childes_mvp07b_bridge.pt` (`MochiCausalBrain` with `qyxu1994/instanton-childes-heavy`, 100% frozen 27M backbone, 823k bridge params, 3.2 MB)  
-- `checkpoints/grounding/baseline_mvp07b_bridge.pt` (`MochiCausalBrain` with `qyxu1994/instanton-baseline`, 100% frozen 27M backbone, 823k bridge params, 3.2 MB)  
+- `checkpoints/grounding/childes_mvp07b_bridge.pt` (`MochiCausalBrain` with `qyxu1994/instanton-childes-heavy`, 100% frozen 27M backbone, 836k bridge params, 3.35 MB)  
+- `checkpoints/grounding/baseline_mvp07b_bridge.pt` (`MochiCausalBrain` with `qyxu1994/instanton-baseline`, 100% frozen 27M backbone, 823k bridge params, 3.3 MB)  
 - `checkpoints/grounding/simple_mlp_mvp07b.pt` (`SimpleMLPController`, 122k params, 486 KB)  
 - `InformationLimitedTeacherBrain` (Reference teacher baseline for comparison)  
 **Hardware Target:** 100% CPU execution (PyTorch `cpu`, FP32)  
@@ -43,9 +43,9 @@ flowchart TD
     E --> F["Form Salience-Weighted Engram: eng_00000000"]
     F --> G["Retrieve eng_00000000 on Next Tick"]
     G --> H["Causal Avoidance: APPROACH red_circle_berry"]
-    H --> I["Arrive at Food Contact (contact=True)"]
-    I --> J["Inspect (LOOK) & Consume (EAT)"]
-    J --> K["Gain +0.45 Nutrition (Hunger 0.787 -> 0.120)"]
+    H --> I["Reach Food (dist = 0.0, contact = True)"]
+    I --> J["Consume (EAT)"]
+    J --> K["Gain +0.45 Nutrition (Hunger 0.772 -> 0.112)"]
     K --> L["Form Positive Engram: eng_00000001"]
     L --> M["Phase 2: Content-Addressed Retrieval Generalizes to Novel IDs"]
 ```
@@ -63,7 +63,7 @@ All six acceptance criteria were evaluated strictly on the autonomous learned ne
 | **3. Memory Formation** | Interaction consequence written as engram | Tick 2: Salience-weighted engram `eng_00000000` created. | **PASSED** |
 | **4. Memory Retrieval** | Self-generated engram subsequently retrieved | Tick 3: `eng_00000000` retrieved by content similarity. | **PASSED** |
 | **5. Causal Policy Shift** | Policy shifts directionally under identical-state ablation | Post-rejection replay: Rejection engram suppresses $P(\text{EAT})$ and shifts motor intent to berry. | **PASSED** |
-| **6. Homeostatic Outcome** | Autonomously achieves positive physiological reward | Tick 6: Consumes `red_circle_berry`, gaining `+0.45` nutrition (hunger drops from 0.787 to 0.120). | **PASSED** |
+| **6. Homeostatic Outcome** | Autonomously achieves positive physiological reward | Tick 5: Consumes `red_circle_berry`, gaining `+0.45` nutrition (hunger drops from 0.772 to 0.112). | **PASSED** |
 
 ---
 
@@ -100,14 +100,29 @@ Offline holdout evaluation on untouched benchmark splits demonstrates high gener
 
 | Controller | Architecture | Test Action Acc | Test Verb Acc | Test Target Acc | Compositional Acc | Counterfactual Acc | Multi-Entity Target Acc |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Childes-Heavy** | Frozen 27M (`childes-heavy`) | **98.00%** | **98.67%** | **99.33%** | 86.67% | **95.33%** | **96.00%** |
-| **Baseline** | Frozen 27M (`instanton-baseline`) | **92.00%** | **98.67%** | 92.67% | **90.67%** | 92.67% | 92.00% |
-| **Simple MLP** | 2-layer MLP (122k params) | **90.67%** | 94.67% | 95.33% | 89.33% | 91.33% | 96.00% |
+| **Childes-Heavy** | Frozen 27M (`childes-heavy`) | **98.67%** | **98.67%** | **100.00%** | **96.67%** | **96.67%** | **100.00%** |
+| **Baseline** | Frozen 27M (`instanton-baseline`) | **89.33%** | **98.67%** | 90.00% | 90.00% | 90.67% | 76.00% |
+| **Simple MLP** | 2-layer MLP (122k params) | **90.67%** | 94.67% | 95.33% | 89.33% | 91.33% | 72.00% |
 
 All bridge checkpoints strictly respect repository size invariants:
-- `childes_mvp07b_bridge.pt`: **3.25 MB** (contains only 823k trainable parameters, ancestor hash `a46ef8a6c119f733`, zero frozen backbone weights persisted).
-- `baseline_mvp07b_bridge.pt`: **3.25 MB**.
+- `childes_mvp07b_bridge.pt`: **3.35 MB** (contains only 836k trainable parameters, ancestor hash `a46ef8a6c119f733`, zero frozen backbone weights persisted).
+- `baseline_mvp07b_bridge.pt`: **3.3 MB**.
 - `simple_mlp_mvp07b.pt`: **486 KB**.
+
+> **Re-measurement note (2026-10-06).** All numbers in this section and below
+> were re-measured under the fixed metric definitions (see
+> `tests/test_review_fixes.py`) against the canonical pinned artifacts. The
+> previously recorded numbers described an earlier training state of the
+> childes bridge: `childes_mvp07b_bridge.pt` was re-saved on 2026-10-04, a day
+> after the original results were recorded, so the recorded metrics and the
+> pinned checkpoint had silently diverged. Result files now carry a provenance
+> stamp binding them to checkpoint SHA-256s, metric-semantics version, and
+> suite sizes (`mochi/checkpoints.py:metrics_provenance_stamp`); stale caches
+> are recomputed instead of reused. The historical `baseline_mvp07b_bridge.pt`
+> predates the caretaker prefix token; re-measured in the current layout (a
+> +1 positional shift) it scores 89.33% test action accuracy versus its
+> 0.7b-era measurement of 92.00%. The MLP baseline is position-free and its
+> holdout accuracies are bit-identical to the recorded values.
 
 ---
 
@@ -121,13 +136,17 @@ Evaluated across 10 independent world seeds (50 steps per episode):
 | **Exploratory Competence Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
 | **Memory Formation Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
 | **Memory Reuse Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
-| **Causal Memory Use Rate** | **1.00** | **1.00** | **1.00** | 0.00 |
-| **Total Memories Formed** | 10 | 10 | 65 | 30 |
-| **Causal Memory Use Count** | **161** | **150** | **415** | 0 |
-| **Repeated Action Loop Fraction** | **0.0763** | **0.0000** | 0.3860 | 0.5200 |
-| **CPU Decision Latency** | 44.23 ms | 45.53 ms | 0.88 ms | 0.05 ms |
+| **Causal Memory Use Rate (aggregate)** | **1.00** | **1.00** | **1.00** | 0.00 |
+| **— of which neural-prefix rate** | **1.00** (39) | 0.90 (126) | **1.00** (300) | 0.00 (0) |
+| **— of which external-gating rate** | **1.00** (106) | **1.00** (129) | **1.00** (10) | 0.00 (0) |
+| **Total Memories Formed** | 10 | 10 | 20 | 30 |
+| **Causal Memory Use Count (aggregate steps)** | **139** | **129** | **300** | 0 |
+| **Repeated Action Loop Fraction** | **0.1144** | **0.2426** | 0.0000 | 0.5200 |
+| **CPU Decision Latency** | 40.06 ms | 40.29 ms | 0.78 ms | 0.05 ms |
 
 Both language-pretrained models (`childes-heavy` and `baseline`) achieve a **1.00** exploratory competence rate and **1.00** memory reuse rate, actively forming and retrieving self-generated engrams across 100% of evaluation episodes.
+
+**Metric definitions (as re-measured):** `exploratory_competence_rate` counts EAT/LOOK actions on entities for which no self-written engram exists (previously it compared entity ids against engram ids and was structurally 1.0 for every controller); `causal_memory_use_rate` requires a **deterministic probability replay** (real vs. memory-ablated, identical observation) for every controller type — the previous MLP fallback re-ran a stochastic `decide()`, consumed selector RNG, and counted independent draws as memory effects. A memory-blind stochastic controller scores zero on the aggregate. The replay's `selected_target_id` applies the same physical target-validity masking as the acting selector (APPROACH at contact and EAT/PUSH beyond reach are invalid targets), so target-change credit reflects a change in the *valid* motor policy, not the raw pointer; the raw pointer is reported separately (`raw_selected_target_id`) as neural evidence. The aggregate includes both the neural memory-prefix route and the authored external gating route; the two indented rows decompose it (per-episode rates, step counts in parentheses). The teacher reference scores 0.00 because it exposes no probability-replay pathway to the harness, not because it ignores memories. The MLP baseline's closed-loop behavior changed versus the earlier recording because its harmful-memory gate was dead code (retrieval state lacked outcome data) and is now functional; with rejection memories actively suppressing EAT it forms fewer engrams (20 vs 65) and no longer survives the 50-step episodes in this fixed-layout world.
 
 ---
 
@@ -140,14 +159,15 @@ The authoritative acceptance trace ([`learned_mochling_trace.json`](../results/m
 2. **Tick 2:** At contact with unknown object while hungry: proposes exploratory `EAT yellow_square_rock`. Simulator executes rejection (`rejected_not_edible`). Salience-weighted engram `eng_00000000` is written.
 3. **Tick 3:** `eng_00000000` retrieved. Causal policy avoids rock and proposes `APPROACH red_circle_berry`. Creature navigates toward berry.
 4. **Tick 4:** Continues approach, reaching berry at $(13.5, 10.0)$ ($\text{dist}=0.0$, `contact=True`).
-5. **Tick 5:** At contact with unknown berry: proposes `LOOK red_circle_berry`. Status `success`, setting `recently_inspected=True`.
-6. **Tick 6:** Inspected unknown entity at contact: proposes `EAT red_circle_berry`. Status `success`! Gained **`+0.45`** nutrition; hunger drops from **`0.787`** to **`0.120`**. Positive engram `eng_00000001` formed.
-7. **Ticks 7–8:** Satiated organism explores environment safely with zero deadlocks.
+5. **Tick 5:** Within reach of the berry: proposes `EAT red_circle_berry`. Status `success`! Gained **`+0.45`** nutrition; hunger drops from **`0.772`** to **`0.112`**. Positive engram `eng_00000001` formed.
+6. **Ticks 6–8:** Satiated organism explores the environment (approaches and inspects the rock) with its rejection engram retrieved at every step, and zero deadlocks.
 
-### Phase 2: Perceptual Generalization to Novel Instance IDs
-1. **Tick 9:** Creature starts hungry (0.757) near novel entities: `yellow_square_rock_2` at 1.5, `red_circle_berry_2` at 3.5.
-2. **Tick 10:** Content-addressed retrieval matches `yellow_square_rock_2` to `eng_00000000` (yellow square is harmful). Policy avoids rock and approaches `red_circle_berry_2`.
-3. **Tick 11:** Content-addressed retrieval matches `red_circle_berry_2` to `eng_00000001` (red circle is food). Policy directly emits `EAT red_circle_berry_2`! Status `success`, gaining **`+0.45`** nutrition (hunger drops to `0.097`). Engram `eng_00000002` written.
+### Phase 2: Content-Addressed Generalization to Novel Instance IDs
+1. **Tick 9:** Creature starts hungry (0.757) near novel entities: `yellow_square_rock_2` at 1.5, `red_circle_berry_2` at 3.5. Retrieval on the novel IDs returns phase-1 engram `eng_00000000` (content-addressed: same observable appearance, never-seen instance id). The policy approaches the novel berry.
+2. **Tick 10:** Proposes exploratory `EAT yellow_square_rock_2` — the novel unknown instance is sampled again, rejected (`rejected_not_edible`), and a fresh engram `eng_00000002` is written. (`eng_00000001`, the berry memory, is retrieved at this step.)
+3. **Tick 11:** With two rock-rejection engrams retrieved, the policy emits `RETREAT`, then **Ticks 12–13:** `LOOK` at the rock and `APPROACH red_circle_berry_2`.
+
+Phase 2 demonstrates that content-addressed retrieval generalizes to never-seen instance IDs (phase-1 engrams are retrieved while perceiving only `_2` entities) and that novel-instance sampling with real consequences continues. Within the 5-step window the controller does not complete consumption of the novel berry; the earlier recorded trace, which described a pre-final training state of this bridge, showed a direct novel-berry consumption at this point. The pinned artifact's phase-2 profile is more exploratory (re-sampling the rock) but does not close the foraging loop in the window.
 
 ---
 
@@ -155,9 +175,9 @@ The authoritative acceptance trace ([`learned_mochling_trace.json`](../results/m
 
 All headline metrics in this document are automated and verified against machine-readable JSON outputs:
 - Controller type: `MochiCausalBrain` (verified in `tests/test_learned_mochling_mvp07b.py`);
-- Gate status: `PASSED` (verified across 6 acceptance criteria);
-- Trainable parameter count: 823,814 (< 1,000,000 parameter invariant);
-- Checkpoint size: 3.25 MB (< 4.0 MB invariant);
+- Gate status: `PASSED` (verified across 6 acceptance criteria, strict definitions: sampling-the-unknown requires EAT on the unknown obstacle, the consequence must be its rejection, and causal direction requires strict probability inequality under identical-state ablation);
+- Trainable parameter count: 836,103 (< 1,000,000 parameter invariant);
+- Checkpoint size: 3.35 MB (< 4.0 MB invariant);
 - Verified via `ProvenanceVerifier.verify_mvp_07b` in [`mochi.reporting.provenance`](../../mochi/reporting/provenance.py).
 
 ---
@@ -169,7 +189,8 @@ Milestone MVP-0.7b successfully removes the teacher/student information mismatch
 2. Autonomously sampling unknown entities;
 3. Writing episodic engrams from physical outcomes;
 4. Retrieving self-generated memories to alter subsequent motor decisions;
-5. Generalizing learned affordances to novel entity instances;
-6. Autonomously regulating homeostatic energy and hunger drives.
+5. Retrieving self-generated memories to alter subsequent motor decisions (real-vs-ablated causal comparison on identical observations);
+6. Autonomously regulating homeostatic energy and hunger drives;
+7. Content-addressed retrieval generalizing to never-seen instance IDs (phase-1 engrams retrieved on `_2` entities), though the pinned artifact does not complete novel-berry consumption within the 5-step phase-2 window.
 
 **Next Milestone:** **MVP-0.8 Playable Terrarium Vertical Slice**.

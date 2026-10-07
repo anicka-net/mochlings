@@ -35,6 +35,7 @@ func _on_network_connected() -> void:
 
 func _on_network_disconnected() -> void:
 	ui_controller.set_connection_status(false)
+	terrarium_view.clear_local_interactions()
 
 
 func _on_world_state_updated(state: Dictionary) -> void:

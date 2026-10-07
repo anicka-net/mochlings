@@ -1,5 +1,5 @@
 # Project Mochi — MVP-0.10 Milestone Report
-## Consequential Sandbox & Grounded Conversation
+## Consequential Sandbox & Language-Conditioned Motor Control
 
 **Date:** October 4, 2026  
 **Status:** Complete & Verified on CPU  
@@ -21,10 +21,10 @@ Prior to this milestone, the Mochling inhabited a static terrarium with limited 
    - **Autonomous Environmental Stimulus:** A slow (~0.31 m/s) wandering mote with physical boundary reflection.
    - **Event-Based Curiosity Redesign:** Replacement of continuous per-tick novelty saturation with event-driven discovery tracking (`seen_entity_ids`).
 3. **Physical Action Vocabulary Expansion (`PUSH`):** Exactly one new physical action verb (`[LOOK, APPROACH, RETREAT, EAT, PUSH, WAIT]`), complete with reach affordance validation, displacement physics (~0.8 m), and engram outcome tracking.
-4. **Grounded Conversational Cognition:**
+4. **Language-Conditioned Motor Cognition + Experimental Speech:**
    - A validated dialogue input command (`SayCommand`, protocol v1.2) entering bounded rolling context.
-   - Autoregressive speech generation from the multimodal embodied prefix via a dedicated `SPEECH_QUERY` token.
-   - Causal conditioning of subsequent physical motor actions on conversational dialogue.
+   - Supervised referential-language grounding that causally conditions subsequent physical target choice.
+   - An experimental autoregressive speech path from the multimodal embodied prefix via `SPEECH_QUERY`. MVP-0.10 does **not** train a next-token speech objective, so this path must not be described as a separately trained grounded speech policy.
 5. **Breeding Architecture Design Spike:** A complete 32-gene structured genome design specification (`research/design/breeding-genome-v0.md`), with zero reproduction code implemented prior to Sol 6.1 review.
 
 ---
@@ -79,7 +79,7 @@ $$\mathcal{V} = \{\text{LOOK},\; \text{APPROACH},\; \text{RETREAT},\; \text{EAT}
 
 ---
 
-## 5. Grounded Conversational Cognition
+## 5. Language-Conditioned Motor Cognition & Experimental Speech
 
 ### 5.1 Protocol v1.2 Dialogue Interface
 - **Command:** `{"command": "say", "text": "look at red"}` (length bounded to 128 characters).
@@ -90,13 +90,15 @@ $$\mathcal{V} = \{\text{LOOK},\; \text{APPROACH},\; \text{RETREAT},\; \text{EAT}
   ```
 - **Context Management:** Maintained in `RollingInteractionContext` (bounded 128-token FIFO buffer). Stale dialogue naturally rolls off without cluttering permanent storage.
 
-### 5.2 Embodied Speech Generation Architecture
-Speech is generated through the same frozen ancestral LM using a dedicated learned `SPEECH_QUERY` token:
+### 5.2 Experimental Embodied Speech Generation Architecture
+Speech is generated through the same frozen ancestral LM using a dedicated `SPEECH_QUERY` token:
 $$\mathbf{X}_{speech} = [\mathbf{e}_{body},\; \mathbf{e}_{entities},\; \mathbf{e}_{caretaker},\; \mathbf{e}_{working},\; \mathbf{e}_{memories},\; \mathbf{e}_{text},\; \mathbf{q}_{speech}]$$
 Autoregressive sampling runs with $T=0.7$, $\text{top-}k=40$, and maximum 16 new tokens.
 
-### 5.3 Candid BabyLM Speech Output Examples
-Because the ancestor is a ~27M parameter language model trained on developmental CHILDES transcript corpora, generated speech exhibits realistic toddler-like linguistic fragments:
+**Important limitation:** the MVP-0.10 `SensorimotorTrainer` optimizes only verb and target-pointer cross-entropy. There is no next-token language loss, and `SPEECH_QUERY` does not receive a supervised speech-training gradient. The generated text is therefore ancestral BabyLM generation conditioned on the grounded sensory projectors and dialogue context. This is an interesting experimental readout, not evidence that a grounded speech policy has been trained.
+
+### 5.3 Illustrative BabyLM Speech Output Examples
+Because the ancestor is a ~27M parameter language model trained on developmental CHILDES transcript corpora, the experimental generation path can produce toddler-like linguistic fragments. These examples are qualitative samples, not a speech-grounding evaluation:
 - Input: `Caretaker: red` $\rightarrow$ Mochi: `look red.`
 - Input: `Caretaker: see the star` $\rightarrow$ Mochi: `star blue!`
 - Input: `Caretaker: green triangle` $\rightarrow$ Mochi: `the green.`
@@ -119,7 +121,9 @@ Evaluated across matched 40-trial test sets on CPU:
 | **Mean $\Delta P(\text{target}=\text{red} \mid \text{"red"})$** | $> +0.05$ | **+0.4310** (+43.1%) | Passed |
 | **Mean $\Delta P(\text{target}=\text{green} \mid \text{"green"})$** | $> +0.05$ | **+0.4310** (+43.1%) | Passed |
 | **Language Causal Directional Rate** | $\ge 70.0\%$ | **100.0%** | Passed |
-| **Trainable Bridge Parameters** | $< 1.0\text{M}$ | **836,103** | Passed |
+| **Bridge Parameters Stored** | $< 1.0\text{M}$ | **836,103** | Passed |
+| **Parameters Receiving MVP-0.10 Supervised Motor Loss** | $< 1.0\text{M}$ | **835,591** | Passed |
+| **Speech Query Supervised by Next-Token Loss** | Must be reported honestly | **No** | N/A |
 | **Ancestral Backbone Weight Drift** | $0.0$ (bit-identical) | **0.0** (sha256 preserved) | Passed |
 
 ### 6.2 Test Suite & In-Engine Validation
@@ -133,5 +137,5 @@ Evaluated across matched 40-trial test sets on CPU:
    - TEST 6: Sequence tracking and stale snapshot reconciliation (Passed)
    - TEST 7: Caretaker supplies shelf drag-drop spawning (Passed)
    - TEST 8: Continuous locomotion without teleportation jumps (Passed)
-   - TEST 9: Grounded dialogue & conversation (`say` command with speech bubble) (Passed)
+   - TEST 9: Dialogue protocol + conditioned speech-generation plumbing (`say` command with speech bubble) (Passed)
 

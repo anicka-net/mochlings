@@ -358,10 +358,27 @@ func _get_shelf_slot_at(pos: Vector2) -> int:
 
 
 func receive_player_ack(ack: Dictionary) -> void:
+	if str(ack.get("status", "")) == "error":
+		clear_local_interactions()
 	var ack_seq: int = int(ack.get("last_applied_player_seq", 0))
 	if ack_seq > last_confirmed_player_seq:
 		last_confirmed_player_seq = ack_seq
 	_update_debug_hud()
+
+
+func clear_local_interactions() -> void:
+	held_entity_id = ""
+	is_dragging = false
+	is_dragging_shelf_item = false
+	dragged_shelf_idx = -1
+	pending_reconcile_entity_id = ""
+	pending_reconcile_seq = 0
+	is_caretaker_touching = false
+	pointed_entity_id = ""
+	last_sent_player_seq = 0
+	last_confirmed_player_seq = 0
+	backend_last_applied_seq = 0
+	queue_redraw()
 
 
 func update_world_state(state: Dictionary) -> void:

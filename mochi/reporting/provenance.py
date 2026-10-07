@@ -155,6 +155,31 @@ class ProvenanceVerifier:
         assert childes_surv in report_text, f"Provenance mismatch for Childes Closed-Loop Survival: expected '{childes_surv}'"
         verified.append(f"Childes Closed-Loop Survival: {childes_surv}")
 
+        # Bind each changed metric to its model column, not to a number
+        # occurring somewhere else in the report.
+        model_keys = ["mlp_final", "childes_final", "baseline_final", "random_control", "teacher"]
+        headers = [line for line in report_text.splitlines() if line.startswith("| Metric | Round 0")]
+        assert len(headers) == 1, "Provenance mismatch: missing or duplicate closed-loop header"
+        header_cells = [cell.strip() for cell in headers[0].split("|")[1:-1]]
+        assert header_cells[2:] == ["MLP Final", "Childes-Heavy Final", "Baseline Final", "Random Control", "Teacher (Oracle)"], \
+            "Provenance mismatch: closed-loop model columns changed"
+        for label, field, format_value in (
+            ("CPU Decision Latency", "avg_cpu_decision_latency_ms", lambda value: f"{value:.2f} ms"),
+            ("Causal Memory Use Count (aggregate steps)", "causal_memory_use_count", str),
+        ):
+            rows = [line for line in report_text.splitlines() if line.startswith(f"| **{label}** |")]
+            assert len(rows) == 1, f"Provenance mismatch: missing or duplicate {label} row"
+            cells = [cell.strip().replace("**", "") for cell in rows[0].split("|")[1:-1]]
+            assert len(cells) == len(header_cells), f"Provenance mismatch: malformed {label} row"
+            for column, key in enumerate(model_keys, start=2):
+                expected = format_value(closed_loop[key][field])
+                assert cells[column] == expected, \
+                    f"Provenance mismatch for {key} {label}: expected {expected!r}, found {cells[column]!r}"
+                verified.append(f"{key} {label}: {expected}")
+        baseline_count = closed_loop["baseline_final"]["causal_memory_use_count"]
+        assert f"baseline's aggregate directional steps ({baseline_count})" in report_text, \
+            "Provenance mismatch: baseline aggregate count in explanatory footnote"
+
         return verified
 
     @staticmethod
@@ -261,4 +286,3 @@ class ProvenanceVerifier:
         verified.append(f"Childes Memory Reuse Rate: {ch_mem_reuse}")
 
         return verified
-

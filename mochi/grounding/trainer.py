@@ -91,9 +91,10 @@ class SensorimotorTrainer:
         self.brain.action_query_embed.requires_grad = True
         params.append(self.brain.action_query_embed)
 
+        # MVP-0.10 does not define a next-token speech training objective.
+        # Keep the experimental speech query fixed instead of counting it as trained.
         if hasattr(self.brain, "speech_query_embed"):
-            self.brain.speech_query_embed.requires_grad = True
-            params.append(self.brain.speech_query_embed)
+            self.brain.speech_query_embed.requires_grad = False
 
         self.brain.null_target_logit.requires_grad = True
         params.append(self.brain.null_target_logit)
@@ -201,8 +202,15 @@ class SensorimotorTrainer:
         val_samples: Optional[List[GroundingSample]] = None,
         epochs: int = 5,
         batch_size: int = 16,
+        shuffle_seed: Optional[int] = None,
     ) -> List[Dict[str, float]]:
-        """Train across multiple epochs with periodic validation."""
+        """Train across multiple epochs with periodic validation.
+
+        When ``shuffle_seed`` is provided, epoch shuffling uses a dedicated
+        generator seeded per epoch, making the training run reproducible
+        given the same data and initial weights. Without it, the global torch
+        RNG is used (irreproducible if the ambient state is uncontrolled).
+        """
         history: List[Dict[str, float]] = []
 
         for ep in range(epochs):
@@ -210,19 +218,24 @@ class SensorimotorTrainer:
             dialogue_samples = [s for s in train_samples if getattr(s, "dialogue_text", None)]
             non_dialogue_samples = [s for s in train_samples if not getattr(s, "dialogue_text", None)]
 
+            generator = None
+            if shuffle_seed is not None:
+                generator = torch.Generator()
+                generator.manual_seed(shuffle_seed + ep)
+
             batches = []
             if dialogue_samples:
-                d_idx = torch.randperm(len(dialogue_samples)).tolist()
+                d_idx = torch.randperm(len(dialogue_samples), generator=generator).tolist()
                 for start in range(0, len(d_idx), batch_size):
                     batches.append([dialogue_samples[i] for i in d_idx[start : start + batch_size]])
 
             if non_dialogue_samples:
-                nd_idx = torch.randperm(len(non_dialogue_samples)).tolist()
+                nd_idx = torch.randperm(len(non_dialogue_samples), generator=generator).tolist()
                 for start in range(0, len(nd_idx), batch_size):
                     batches.append([non_dialogue_samples[i] for i in nd_idx[start : start + batch_size]])
 
             # Shuffle batches
-            batch_order = torch.randperm(len(batches)).tolist()
+            batch_order = torch.randperm(len(batches), generator=generator).tolist()
             ep_losses: List[float] = []
             ep_action_accs: List[float] = []
 
@@ -265,29 +278,8 @@ class SensorimotorTrainer:
         return self.brain.evaluate(samples, disable_memory=disable_memory)
 
     def save_bridge_checkpoint(self, filepath: str | Path, extra_meta: Optional[Dict[str, Any]] = None) -> None:
-        """Save ONLY trainable sensorimotor bridge weights without duplicating 27M ancestor."""
-        path = Path(filepath)
-        path.parent.mkdir(parents=True, exist_ok=True)
-
-        backbone_hash = hashlib.sha256(
-            b"".join(p.detach().cpu().numpy().tobytes() for p in self.brain.model.parameters())
-        ).hexdigest()
-
-        bridge_state = {
-            "body_projector": self.brain.body_projector.state_dict(),
-            "entity_projector": self.brain.entity_projector.state_dict(),
-            "memory_projector": self.brain.memory_projector.state_dict(),
-            "verb_head": self.brain.verb_head.state_dict(),
-            "target_query_proj": self.brain.target_query_proj.state_dict(),
-            "target_entity_proj": self.brain.target_entity_proj.state_dict(),
-            "action_query_embed": self.brain.action_query_embed.data.cpu(),
-            "null_target_logit": self.brain.null_target_logit.data.cpu(),
-            "ancestor_model_name": self.brain.model_name,
-            "ancestor_hash": backbone_hash,
-            "trainable_param_count": self.trainable_parameter_count(),
-            "metadata": extra_meta or {},
-        }
-        torch.save(bridge_state, path)
+        """Save ONLY trainable sensorimotor bridge weights via canonical brain serializer."""
+        self.brain.save_bridge_checkpoint(filepath, extra_meta=extra_meta)
 
     def load_bridge_checkpoint(self, filepath: str | Path) -> None:
         """Load trainable bridge weights into the brain."""

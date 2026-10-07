@@ -6,6 +6,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from mochi.actions.schema import ActionVerb
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.brain.base import BrainInterface
 from mochi.brain.heuristic import HeuristicBrain
 from mochi.memory.bank import EngramMemoryBank
@@ -20,6 +21,44 @@ from mochi.memory.salience import SalienceCalculator, SalienceSignal
 from mochi.perception.observation import Observation
 from mochi.runner.episode import EpisodeRunner
 from mochi.sim.world import ToyWorld
+
+
+def memory_effect_is_directional(
+    p_real: Dict[str, Any],
+    p_abl: Dict[str, Any],
+    retrieved_details: List[Dict[str, Any]],
+) -> bool:
+    """Test whether the real-memory probability profile differs from the
+    ablated profile in the direction implied by the memories' outcomes.
+
+    Every criterion compares the real-memory replay against the memory-
+    ablated replay of the identical observation. An effect with no ablated
+    counterpart does not count; identical distributions (the memory-blind
+    null) never count.
+    """
+    real_v = p_real.get("post_mask_verb_probabilities", p_real.get("verb_probabilities", {}))
+    abl_v = p_abl.get("post_mask_verb_probabilities", p_abl.get("verb_probabilities", {}))
+
+    for rd in retrieved_details:
+        out = rd.get("outcome", {})
+        st = out.get("status", "")
+        rew = out.get("reward", 0.0)
+        nut = out.get("nutrition_gained", 0.0)
+
+        if nut > 0.0 or rew > 0.5:
+            # Positive food memory: P(EAT) or P(APPROACH) higher than ablated
+            if (real_v.get("eat", 0.0) > abl_v.get("eat", 0.0) + 0.02 or
+                real_v.get("approach", 0.0) > abl_v.get("approach", 0.0) + 0.02):
+                return True
+        elif "rejected" in st or rew < 0.0:
+            # Rejection memory: P(EAT) lower than ablated or target changed
+            if (real_v.get("eat", 0.0) < abl_v.get("eat", 0.0) - 0.02 or
+                p_real.get("selected_target_id") != p_abl.get("selected_target_id")):
+                return True
+        else:
+            if p_real.get("selected_verb") != p_abl.get("selected_verb"):
+                return True
+    return False
 
 
 class ClosedLoopEvaluator:
@@ -63,8 +102,12 @@ class ClosedLoopEvaluator:
         memory_formation_episodes = 0
         memory_reuse_episodes = 0
         causal_memory_use_episodes = 0
+        neural_memory_use_episodes = 0
+        gating_memory_use_episodes = 0
         self_generated_retrievals_total = 0
         causal_memory_uses_total = 0
+        neural_memory_uses_total = 0
+        gating_memory_uses_total = 0
 
         for ep in range(self.episodes):
             seed = self.base_seed + ep
@@ -97,6 +140,8 @@ class ClosedLoopEvaluator:
             ep_had_memory_formation = False
             ep_had_memory_reuse = False
             ep_had_causal_memory_use = False
+            ep_had_neural_memory_use = False
+            ep_had_gating_memory_use = False
 
             # Loop tracking state
             prev_action_key = None
@@ -105,7 +150,11 @@ class ClosedLoopEvaluator:
             in_loop = False
 
             # Learning event tracking state
-            entities_with_written_memories = set()
+            # written_engram_ids holds engram ids (for self-generated retrieval checks);
+            # memorized_target_ids holds the entity ids those engrams are about
+            # (for exploratory-competence checks). The two must not be conflated.
+            written_engram_ids = set()
+            memorized_target_ids = set()
 
             for _ in range(self.max_steps):
                 prev_obs = obs
@@ -113,7 +162,7 @@ class ClosedLoopEvaluator:
 
                 # Check if near zero distance to any entity
                 nearest_dist = min([e.distance for e in obs.perceived_entities], default=999.0)
-                is_near_zero = nearest_dist <= 0.25
+                is_near_zero = nearest_dist <= DEFAULT_CONTACT_THRESHOLD
 
                 t0 = time.perf_counter()
                 proposed = brain.decide(obs)
@@ -126,7 +175,7 @@ class ClosedLoopEvaluator:
 
                 # Track exploratory competence (action on initially un-memorized object)
                 if proposed.verb in (ActionVerb.EAT, ActionVerb.LOOK) and proposed.target_id is not None:
-                    if proposed.target_id not in entities_with_written_memories:
+                    if proposed.target_id not in memorized_target_ids:
                         ep_had_exploration = True
 
                 # Track loop behavior (same action proposed, negligible movement)
@@ -163,58 +212,37 @@ class ClosedLoopEvaluator:
                         retrieved_ids = [m["id"] for m in retrieved]
 
                         # Check if a previously written engram was retrieved
-                        has_self_gen = any(m.get("id") in entities_with_written_memories for m in retrieved)
+                        has_self_gen = any(m.get("id") in written_engram_ids for m in retrieved)
                         if has_self_gen:
                             self_generated_retrievals_total += 1
                             ep_had_memory_reuse = True
 
-                            # Rigorous causal ablation test on identical observation
+                            # Causal ablation on identical observations. Only a
+                            # deterministic probability replay qualifies: a
+                            # stochastic re-decision consumes selector RNG and
+                            # counts independent draws as memory effects.
                             if hasattr(brain, "get_action_probabilities"):
+                                ret_details = [m for m in retrieved if m.get("id") in written_engram_ids]
                                 p_real = brain.get_action_probabilities(prev_obs, force_disable_memory=False)
                                 p_abl = brain.get_action_probabilities(prev_obs, force_disable_memory=True)
-
-                                real_v = p_real.get("post_mask_verb_probabilities", p_real.get("verb_probabilities", {}))
-                                abl_v = p_abl.get("post_mask_verb_probabilities", p_abl.get("verb_probabilities", {}))
-
-                                # Verify directional shift appropriate to memory content
-                                ret_details = [m for m in retrieved if m.get("id") in entities_with_written_memories]
-                                is_directional = False
-                                for rd in ret_details:
-                                    out = rd.get("outcome", {})
-                                    st = out.get("status", "")
-                                    rew = out.get("reward", 0.0)
-                                    nut = out.get("nutrition_gained", 0.0)
-
-                                    if nut > 0.0 or rew > 0.5:
-                                        # Positive food memory: P(EAT) or P(APPROACH) higher than ablated
-                                        if (real_v.get("eat", 0.0) > abl_v.get("eat", 0.0) + 0.02 or
-                                            real_v.get("approach", 0.0) > abl_v.get("approach", 0.0) + 0.02 or
-                                            p_real.get("selected_verb") in ("eat", "approach")):
-                                            is_directional = True
-                                    elif "rejected" in st or rew < 0.0:
-                                        # Rejection memory: P(EAT) lower than ablated or target changed
-                                        if (real_v.get("eat", 0.0) < abl_v.get("eat", 0.0) - 0.02 or
-                                            p_real.get("selected_target_id") != p_abl.get("selected_target_id") or
-                                            p_real.get("selected_verb") != "eat"):
-                                            is_directional = True
-                                    else:
-                                        if p_real.get("selected_verb") != p_abl.get("selected_verb"):
-                                            is_directional = True
-
-                                if is_directional:
+                                if memory_effect_is_directional(p_real, p_abl, ret_details):
                                     ep_had_causal_memory_use = True
                                     causal_memory_uses_total += 1
-                            elif hasattr(brain, "memory_enabled"):
-                                old_mem = brain.memory_enabled
-                                brain.memory_enabled = False
-                                ablated_action = brain.decide(prev_obs)
-                                brain.memory_enabled = old_mem
-                                if (
-                                    ablated_action.verb != proposed.verb
-                                    or ablated_action.target_id != proposed.target_id
-                                ):
-                                    ep_had_causal_memory_use = True
-                                    causal_memory_uses_total += 1
+
+                                # Attribution: separate the neural memory-prefix
+                                # effect from the authored external gating effect.
+                                try:
+                                    p_neural = brain.get_action_probabilities(prev_obs, memory_mode="neural_only")
+                                    p_gating = brain.get_action_probabilities(prev_obs, memory_mode="gating_only")
+                                except (TypeError, ValueError):
+                                    p_neural = p_gating = None
+                                if p_neural is not None and p_gating is not None:
+                                    if memory_effect_is_directional(p_neural, p_abl, ret_details):
+                                        ep_had_neural_memory_use = True
+                                        neural_memory_uses_total += 1
+                                    if memory_effect_is_directional(p_gating, p_abl, ret_details):
+                                        ep_had_gating_memory_use = True
+                                        gating_memory_uses_total += 1
 
                 obs, outcome, deltas = world.step(proposed)
                 ep_steps += 1
@@ -223,7 +251,7 @@ class ClosedLoopEvaluator:
                 # Update working interaction state
                 target_id = proposed.target_id or outcome.executed_action.target_id
                 target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
-                is_contact = any(e.distance <= 0.25 for e in obs.perceived_entities)
+                is_contact = any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in obs.perceived_entities)
                 working_state = update_working_state(
                     current=working_state,
                     proposed_action=proposed,
@@ -257,7 +285,9 @@ class ClosedLoopEvaluator:
                     )
                     if should_write and engram is not None:
                         total_memories_written += 1
-                        entities_with_written_memories.add(engram.id)
+                        written_engram_ids.add(engram.id)
+                        if engram.content.target_id is not None:
+                            memorized_target_ids.add(engram.content.target_id)
                         ep_had_memory_formation = True
 
                 # Track metrics
@@ -291,6 +321,10 @@ class ClosedLoopEvaluator:
                 memory_reuse_episodes += 1
             if ep_had_causal_memory_use:
                 causal_memory_use_episodes += 1
+            if ep_had_neural_memory_use:
+                neural_memory_use_episodes += 1
+            if ep_had_gating_memory_use:
+                gating_memory_use_episodes += 1
 
         # Compute summary aggregates
         total_actions = sum(status_counts.values()) or 1
@@ -326,8 +360,12 @@ class ClosedLoopEvaluator:
             "memory_formation_rate": round(memory_formation_episodes / self.episodes, 3),
             "memory_reuse_rate": round(memory_reuse_episodes / self.episodes, 3),
             "causal_memory_use_rate": round(causal_memory_use_episodes / self.episodes, 3),
+            "causal_memory_use_neural_rate": round(neural_memory_use_episodes / self.episodes, 3),
+            "causal_memory_use_gating_rate": round(gating_memory_use_episodes / self.episodes, 3),
             "self_generated_memory_retrieval_count": self_generated_retrievals_total,
             "causal_memory_use_count": causal_memory_uses_total,
+            "causal_memory_use_neural_count": neural_memory_uses_total,
+            "causal_memory_use_gating_count": gating_memory_uses_total,
             "productive_consequence_rate": round(homeostatic_success_episodes / self.episodes, 3),
             "learning_events_count": self_generated_retrievals_total,
             "total_memories_written": total_memories_written,

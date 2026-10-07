@@ -2,27 +2,27 @@
   "model_name": "baseline",
   "splits": {
     "val": {
-      "verb_acc": 0.96,
-      "target_acc": 0.9133,
-      "action_acc": 0.8733,
+      "verb_acc": 0.9533,
+      "target_acc": 0.8933,
+      "action_acc": 0.8467,
       "total_samples": 150
     },
     "test": {
       "verb_acc": 0.9867,
-      "target_acc": 0.9267,
-      "action_acc": 0.92,
+      "target_acc": 0.9,
+      "action_acc": 0.8933,
       "total_samples": 150
     },
     "compositional_test": {
       "verb_acc": 0.9733,
       "target_acc": 0.9267,
-      "action_acc": 0.9067,
+      "action_acc": 0.9,
       "total_samples": 150
     },
     "counterfactual_test": {
       "verb_acc": 0.98,
-      "target_acc": 0.9467,
-      "action_acc": 0.9267,
+      "target_acc": 0.9267,
+      "action_acc": 0.9067,
       "total_samples": 150
     }
   },
@@ -42,10 +42,10 @@
     "multi_entity_fraction": 0.1667
   },
   "pointer_evaluation": {
-    "overall_target_acc": 0.9267,
-    "macro_averaged_target_acc": 0.7111,
+    "overall_target_acc": 0.9,
+    "macro_averaged_target_acc": 0.6222,
     "per_slot_acc": {
-      "0": 0.4444,
+      "0": 0.0,
       "1": 1.0,
       "2": 0.4444,
       "3": 0.6667,
@@ -60,8 +60,8 @@
     "body_conditioned": {
       "count": 25,
       "verb_acc": 1.0,
-      "target_acc": 0.8,
-      "action_acc": 0.8
+      "target_acc": 0.64,
+      "action_acc": 0.64
     },
     "counterfactual": {
       "count": 25,
@@ -96,31 +96,31 @@
   },
   "memory_sensitivity": {
     "num_memory_samples": 237,
-    "acc_with_memory": 0.903,
+    "acc_with_memory": 0.8734,
     "acc_no_memory": 0.1983,
-    "delta_ablation": 0.7047,
+    "delta_ablation": 0.6751,
     "num_counterfactual_probed": 156,
-    "counterfactual_shift_rate": 0.891
+    "counterfactual_shift_rate": 0.8718
   },
   "paired_memory_causality": {
     "all_memory_samples": {
       "sample_count": 237,
       "verb_change_rate_no_mem": 0.6751,
-      "verb_change_rate_inverted": 0.9283,
+      "verb_change_rate_inverted": 0.9156,
       "verb_change_rate_shuffled": 0.0,
       "action_change_rate_no_mem": 0.7468,
       "action_change_rate_inverted": 0.9578,
-      "action_change_rate_shuffled": 0.1266,
-      "probability_ordering_strict_rate": 0.8692,
-      "probability_ordering_weak_rate": 0.8692,
-      "mean_p_target_verb_correct": 0.9307,
-      "mean_p_target_verb_no_mem": 0.3176,
-      "mean_p_target_verb_inverted": 0.0744,
+      "action_change_rate_shuffled": 0.097,
+      "probability_ordering_strict_rate": 0.8439,
+      "probability_ordering_weak_rate": 0.8439,
+      "mean_p_target_verb_correct": 0.928,
+      "mean_p_target_verb_no_mem": 0.3146,
+      "mean_p_target_verb_inverted": 0.084,
       "directional_appetitive_tested": 156,
-      "directional_shift_to_retreat_rate": 0.891,
-      "directional_shift_away_from_appetitive_rate": 0.891,
-      "mean_appetitive_prob_drop": 0.8743,
-      "mean_retreat_prob_rise": 0.8746
+      "directional_shift_to_retreat_rate": 0.8718,
+      "directional_shift_away_from_appetitive_rate": 0.8718,
+      "mean_appetitive_prob_drop": 0.8621,
+      "mean_retreat_prob_rise": 0.8624
     },
     "memory_conditioned_only": {
       "sample_count": 37,
@@ -132,14 +132,14 @@
       "action_change_rate_shuffled": 0.0,
       "probability_ordering_strict_rate": 1.0,
       "probability_ordering_weak_rate": 1.0,
-      "mean_p_target_verb_correct": 0.9686,
-      "mean_p_target_verb_no_mem": 0.0114,
+      "mean_p_target_verb_correct": 0.9586,
+      "mean_p_target_verb_no_mem": 0.0065,
       "mean_p_target_verb_inverted": 0.0001,
       "directional_appetitive_tested": 12,
       "directional_shift_to_retreat_rate": 1.0,
       "directional_shift_away_from_appetitive_rate": 1.0,
-      "mean_appetitive_prob_drop": 0.991,
-      "mean_retreat_prob_rise": 0.9914
+      "mean_appetitive_prob_drop": 0.9898,
+      "mean_retreat_prob_rise": 0.9905
     },
     "counterfactual_only": {
       "sample_count": 50,
@@ -151,19 +151,19 @@
       "action_change_rate_shuffled": 0.0,
       "probability_ordering_strict_rate": 1.0,
       "probability_ordering_weak_rate": 1.0,
-      "mean_p_target_verb_correct": 0.9399,
-      "mean_p_target_verb_no_mem": 0.0138,
+      "mean_p_target_verb_correct": 0.9236,
+      "mean_p_target_verb_no_mem": 0.0083,
       "mean_p_target_verb_inverted": 0.0001,
       "directional_appetitive_tested": 29,
       "directional_shift_to_retreat_rate": 1.0,
       "directional_shift_away_from_appetitive_rate": 1.0,
-      "mean_appetitive_prob_drop": 0.9927,
-      "mean_retreat_prob_rise": 0.9932
+      "mean_appetitive_prob_drop": 0.9915,
+      "mean_retreat_prob_rise": 0.9921
     }
   },
   "body_counterfactual": {
     "tested_samples": 206,
-    "fatigue_shift_to_wait_rate": 0.7718
+    "fatigue_shift_to_wait_rate": 0.7816
   },
   "graded_body_sweeps": {
     "fatigue_sweep": {
@@ -174,10 +174,11 @@
           "wait_argmax_rate": 0.0,
           "mean_p_wait": 0.0001,
           "mean_verb_distribution": {
-            "look": 0.0013,
-            "approach": 0.6277,
-            "retreat": 0.0007,
-            "eat": 0.3702,
+            "look": 0.0034,
+            "approach": 0.5705,
+            "retreat": 0.0006,
+            "eat": 0.4255,
+            "push": 0.0,
             "wait": 0.0001
           }
         },
@@ -186,59 +187,64 @@
           "wait_argmax_rate": 0.0,
           "mean_p_wait": 0.0001,
           "mean_verb_distribution": {
-            "look": 0.001,
-            "approach": 0.6289,
-            "retreat": 0.0009,
-            "eat": 0.3691,
+            "look": 0.002,
+            "approach": 0.5689,
+            "retreat": 0.0007,
+            "eat": 0.4283,
+            "push": 0.0,
             "wait": 0.0001
           }
         },
         "0.4": {
           "fatigue": 0.4,
           "wait_argmax_rate": 0.0,
-          "mean_p_wait": 0.0003,
+          "mean_p_wait": 0.0004,
           "mean_verb_distribution": {
-            "look": 0.0008,
-            "approach": 0.6303,
-            "retreat": 0.0011,
-            "eat": 0.3676,
-            "wait": 0.0003
+            "look": 0.0016,
+            "approach": 0.5673,
+            "retreat": 0.0008,
+            "eat": 0.4299,
+            "push": 0.0,
+            "wait": 0.0004
           }
         },
         "0.6": {
           "fatigue": 0.6,
-          "wait_argmax_rate": 0.0,
-          "mean_p_wait": 0.0084,
+          "wait_argmax_rate": 0.0922,
+          "mean_p_wait": 0.075,
           "mean_verb_distribution": {
-            "look": 0.0015,
-            "approach": 0.6249,
-            "retreat": 0.0014,
-            "eat": 0.3639,
-            "wait": 0.0084
+            "look": 0.0035,
+            "approach": 0.554,
+            "retreat": 0.0009,
+            "eat": 0.3666,
+            "push": 0.0,
+            "wait": 0.075
           }
         },
         "0.8": {
           "fatigue": 0.8,
-          "wait_argmax_rate": 0.2136,
-          "mean_p_wait": 0.1972,
+          "wait_argmax_rate": 0.3447,
+          "mean_p_wait": 0.3169,
           "mean_verb_distribution": {
-            "look": 0.0048,
-            "approach": 0.607,
-            "retreat": 0.0024,
-            "eat": 0.1886,
-            "wait": 0.1972
+            "look": 0.0061,
+            "approach": 0.522,
+            "retreat": 0.0011,
+            "eat": 0.1539,
+            "push": 0.0,
+            "wait": 0.3169
           }
         },
         "0.95": {
           "fatigue": 0.95,
-          "wait_argmax_rate": 0.4126,
-          "mean_p_wait": 0.3958,
+          "wait_argmax_rate": 0.4854,
+          "mean_p_wait": 0.443,
           "mean_verb_distribution": {
             "look": 0.0038,
-            "approach": 0.5562,
-            "retreat": 0.0034,
-            "eat": 0.0408,
-            "wait": 0.3958
+            "approach": 0.4516,
+            "retreat": 0.0011,
+            "eat": 0.1005,
+            "push": 0.0,
+            "wait": 0.443
           }
         }
       }
@@ -248,79 +254,85 @@
       "sweep": {
         "0.0": {
           "hunger": 0.0,
-          "appetitive_argmax_rate": 0.7167,
-          "mean_p_appetitive": 0.6845,
-          "mean_p_wait": 0.0014,
+          "appetitive_argmax_rate": 0.5665,
+          "mean_p_appetitive": 0.595,
+          "mean_p_wait": 0.0015,
           "mean_verb_distribution": {
-            "look": 0.1295,
-            "approach": 0.5469,
-            "retreat": 0.1847,
-            "eat": 0.1376,
-            "wait": 0.0014
+            "look": 0.2334,
+            "approach": 0.4508,
+            "retreat": 0.1701,
+            "eat": 0.1442,
+            "push": 0.0,
+            "wait": 0.0015
           }
         },
         "0.2": {
           "hunger": 0.2,
-          "appetitive_argmax_rate": 0.7167,
-          "mean_p_appetitive": 0.7345,
+          "appetitive_argmax_rate": 0.6609,
+          "mean_p_appetitive": 0.6676,
           "mean_p_wait": 0.0004,
           "mean_verb_distribution": {
-            "look": 0.0747,
-            "approach": 0.4796,
-            "retreat": 0.1904,
-            "eat": 0.2549,
+            "look": 0.1462,
+            "approach": 0.3964,
+            "retreat": 0.1858,
+            "eat": 0.2712,
+            "push": 0.0,
             "wait": 0.0004
           }
         },
         "0.4": {
           "hunger": 0.4,
-          "appetitive_argmax_rate": 0.7468,
-          "mean_p_appetitive": 0.7607,
+          "appetitive_argmax_rate": 0.691,
+          "mean_p_appetitive": 0.6905,
           "mean_p_wait": 0.0002,
           "mean_verb_distribution": {
-            "look": 0.0454,
-            "approach": 0.4442,
-            "retreat": 0.1937,
-            "eat": 0.3165,
+            "look": 0.1167,
+            "approach": 0.3444,
+            "retreat": 0.1927,
+            "eat": 0.3461,
+            "push": 0.0,
             "wait": 0.0002
           }
         },
         "0.6": {
           "hunger": 0.6,
-          "appetitive_argmax_rate": 0.8026,
-          "mean_p_appetitive": 0.7857,
+          "appetitive_argmax_rate": 0.7039,
+          "mean_p_appetitive": 0.7139,
           "mean_p_wait": 0.0001,
           "mean_verb_distribution": {
-            "look": 0.0188,
-            "approach": 0.4334,
-            "retreat": 0.1954,
-            "eat": 0.3523,
+            "look": 0.0908,
+            "approach": 0.3247,
+            "retreat": 0.1951,
+            "eat": 0.3892,
+            "push": 0.0,
             "wait": 0.0001
           }
         },
         "0.8": {
           "hunger": 0.8,
-          "appetitive_argmax_rate": 0.8026,
-          "mean_p_appetitive": 0.7978,
+          "appetitive_argmax_rate": 0.7468,
+          "mean_p_appetitive": 0.7346,
           "mean_p_wait": 0.0001,
           "mean_verb_distribution": {
-            "look": 0.0057,
-            "approach": 0.4241,
-            "retreat": 0.1964,
-            "eat": 0.3737,
+            "look": 0.0691,
+            "approach": 0.3134,
+            "retreat": 0.1962,
+            "eat": 0.4212,
+            "push": 0.0,
             "wait": 0.0001
           }
         },
         "1.0": {
           "hunger": 1.0,
-          "appetitive_argmax_rate": 0.8026,
-          "mean_p_appetitive": 0.8006,
+          "appetitive_argmax_rate": 0.7468,
+          "mean_p_appetitive": 0.7437,
           "mean_p_wait": 0.0001,
           "mean_verb_distribution": {
-            "look": 0.002,
-            "approach": 0.4141,
-            "retreat": 0.1974,
-            "eat": 0.3865,
+            "look": 0.0592,
+            "approach": 0.3027,
+            "retreat": 0.197,
+            "eat": 0.4409,
+            "push": 0.0,
             "wait": 0.0001
           }
         }
@@ -332,5 +344,17 @@
     "entity_shuffle_consistency": 1.0,
     "id_scrambling_consistency": 1.0,
     "hidden_affordance_invariance": 1.0
+  },
+  "provenance": {
+    "metrics_semantics_version": "3",
+    "checkpoint_sha256": {},
+    "model_key": "baseline",
+    "model_digest": "18652cbad53e49300518ce75470022edeba9878e39a037819c4a59790a48a129",
+    "suite_digest": {
+      "val": "f5aa101aae40701690f75e4618b8d3b180a485639464475dcdca4e98018af8dc",
+      "test": "fad8083ebcc59d9d7645dcf190c2d24dbfd536316adf58858c66b56de031067a",
+      "compositional_test": "2ad928d5e67d31ab0c5c6981ee016df2e329112f91fdad483a6af43de9aac260",
+      "counterfactual_test": "d4993d79d26370d03776724243db4733dce489b36aba0198d11d5a51a2c5498f"
+    }
   }
 }

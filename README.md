@@ -2,7 +2,7 @@
 
 A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996).
 
-> **Status:** MVP-0, MVP-0.4, MVP-0.5 & MVP-0.6 Complete  
+> **Status:** MVP-0 through MVP-0.10 implemented  
 > Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, causal ancestral LM evaluation suite, episodic memory bank (`EngramMemoryBank`), and frozen-ancestor sensorimotor grounding benchmark.
 
 ---
@@ -27,11 +27,12 @@ A Mochling is an autonomous artificial organism governed by grounded perception,
 
 ### Prerequisites
 - Python >= 3.10
-- PyTorch >= 2.0
+- PyTorch >= 2.10.0
 - NumPy >= 1.24
 - Pydantic >= 2.0
 - Transformers >= 4.40
 - Safetensors >= 0.4
+- Hugging Face Hub >= 0.25
 - Pytest (for running tests)
 
 ### Environment Setup
@@ -49,6 +50,31 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+### Published bridge checkpoints
+
+Large bridge checkpoints are intentionally not stored in Git. The launcher resolves a named checkpoint from the local `checkpoints/` directory and, if it is absent, downloads the exact file from Hugging Face. It never silently substitutes an older bridge.
+
+The default catalogue points to `anicka/mochlings` at pinned immutable release commits; override it with `MOCHI_HF_CHECKPOINT_REPO` or `--checkpoint-repo`.
+
+```bash
+# Fetches MVP-0.10 automatically if it is missing, then launches the game.
+mochi-terrarium
+
+# Or fetch explicitly without launching.
+python3 scripts/fetch_checkpoint.py --checkpoint-id mvp-0.10
+
+# Require local files only.
+mochi-terrarium --offline
+
+# Reproduce an older named bridge explicitly.
+mochi-terrarium --checkpoint-id mvp-0.7b
+
+# Publish locally trained catalogue checkpoints atomically (requires HF authentication).
+python3 scripts/publish_checkpoint.py --checkpoint-id all --repo-id anicka/mochlings
+```
+
+Downloaded files receive a local `.provenance.json` sidecar containing the Hugging Face repo/revision and SHA-256 digest. Explicit `--checkpoint PATH` arguments are strict: a missing path is an error, not a fallback request.
+
 ### Running Tests
 Execute the entire test suite with a single command:
 ```bash
@@ -58,7 +84,7 @@ or via `uv`:
 ```bash
 uv run pytest
 ```
-All 47 automated unit and integration tests execute in ~5 seconds on CPU.
+All 158 automated unit and integration tests execute in ~30 seconds on CPU.
 
 ### Running the CPU Inference & Memory Benchmarks
 Measure CPU forward-pass latencies, parameter counts, cognitive tick throughput, and memory bank retrieval:

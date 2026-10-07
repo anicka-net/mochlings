@@ -11,6 +11,7 @@ import torch
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
+from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
 from mochi.memory.bank import EngramMemoryBank
@@ -69,11 +70,9 @@ class TerrariumSession:
         self.ancestor_name = ancestor_name
 
         if checkpoint_path is not None:
-            self.checkpoint_path = Path(checkpoint_path)
+            self.checkpoint_path = resolve_checkpoint(explicit_path=checkpoint_path, allow_download=False)
         else:
-            p010 = Path("checkpoints/grounding/childes_mvp010_bridge.pt")
-            p07b = Path("checkpoints/grounding/childes_mvp07b_bridge.pt")
-            self.checkpoint_path = p010 if p010.exists() else p07b
+            self.checkpoint_path = resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False)
 
         # 1. Physics & Terrarium Environment
         self.habitat = TerrariumHabitat(seed=seed)
@@ -150,13 +149,20 @@ class TerrariumSession:
             cmd = cmd_input
 
         seq = getattr(cmd, "player_seq", 0)
-        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        is_stale = (seq > 0 and seq < self.last_applied_player_seq)
+        if is_stale:
+            return {"type": "player_ack", "status": "stale", "command": cmd.command,
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        # Loading must complete identity/schema preflight before any live mutation.
+        if not isinstance(cmd, LoadWorldCommand):
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
 
         if isinstance(cmd, BeginGrabCommand):
             ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
             return {
                 "type": "player_ack",
-                "status": "ok" if ok else "error",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "begin_grab",
                 "entity_id": cmd.entity_id,
@@ -166,7 +172,7 @@ class TerrariumSession:
             ok = self.habitat.move_grabbed(cmd.entity_id, cmd.x, cmd.y, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok" if ok else "error",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "move_grabbed",
                 "entity_id": cmd.entity_id,
@@ -176,36 +182,36 @@ class TerrariumSession:
             ok = self.habitat.end_grab(cmd.entity_id, cmd.x, cmd.y, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "end_grab",
                 "entity_id": cmd.entity_id,
             }
 
         elif isinstance(cmd, MoveHandCommand):
-            self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
+            ok = self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "move_hand",
             }
 
         elif isinstance(cmd, PointAtCommand):
-            self.habitat.point_at(cmd.entity_id, seq=seq)
+            ok = self.habitat.point_at(cmd.entity_id, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "point_at",
                 "pointed_entity_id": cmd.entity_id,
             }
 
         elif isinstance(cmd, TouchMochlingCommand):
-            self.habitat.touch_mochling(cmd.is_touching, seq=seq)
+            ok = self.habitat.touch_mochling(cmd.is_touching, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else ("stale" if is_stale else "error"),
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "touch_mochling",
                 "is_touching": cmd.is_touching,
@@ -275,6 +281,10 @@ class TerrariumSession:
                 simulation_time=self.simulation_time,
                 is_paused=self.is_paused,
                 speed_multiplier=self.speed_multiplier,
+                time_since_last_cognition=self.time_since_last_cognition,
+                last_caretaker_utterance=self.last_caretaker_utterance,
+                last_mochi_utterance=self.last_mochi_utterance,
+                last_applied_player_seq=self.last_applied_player_seq,
             )
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
 
@@ -290,6 +300,14 @@ class TerrariumSession:
                 self.appearance = load_meta["appearance"]
             if "simulation_time" in load_meta:
                 self.simulation_time = float(load_meta["simulation_time"])
+            if "time_since_last_cognition" in load_meta:
+                self.time_since_last_cognition = float(load_meta["time_since_last_cognition"])
+            if "last_applied_player_seq" in load_meta:
+                self.last_applied_player_seq = int(load_meta["last_applied_player_seq"])
+            if "last_caretaker_utterance" in load_meta:
+                self.last_caretaker_utterance = load_meta["last_caretaker_utterance"]
+            if "last_mochi_utterance" in load_meta:
+                self.last_mochi_utterance = load_meta["last_mochi_utterance"]
             if "seed" in load_meta and load_meta["seed"] is not None:
                 self.seed = int(load_meta["seed"])
             if "is_paused" in load_meta and load_meta["is_paused"] is not None:
@@ -316,7 +334,7 @@ class TerrariumSession:
         return None
 
     def handle_say(self, text: str) -> str:
-        """Handle caretaker dialogue input, update rolling context, and generate grounded Mochling speech."""
+        """Handle caretaker dialogue input, update rolling context, and generate prefix-conditioned Mochling speech."""
         clean_text = text.strip()
         if not clean_text:
             return ""
@@ -325,7 +343,7 @@ class TerrariumSession:
         formatted_prompt = f"Caretaker: {clean_text}\nMochi:"
         self.brain.context.append_text(formatted_prompt, self.brain.tokenizer)
 
-        # Generate grounded speech from current embodied observation
+        # Generate experimental ancestral continuation conditioned on the sensory prefix.
         current_obs = self.habitat.get_observation()
         raw_response = self.brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0.7)
         mochi_text = raw_response.split("\n")[0].strip()
@@ -341,8 +359,10 @@ class TerrariumSession:
             with_text_probs = self.brain.get_action_probabilities(current_obs)
             saved_tokens = list(self.brain.context.token_ids)
             self.brain.context.token_ids = []
-            no_text_probs = self.brain.get_action_probabilities(current_obs)
-            self.brain.context.token_ids = saved_tokens
+            try:
+                no_text_probs = self.brain.get_action_probabilities(current_obs)
+            finally:
+                self.brain.context.token_ids = saved_tokens
 
             deltas = {}
             for v in self.brain.verb_list:
@@ -362,6 +382,21 @@ class TerrariumSession:
 
         # 1. Sense world
         current_obs = self.habitat.get_observation()
+        before = None
+        if self.log_file:
+            before = TerrariumSaveManager.save_to_dict(
+                self.habitat, self.memory_bank, self.appearance, str(self.checkpoint_path),
+                brain=self.brain, simulation_time=self.simulation_time,
+                is_paused=self.is_paused,
+                speed_multiplier=self.speed_multiplier,
+                time_since_last_cognition=self.time_since_last_cognition,
+                last_applied_player_seq=self.last_applied_player_seq,
+            )
+            encoded = self.brain.encoder.encode([current_obs])
+            input_tensors = {
+                k: v.detach().cpu().tolist() if isinstance(v, torch.Tensor) else v
+                for k, v in vars(encoded).items()
+            }
 
         # 2. Organism Action Selection with Bounded Exploration
         action = self.brain.decide(current_obs)
@@ -372,13 +407,15 @@ class TerrariumSession:
         # 3. Apply cognitive action to habitat
         outcome, action_deltas = self.habitat.apply_cognitive_action(action)
 
-        # 4. Physiology engine step ONCE per cognitive tick
+        # 4. Physiology engine step ONCE per cognitive tick (including nest rest bonus)
         novel_count = self.habitat.count_novel_stimuli()
+        in_nest = self.habitat.is_in_nest()
         self.habitat.body_state, phys_deltas = self.habitat.physiology.step(
             current=self.habitat.body_state,
             action_verb=outcome.executed_action.verb.value,
             nutrition_gained=outcome.nutrition_gained,
             novel_stimuli_count=novel_count,
+            in_nest=in_nest,
         )
         deltas = {**action_deltas, **phys_deltas}
 
@@ -430,18 +467,56 @@ class TerrariumSession:
         if wrote_mem and engram:
             self.latest_written_engram_id = engram.id
 
-        # 8. Session Telemetry Logging
+        # 8. Session Telemetry Logging (7-dimensional scientific audit record)
         if self.log_file:
             log_entry = {
+                "telemetry_format": "scientific_audit_v2",
                 "tick": self.habitat.tick,
-                "creature_pos": [round(self.habitat.creature_pos.x, 2), round(self.habitat.creature_pos.y, 2)],
+                # 1. Ground truth world state
+                "world_state": before,
+                # 2. Sensory observation
+                "observation": current_obs.to_dict(),
+                # 3. Body state
+                "body_state": current_obs.body_state.to_dict(),
+                "body_state_after": self.habitat.body_state.to_dict(),
+                "working_state": current_obs.working_state.to_dict(),
+                "working_state_after": self.habitat.working_state.to_dict(),
+                # 4. Model input representations & context
+                "model_inputs": {
+                    "encoded_sensory_batch": input_tensors,
+                    "checkpoint_identity": self.brain.checkpoint_identity,
+                    "ancestor_hash": self.brain.get_ancestor_hash(),
+                    "ancestor_revision": self.brain.ancestor_revision,
+                    "selector_rng_before": before["rng_state"]["action_selector"],
+                    "dialogue_context_tokens": list(self.brain.context.token_ids) if hasattr(self.brain, "context") else [],
+                    "last_caretaker_utterance": self.last_caretaker_utterance,
+                    "last_selection_telemetry": self.brain.get_last_selection_telemetry() if hasattr(self.brain, "get_last_selection_telemetry") else None,
+                    "memories_retrieved": [
+                        next(e for e in before["memory_bank"]["engrams"] if e["id"] == m["id"])
+                        for m in retrieved
+                    ],
+                },
+                # 5. Proposed action
                 "proposed_action": {"verb": action.verb.value, "target_id": action.target_id},
-                "executed_action": {"verb": outcome.executed_action.verb.value, "target_id": outcome.executed_action.target_id},
+                # 6. Executed action (with status code)
+                "executed_action": {
+                    "verb": outcome.executed_action.verb.value,
+                    "target_id": outcome.executed_action.target_id,
+                    "status": outcome.status.value,
+                },
+                # 7. Outcome / reward / physiological delta
+                "outcome": {
+                    "status": outcome.status.value,
+                    "nutrition_gained": outcome.nutrition_gained,
+                    "reward": outcome.reward,
+                    "deltas": deltas,
+                    "memory_written": engram.id if wrote_mem and engram else None,
+                },
+                # Convenience flat fields for log consumers
+                "creature_pos": [round(self.habitat.creature_pos.x, 2), round(self.habitat.creature_pos.y, 2)],
                 "status": outcome.status.value,
                 "nutrition_gained": outcome.nutrition_gained,
                 "reward": outcome.reward,
-                "body_state": self.habitat.body_state.to_dict(),
-                "working_state": self.habitat.working_state.to_dict(),
                 "memories_retrieved": [m["id"] for m in retrieved],
                 "memory_written": engram.id if wrote_mem and engram else None,
                 "caretaker_touching": self.habitat.is_caretaker_touching,
@@ -452,45 +527,39 @@ class TerrariumSession:
 
         return self.get_world_state()
 
-    def step_physics(self, dt: float = 0.05) -> WorldState:
-        """Step physical integration over dt seconds (e.g. 20 Hz microstep).
-        
-        Triggers step_cognition() when time_since_last_cognition reaches cognition_interval.
-        """
+    def clear_caretaker_interactions(self) -> None:
+        """Clear active caretaker manipulation state when client disconnects."""
+        self.habitat.clear_caretaker_interactions()
+
+    def _advance_simulation(self, simulated_dt: float) -> WorldState:
+        """One fixed-substep path for realtime, headless and paused manual stepping."""
+        import math
+        if not math.isfinite(simulated_dt) or simulated_dt < 0:
+            raise ValueError("Physics duration must be finite and nonnegative")
+        remaining = simulated_dt
+        while remaining > 1e-12:
+            # Stop exactly at the next cognition boundary, including a saved remainder.
+            step_dt = min(.05, remaining, self.cognition_interval - self.time_since_last_cognition)
+            self.habitat.step_physics(step_dt)
+            self.simulation_time += step_dt
+            self.time_since_last_cognition += step_dt
+            remaining -= step_dt
+            if self.time_since_last_cognition >= self.cognition_interval - 1e-12:
+                self.time_since_last_cognition = max(0., self.time_since_last_cognition - self.cognition_interval)
+                self.step_cognition()
+        return self.get_world_state()
+
+    def step_physics(self, dt: float = .05) -> WorldState:
+        """Advance by wall-frame dt times speed; cognition follows simulated time."""
         if self.is_paused:
             return self.get_world_state()
-
-        effective_dt = dt * self.speed_multiplier
-        self.habitat.step_physics(effective_dt)
-        self.simulation_time += effective_dt
-        self.time_since_last_cognition += effective_dt
-
-        if self.time_since_last_cognition >= self.cognition_interval - 1e-5:
-            self.time_since_last_cognition = 0.0
-            self.step_cognition()
-
-        return self.get_world_state()
+        return self._advance_simulation(dt * self.speed_multiplier)
 
     def step(self, force_step: bool = False) -> WorldState:
-        """Execute one cognitive decision and integrate physics across one cognitive interval.
-        
-        Preserves backward compatibility for headless benchmarks and existing tests.
-        """
+        """Advance one baseline cognition interval times speed, optionally while paused."""
         if self.is_paused and not force_step:
             return self.get_world_state()
-
-        # Execute cognitive decision
-        self.step_cognition()
-
-        # Integrate physics across cognition interval (microsteps of 0.05s)
-        micro_dt = 0.05
-        steps = max(1, int(round(self.cognition_interval / micro_dt)))
-        for _ in range(steps):
-            self.habitat.step_physics(micro_dt * self.speed_multiplier)
-
-        self.simulation_time += self.cognition_interval * self.speed_multiplier
-        self.time_since_last_cognition = 0.0
-        return self.get_world_state()
+        return self._advance_simulation(self.cognition_interval * self.speed_multiplier)
 
     def get_world_state(self) -> WorldState:
         """Construct frontend-safe world state representation."""

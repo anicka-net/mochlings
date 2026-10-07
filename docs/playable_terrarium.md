@@ -97,17 +97,23 @@ To execute automated end-to-end playtest validation of real Godot pointer intera
 This script runs `terrarium/scripts/playtest_validator.gd`, verifies assertions against the live backend protocol, and records visual screenshots in `terrarium/saves/playtest_*.png`.
 
 ### Strict Checkpoint Requirement
-`TerrariumSession` strictly requires the trained MVP-0.7b bridge checkpoint (`checkpoints/grounding/childes_mvp07b_bridge.pt`). If the file is missing, the server fails loudly on startup with an explicit `FileNotFoundError` and terminates cleanly—never silently falling back to untrained random weights.
+The launcher defaults to the named `mvp-0.10` bridge. It first checks `checkpoints/grounding/childes_mvp010_bridge.pt`; if absent, it fetches exactly `childes_mvp010_bridge.pt` from the configured Hugging Face checkpoint repository and records local SHA-256 provenance. If the requested artifact cannot be resolved, startup fails loudly. It never silently falls back to MVP-0.7b or random weights.
+
+Use `--offline` to forbid network fetches, `--checkpoint-id` to select a published catalogue checkpoint, or `--checkpoint PATH` for a strict explicit local path.
 
 ### Command-Line Arguments
 | Option | Default | Description |
 |---|---|---|
-| `--checkpoint` | `checkpoints/grounding/childes_mvp07b_bridge.pt` | Path to trained bridge weights |
+| `--checkpoint` | `None` | Strict explicit local bridge path; missing paths fail |
+| `--checkpoint-id` | `mvp-0.10` | Named catalogue checkpoint to resolve locally/HF |
+| `--checkpoint-repo` | `anicka/mochlings` | Hugging Face model repo for published bridges |
+| `--checkpoint-revision` | `main` | Hugging Face revision used for fetch |
+| `--offline` | `False` | Disable checkpoint downloads |
 | `--ancestor` | `qyxu1994/instanton-childes-heavy` | Ancestral transformer backbone |
 | `--seed` | `42` | Random seed for world & phenotype |
 | `--host` | `127.0.0.1` | TCP server host address |
 | `--port` | `8765` | TCP server port |
-| `--tick-rate` | `2.5` | Base simulation rate in Hz |
+| `--tick-rate` | `20.0` | Authoritative physics/world-state rate in Hz; cognition remains 2.5 Hz |
 | `--headless` / `--no-gui` | `False` | Run server only without Godot GUI |
 | `--godot-bin` | `godot` | Path to Godot 4 executable |
 | `--log-session` | `False` | Write telemetry logs to `logs/sessions/` |
@@ -256,4 +262,4 @@ Emitted on every simulation tick and after state-mutating commands:
 2. **Clumsy / Trial-and-Error Interactions:**
    The Mochling may approach inedible blocks or rocks and attempt to interact with or look at them before learning to avoid them. This is genuine organic behavior, not a defect—the creature forms engrams from negative outcomes and subsequently biases its policy away from repeated mistakes.
 3. **CPU Execution:**
-   Inference is optimized for CPU latency (~40 ms). The simulation tick rate defaults to 2.5 Hz, allowing comfortable human observation while running well within available CPU headroom.
+   Cognition runs at 2.5 Hz while authoritative physics/world-state integration runs at 20 Hz by default. This keeps decisions observable while locomotion remains continuous.

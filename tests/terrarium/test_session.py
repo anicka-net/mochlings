@@ -102,7 +102,7 @@ def test_session_command_dispatch(session, tmp_path):
 
 def test_missing_checkpoint_fails_loudly():
     """Verify that launching session with non-existent bridge checkpoint fails loudly."""
-    with pytest.raises(FileNotFoundError, match="Trained bridge checkpoint not found"):
+    with pytest.raises(FileNotFoundError, match="Explicit checkpoint path does not exist"):
         TerrariumSession(
             checkpoint_path="checkpoints/does_not_exist.pt",
             seed=42,
@@ -186,3 +186,56 @@ def test_retrieved_memory_action_display(session):
     if state.mochling.retrieved_memories:
         ret_action = state.mochling.retrieved_memories[0]["action"]
         assert ret_action == "eat", f"Expected 'eat', got '{ret_action}'"
+
+
+def test_live_nest_bonus_in_session(tmp_path):
+    """Verify resting inside the nest accelerates fatigue recovery 3x in live session."""
+    from mochi.core.geometry import Vec2D
+    from mochi.core.physiology import BodyState
+    from mochi.actions.schema import Action, ActionVerb
+
+    ckpt = "checkpoints/grounding/childes_mvp07b_bridge.pt"
+
+    # Test 1: Waiting inside the nest
+    sess_in_nest = TerrariumSession(checkpoint_path=ckpt, seed=42, device="cpu")
+    sess_in_nest.habitat.creature_pos = Vec2D(sess_in_nest.habitat.nest_pos.x, sess_in_nest.habitat.nest_pos.y)
+    assert sess_in_nest.habitat.is_in_nest() is True
+    sess_in_nest.habitat.body_state = BodyState(energy=0.8, hunger=0.2, fatigue=0.5, curiosity=0.5)
+
+    # Mock brain.decide to propose WAIT
+    sess_in_nest.brain.decide = lambda obs: Action(verb=ActionVerb.WAIT)
+    sess_in_nest.step_cognition()
+    fatigue_recovered_in_nest = 0.5 - sess_in_nest.habitat.body_state.fatigue
+
+    # Test 2: Waiting outside the nest
+    sess_outside = TerrariumSession(checkpoint_path=ckpt, seed=42, device="cpu")
+    sess_outside.habitat.creature_pos = Vec2D(13.0, 10.0)
+    assert sess_outside.habitat.is_in_nest() is False
+    sess_outside.habitat.body_state = BodyState(energy=0.8, hunger=0.2, fatigue=0.5, curiosity=0.5)
+
+    sess_outside.brain.decide = lambda obs: Action(verb=ActionVerb.WAIT)
+    sess_outside.step_cognition()
+    fatigue_recovered_outside = 0.5 - sess_outside.habitat.body_state.fatigue
+
+    assert fatigue_recovered_in_nest == pytest.approx(fatigue_recovered_outside * 3.0, rel=1e-3)
+
+
+def test_cognition_accumulator_subinterval_preservation():
+    """Verify that varying physics dt preserves fractional cognitive accumulation."""
+    ckpt = "checkpoints/grounding/childes_mvp07b_bridge.pt"
+    sess = TerrariumSession(checkpoint_path=ckpt, seed=42, device="cpu")
+
+    cognition_ticks = 0
+    original_step_cognition = sess.step_cognition
+    def count_cognition():
+        nonlocal cognition_ticks
+        cognition_ticks += 1
+        return original_step_cognition()
+    sess.step_cognition = count_cognition
+
+    # 160 physics steps at dt=0.06 = 9.6 simulated seconds
+    # With cognition_interval = 0.4s, exactly 9.6 / 0.4 = 24 cognitive ticks should fire
+    for _ in range(160):
+        sess.step_physics(dt=0.06)
+
+    assert cognition_ticks == 24, f"Expected 24 cognitive ticks, got {cognition_ticks}"
