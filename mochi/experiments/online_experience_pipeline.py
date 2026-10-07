@@ -8,11 +8,12 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import numpy as np
 import torch
 from transformers import GPT2Config
 
 from mochi.actions.schema import ActionVerb
-from mochi.brain.causal import MochiCausalBrain
+from mochi.brain.causal import MochiCausalBrain, load_historical_bridge_checkpoint
 from mochi.grounding.baselines import SimpleMLPController
 from mochi.grounding.closed_loop import ClosedLoopEvaluator
 from mochi.grounding.dataset import GroundingSample, ProceduralDatasetGenerator
@@ -20,6 +21,13 @@ from mochi.grounding.evaluation import GroundingEvaluator
 from mochi.grounding.rollout import BoundaryStateGenerator, RolloutCollector
 from mochi.grounding.teacher import InformationLimitedTeacherBrain
 from mochi.grounding.trainer import SensorimotorTrainer
+
+
+def set_seed(seed: int = 42) -> None:
+    """Seed all random sources for a reproducible pipeline execution."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
 
 
 def run_mvp_07_pipeline(
@@ -34,6 +42,10 @@ def run_mvp_07_pipeline(
     res_path.mkdir(parents=True, exist_ok=True)
     ckpt_path = Path(checkpoints_dir)
     ckpt_path.mkdir(parents=True, exist_ok=True)
+
+    # Reproducible execution: every downstream construction and shuffle is
+    # seeded from this point on.
+    set_seed(42)
 
     # 1. Load untouched offline holdout splits
     print("Loading untouched holdout splits...")
@@ -53,14 +65,18 @@ def run_mvp_07_pipeline(
     # ROUND 0: Existing Checkpoints Evaluation
     # =========================================================================
     print("\n=== ROUND 0: Evaluating Existing Checkpoints ===")
+    # Round-0 checkpoints are pre-caretaker/pre-working-state era artifacts;
+    # they are loaded through the documented historical loader (see its
+    # docstring for the positional-layout caveat) and serve only as rollout
+    # policies for on-policy data collection.
     mlp_r0 = SimpleMLPController(device=device)
-    mlp_r0.load_checkpoint(ckpt_path / "simple_mlp_bridge.pt")
+    mlp_r0.load_legacy_checkpoint(ckpt_path / "simple_mlp_bridge.pt")
 
     childes_r0 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device)
-    childes_r0.load_bridge_checkpoint(ckpt_path / "qyxu1994_instanton-childes-heavy_bridge.pt")
+    load_historical_bridge_checkpoint(childes_r0, ckpt_path / "qyxu1994_instanton-childes-heavy_bridge.pt")
 
     baseline_r0 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device)
-    baseline_r0.load_bridge_checkpoint(ckpt_path / "qyxu1994_instanton-baseline_bridge.pt")
+    load_historical_bridge_checkpoint(baseline_r0, ckpt_path / "qyxu1994_instanton-baseline_bridge.pt")
 
     r0_closed_loop = {
         "mlp": closed_loop_eval.evaluate_controller(mlp_r0, "SimpleMLP_R0", attach_memory_bank=True),
@@ -91,28 +107,20 @@ def run_mvp_07_pipeline(
     # Retrain controllers on Round 1 dataset from clean initialization
     print("\nTraining SimpleMLPController (Round 1)...")
     mlp_r1 = SimpleMLPController(device=device, seed=42)
-    mlp_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
+    mlp_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     mlp_r1.save_checkpoint(ckpt_path / "simple_mlp_round1.pt")
 
     print("\nTraining MochiCausalBrain (childes-heavy, Round 1)...")
-    childes_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device)
+    childes_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device, seed=42)
     trainer_childes_r1 = SensorimotorTrainer(childes_r1, lr=1e-3)
-    trainer_childes_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_childes_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     childes_r1.save_weights(ckpt_path / "childes_round1.pt")
 
     print("\nTraining MochiCausalBrain (baseline, Round 1)...")
-    baseline_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device)
+    baseline_r1 = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device, seed=42)
     trainer_baseline_r1 = SensorimotorTrainer(baseline_r1, lr=1e-3)
-    trainer_baseline_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_baseline_r1.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     baseline_r1.save_weights(ckpt_path / "baseline_round1.pt")
-
-    # Train Random Frozen Transformer Control (Section 14)
-    print("\nTraining Random Frozen Transformer Control (Round 1)...")
-    rand_config = GPT2Config(vocab_size=50257, n_positions=512, n_embd=512, n_layer=6, n_head=8)
-    random_brain = MochiCausalBrain(config=rand_config, device=device, seed=123)
-    trainer_random = SensorimotorTrainer(random_brain, lr=1e-3)
-    trainer_random.train_epochs(train_r1, val_samples=val_orig, epochs=5, batch_size=16)
-    random_brain.save_weights(ckpt_path / "random_transformer_control.pt")
 
     # =========================================================================
     # ROUND 2: Second Rollout Collection & Final Aggregation
@@ -131,20 +139,33 @@ def run_mvp_07_pipeline(
 
     print("\nRetraining SimpleMLPController (Round 2)...")
     mlp_final = SimpleMLPController(device=device, seed=42)
-    mlp_final.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    mlp_final.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     mlp_final.save_checkpoint(ckpt_path / "simple_mlp_online_final.pt")
 
     print("\nRetraining MochiCausalBrain (childes-heavy, Round 2)...")
-    childes_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device)
+    childes_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-childes-heavy", device=device, seed=42)
     trainer_childes_f = SensorimotorTrainer(childes_final, lr=1e-3)
-    trainer_childes_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_childes_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     childes_final.save_weights(ckpt_path / "childes_online_final.pt")
 
     print("\nRetraining MochiCausalBrain (baseline, Round 2)...")
-    baseline_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device)
+    baseline_final = MochiCausalBrain(model_name_or_path="qyxu1994/instanton-baseline", device=device, seed=42)
     trainer_baseline_f = SensorimotorTrainer(baseline_final, lr=1e-3)
-    trainer_baseline_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16)
+    trainer_baseline_f.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
     baseline_final.save_weights(ckpt_path / "baseline_online_final.pt")
+
+    # Train Random Frozen Transformer Control on the SAME final dataset as the
+    # other finals, removing the training-set confound. Remaining differences
+    # vs. the pretrained finals (bridge init seed 123 vs. 42, ancestor
+    # vocabulary, one run per condition) mean any gap is an observed
+    # single-run comparison, not an identified causal effect of the random
+    # backbone.
+    print("\nTraining Random Frozen Transformer Control (Round 2, final dataset)...")
+    rand_config = GPT2Config(vocab_size=50257, n_positions=512, n_embd=512, n_layer=6, n_head=8)
+    random_brain = MochiCausalBrain(config=rand_config, device=device, seed=123)
+    trainer_random = SensorimotorTrainer(random_brain, lr=1e-3)
+    trainer_random.train_epochs(train_r2, val_samples=val_orig, epochs=5, batch_size=16, shuffle_seed=42)
+    random_brain.save_weights(ckpt_path / "random_transformer_control.pt")
 
     # =========================================================================
     # COMPREHENSIVE EVALUATION ON UNTOUCHED HOLDOUTS & CLOSED LOOP

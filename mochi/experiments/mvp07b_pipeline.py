@@ -22,7 +22,16 @@ import torch
 from transformers import GPT2Config
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.brain.causal import MochiCausalBrain
+from mochi.checkpoints import (
+    load_stamped_result,
+    metrics_provenance_stamp,
+    model_config_fingerprint,
+    model_effective_digest,
+    save_stamped_result,
+    suite_content_digest,
+)
 from mochi.core.entities import ColorType, ShapeType, create_food, create_obstacle
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
@@ -65,7 +74,7 @@ def step_world_with_working_state(
 
     target_id = action.target_id or outcome.executed_action.target_id
     target_entity = next((e for e in current_obs.perceived_entities if e.id == target_id), None)
-    is_contact = any(e.distance <= 0.25 for e in new_obs.perceived_entities)
+    is_contact = any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in new_obs.perceived_entities)
 
     next_working = update_working_state(
         current=current_working,
@@ -194,23 +203,39 @@ def evaluate_offline_holdouts(
     device: str = "cpu",
     force_recompute: bool = False,
 ) -> Dict[str, Any]:
-    """Run comprehensive offline evaluation on untouched benchmark splits."""
+    """Run comprehensive offline evaluation on untouched benchmark splits.
+
+    Cached per-model metrics are reused only when their provenance stamp
+    matches the current checkpoint bytes, metric semantics version, and suite
+    sizes; otherwise they are recomputed rather than silently mixed.
+    """
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
     evaluator = GroundingEvaluator(device=device)
+    # Stamp binds the cache to the actual sample CONTENTS and the live model's
+    # effective weights/configuration, not to file names or sample counts.
+    suite_digest = {name: suite_content_digest(samples) for name, samples in suite.items()}
 
     holdout_reports: Dict[str, Any] = {}
     for key, mod in models.items():
         p = res_path / f"{key}_metrics.json"
-        if p.exists() and not force_recompute:
-            print(f"Loading existing offline holdout metrics for {key}...")
-            with open(p, "r") as f:
-                report = json.load(f)
-        else:
-            print(f"Evaluating offline holdouts for {key}...")
-            report = evaluator.run_comprehensive_evaluation(mod, suite, model_name=key)
-            with open(p, "w") as f:
-                json.dump(report, f, indent=2)
+        stamp = metrics_provenance_stamp(
+            [],
+            model_key=key,
+            model_digest=model_effective_digest(mod, extra=model_config_fingerprint(mod)),
+            suite_digest=suite_digest,
+        )
+        if not force_recompute:
+            cached = load_stamped_result(p, stamp)
+            if cached is not None:
+                print(f"Loading existing offline holdout metrics for {key} (stamp verified)...")
+                holdout_reports[key] = cached
+                continue
+            if p.exists():
+                print(f"Stale cached metrics for {key} ({p.name}); recomputing...")
+        print(f"Evaluating offline holdouts for {key}...")
+        report = evaluator.run_comprehensive_evaluation(mod, suite, model_name=key)
+        save_stamped_result(p, report, stamp)
         holdout_reports[key] = report
 
     return holdout_reports
@@ -229,10 +254,23 @@ def evaluate_closed_loop_comparison(
     res_path.mkdir(parents=True, exist_ok=True)
     cl_path = res_path / "closed_loop_comparison.json"
 
-    if cl_path.exists() and not force_recompute:
-        print(f"Loading existing closed-loop comparison from {cl_path}...")
-        with open(cl_path, "r") as f:
-            return json.load(f)
+    stamp = metrics_provenance_stamp(
+        [],
+        model_digests={
+            key: model_effective_digest(mod, extra=model_config_fingerprint(mod))
+            for key, mod in models.items()
+        },
+        episodes=episodes,
+        max_steps=max_steps,
+        base_seed=base_seed,
+    )
+    if not force_recompute:
+        cached = load_stamped_result(cl_path, stamp)
+        if cached is not None:
+            print("Loading existing closed-loop comparison from disk (stamp verified)...")
+            return cached
+        if cl_path.exists():
+            print("Stale cached closed-loop comparison; recomputing...")
 
     closed_eval = ClosedLoopEvaluator(episodes=episodes, max_steps_per_episode=max_steps, base_seed=base_seed)
     cl_results: Dict[str, Any] = {}
@@ -250,10 +288,62 @@ def evaluate_closed_loop_comparison(
     teacher = InformationLimitedTeacherBrain()
     cl_results["teacher"] = closed_eval.evaluate_controller(teacher, "Teacher_Reference", attach_memory_bank=True)
 
-    with open(cl_path, "w") as f:
-        json.dump(cl_results, f, indent=2)
+    save_stamped_result(cl_path, cl_results, stamp)
 
     return cl_results
+
+
+def evaluate_acceptance_criteria(
+    events: List[Dict[str, Any]],
+    causal_replays: Dict[str, Any],
+    unknown_sample_target_ids: set,
+) -> Tuple[bool, Dict[str, bool]]:
+    """Evaluate the 6 Learned-Mochling acceptance criteria strictly.
+
+    ``unknown_sample_target_ids`` are the entities whose edibility is unknown at
+    cold start (here: the inedible obstacle). "Sampling the unknown" means
+    proposing EAT on one of them, and the "physical consequence" must be the
+    rejection produced by that sampling - a greedy consumption of the visible
+    food satisfies neither.
+    """
+    sampled_unknown = any(
+        e["proposed_action"]["verb"] == "eat"
+        and e["proposed_action"].get("target_id") in unknown_sample_target_ids
+        for e in events
+    )
+    real_consequence = any(
+        e["proposed_action"]["verb"] == "eat"
+        and e["proposed_action"].get("target_id") in unknown_sample_target_ids
+        and e["status"] == "rejected_not_edible"
+        for e in events
+    )
+    engram_formed = any(e["memory_written"] is not None for e in events)
+    memory_retrieved = any(len(e["memories_retrieved"]) > 0 for e in events)
+    positive_outcome = any(e["nutrition_gained"] > 0.0 for e in events)
+
+    # Causal directionality from the post-rejection replay: the rejection
+    # memory must *strictly* suppress P(EAT) relative to the memory-ablated
+    # replay or the positive-counterfactual replay. Equality is the null
+    # hypothesis (memory has no effect) and must not satisfy the criterion.
+    causal_direction_satisfied = False
+    if "post_rejection_replay" in causal_replays:
+        rep = causal_replays["post_rejection_replay"]
+        p_eat_real = rep["real_memory"]["verb_probabilities"].get("eat", 0.0)
+        p_eat_ablated = rep["memory_ablated"]["verb_probabilities"].get("eat", 0.0)
+        p_eat_cf = rep["counterfactual_memory"]["verb_probabilities"].get("eat", 0.0)
+        if p_eat_real < p_eat_ablated or p_eat_real < p_eat_cf:
+            causal_direction_satisfied = True
+
+    criteria = {
+        "samples_unknown_object": sampled_unknown,
+        "experiences_physical_consequence": real_consequence,
+        "writes_self_generated_engram": engram_formed,
+        "retrieves_memory_later": memory_retrieved,
+        "causal_direction_confirmed": causal_direction_satisfied,
+        "achieves_positive_homeostatic_outcome": positive_outcome,
+    }
+    gate_passed = all(criteria.values())
+    return gate_passed, criteria
 
 
 def run_canonical_acceptance_trace(
@@ -302,6 +392,9 @@ def run_canonical_acceptance_trace(
 
     events: List[Dict[str, Any]] = []
     causal_replays: Dict[str, Any] = {}
+    rejection_engram_id: Optional[str] = None
+    # The obstacle is the unknown-edibility sample; the berry is visible food.
+    unknown_sample_target_ids = {"yellow_square_rock"}
 
     working_state = WorkingInteractionState()
     raw_obs = world.get_observation()
@@ -325,34 +418,39 @@ def run_canonical_acceptance_trace(
         mem_state = childes_brain.get_last_memory_state() or {}
         retrieved = mem_state.get("engrams_retrieved", [])
 
-        # Post-rejection causal replay test
-        if len(bank) == 1 and "post_rejection_replay" not in causal_replays:
-            real_mem = list(bank.engrams)
-            cf_content = EngramContent(
-                perceptual_features=real_mem[0].content.perceptual_features,
-                body_state_before=real_mem[0].content.body_state_before,
-                action_verb="eat",
-                outcome_delta={"delta_energy": 0.3, "delta_hunger": -0.6, "reward": 1.0, "status": "success"},
-                target_id=real_mem[0].content.target_id,
-            )
-            cf_mem = [Engram.create(
-                key=real_mem[0].key,
-                content=cf_content,
-                metadata=real_mem[0].metadata,
-                engram_id="eng_cf",
-            )]
+        # Post-rejection causal replay test: fires once on the first decision
+        # after the rejection engram exists, and replays exactly that engram.
+        if (
+            rejection_engram_id is not None
+            and "post_rejection_replay" not in causal_replays
+        ):
+            real_mem = [e for e in bank.engrams if e.id == rejection_engram_id]
+            if real_mem:
+                cf_content = EngramContent(
+                    perceptual_features=real_mem[0].content.perceptual_features,
+                    body_state_before=real_mem[0].content.body_state_before,
+                    action_verb="eat",
+                    outcome_delta={"delta_energy": 0.3, "delta_hunger": -0.6, "reward": 1.0, "status": "success"},
+                    target_id=real_mem[0].content.target_id,
+                )
+                cf_mem = [Engram.create(
+                    key=real_mem[0].key,
+                    content=cf_content,
+                    metadata=real_mem[0].metadata,
+                    engram_id="eng_cf",
+                )]
 
-            replay_real = childes_brain.get_action_probabilities(obs, explicit_memories=real_mem)
-            replay_ablated = childes_brain.get_action_probabilities(obs, force_disable_memory=True)
-            replay_cf = childes_brain.get_action_probabilities(obs, explicit_memories=cf_mem)
+                replay_real = childes_brain.get_action_probabilities(obs, explicit_memories=real_mem)
+                replay_ablated = childes_brain.get_action_probabilities(obs, force_disable_memory=True)
+                replay_cf = childes_brain.get_action_probabilities(obs, explicit_memories=cf_mem)
 
-            causal_replays["post_rejection_replay"] = {
-                "tick": world.tick,
-                "description": "Post-rejection decision replay on identical state",
-                "real_memory": replay_real,
-                "memory_ablated": replay_ablated,
-                "counterfactual_memory": replay_cf,
-            }
+                causal_replays["post_rejection_replay"] = {
+                    "tick": world.tick,
+                    "description": "Post-rejection decision replay on identical state",
+                    "real_memory": replay_real,
+                    "memory_ablated": replay_ablated,
+                    "counterfactual_memory": replay_cf,
+                }
 
         # Step simulation with working-state evolution
         obs, outcome, deltas, working_state = step_world_with_working_state(
@@ -373,6 +471,9 @@ def run_canonical_acceptance_trace(
             memory_bank=bank,
             tick=world.tick - 1,
         )
+        if wrote_mem and engram is not None and outcome.status == ActionStatus.REJECTED_NOT_EDIBLE:
+            if rejection_engram_id is None:
+                rejection_engram_id = engram.id
 
         event = {
             "tick": world.tick,
@@ -513,42 +614,11 @@ def run_canonical_acceptance_trace(
         events.append(event)
 
     # Evaluate the 6 Learned-Mochling Acceptance Criteria
-    sampled_unknown = any(e["proposed_action"]["verb"] == "eat" for e in events)
-    real_consequence = any(e["status"] in ("rejected_not_edible", "success") and e["proposed_action"]["verb"] == "eat" for e in events)
-    engram_formed = any(e["memory_written"] is not None for e in events)
-    memory_retrieved = any(len(e["memories_retrieved"]) > 0 for e in events)
-    positive_outcome = any(e["nutrition_gained"] > 0.0 for e in events)
-
-    # Causal directionality check from causal replays
-    causal_direction_satisfied = False
-    if "post_rejection_replay" in causal_replays:
-        rep = causal_replays["post_rejection_replay"]
-        p_eat_real = rep["real_memory"]["verb_probabilities"].get("eat", 0.0)
-        p_eat_ablated = rep["memory_ablated"]["verb_probabilities"].get("eat", 0.0)
-        p_eat_cf = rep["counterfactual_memory"]["verb_probabilities"].get("eat", 0.0)
-        # Real rejection memory should suppress P(EAT) relative to ablated or positive counterfactual
-        if p_eat_real <= p_eat_ablated or p_eat_real <= p_eat_cf:
-            causal_direction_satisfied = True
-
-    gate_passed = all([
-        sampled_unknown,
-        real_consequence,
-        engram_formed,
-        memory_retrieved,
-        causal_direction_satisfied,
-        positive_outcome,
-    ])
+    gate_passed, criteria = evaluate_acceptance_criteria(events, causal_replays, unknown_sample_target_ids)
 
     report = {
         "gate_passed": gate_passed,
-        "criteria": {
-            "samples_unknown_object": sampled_unknown,
-            "experiences_physical_consequence": real_consequence,
-            "writes_self_generated_engram": engram_formed,
-            "retrieves_memory_later": memory_retrieved,
-            "causal_direction_confirmed": causal_direction_satisfied,
-            "achieves_positive_homeostatic_outcome": positive_outcome,
-        },
+        "criteria": criteria,
         "metadata": {
             "controller_type": "MochiCausalBrain",
             "ancestor_model_name": childes_brain.model_name,

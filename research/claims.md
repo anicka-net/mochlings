@@ -143,18 +143,46 @@ Claims are classified according to the standard defined in [`methodology.md`](me
   2. Experiences physical consequence (`rejected_not_edible`);
   3. Forms salience-weighted engram `eng_00000000`;
   4. Retrieves engram on subsequent steps (Tick 3);
-  5. Causal replay confirms directional suppression of `P(EAT)` by rejection memory;
+  4. Retrieves engram on subsequent steps (Tick 3);
+  5. Causal replay confirms directional suppression of `P(EAT)` by rejection memory in raw neural logits;
   6. Successfully reaches food (`red_circle_berry`), inspects (`LOOK`), consumes (`EAT`), and gains +0.45 nutrition, reducing hunger from 0.787 to 0.120. In Phase 2, generalizes zero-shot to novel entity IDs through content-addressed memory retrieval.
+  *Scientific Qualification (Sol 6.1 Audit):* Behavioural avoidance in `MochiCausalBrain` is a combined result of (a) continuous neural memory prefix modulation (which shifts raw action logits) and (b) external action-selection gating (`is_known_harmful` suppresses exploratory sampling and permits fleeing via APPROACH from contact). The API explicitly supports decoupled evaluation via `memory_mode: ("full", "none", "neural_only", "gating_only")`.
 - **Scope:** Episodic engram bank with cosine retrieval and linear multimodal prefix projection in `MochiCausalBrain`.
-- **Relevant Reports / Commits:** [`tests/test_learned_mochling_mvp07b.py`](../tests/test_learned_mochling_mvp07b.py), [`results/mvp-0.7b/learned_mochling_trace.json`](results/mvp-0.7b/learned_mochling_trace.json), [`milestones/mvp-0.7b-working-state-exploration.md`](milestones/mvp-0.7b-working-state-exploration.md).
+- **Relevant Reports / Commits:** [`tests/test_learned_mochling_mvp07b.py`](../tests/test_learned_mochling_mvp07b.py), [`tests/test_memory_ablations.py`](../tests/test_memory_ablations.py), [`results/mvp-0.7b/learned_mochling_trace.json`](results/mvp-0.7b/learned_mochling_trace.json), [`milestones/mvp-0.7b-working-state-exploration.md`](milestones/mvp-0.7b-working-state-exploration.md).
 - **Falsification Criteria:** Inability of the trained neural controller to demonstrate directional policy shifts when comparing identical states with real self-generated memory versus ablated memory.
 
 ### `CLAIM-014`: Authoritative Science Core Decoupling in Interactive Embodiment
 - **Statement:** An embodied artificial organism can be hosted in an interactive real-time game presentation tier (Godot 4) while maintaining 100% authoritative physical simulation, biological dynamics, and neural inference in an isolated Python science core without privileged-label leakage, without scripted animation cheats, and with sub-millisecond IPC latency.
 - **Status:** **Established**
-- **Evidence:** Delivered in MVP-0.8. `TerrariumServer` communicates over localhost TCP via line-delimited JSON (Protocol v1.0). Godot 4 renders procedural chibi phenotype and diegetic caretaker interactions at 60 FPS while Python executes `MochiCausalBrain` on CPU (~40–45 ms decision latency) at 2.5 Hz. Zero privileged simulator answer keys (`is_edible`, `nutrition`, `EntityType`) cross the IPC boundary. Real-time F1 science overlay and F2 engram card viewer confirm live neural logits, working interaction state, and episodic retrieval directly in the client.
+- **Evidence:** Delivered in MVP-0.8. `TerrariumServer` communicates over localhost TCP via line-delimited JSON (Protocol v1.0). Godot 4 renders procedural chibi phenotype and diegetic caretaker interactions at 60 FPS while Python executes `MochiCausalBrain` on CPU (~40 ms decision latency) at 2.5 Hz with 20 Hz continuous authoritative physics. Zero privileged simulator answer keys (`is_edible`, `nutrition`, `EntityType`) cross the IPC boundary. Real-time F1 science overlay and F2 engram card viewer confirm live neural logits, working interaction state, and episodic retrieval directly in the client.
 - **Scope:** Godot 4 client + Python 3 server over localhost TCP.
 - **Relevant Reports / Commits:** [`docs/playable_terrarium.md`](../docs/playable_terrarium.md), [`research/milestones/mvp-0.8-playable-terrarium.md`](milestones/mvp-0.8-playable-terrarium.md), [`tests/terrarium/`](../tests/terrarium/).
 - **Falsification Criteria:** Any cognitive decision, affordance calculation, or physiological transition executed by the client rather than the authoritative backend, or simulator answer keys leaked across the protocol.
+
+---
+
+## 6. Caretaker Embodiment & Grounded Language Claims (MVP-0.8.2, MVP-0.10, MVP-0.10.2)
+
+### `CLAIM-015`: Caretaker Embodiment and Grounded Referential Pointing
+- **Statement:** A human caretaker can become an embodied sensory and physical agent within the Mochling's perception without privileged affordance overrides: pointing gestures enter the neural prefix as geometric continuous coordinates, causally redirecting attention and locomotion toward distant pointed targets across independently randomized held-out scenes.
+- **Status:** **Established on Randomized Holdouts**
+- **Evidence:** In MVP-0.10.2, on independently generated counterpoint holdouts pairing closer entity A (0.7–1.1 m) with distant entity B (1.8–2.6 m) under matched caretaker presence controls, `MochiCausalBrain` achieves **+0.4754** mean probability increase toward the distant pointed entity, **87.5%** directional pointing responsiveness, **82.5%** target selection shift rate, and zero privileged semantic leakage (`zero_semantic_leakage = True`).
+- **Scope:** 2D continuous terrarium with structured `CaretakerPercept` vector in `SensoryEncoder`.
+- **Relevant Reports / Commits:** [`mochi/grounding/caretaker_curriculum.py`](../mochi/grounding/caretaker_curriculum.py), [`tests/terrarium/test_caretaker_embodiment.py`](../tests/terrarium/test_caretaker_embodiment.py).
+
+### `CLAIM-016`: Language-Conditioned Referential Motor Grounding
+- **Statement:** Multimodal token sequences incorporating frozen ancestral BabyLM language tokens causally modulate physical target-selection distributions in the embodied motor head: color tokens ("red" vs "green") shift pointer probabilities toward matching perceived entities even when shape is independently decoupled and randomized.
+- **Status:** **Established (Qualified: Supervised Referential Visual Routing)**
+- **Evidence:** In MVP-0.10.2, across 40 randomized-shape trials holding prompt length constant ("Caretaker: red\nMochi:" vs "Caretaker: green\nMochi:"), color tokens produce **+0.4721** counterfactual probability shift, **100%** directional shift rate, **75.0%** target selection accuracy for red, and **95.0%** for green. This demonstrates referential visual attention routing without claiming general language understanding or an advantage from ancestral pretraining.
+- **Scope:** Grounded multimodal transformer bridge with frozen BabyLM ancestor.
+- **Relevant Reports / Commits:** [`mochi/grounding/social_curriculum.py`](../mochi/grounding/social_curriculum.py).
+
+### `CLAIM-017`: Prefix-Conditioned Dialogue Continuation
+- **Statement:** The causal brain can produce conversational text responses conditioned on both dialogue history and continuous embodied sensory prefix tokens.
+- **Status:** **Demonstrated (Qualified: No Next-Token Speech Loss)**
+- **Evidence:** In MVP-0.10 and MVP-0.10.2, `generate_grounded_speech()` generates coherent ancestral BabyLM continuations conditioned on motor-trained sensory prefix embeddings. The speech query embedding (`speech_query_embed`) is structurally present but excluded from optimizer gradients (`requires_grad=False`). Speech generation is an ancestral continuation conditioned on sensory state, not a separately trained grounded speech policy.
+- **Scope:** Ancestral language model token generation in `MochiCausalBrain`.
+- **Relevant Reports / Commits:** [`mochi/brain/causal.py`](../mochi/brain/causal.py), [`mochi/terrarium/session.py`](../mochi/terrarium/session.py).
+
 
 

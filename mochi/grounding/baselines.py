@@ -11,7 +11,12 @@ import torch.nn.functional as F
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
-from mochi.brain.selection import OrganismActionSelector, SelectionTelemetry, compute_valid_action_mask
+from mochi.brain.selection import (
+    OrganismActionSelector,
+    SelectionTelemetry,
+    apply_target_validity_mask,
+    compute_valid_action_mask,
+)
 from mochi.core.entities import ColorType, ShapeType
 from mochi.grounding.dataset import GroundingSample
 from mochi.memory.bank import EngramMemoryBank
@@ -156,8 +161,13 @@ class SimpleMLPController(nn.Module, BrainInterface):
             q_key = build_retrieval_key(observation)
             retrieved = self.memory_bank.retrieve(q_key, top_k=self.max_memories)
             mem_list = [e for e, _ in retrieved]
+            # Include outcome so the external harmful-memory gate below can read
+            # it, mirroring MochiCausalBrain.decide's retrieval state.
             self.last_memory_state = {
-                "engrams_retrieved": [{"id": e.id, "sim": sim} for e, sim in retrieved],
+                "engrams_retrieved": [
+                    {"id": e.id, "sim": sim, "action": e.content.action_verb, "outcome": e.content.outcome_delta}
+                    for e, sim in retrieved
+                ],
                 "memory_retrieval_similarity": retrieved[0][1] if retrieved else 0.0,
                 "memory_bank_size": len(self.memory_bank),
             }
@@ -198,6 +208,118 @@ class SimpleMLPController(nn.Module, BrainInterface):
             "model_type": "SimpleMLPController",
             "parameter_count": self.parameter_count(),
             "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
+        }
+
+    @torch.no_grad()
+    def get_action_probabilities(
+        self,
+        observation: Observation,
+        explicit_memories: Optional[List[Any]] = None,
+        force_disable_memory: bool = False,
+        memory_mode: str = "full",
+    ) -> Dict[str, Any]:
+        """Deterministic probability replay for causal memory analysis.
+
+        Mirrors ``MochiCausalBrain.get_action_probabilities`` semantics:
+
+        - ``full``: memory features fed to the network AND external
+          harmful-memory gating active;
+        - ``none``: memory features zeroed AND gating inactive;
+        - ``neural_only``: memory features fed, gating inactive;
+        - ``gating_only``: memory features zeroed, gating active.
+
+        Consumes no RNG: the returned distributions and selections are pure
+        functions of the observation and the memory condition, so identical
+        real/ablated replays are possible without stochastic contamination.
+        """
+        if memory_mode not in ("full", "none", "neural_only", "gating_only"):
+            raise ValueError(f"Unknown memory mode: {memory_mode}")
+        if force_disable_memory or (explicit_memories is None and not self.memory_enabled):
+            memory_mode = "none"
+
+        use_neural = memory_mode in ("full", "neural_only")
+        use_gating = memory_mode in ("full", "gating_only")
+
+        enc_batch = self.encoder.encode([observation])
+        mem_list: List[Engram] = []
+        if use_neural or use_gating:
+            if explicit_memories is not None:
+                mem_list = [m for m in explicit_memories][: self.max_memories]
+            elif self.memory_bank is not None and len(self.memory_bank) > 0:
+                q_key = build_retrieval_key(observation)
+                retrieved = self.memory_bank.retrieve(q_key, top_k=self.max_memories)
+                mem_list = [e for e, _ in retrieved]
+
+        body_vec, ent_feats, working_vec, mem_feats = self._build_features_from_encoded(
+            enc_batch,
+            memories=[mem_list] if mem_list else None,
+            disable_memory=not use_neural,
+        )
+        verb_logits, target_logits = self.forward(body_vec, ent_feats, working_vec, mem_feats)
+
+        is_known_harmful = False
+        if use_gating and mem_list:
+            for m in mem_list:
+                out = getattr(m, "content", None)
+                outcome = out.outcome_delta if out is not None else (m.get("outcome", {}) if isinstance(m, dict) else {})
+                if outcome.get("status") == "rejected_not_edible" or outcome.get("reward", 0.0) < 0:
+                    is_known_harmful = True
+                    break
+
+        verb_mask = compute_valid_action_mask(
+            observation, self.verb_list,
+            contact_threshold=self.action_selector.contact_threshold,
+            reach_distance=self.action_selector.reach_distance,
+            is_known_harmful=is_known_harmful,
+        )
+        masked_v = verb_logits[0].detach().cpu().clone()
+        masked_v[~verb_mask] = -1e9
+        post_mask_probs = torch.softmax(masked_v, dim=0).tolist()
+        raw_probs = torch.softmax(verb_logits[0].detach().cpu(), dim=0).tolist()
+        target_probs = torch.softmax(target_logits[0].detach().cpu(), dim=-1).tolist()
+
+        slots = enc_batch.slot_to_entity_id[0]
+        selected_verb_idx = int(torch.argmax(masked_v).item())
+        selected_verb = self.verb_list[selected_verb_idx]
+
+        # Raw pointer output (neural evidence) reported separately from the
+        # VALID motor selection, which applies the same physical target
+        # masking as the acting selector - without consuming any RNG.
+        raw_selected_slot = int(torch.argmax(target_logits[0]).item())
+        raw_selected_target_id = None
+        if 0 < raw_selected_slot <= len(slots):
+            raw_selected_target_id = slots[raw_selected_slot - 1]
+
+        selected_slot = 0
+        selected_target_id = None
+        if selected_verb != ActionVerb.WAIT:
+            masked_t = apply_target_validity_mask(
+                selected_verb,
+                target_logits[0].detach().cpu(),
+                observation,
+                slots,
+                self.action_selector.contact_threshold,
+                self.action_selector.reach_distance,
+            )
+            if len(observation.perceived_entities) > 0:
+                masked_t[0] = -1e9
+            selected_slot = int(torch.argmax(masked_t).item())
+            if 0 < selected_slot <= len(slots):
+                selected_target_id = slots[selected_slot - 1]
+
+        return {
+            "memory_mode": memory_mode,
+            "is_known_harmful": is_known_harmful,
+            "raw_verb_probabilities": {v.value: round(raw_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "verb_probabilities": {v.value: round(raw_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "valid_verb_mask": {v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
+            "post_mask_verb_probabilities": {v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            "target_probabilities": [round(p, 4) for p in target_probs],
+            "selected_verb": selected_verb.value,
+            "selected_slot": selected_slot,
+            "selected_target_id": selected_target_id,
+            "raw_selected_slot": raw_selected_slot,
+            "raw_selected_target_id": raw_selected_target_id,
         }
 
     def train_step(
@@ -255,12 +377,17 @@ class SimpleMLPController(nn.Module, BrainInterface):
         epochs: int = 5,
         batch_size: int = 16,
         lr: float = 1e-3,
+        shuffle_seed: Optional[int] = None,
     ) -> List[Dict[str, float]]:
         optimizer = torch.optim.AdamW(self.parameters(), lr=lr, weight_decay=1e-4)
         history: List[Dict[str, float]] = []
 
         for ep in range(epochs):
-            indices = torch.randperm(len(train_samples)).tolist()
+            generator = None
+            if shuffle_seed is not None:
+                generator = torch.Generator()
+                generator.manual_seed(shuffle_seed + ep)
+            indices = torch.randperm(len(train_samples), generator=generator).tolist()
             ep_losses: List[float] = []
             ep_action_accs: List[float] = []
 
@@ -352,6 +479,73 @@ class SimpleMLPController(nn.Module, BrainInterface):
         )
 
     def load_checkpoint(self, filepath: str | Path) -> None:
-        data = torch.load(filepath, map_location=self.device, weights_only=False)
+        data = torch.load(filepath, map_location=self.device, weights_only=True)
+        if not isinstance(data, dict) or "state_dict" not in data:
+            raise ValueError(f"Invalid baseline checkpoint format in {filepath}: expected dictionary with 'state_dict'.")
         self.load_state_dict(data["state_dict"])
+        self.eval()
+
+    def load_legacy_checkpoint(self, filepath: str | Path) -> None:
+        """Load a historical checkpoint for re-measurement.
+
+        Historical checkpoints predate the 6-verb vocabulary (and, in the
+        oldest layout, the 21-dim working-state block):
+
+        - ``in_dim - 4``: 5 verbs, 23-dim engram content, working block present;
+        - ``in_dim - 25``: 5 verbs, 23-dim engram content, no working block.
+
+        Migration mirrors the causal-brain loader: a zero PUSH column is
+        inserted at verb index 4 of each 23-dim memory chunk, a sentinel PUSH
+        row (weight zero, bias -10000) is inserted in the verb head, and a
+        missing working block is filled with zero columns. Checkpoints already
+        matching the current schema are loaded untouched.
+        """
+        data = torch.load(filepath, map_location=self.device, weights_only=True)
+        if not isinstance(data, dict) or "state_dict" not in data:
+            raise ValueError(f"Invalid baseline checkpoint format in {filepath}: expected dictionary with 'state_dict'.")
+        sd = dict(data["state_dict"])
+
+        first_weight = sd["backbone.0.weight"]
+        dim = first_weight.shape[1]
+        n_verbs_old = sd["verb_head.weight"].shape[0]
+
+        if dim == self.in_dim and n_verbs_old == len(self.verb_list):
+            self.load_state_dict(sd)
+            self.eval()
+            return
+
+        mem_offset = dim - self.max_memories * 23
+        missing_working = dim == self.in_dim - 25
+        expected_mem_offset = 4 + self.max_entities * 11 + (0 if missing_working else self.working_dim)
+        if not (
+            n_verbs_old == len(self.verb_list) - 1
+            and dim in (self.in_dim - 4, self.in_dim - 25)
+            and mem_offset == expected_mem_offset
+        ):
+            raise ValueError(
+                f"Unrecognized historical MLP layout in {filepath}: input {dim}, verbs {n_verbs_old}"
+            )
+
+        rows = [first_weight[:, :mem_offset]]
+        for chunk in range(self.max_memories):
+            start = mem_offset + chunk * 23
+            rows.append(first_weight[:, start:start + 19])
+            rows.append(torch.zeros(first_weight.shape[0], 1))
+            rows.append(first_weight[:, start + 19:start + 23])
+        sd["backbone.0.weight"] = torch.cat(rows, dim=1)
+
+        if missing_working:
+            sd["backbone.0.weight"] = torch.cat(
+                [sd["backbone.0.weight"][:, :4 + self.max_entities * 11],
+                 torch.zeros(first_weight.shape[0], self.working_dim),
+                 sd["backbone.0.weight"][:, 4 + self.max_entities * 11:]],
+                dim=1,
+            )
+
+        vh_w = sd["verb_head.weight"]
+        vh_b = sd["verb_head.bias"]
+        sd["verb_head.weight"] = torch.cat((vh_w[:4], torch.zeros_like(vh_w[:1]), vh_w[4:]), dim=0)
+        sd["verb_head.bias"] = torch.cat((vh_b[:4], torch.full_like(vh_b[:1], -10000.0), vh_b[4:]), dim=0)
+
+        self.load_state_dict(sd)
         self.eval()

@@ -10,6 +10,13 @@ import subprocess
 import sys
 import time
 
+from mochi.checkpoints import (
+    CHECKPOINT_CATALOG,
+    DEFAULT_HF_REPO,
+    DEFAULT_HF_REVISION,
+    LATEST_CHECKPOINT_ID,
+    resolve_checkpoint,
+)
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.server import TerrariumServer
 from mochi.terrarium.session import TerrariumSession
@@ -20,16 +27,35 @@ def parse_args(args=None) -> argparse.Namespace:
         description="Project Mochi — Playable Terrarium Vertical Slice",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    default_ckpt = (
-        "checkpoints/grounding/childes_mvp010_bridge.pt"
-        if Path("checkpoints/grounding/childes_mvp010_bridge.pt").exists()
-        else "checkpoints/grounding/childes_mvp07b_bridge.pt"
-    )
     parser.add_argument(
         "--checkpoint",
         type=str,
-        default=default_ckpt,
-        help="Path to trained bridge checkpoint",
+        default=None,
+        help="Explicit local bridge checkpoint path. Missing explicit paths fail; no fallback is used.",
+    )
+    parser.add_argument(
+        "--checkpoint-id",
+        type=str,
+        choices=sorted(CHECKPOINT_CATALOG),
+        default=LATEST_CHECKPOINT_ID,
+        help="Named checkpoint to resolve locally or fetch from Hugging Face",
+    )
+    parser.add_argument(
+        "--checkpoint-repo",
+        type=str,
+        default=DEFAULT_HF_REPO,
+        help="Hugging Face model repo containing published Mochi bridge checkpoints",
+    )
+    parser.add_argument(
+        "--checkpoint-revision",
+        type=str,
+        default=DEFAULT_HF_REVISION,
+        help="Hugging Face revision/branch used when downloading a missing checkpoint",
+    )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Never download missing checkpoints; fail loudly instead",
     )
     parser.add_argument(
         "--ancestor",
@@ -58,8 +84,8 @@ def parse_args(args=None) -> argparse.Namespace:
     parser.add_argument(
         "--tick-rate",
         type=float,
-        default=2.5,
-        help="Base simulation tick rate in Hz",
+        default=20.0,
+        help="Authoritative physics/world-state rate in Hz; cognition remains at 2.5 Hz",
     )
     parser.add_argument(
         "--headless",
@@ -89,26 +115,42 @@ def parse_args(args=None) -> argparse.Namespace:
 
 def main(args=None) -> int:
     parsed = parse_args(args)
+    repo_root = Path(__file__).resolve().parent.parent.parent
+
+    try:
+        checkpoint_path = resolve_checkpoint(
+            explicit_path=parsed.checkpoint,
+            checkpoint_id=parsed.checkpoint_id,
+            repo_id=parsed.checkpoint_repo,
+            revision=parsed.checkpoint_revision,
+            repo_root=repo_root,
+            allow_download=not parsed.offline,
+        )
+    except (FileNotFoundError, ValueError, RuntimeError) as err:
+        print(f"\n[!] CRITICAL CHECKPOINT ERROR:\n    {err}\n")
+        print("[!] Refusing to substitute an older or unrelated bridge checkpoint.")
+        print("[!] Publish/fetch the requested checkpoint or pass --checkpoint explicitly.")
+        return 1
 
     print("=" * 65)
     print(" 🌸 PROJECT MOCHI — PLAYABLE TERRARIUM VERTICAL SLICE 🌸")
     print("=" * 65)
-    print(f"[*] Checkpoint : {parsed.checkpoint}")
+    print(f"[*] Checkpoint : {checkpoint_path}")
+    print(f"[*] Checkpoint ID: {parsed.checkpoint_id if parsed.checkpoint is None else 'explicit'}")
     print(f"[*] Ancestor   : {parsed.ancestor}")
     print(f"[*] Seed       : {parsed.seed}")
-    print(f"[*] Server     : {parsed.host}:{parsed.port} (tick rate: {parsed.tick_rate} Hz)")
+    print(f"[*] Server     : {parsed.host}:{parsed.port} (physics: {parsed.tick_rate} Hz)")
+    print("[*] Cognition  : 2.5 Hz (0.4 s interval)")
     print(f"[*] GUI Mode   : {'Headless (server only)' if parsed.headless else 'Godot 4 Client'}")
     print("=" * 65)
 
-    # Initialize appearance from seed
     appearance = MochlingAppearance(pattern_seed=parsed.seed)
 
-    # Initialize authoritative Python session
     print("[*] Initializing neural brain and terrarium physics (CPU FP32)...")
     t0 = time.time()
     try:
         session = TerrariumSession(
-            checkpoint_path=parsed.checkpoint,
+            checkpoint_path=checkpoint_path,
             ancestor_name=parsed.ancestor,
             seed=parsed.seed,
             device="cpu",
@@ -117,18 +159,14 @@ def main(args=None) -> int:
         )
     except FileNotFoundError as err:
         print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")
-        print("[!] Expected path: " + parsed.checkpoint)
-        print("[!] The playable terrarium requires the trained MVP-0.7b bridge checkpoint.")
         print("[!] Terminating cleanly.")
         return 1
     print(f"[*] Brain initialized in {time.time() - t0:.2f}s.")
 
-    # Load initial save if provided
     if parsed.load:
         print(f"[*] Restoring world state from {parsed.load}...")
         session.dispatch_command({"command": "load_world", "filepath": parsed.load})
 
-    # Start TCP server
     server = TerrariumServer(
         session=session,
         host=parsed.host,
@@ -138,15 +176,13 @@ def main(args=None) -> int:
     server.start()
     print(f"[*] TCP server listening on {parsed.host}:{parsed.port}")
 
-    godot_proc: Optional[subprocess.Popen] = None
+    godot_proc = None
     if not parsed.headless:
-        # Check for Godot executable
         godot_path = shutil.which(parsed.godot_bin)
         if not godot_path:
             print(f"[!] Warning: Godot binary '{parsed.godot_bin}' not found in PATH.")
             print("[!] Running in headless mode. Connect with Godot client manually.")
         else:
-            repo_root = Path(__file__).resolve().parent.parent.parent
             terrarium_dir = repo_root / "terrarium"
             if not terrarium_dir.exists():
                 print(f"[!] Warning: Terrarium project directory not found at {terrarium_dir}")

@@ -165,7 +165,7 @@ def test_checkpoint_saving_and_mismatch_rejection(tmp_path: Path):
     new_trainer.load_bridge_checkpoint(ckpt_file)
 
     # Mismatch guard: if checkpoint claims a different ancestor model, reject loudly
-    saved_state = torch.load(ckpt_file, map_location="cpu", weights_only=False)
+    saved_state = torch.load(ckpt_file, map_location="cpu", weights_only=True)
     saved_state["ancestor_model_name"] = "some-other-incompatible-model"
     corrupted_ckpt = tmp_path / "corrupted_bridge.pt"
     torch.save(saved_state, corrupted_ckpt)

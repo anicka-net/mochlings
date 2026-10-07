@@ -175,7 +175,7 @@ class MochiTransformerBrain(nn.Module, BrainInterface):
             selected_target_id = None
         elif selected_target_id is None and observation.perceived_entities:
             if selected_verb in (ActionVerb.APPROACH, ActionVerb.EAT, ActionVerb.LOOK):
-                selected_target_id = observation.perceived_entities[0].id
+                selected_target_id = min(observation.perceived_entities, key=lambda e: e.distance).id
 
         return Action(verb=selected_verb, target_id=selected_target_id)
 

@@ -12,7 +12,12 @@ from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Co
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
-from mochi.brain.selection import OrganismActionSelector, SelectionTelemetry, compute_valid_action_mask
+from mochi.brain.selection import (
+    OrganismActionSelector,
+    SelectionTelemetry,
+    apply_target_validity_mask,
+    compute_valid_action_mask,
+)
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.engram import Engram, build_retrieval_key
 from mochi.memory.projector import MemoryPrefixProjector
@@ -141,10 +146,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
     """
 
     DEFAULT_CHECKPOINT = "qyxu1994/instanton-childes-heavy"
+    DEFAULT_ANCESTOR_REVISION = "46b523640cdf264b18f0683d71ca9fd8dd40a064"
+    DEFAULT_ANCESTOR_HASH = "a46ef8a6c119f733"
 
     def __init__(
         self,
         model_name_or_path: Optional[str] = None,
+        ancestor_revision: Optional[str] = None,
         config: Optional[GPT2Config] = None,
         max_entities: int = 8,
         context_max_tokens: int = 128,
@@ -153,10 +161,15 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         seed: Optional[int] = None,
     ) -> None:
         super().__init__()
+        if seed is not None:
+            torch.manual_seed(seed)
         self.device = torch.device(device)
         self.max_entities = max_entities
         self.encoder = SensoryEncoder(max_entities=max_entities)
         self.context = RollingInteractionContext(max_tokens=context_max_tokens)
+        self._cached_ancestor_hash: Optional[str] = None
+        self.supported_verbs: List[ActionVerb] = list(ActionVerb)
+        self.has_speech_query: bool = True
 
         # 1. Initialize or load Hugging Face Causal LM
         if config is not None:
@@ -164,15 +177,18 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.model: GPT2LMHeadModel = GPT2LMHeadModel(config)
             self.tokenizer = None
             self.model_name = "custom-config"
+            self.ancestor_revision = "custom"
         else:
             ckpt = model_name_or_path or self.DEFAULT_CHECKPOINT
             self.model_name = ckpt
+            rev = ancestor_revision or (self.DEFAULT_ANCESTOR_REVISION if ckpt == self.DEFAULT_CHECKPOINT else None)
+            self.ancestor_revision = rev
             # Fail loudly if the requested ancestral checkpoint cannot be
             # loaded. Silently substituting fresh random weights would make a
             # grounding/training run scientifically uninterpretable. Offline
             # tests should pass an explicit GPT2Config instead.
-            self.model = AutoModelForCausalLM.from_pretrained(ckpt)
-            self.tokenizer = AutoTokenizer.from_pretrained(ckpt)
+            self.model = AutoModelForCausalLM.from_pretrained(ckpt, revision=rev)
+            self.tokenizer = AutoTokenizer.from_pretrained(ckpt, revision=rev)
 
         self.d_model = self.model.config.hidden_size
 
@@ -228,7 +244,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         return sum(p.numel() for p in self.parameters())
 
     def trainable_parameter_count(self) -> int:
-        """Return count of trainable parameters (trainable bridge parameters)."""
+        """Return total bridge parameter count, including the experimental speech query.
+
+        This is a structural parameter count, not proof that every parameter received
+        gradient from the current training objective.
+        """
         bridge_modules = [
             self.body_projector,
             self.entity_projector,
@@ -442,6 +462,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             observation=observation,
             slot_to_entity_id=batch.slot_to_entity_id[0],
             is_known_harmful=is_known_harmful,
+            supported_verbs=self.supported_verbs,
         )
         self.last_selection_telemetry = telemetry
         return action
@@ -458,14 +479,30 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         observation: Observation,
         explicit_memories: Optional[List[Any]] = None,
         force_disable_memory: bool = False,
+        memory_mode: str = "full",
     ) -> Dict[str, Any]:
-        """Compute action and target probability distributions for causal replay and ablation analysis."""
+        """Compute action and target probability distributions for causal replay and ablation analysis.
+
+        memory_mode options:
+            - 'full': memory prefix fed to neural network AND external gating active.
+            - 'none': memory prefix zeroed AND external gating inactive.
+            - 'neural_only': memory prefix fed to neural network, external gating inactive.
+            - 'gating_only': memory prefix zeroed, external gating active.
+        """
+        if memory_mode not in ("full", "none", "neural_only", "gating_only"):
+            raise ValueError(f"Unknown memory mode: {memory_mode}")
+        if force_disable_memory or (explicit_memories is None and not self.memory_enabled):
+            memory_mode = "none"
+
+        use_neural_mem = memory_mode in ("full", "neural_only")
+        use_gating_mem = memory_mode in ("full", "gating_only")
+
         batch = self.encoder.encode([observation])
         text_ids = self.context.to_tensor(self.device)
         mem_embeds = None
         mem_mask = None
 
-        if not force_disable_memory:
+        if use_neural_mem:
             if explicit_memories is not None:
                 if len(explicit_memories) > 0:
                     mem_embeds, mem_mask = self.memory_projector.project_engrams(
@@ -491,19 +528,32 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         )
 
         is_known_harmful = False
-        mems_to_check = explicit_memories
-        if mems_to_check is None and self.memory_bank is not None and not force_disable_memory and len(self.memory_bank) > 0:
-            q_key = build_retrieval_key(observation)
-            ret = self.memory_bank.retrieve(q_key, top_k=self.max_retrieved_memories, min_similarity=self.memory_min_similarity, current_tick=observation.tick, reinforce=False)
-            mems_to_check = [e for e, _ in ret]
-        if mems_to_check:
-            for m in mems_to_check:
-                out = getattr(m.content, "outcome_delta", {}) if hasattr(m, "content") else (m.get("outcome", {}) if isinstance(m, dict) else {})
-                if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
-                    is_known_harmful = True
-                    break
+        if use_gating_mem:
+            mems_to_check = explicit_memories
+            if mems_to_check is None and self.memory_bank is not None and len(self.memory_bank) > 0:
+                q_key = build_retrieval_key(observation)
+                ret = self.memory_bank.retrieve(
+                    q_key,
+                    top_k=self.max_retrieved_memories,
+                    min_similarity=self.memory_min_similarity,
+                    current_tick=observation.tick,
+                    reinforce=False,
+                )
+                mems_to_check = [e for e, _ in ret]
+            if mems_to_check:
+                for m in mems_to_check:
+                    out = getattr(m.content, "outcome_delta", {}) if hasattr(m, "content") else (m.get("outcome", {}) if isinstance(m, dict) else {})
+                    if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
+                        is_known_harmful = True
+                        break
 
-        verb_mask = compute_valid_action_mask(observation, self.verb_list, is_known_harmful=is_known_harmful)
+        verb_mask = compute_valid_action_mask(
+            observation, self.verb_list,
+            contact_threshold=self.action_selector.contact_threshold,
+            reach_distance=self.action_selector.reach_distance,
+            is_known_harmful=is_known_harmful,
+            supported_verbs=self.supported_verbs,
+        )
         masked_v = verb_logits[0].detach().cpu().clone()
         masked_v[~verb_mask] = -1e9
         post_mask_probs = torch.softmax(masked_v, dim=0).cpu().numpy().tolist()
@@ -513,19 +563,46 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         slots = batch.slot_to_entity_id[0]
         selected_verb_idx = int(torch.argmax(masked_v).item())
-        selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        selected_verb = self.verb_list[selected_verb_idx]
+
+        # Raw pointer output (neural evidence) reported separately from the
+        # VALID motor selection, which applies the same physical target
+        # masking as the acting selector - without consuming any RNG.
+        raw_selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        raw_selected_target_id = None
+        if raw_selected_slot_idx > 0 and (raw_selected_slot_idx - 1) < len(slots):
+            raw_selected_target_id = slots[raw_selected_slot_idx - 1]
+
+        selected_slot_idx = 0
         selected_target_id = None
-        if selected_slot_idx > 0 and (selected_slot_idx - 1) < len(slots):
-            selected_target_id = slots[selected_slot_idx - 1]
+        if selected_verb != ActionVerb.WAIT:
+            masked_t = apply_target_validity_mask(
+                selected_verb,
+                target_logits[0].detach().cpu(),
+                observation,
+                slots,
+                self.action_selector.contact_threshold,
+                self.action_selector.reach_distance,
+            )
+            if len(observation.perceived_entities) > 0:
+                masked_t[0] = -1e9
+            selected_slot_idx = int(torch.argmax(masked_t).item())
+            if selected_slot_idx > 0 and (selected_slot_idx - 1) < len(slots):
+                selected_target_id = slots[selected_slot_idx - 1]
 
         return {
+            "memory_mode": memory_mode,
+            "is_known_harmful": is_known_harmful,
+            "raw_verb_probabilities": {v.value: round(verb_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "verb_probabilities": {v.value: round(verb_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "valid_verb_mask": {v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
             "post_mask_verb_probabilities": {v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "target_probabilities": [round(p, 4) for p in target_probs],
-            "selected_verb": self.verb_list[selected_verb_idx].value,
+            "selected_verb": selected_verb.value,
             "selected_slot": selected_slot_idx,
             "selected_target_id": selected_target_id,
+            "raw_selected_slot": raw_selected_slot_idx,
+            "raw_selected_target_id": raw_selected_target_id,
         }
 
     @torch.no_grad()
@@ -537,7 +614,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         top_k: int = 40,
         explicit_memories: Optional[List[Any]] = None,
     ) -> str:
-        """Generate short conversational continuation conditioned on multimodal prefix and speech query."""
+        """Generate experimental speech conditioned on the multimodal prefix.
+
+        The ancestral LM and grounded sensory projectors condition this path, but as of
+        MVP-0.10 there is no supervised next-token speech objective. Do not interpret
+        generated utterances as a separately trained grounded speech policy.
+        """
         if self.tokenizer is None:
             return ""
 
@@ -688,16 +770,22 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         """Load weights ensuring safe CPU mapping by default."""
         state = torch.load(filepath, map_location=map_location, weights_only=True)
         self.load_state_dict(state)
+        self._cached_ancestor_hash = None
+        self.checkpoint_identity = None
         self.to(self.device)
 
+
     def get_ancestor_hash(self) -> str:
-        """Compute sha256 hash of frozen ancestor weights for provenance verification."""
+        """Compute or return cached sha256 hash of frozen ancestor weights for provenance verification."""
+        if self._cached_ancestor_hash is not None:
+            return self._cached_ancestor_hash
         import hashlib
         h = hashlib.sha256()
         with torch.no_grad():
             for p in self.model.parameters():
                 h.update(p.detach().cpu().numpy().tobytes())
-        return h.hexdigest()[:16]
+        self._cached_ancestor_hash = h.hexdigest()[:16]
+        return self._cached_ancestor_hash
 
     def save_bridge_checkpoint(
         self,
@@ -711,6 +799,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         payload = {
             "ancestor_model_name": self.model_name,
             "ancestor_hash": self.get_ancestor_hash(),
+            "ancestor_revision": self.ancestor_revision,
+            "supported_verbs": [v.value for v in self.supported_verbs],
+            "has_speech_query": self.has_speech_query,
             "bridge_parameter_count": self.trainable_parameter_count(),
             "body_projector": {k: v.cpu() for k, v in self.body_projector.state_dict().items()},
             "entity_projector": {k: v.cpu() for k, v in self.entity_projector.state_dict().items()},
@@ -730,92 +821,92 @@ class MochiCausalBrain(nn.Module, BrainInterface):
     def load_bridge_checkpoint(
         self, filepath: str | Path, map_location: Optional[str | torch.device] = None
     ) -> None:
-        """Load trainable bridge weights into the brain with backward compatibility."""
-        loc = map_location if map_location is not None else self.device
-        state = torch.load(filepath, map_location=loc, weights_only=False)
+        """Validate the entire bridge before applying historical migrations or weights."""
+        from mochi.checkpoints import CHECKPOINT_CATALOG, checkpoint_identity
+        import io
 
-        # Invariant: Never silently load a checkpoint meant for a different ancestor
-        if "ancestor_model_name" in state:
-            expected = state["ancestor_model_name"]
-            if expected != self.model_name and self.model_name != "custom-config" and expected != "custom-config":
-                raise ValueError(
-                    f"CRITICAL MISMATCH: Checkpoint was trained for ancestor '{expected}', "
-                    f"but current brain is using '{self.model_name}'!"
-                )
+        # Hash and deserialize one captured byte snapshot. A concurrent atomic
+        # replacement of the path must not attest different bytes than we load.
+        content = Path(filepath).read_bytes()
+        identity = checkpoint_identity(filepath, content=content)
+        state = torch.load(io.BytesIO(content), map_location=map_location or self.device, weights_only=True)
+        if not isinstance(state, dict) or not state:
+            raise ValueError("Invalid checkpoint: expected nonempty dictionary; empty payload")
+        modules = ("body_projector", "entity_projector", "caretaker_projector", "working_projector",
+                   "memory_projector", "verb_head", "target_query_proj", "target_entity_proj")
+        if not isinstance(state.get("verb_head"), dict):
+            # Historical full state dictionaries must contain the complete bridge, too.
+            flat = state
+            state = {name: {k[len(name)+1:]: v for k,v in flat.items() if k.startswith(name+".")}
+                     for name in modules}
+            state.update({k: flat[k] for k in ("action_query_embed", "speech_query_embed", "null_target_logit",
+                          "ancestor_model_name", "ancestor_hash", "ancestor_revision", "supported_verbs") if k in flat})
+        missing = [k for k in (*modules, "action_query_embed", "null_target_logit") if k not in state]
+        missing += [name for name in modules if not state.get(name)]
+        if missing:
+            raise ValueError(f"Incomplete bridge checkpoint: missing required modules: {missing}")
+        if "ancestor_model_name" not in state or "ancestor_hash" not in state:
+            raise ValueError("Checkpoint identity missing ancestor name/hash")
+        expected_name = state["ancestor_model_name"]
+        if expected_name != self.model_name:
+            if expected_name == "custom-config":
+                raise ValueError("Checkpoint was trained with mock 'custom-config'; cannot load on production brain")
+            if self.model_name == "custom-config":
+                raise ValueError("Production checkpoint cannot be loaded on custom-config test brain")
+            raise ValueError(f"CRITICAL MISMATCH: ancestor {expected_name!r} != {self.model_name!r}")
+        if self.model_name != "custom-config" and state["ancestor_hash"] != self.get_ancestor_hash():
+            raise ValueError("CRITICAL ANCESTOR HASH MISMATCH: checkpoint identity differs")
+        spec = CHECKPOINT_CATALOG.get(identity["checkpoint_id"])
+        expected_revision = state.get("ancestor_revision", spec.expected_ancestor_revision if spec else None)
+        if expected_revision is None and self.model_name != "custom-config":
+            raise ValueError("Checkpoint identity missing ancestor revision for unpublished artifact")
+        if expected_revision is not None and expected_revision != self.ancestor_revision:
+            raise ValueError("Checkpoint identity ancestor revision mismatch")
 
-        if "verb_head" in state and isinstance(state["verb_head"], dict):
-            # Pure bridge checkpoint
-            self.body_projector.load_state_dict(state["body_projector"])
-            self.entity_projector.load_state_dict(state["entity_projector"])
-            if "caretaker_projector" in state:
-                self.caretaker_projector.load_state_dict(state["caretaker_projector"])
-            if "working_projector" in state:
-                self.working_projector.load_state_dict(state["working_projector"])
-            # Memory projector with 23->24 content dim migration support
-            mp_state = state["memory_projector"]
-            if mp_state["proj.weight"].shape[1] == 23 and self.memory_projector.proj.weight.shape[1] == 24:
-                new_w = self.memory_projector.proj.weight.data.clone()
-                old_w = mp_state["proj.weight"]
-                new_w[:, 0:19] = old_w[:, 0:19]
-                new_w[:, 19] = 0.0
-                new_w[:, 20] = old_w[:, 19]
-                new_w[:, 21:24] = old_w[:, 20:23]
-                self.memory_projector.proj.weight.data.copy_(new_w)
-                self.memory_projector.proj.bias.data.copy_(mp_state["proj.bias"])
-                if "norm.weight" in mp_state:
-                    self.memory_projector.norm.weight.data.copy_(mp_state["norm.weight"])
-                if "norm.bias" in mp_state:
-                    self.memory_projector.norm.bias.data.copy_(mp_state["norm.bias"])
-                if "memory_type_embed" in mp_state:
-                    self.memory_projector.memory_type_embed.data.copy_(mp_state["memory_type_embed"])
-            else:
-                self.memory_projector.load_state_dict(mp_state)
+        # Content: 11 observable cues, 4 body values, 5 old verbs -> 6 new verbs,
+        # then 3 outcome values. Insert PUSH at column 19; move WAIT to column 20.
+        mp = dict(state["memory_projector"])
+        old = mp.get("proj.weight")
+        if isinstance(old, torch.Tensor) and old.shape[1] == 23:
+            mp["proj.weight"] = torch.cat((old[:, :19], torch.zeros_like(old[:, :1]), old[:, 19:]), dim=1)
+        state["memory_projector"] = mp
+        vh = dict(state["verb_head"])
+        historical = isinstance(vh.get("weight"), torch.Tensor) and vh["weight"].shape[0] == 5
+        if historical:
+            vh["weight"] = torch.cat((vh["weight"][:4], torch.zeros_like(vh["weight"][:1]), vh["weight"][4:]), dim=0)
+            vh["bias"] = torch.cat((vh["bias"][:4], torch.full_like(vh["bias"][:1], -10000), vh["bias"][4:]), dim=0)
+        state["verb_head"] = vh
+        capabilities = state.get("supported_verbs", [v.value for v in ActionVerb if not historical or v != ActionVerb.PUSH])
+        supported = [ActionVerb(v) for v in capabilities]
+        if not supported or (historical and ActionVerb.PUSH in supported):
+            raise ValueError("Invalid historical action capabilities")
 
-            # Verb head with 5->6 verb migration support
-            vh_state = state["verb_head"]
-            if vh_state["weight"].shape[0] == 5 and self.verb_head.weight.shape[0] == 6:
-                w6 = self.verb_head.weight.data.clone()
-                b6 = self.verb_head.bias.data.clone()
-                w6[0:4] = vh_state["weight"][0:4]
-                b6[0:4] = vh_state["bias"][0:4]
-                w6[5] = vh_state["weight"][4]
-                b6[5] = vh_state["bias"][4]
-                self.verb_head.weight.data.copy_(w6)
-                self.verb_head.bias.data.copy_(b6)
-            else:
-                self.verb_head.load_state_dict(vh_state)
-
-            self.target_query_proj.load_state_dict(state["target_query_proj"])
-            self.target_entity_proj.load_state_dict(state["target_entity_proj"])
-            self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
-            if "speech_query_embed" in state:
-                self.speech_query_embed.data.copy_(state["speech_query_embed"].to(self.device))
-            self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
-        else:
-            # Full model state dict migration support (MVP-0.7 full checkpoints)
-            prefix_keys = [
-                "body_projector",
-                "entity_projector",
-                "caretaker_projector",
-                "working_projector",
-                "memory_projector",
-                "verb_head",
-                "target_query_proj",
-                "target_entity_proj",
-            ]
-            for sub_name in prefix_keys:
-                sub_state = {
-                    k[len(sub_name) + 1 :]: v
-                    for k, v in state.items()
-                    if k.startswith(sub_name + ".")
-                }
-                if sub_state:
-                    getattr(self, sub_name).load_state_dict(sub_state)
-            if "action_query_embed" in state:
-                self.action_query_embed.data.copy_(state["action_query_embed"].to(self.device))
-            if "null_target_logit" in state:
-                self.null_target_logit.data.copy_(state["null_target_logit"].to(self.device))
-
+        # Strict keys, dimensions, dtypes, finite numbers: a late failure must not leave
+        # earlier modules applied and the rest randomly initialized.
+        for name in modules:
+            expected = getattr(self, name).state_dict()
+            payload = state[name]
+            if set(payload) != set(expected):
+                raise ValueError(f"Incomplete or incompatible {name} keys")
+            for key, tensor in payload.items():
+                reference = expected[key]
+                if not isinstance(tensor, torch.Tensor) or tensor.shape != reference.shape or tensor.dtype != reference.dtype or not torch.isfinite(tensor).all():
+                    raise ValueError(f"Incompatible bridge tensor {name}.{key}")
+        for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
+            if name not in state and name == "speech_query_embed":
+                continue
+            tensor = state[name]; reference = getattr(self, name)
+            if not isinstance(tensor, torch.Tensor) or tensor.shape != reference.shape or tensor.dtype != reference.dtype or not torch.isfinite(tensor).all():
+                raise ValueError(f"Incompatible bridge tensor {name}")
+        for name in modules:
+            getattr(self, name).load_state_dict(state[name])
+        with torch.no_grad():
+            for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
+                if name in state:
+                    getattr(self, name).copy_(state[name].to(self.device))
+        self.supported_verbs = supported
+        self.has_speech_query = "speech_query_embed" in state and state.get("has_speech_query", True)
+        self.checkpoint_identity = identity
         self.eval()
 
     def evaluate(
@@ -842,9 +933,15 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     device=self.device,
                 )
 
+            text_ids = None
+            if getattr(s, "dialogue_text", None) and self.tokenizer is not None:
+                toks = self.tokenizer.encode(s.dialogue_text, add_special_tokens=False)
+                if toks:
+                    text_ids = torch.tensor([toks], dtype=torch.long, device=self.device)
+
             verb_logits, target_logits, _ = self.forward_prefix_and_text(
                 batch,
-                text_ids=None,
+                text_ids=text_ids,
                 memory_embeds=mem_embeds,
                 memory_mask=mem_mask,
             )
@@ -890,3 +987,214 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "memory_min_similarity": self.memory_min_similarity,
         }
         return summary
+
+
+def _read_checkpoint_bytes(path: str | Path) -> bytes:
+    """Single filesystem read for historical checkpoint loading.
+
+    The loader captures the file exactly once and derives identity, payload,
+    and provenance from that one snapshot, so a path replaced between
+    verification and deserialization cannot make the loader verify bytes A
+    and apply bytes B.
+    """
+    return Path(path).read_bytes()
+
+
+def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Path) -> None:
+    """Load a historical bridge checkpoint for re-measurement or data collection.
+
+    Historical artifacts (pre-caretaker/pre-working-state era, 5-verb
+    vocabulary) carry no ``ancestor_revision`` and cannot pass the strict
+    production loader, which refuses to invent revisions for unpublished
+    artifacts. This loader keeps every check that can still be made honestly:
+
+    - the file is read EXACTLY ONCE; identity verification, deserialization,
+      and provenance all derive from that single captured byte snapshot, so
+      a replaced path cannot be verified as one artifact and loaded as
+      another;
+    - a file carrying a catalogue-reserved canonical filename must match its
+      trusted digest (no side-door for substituted canonical artifacts);
+    - ``ancestor_model_name`` must match the live brain's ancestor;
+    - ``ancestor_hash`` must match the live ancestor's computed hash
+      (historical payloads may store the full 64-char digest while
+      ``get_ancestor_hash`` returns its 16-char prefix);
+    - all era-essential modules and query parameters must be present; only
+      the documented later additions (``caretaker_projector``,
+      ``working_projector``, ``speech_query_embed``) may be absent;
+    - capabilities are resolved, validated, and converted BEFORE any
+      mutation: unknown or empty capability sets raise without touching
+      weights, identity, or provenance;
+    - every payload tensor is preflighted against the live module (exact key
+      set, shape, dtype, finiteness) BEFORE anything is applied, so ANY
+      failed load - schema, capability, or tensor - leaves the brain
+      bit-identical, including its previous checkpoint identity;
+    - the historical 5-verb -> 6-verb migrations (PUSH row sentinel and the
+      23-dim memory-content column) replicate ``load_bridge_checkpoint``,
+      including rejection of contradictory historical PUSH capabilities.
+
+    A successful load INVALIDATES ``brain.checkpoint_identity``: a layout
+    port must never inherit an earlier strict load's exact-continuation
+    attestation. Provenance for research use is recorded separately in
+    ``brain.historical_checkpoint_provenance`` (source digest of the
+    captured bytes, schema, migrations, seeded-init modules) and is prepared
+    before mutation.
+
+    Modules absent from the artifact stay at their (seeded) initialization.
+    For artifacts that predate the working/caretaker prefix tokens this is a
+    layout port, not a faithful re-instantiation: the current architecture
+    always emits those tokens, shifting later positions. Measured behavior
+    therefore differs from the artifact's native era; use only for
+    re-measurement, comparison, or rollout collection where the positional
+    drift is acceptable and documented.
+    """
+    import io
+
+    from mochi.checkpoints import checkpoint_identity
+
+    path = Path(path)
+
+    # ONE captured byte snapshot for identity, payload, and provenance.
+    content = _read_checkpoint_bytes(path)
+    # No side-door for substituted canonical artifacts: a reserved filename
+    # must carry its trusted catalogue digest (computed from the captured
+    # bytes, not a re-read).
+    identity = checkpoint_identity(path, content=content)
+    import hashlib
+
+    source_sha256 = hashlib.sha256(content).hexdigest()
+
+    state = torch.load(io.BytesIO(content), map_location="cpu", weights_only=True)
+    if not isinstance(state, dict) or not state:
+        raise ValueError(f"Invalid historical bridge checkpoint: {path}")
+
+    expected_name = state.get("ancestor_model_name")
+    if expected_name != brain.model_name:
+        raise ValueError(
+            f"Historical checkpoint ancestor mismatch for {path}: {expected_name!r} != {brain.model_name!r}"
+        )
+    if brain.model_name != "custom-config":
+        stored_hash = str(state.get("ancestor_hash", ""))
+        live_hash = brain.get_ancestor_hash()
+        if stored_hash != live_hash and not stored_hash.startswith(live_hash):
+            raise ValueError(
+                f"Historical checkpoint ancestor hash mismatch for {path}: {stored_hash!r} vs {live_hash!r}"
+            )
+
+    era_essential_modules = (
+        "body_projector", "entity_projector", "memory_projector",
+        "verb_head", "target_query_proj", "target_entity_proj",
+    )
+    later_optional_modules = ("caretaker_projector", "working_projector")
+    era_essential_params = ("action_query_embed", "null_target_logit")
+    later_optional_params = ("speech_query_embed",)
+
+    missing_essential = [m for m in era_essential_modules if m not in state]
+    missing_essential += [p for p in era_essential_params if p not in state]
+    if missing_essential:
+        raise ValueError(
+            f"Historical checkpoint {path.name} is missing era-essential modules: {missing_essential}. "
+            "A truncated artifact must not be accepted as a trained historical controller."
+        )
+
+    # 5-verb -> 6-verb migrations, mirroring load_bridge_checkpoint. Applied
+    # to copies; the preflight below validates the migrated tensors.
+    migrations_applied: list = []
+    payload: dict = {k: v for k, v in state.items()}
+
+    mp = dict(payload["memory_projector"])
+    old_mp = mp.get("proj.weight")
+    if isinstance(old_mp, torch.Tensor) and old_mp.shape[1] == 23:
+        mp["proj.weight"] = torch.cat((old_mp[:, :19], torch.zeros_like(old_mp[:, :1]), old_mp[:, 19:]), dim=1)
+        payload["memory_projector"] = mp
+        migrations_applied.append("memory_projector:23to24")
+
+    vh = dict(payload["verb_head"])
+    historical = isinstance(vh.get("weight"), torch.Tensor) and vh["weight"].shape[0] == 5
+    if historical:
+        vh["weight"] = torch.cat((vh["weight"][:4], torch.zeros_like(vh["weight"][:1]), vh["weight"][4:]), dim=0)
+        vh["bias"] = torch.cat((vh["bias"][:4], torch.full_like(vh["bias"][:1], -10000), vh["bias"][4:]), dim=0)
+        payload["verb_head"] = vh
+        migrations_applied.append("verb_head:5to6")
+
+    # Resolve, validate, and convert capabilities BEFORE any mutation.
+    supported_verbs_raw = payload.get("supported_verbs")
+    if supported_verbs_raw is None:
+        supported_verbs_raw = [v.value for v in ActionVerb if not historical or v != ActionVerb.PUSH]
+    if not isinstance(supported_verbs_raw, (list, tuple)) or len(supported_verbs_raw) == 0:
+        raise ValueError(f"Invalid historical action capabilities in {path}: {supported_verbs_raw!r}")
+    try:
+        supported_verbs = [ActionVerb(v) for v in supported_verbs_raw]
+    except ValueError as err:
+        raise ValueError(
+            f"Invalid historical action capabilities in {path}: {supported_verbs_raw!r}"
+        ) from err
+    if historical and ActionVerb.PUSH in supported_verbs:
+        raise ValueError(f"Invalid historical action capabilities in {path}: 5-verb payload declares PUSH")
+
+    # Preflight every tensor against the live brain BEFORE any mutation:
+    # exact key sets, shapes, dtypes, finiteness. A failure here leaves the
+    # brain bit-identical, including its previous identity and provenance.
+    present_modules = [m for m in era_essential_modules + later_optional_modules if m in payload]
+    for mod_name in present_modules:
+        expected = getattr(brain, mod_name).state_dict()
+        module_payload = payload[mod_name]
+        if not isinstance(module_payload, dict) or set(module_payload) != set(expected):
+            raise ValueError(f"Incomplete or incompatible historical {mod_name} keys in {path}")
+        for key, tensor in module_payload.items():
+            reference = expected[key]
+            if (
+                not isinstance(tensor, torch.Tensor)
+                or tensor.shape != reference.shape
+                or tensor.dtype != reference.dtype
+                or not torch.isfinite(tensor).all()
+            ):
+                raise ValueError(f"Incompatible historical tensor {mod_name}.{key} in {path}")
+
+    for p_name in era_essential_params + later_optional_params:
+        if p_name not in payload:
+            continue
+        tensor = payload[p_name]
+        reference = getattr(brain, p_name)
+        if (
+            not isinstance(tensor, torch.Tensor)
+            or tensor.shape != reference.shape
+            or tensor.dtype != reference.dtype
+            or not torch.isfinite(tensor).all()
+        ):
+            raise ValueError(f"Incompatible historical tensor {p_name} in {path}")
+
+    seeded_init_modules = [m for m in later_optional_modules if m not in payload]
+    seeded_init_modules += [p for p in later_optional_params if p not in payload]
+
+    # Provenance is prepared from the captured snapshot before mutation.
+    provenance = {
+        "source_path": str(path),
+        "source_sha256": source_sha256,
+        "resolved_checkpoint_id": identity.get("checkpoint_id"),
+        "schema": "historical-5verb" if historical else "current-layout",
+        "migrations_applied": migrations_applied,
+        "modules_from_seeded_init": seeded_init_modules,
+    }
+
+    # All checks passed: apply.
+    for mod_name in present_modules:
+        getattr(brain, mod_name).load_state_dict(payload[mod_name])
+
+    with torch.no_grad():
+        for p_name in era_essential_params + later_optional_params:
+            if p_name in payload:
+                getattr(brain, p_name).copy_(payload[p_name])
+
+    brain.supported_verbs = supported_verbs
+    brain.has_speech_query = "speech_query_embed" in payload and payload.get("has_speech_query", True)
+
+    # A layout port never inherits a strict load's exact-continuation
+    # attestation; record research provenance separately instead.
+    brain.checkpoint_identity = None
+    brain.historical_checkpoint_provenance = provenance
+    print(
+        f"[historical-load] {path.name}: 5-verb-era={historical}, "
+        f"modules filled from seeded init: {seeded_init_modules or 'none'}, "
+        f"identity invalidated (layout port)"
+    )
+    brain.eval()
