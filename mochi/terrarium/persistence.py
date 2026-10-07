@@ -135,6 +135,7 @@ class TerrariumSaveManager:
             },
             "bounds": {"width": habitat.width, "height": habitat.height},
             "habitat_configuration": {
+                "habitat_profile": getattr(habitat, "profile", "flat_debug"),
                 "parameters": {k: getattr(habitat, k) for k in (
                     "view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius")},
                 "nest_pos": {"x": habitat.nest_pos.x, "y": habitat.nest_pos.y},
@@ -296,6 +297,13 @@ class TerrariumSaveManager:
             habitat.height = float(data["bounds"]["height"])
             habitat.caretaker_pos = Vec2D(**data["caretaker_pos"])
             configuration = data["habitat_configuration"]
+            if "habitat_profile" in configuration:
+                habitat.profile = str(configuration["habitat_profile"])
+                if habitat.profile == "layered_habitat":
+                    from mochi.terrarium.topology import create_default_layered_topology
+                    habitat.topology = create_default_layered_topology(habitat.width, habitat.height)
+                else:
+                    habitat.topology = None
             for key in ("view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius"):
                 value = float(configuration["parameters"][key])
                 if not math.isfinite(value) or value <= 0:
