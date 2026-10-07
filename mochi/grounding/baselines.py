@@ -11,7 +11,12 @@ import torch.nn.functional as F
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
-from mochi.brain.selection import OrganismActionSelector, SelectionTelemetry, compute_valid_action_mask
+from mochi.brain.selection import (
+    OrganismActionSelector,
+    SelectionTelemetry,
+    apply_target_validity_mask,
+    compute_valid_action_mask,
+)
 from mochi.core.entities import ColorType, ShapeType
 from mochi.grounding.dataset import GroundingSample
 from mochi.memory.bank import EngramMemoryBank
@@ -272,10 +277,32 @@ class SimpleMLPController(nn.Module, BrainInterface):
 
         slots = enc_batch.slot_to_entity_id[0]
         selected_verb_idx = int(torch.argmax(masked_v).item())
-        selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        selected_verb = self.verb_list[selected_verb_idx]
+
+        # Raw pointer output (neural evidence) reported separately from the
+        # VALID motor selection, which applies the same physical target
+        # masking as the acting selector - without consuming any RNG.
+        raw_selected_slot = int(torch.argmax(target_logits[0]).item())
+        raw_selected_target_id = None
+        if 0 < raw_selected_slot <= len(slots):
+            raw_selected_target_id = slots[raw_selected_slot - 1]
+
+        selected_slot = 0
         selected_target_id = None
-        if 0 < selected_slot_idx <= len(slots):
-            selected_target_id = slots[selected_slot_idx - 1]
+        if selected_verb != ActionVerb.WAIT:
+            masked_t = apply_target_validity_mask(
+                selected_verb,
+                target_logits[0].detach().cpu(),
+                observation,
+                slots,
+                self.action_selector.contact_threshold,
+                self.action_selector.reach_distance,
+            )
+            if len(observation.perceived_entities) > 0:
+                masked_t[0] = -1e9
+            selected_slot = int(torch.argmax(masked_t).item())
+            if 0 < selected_slot <= len(slots):
+                selected_target_id = slots[selected_slot - 1]
 
         return {
             "memory_mode": memory_mode,
@@ -285,9 +312,11 @@ class SimpleMLPController(nn.Module, BrainInterface):
             "valid_verb_mask": {v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
             "post_mask_verb_probabilities": {v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "target_probabilities": [round(p, 4) for p in target_probs],
-            "selected_verb": self.verb_list[selected_verb_idx].value,
-            "selected_slot": selected_slot_idx,
+            "selected_verb": selected_verb.value,
+            "selected_slot": selected_slot,
             "selected_target_id": selected_target_id,
+            "raw_selected_slot": raw_selected_slot,
+            "raw_selected_target_id": raw_selected_target_id,
         }
 
     def train_step(

@@ -205,3 +205,121 @@ using the existing checkpoints (no retraining):
    fixed (findings 1-9 above); gate item 7 (full CPU pytest on the
    resulting head) — `227 passed, 4 xfailed` above; Godot checks not
    re-run here (see 1).
+
+---
+
+## Round 2 — re-review findings (codex-glm-phase2-rereview.md)
+
+Review head: `3d65e68`. All five re-review findings addressed.
+
+### R2-1 (High) — malformed capabilities mutate before failing
+
+**FIXED.** `load_historical_bridge_checkpoint` now resolves, validates, and
+converts `supported_verbs` (rejecting unknown and empty lists) BEFORE any
+module or query parameter is applied. Provenance is also prepared before
+mutation. Any failed load — schema, capability, or tensor — now leaves the
+brain bit-identical including its previous checkpoint identity.
+
+Tests executed:
+- `test_malformed_capabilities_fail_before_mutation_and_preserves_identity`
+  (weights unchanged, identity preserved, provenance untouched)
+- `test_empty_capabilities_rejected_before_mutation`
+- `tests/terrarium/test_review_identity.py::test_failed_historical_load_preserves_identity_and_restore`
+  — the reviewer's requested re-run of the save/restore test with a
+  malformed-capability failure injected: the failed load changes nothing and
+  the original save restores legitimately.
+
+### R2-2 (High) — three separate reads of a mutable path
+
+**FIXED.** The loader reads the file exactly once
+(`_read_checkpoint_bytes`), then derives the canonical-filename identity
+check, the payload (`torch.load(io.BytesIO(content))`), and the provenance
+digest from that single captured snapshot. No filesystem read occurs after
+capture.
+
+Test executed: `test_single_byte_snapshot_atomic_against_path_replacement` —
+a monkeypatched read returns the original bytes and then replaces the path
+with tampered bytes; the loader applies the ORIGINAL payload, the provenance
+digest attests the captured bytes, and exactly one read occurs.
+
+### R2-3 (Medium) — selector configuration missing from cache identity
+
+**FIXED.** `model_config_fingerprint` now includes the action selector's
+`contact_threshold`, `reach_distance`, `p_base`, `w_curiosity`, `w_hunger`,
+`w_harmful`, `p_max`, plus `context_max_tokens` and encoder
+`max_entities`/`max_distance`.
+
+Test executed: `test_selector_config_change_invalidates_cache` — the
+reviewer's exact repro (p_max 0.40 -> 0.0): identical config reuses the cache
+(zero new evaluations); the selector change forces recomputation.
+
+### R2-4 (Medium) — raw pointer changes receive directional credit
+
+**FIXED.** Target validity masking extracted from the acting selector into
+`mochi/brain/selection.py:apply_target_validity_mask` (shared by actual
+selection and both probability replays — same implementation, no RNG). Both
+`get_action_probabilities` implementations now report the VALID motor
+selection as `selected_target_id` and keep the raw pointer separately as
+`raw_selected_target_id`/`raw_selected_slot`. WAIT reports a null target.
+Directional credit therefore reflects valid-policy target changes only.
+
+Tests executed:
+- `test_invalid_raw_pointer_change_gets_no_directional_credit` — the
+  reviewer's exact counterexample (rejected object at 0.1 m, two
+  out-of-reach objects, raw pointer flips, valid selection identical):
+  no credit.
+- `test_valid_target_change_gets_directional_credit` — in-reach target
+  change receives credit.
+- `test_wait_selection_reports_null_target_in_replay`.
+- Renamed `test_mlp_causal_evaluation_is_deterministic` ->
+  `test_causal_evaluation_replay_is_deterministic` with the ScriptedBrain
+  scope stated in its docstring (reviewer's naming note).
+
+Recomputation under the valid-target replay: the recorded 0.7 trajectories
+reproduce exactly (the reviewer's probe found no counterexample occurrences
+in them); 0.7b closed-loop causal counts moved because valid-policy target
+differences are now counted where the raw pointer previously hid them
+(childes aggregate 61 -> 139, neural 36 -> 39, gating 61 -> 106; MLP
+280 -> 300; baseline neural 113 -> 126). The 0.7b report table and metric
+definitions updated accordingly; the 0.7 report numbers are unchanged.
+
+### R2-5 (Medium) — recomputed metrics not propagated to pipeline summary
+
+**FIXED.** `rerun_07_closed_loop` now refreshes
+`pipeline_summary.json:final_closed_loop_comparison` from the same
+recomputed results and stamps a
+`final_closed_loop_comparison_remeasured` marker. Executed: the summary's
+`mlp_final` causal count is now 144 and byte-identical to the comparison
+file (verified in this session's run output).
+
+### Verification evidence (Round 2)
+
+```
+$ .venv/bin/python -m pytest tests/test_review_fixes.py -q
+36 passed in 3.91s
+
+$ .venv/bin/python -m pytest tests/terrarium/test_review_identity.py -q
+2 passed in 4.50s
+
+$ .venv/bin/python -m pytest tests -q
+235 passed, 4 xfailed in 37.05s
+```
+
+Recomputation under the final code (existing checkpoints, no retraining):
+0.7b holdouts bit-identical; 0.7b acceptance gate PASSED; 0.7 closed-loop
+identical to the previous recompute; 0.7b closed-loop counts as reported
+above; `pipeline_summary.json` synchronized with a remeasured marker.
+
+### Self-check (Round 2)
+
+1. **Not verified by running code:** the Godot client validator (no Godot
+   code changed; environmental), and the full `RERUN_ONLY=07a-port`
+   evaluation (opt-in path, implemented and unit-tested, not requested).
+2. Every code claim points at `mochi/brain/causal.py`,
+   `mochi/brain/selection.py`, `mochi/grounding/baselines.py`,
+   `mochi/checkpoints.py`, `scripts/rerun_evaluations.py`, or the two
+   report files — all in this commit's diff. All numbers extracted from the
+   recommitted JSONs this session.
+3. The re-review's merge-gate list maps to: items 1-5 fixed above; item 6 —
+   CPU pytest on the resulting head (`235 passed, 4 xfailed`); the isolated
+   Godot validator was not re-run here.

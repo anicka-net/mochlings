@@ -349,7 +349,7 @@
     "metrics_semantics_version": "3",
     "checkpoint_sha256": {},
     "model_key": "childes",
-    "model_digest": "a1c77711b5f4316c9a3b71123bf4bf2e3900e7e7f21c135bef787c3250726925",
+    "model_digest": "11a6c3c6a664ed536a932402bf8aa16b548ba2fa98b3ab7df9b3c204c0a61ae3",
     "suite_digest": {
       "val": "f5aa101aae40701690f75e4618b8d3b180a485639464475dcdca4e98018af8dc",
       "test": "fad8083ebcc59d9d7645dcf190c2d24dbfd536316adf58858c66b56de031067a",

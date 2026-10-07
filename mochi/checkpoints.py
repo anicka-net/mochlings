@@ -138,15 +138,44 @@ def model_effective_digest(model: Any, extra: Optional[Dict[str, Any]] = None) -
 
 
 def model_config_fingerprint(model: Any) -> Dict[str, Any]:
-    """Evaluation-relevant runtime configuration of a controller."""
+    """Evaluation-relevant runtime configuration of a controller.
+
+    Includes everything that changes closed-loop behavior or cached metrics
+    without changing weights: memory gating settings, the action selector's
+    validity/exploration parameters, and prefix/forward configuration.
+    """
     config: Dict[str, Any] = {}
-    for attr in ("memory_enabled", "memory_min_similarity", "max_retrieved_memories", "device"):
+    for attr in (
+        "memory_enabled", "memory_min_similarity", "max_retrieved_memories",
+        "device", "context_max_tokens",
+    ):
         value = getattr(model, attr, None)
         if value is not None and not hasattr(value, "state_dict"):
             config[attr] = str(value)
     supported = getattr(model, "supported_verbs", None)
     if supported is not None:
         config["supported_verbs"] = [str(v) for v in supported]
+
+    selector = getattr(model, "action_selector", None)
+    if selector is not None:
+        selector_config = {}
+        for attr in (
+            "contact_threshold", "reach_distance", "p_base",
+            "w_curiosity", "w_hunger", "w_harmful", "p_max",
+        ):
+            value = getattr(selector, attr, None)
+            if value is not None:
+                selector_config[attr] = value
+        if selector_config:
+            config["action_selector"] = selector_config
+
+    encoder = getattr(model, "encoder", None)
+    if encoder is not None:
+        for attr in ("max_entities", "max_distance"):
+            value = getattr(encoder, attr, None)
+            if value is not None:
+                config[f"encoder_{attr}"] = value
+
     return config
 
 

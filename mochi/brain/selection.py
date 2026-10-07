@@ -106,6 +106,44 @@ def compute_valid_action_mask(
     return mask
 
 
+def apply_target_validity_mask(
+    verb: ActionVerb,
+    target_logits: torch.Tensor,
+    observation: Observation,
+    slot_to_entity_id: List[Optional[str]],
+    contact_threshold: float = DEFAULT_CONTACT_THRESHOLD,
+    reach_distance: float = 1.0,
+) -> torch.Tensor:
+    """Mask target-pointer slots exactly as the acting selector does.
+
+    Deterministic and RNG-free: applies the verb-specific validity rules
+    (APPROACH invalid at contact, EAT/PUSH invalid beyond reach) plus the
+    None/unknown-slot masking. Verb choice and the null-slot rule stay with
+    the caller so actual selection and counterfactual replay share one
+    implementation of the physical constraints.
+    """
+    masked = target_logits.clone()
+    for col in range(len(slot_to_entity_id) + 1, masked.size(0)):
+        masked[col] = -1e9
+
+    for s_idx, eid in enumerate(slot_to_entity_id):
+        slot_col = s_idx + 1
+        if slot_col >= masked.size(0):
+            break
+        if eid is None:
+            masked[slot_col] = -1e9
+            continue
+        ent = next((e for e in observation.perceived_entities if e.id == eid), None)
+        if ent is None:
+            masked[slot_col] = -1e9
+            continue
+        if verb == ActionVerb.APPROACH and ent.distance <= contact_threshold:
+            masked[slot_col] = -1e9
+        elif verb in (ActionVerb.EAT, ActionVerb.PUSH) and ent.distance > reach_distance:
+            masked[slot_col] = -1e9
+    return masked
+
+
 class OrganismActionSelector:
     """Separates pure neural model policy from organism action-selection policy.
 
@@ -216,7 +254,6 @@ class OrganismActionSelector:
 
         # 3. Target Selection (pointer head conditioned on chosen verb)
         # Mask target slots based on chosen verb constraints
-        masked_t_logits = t_logits.clone()
         target_probs_raw = F.softmax(t_logits, dim=-1).tolist()
 
         if selected_verb == ActionVerb.WAIT:
@@ -224,27 +261,10 @@ class OrganismActionSelector:
             target_idx = 0
             selected_target_id = None
         else:
-            # Mask any slots beyond slot_to_entity_id length
-            for col in range(len(slot_to_entity_id) + 1, masked_t_logits.size(0)):
-                masked_t_logits[col] = -1e9
-
-            # Apply verb-specific slot masking
-            for s_idx, eid in enumerate(slot_to_entity_id):
-                slot_col = s_idx + 1
-                if slot_col >= masked_t_logits.size(0):
-                    break
-                if eid is None:
-                    masked_t_logits[slot_col] = -1e9
-                    continue
-                ent = next((e for e in observation.perceived_entities if e.id == eid), None)
-                if ent is None:
-                    masked_t_logits[slot_col] = -1e9
-                    continue
-
-                if selected_verb == ActionVerb.APPROACH and ent.distance <= self.contact_threshold:
-                    masked_t_logits[slot_col] = -1e9
-                elif selected_verb in (ActionVerb.EAT, ActionVerb.PUSH) and ent.distance > self.reach_distance:
-                    masked_t_logits[slot_col] = -1e9
+            masked_t_logits = apply_target_validity_mask(
+                selected_verb, t_logits, observation, slot_to_entity_id,
+                self.contact_threshold, self.reach_distance,
+            )
 
             # Null slot 0 is invalid if an active motor action was chosen and entities exist
             if has_entities:
