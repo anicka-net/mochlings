@@ -85,6 +85,34 @@ def main() -> None:
     print(f"\nALL RE-RUNS COMPLETE in {time.time() - t0:.1f}s", flush=True)
 
 
+def sync_011_summary(results_dir, acceptance_report, caretaker_metrics) -> bool:
+    """Refresh the pipeline summary's decision fields from recomputed reports.
+
+    Without this, a re-measurement that flips a gate or regression outcome
+    leaves a stale successful summary beside failed detailed reports. Only
+    the recomputable decision fields are rewritten; historical fields (e.g.
+    recorded training provenance) are preserved and the refresh is recorded
+    explicitly.
+    """
+    import json
+
+    summary_path = Path(results_dir) / "pipeline_summary.json"
+    if not summary_path.exists():
+        return False
+    with open(summary_path, "r") as f:
+        summary = json.load(f)
+    summary["gate_passed"] = acceptance_report["gate_passed"]
+    summary["criteria"] = acceptance_report["criteria"]
+    summary["caretaker_language_regression_passed"] = caretaker_metrics["regression_thresholds_passed"]
+    summary["remeasured"] = {
+        "source": "rerun_evaluations RERUN_ONLY=011",
+        "note": "decision fields refreshed from the recomputed detailed reports",
+    }
+    with open(summary_path, "w") as f:
+        json.dump(summary, f, indent=2)
+    return True
+
+
 def rerun_011(suite) -> None:
     """Recompute mvp-0.11 dynamics evaluations from existing checkpoints (no retraining)."""
     from mochi.experiments.mvp011_pipeline import (
@@ -123,7 +151,12 @@ def rerun_011(suite) -> None:
     print(f"Criteria: {report['criteria']}", flush=True)
 
     print("\n=== MVP-0.11 caretaker/language regression metrics (recompute) ===", flush=True)
-    evaluate_mvp011_caretaker_language(childes, results_dir=RESULTS_DIR)
+    caretaker_metrics = evaluate_mvp011_caretaker_language(childes, results_dir=RESULTS_DIR)
+
+    # The summary must agree with the freshly recomputed detailed reports;
+    # otherwise a failed re-measurement would sit beside a stale pass.
+    if sync_011_summary(RESULTS_DIR, report, caretaker_metrics):
+        print(f"Synced {RESULTS_DIR / 'pipeline_summary.json'} decision fields", flush=True)
 
 
 def rerun_07_closed_loop() -> None:

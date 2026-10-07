@@ -35,10 +35,13 @@ introduces a versioned environment-dynamics profile with three changes:
    1.0 m of another entity).
 
 **Backward compatibility is structural:** the profile is an explicit
-constructor argument (`ToyWorld(dynamics=…)`), the default `legacy` profile is
-byte-for-byte the pre-0.11 dynamics, and every historical result and replay
-tooling path uses the default. The full suite passes with the legacy profile
-untouched (264 passed, 4 xfailed at commit time).
+constructor argument (`ToyWorld(dynamics=…)`), the default `legacy` profile
+preserves the pre-0.11 stepping behavior exactly, and every historical result
+and replay tooling path uses the default. (The `to_dict()` ground-truth
+serialization now includes `dynamics_profile` and `seen_entity_ids` keys for
+legacy worlds too; these are additive logging fields, not behavior.) The full
+suite passes with the legacy profile untouched (271 passed, 4 xfailed at
+commit time).
 
 ## 2. Training Setup
 
@@ -95,12 +98,21 @@ memory-ablated — behaviour remains memory-dependent, not memorized.
 | avg CPU decision latency | 52.5 ms | 40.0 ms | 0.82 ms | 0.05 ms |
 
 Unlike every earlier closed-loop measurement, each episode here runs in a
-**different seeded layout**. The childes-011 bridge, trained on rollouts from
-only 3 such layouts, survives and homeostatically succeeds in 9/10 unseen
-layouts, while the fresh-trained baseline survives 4/10. The safe claim:
-continued training with on-policy dynamics rollouts + rehearsal transfers to
-unseen seeded layouts better than fresh training on the same dataset. This is
-a single-seed-family comparison (10 layouts), not a distribution-level claim.
+**different seeded layout**. In this run, the continued Childes controller
+survived 9/10 and homeostatically succeeded in 9/10 held-out seeded layouts,
+compared with 4/10 survival (5/10 homeostatic) for the fresh
+baseline-ancestor controller and 2/10 survival (8/10 homeostatic) for the
+fresh MLP.
+
+This is a **descriptive** result, not an isolated causal one: the Childes
+bridge carries unmatched prior training — the MVP-0.10 supervised bridge
+(PUSH, caretaker, referential language) on a different pretrained ancestor —
+while the baseline and MLP are fresh. Backbone, pretraining history, and
+accumulated bridge supervision are not held constant, and there is one run
+per condition. The comparison therefore cannot attribute the advantage to
+continued training per se; a same-ancestor continuation ablation would be
+required for a causal claim about the training procedure. It is also a
+single-seed-family comparison (10 layouts), not a distribution-level claim.
 
 ### 3.3 Cold-Start Acceptance Gate (mvp-0.11 dynamics)
 
@@ -123,15 +135,25 @@ Gate decision: **PASSED** (record: `research/results/mvp-0.11/learned_mochling_t
 
 | Metric | MVP-0.11 bridge | Threshold |
 |---|---|---|
-| Mean pointing target delta | +0.5285 | — |
-| Pointing responsiveness | 82.5% | ≥ 75% |
+| Mean pointing target delta | +0.9502 | — |
+| Pointing responsiveness | 100.0% | ≥ 75% |
 | Touch soothe rate | 100.0% | — |
 | Mean ΔP(target=red \| "red") | +0.8430 | > 0.05 |
 | Mean ΔP(target=green \| "green") | +0.8430 | > 0.05 |
 | Language causal rate | 100.0% | ≥ 70% |
 
-Rehearsal preserved the supervised MVP-0.10 capabilities; both regression
-thresholds pass. (File: `research/results/mvp-0.11/caretaker_language_metrics.json`.)
+**State contract (review finding 3):** these are checkpoint-only
+measurements taken with a cold, empty episodic memory bank; the evaluation
+restores any caller-attached bank afterwards. The originally committed
+numbers (+0.5285 / 82.5%) were measured with the four-engram acceptance-trace
+bank still attached and therefore described that post-experiment state, not
+the checkpoint. An independent reviewer reproduced both values exactly; the
+cold-contract values match their fresh-brain measurement and are
+order-independent (verified: identical before and after running the
+acceptance trace). Rehearsal preserved the supervised MVP-0.10 capabilities;
+all regression thresholds pass under both contracts.
+(File: `research/results/mvp-0.11/caretaker_language_metrics.json`, field
+`evaluation_state`.)
 
 ## 4. Honest Claims and Known Conflounds
 
@@ -156,8 +178,8 @@ thresholds pass. (File: `research/results/mvp-0.11/caretaker_language_metrics.js
   profiles either.
 - **Terrarium runtime untouched:** MVP-0.11 changes `ToyWorld` only.
   `TerrariumHabitat` already implements event novelty; its game feel is
-  unchanged. The terrarium does, however, now resolve `LATEST_CHECKPOINT_ID`
-  to the mvp-0.11 bridge.
+  unchanged, and the terrarium keeps resolving `LATEST_CHECKPOINT_ID` (still
+  the published `mvp-0.10`) until the mvp-0.11 artifact is published.
 
 ## 5. Checkpoint Catalog & Publication
 
@@ -167,8 +189,11 @@ New catalog entry `mvp-0.11` (schema `1.1`, 6-action vocabulary):
   `03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb`
 - Comparison artifacts (not catalogued): `baseline_mvp011_bridge.pt`,
   `simple_mlp_mvp011.pt`
-- `LATEST_CHECKPOINT_ID` is now `mvp-0.11`; `mvp-0.10` remains catalogued as
-  an immutable historical artifact.
+- `LATEST_CHECKPOINT_ID` remains `mvp-0.10` until the authorized Hub
+  publication completes: the distributed default must always point at a
+  published, fetchable artifact, and the mvp-0.11 Hub revision is still
+  `pending-publication`. Promotion of the default happens together with the
+  publish, not before it.
 - The Hub commit field is `pending-publication`: local verification succeeds,
   download fails closed until the gated `scripts/publish_checkpoint.py` run
   replaces it with the real commit.
@@ -196,10 +221,18 @@ After the initial pipeline run, all evaluations were recomputed from the saved
 checkpoints via `RERUN_ONLY=011` (636 s, force-recompute). Every substantive
 result — holdout metrics for all three models, the full closed-loop comparison,
 the acceptance trace (including all recorded verb probabilities, rewards, and
-replay values), caretaker/language metrics, and the summary — was
+replay values) and the summary — was
 **bit-identical** to the first run. The only differing fields were the
 `avg_cpu_decision_latency_ms` wall-clock measurements (e.g. childes
 40.1 → 52.5 ms), which measure host timing, not simulation state; the table
 above reports the recomputed values. The strong claim is: given the same
 checkpoints and seeds, every behavioural and cognitive metric reproduces
 exactly; only latency observations vary between runs.
+
+The caretaker metrics were later re-measured under the cold empty-bank state
+contract (review finding 3) and the committed file now records those
+values; the acceptance trace was regenerated once more at that point and
+remained bit-identical to the committed record. The rerun path now also
+refreshes the summary's decision fields from the recomputed reports, so a
+failed re-measurement can never sit beside a stale successful summary
+(review finding 4).

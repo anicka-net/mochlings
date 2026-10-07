@@ -20,5 +20,9 @@
     "childes": "childes_mvp011_bridge.pt",
     "baseline": "baseline_mvp011_bridge.pt",
     "simple_mlp": "simple_mlp_mvp011.pt"
+  },
+  "remeasured": {
+    "source": "rerun_evaluations RERUN_ONLY=011",
+    "note": "decision fields refreshed from the recomputed detailed reports"
   }
 }

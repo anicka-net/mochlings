@@ -27,7 +27,9 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from mochi.brain.causal import MochiCausalBrain
+import torch
+
+from mochi.brain.causal import MochiCausalBrain, load_historical_bridge_checkpoint
 from mochi.checkpoints import (
     CHECKPOINT_CATALOG,
     load_stamped_result,
@@ -57,6 +59,7 @@ from mochi.grounding.social_curriculum import (
 )
 from mochi.grounding.teacher import InformationLimitedTeacherBrain
 from mochi.grounding.trainer import SensorimotorTrainer
+from mochi.memory.bank import EngramMemoryBank
 
 WORLD_DYNAMICS = "mvp-0.11"
 RESULTS_DIR = Path("research/results/mvp-0.11")
@@ -173,6 +176,20 @@ def train_mvp011_models(
     if ch_path.exists() and not force_retrain:
         print(f"\n--- Loading Existing Childes-Heavy Checkpoint ({ch_path.name}) ---")
         childes.load_bridge_checkpoint(ch_path)
+        # Recover the training provenance recorded inside the artifact so a
+        # cached run reports the same base-checkpoint identity as a fresh
+        # training run instead of silently returning empty metadata.
+        state = torch.load(ch_path, map_location="cpu", weights_only=True)
+        recorded_base = (state.get("metadata") or {}).get("base_checkpoint_sha256")
+        current_base = sha256_file(BASE_CHILDES_CHECKPOINT)
+        if recorded_base is not None and recorded_base != current_base:
+            raise ValueError(
+                f"Cached {ch_path.name} was trained from base checkpoint "
+                f"{recorded_base[:16]}..., but the current base artifact digest is "
+                f"{current_base[:16]}...; refusing to mix provenance."
+            )
+        training_meta["childes"] = {"base_checkpoint_sha256": recorded_base or current_base}
+        training_meta["childes"]["training_run"] = "cached_artifact"
     else:
         print("\n--- Training Childes-Heavy Controller (MVP-0.11, from mvp-0.10 bridge) ---")
         base_digest = _verify_base_checkpoint(BASE_CHILDES_CHECKPOINT)
@@ -192,6 +209,7 @@ def train_mvp011_models(
             },
         )
         training_meta["childes"] = {"base_checkpoint_sha256": base_digest}
+        training_meta["childes"]["training_run"] = "fresh"
     models["childes"] = childes
 
     # 2. Baseline Controller (fresh ancestor, controlled comparison)
@@ -200,7 +218,14 @@ def train_mvp011_models(
     baseline = MochiCausalBrain("qyxu1994/instanton-baseline", device=device, seed=42)
     if b_path.exists() and not force_retrain:
         print(f"\n--- Loading Existing Baseline Checkpoint ({b_path.name}) ---")
-        baseline.load_bridge_checkpoint(b_path)
+        # The instanton-baseline ancestor has no pinned revision, so its
+        # bridge artifacts carry no ancestor_revision and the strict
+        # production loader refuses them (same handling as the 0.7b
+        # baseline in scripts/rerun_evaluations.py). The research loader
+        # keeps every honest check (single-read snapshot, digest, ancestor
+        # hash, preflight-before-mutate) and applies no migrations to this
+        # complete current-layout 6-verb payload.
+        load_historical_bridge_checkpoint(baseline, b_path)
     else:
         print("\n--- Training Baseline Controller (MVP-0.11) ---")
         trainer_b = SensorimotorTrainer(baseline, lr=lr)
@@ -300,13 +325,27 @@ def evaluate_mvp011_caretaker_language(
 
     The MVP-0.11 bridge continues from the MVP-0.10 checkpoint; a dynamics
     milestone must not silently regress its supervised capabilities.
+
+    State contract: the regression is a CHECKPOINT-ONLY skill-retention
+    measurement. The brain is evaluated with an empty episodic memory bank
+    regardless of what the caller attached before (e.g. the acceptance-trace
+    bank), and the caller's bank is restored in ``finally``. Without this
+    contract the measured deltas depend on unrecorded leftover experimental
+    state; with it, the measurement is order-independent and reproducible
+    from the checkpoint alone.
     """
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
 
-    print("\n--- Evaluating Caretaker & Language Metrics (mvp-0.11 bridge) ---")
-    c_metrics = evaluate_caretaker_metrics(childes_brain, num_trials=40, seed=777)
-    l_metrics = evaluate_language_causality(childes_brain, num_trials=40, seed=777)
+    prior_bank = getattr(childes_brain, "memory_bank", None)
+    childes_brain.attach_memory_bank(EngramMemoryBank(capacity=20))
+    try:
+        print("\n--- Evaluating Caretaker & Language Metrics (mvp-0.11 bridge, cold empty-bank state) ---")
+        c_metrics = evaluate_caretaker_metrics(childes_brain, num_trials=40, seed=777)
+        l_metrics = evaluate_language_causality(childes_brain, num_trials=40, seed=777)
+    finally:
+        if prior_bank is not None:
+            childes_brain.attach_memory_bank(prior_bank)
 
     metrics = {
         **c_metrics,
@@ -314,6 +353,11 @@ def evaluate_mvp011_caretaker_language(
         "ancestor_hash": childes_brain.get_ancestor_hash(),
         "bridge_parameters": childes_brain.trainable_parameter_count(),
         "verb_list": [v.value for v in childes_brain.verb_list],
+        "evaluation_state": {
+            "memory_bank": "empty_cold_start",
+            "caller_bank_restored": True,
+            "note": "checkpoint-only retention; independent of preceding experiments",
+        },
     }
 
     failures = []

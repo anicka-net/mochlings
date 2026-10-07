@@ -2,10 +2,10 @@
   "evaluation_split": "fresh_seed_synthetic; no reserved compositional holdout",
   "leakage_test_scope": "tensor invariance to entity type/edible/movable/inspectable",
   "num_trials": 40,
-  "mean_pointing_prob_delta": 0.5285,
-  "pointing_responsiveness_rate": 0.825,
-  "counterpoint_shift_rate": 1.0,
-  "counterpoint_control_rate": 0.7,
+  "mean_pointing_prob_delta": 0.9502,
+  "pointing_responsiveness_rate": 1.0,
+  "counterpoint_shift_rate": 0.975,
+  "counterpoint_control_rate": 1.0,
   "touch_soothe_rate": 1.0,
   "zero_semantic_leakage": true,
   "prompt_token_lengths": {
@@ -32,6 +32,11 @@
     "push",
     "wait"
   ],
+  "evaluation_state": {
+    "memory_bank": "empty_cold_start",
+    "caller_bank_restored": true,
+    "note": "checkpoint-only retention; independent of preceding experiments"
+  },
   "regression_thresholds_passed": true,
   "regression_failures": []
 }

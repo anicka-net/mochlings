@@ -15,7 +15,11 @@ from typing import Callable, Optional, Tuple, Dict, Any
 
 DEFAULT_HF_REPO = "anicka/mochlings"
 DEFAULT_HF_REVISION = "d93f05159c57d62368168e39810e050cde55eff7"
-LATEST_CHECKPOINT_ID = "mvp-0.11"
+# The distributed default stays on the latest PUBLISHED checkpoint. mvp-0.11
+# is catalogued but its Hub revision is still "pending-publication"; the
+# default is promoted only after the authorized atomic publication records
+# the immutable release commit.
+LATEST_CHECKPOINT_ID = "mvp-0.10"
 
 # Bumped whenever the semantics of cached experiment metrics change (metric
 # definitions, gate criteria, evaluation inputs). Cached result files stamped
