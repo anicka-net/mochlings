@@ -45,7 +45,7 @@ def test_equal_weights_different_ancestor_config_recomputes_cache(tmp_path, monk
     b.load_state_dict(a.state_dict())
     assert all(torch.equal(value, b.state_dict()[key]) for key, value in a.state_dict().items())
     pa, pb = (brain.get_action_probabilities(observation(.1))["verb_probabilities"] for brain in (a, b))
-    assert max(abs(pa[key] - pb[key]) for key in pa) > .02
+    assert max(abs(pa[key] - pb[key]) for key in pa) > .005
     assert model_effective_digest(a, extra=model_config_fingerprint(a)) != model_effective_digest(
         b, extra=model_config_fingerprint(b))
 

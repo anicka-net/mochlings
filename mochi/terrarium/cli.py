@@ -49,8 +49,8 @@ def parse_args(args=None) -> argparse.Namespace:
     parser.add_argument(
         "--checkpoint-revision",
         type=str,
-        default=DEFAULT_HF_REVISION,
-        help="Hugging Face revision/branch used when downloading a missing checkpoint",
+        default=None,
+        help="Hugging Face revision/branch override when downloading a missing checkpoint (defaults to catalogue spec)",
     )
     parser.add_argument(
         "--offline",
