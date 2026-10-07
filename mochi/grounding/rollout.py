@@ -360,8 +360,9 @@ class BoundaryStateGenerator:
 class RolloutCollector:
     """Collects visited states from closed-loop rollouts, prioritizing model disagreements and zero-distance states."""
 
-    def __init__(self, base_seed: int = 500) -> None:
+    def __init__(self, base_seed: int = 500, world_dynamics: str = "legacy") -> None:
         self.base_seed = base_seed
+        self.world_dynamics = world_dynamics
         self.teacher = InformationLimitedTeacher()
         self.encoder = SensoryEncoder(max_entities=8)
 
@@ -389,7 +390,7 @@ class RolloutCollector:
         try:
             for ep in range(episodes):
                 seed = self.base_seed + ep
-                world = ToyWorld(seed=seed)
+                world = ToyWorld(seed=seed, dynamics=self.world_dynamics)
                 bank = EngramMemoryBank(capacity=50)
                 if hasattr(brain, "attach_memory_bank"):
                     brain.attach_memory_bank(bank)

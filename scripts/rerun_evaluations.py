@@ -11,6 +11,10 @@ Loads existing trained bridge checkpoints (no retraining) and recomputes:
   as an explicitly seeded LAYOUT PORT. Port results are written to a separate
   directory (never the preserved native-era results), with a provenance
   record of source digests, layout, and initialization seeds.
+- MVP-0.11 (opt-in via RERUN_ONLY=011): recompute the mvp-0.11 dynamics
+  evaluations (offline holdouts, closed-loop under the mvp-0.11 dynamics
+  profile, acceptance trace, caretaker/language metrics) from the existing
+  trained checkpoints. No retraining.
 
 The native-era 0.7a results directory is treated as immutable evidence.
 """
@@ -76,7 +80,50 @@ def main() -> None:
         rerun_07a_port(suite)
     if only == "07-cl":
         rerun_07_closed_loop()
+    if only == "011":
+        rerun_011(suite)
     print(f"\nALL RE-RUNS COMPLETE in {time.time() - t0:.1f}s", flush=True)
+
+
+def rerun_011(suite) -> None:
+    """Recompute mvp-0.11 dynamics evaluations from existing checkpoints (no retraining)."""
+    from mochi.experiments.mvp011_pipeline import (
+        RESULTS_DIR,
+        WORLD_DYNAMICS,
+        evaluate_mvp011_caretaker_language,
+        evaluate_mvp011_closed_loop,
+    )
+
+    print("\n=== Loading MVP-0.11 models (no retraining) ===", flush=True)
+    childes = MochiCausalBrain("qyxu1994/instanton-childes-heavy", device="cpu")
+    childes.load_bridge_checkpoint(CKPT / "childes_mvp011_bridge.pt")
+
+    # The baseline ancestor (qyxu1994/instanton-baseline) has no pinned
+    # revision, so its bridge artifacts carry no ancestor_revision; the
+    # strict production loader refuses those. Same handling as the 0.7b
+    # baseline: the historical loader keeps every honest check and applies
+    # no migrations to current-layout 6-verb payloads.
+    baseline = MochiCausalBrain("qyxu1994/instanton-baseline", device="cpu", seed=PORT_INIT_SEED)
+    load_historical_bridge_checkpoint(baseline, CKPT / "baseline_mvp011_bridge.pt")
+
+    mlp = SimpleMLPController(device="cpu")
+    mlp.load_checkpoint(CKPT / "simple_mlp_mvp011.pt")
+
+    models = {"childes": childes, "baseline": baseline, "simple_mlp": mlp}
+
+    print("\n=== MVP-0.11 offline holdouts (recompute) ===", flush=True)
+    evaluate_offline_holdouts(models, suite, results_dir=RESULTS_DIR, force_recompute=True)
+
+    print(f"\n=== MVP-0.11 closed-loop under {WORLD_DYNAMICS} dynamics (recompute) ===", flush=True)
+    evaluate_mvp011_closed_loop(models, results_dir=RESULTS_DIR, force_recompute=True)
+
+    print("\n=== MVP-0.11 acceptance trace under mvp-0.11 dynamics (recompute) ===", flush=True)
+    report = run_canonical_acceptance_trace(childes, results_dir=RESULTS_DIR, seed=42, dynamics=WORLD_DYNAMICS)
+    print(f"Gate: {'PASSED' if report['gate_passed'] else 'FAILED'}", flush=True)
+    print(f"Criteria: {report['criteria']}", flush=True)
+
+    print("\n=== MVP-0.11 caretaker/language regression metrics (recompute) ===", flush=True)
+    evaluate_mvp011_caretaker_language(childes, results_dir=RESULTS_DIR)
 
 
 def rerun_07_closed_loop() -> None:

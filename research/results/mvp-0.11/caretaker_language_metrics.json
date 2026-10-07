@@ -1,0 +1,37 @@
+{
+  "evaluation_split": "fresh_seed_synthetic; no reserved compositional holdout",
+  "leakage_test_scope": "tensor invariance to entity type/edible/movable/inspectable",
+  "num_trials": 40,
+  "mean_pointing_prob_delta": 0.5285,
+  "pointing_responsiveness_rate": 0.825,
+  "counterpoint_shift_rate": 1.0,
+  "counterpoint_control_rate": 0.7,
+  "touch_soothe_rate": 1.0,
+  "zero_semantic_leakage": true,
+  "prompt_token_lengths": {
+    "red": 10,
+    "green": 10,
+    "xxx": 10,
+    "zzz": 10
+  },
+  "mean_absolute_nonsense_delta_p_red": 0.1415,
+  "mean_delta_p_red": 0.843,
+  "mean_delta_p_green": 0.843,
+  "red_shift_rate": 1.0,
+  "green_shift_rate": 1.0,
+  "red_target_accuracy": 0.875,
+  "green_target_accuracy": 1.0,
+  "overall_language_causal_rate": 1.0,
+  "ancestor_hash": "a46ef8a6c119f733",
+  "bridge_parameters": 836103,
+  "verb_list": [
+    "look",
+    "approach",
+    "retreat",
+    "eat",
+    "push",
+    "wait"
+  ],
+  "regression_thresholds_passed": true,
+  "regression_failures": []
+}

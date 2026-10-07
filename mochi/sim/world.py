@@ -20,6 +20,17 @@ from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState, PhysiologyEngine
 from mochi.perception.observation import Observation, PerceivedEntity
 
+# Supported world dynamics profiles.
+#
+# "legacy": the frozen pre-0.11 dynamics. Flat EAT reward, LOOK-action-based
+#   novelty counting, single fixed default entity layout. All historical
+#   checkpoints, recorded results, and replay tooling assume this profile and
+#   must remain bit-identical under it.
+# "mvp-0.11": environment dynamics milestone. Event-based novelty (newly
+#   perceived entities, mirroring TerrariumHabitat), need-modulated EAT
+#   reward, and seeded per-seed entity layouts.
+WORLD_DYNAMICS_PROFILES = ("legacy", "mvp-0.11")
+
 
 class ToyWorld:
     """Bounded, deterministic 2D continuous simulation environment."""
@@ -33,7 +44,12 @@ class ToyWorld:
         move_speed: float = 1.5,
         dt: float = 1.0,
         seed: Optional[int] = None,
+        dynamics: str = "legacy",
     ) -> None:
+        if dynamics not in WORLD_DYNAMICS_PROFILES:
+            raise ValueError(
+                f"Unknown dynamics profile '{dynamics}'. Known profiles: {WORLD_DYNAMICS_PROFILES}"
+            )
         self.width = width
         self.height = height
         self.view_distance = view_distance
@@ -41,6 +57,7 @@ class ToyWorld:
         self.move_speed = move_speed
         self.dt = dt
         self.seed = seed
+        self.dynamics_profile = dynamics
         self.rng = random.Random(seed)
 
         self.tick: int = 0
@@ -50,6 +67,8 @@ class ToyWorld:
         self.physiology: PhysiologyEngine = PhysiologyEngine()
         self.entities: Dict[str, Entity] = {}
         self.inspected_entity_ids: set[str] = set()
+        # Entities perceived at least once (event-based novelty, mvp-0.11 profile).
+        self.seen_entity_ids: set[str] = set()
 
         self.reset(seed=seed)
 
@@ -66,8 +85,12 @@ class ToyWorld:
         self.body_state = BodyState()
         self.entities.clear()
         self.inspected_entity_ids.clear()
+        self.seen_entity_ids.clear()
 
-        self._spawn_default_entities()
+        if self.dynamics_profile == "mvp-0.11":
+            self._spawn_seeded_layout()
+        else:
+            self._spawn_default_entities()
         return self.get_observation()
 
     def _spawn_default_entities(self) -> None:
@@ -102,6 +125,88 @@ class ToyWorld:
             shape=ShapeType.SQUARE,
             name="wooden_block",
         )
+
+    def _spawn_seeded_layout(self) -> None:
+        """Populate a deterministic, seed-dependent entity layout (mvp-0.11 profile).
+
+        Entity counts, positions, colors, shapes, and nutrition are drawn from
+        the world RNG, so each seed yields a distinct but reproducible world.
+        Cue combinations stay within the curriculum's affordance-cue mapping:
+        foods are red/green circles or triangles, toys are blue/yellow stars or
+        squares, obstacles are yellow squares.
+        """
+        food_colors = (ColorType.RED, ColorType.GREEN)
+        food_shapes = (ShapeType.CIRCLE, ShapeType.TRIANGLE)
+        toy_colors = (ColorType.BLUE, ColorType.YELLOW)
+        toy_shapes = (ShapeType.STAR, ShapeType.SQUARE)
+        occupied: List[Vec2D] = []
+
+        def _sample_position() -> Vec2D:
+            for _ in range(50):
+                pos = Vec2D(
+                    self.rng.uniform(2.0, self.width - 2.0),
+                    self.rng.uniform(2.0, self.height - 2.0),
+                )
+                if pos.distance_to(self.creature_pos) < 1.5:
+                    continue
+                if any(pos.distance_to(other) < 1.0 for other in occupied):
+                    continue
+                return pos
+            return pos
+
+        num_food = self.rng.randint(2, 4)
+        for i in range(1, num_food + 1):
+            pos = _sample_position()
+            occupied.append(pos)
+            self.entities[f"food_{i}"] = create_food(
+                entity_id=f"food_{i}",
+                position=pos,
+                color=self.rng.choice(food_colors),
+                shape=self.rng.choice(food_shapes),
+                nutrition=round(self.rng.uniform(0.25, 0.6), 3),
+                name=f"berry_{i}",
+            )
+
+        num_toy = self.rng.randint(1, 3)
+        for i in range(1, num_toy + 1):
+            pos = _sample_position()
+            occupied.append(pos)
+            self.entities[f"toy_{i}"] = create_toy(
+                entity_id=f"toy_{i}",
+                position=pos,
+                color=self.rng.choice(toy_colors),
+                shape=self.rng.choice(toy_shapes),
+                name=f"toy_{i}",
+            )
+
+        num_obs = self.rng.randint(1, 2)
+        for i in range(1, num_obs + 1):
+            pos = _sample_position()
+            occupied.append(pos)
+            self.entities[f"obs_{i}"] = create_obstacle(
+                entity_id=f"obs_{i}",
+                position=pos,
+                color=ColorType.YELLOW,
+                shape=ShapeType.SQUARE,
+                name=f"rock_{i}",
+            )
+
+    def count_novel_stimuli(self) -> int:
+        """Count newly perceived entities within sensory range (event-based novelty).
+
+        Mirrors TerrariumHabitat.count_novel_stimuli: an entity is novel exactly
+        once, on the first tick it is perceived. Perceived entities are added to
+        ``seen_entity_ids`` so consecutive ticks without new entities report
+        zero novelty.
+        """
+        novel = 0
+        for e_id, entity in self.entities.items():
+            if e_id in self.seen_entity_ids:
+                continue
+            if self.creature_pos.distance_to(entity.position) <= self.view_distance:
+                self.seen_entity_ids.add(e_id)
+                novel += 1
+        return novel
 
     def get_observation(self, attended_target_id: Optional[str] = None) -> Observation:
         """Construct grounded sensory observation within perceptual limits."""
@@ -175,7 +280,16 @@ class ToyWorld:
         elif executed_action.verb == ActionVerb.EAT and executed_action.target_id:
             target = self.entities[executed_action.target_id]
             nutrition_gained = target.affordances.nutrition
-            reward += 1.0 + (nutrition_gained * 2.0)
+            base_reward = 1.0 + (nutrition_gained * 2.0)
+            if self.dynamics_profile == "mvp-0.11":
+                # Need-modulated reward: consumption value scales with the
+                # pre-action hunger level. A fully hungry creature (hunger=1)
+                # receives the legacy reward; a satiated one (hunger=0)
+                # receives 25% of it.
+                need_factor = 0.25 + 0.75 * self.body_state.hunger
+                reward += base_reward * need_factor
+            else:
+                reward += base_reward
             # Remove consumed food
             del self.entities[executed_action.target_id]
 
@@ -191,11 +305,16 @@ class ToyWorld:
                 reward += 0.15
 
         # 3. Novel stimuli count for curiosity drive
-        novel_count = 0
-        for e_id in self.entities:
-            dist = self.creature_pos.distance_to(self.entities[e_id].position)
-            if dist <= self.view_distance and e_id not in self.inspected_entity_ids:
-                novel_count += 1
+        if self.dynamics_profile == "mvp-0.11":
+            # Event-based novelty: only entities perceived for the first
+            # time this tick count, independent of the LOOK action.
+            novel_count = self.count_novel_stimuli()
+        else:
+            novel_count = 0
+            for e_id in self.entities:
+                dist = self.creature_pos.distance_to(self.entities[e_id].position)
+                if dist <= self.view_distance and e_id not in self.inspected_entity_ids:
+                    novel_count += 1
 
         # 4. Physiology engine step
         self.body_state, deltas = self.physiology.step(
@@ -225,10 +344,12 @@ class ToyWorld:
         return {
             "tick": self.tick,
             "bounds": {"width": self.width, "height": self.height},
+            "dynamics_profile": self.dynamics_profile,
             "creature": {
                 "position": {"x": self.creature_pos.x, "y": self.creature_pos.y},
                 "heading": self.creature_heading,
                 "body_state": self.body_state.to_dict(),
             },
             "entities": {eid: e.to_dict() for eid, e in self.entities.items()},
+            "seen_entity_ids": sorted(self.seen_entity_ids),
         }

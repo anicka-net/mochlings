@@ -350,12 +350,13 @@ def run_canonical_acceptance_trace(
     childes_brain: MochiCausalBrain,
     results_dir: str | Path = "research/results/mvp-0.7b",
     seed: int = 42,
+    dynamics: str = "legacy",
 ) -> Dict[str, Any]:
     """Execute the deterministic cold-start acceptance scenario using MochiCausalBrain with causal replay."""
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
 
-    world = ToyWorld(seed=seed)
+    world = ToyWorld(seed=seed, dynamics=dynamics)
     world.entities.clear()
     world.creature_pos = Vec2D(10.0, 10.0)
     world.creature_heading = 0.0
@@ -626,6 +627,7 @@ def run_canonical_acceptance_trace(
             "trainable_parameters": childes_brain.trainable_parameter_count(),
             "initial_memory_count": 0,
             "seed": seed,
+            "world_dynamics": dynamics,
         },
         "total_nutrition_gained": sum(e["nutrition_gained"] for e in events),
         "total_engrams_written": len(bank),
