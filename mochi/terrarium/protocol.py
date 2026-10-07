@@ -80,6 +80,7 @@ class MochlingStateView:
     latest_memory_id: Optional[str] = None
     velocity: Dict[str, float] = field(default_factory=lambda: {"x": 0.0, "y": 0.0})
     motor_mode: str = "stopped"
+    motor_route: List[str] = field(default_factory=list)
     last_utterance: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
@@ -144,6 +145,8 @@ class WorldState:
     debug_telemetry: Optional[DebugTelemetryView] = None
     recent_engrams: List[Dict[str, Any]] = field(default_factory=list)
     protocol_version: str = PROTOCOL_VERSION
+    habitat_profile: str = "flat_debug"
+    topology: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -169,6 +172,8 @@ class WorldState:
             debug_telemetry=DebugTelemetryView(**data["debug_telemetry"]) if data.get("debug_telemetry") else None,
             recent_engrams=data.get("recent_engrams", []),
             protocol_version=str(data.get("protocol_version", PROTOCOL_VERSION)),
+            habitat_profile=str(data.get("habitat_profile", "flat_debug")),
+            topology=data.get("topology"),
         )
 
 
@@ -368,10 +373,13 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     if cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
         return SayCommand(text=raw_text, player_seq=seq)
-    elif cmd == "point_at":
+    elif cmd in ("point_at", "point"):
         return PointAtCommand(entity_id=data.get("entity_id"), player_seq=seq)
-    elif cmd == "touch_mochling":
-        return TouchMochlingCommand(is_touching=bool(data.get("is_touching", False)), player_seq=seq)
+    elif cmd in ("touch_mochling", "touch"):
+        is_t = data.get("is_touching", True) if cmd == "touch" else bool(data.get("is_touching", False))
+        return TouchMochlingCommand(is_touching=bool(is_t), player_seq=seq)
+    elif cmd == "release_touch":
+        return TouchMochlingCommand(is_touching=False, player_seq=seq)
     elif cmd == "begin_grab":
         if "entity_id" not in data:
             raise ValueError("begin_grab requires 'entity_id'")
@@ -413,10 +421,10 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         if "x" not in data or "y" not in data:
             raise ValueError("move_pointer requires 'x' and 'y'")
         return MovePointerCommand(x=float(data["x"]), y=float(data["y"]), player_seq=seq)
-    elif cmd == "spawn_object":
+    elif cmd in ("spawn_object", "spawn_entity"):
         for k in ["kind", "shape", "color", "x", "y"]:
             if k not in data:
-                raise ValueError(f"spawn_object requires '{k}'")
+                raise ValueError(f"{cmd} requires '{k}'")
         return SpawnObjectCommand(
             kind=str(data["kind"]),
             shape=str(data["shape"]),
