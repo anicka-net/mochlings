@@ -142,16 +142,20 @@ Gate decision: **PASSED** (record: `research/results/mvp-0.11/learned_mochling_t
 | Mean ΔP(target=green \| "green") | +0.8430 | > 0.05 |
 | Language causal rate | 100.0% | ≥ 70% |
 
-**State contract (review finding 3):** these are checkpoint-only
-measurements taken with a cold, empty episodic memory bank; the evaluation
-restores any caller-attached bank afterwards. The originally committed
-numbers (+0.5285 / 82.5%) were measured with the four-engram acceptance-trace
-bank still attached and therefore described that post-experiment state, not
-the checkpoint. An independent reviewer reproduced both values exactly; the
-cold-contract values match their fresh-brain measurement and are
-order-independent (verified: identical before and after running the
-acceptance trace). Rehearsal preserved the supervised MVP-0.10 capabilities;
-all regression thresholds pass under both contracts.
+**State contract (review findings 3 and re-review 1):** these are
+checkpoint-only measurements taken with a cold, empty episodic memory bank
+AND an empty rolling dialogue context; the evaluation restores the caller's
+bank and context tokens afterwards, including a caller whose bank was
+originally absent. The originally committed numbers (+0.5285 / 82.5%) were
+measured with the four-engram acceptance-trace bank still attached, and the
+re-review additionally showed retained caller dialogue shifting the pointing
+delta to +0.4819 and the touch WAIT rate to 5%; both reproduce exactly
+without the contract. The cold-contract values match the reviewer's
+fresh-brain measurement, are order-independent (verified identical before
+and after running the acceptance trace, and with a retained dialogue frame),
+and the touch-soothe rate is now recorded alongside the thresholded metrics.
+Rehearsal preserved the supervised MVP-0.10 capabilities; all regression
+thresholds pass under the contract.
 (File: `research/results/mvp-0.11/caretaker_language_metrics.json`, field
 `evaluation_state`.)
 

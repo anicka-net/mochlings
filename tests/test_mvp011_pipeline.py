@@ -39,22 +39,45 @@ def test_base_checkpoint_verification_rejects_substituted_file(tmp_path):
         _verify_base_checkpoint(fake)
 
 
-def test_cached_pipeline_loads_all_three_saved_artifacts():
+_SAVED_ARTIFACTS = (
+    "childes_mvp011_bridge.pt",
+    "baseline_mvp011_bridge.pt",
+    "simple_mlp_mvp011.pt",
+)
+
+
+def test_cached_pipeline_loads_all_three_saved_artifacts(tmp_path):
     """The cached (no-retrain) path must load the artifacts the pipeline saved.
 
     Regression for the review finding that the full pipeline failed on its
     own baseline artifact (no pinned ancestor revision -> strict loader
-    refusal). Executed against the real saved checkpoints.
+    refusal). Executed against isolated copies of the real saved
+    checkpoints: the test must never enter a fresh-training branch, so it
+    can never create repository artifacts when it runs.
     """
+    import shutil
+
     from mochi.experiments.mvp011_pipeline import train_mvp011_models
 
-    if not BASE_CHILDES_CHECKPOINT.exists():
-        pytest.skip("local canonical checkpoints not present")
+    missing = [name for name in _SAVED_ARTIFACTS if not (BASE_CHILDES_CHECKPOINT.parent / name).exists()]
+    if not BASE_CHILDES_CHECKPOINT.exists() or missing:
+        pytest.skip(
+            "saved mvp-0.11 artifacts not present locally "
+            f"(base missing: {not BASE_CHILDES_CHECKPOINT.exists()}, saved missing: {missing})"
+        )
 
-    models, meta = train_mvp011_models([], [], epochs=0, force_retrain=False)
+    for name in _SAVED_ARTIFACTS:
+        shutil.copy2(BASE_CHILDES_CHECKPOINT.parent / name, tmp_path / name)
+    files_before = {p.name for p in tmp_path.iterdir()}
+
+    models, meta = train_mvp011_models(
+        [], [], epochs=0, force_retrain=False, checkpoints_dir=tmp_path
+    )
     assert sorted(models) == ["baseline", "childes", "simple_mlp"]
     assert meta["childes"]["training_run"] == "cached_artifact"
     assert meta["childes"]["base_checkpoint_sha256"] == CHECKPOINT_CATALOG["mvp-0.10"].expected_sha256
+    # No fresh-training branch was entered: nothing new was written.
+    assert {p.name for p in tmp_path.iterdir()} == files_before
 
 
 def test_closed_loop_stamp_binds_world_dynamics():
@@ -86,12 +109,23 @@ def test_rerun_script_registers_011_mode():
     assert "def rerun_011" in source
 
 
+class _StubContext:
+    """Minimal stand-in for RollingInteractionContext."""
+
+    def __init__(self, tokens=None):
+        self.token_ids = list(tokens or [])
+
+    def clear(self):
+        self.token_ids.clear()
+
+
 class _StubBrain:
     """Minimal stand-in exposing the state surface the caretaker contract uses."""
 
-    def __init__(self):
-        self.memory_bank = ["fake-engram"] * 4
+    def __init__(self, bank=("fake-engram",) * 4, tokens=(7, 8, 9)):
+        self.memory_bank = list(bank) if bank is not None else None
         self.attached = []
+        self.context = _StubContext(tokens)
 
     def attach_memory_bank(self, bank):
         self.attached.append(bank)
@@ -106,21 +140,25 @@ class _StubBrain:
     verb_list = []
 
 
-def test_caretaker_regression_uses_cold_empty_bank_and_restores_caller_state(monkeypatch, tmp_path):
+def test_caretaker_regression_uses_cold_state_and_restores_caller_state(monkeypatch, tmp_path):
     """The caretaker regression must be a checkpoint-only (cold) measurement.
 
-    Regression for the review finding that the metrics depended on the
+    Regression for the review findings that the metrics depended on the
     episodic bank left attached by a preceding experiment (post-acceptance
-    warm bank measured +0.5285 / 82.5% instead of the cold +0.9502 / 100%).
-    The contract: an empty bank is attached for the evaluation and the
-    caller's bank is restored afterwards, regardless of evaluator failures.
+    warm bank measured +0.5285 / 82.5% instead of the cold +0.9502 / 100%)
+    and on retained caller dialogue (which shifts the pointing delta to
+    0.4819 and the touch WAIT rate to 5%). Contract: an empty bank AND an
+    empty dialogue context are installed for the evaluation; the caller's
+    bank and context tokens are restored afterwards, including a caller
+    whose bank was originally None.
     """
     from mochi.experiments import mvp011_pipeline as pipe
 
     captured = {}
 
     def fake_caretaker(brain, num_trials, seed):
-        captured["bank_len_during_eval"] = len(brain.memory_bank)
+        captured["bank_len_during_eval"] = len(brain.memory_bank) if brain.memory_bank is not None else None
+        captured["context_len_during_eval"] = len(brain.context.token_ids)
         return {
             "mean_pointing_prob_delta": 0.5,
             "pointing_responsiveness_rate": 0.5,
@@ -128,7 +166,8 @@ def test_caretaker_regression_uses_cold_empty_bank_and_restores_caller_state(mon
         }
 
     def fake_language(brain, num_trials, seed):
-        captured["bank_len_during_language"] = len(brain.memory_bank)
+        captured["bank_len_during_language"] = len(brain.memory_bank) if brain.memory_bank is not None else None
+        captured["context_len_during_language"] = len(brain.context.token_ids)
         return {
             "mean_delta_p_red": 0.5,
             "mean_delta_p_green": 0.5,
@@ -138,15 +177,22 @@ def test_caretaker_regression_uses_cold_empty_bank_and_restores_caller_state(mon
     monkeypatch.setattr(pipe, "evaluate_caretaker_metrics", fake_caretaker)
     monkeypatch.setattr(pipe, "evaluate_language_causality", fake_language)
 
-    brain = _StubBrain()
-    caller_bank = brain.memory_bank
-    metrics = pipe.evaluate_mvp011_caretaker_language(brain, results_dir=tmp_path)
+    for bank in (["fake-engram"] * 4, None):
+        brain = _StubBrain(bank=bank)
+        caller_bank = brain.memory_bank
+        caller_tokens = list(brain.context.token_ids)
+        metrics = pipe.evaluate_mvp011_caretaker_language(brain, results_dir=tmp_path)
 
-    assert captured["bank_len_during_eval"] == 0
-    assert captured["bank_len_during_language"] == 0
-    assert brain.memory_bank is caller_bank
-    assert metrics["evaluation_state"]["memory_bank"] == "empty_cold_start"
-    assert metrics["evaluation_state"]["caller_bank_restored"] is True
+        assert captured["bank_len_during_eval"] == 0
+        assert captured["bank_len_during_language"] == 0
+        assert captured["context_len_during_eval"] == 0
+        assert captured["context_len_during_language"] == 0
+        # Caller state restored exactly, including an originally absent bank.
+        assert brain.memory_bank is caller_bank
+        assert brain.context.token_ids == caller_tokens
+        assert metrics["evaluation_state"]["memory_bank"] == "empty_cold_start"
+        assert metrics["evaluation_state"]["dialogue_context"] == "cleared_during_evaluation"
+        assert "including_absent_bank" in metrics["evaluation_state"]["caller_state_restored"]
 
 
 def test_caretaker_regression_restores_state_on_evaluator_failure(monkeypatch, tmp_path):
@@ -157,11 +203,53 @@ def test_caretaker_regression_restores_state_on_evaluator_failure(monkeypatch, t
 
     monkeypatch.setattr(pipe, "evaluate_caretaker_metrics", boom)
 
-    brain = _StubBrain()
-    caller_bank = brain.memory_bank
-    with pytest.raises(RuntimeError, match="evaluator exploded"):
-        pipe.evaluate_mvp011_caretaker_language(brain, results_dir=tmp_path)
-    assert brain.memory_bank is caller_bank
+    for bank in (["fake-engram"] * 4, None):
+        brain = _StubBrain(bank=bank)
+        caller_bank = brain.memory_bank
+        caller_tokens = list(brain.context.token_ids)
+        with pytest.raises(RuntimeError, match="evaluator exploded"):
+            pipe.evaluate_mvp011_caretaker_language(brain, results_dir=tmp_path)
+        assert brain.memory_bank is caller_bank
+        assert brain.context.token_ids == caller_tokens
+
+
+def test_caretaker_regression_is_dialogue_order_independent_real_brain(tmp_path):
+    """Executed against the real checkpoint: retained caller dialogue must
+    not change the cold caretaker numbers, and must be restored afterwards.
+
+    Reproduces the re-review's dialogue condition: a brain holding the
+    legitimate frame "Caretaker: red\\nMochi:" (via the real tokenizer) and
+    no attached bank must measure the same cold metrics as an empty brain,
+    with its dialogue and absent bank intact afterwards.
+    """
+    from mochi.brain.causal import MochiCausalBrain
+    from mochi.experiments.mvp011_pipeline import evaluate_mvp011_caretaker_language
+
+    ckpt = BASE_CHILDES_CHECKPOINT.parent / "childes_mvp011_bridge.pt"
+    if not ckpt.exists():
+        pytest.skip("saved mvp-0.11 childes artifact not present locally")
+
+    brain = MochiCausalBrain("qyxu1994/instanton-childes-heavy", device="cpu")
+    brain.load_bridge_checkpoint(ckpt)
+    brain.attach_memory_bank(None)
+
+    dialogue = "Caretaker: red\nMochi:"
+    brain.context.append_text(dialogue, brain.tokenizer)
+    tokens_with_dialogue = list(brain.context.token_ids)
+    assert len(tokens_with_dialogue) > 0
+
+    metrics = evaluate_mvp011_caretaker_language(brain, results_dir=tmp_path / "cold")
+
+    # Cold, dialogue-independent numbers (the re-review measured 0.9502 /
+    # 100% / 100% for the empty-context condition and 0.4819 / 100% / 5%
+    # when caller dialogue was retained without this contract).
+    assert metrics["mean_pointing_prob_delta"] == pytest.approx(0.9502, abs=1e-4)
+    assert metrics["pointing_responsiveness_rate"] == pytest.approx(1.0)
+    assert metrics["touch_soothe_rate"] == pytest.approx(1.0)
+    assert metrics["regression_thresholds_passed"] is True
+    # Caller state restored exactly: dialogue tokens intact, bank still absent.
+    assert brain.context.token_ids == tokens_with_dialogue
+    assert brain.memory_bank is None
 
 
 def _load_rerun_module():

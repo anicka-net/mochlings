@@ -34,7 +34,8 @@
   ],
   "evaluation_state": {
     "memory_bank": "empty_cold_start",
-    "caller_bank_restored": true,
+    "dialogue_context": "cleared_during_evaluation",
+    "caller_state_restored": "memory_bank_and_dialogue_context_including_absent_bank",
     "note": "checkpoint-only retention; independent of preceding experiments"
   },
   "regression_thresholds_passed": true,

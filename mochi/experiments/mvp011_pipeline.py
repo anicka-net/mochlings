@@ -327,25 +327,33 @@ def evaluate_mvp011_caretaker_language(
     milestone must not silently regress its supervised capabilities.
 
     State contract: the regression is a CHECKPOINT-ONLY skill-retention
-    measurement. The brain is evaluated with an empty episodic memory bank
-    regardless of what the caller attached before (e.g. the acceptance-trace
-    bank), and the caller's bank is restored in ``finally``. Without this
-    contract the measured deltas depend on unrecorded leftover experimental
-    state; with it, the measurement is order-independent and reproducible
-    from the checkpoint alone.
+    measurement. The brain is evaluated with an empty episodic memory bank AND
+    an empty rolling dialogue context, regardless of what the caller attached
+    or said before (e.g. the acceptance-trace bank, or a live caretaker
+    dialogue); both are restored in ``finally``, including a caller whose
+    bank was originally ``None``. Without this contract the measured deltas
+    depend on unrecorded leftover experimental state (a retained dialogue
+    frame shifts the pointing delta to 0.4819 and the touch WAIT rate to 5%);
+    with it, the measurement is order-independent and reproducible from the
+    checkpoint alone.
     """
     res_path = Path(results_dir)
     res_path.mkdir(parents=True, exist_ok=True)
 
     prior_bank = getattr(childes_brain, "memory_bank", None)
+    prior_context_tokens = list(childes_brain.context.token_ids)
     childes_brain.attach_memory_bank(EngramMemoryBank(capacity=20))
+    childes_brain.context.clear()
     try:
-        print("\n--- Evaluating Caretaker & Language Metrics (mvp-0.11 bridge, cold empty-bank state) ---")
+        print(
+            "\n--- Evaluating Caretaker & Language Metrics "
+            "(mvp-0.11 bridge, cold empty-bank and empty-dialogue state) ---"
+        )
         c_metrics = evaluate_caretaker_metrics(childes_brain, num_trials=40, seed=777)
         l_metrics = evaluate_language_causality(childes_brain, num_trials=40, seed=777)
     finally:
-        if prior_bank is not None:
-            childes_brain.attach_memory_bank(prior_bank)
+        childes_brain.context.token_ids[:] = prior_context_tokens
+        childes_brain.attach_memory_bank(prior_bank)
 
     metrics = {
         **c_metrics,
@@ -355,7 +363,8 @@ def evaluate_mvp011_caretaker_language(
         "verb_list": [v.value for v in childes_brain.verb_list],
         "evaluation_state": {
             "memory_bank": "empty_cold_start",
-            "caller_bank_restored": True,
+            "dialogue_context": "cleared_during_evaluation",
+            "caller_state_restored": "memory_bank_and_dialogue_context_including_absent_bank",
             "note": "checkpoint-only retention; independent of preceding experiments",
         },
     }
