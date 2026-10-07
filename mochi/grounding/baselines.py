@@ -267,7 +267,10 @@ class SimpleMLPController(nn.Module, BrainInterface):
                     break
 
         verb_mask = compute_valid_action_mask(
-            observation, self.verb_list, is_known_harmful=is_known_harmful
+            observation, self.verb_list,
+            contact_threshold=self.action_selector.contact_threshold,
+            reach_distance=self.action_selector.reach_distance,
+            is_known_harmful=is_known_harmful,
         )
         masked_v = verb_logits[0].detach().cpu().clone()
         masked_v[~verb_mask] = -1e9

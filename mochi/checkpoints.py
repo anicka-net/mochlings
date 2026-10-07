@@ -20,7 +20,7 @@ LATEST_CHECKPOINT_ID = "mvp-0.10"
 # Bumped whenever the semantics of cached experiment metrics change (metric
 # definitions, gate criteria, evaluation inputs). Cached result files stamped
 # with an older version are recomputed instead of silently reused.
-METRICS_SEMANTICS_VERSION = "3"
+METRICS_SEMANTICS_VERSION = "4"
 
 # Upstream ancestor model pinned identities
 DEFAULT_ANCESTOR_REPO = "qyxu1994/instanton-childes-heavy"
@@ -140,18 +140,25 @@ def model_effective_digest(model: Any, extra: Optional[Dict[str, Any]] = None) -
 def model_config_fingerprint(model: Any) -> Dict[str, Any]:
     """Evaluation-relevant runtime configuration of a controller.
 
-    Includes everything that changes closed-loop behavior or cached metrics
-    without changing weights: memory gating settings, the action selector's
-    validity/exploration parameters, and prefix/forward configuration.
+    Binds memory settings, action validity/exploration, and prefix/ancestor
+    configuration alongside the live tensor state.
     """
     config: Dict[str, Any] = {}
     for attr in (
         "memory_enabled", "memory_min_similarity", "max_retrieved_memories",
-        "device", "context_max_tokens",
+        "device",
     ):
         value = getattr(model, attr, None)
         if value is not None and not hasattr(value, "state_dict"):
             config[attr] = str(value)
+    context = getattr(model, "context", None)
+    if context is not None:
+        config["context_max_tokens"] = context.max_tokens
+    ancestor_config = getattr(getattr(model, "model", None), "config", None)
+    if ancestor_config is not None:
+        config["ancestor_config"] = ancestor_config.to_dict()
+        # Transformers excludes the selected attention backend from to_dict.
+        config["ancestor_attention_backend"] = getattr(ancestor_config, "_attn_implementation", None)
     supported = getattr(model, "supported_verbs", None)
     if supported is not None:
         config["supported_verbs"] = [str(v) for v in supported]

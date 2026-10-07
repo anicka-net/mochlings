@@ -197,12 +197,18 @@ The table below contrasts initial Round 0 performance (era policies loaded via t
 | **Memories Written** | 0–1 | 10 | **58** | 5 | 10 | 15 |
 | **Memories Retrieved** | 0 | 179 | **255** | 72 | 191 | 360 |
 | **Causal Memory Use Rate (aggregate)** | 0 | **1.00** | **1.00** | **1.00** | **1.00** | 0.00 |
+| **Causal Memory Use Count (aggregate steps)** | — | 144 | 120 | 72 | 121 | 0 |
 | **— of which neural-prefix rate** | — | **1.00** (144 steps) | **1.00** (120 steps) | **1.00** (13 steps)* | **1.00** (121 steps) | 0.00 |
 | **— of which external-gating rate** | — | 0.00 (0 steps) | **1.00** (50 steps) | 0.00 (0 steps) | **1.00** (20 steps) | 0.00 |
 | **Learning Events Count** | 0 | 149 | **120** | 72 | 126 | 145 |
-| **CPU Decision Latency** | 36–37 ms (port) | 0.68 ms | **45.09 ms** | 46.67 ms | 84.86 ms | 0.05 ms |
+| **CPU Decision Latency** | 36–37 ms (port) | 0.70 ms | **37.83 ms** | 38.85 ms | 72.36 ms | 0.08 ms |
 
-\* Rates are per-episode; step counts are in parentheses. The baseline's aggregate directional steps (66) exceed its neural-only (13) and gating-only (0) step counts: most of its full-memory effects require the neural prefix and the authored gating mask *together* to cross the directional threshold. The decomposition is reported honestly rather than forced to sum.
+\* Rates are per-episode; step counts are in parentheses. The baseline's aggregate directional steps (72) exceed its neural-only (13) and gating-only (0) step counts: most of its full-memory effects require the neural prefix and the authored gating mask *together* to cross the directional threshold. The decomposition is reported honestly rather than forced to sum.
+
+The aggregate counts and CPU decision latencies above match the current
+`closed_loop_comparison.json` and its synchronized pipeline-summary section.
+These are the recorded re-measurement values; reconciling this report does
+not constitute a new latency benchmark.
 
 ### Metric definitions (as re-measured)
 `causal_memory_use_rate` now requires a **deterministic probability replay** on the identical observation (real vs. memory-ablated), for every controller type: the previous MLP fallback re-ran a stochastic `decide()`, consumed selector RNG, and counted independent draws as memory effects. The replay's target selection applies the same physical validity masking as the acting selector, so target-change credit reflects changes in the *valid* motor policy; the raw pointer is reported separately as neural evidence. The aggregate rate includes both the neural memory-prefix route and the authored external gating route; the two indented rows decompose it. A memory-blind stochastic controller scores zero on the aggregate.
@@ -218,9 +224,9 @@ The table below contrasts initial Round 0 performance (era policies loaded via t
 ## 7. Computational Runtime & Invariant Compliance
 
 1. **CPU Runtime Invariant (`CLAIM-001`):**
-   - Forward pass latency for `childes-heavy` averaged **45.09 ms** on standard laptop CPU.
-   - Forward pass latency for `baseline` averaged **46.67 ms**.
-   - Maximum allowable cognitive latency is 333 ms (~3 ticks/sec); actual execution is **7.4× faster than budget**.
+   - Mean CPU decision latency for `childes-heavy` was **37.83 ms** in the recorded re-measurement.
+   - Mean CPU decision latency for `baseline` was **38.85 ms**.
+   - Both recorded means are below the 333 ms cognitive budget (~3 decisions/sec); this measures the complete `decide()` path, including encoding, memory retrieval and action selection.
    - No GPU or CUDA code was invoked.
 2. **Ancestral Freezing Invariant:**
    - 100% of the 27,442,176 ancestral parameters remained strictly frozen.

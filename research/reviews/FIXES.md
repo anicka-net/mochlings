@@ -323,3 +323,117 @@ above; `pipeline_summary.json` synchronized with a remeasured marker.
 3. The re-review's merge-gate list maps to: items 1-5 fixed above; item 6 —
    CPU pytest on the resulting head (`235 passed, 4 xfailed`); the isolated
    Godot validator was not re-run here.
+
+## Round 3 — Codex closure before the authorized PR #4 merge
+
+Review: `codex-glm-phase3-rereview.md`, input head
+`c2152188bed3a69b9b2aa123925f5145326e4940`.
+Anna requested these final fixes and authorized merging the combined work,
+superseding the previous instruction to keep PR #4 unmerged. The existing
+PR branch was fast-forwarded to include all seven GLM repair commits; no
+new PR was created.
+
+### R3-1 (Medium) — ancestor forward configuration omitted from cache identity
+
+**FIXED.** `mochi/checkpoints.py:model_config_fingerprint` now includes the
+ancestor configuration dictionary, its selected attention backend, and the
+actual `context.max_tokens` field. Metric-stamp semantics are version 4;
+old stamps are refused rather than relabeled as new measurements.
+
+Executed regressions construct equal-weight brains with LayerNorm epsilon
+1e-5 and 1e-2, verify different policy probabilities, and exercise the actual
+closed-loop cache: unchanged inputs reuse it, changed configuration
+recomputes it. The second regression changes the actual context limit.
+
+```
+$ HF_HUB_OFFLINE=1 .venv/bin/python -m pytest tests/test_final_review_closure.py -q -k 'ancestor_config or context_limit'
+..                                                                       [100%]
+2 passed, 7 deselected in 3.48s
+```
+
+### R3-2 (Medium) — configured verb masks differ between replay and acting
+
+**FIXED.** Both causal and MLP probability replays pass the acting selector's
+contact and reach settings to the existing shared verb-mask function.
+Four regressions cover both controllers and both threshold changes, compare
+the complete valid-verb mask and post-mask probabilities with actual greedy
+selection, and check replay does not change selector RNG or bank state.
+
+```
+$ HF_HUB_OFFLINE=1 .venv/bin/python -m pytest tests/test_final_review_closure.py -q -k configured_replay
+....                                                                     [100%]
+4 passed, 5 deselected in 3.63s
+```
+
+### R3-3 (Low) — report numbers contradict refreshed measurements
+
+**FIXED.** The 0.7 report's five CPU decision-latency cells, runtime
+discussion, baseline aggregate-count footnote and new aggregate-count row
+agree with the existing comparison JSON. The runtime wording describes
+complete decision latency rather than just a Transformer forward pass.
+`verify_mvp_07` validates the specific model columns, row widths and footnote;
+three regressions deliberately corrupt the latency cell, count cell and
+footnote and require rejection.
+
+Correction to the Round-2 log: its statement that "the 0.7 report numbers
+are unchanged" was inaccurate. The updated comparison had baseline
+aggregate count 72 while the report still said 66, and its newly measured
+latencies differed from the report. That earlier statement is preserved
+above as audit history; the discrepancy is repaired in this round.
+
+```
+$ HF_HUB_OFFLINE=1 .venv/bin/python -m pytest tests/test_final_review_closure.py tests/test_provenance.py -q
+.............                                                            [100%]
+13 passed in 3.64s
+```
+
+### Combined-branch verification
+
+All nine new regression cases failed on the reviewed input before repairs:
+
+```
+9 failed in 5.70s
+```
+
+Full CPU suite with the combined GLM/Codex source:
+
+```
+$ HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -v
+======================= 244 passed, 4 xfailed in 30.46s ========================
+```
+
+The four strict xfails remain the documented historical MVP-0.7a failures.
+No pytest warnings were emitted.
+
+Isolated Godot wrapper, exit 0:
+
+```
+$ HF_HUB_OFFLINE=1 bash scripts/run_playtest_validation.sh
+PASS: split UTF-8, reconnect framing, frame bound, local drag cleanup
+    Max observed single-step displacement: 0.0806 m
+ ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY
+```
+
+All nine playtests passed; the software-display V-Sync warning is
+environmental. Snapshot displacement is a smoke check, not a new scheduler
+measurement. No latency benchmark, training, native-era artifact overwrite,
+or HF publication was performed. Existing stamp-version-3 measurements
+remain historical evidence; future evaluations recompute them under the
+new configuration fingerprint instead of silently reusing them.
+
+### Final self-check
+
+1. All three findings were verified by executed regressions. No finding
+   remains CHANGED-UNVERIFIED or NOT DONE. Full training, optional 0.7a
+   layout-port evaluation and new wall-clock cadence measurement were not
+   required by this closure and were not performed.
+2. Every repair claim corresponds to the diff in `mochi/checkpoints.py`,
+   `mochi/brain/causal.py`, `mochi/grounding/baselines.py`,
+   `mochi/reporting/provenance.py`, the 0.7 milestone report, or
+   `tests/test_final_review_closure.py`. The executed evidence is pasted
+   above. Previous audits remain unchanged.
+3. The review's smoke list is covered above: forward-configuration cache
+   invalidation, configured replay parity/purity, report drift rejection,
+   full CPU suite and isolated Godot validation. GLM branch incorporation
+   is a fast-forward to the reviewed input, preserving its entire history;
+   the authorized final push/merge SHA is recorded in PR #4.
