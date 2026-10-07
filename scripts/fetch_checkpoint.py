@@ -20,7 +20,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Fetch a published Project Mochi bridge checkpoint")
     parser.add_argument("--checkpoint-id", default=LATEST_CHECKPOINT_ID, choices=sorted(CHECKPOINT_CATALOG))
     parser.add_argument("--repo-id", default=DEFAULT_HF_REPO)
-    parser.add_argument("--revision", default=DEFAULT_HF_REVISION)
+    parser.add_argument("--revision", default=None, help="Explicit revision override (defaults to catalogue spec)")
     parser.add_argument("--repo-root", default=".")
     args = parser.parse_args()
 
