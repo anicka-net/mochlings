@@ -1023,7 +1023,9 @@
         ],
         "selected_verb": "approach",
         "selected_slot": 2,
-        "selected_target_id": "red_circle_berry"
+        "selected_target_id": "red_circle_berry",
+        "raw_selected_slot": 2,
+        "raw_selected_target_id": "red_circle_berry"
       },
       "memory_ablated": {
         "memory_mode": "none",
@@ -1073,7 +1075,9 @@
         ],
         "selected_verb": "eat",
         "selected_slot": 1,
-        "selected_target_id": "yellow_square_rock"
+        "selected_target_id": "yellow_square_rock",
+        "raw_selected_slot": 1,
+        "raw_selected_target_id": "yellow_square_rock"
       },
       "counterfactual_memory": {
         "memory_mode": "full",
@@ -1123,7 +1127,9 @@
         ],
         "selected_verb": "eat",
         "selected_slot": 1,
-        "selected_target_id": "yellow_square_rock"
+        "selected_target_id": "yellow_square_rock",
+        "raw_selected_slot": 1,
+        "raw_selected_target_id": "yellow_square_rock"
       }
     },
     "phase_2_start_replay": {
@@ -1177,7 +1183,9 @@
         ],
         "selected_verb": "retreat",
         "selected_slot": 2,
-        "selected_target_id": "red_circle_berry_2"
+        "selected_target_id": "red_circle_berry_2",
+        "raw_selected_slot": 2,
+        "raw_selected_target_id": "red_circle_berry_2"
       },
       "memory_ablated": {
         "memory_mode": "none",
@@ -1227,7 +1235,9 @@
         ],
         "selected_verb": "approach",
         "selected_slot": 2,
-        "selected_target_id": "red_circle_berry_2"
+        "selected_target_id": "red_circle_berry_2",
+        "raw_selected_slot": 2,
+        "raw_selected_target_id": "red_circle_berry_2"
       }
     }
   }

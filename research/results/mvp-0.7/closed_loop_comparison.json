@@ -46,7 +46,7 @@
     "avg_memories_formed": 2.0,
     "total_memories_retrieved": 179,
     "avg_memories_retrieved": 35.8,
-    "avg_cpu_decision_latency_ms": 0.68
+    "avg_cpu_decision_latency_ms": 0.7
   },
   "childes_final": {
     "controller_name": "MochiCausalBrain (childes-heavy, Online)",
@@ -95,7 +95,7 @@
     "avg_memories_formed": 11.6,
     "total_memories_retrieved": 255,
     "avg_memories_retrieved": 51.0,
-    "avg_cpu_decision_latency_ms": 45.09
+    "avg_cpu_decision_latency_ms": 37.83
   },
   "baseline_final": {
     "controller_name": "MochiCausalBrain (baseline, Online)",
@@ -135,7 +135,7 @@
     "causal_memory_use_neural_rate": 1.0,
     "causal_memory_use_gating_rate": 0.0,
     "self_generated_memory_retrieval_count": 72,
-    "causal_memory_use_count": 66,
+    "causal_memory_use_count": 72,
     "causal_memory_use_neural_count": 13,
     "causal_memory_use_gating_count": 0,
     "productive_consequence_rate": 0.0,
@@ -144,7 +144,7 @@
     "avg_memories_formed": 1.0,
     "total_memories_retrieved": 72,
     "avg_memories_retrieved": 14.4,
-    "avg_cpu_decision_latency_ms": 46.67
+    "avg_cpu_decision_latency_ms": 38.85
   },
   "random_control": {
     "controller_name": "MochiCausalBrain (random-frozen-control)",
@@ -193,7 +193,7 @@
     "avg_memories_formed": 2.0,
     "total_memories_retrieved": 191,
     "avg_memories_retrieved": 38.2,
-    "avg_cpu_decision_latency_ms": 84.86
+    "avg_cpu_decision_latency_ms": 72.36
   },
   "teacher": {
     "controller_name": "InformationLimitedTeacherBrain",
@@ -243,6 +243,6 @@
     "avg_memories_formed": 3.0,
     "total_memories_retrieved": 360,
     "avg_memories_retrieved": 72.0,
-    "avg_cpu_decision_latency_ms": 0.05
+    "avg_cpu_decision_latency_ms": 0.08
   }
 }

@@ -121,6 +121,22 @@ def rerun_07_closed_loop() -> None:
         json.dump(cl_results, f, indent=2)
     print(f"Wrote {out}", flush=True)
 
+    # Synchronize the pipeline summary's closed-loop section with the same
+    # recomputed results, so no committed artifact still carries the old
+    # stochastic metrics (re-review finding 5).
+    summary_path = Path("research/results/mvp-0.7/pipeline_summary.json")
+    if summary_path.exists():
+        with open(summary_path, "r") as f:
+            summary = json.load(f)
+        summary["final_closed_loop_comparison"] = cl_results
+        summary["final_closed_loop_comparison_remeasured"] = {
+            "source": str(out),
+            "reason": "deterministic probability replay + neural/gating attribution",
+        }
+        with open(summary_path, "w") as f:
+            json.dump(summary, f, indent=2)
+        print(f"Synced {summary_path} final_closed_loop_comparison", flush=True)
+
 
 
 def rerun_07b(suite) -> None:

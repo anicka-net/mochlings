@@ -247,15 +247,19 @@
       "memory_formation_rate": 1.0,
       "memory_reuse_rate": 1.0,
       "causal_memory_use_rate": 1.0,
+      "causal_memory_use_neural_rate": 1.0,
+      "causal_memory_use_gating_rate": 0.0,
       "self_generated_memory_retrieval_count": 149,
-      "causal_memory_use_count": 66,
+      "causal_memory_use_count": 144,
+      "causal_memory_use_neural_count": 144,
+      "causal_memory_use_gating_count": 0,
       "productive_consequence_rate": 0.0,
       "learning_events_count": 149,
       "total_memories_written": 10,
       "avg_memories_formed": 2.0,
       "total_memories_retrieved": 179,
       "avg_memories_retrieved": 35.8,
-      "avg_cpu_decision_latency_ms": 0.77
+      "avg_cpu_decision_latency_ms": 0.7
     },
     "childes_final": {
       "controller_name": "MochiCausalBrain (childes-heavy, Online)",
@@ -292,15 +296,19 @@
       "memory_formation_rate": 1.0,
       "memory_reuse_rate": 1.0,
       "causal_memory_use_rate": 1.0,
+      "causal_memory_use_neural_rate": 1.0,
+      "causal_memory_use_gating_rate": 1.0,
       "self_generated_memory_retrieval_count": 120,
       "causal_memory_use_count": 120,
+      "causal_memory_use_neural_count": 120,
+      "causal_memory_use_gating_count": 50,
       "productive_consequence_rate": 0.0,
       "learning_events_count": 120,
       "total_memories_written": 58,
       "avg_memories_formed": 11.6,
       "total_memories_retrieved": 255,
       "avg_memories_retrieved": 51.0,
-      "avg_cpu_decision_latency_ms": 45.2
+      "avg_cpu_decision_latency_ms": 37.83
     },
     "baseline_final": {
       "controller_name": "MochiCausalBrain (baseline, Online)",
@@ -337,15 +345,19 @@
       "memory_formation_rate": 1.0,
       "memory_reuse_rate": 1.0,
       "causal_memory_use_rate": 1.0,
+      "causal_memory_use_neural_rate": 1.0,
+      "causal_memory_use_gating_rate": 0.0,
       "self_generated_memory_retrieval_count": 72,
-      "causal_memory_use_count": 66,
+      "causal_memory_use_count": 72,
+      "causal_memory_use_neural_count": 13,
+      "causal_memory_use_gating_count": 0,
       "productive_consequence_rate": 0.0,
       "learning_events_count": 72,
       "total_memories_written": 5,
       "avg_memories_formed": 1.0,
       "total_memories_retrieved": 72,
       "avg_memories_retrieved": 14.4,
-      "avg_cpu_decision_latency_ms": 46.29
+      "avg_cpu_decision_latency_ms": 38.85
     },
     "random_control": {
       "controller_name": "MochiCausalBrain (random-frozen-control)",
@@ -382,15 +394,19 @@
       "memory_formation_rate": 1.0,
       "memory_reuse_rate": 1.0,
       "causal_memory_use_rate": 1.0,
+      "causal_memory_use_neural_rate": 1.0,
+      "causal_memory_use_gating_rate": 1.0,
       "self_generated_memory_retrieval_count": 126,
       "causal_memory_use_count": 121,
+      "causal_memory_use_neural_count": 121,
+      "causal_memory_use_gating_count": 20,
       "productive_consequence_rate": 0.0,
       "learning_events_count": 126,
       "total_memories_written": 10,
       "avg_memories_formed": 2.0,
       "total_memories_retrieved": 191,
       "avg_memories_retrieved": 38.2,
-      "avg_cpu_decision_latency_ms": 82.61
+      "avg_cpu_decision_latency_ms": 72.36
     },
     "teacher": {
       "controller_name": "InformationLimitedTeacherBrain",
@@ -428,15 +444,23 @@
       "memory_formation_rate": 1.0,
       "memory_reuse_rate": 1.0,
       "causal_memory_use_rate": 0.0,
+      "causal_memory_use_neural_rate": 0.0,
+      "causal_memory_use_gating_rate": 0.0,
       "self_generated_memory_retrieval_count": 145,
       "causal_memory_use_count": 0,
+      "causal_memory_use_neural_count": 0,
+      "causal_memory_use_gating_count": 0,
       "productive_consequence_rate": 1.0,
       "learning_events_count": 145,
       "total_memories_written": 15,
       "avg_memories_formed": 3.0,
       "total_memories_retrieved": 360,
       "avg_memories_retrieved": 72.0,
-      "avg_cpu_decision_latency_ms": 0.05
+      "avg_cpu_decision_latency_ms": 0.08
     }
+  },
+  "final_closed_loop_comparison_remeasured": {
+    "source": "research/results/mvp-0.7/closed_loop_comparison.json",
+    "reason": "deterministic probability replay + neural/gating attribution"
   }
 }

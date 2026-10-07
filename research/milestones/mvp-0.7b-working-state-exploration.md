@@ -137,16 +137,16 @@ Evaluated across 10 independent world seeds (50 steps per episode):
 | **Memory Formation Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
 | **Memory Reuse Rate** | **1.00** | **1.00** | **1.00** | 1.00 |
 | **Causal Memory Use Rate (aggregate)** | **1.00** | **1.00** | **1.00** | 0.00 |
-| **— of which neural-prefix rate** | **1.00** (36) | 0.90 (113) | **1.00** (280) | 0.00 (0) |
-| **— of which external-gating rate** | **1.00** (61) | **1.00** (129) | **1.00** (10) | 0.00 (0) |
+| **— of which neural-prefix rate** | **1.00** (39) | 0.90 (126) | **1.00** (300) | 0.00 (0) |
+| **— of which external-gating rate** | **1.00** (106) | **1.00** (129) | **1.00** (10) | 0.00 (0) |
 | **Total Memories Formed** | 10 | 10 | 20 | 30 |
-| **Causal Memory Use Count (aggregate steps)** | **61** | **129** | **280** | 0 |
+| **Causal Memory Use Count (aggregate steps)** | **139** | **129** | **300** | 0 |
 | **Repeated Action Loop Fraction** | **0.1144** | **0.2426** | 0.0000 | 0.5200 |
-| **CPU Decision Latency** | 47.65 ms | 48.80 ms | 0.93 ms | 0.06 ms |
+| **CPU Decision Latency** | 40.06 ms | 40.29 ms | 0.78 ms | 0.05 ms |
 
 Both language-pretrained models (`childes-heavy` and `baseline`) achieve a **1.00** exploratory competence rate and **1.00** memory reuse rate, actively forming and retrieving self-generated engrams across 100% of evaluation episodes.
 
-**Metric definitions (as re-measured):** `exploratory_competence_rate` counts EAT/LOOK actions on entities for which no self-written engram exists (previously it compared entity ids against engram ids and was structurally 1.0 for every controller); `causal_memory_use_rate` requires a **deterministic probability replay** (real vs. memory-ablated, identical observation) for every controller type — the previous MLP fallback re-ran a stochastic `decide()`, consumed selector RNG, and counted independent draws as memory effects. A memory-blind stochastic controller scores zero on the aggregate. The aggregate includes both the neural memory-prefix route and the authored external gating route; the two indented rows decompose it (per-episode rates, step counts in parentheses). The teacher reference scores 0.00 because it exposes no probability-replay pathway to the harness, not because it ignores memories. The MLP baseline's closed-loop behavior changed versus the earlier recording because its harmful-memory gate was dead code (retrieval state lacked outcome data) and is now functional; with rejection memories actively suppressing EAT it forms fewer engrams (20 vs 65) and no longer survives the 50-step episodes in this fixed-layout world.
+**Metric definitions (as re-measured):** `exploratory_competence_rate` counts EAT/LOOK actions on entities for which no self-written engram exists (previously it compared entity ids against engram ids and was structurally 1.0 for every controller); `causal_memory_use_rate` requires a **deterministic probability replay** (real vs. memory-ablated, identical observation) for every controller type — the previous MLP fallback re-ran a stochastic `decide()`, consumed selector RNG, and counted independent draws as memory effects. A memory-blind stochastic controller scores zero on the aggregate. The replay's `selected_target_id` applies the same physical target-validity masking as the acting selector (APPROACH at contact and EAT/PUSH beyond reach are invalid targets), so target-change credit reflects a change in the *valid* motor policy, not the raw pointer; the raw pointer is reported separately (`raw_selected_target_id`) as neural evidence. The aggregate includes both the neural memory-prefix route and the authored external gating route; the two indented rows decompose it (per-episode rates, step counts in parentheses). The teacher reference scores 0.00 because it exposes no probability-replay pathway to the harness, not because it ignores memories. The MLP baseline's closed-loop behavior changed versus the earlier recording because its harmful-memory gate was dead code (retrieval state lacked outcome data) and is now functional; with rejection memories actively suppressing EAT it forms fewer engrams (20 vs 65) and no longer survives the 50-step episodes in this fixed-layout world.
 
 ---
 

@@ -865,9 +865,12 @@ def test_memory_blind_mlp_scores_zero_causal_use():
     assert metrics["causal_memory_use_gating_rate"] == 0.0
 
 
-def test_mlp_causal_evaluation_is_deterministic():
-    """Finding 3: counterfactual probes consume no RNG, so two identical
-    evaluation runs produce identical metrics (modulo wall-clock latency)."""
+def test_causal_evaluation_replay_is_deterministic():
+    """Finding 3 (re-review note): counterfactual probes consume no RNG, so two
+    identical evaluation runs produce identical metrics (modulo wall-clock
+    latency). Uses a scripted brain: coverage of the REAL MLP artifact is
+    provided by the reviewer's independent artifact replay and by the
+    deterministic-replay unit tests above."""
     def run():
         brain = ScriptedBrain([
             Action(ActionVerb.PUSH, target_id="obs_1"),
@@ -1083,3 +1086,331 @@ def test_rerun_script_defaults_to_07b_and_protects_native_results(monkeypatch, t
     monkeypatch.setattr(rr, "PORT_RESULTS_07A", Path("research/results/mvp-0.7a-layout-port"))
     assert rr.PORT_RESULTS_07A.resolve() != rr.NATIVE_RESULTS_07A.resolve()
     assert rr.PORT_INIT_SEED == 42, "port constructions must be explicitly seeded"
+
+
+# ---------------------------------------------------------------------------
+# Re-review round 2: findings 1 + 2 - capability preflight and byte snapshot
+# ---------------------------------------------------------------------------
+
+
+def test_malformed_capabilities_fail_before_mutation_and_preserve_identity(tmp_path):
+    """Re-review finding 1: unknown capability must raise BEFORE any module
+    is applied; weights, identity, and provenance stay untouched."""
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    payload = _causal_hist_payload(brain)
+    payload["supported_verbs"] = ["look", "not-an-action"]
+    bad_path = tmp_path / "bad_capabilities.pt"
+    torch.save(payload, bad_path)
+
+    brain.checkpoint_identity = {"checkpoint_id": "explicit", "sha256": "deadbeef"}
+    brain.historical_checkpoint_provenance = {"marker": "untouched"}
+    before = _brain_fingerprint(brain)
+
+    with pytest.raises(ValueError, match="Invalid historical action capabilities"):
+        load_historical_bridge_checkpoint(brain, bad_path)
+
+    assert _fingerprint_unchanged(brain, before), "failed capability parse must leave zero mutations"
+    assert brain.checkpoint_identity == {"checkpoint_id": "explicit", "sha256": "deadbeef"}, \
+        "failed load must preserve the previous identity"
+    assert brain.historical_checkpoint_provenance == {"marker": "untouched"}
+
+
+def test_empty_capabilities_rejected_before_mutation(tmp_path):
+    """Re-review finding 1: empty capability lists must be refused pre-mutation."""
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    payload = _causal_hist_payload(brain)
+    payload["supported_verbs"] = []
+    bad_path = tmp_path / "empty_capabilities.pt"
+    torch.save(payload, bad_path)
+
+    brain.checkpoint_identity = {"checkpoint_id": "explicit", "sha256": "deadbeef"}
+    before = _brain_fingerprint(brain)
+
+    with pytest.raises(ValueError, match="Invalid historical action capabilities"):
+        load_historical_bridge_checkpoint(brain, bad_path)
+
+    assert _fingerprint_unchanged(brain, before)
+    assert brain.checkpoint_identity == {"checkpoint_id": "explicit", "sha256": "deadbeef"}
+
+
+def test_single_byte_snapshot_atomic_against_path_replacement(tmp_path, monkeypatch):
+    """Re-review finding 2: the loader must verify, deserialize, and attest
+    the SAME captured bytes even if the path is replaced after the read."""
+    import hashlib
+
+    import mochi.brain.causal as causal_mod
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+
+    brain = _tiny_causal_brain()
+    payload = _causal_hist_payload(brain)
+    good_path = tmp_path / "good.pt"
+    torch.save(payload, good_path)
+    original_bytes = good_path.read_bytes()
+    original_sha = hashlib.sha256(original_bytes).hexdigest()
+
+    reads = {"n": 0}
+
+    def single_read(p):
+        reads["n"] += 1
+        data = Path(p).read_bytes()
+        # Replace the path with different (tampered) bytes AFTER the read,
+        # simulating a concurrent substitution between verification and load.
+        tampered = dict(payload)
+        tampered["body_projector"] = {k: v + 5.0 for k, v in payload["body_projector"].items()}
+        torch.save(tampered, p)
+        return data
+
+    monkeypatch.setattr(causal_mod, "_read_checkpoint_bytes", single_read)
+
+    load_historical_bridge_checkpoint(brain, good_path)
+
+    assert reads["n"] == 1, "loader must read the checkpoint exactly once"
+    assert brain.historical_checkpoint_provenance["source_sha256"] == original_sha, \
+        "provenance must attest the CAPTURED bytes, not a re-read"
+    # The applied weights are the ORIGINAL payload's, not the tampered replacement.
+    reference = _tiny_causal_brain()
+    expected_body = {k: v for k, v in payload["body_projector"].items()}
+    applied = brain.body_projector.state_dict()
+    for key in expected_body:
+        assert torch.allclose(applied[key].float(), expected_body[key].float()), \
+            "loader must apply the captured bytes, not the replaced path contents"
+
+
+def test_selector_config_change_invalidates_cache(tmp_path):
+    """Re-review finding 3: the reviewer's cache-defeat repro - changing
+    action_selector.p_max must change the fingerprint and force recomputation."""
+    from mochi.checkpoints import model_config_fingerprint
+    from mochi.experiments.mvp07b_pipeline import evaluate_closed_loop_comparison
+
+    class _ProbeBrain(SimpleMLPController):
+        pass
+
+    brain = _ProbeBrain(device="cpu", seed=42)
+    fp_before = model_config_fingerprint(brain)
+    assert fp_before.get("action_selector", {}).get("p_max") == 0.40
+
+    brain.action_selector.p_max = 0.0
+    fp_after = model_config_fingerprint(brain)
+    assert fp_after["action_selector"]["p_max"] == 0.0
+    assert fp_after != fp_before, "selector change must alter the fingerprint"
+
+    # End-to-end: the closed-loop cache must recompute when the selector changes.
+    evaluate_spy_calls = {"n": 0}
+    real_eval = ClosedLoopEvaluator.evaluate_controller
+
+    def counting_eval(self, *args, **kwargs):
+        evaluate_spy_calls["n"] += 1
+        # Return quickly: we only care about cache routing, not the metrics.
+        return {
+            "controller_name": (args[1] if len(args) > 1 else kwargs.get("controller_name", "x")),
+            "episodes_run": 1, "survival_rate": 1.0, "avg_steps_survived": 1.0,
+            "total_reward": 0.0, "avg_reward_per_episode": 0.0, "total_nutrition_gained": 0.0,
+            "avg_energy": 0.0, "avg_hunger": 0.0, "invalid_action_rate": 0.0,
+            "action_counts": {}, "status_counts": {}, "zero_distance_action_counts": {},
+            "repeated_action_loops": {"loop_count": 0, "max_loop_duration": 0, "loop_fraction": 0.0},
+            "homeostatic_success_rate": 0.0, "exploratory_competence_rate": 0.0,
+            "memory_formation_rate": 0.0, "memory_reuse_rate": 0.0,
+            "causal_memory_use_rate": 0.0, "causal_memory_use_neural_rate": 0.0,
+            "causal_memory_use_gating_rate": 0.0, "self_generated_memory_retrieval_count": 0,
+            "causal_memory_use_count": 0, "causal_memory_use_neural_count": 0,
+            "causal_memory_use_gating_count": 0, "productive_consequence_rate": 0.0,
+            "learning_events_count": 0, "total_memories_written": 0,
+            "avg_memories_formed": 0.0, "total_memories_retrieved": 0,
+            "avg_memories_retrieved": 0.0, "avg_cpu_decision_latency_ms": 0.0,
+        }
+
+    import mochi.grounding.closed_loop as cl_mod
+    original_eval = cl_mod.ClosedLoopEvaluator.evaluate_controller
+    cl_mod.ClosedLoopEvaluator.evaluate_controller = counting_eval
+    try:
+        # Restore the default selector config before the cache test.
+        brain.action_selector.p_max = 0.40
+        out_dir = tmp_path / "cl"
+        models = {"childes": brain, "baseline": _ProbeBrain(device="cpu", seed=7),
+                  "simple_mlp": _ProbeBrain(device="cpu", seed=9)}
+        evaluate_closed_loop_comparison(models, results_dir=out_dir, episodes=1, max_steps=1)
+        n1 = evaluate_spy_calls["n"]
+        assert n1 >= 1
+
+        # Identical config: cached result reused, no new evaluations.
+        evaluate_closed_loop_comparison(models, results_dir=out_dir, episodes=1, max_steps=1)
+        assert evaluate_spy_calls["n"] == n1, "matching config must reuse the cache"
+
+        # Selector change: must recompute.
+        brain.action_selector.p_max = 0.0
+        evaluate_closed_loop_comparison(models, results_dir=out_dir, episodes=1, max_steps=1)
+        assert evaluate_spy_calls["n"] > n1, "selector change must invalidate the cache"
+    finally:
+        cl_mod.ClosedLoopEvaluator.evaluate_controller = original_eval
+
+
+# ---------------------------------------------------------------------------
+# Re-review round 2: finding 4 - valid target selection in probability replay
+# ---------------------------------------------------------------------------
+
+
+def _obs_with(near_id: str, far_a: str, far_b: str) -> Observation:
+    near = PerceivedEntity(
+        id=near_id, shape=ShapeType.SQUARE, color=ColorType.YELLOW,
+        entity_type=EntityType.OBSTACLE, rel_x=0.1, rel_y=0.0, distance=0.1,
+        is_edible=False, is_movable=False, is_inspectable=True,
+    )
+    far_a_ent = PerceivedEntity(
+        id=far_a, shape=ShapeType.CIRCLE, color=ColorType.RED,
+        entity_type=EntityType.FOOD, rel_x=3.0, rel_y=0.0, distance=3.0,
+        is_edible=True, is_movable=True, is_inspectable=True,
+    )
+    far_b_ent = PerceivedEntity(
+        id=far_b, shape=ShapeType.TRIANGLE, color=ColorType.GREEN,
+        entity_type=EntityType.FOOD, rel_x=0.0, rel_y=4.0, distance=4.0,
+        is_edible=True, is_movable=True, is_inspectable=True,
+    )
+    return Observation(
+        body_state=BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.5),
+        perceived_entities=[near, far_a_ent, far_b_ent],
+    )
+
+
+def _mlp_pointer_flip_replay(mlp, observation, flip_target_id: str):
+    """MLP whose verb logits are constant across memory conditions and whose
+    pointer flips to `flip_target_id` when memory features are present."""
+    original_forward = mlp.forward
+    eat_idx = mlp.verb_list.index(ActionVerb.EAT)
+
+    def flipping_forward(body_vec, entity_features, working_vec, memory_features):
+        verb_logits, target_logits = original_forward(body_vec, entity_features, working_vec, memory_features)
+        verb_logits = verb_logits.clone()
+        verb_logits[:, :] = -5.0
+        verb_logits[:, eat_idx] = 5.0  # constant EAT across conditions
+
+        # Encode the slot order the same way the encoder does: distance-sorted.
+        from mochi.perception.encoder import SensoryEncoder
+        enc = SensoryEncoder(max_entities=8)
+        slots = enc.encode([observation]).slot_to_entity_id[0]
+        target_logits = target_logits.clone()
+        if float(memory_features.abs().sum()) > 0:
+            chosen = slots.index(flip_target_id) + 1
+        else:
+            other = [s for s in slots if s not in (flip_target_id,) and s is not None]
+            chosen = slots.index(other[0]) + 1
+        target_logits[:, :] = -5.0
+        target_logits[:, chosen] = 5.0
+        return verb_logits, target_logits
+
+    mlp.forward = flipping_forward  # type: ignore[method-assign]
+    return original_forward
+
+
+def test_invalid_raw_pointer_change_gets_no_directional_credit():
+    """Re-review finding 4 counterexample: a rejected object at 0.1 m, two
+    out-of-reach objects; memory flips the RAW pointer between the far
+    objects. The valid selection is EAT-near in both conditions, so the
+    directional checker must NOT give credit."""
+    from mochi.grounding.closed_loop import memory_effect_is_directional
+
+    obs = _obs_with("rock", "far_a", "far_b")
+    mlp = SimpleMLPController(device="cpu", seed=42)
+    bank = EngramMemoryBank(capacity=8)
+    ent = next(e for e in obs.perceived_entities if e.id == "rock")
+    engram = Engram.create(
+        key=build_retrieval_key(obs, target_entity=ent),
+        content=EngramContent(
+            perceptual_features=build_perceptual_features(ent),
+            body_state_before={"energy": 0.5, "hunger": 0.8, "fatigue": 0.1, "curiosity": 0.5},
+            action_verb="eat",
+            outcome_delta={"status": "rejected_not_edible", "reward": 0.0},
+            target_id="rock",
+        ),
+        metadata=EngramMetadata(timestamp=0, salience=0.9, strength=1.0),
+        engram_id="eng_rock",
+    )
+    bank.insert(engram)
+    mlp.attach_memory_bank(bank)
+
+    _mlp_pointer_flip_replay(mlp, obs, "far_b")
+
+    p_real = mlp.get_action_probabilities(obs, force_disable_memory=False)
+    p_abl = mlp.get_action_probabilities(obs, force_disable_memory=True)
+
+    # The raw pointer flips (neural evidence, reported separately)...
+    assert p_real["raw_selected_target_id"] != p_abl["raw_selected_target_id"]
+    # ...but the VALID selection is the near rejected object in both conditions.
+    assert p_real["selected_target_id"] == "rock"
+    assert p_abl["selected_target_id"] == "rock"
+
+    ret_details = [{"id": "eng_rock", "outcome": {"status": "rejected_not_edible", "reward": 0.0}}]
+    assert memory_effect_is_directional(p_real, p_abl, ret_details) is False, \
+        "identical valid policy must not receive target-change credit"
+
+
+def test_valid_target_change_gets_directional_credit():
+    """Counterfactual: memory flips the pointer between two IN-REACH objects.
+    The valid selection changes, so directional credit is correct."""
+    from mochi.grounding.closed_loop import memory_effect_is_directional
+
+    near_a = PerceivedEntity(
+        id="near_a", shape=ShapeType.SQUARE, color=ColorType.YELLOW,
+        entity_type=EntityType.OBSTACLE, rel_x=0.1, rel_y=0.0, distance=0.1,
+        is_edible=False, is_movable=False, is_inspectable=True,
+    )
+    near_b = PerceivedEntity(
+        id="near_b", shape=ShapeType.CIRCLE, color=ColorType.RED,
+        entity_type=EntityType.FOOD, rel_x=0.0, rel_y=0.4, distance=0.4,
+        is_edible=True, is_movable=True, is_inspectable=True,
+    )
+    obs = Observation(
+        body_state=BodyState(energy=0.5, hunger=0.8, fatigue=0.1, curiosity=0.5),
+        perceived_entities=[near_a, near_b],
+    )
+    mlp = SimpleMLPController(device="cpu", seed=42)
+    bank = EngramMemoryBank(capacity=8)
+    engram = Engram.create(
+        key=build_retrieval_key(obs, target_entity=near_a),
+        content=EngramContent(
+            perceptual_features=build_perceptual_features(near_a),
+            body_state_before={"energy": 0.5, "hunger": 0.8, "fatigue": 0.1, "curiosity": 0.5},
+            action_verb="eat",
+            outcome_delta={"status": "rejected_not_edible", "reward": 0.0},
+            target_id="near_a",
+        ),
+        metadata=EngramMetadata(timestamp=0, salience=0.9, strength=1.0),
+        engram_id="eng_a",
+    )
+    bank.insert(engram)
+    mlp.attach_memory_bank(bank)
+
+    _mlp_pointer_flip_replay(mlp, obs, "near_b")
+
+    p_real = mlp.get_action_probabilities(obs, force_disable_memory=False)
+    p_abl = mlp.get_action_probabilities(obs, force_disable_memory=True)
+
+    assert p_real["selected_target_id"] == "near_b"
+    assert p_abl["selected_target_id"] == "near_a"
+
+    ret_details = [{"id": "eng_a", "outcome": {"status": "rejected_not_edible", "reward": 0.0}}]
+    assert memory_effect_is_directional(p_real, p_abl, ret_details) is True, \
+        "a valid policy target change must receive directional credit"
+
+
+def test_wait_selection_reports_null_target_in_replay():
+    """WAIT's unused target head must not produce a target in replay."""
+    obs = _obs_with("rock", "far_a", "far_b")
+    mlp = SimpleMLPController(device="cpu", seed=42)
+    original_forward = mlp.forward
+    wait_idx = mlp.verb_list.index(ActionVerb.WAIT)
+
+    def waiting_forward(body_vec, entity_features, working_vec, memory_features):
+        verb_logits, target_logits = original_forward(body_vec, entity_features, working_vec, memory_features)
+        verb_logits = verb_logits.clone()
+        verb_logits[:, :] = -5.0
+        verb_logits[:, wait_idx] = 5.0
+        return verb_logits, target_logits
+
+    mlp.forward = waiting_forward  # type: ignore[method-assign]
+    probs = mlp.get_action_probabilities(obs)
+    assert probs["selected_verb"] == "wait"
+    assert probs["selected_target_id"] is None, "WAIT must select no target"

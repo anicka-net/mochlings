@@ -349,7 +349,7 @@
     "metrics_semantics_version": "3",
     "checkpoint_sha256": {},
     "model_key": "baseline",
-    "model_digest": "f1dca119021f819ced8a7712b2ae18f354e438c80efba27e088ab390e6cb64b7",
+    "model_digest": "18652cbad53e49300518ce75470022edeba9878e39a037819c4a59790a48a129",
     "suite_digest": {
       "val": "f5aa101aae40701690f75e4618b8d3b180a485639464475dcdca4e98018af8dc",
       "test": "fad8083ebcc59d9d7645dcf190c2d24dbfd536316adf58858c66b56de031067a",

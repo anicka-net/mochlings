@@ -12,7 +12,12 @@ from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Co
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
-from mochi.brain.selection import OrganismActionSelector, SelectionTelemetry, compute_valid_action_mask
+from mochi.brain.selection import (
+    OrganismActionSelector,
+    SelectionTelemetry,
+    apply_target_validity_mask,
+    compute_valid_action_mask,
+)
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.engram import Engram, build_retrieval_key
 from mochi.memory.projector import MemoryPrefixProjector
@@ -554,10 +559,32 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         slots = batch.slot_to_entity_id[0]
         selected_verb_idx = int(torch.argmax(masked_v).item())
-        selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        selected_verb = self.verb_list[selected_verb_idx]
+
+        # Raw pointer output (neural evidence) reported separately from the
+        # VALID motor selection, which applies the same physical target
+        # masking as the acting selector - without consuming any RNG.
+        raw_selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        raw_selected_target_id = None
+        if raw_selected_slot_idx > 0 and (raw_selected_slot_idx - 1) < len(slots):
+            raw_selected_target_id = slots[raw_selected_slot_idx - 1]
+
+        selected_slot_idx = 0
         selected_target_id = None
-        if selected_slot_idx > 0 and (selected_slot_idx - 1) < len(slots):
-            selected_target_id = slots[selected_slot_idx - 1]
+        if selected_verb != ActionVerb.WAIT:
+            masked_t = apply_target_validity_mask(
+                selected_verb,
+                target_logits[0].detach().cpu(),
+                observation,
+                slots,
+                self.action_selector.contact_threshold,
+                self.action_selector.reach_distance,
+            )
+            if len(observation.perceived_entities) > 0:
+                masked_t[0] = -1e9
+            selected_slot_idx = int(torch.argmax(masked_t).item())
+            if selected_slot_idx > 0 and (selected_slot_idx - 1) < len(slots):
+                selected_target_id = slots[selected_slot_idx - 1]
 
         return {
             "memory_mode": memory_mode,
@@ -567,9 +594,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "valid_verb_mask": {v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
             "post_mask_verb_probabilities": {v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
             "target_probabilities": [round(p, 4) for p in target_probs],
-            "selected_verb": self.verb_list[selected_verb_idx].value,
+            "selected_verb": selected_verb.value,
             "selected_slot": selected_slot_idx,
             "selected_target_id": selected_target_id,
+            "raw_selected_slot": raw_selected_slot_idx,
+            "raw_selected_target_id": raw_selected_target_id,
         }
 
     @torch.no_grad()
@@ -956,6 +985,17 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         return summary
 
 
+def _read_checkpoint_bytes(path: str | Path) -> bytes:
+    """Single filesystem read for historical checkpoint loading.
+
+    The loader captures the file exactly once and derives identity, payload,
+    and provenance from that one snapshot, so a path replaced between
+    verification and deserialization cannot make the loader verify bytes A
+    and apply bytes B.
+    """
+    return Path(path).read_bytes()
+
+
 def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Path) -> None:
     """Load a historical bridge checkpoint for re-measurement or data collection.
 
@@ -964,9 +1004,12 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     production loader, which refuses to invent revisions for unpublished
     artifacts. This loader keeps every check that can still be made honestly:
 
+    - the file is read EXACTLY ONCE; identity verification, deserialization,
+      and provenance all derive from that single captured byte snapshot, so
+      a replaced path cannot be verified as one artifact and loaded as
+      another;
     - a file carrying a catalogue-reserved canonical filename must match its
-      trusted digest (same rule as the strict loader; no side-door for
-      substituted canonical artifacts);
+      trusted digest (no side-door for substituted canonical artifacts);
     - ``ancestor_model_name`` must match the live brain's ancestor;
     - ``ancestor_hash`` must match the live ancestor's computed hash
       (historical payloads may store the full 64-char digest while
@@ -974,9 +1017,13 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     - all era-essential modules and query parameters must be present; only
       the documented later additions (``caretaker_projector``,
       ``working_projector``, ``speech_query_embed``) may be absent;
+    - capabilities are resolved, validated, and converted BEFORE any
+      mutation: unknown or empty capability sets raise without touching
+      weights, identity, or provenance;
     - every payload tensor is preflighted against the live module (exact key
-      set, shape, dtype, finiteness) BEFORE anything is applied, so a failed
-      load leaves the brain bit-identical;
+      set, shape, dtype, finiteness) BEFORE anything is applied, so ANY
+      failed load - schema, capability, or tensor - leaves the brain
+      bit-identical, including its previous checkpoint identity;
     - the historical 5-verb -> 6-verb migrations (PUSH row sentinel and the
       23-dim memory-content column) replicate ``load_bridge_checkpoint``,
       including rejection of contradictory historical PUSH capabilities.
@@ -984,8 +1031,9 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     A successful load INVALIDATES ``brain.checkpoint_identity``: a layout
     port must never inherit an earlier strict load's exact-continuation
     attestation. Provenance for research use is recorded separately in
-    ``brain.historical_checkpoint_provenance`` (source digest, schema,
-    migrations, seeded-init modules).
+    ``brain.historical_checkpoint_provenance`` (source digest of the
+    captured bytes, schema, migrations, seeded-init modules) and is prepared
+    before mutation.
 
     Modules absent from the artifact stay at their (seeded) initialization.
     For artifacts that predate the working/caretaker prefix tokens this is a
@@ -995,14 +1043,23 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     re-measurement, comparison, or rollout collection where the positional
     drift is acceptable and documented.
     """
-    from mochi.checkpoints import checkpoint_identity, sha256_file
+    import io
+
+    from mochi.checkpoints import checkpoint_identity
 
     path = Path(path)
-    # No side-door for substituted canonical artifacts: a reserved filename
-    # must carry its trusted catalogue digest.
-    checkpoint_identity(path)
 
-    state = torch.load(path, map_location="cpu", weights_only=True)
+    # ONE captured byte snapshot for identity, payload, and provenance.
+    content = _read_checkpoint_bytes(path)
+    # No side-door for substituted canonical artifacts: a reserved filename
+    # must carry its trusted catalogue digest (computed from the captured
+    # bytes, not a re-read).
+    identity = checkpoint_identity(path, content=content)
+    import hashlib
+
+    source_sha256 = hashlib.sha256(content).hexdigest()
+
+    state = torch.load(io.BytesIO(content), map_location="cpu", weights_only=True)
     if not isinstance(state, dict) or not state:
         raise ValueError(f"Invalid historical bridge checkpoint: {path}")
 
@@ -1055,15 +1112,24 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
         payload["verb_head"] = vh
         migrations_applied.append("verb_head:5to6")
 
-    supported_verbs = payload.get("supported_verbs")
-    if supported_verbs is None:
-        supported_verbs = [v.value for v in ActionVerb if not historical or v != ActionVerb.PUSH]
-    if historical and ActionVerb.PUSH.value in supported_verbs:
+    # Resolve, validate, and convert capabilities BEFORE any mutation.
+    supported_verbs_raw = payload.get("supported_verbs")
+    if supported_verbs_raw is None:
+        supported_verbs_raw = [v.value for v in ActionVerb if not historical or v != ActionVerb.PUSH]
+    if not isinstance(supported_verbs_raw, (list, tuple)) or len(supported_verbs_raw) == 0:
+        raise ValueError(f"Invalid historical action capabilities in {path}: {supported_verbs_raw!r}")
+    try:
+        supported_verbs = [ActionVerb(v) for v in supported_verbs_raw]
+    except ValueError as err:
+        raise ValueError(
+            f"Invalid historical action capabilities in {path}: {supported_verbs_raw!r}"
+        ) from err
+    if historical and ActionVerb.PUSH in supported_verbs:
         raise ValueError(f"Invalid historical action capabilities in {path}: 5-verb payload declares PUSH")
 
     # Preflight every tensor against the live brain BEFORE any mutation:
     # exact key sets, shapes, dtypes, finiteness. A failure here leaves the
-    # brain bit-identical.
+    # brain bit-identical, including its previous identity and provenance.
     present_modules = [m for m in era_essential_modules + later_optional_modules if m in payload]
     for mod_name in present_modules:
         expected = getattr(brain, mod_name).state_dict()
@@ -1096,6 +1162,16 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     seeded_init_modules = [m for m in later_optional_modules if m not in payload]
     seeded_init_modules += [p for p in later_optional_params if p not in payload]
 
+    # Provenance is prepared from the captured snapshot before mutation.
+    provenance = {
+        "source_path": str(path),
+        "source_sha256": source_sha256,
+        "resolved_checkpoint_id": identity.get("checkpoint_id"),
+        "schema": "historical-5verb" if historical else "current-layout",
+        "migrations_applied": migrations_applied,
+        "modules_from_seeded_init": seeded_init_modules,
+    }
+
     # All checks passed: apply.
     for mod_name in present_modules:
         getattr(brain, mod_name).load_state_dict(payload[mod_name])
@@ -1105,19 +1181,13 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
             if p_name in payload:
                 getattr(brain, p_name).copy_(payload[p_name])
 
-    brain.supported_verbs = [ActionVerb(v) for v in supported_verbs]
+    brain.supported_verbs = supported_verbs
     brain.has_speech_query = "speech_query_embed" in payload and payload.get("has_speech_query", True)
 
     # A layout port never inherits a strict load's exact-continuation
     # attestation; record research provenance separately instead.
     brain.checkpoint_identity = None
-    brain.historical_checkpoint_provenance = {
-        "source_path": str(path),
-        "source_sha256": sha256_file(path),
-        "schema": "historical-5verb" if historical else "current-layout",
-        "migrations_applied": migrations_applied,
-        "modules_from_seeded_init": seeded_init_modules,
-    }
+    brain.historical_checkpoint_provenance = provenance
     print(
         f"[historical-load] {path.name}: 5-verb-era={historical}, "
         f"modules filled from seeded init: {seeded_init_modules or 'none'}, "
