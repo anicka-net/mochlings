@@ -310,3 +310,66 @@ def test_canonical_trainer_save_load_round_trip_preserves_all_modules(tmp_path):
     new_trainer = SensorimotorTrainer(brain=new_brain)
     new_trainer.load_bridge_checkpoint(ckpt_path)
 
+
+def test_cli_and_named_checkpoint_revision_resolution(tmp_path):
+    """Verify that named checkpoint resolution uses the catalogue spec's pinned hf_commit when no revision is given."""
+    # 1. CLI defaults
+    args_default = parse_args([])
+    assert args_default.checkpoint_revision is None
+    assert args_default.checkpoint_id == "mvp-0.11"
+
+    args_010 = parse_args(["--checkpoint-id", "mvp-0.10"])
+    assert args_010.checkpoint_revision is None
+    assert args_010.checkpoint_id == "mvp-0.10"
+
+    args_custom = parse_args(["--checkpoint-revision", "deadbeef1234"])
+    assert args_custom.checkpoint_revision == "deadbeef1234"
+
+    # 2. Hub resolution passes the spec's pinned commit when revision is None
+    requested_revisions = []
+
+    def mock_download(**kwargs):
+        requested_revisions.append((kwargs.get("filename"), kwargs.get("revision")))
+        src = tmp_path / "mock.pt"
+        src.write_bytes(b"content")
+        return str(src)
+
+    # Test mvp-0.11 default resolution
+    spec_011 = CHECKPOINT_CATALOG["mvp-0.11"]
+    import pytest as _pytest
+    from unittest.mock import patch
+
+    with patch("mochi.checkpoints.sha256_file", return_value=spec_011.expected_sha256):
+        res = resolve_checkpoint(
+            checkpoint_id="mvp-0.11",
+            revision=args_default.checkpoint_revision,  # None
+            repo_root=tmp_path / "root1",
+            allow_download=True,
+            download_fn=mock_download,
+        )
+        assert requested_revisions[-1] == (spec_011.filename, spec_011.hf_commit)
+
+    # Test mvp-0.10 resolution
+    spec_010 = CHECKPOINT_CATALOG["mvp-0.10"]
+    with patch("mochi.checkpoints.sha256_file", return_value=spec_010.expected_sha256):
+        res = resolve_checkpoint(
+            checkpoint_id="mvp-0.10",
+            revision=args_010.checkpoint_revision,  # None
+            repo_root=tmp_path / "root2",
+            allow_download=True,
+            download_fn=mock_download,
+        )
+        assert requested_revisions[-1] == (spec_010.filename, spec_010.hf_commit)
+
+    # Test explicit override
+    with patch("mochi.checkpoints.sha256_file", return_value=spec_011.expected_sha256):
+        res = resolve_checkpoint(
+            checkpoint_id="mvp-0.11",
+            revision="explicit_override_rev",
+            repo_root=tmp_path / "root3",
+            allow_download=True,
+            download_fn=mock_download,
+        )
+        assert requested_revisions[-1] == (spec_011.filename, "explicit_override_rev")
+
+

@@ -177,8 +177,15 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 
 
 func _draw() -> void:
+	var is_nesting: bool = false
+	var terrarium_view = get_parent()
+	if terrarium_view and "nest_center" in terrarium_view and "nest_radius" in terrarium_view:
+		if target_sim_pos.distance_to(terrarium_view.nest_center) <= (terrarium_view.nest_radius * 1.1) and motor_mode == "stopped":
+			is_nesting = true
+
 	# Calculate breathing squish, waddle tilt, and recoil offset
-	var breath: float = sin(_anim_time * 2.8) * 0.03
+	var breath_speed := 1.5 if is_nesting else 2.8
+	var breath: float = sin(_anim_time * breath_speed) * (0.05 if is_nesting else 0.03)
 	var waddle_tilt: float = sin(_waddle_phase) * 0.12
 	var waddle_hop: float = absf(sin(_waddle_phase)) * 4.0
 
@@ -186,11 +193,16 @@ func _draw() -> void:
 	if _recoil_timer > 0.0:
 		var recoil_norm := _recoil_timer / 0.55
 		recoil_offset = Vector2(-sin(current_heading) * 6.0, -cos(current_heading) * 6.0) * recoil_norm
+	elif current_action_verb == "push":
+		# Physical effort forward nudge
+		var push_phase: float = sin(_anim_time * 12.0) * 3.5
+		recoil_offset = Vector2(cos(current_heading), sin(current_heading)) * push_phase
 
-	var root_offset := Vector2(0, -waddle_hop) + recoil_offset
+	var nest_dip: float = 3.5 if is_nesting else 0.0
+	var root_offset := Vector2(0, -waddle_hop + nest_dip) + recoil_offset
 
 	# 1. Soft Shadow under creature
-	_draw_ellipse(Vector2(0, 18), 24.0 * body_scale, 8.0 * body_scale, Color(0.0, 0.0, 0.0, 0.20))
+	_draw_ellipse(Vector2(0, 18 + nest_dip), 24.0 * body_scale, 8.0 * body_scale, Color(0.0, 0.0, 0.0, 0.20))
 
 	# 2. Tail (rendered behind body)
 	var tail_wiggle: float = sin(_anim_time * 4.0) * 4.0
@@ -264,8 +276,8 @@ func _draw() -> void:
 	var eye_r_pos := head_center + Vector2(eye_offset_x, -3.0)
 	var eye_rad := 4.8 * eye_scale
 
-	if _is_blinking or fatigue_level > 0.85:
-		# Sleepy / blinking arc
+	if _is_blinking or fatigue_level > 0.85 or is_nesting:
+		# Sleepy / resting arc
 		draw_arc(eye_l_pos, eye_rad, 0.1, PI - 0.1, 8, eye_color, 2.0)
 		draw_arc(eye_r_pos, eye_rad, 0.1, PI - 0.1, 8, eye_color, 2.0)
 	elif _recoil_timer > 0.0:

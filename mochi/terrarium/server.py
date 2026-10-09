@@ -220,10 +220,11 @@ class TerrariumServer:
                     state = None
                 else:
                     result = self.session.dispatch_command(command)
-                    structural = command.get('command') in {
-                        'pause','resume','step','reset_world','load_world','spawn_object','move_object','say'
-                    } or (self.session.is_paused and command.get('command') in {
-                        'begin_grab','end_grab','point_at','touch_mochling'
+                    cmd_name = command.get('command')
+                    structural = cmd_name in {
+                        'pause','resume','step','reset_world','load_world','spawn_object','spawn_entity','move_object','say'
+                    } or (self.session.is_paused and cmd_name in {
+                        'begin_grab','end_grab','point_at','point','touch_mochling','touch','release_touch'
                     })
                     state = self.session.get_world_state() if structural else None
                 if state is not None:

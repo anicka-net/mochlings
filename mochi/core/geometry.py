@@ -25,6 +25,9 @@ class Vec2D:
     def __rmul__(self, scalar: float) -> Vec2D:
         return self.__mul__(scalar)
 
+    def __truediv__(self, scalar: float) -> Vec2D:
+        return Vec2D(self.x / scalar, self.y / scalar)
+
     def norm(self) -> float:
         """Euclidean magnitude of the vector."""
         return math.hypot(self.x, self.y)
