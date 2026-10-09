@@ -6,21 +6,36 @@ The MCP SDK is an optional dependency; normal gameplay imports no MCP code.
 from __future__ import annotations
 
 import argparse
+from functools import wraps
 import math
 from typing import Any
 
-from mochi.terrarium.ipc_client import CaretakerIPC, player_view
+from mochi.terrarium.ipc_client import BackendRejected, CaretakerIPC, player_view
 
 
 def create_server(client: CaretakerIPC):
     try:
         from mcp.server import MCPServer
+        from mcp.server.mcpserver.exceptions import ToolError
     except ImportError as exc:
         raise RuntimeError('Install MCP with: pip install -e ".[mcp]"') from exc
 
     server = MCPServer("mochlings-caretaker")
     aliases: dict[str, str] = {}
     reverse: dict[str, str] = {}
+
+    def caretaker_tool(function):
+        @wraps(function)
+        def serialized(*args, **kwargs):
+            # A complete gesture and its aliases must survive concurrent MCP calls.
+            with client.lock:
+                try:
+                    return function(*args, **kwargs)
+                except (BackendRejected, ValueError, OSError, RuntimeError) as exc:
+                    # SDK v2 hides unexpected exceptions. These are anticipated
+                    # validation/transport failures the caretaker needs to correct.
+                    raise ToolError(str(exc)) from exc
+        return server.tool()(serialized)
 
     def alias(real: str | None) -> str | None:
         if real is None:
@@ -64,17 +79,17 @@ def create_server(client: CaretakerIPC):
         if not all(isinstance(v, (float, int)) and math.isfinite(v) for v in (x, y)):
             raise ValueError("Coordinates must be finite")
 
-    @server.tool()
+    @caretaker_tool
     def play_observe() -> dict[str, Any]:
         """View visible objects, creature behaviour, and an approximate text map. No hidden labels."""
         return observe()
 
-    @server.tool()
+    @caretaker_tool
     def play_point(entity_id: str = "") -> dict[str, Any]:
         """Point to an object by its visible ID. Empty string clears pointing."""
         return result("point_at", entity_id=resolve(entity_id) if entity_id else None)
 
-    @server.tool()
+    @caretaker_tool
     def play_touch(enabled: bool = True) -> dict[str, Any]:
         """Touch or release the Mochling as a caretaker."""
         if enabled:
@@ -82,7 +97,7 @@ def create_server(client: CaretakerIPC):
             client.command("move_hand", x=pos["x"], y=pos["y"])
         return result("touch_mochling", is_touching=enabled)
 
-    @server.tool()
+    @caretaker_tool
     def play_drag(entity_id: str, x: float, y: float) -> dict[str, Any]:
         """Pick up a visible movable object, relocate and release it."""
         finite_coordinates(x, y)
@@ -99,7 +114,7 @@ def create_server(client: CaretakerIPC):
             client.command("end_grab", entity_id=real_id, x=x, y=y)
         return {"view": observe()}
 
-    @server.tool()
+    @caretaker_tool
     def play_spawn(kind: str, shape: str, color: str, x: float, y: float) -> dict[str, Any]:
         """Place a caretaker supply in the habitat. Kinds: food, toy, obstacle."""
         finite_coordinates(x, y)
@@ -111,19 +126,19 @@ def create_server(client: CaretakerIPC):
             raise ValueError("Invalid colour")
         return result("spawn_object", kind=kind, shape=shape, color=color, x=x, y=y)
 
-    @server.tool()
+    @caretaker_tool
     def play_say(text: str) -> dict[str, Any]:
         """Say up to 128 characters to the Mochling. Its speech is experimental."""
         if not text.strip() or len(text) > 128:
             raise ValueError("Speech must have 1..128 characters")
         return result("say", text=text)
 
-    @server.tool()
+    @caretaker_tool
     def play_pause(paused: bool = True) -> dict[str, Any]:
         """Pause or resume simulation."""
         return result("pause" if paused else "resume")
 
-    @server.tool()
+    @caretaker_tool
     def play_step(steps: int = 1) -> dict[str, Any]:
         """Run 1..20 cognitive ticks while paused; return trace of actions and body state."""
         if isinstance(steps, bool) or not isinstance(steps, int) or not 1 <= steps <= 20:
@@ -138,19 +153,22 @@ def create_server(client: CaretakerIPC):
                 "action": {**snapshot["action"], "target_id": alias(snapshot["action"].get("target_id"))} if isinstance(snapshot.get("action"), dict) else None,
                 "position": snapshot.get("position"),
                 "body": snapshot.get("body"),
-                "memory_bank_count": snapshot.get("memory_bank_count"),
             })
         return {"trace": trace, "view": observe()}
 
-    @server.tool()
+    @caretaker_tool
     def play_reset(seed: int = 42) -> dict[str, Any]:
-        """Reset the habitat using an explicit deterministic seed."""
+        """Reset the habitat using an explicit deterministic seed; leave it paused."""
+        # Drain the current sequence's snapshot before reset returns sequence zero.
+        # Pausing also prevents old running frames being confused with the new world.
+        client.command("pause")
         client.command("reset_world", seed=seed)
         aliases.clear()
         reverse.clear()
+        client.history.clear()
         return {"view": observe()}
 
-    @server.tool()
+    @caretaker_tool
     def science_inspect() -> dict[str, Any]:
         """Developer diagnostics; do NOT use for blind player experience scoring."""
         state = client.poll()

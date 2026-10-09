@@ -11,6 +11,16 @@ import time
 from typing import Any
 
 MAX_FRAME = 2 * 1024 * 1024
+# These commands produce a snapshot while paused, or on the next running tick.
+# Pointer movement and intermediate drag movement intentionally only need ACKs.
+SNAPSHOT_COMMANDS = {
+    "pause", "resume", "step", "reset_world", "spawn_object", "move_object",
+    "say", "begin_grab", "end_grab", "point_at", "touch_mochling",
+}
+
+
+class BackendRejected(RuntimeError):
+    """A negative ACK, distinct from a broken or ambiguous transport."""
 
 
 class CaretakerIPC:
@@ -93,7 +103,7 @@ class CaretakerIPC:
                             break
                     self._read(deadline)
                 return self.state
-            except (OSError, TimeoutError, ConnectionError):
+            except (OSError, RuntimeError):
                 self.close()
                 raise
 
@@ -107,21 +117,47 @@ class CaretakerIPC:
             if len(frame) > 16 * 1024:
                 raise ValueError("Command too long")
             try:
+                self.sock.settimeout(self.timeout)
                 self.sock.sendall(frame)
                 deadline = time.monotonic() + self.timeout
+                ack = None
+                state_received = False
                 while True:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError("Terrarium did not respond")
                     response = self._read(deadline)
+                    if response.get("type") == "world_state":
+                        state_received = True
                     if response.get("type") == "player_ack":
                         if response.get("status") != "ok":
-                            raise RuntimeError("Backend rejected command: " + str(response))
-                        self.seq = max(self.seq, int(response.get("last_applied_player_seq", 0)))
+                            # Do not expose raw entity identifiers in player errors.
+                            raise BackendRejected("Backend rejected command: " +
+                                                  str(response.get("message") or response.get("status")))
+                        sequence = response.get("last_applied_player_seq")
+                        if isinstance(sequence, bool) or not isinstance(sequence, int):
+                            raise RuntimeError("Malformed terrarium ACK sequence")
+                        if verb == "reset_world" and sequence == 0:
+                            ack = response
+                        elif sequence < self.seq:
+                            continue
+                        elif sequence != self.seq:
+                            raise RuntimeError("Unexpected terrarium ACK sequence")
+                        else:
+                            ack = response
+                    if ack is not None and (
+                        verb not in SNAPSHOT_COMMANDS or
+                        (state_received and self.state.get("last_applied_player_seq") ==
+                         ack["last_applied_player_seq"])
+                    ):
                         self.history.append({
                             "command": verb,
                             "tick": self.state.get("tick"),
                             "action": self.state.get("mochling", {}).get("action"),
                         })
-                        return response
-            except (OSError, TimeoutError, ConnectionError):
+                        return ack
+            except BackendRejected:
+                raise
+            except (OSError, RuntimeError):
                 self.close()
                 raise
 
