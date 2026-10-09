@@ -21,6 +21,9 @@ dependencies = [
 dev = [
     "pytest>=7.0.0",
 ]
+mcp = [
+    "mcp>=2.0,<3.0",
+]
 
 [project.scripts]
 mochi-demo = "mochi.demo:main"
@@ -37,6 +40,7 @@ mochi-eval-grounding = "mochi.grounding.cli:eval_main"
 mochi-compare-ancestors = "mochi.grounding.cli:compare_main"
 mochi-closed-loop = "mochi.grounding.cli:closed_loop_main"
 mochi-terrarium = "mochi.terrarium.cli:main"
+mochi-mcp = "mochi.terrarium.mcp_bridge:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
