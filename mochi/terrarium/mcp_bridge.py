@@ -19,12 +19,40 @@ def create_server(client: CaretakerIPC):
         raise RuntimeError('Install MCP with: pip install -e ".[mcp]"') from exc
 
     server = MCPServer("mochlings-caretaker")
+    aliases: dict[str, str] = {}
+    reverse: dict[str, str] = {}
+
+    def alias(real: str | None) -> str | None:
+        if real is None:
+            return None
+        if real not in aliases:
+            public = f"object_{len(aliases) + 1:03d}"
+            aliases[real] = public
+            reverse[public] = real
+        return aliases[real]
+
+    def resolve(public: str) -> str:
+        if public not in reverse:
+            raise ValueError("Unknown visible object alias; call play_observe first")
+        return reverse[public]
 
     def observe() -> dict[str, Any]:
-        return player_view(client.poll())
+        view = player_view(client.poll())
+        for entity in view["entities"]:
+            entity["id"] = alias(entity["id"])
+        action = view["mochling"].get("action")
+        if isinstance(action, dict) and action.get("target_id"):
+            action["target_id"] = alias(action["target_id"])
+        for key in ("pointed_entity_id", "held_entity_id"):
+            if view["caretaker"].get(key):
+                view["caretaker"][key] = alias(view["caretaker"][key])
+        return view
 
     def result(verb: str, **kwargs: Any) -> dict[str, Any]:
-        ack = client.command(verb, **kwargs)
+        ack = client.command(verb, **kwargs).copy()
+        for key in ("entity_id", "pointed_entity_id"):
+            if ack.get(key):
+                ack[key] = alias(ack[key])
         return {"ack": ack, "view": observe()}
 
     def finite_coordinates(x: float, y: float):
@@ -39,7 +67,7 @@ def create_server(client: CaretakerIPC):
     @server.tool()
     def play_point(entity_id: str = "") -> dict[str, Any]:
         """Point to an object by its visible ID. Empty string clears pointing."""
-        return result("point_at", entity_id=entity_id or None)
+        return result("point_at", entity_id=resolve(entity_id) if entity_id else None)
 
     @server.tool()
     def play_touch(enabled: bool = True) -> dict[str, Any]:
@@ -58,11 +86,12 @@ def create_server(client: CaretakerIPC):
         if obj is None:
             raise ValueError("Unknown or immovable object")
         start = obj["position"]
-        client.command("begin_grab", entity_id=entity_id, x=start["x"], y=start["y"])
+        real_id = resolve(entity_id)
+        client.command("begin_grab", entity_id=real_id, x=start["x"], y=start["y"])
         try:
-            client.command("move_grabbed", entity_id=entity_id, x=x, y=y)
+            client.command("move_grabbed", entity_id=real_id, x=x, y=y)
         finally:
-            client.command("end_grab", entity_id=entity_id, x=x, y=y)
+            client.command("end_grab", entity_id=real_id, x=x, y=y)
         return {"view": observe()}
 
     @server.tool()
@@ -101,7 +130,7 @@ def create_server(client: CaretakerIPC):
             snapshot = client.state.get("mochling", {})
             trace.append({
                 "tick": ack.get("tick"),
-                "action": snapshot.get("action"),
+                "action": {**snapshot["action"], "target_id": alias(snapshot["action"].get("target_id"))} if isinstance(snapshot.get("action"), dict) else None,
                 "position": snapshot.get("position"),
                 "body": snapshot.get("body"),
                 "memory_bank_count": snapshot.get("memory_bank_count"),
@@ -111,7 +140,10 @@ def create_server(client: CaretakerIPC):
     @server.tool()
     def play_reset(seed: int = 42) -> dict[str, Any]:
         """Reset the habitat using an explicit deterministic seed."""
-        return result("reset_world", seed=seed)
+        client.command("reset_world", seed=seed)
+        aliases.clear()
+        reverse.clear()
+        return {"view": observe()}
 
     @server.tool()
     def science_inspect() -> dict[str, Any]:
