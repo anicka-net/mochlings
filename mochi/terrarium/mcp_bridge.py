@@ -41,8 +41,13 @@ def create_server(client: CaretakerIPC):
         for entity in view["entities"]:
             entity["id"] = alias(entity["id"])
         action = view["mochling"].get("action")
-        if isinstance(action, dict) and action.get("target_id"):
-            action["target_id"] = alias(action["target_id"])
+        if isinstance(action, dict):
+            # The IPC state is shared with later science reads; never mutate it
+            # while substituting aliases in the player-facing copy.
+            action = action.copy()
+            view["mochling"]["action"] = action
+            if action.get("target_id"):
+                action["target_id"] = alias(action["target_id"])
         for key in ("pointed_entity_id", "held_entity_id"):
             if view["caretaker"].get(key):
                 view["caretaker"][key] = alias(view["caretaker"][key])
