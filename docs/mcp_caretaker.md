@@ -41,12 +41,19 @@ The adapter exposes only stdio; its TCP client connects only to 127.0.0.1. There
 | play_say | Experimental caretaker speech |
 | play_pause | Pause or resume |
 | play_step | Run 1–20 cognitive ticks with action and body trace |
-| play_reset | Reset to a known seed |
+| play_reset | Reset to a known seed and leave the simulation paused |
 | science_inspect | Developer diagnostics only; forbidden in blind-player verdict |
 
 Object IDs in player tools are opaque aliases (e.g. object_001), not revealing backend identifiers such as red_berry. Science inspection intentionally exposes internal telemetry to diagnose a completed blind trial. Neither tool path injects privileged affordance labels into the Mochling's own cognitive input.
 
 Player tools use simulation coordinates, not screen pixels. Dragging through MCP **does not** exercise Godot pointer handling; the ASCII map is **not** a Godot screenshot.
+
+Commands match their ACK sequence and wait for the corresponding snapshot when
+the protocol broadcasts one. Compound gestures are serialized across tool
+calls. Malformed replies and timeouts close the connection without replaying
+the command; backend rejection and spectator errors remain visible to Codex.
+Step traces expose actions, positions and body state; memory counts are confined
+to `science_inspect`.
 
 ## Autonomous playtesting
 
