@@ -209,28 +209,33 @@ class HabitatTopology:
         import heapq
 
         counter = 0
-        queue: List[Tuple[float, int, str, Vec2D, List[Tuple[str, Vec2D]]]] = [
-            (0.0, counter, start_surf.id, proj_start, [])
+        start_node = ("START", start_surf.id)
+        goal_node = ("GOAL", target_surf.id)
+        queue: List[Tuple[float, int, Tuple[Any, ...], Vec2D, List[Tuple[str, Vec2D]]]] = [
+            (0.0, counter, start_node, proj_start, [])
         ]
-        visited: Dict[Tuple[str, float, float], float] = {}
+        visited: Dict[Tuple[Any, ...], float] = {}
 
         while queue:
-            cost, _, current_id, curr_pos, path = heapq.heappop(queue)
-            state_key = (current_id, round(curr_pos.x, 3), round(curr_pos.y, 3))
-            if state_key in visited and visited[state_key] <= cost + 1e-6:
-                continue
-            visited[state_key] = cost
-
-            if current_id == target_surf.id and curr_pos.distance_to(proj_target) < 1e-4:
+            cost, _, node_id, curr_pos, path = heapq.heappop(queue)
+            if node_id == goal_node:
                 return path
 
-            if current_id == target_surf.id:
-                step_cost = curr_pos.distance_to(proj_target)
-                counter += 1
-                new_path = path + [(target_surf.id, proj_target)]
-                heapq.heappush(queue, (cost + step_cost, counter, target_surf.id, proj_target, new_path))
+            if node_id in visited and visited[node_id] <= cost + 1e-6:
+                continue
+            visited[node_id] = cost
 
-            for neighbor_id, junction_pos in self.adj.get(current_id, []):
+            curr_surf_id = str(node_id[1])
+
+            # If on target surface, can transition to goal
+            if curr_surf_id == target_surf.id:
+                goal_cost = cost + curr_pos.distance_to(proj_target)
+                if goal_node not in visited or visited[goal_node] > goal_cost + 1e-6:
+                    counter += 1
+                    new_path = path + [(target_surf.id, proj_target)]
+                    heapq.heappush(queue, (goal_cost, counter, goal_node, proj_target, new_path))
+
+            for neighbor_id, junction_pos in self.adj.get(curr_surf_id, []):
                 neighbor_surf = self.surfaces.get(neighbor_id)
                 if not neighbor_surf:
                     continue
@@ -238,15 +243,15 @@ class HabitatTopology:
                 proj_j_neighbor = neighbor_surf.project_point(junction_pos)
                 trans_cost = junction_pos.distance_to(proj_j_neighbor)
                 total_step_cost = walk_cost + trans_cost
-                neighbor_key = (neighbor_id, round(proj_j_neighbor.x, 3), round(proj_j_neighbor.y, 3))
-                if neighbor_key in visited and visited[neighbor_key] <= cost + total_step_cost + 1e-6:
-                    continue
-                counter += 1
-                new_path = path + [(current_id, junction_pos)]
-                heapq.heappush(
-                    queue,
-                    (cost + total_step_cost, counter, neighbor_id, proj_j_neighbor, new_path)
-                )
+                next_node = ("JUNCTION", neighbor_id, curr_surf_id, round(junction_pos.x, 4), round(junction_pos.y, 4))
+                total_cost = cost + total_step_cost
+                if next_node not in visited or visited[next_node] > total_cost + 1e-6:
+                    counter += 1
+                    new_path = path + [(curr_surf_id, junction_pos)]
+                    heapq.heappush(
+                        queue,
+                        (total_cost, counter, next_node, proj_j_neighbor, new_path)
+                    )
 
         return []
 
