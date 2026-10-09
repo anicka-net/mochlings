@@ -1,9 +1,9 @@
-"""Tests for deterministic layered habitat topology, multi-level locomotion, and information boundaries."""
-
+import copy
 import math
 from pathlib import Path
 import pytest
 
+from mochi.actions.schema import Action, ActionVerb
 from mochi.core.geometry import Vec2D
 from mochi.memory.bank import EngramMemoryBank
 from mochi.terrarium.appearance import MochlingAppearance
@@ -272,3 +272,156 @@ def test_layered_persistence_roundtrip(tmp_path: Path):
     assert abs(restored_hab.creature_pos.y - 7.6) < 1e-4
     assert len(restored_hab.topology.surfaces) == len(hab.topology.surfaces)
     assert len(restored_hab.topology.zones) == len(hab.topology.zones)
+
+
+def test_continuous_displacement_budget_bound():
+    """Verify that every single physics integration step respects the arclength movement budget (<= 0.04m)."""
+    hab = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    hab.motor_mode = "walking"
+    hab.motor_target_id = "red_berry"
+
+    step_budget = hab.walk_speed * 0.05
+    over_budget_steps = []
+    arrived = False
+
+    for tick in range(1200):
+        prev_pos = hab.creature_pos
+        hab.step_physics(0.05)
+        disp = prev_pos.distance_to(hab.creature_pos)
+        if disp > step_budget + 1e-6:
+            over_budget_steps.append((tick, disp))
+        if hab.motor_mode == "stopped":
+            arrived = True
+            break
+
+    assert arrived, "Creature should have reached target"
+    assert not over_budget_steps, f"Encountered over-budget teleportation steps: {over_budget_steps}"
+
+
+def test_retreat_arclength_budget_on_inclined_ramp():
+    """Verify RETREAT on an inclined ramp moves along tangent and respects exact arclength budget."""
+    hab = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    hab.creature_pos = Vec2D(13.0, 9.35)
+    hab.entities["green_herb"].position = Vec2D(12.5, 8.9)
+    hab.motor_mode = "retreating"
+    hab.motor_target_id = "green_herb"
+
+    before = hab.creature_pos
+    hab.step_physics(0.05)
+    disp = before.distance_to(hab.creature_pos)
+    budget = hab.walk_speed * 0.05
+
+    assert abs(disp - budget) < 1e-6, f"Displacement {disp} did not match budget {budget}"
+    assert abs(hab.motor_velocity.norm() - hab.walk_speed) < 1e-4
+
+    # Target relative y test: ensure RETREAT actually moves away from target on ramp
+    hab_test = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    hab_test.creature_pos = Vec2D(13.0, 9.35)
+    hab_test.entities["blue_star"].position = Vec2D(13.5, 7.6)
+    target_pos = hab_test.entities["blue_star"].position
+    dist_before = hab_test.creature_pos.distance_to(target_pos)
+
+    outcome, _ = hab_test.apply_cognitive_action(Action(verb=ActionVerb.RETREAT, target_id="blue_star"))
+    assert outcome.status.value == "success"
+    hab_test.step_physics(0.05)
+    dist_after = hab_test.creature_pos.distance_to(target_pos)
+
+    assert dist_after > dist_before, "RETREAT must increase distance from target"
+
+
+def test_save_load_route_continuation_atomically_clears_destination_route():
+    """Verify that saving mid-route and restoring into a fresh or reused habitat atomically replaces route state without jumping."""
+    hab = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    hab.motor_mode = "walking"
+    hab.motor_target_id = "red_berry"
+    for _ in range(300):
+        hab.step_physics(0.05)
+
+    bundle = TerrariumSaveManager.save_to_dict(hab, EngramMemoryBank(), MochlingAppearance(), "mvp-0.11")
+    expected = copy.deepcopy(hab)
+
+    fresh = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    reused = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    reused.motor_mode = "walking"
+    reused.motor_target_id = "blue_star"
+    reused.step_physics(0.05)
+    assert len(reused.current_waypoints) > 0
+
+    TerrariumSaveManager.restore_from_dict(bundle, habitat=fresh, memory_bank=EngramMemoryBank())
+    TerrariumSaveManager.restore_from_dict(bundle, habitat=reused, memory_bank=EngramMemoryBank())
+
+    # Verify routes match the saved route exactly
+    saved_route = [(s, [p.x, p.y]) for s, p in hab.current_waypoints]
+    fresh_route = [(s, [p.x, p.y]) for s, p in fresh.current_waypoints]
+    reused_route = [(s, [p.x, p.y]) for s, p in reused.current_waypoints]
+
+    assert fresh_route == saved_route
+    assert reused_route == saved_route
+    assert fresh.current_waypoint_idx == hab.current_waypoint_idx
+    assert reused.current_waypoint_idx == hab.current_waypoint_idx
+
+    # Step all three for 10 physics steps and verify bit-for-bit equivalence (no jumps)
+    for _ in range(10):
+        expected.step_physics(0.05)
+        fresh.step_physics(0.05)
+        reused.step_physics(0.05)
+        assert abs(expected.creature_pos.x - fresh.creature_pos.x) < 1e-6
+        assert abs(expected.creature_pos.y - fresh.creature_pos.y) < 1e-6
+        assert abs(expected.creature_pos.x - reused.creature_pos.x) < 1e-6
+        assert abs(expected.creature_pos.y - reused.creature_pos.y) < 1e-6
+
+
+def test_legacy_format_1_2_save_migrates_to_flat_debug():
+    """Verify that a legacy format 1.2 save without habitat_profile migrates cleanly to flat_debug with no topology."""
+    flat = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_FLAT_DEBUG)
+    bundle = TerrariumSaveManager.save_to_dict(flat, EngramMemoryBank(), MochlingAppearance(), "mvp-0.11")
+    # Simulate pre-PR 1.2 bytes lacking habitat_profile
+    del bundle["habitat_configuration"]["habitat_profile"]
+    bundle["format_version"] = "1.2"
+
+    destination = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    TerrariumSaveManager.restore_from_dict(bundle, habitat=destination, memory_bank=EngramMemoryBank())
+
+    assert destination.profile == "flat_debug"
+    assert destination.topology is None
+    assert destination.width == 16.0
+    assert destination.height == 12.0
+    assert destination.current_waypoints == []
+
+
+def test_disconnect_mid_drag_settles_entity():
+    """Verify that clearing caretaker interactions settles grabbed entities onto valid surfaces."""
+    hab = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    assert hab.begin_grab("green_herb", seq=1, x=10.0, y=12.5)
+    assert hab.move_grabbed("green_herb", 22.0, 2.0, seq=2)
+    assert hab.held_entity_id == "green_herb"
+
+    hab.clear_caretaker_interactions()
+
+    assert hab.held_entity_id is None
+    ent_pos = hab.entities["green_herb"].position
+    assert ent_pos.x == 22.0
+    assert abs(ent_pos.y - 3.5) < 1e-4
+
+
+def test_dijkstra_optimal_pathfinding():
+    """Verify that find_path finds the shortest cost path over multi-level transitions."""
+    topo = create_default_layered_topology()
+    start = Vec2D(22.0, 3.5)  # garden
+    target = Vec2D(31.0, 12.2)  # alcove
+
+    path = topo.find_path(start, target)
+    assert path is not None
+    # Calculate total path length
+    total_length = 0.0
+    curr = start
+    for _, wp in path:
+        total_length += curr.distance_to(wp)
+        curr = wp
+
+    # Optimal path is ~32.46m (via ramp_mid_upper_east -> bridge -> ramp_lower_mid_east -> main -> ramp_main_alcove)
+    # Sub-optimal detour via nursery was >40.5m
+    assert total_length < 35.0, f"Path length {total_length} is sub-optimal"
+    surface_sequence = [s for s, _ in path]
+    assert "ramp_mid_upper_east" in surface_sequence
+    assert "ramp_mid_lower_east" in surface_sequence

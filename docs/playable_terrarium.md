@@ -58,6 +58,45 @@ A human caretaker can launch the terrarium, look into a cozy enclosed multi-leve
 
 ---
 
+## 2.1 Layered Habitat Topology Architecture
+
+The layered habitat (`--profile layered_habitat`) spans 36 simulation meters horizontally and 14 meters vertically, structured into 3 vertical tiers and 7 functional zones:
+
+```
+Level 2 (Canopy/Garden):
+  [Canopy Lookout (y=4.0)]                    [Greenhouse Terrace (y=3.5)]
+       x: [3.0, 13.0]                                 x: [14.0, 31.0]
+              \                                             /
+  (ramp_upper_ \                                           / (ramp_mid_
+    mid_west)   \                                         /   upper_east)
+                 \                                       /
+Level 1 (Nursery/Bridge):
+         [Toy Nursery (y=8.0)] === [Wooden Bridge (y=7.6)]
+             x: [2.0, 12.0]     |      x: [13.0, 25.0]
+                   \            |             \
+       (ramp_lower_ \     (ramp_nursery_       \ (ramp_mid_
+        mid_center)  \       bridge)            \   lower_east)
+                      \                          \
+Level 0 (Floor):       \                          \
+  [Nest Nook (y=12.2)] === [Common Floor (y=12.5)] === [Quiet Alcove (y=12.2)]
+     x: [1.0, 6.0]               x: [7.0, 25.0]               x: [26.0, 35.0]
+```
+
+### Zone Bounds vs Walk Surfaces
+- **Zone Bounds (`HabitatZone`, 2D AABB):** Axis-aligned bounding boxes defining regional territories used for camera framing, regional occupancy classification, and debug telemetry.
+  - Level 0: `nest_nook` ($x \in [0.5, 7.0], y \in [10.0, 13.5]$), `main_floor` ($x \in [7.0, 25.0], y \in [10.0, 13.5]$), `alcove` ($x \in [25.0, 35.5], y \in [10.0, 13.5]$).
+  - Level 1: `nursery` ($x \in [1.5, 13.0], y \in [6.5, 9.5]$), `bridge` ($x \in [13.0, 25.0], y \in [6.0, 9.0]$).
+  - Level 2: `lookout` ($x \in [2.0, 14.0], y \in [1.5, 5.5]$), `garden` ($x \in [14.0, 32.0], y \in [1.5, 5.5]$).
+- **Walk Surfaces (`HabitatSurface`, 1D Segments):** Continuous line segments with zero vertical cliff at junctions:
+  - Level 0: `surf_nest` ($x \in [1.0, 6.0], y=12.2$), `ramp_nest_main` ($x \in [6.0, 7.0], y: 12.2 \to 12.5$), `surf_main` ($x \in [7.0, 25.0], y=12.5$), `ramp_main_alcove` ($x \in [25.0, 26.0], y: 12.5 \to 12.2$), `surf_alcove` ($x \in [26.0, 35.0], y=12.2$).
+  - Level 1: `surf_nursery` ($x \in [2.0, 12.0], y=8.0$), `ramp_nursery_bridge` ($x \in [12.0, 13.0], y: 8.0 \to 7.6$), `surf_bridge` ($x \in [13.0, 25.0], y=7.6$).
+  - Level 2: `surf_lookout` ($x \in [3.0, 13.0], y=4.0$), `surf_garden` ($x \in [14.0, 31.0], y=3.5$).
+  - Inter-level ramps: `ramp_lower_mid_center` ($x \in [11.5, 16.5], y: 8.0 \to 12.5$), `ramp_mid_lower_east` ($x \in [24.5, 29.0], y: 7.6 \to 12.2$), `ramp_mid_upper_east` ($x \in [20.0, 25.5], y: 7.6 \to 3.5$), `ramp_upper_mid_west` ($x \in [2.5, 5.5], y: 8.0 \to 4.0$).
+- **Zero Information Leakage Guarantee:**
+  All topology data, surface IDs, and waypoints exist solely in the embodiment layer (`TerrariumHabitat`) and are shared across IPC solely for frontend rendering and F1 debug telemetry. They are strictly excluded from creature `Observation` dataclasses and cognitive model inputs.
+
+---
+
 ## 3. Quickstart & Launch Instructions
 
 ### Launching with Godot 4 GUI
