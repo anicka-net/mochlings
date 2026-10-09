@@ -31,6 +31,8 @@ func _init() -> void:
 
 
 func _send_motion(screen_pos: Vector2) -> void:
+	assert(screen_pos.x >= 0.0 and screen_pos.x <= 1280.0 and screen_pos.y >= 0.0 and screen_pos.y <= 800.0,
+		"Mouse motion coordinate (%s) is outside 1280x800 viewport!" % screen_pos)
 	var ev = InputEventMouseMotion.new()
 	ev.position = screen_pos
 	ev.global_position = screen_pos
@@ -38,6 +40,8 @@ func _send_motion(screen_pos: Vector2) -> void:
 
 
 func _send_button(screen_pos: Vector2, btn: MouseButton, pressed: bool) -> void:
+	assert(screen_pos.x >= 0.0 and screen_pos.x <= 1280.0 and screen_pos.y >= 0.0 and screen_pos.y <= 800.0,
+		"Mouse button coordinate (%s) is outside 1280x800 viewport!" % screen_pos)
 	var ev = InputEventMouseButton.new()
 	ev.position = screen_pos
 	ev.global_position = screen_pos
@@ -129,8 +133,8 @@ func _run_playtest() -> void:
 	assert(terr.held_entity_id == "red_berry", "Held entity is not red_berry!")
 	print("    [+] Successfully picked up red_berry (is_dragging=true, held_id=%s)" % terr.held_entity_id)
 
-	# Drag to Position B (7.0, 5.0)
-	var pos_b := Vector2(7.0, 5.0)
+	# Drag to Position B (settles on Level 1 nursery shelf at y=8.0 in layered habitat, or 7.0, 5.0 in flat)
+	var pos_b := Vector2(10.0, 8.0) if terr.habitat_profile == "layered_habitat" else Vector2(7.0, 5.0)
 	var screen_b: Vector2 = terr.sim_to_screen(pos_b)
 	print("    Dragging to Position B: %s (screen: %s)..." % [pos_b, screen_b])
 
@@ -219,43 +223,43 @@ func _run_playtest() -> void:
 	await _save_screenshot("playtest_3b_touch_released.png")
 
 	# =========================================================================
-	# TEST 4: Right-click yellow square sets pointed state/highlight
+	# TEST 4: Right-click green herb sets pointed state/highlight
 	# =========================================================================
-	print("\n--- TEST 4: Right-Click Yellow Square Sets Pointed State/Highlight ---")
-	var yellow_rock_ent: Dictionary = {}
+	print("\n--- TEST 4: Right-Click Green Herb Sets Pointed State/Highlight ---")
+	var green_herb_ent: Dictionary = {}
 	for e in terr.entities_data:
-		if str(e.get("id", "")) == "yellow_rock":
-			yellow_rock_ent = e
+		if str(e.get("id", "")) == "green_herb":
+			green_herb_ent = e
 			break
 
-	assert(not yellow_rock_ent.is_empty(), "yellow_rock entity not found!")
-	var yellow_sim_pos := Vector2(float(yellow_rock_ent["position"]["x"]), float(yellow_rock_ent["position"]["y"]))
-	var yellow_screen_pos: Vector2 = terr.sim_to_screen(yellow_sim_pos)
-	print("    Yellow square (yellow_rock) at %s (screen: %s)" % [yellow_sim_pos, yellow_screen_pos])
+	assert(not green_herb_ent.is_empty(), "green_herb entity not found!")
+	var green_sim_pos := Vector2(float(green_herb_ent["position"]["x"]), float(green_herb_ent["position"]["y"]))
+	var green_screen_pos: Vector2 = terr.sim_to_screen(green_sim_pos)
+	print("    Green herb (green_herb) at %s (screen: %s)" % [green_sim_pos, green_screen_pos])
 
-	_send_motion(yellow_screen_pos)
+	_send_motion(green_screen_pos)
 	await process_frame
-	_send_button(yellow_screen_pos, MOUSE_BUTTON_RIGHT, true)
+	_send_button(green_screen_pos, MOUSE_BUTTON_RIGHT, true)
 	await process_frame
-	_send_button(yellow_screen_pos, MOUSE_BUTTON_RIGHT, false)
+	_send_button(green_screen_pos, MOUSE_BUTTON_RIGHT, false)
 	await process_frame
 	await process_frame
 
-	assert(terr.pointed_entity_id == "yellow_rock", "pointed_entity_id was not set to yellow_rock!")
-	print("    [+] Local terr.pointed_entity_id = yellow_rock")
+	assert(terr.pointed_entity_id == "green_herb", "pointed_entity_id was not set to green_herb!")
+	print("    [+] Local terr.pointed_entity_id = green_herb")
 
 	# Wait for backend confirmation
 	var backend_pointed := false
 	for _wait in range(30):
 		await process_frame
-		if latest_state.has("player") and str(latest_state["player"].get("pointed_entity_id", "")) == "yellow_rock":
+		if latest_state.has("player") and str(latest_state["player"].get("pointed_entity_id", "")) == "green_herb":
 			backend_pointed = true
 			break
 		OS.delay_msec(40)
 
-	assert(backend_pointed, "Backend did not confirm pointed_entity_id=yellow_rock!")
-	print("    [PASS] Right-click yellow square sets pointed state and highlight.")
-	await _save_screenshot("playtest_4_pointed_yellow_square.png")
+	assert(backend_pointed, "Backend did not confirm pointed_entity_id=green_herb!")
+	print("    [PASS] Right-click green herb sets pointed state and highlight.")
+	await _save_screenshot("playtest_4_pointed_green_herb.png")
 
 	# =========================================================================
 	# TEST 5: Right-click empty ground clears pointed state
@@ -434,6 +438,99 @@ func _run_playtest() -> void:
 	assert(got_speech, "Mochling failed to produce speech response to caretaker input!")
 	print("    [PASS] Caretaker dialogue input and prefix-conditioned Mochling response verified.")
 	await _save_screenshot("playtest_9_dialogue_protocol.png")
+
+	# =========================================================================
+	# TEST 10: Layered Habitat Topology, Scrolling Camera, & Reconnection
+	# =========================================================================
+	print("\n--- TEST 10: Layered Habitat Topology, Scrolling Camera, & Reconnection ---")
+	if terr.habitat_profile == "layered_habitat":
+		assert(terr.world_bounds.x == 36.0 and terr.world_bounds.y == 14.0, "Expected 36x14 layered habitat bounds!")
+		print("    [+] Authoritative 36x14 layered habitat bounds confirmed.")
+
+		# Test camera tracking when creature moves eastward
+		var old_scroll: float = terr.camera_scroll_x
+		moch.target_sim_pos = Vector2(25.0, 3.5)
+		for _f in range(30):
+			await process_frame
+			OS.delay_msec(20)
+
+		print("    Camera scroll before: %.1f px, after: %.1f px" % [old_scroll, terr.camera_scroll_x])
+		assert(terr.camera_scroll_x > 100.0, "Camera did not follow Mochling eastward!")
+		print("    [+] Camera scroll tracked creature across horizontal habitat.")
+
+		# Verify coordinate mapping invertibility while camera is scrolled
+		var test_sim := Vector2(22.0, 3.5)
+		var test_screen: Vector2 = terr.sim_to_screen(test_sim)
+		var back_sim: Vector2 = terr.screen_to_sim(test_screen)
+		assert(test_sim.distance_to(back_sim) < 0.05, "Coordinate transform failed round-trip under camera scroll!")
+		print("    [+] Coordinate transform is exact under camera scroll.")
+		await _save_screenshot("playtest_10_layered_camera_scrolled.png")
+
+		# Test pointer interaction on yellow_rock visible under scrolled camera
+		var yellow_rock_ent: Dictionary = {}
+		for e in terr.entities_data:
+			if str(e.get("id", "")) == "yellow_rock":
+				yellow_rock_ent = e
+				break
+		assert(not yellow_rock_ent.is_empty(), "yellow_rock entity not found!")
+		var yellow_sim_pos := Vector2(float(yellow_rock_ent["position"]["x"]), float(yellow_rock_ent["position"]["y"]))
+		var yellow_screen_pos: Vector2 = terr.sim_to_screen(yellow_sim_pos)
+		print("    Yellow square (yellow_rock) under scrolled camera: sim %s -> screen %s" % [yellow_sim_pos, yellow_screen_pos])
+		assert(yellow_screen_pos.x >= 0.0 and yellow_screen_pos.x <= 1280.0 and yellow_screen_pos.y >= 0.0 and yellow_screen_pos.y <= 800.0,
+			"yellow_rock screen pos %s should be within viewport when scrolled!" % yellow_screen_pos)
+
+		_send_motion(yellow_screen_pos)
+		await process_frame
+		_send_button(yellow_screen_pos, MOUSE_BUTTON_RIGHT, true)
+		await process_frame
+		_send_button(yellow_screen_pos, MOUSE_BUTTON_RIGHT, false)
+		await process_frame
+		await process_frame
+
+		assert(terr.pointed_entity_id == "yellow_rock", "pointed_entity_id was not set to yellow_rock under scrolled camera!")
+		var yr_backend_pointed := false
+		for _wait in range(30):
+			await process_frame
+			if latest_state.has("player") and str(latest_state["player"].get("pointed_entity_id", "")) == "yellow_rock":
+				yr_backend_pointed = true
+				break
+			OS.delay_msec(40)
+		assert(yr_backend_pointed, "Backend did not confirm pointed_entity_id=yellow_rock under scrolled camera!")
+		print("    [+] Right-click yellow_rock verified under scrolled camera.")
+
+		# Clear pointed state by right-clicking empty space in scrolled view
+		var clear_screen: Vector2 = terr.sim_to_screen(Vector2(25.0, 1.0))
+		_send_motion(clear_screen)
+		await process_frame
+		_send_button(clear_screen, MOUSE_BUTTON_RIGHT, true)
+		await process_frame
+		_send_button(clear_screen, MOUSE_BUTTON_RIGHT, false)
+		await process_frame
+		await process_frame
+		assert(terr.pointed_entity_id == "", "pointed_entity_id should be cleared under scrolled camera!")
+
+	# Verify wandering mote stimulus
+	var found_mote := false
+	for e in terr.entities_data:
+		if str(e.get("id", "")) == "wandering_mote":
+			found_mote = true
+			break
+	assert(found_mote, "wandering_mote entity not found in habitat!")
+	print("    [+] Ethereal wandering mote stimulus verified.")
+
+	# Verify network reconnect
+	print("    Testing socket reconnect...")
+	net._tcp.disconnect_from_host()
+	net._connected = false
+	var reconnected := false
+	for _wait in range(60):
+		await process_frame
+		if net._connected:
+			reconnected = true
+			break
+		OS.delay_msec(50)
+	assert(reconnected, "Failed to reconnect to server after disconnect!")
+	print("    [+] Clean reconnection confirmed.")
 
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")

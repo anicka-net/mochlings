@@ -2,8 +2,8 @@
 
 A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996).
 
-> **Status:** MVP-0 through MVP-0.10 implemented  
-> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic headless simulation, scientific 7-dimension audit telemetry, causal ancestral LM evaluation suite, episodic memory bank (`EngramMemoryBank`), and frozen-ancestor sensorimotor grounding benchmark.
+> **Status:** MVP-0 through MVP-0.12 implemented  
+> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic simulation, scientific 7-dimension audit telemetry, episodic memory bank (`EngramMemoryBank`), frozen-ancestor sensorimotor grounding benchmark, and multi-level layered artificial-life habitat (`mochi-terrarium` with scrolling camera and side-view continuous locomotion).
 
 ---
 
@@ -13,6 +13,7 @@ Project Mochi maintains an empirical research directory governed by explicit epi
 - **[Research Portal](research/README.md):** Scientific entry point, core questions, and roadmap.
 - **[Research Methodology & Invariants](research/methodology.md):** Trust boundaries, baseline honesty, and split rules.
 - **[Living Claim Ledger](research/claims.md):** Status, scope, evidence, and falsification criteria for all project claims.
+- **[MVP-0.12 Layered Habitat Report](research/milestones/mvp-0.12-layered-habitat.md):** Architectural design, topology specifications, and empirical validation of multi-elevation habitat.
 - **[MVP-0.6 Grounding Report](research/milestones/mvp-0.6-grounding.md):** Empirical evaluation of frozen-ancestor grounding vs. shallow MLP baselines.
 
 ---
@@ -57,11 +58,11 @@ Large bridge checkpoints are intentionally not stored in Git. The launcher resol
 The default catalogue points to `anicka/mochlings` at pinned immutable release commits; override it with `MOCHI_HF_CHECKPOINT_REPO` or `--checkpoint-repo`.
 
 ```bash
-# Fetches MVP-0.10 automatically if it is missing, then launches the game.
+# Fetches MVP-0.11 automatically if it is missing, then launches the layered terrarium.
 mochi-terrarium
 
 # Or fetch explicitly without launching.
-python3 scripts/fetch_checkpoint.py --checkpoint-id mvp-0.10
+python3 scripts/fetch_checkpoint.py --checkpoint-id mvp-0.11
 
 # Require local files only.
 mochi-terrarium --offline

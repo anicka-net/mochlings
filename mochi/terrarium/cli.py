@@ -18,6 +18,7 @@ from mochi.checkpoints import (
     resolve_checkpoint,
 )
 from mochi.terrarium.appearance import MochlingAppearance
+from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.server import TerrariumServer
 from mochi.terrarium.session import TerrariumSession
 
@@ -49,8 +50,8 @@ def parse_args(args=None) -> argparse.Namespace:
     parser.add_argument(
         "--checkpoint-revision",
         type=str,
-        default=DEFAULT_HF_REVISION,
-        help="Hugging Face revision/branch used when downloading a missing checkpoint",
+        default=None,
+        help="Hugging Face revision/branch override when downloading a missing checkpoint (defaults to catalogue spec)",
     )
     parser.add_argument(
         "--offline",
@@ -105,6 +106,13 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Log telemetry steps to logs/sessions/",
     )
     parser.add_argument(
+        "--profile",
+        type=str,
+        choices=list(TerrariumHabitat.KNOWN_PROFILES),
+        default=TerrariumHabitat.PROFILE_LAYERED_HABITAT,
+        help="Habitat world profile (layered_habitat or flat_debug)",
+    )
+    parser.add_argument(
         "--load",
         type=str,
         default=None,
@@ -156,6 +164,7 @@ def main(args=None) -> int:
             device="cpu",
             appearance=appearance,
             log_session=parsed.log_session,
+            habitat_profile=parsed.profile,
         )
     except FileNotFoundError as err:
         print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")

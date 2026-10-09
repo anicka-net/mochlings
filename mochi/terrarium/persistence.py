@@ -21,7 +21,8 @@ from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.habitat import TerrariumHabitat, CaretakerGesture
 
 
-SAVE_FORMAT_VERSION = "1.2"
+SAVE_FORMAT_VERSION = "1.3"
+SUPPORTED_SAVE_FORMAT_VERSIONS = {"1.2", "1.3"}
 
 
 def _runtime_configuration(brain):
@@ -132,9 +133,15 @@ class TerrariumSaveManager:
                     "x": habitat.motor_velocity.x if hasattr(habitat, "motor_velocity") else 0.0,
                     "y": habitat.motor_velocity.y if hasattr(habitat, "motor_velocity") else 0.0,
                 },
+                "current_waypoints": [
+                    [surf_id, [pt.x, pt.y]]
+                    for surf_id, pt in getattr(habitat, "current_waypoints", [])
+                ] if hasattr(habitat, "current_waypoints") and habitat.current_waypoints is not None else [],
+                "current_waypoint_idx": int(getattr(habitat, "current_waypoint_idx", 0)),
             },
             "bounds": {"width": habitat.width, "height": habitat.height},
             "habitat_configuration": {
+                "habitat_profile": getattr(habitat, "profile", "flat_debug"),
                 "parameters": {k: getattr(habitat, k) for k in (
                     "view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius")},
                 "nest_pos": {"x": habitat.nest_pos.x, "y": habitat.nest_pos.y},
@@ -235,8 +242,8 @@ class TerrariumSaveManager:
     ) -> Dict[str, Any]:
         """Preflight identity/schema, stage decoding, then commit complete state."""
         version = data.get("format_version")
-        if version != SAVE_FORMAT_VERSION:
-            raise ValueError(f"Unsupported save format version {version!r}; supported: {SAVE_FORMAT_VERSION}")
+        if version not in SUPPORTED_SAVE_FORMAT_VERSIONS:
+            raise ValueError(f"Unsupported save format version {version!r}; supported: {sorted(SUPPORTED_SAVE_FORMAT_VERSIONS)}")
         if brain is not None:
             saved = data.get("brain", {})
             checks = {
@@ -284,6 +291,7 @@ class TerrariumSaveManager:
     @classmethod
     def _restore_decoded(cls, data, habitat, memory_bank, brain):
         """Decode on staged objects. Exceptions discard all staged mutations."""
+        version = str(data.get("format_version", "1.2"))
 
         # 1. Restore appearance
         appearance_dict = data.get("creature", {}).get("appearance", {})
@@ -291,36 +299,226 @@ class TerrariumSaveManager:
 
         # 2. Restore habitat if provided
         if habitat is not None:
-            habitat.seed = int(data["seed"])
-            habitat.width = float(data["bounds"]["width"])
-            habitat.height = float(data["bounds"]["height"])
-            habitat.caretaker_pos = Vec2D(**data["caretaker_pos"])
-            configuration = data["habitat_configuration"]
+            # Atomically clear destination habitat route state
+            habitat.current_waypoints = []
+            habitat.current_waypoint_idx = 0
+
+            try:
+                habitat.seed = int(data["seed"])
+            except (KeyError, ValueError, TypeError):
+                raise ValueError("Missing or invalid 'seed' in save data")
+
+            bounds = data.get("bounds")
+            if not isinstance(bounds, dict):
+                raise ValueError("Missing or invalid 'bounds' in save data")
+            try:
+                bw = float(bounds["width"])
+                bh = float(bounds["height"])
+            except (KeyError, ValueError, TypeError):
+                raise ValueError("Bounds width and height must be numeric")
+            if not math.isfinite(bw) or not math.isfinite(bh) or bw <= 0 or bh <= 0:
+                raise ValueError(f"Invalid habitat bounds: width={bw}, height={bh}")
+            habitat.width = bw
+            habitat.height = bh
+
+            c_pos_raw = data.get("caretaker_pos")
+            if not isinstance(c_pos_raw, dict):
+                raise ValueError("Missing or invalid 'caretaker_pos' in save data")
+            try:
+                cpx = float(c_pos_raw["x"])
+                cpy = float(c_pos_raw["y"])
+            except (KeyError, ValueError, TypeError):
+                raise ValueError("caretaker_pos coordinates must be numeric")
+            if not math.isfinite(cpx) or not math.isfinite(cpy):
+                raise ValueError("caretaker_pos coordinates must be finite")
+            habitat.caretaker_pos = Vec2D(cpx, cpy)
+
+            configuration = data.get("habitat_configuration")
+            if not isinstance(configuration, dict):
+                raise ValueError("Missing or invalid 'habitat_configuration' in save data")
+
+            if version == "1.3":
+                if "habitat_profile" not in configuration:
+                    raise ValueError("Format 1.3 save requires 'habitat_profile' in habitat_configuration")
+                habitat.profile = str(configuration["habitat_profile"])
+                if habitat.profile not in TerrariumHabitat.KNOWN_PROFILES:
+                    raise ValueError(f"Invalid saved habitat profile {habitat.profile}")
+                if habitat.profile == "layered_habitat":
+                    from mochi.terrarium.topology import create_default_layered_topology
+                    habitat.topology = create_default_layered_topology(habitat.width, habitat.height)
+                else:
+                    habitat.topology = None
+            else:
+                if "habitat_profile" in configuration:
+                    habitat.profile = str(configuration["habitat_profile"])
+                    if habitat.profile not in TerrariumHabitat.KNOWN_PROFILES:
+                        raise ValueError(f"Invalid saved habitat profile {habitat.profile}")
+                    if habitat.profile == "layered_habitat":
+                        from mochi.terrarium.topology import create_default_layered_topology
+                        habitat.topology = create_default_layered_topology(habitat.width, habitat.height)
+                    else:
+                        habitat.topology = None
+                else:
+                    # Pre-profile format-1.2 saves default to flat_debug
+                    habitat.profile = "flat_debug"
+                    habitat.topology = None
+
+            params = configuration.get("parameters")
+            if not isinstance(params, dict):
+                raise ValueError("Missing or invalid 'parameters' in habitat_configuration")
             for key in ("view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius"):
-                value = float(configuration["parameters"][key])
+                if key not in params:
+                    raise ValueError(f"Missing habitat parameter {key}")
+                try:
+                    value = float(params[key])
+                except (ValueError, TypeError):
+                    raise ValueError(f"Habitat parameter {key} must be numeric")
                 if not math.isfinite(value) or value <= 0:
                     raise ValueError(f"Invalid saved habitat parameter {key}")
                 setattr(habitat, key, value)
-            habitat.nest_pos = Vec2D(**configuration["nest_pos"])
+
+            nest_pos_raw = configuration.get("nest_pos")
+            if not isinstance(nest_pos_raw, dict):
+                raise ValueError("Missing or invalid 'nest_pos' in habitat_configuration")
+            try:
+                npx = float(nest_pos_raw["x"])
+                npy = float(nest_pos_raw["y"])
+            except (KeyError, ValueError, TypeError):
+                raise ValueError("nest_pos coordinates must be numeric")
+            if not math.isfinite(npx) or not math.isfinite(npy):
+                raise ValueError("nest_pos coordinates must be finite")
+            habitat.nest_pos = Vec2D(npx, npy)
+
+            phys_dict = configuration.get("physiology")
+            if not isinstance(phys_dict, dict):
+                raise ValueError("Missing or invalid 'physiology' in habitat_configuration")
             for key in vars(habitat.physiology):
-                value = float(configuration["physiology"][key])
+                if key not in phys_dict:
+                    raise ValueError(f"Missing physiology parameter {key}")
+                try:
+                    value = float(phys_dict[key])
+                except (ValueError, TypeError):
+                    raise ValueError(f"Physiology parameter {key} must be numeric")
                 if not math.isfinite(value) or value < 0:
                     raise ValueError(f"Invalid saved physiology parameter {key}")
                 setattr(habitat.physiology, key, value)
-            habitat.tick = int(data.get("tick", 0))
-            c_pos = data.get("creature", {}).get("position", {"x": 3.5, "y": 3.5})
-            habitat.creature_pos = Vec2D(float(c_pos["x"]), float(c_pos["y"]))
-            habitat.creature_heading = float(data.get("creature", {}).get("heading", 0.0))
+
+            try:
+                habitat.tick = int(data.get("tick", 0))
+            except (ValueError, TypeError):
+                raise ValueError("tick must be an integer")
+
+            c_data = data.get("creature")
+            if not isinstance(c_data, dict):
+                raise ValueError("Missing or invalid creature data")
+
+            c_pos = c_data.get("position", {"x": 3.5, "y": 3.5})
+            if not isinstance(c_pos, dict):
+                raise ValueError("creature position must be a dict")
+            try:
+                cx = float(c_pos.get("x", 3.5))
+                cy = float(c_pos.get("y", 3.5))
+            except (ValueError, TypeError):
+                raise ValueError("creature position coordinates must be numeric")
+            if not math.isfinite(cx) or not math.isfinite(cy):
+                raise ValueError("creature position coordinates must be finite")
+            habitat.creature_pos = Vec2D(cx, cy)
+
+            try:
+                ch = float(c_data.get("heading", 0.0))
+            except (ValueError, TypeError):
+                raise ValueError("creature heading must be numeric")
+            if not math.isfinite(ch):
+                raise ValueError("creature heading must be finite")
+            habitat.creature_heading = ch
 
             # Motor state restoration
-            c_data = data.get("creature", {})
             if "motor_mode" in c_data:
                 habitat.motor_mode = str(c_data["motor_mode"])
             if "motor_target_id" in c_data:
                 habitat.motor_target_id = c_data["motor_target_id"]
             if "motor_velocity" in c_data:
                 mv = c_data["motor_velocity"]
-                habitat.motor_velocity = Vec2D(float(mv.get("x", 0.0)), float(mv.get("y", 0.0)))
+                if not isinstance(mv, dict):
+                    raise ValueError("motor_velocity must be a dict")
+                try:
+                    vx = float(mv.get("x", 0.0))
+                    vy = float(mv.get("y", 0.0))
+                except (ValueError, TypeError):
+                    raise ValueError("motor_velocity components must be numeric")
+                if not math.isfinite(vx) or not math.isfinite(vy):
+                    raise ValueError("motor_velocity components must be finite")
+                habitat.motor_velocity = Vec2D(vx, vy)
+
+            # Route restoration: version-gated and strictly validated
+            if version == "1.3":
+                if "current_waypoints" not in c_data:
+                    raise ValueError("Format 1.3 save requires 'current_waypoints' in creature")
+                if "current_waypoint_idx" not in c_data:
+                    raise ValueError("Format 1.3 save requires 'current_waypoint_idx' in creature")
+
+            if "current_waypoints" in c_data:
+                saved_wps = c_data["current_waypoints"]
+                if not isinstance(saved_wps, list):
+                    raise ValueError("current_waypoints must be a list")
+
+                raw_idx = c_data.get("current_waypoint_idx", 0)
+                if not isinstance(raw_idx, int) or isinstance(raw_idx, bool):
+                    raise ValueError(f"current_waypoint_idx must be an integer, got {type(raw_idx).__name__}")
+                saved_idx = int(raw_idx)
+
+                if saved_wps:
+                    if habitat.topology is None:
+                        raise ValueError(f"Saved waypoints present but habitat profile {habitat.profile} has no topology")
+
+                    restored_wps = []
+                    for item in saved_wps:
+                        if not isinstance(item, (list, tuple)) or len(item) != 2:
+                            raise ValueError(f"Invalid waypoint item format: {item!r}")
+                        surf_id, pt = item
+                        if not isinstance(surf_id, str):
+                            raise ValueError(f"Waypoint surface ID must be a string, got {type(surf_id).__name__}")
+                        if surf_id not in habitat.topology.surfaces:
+                            raise ValueError(f"Unknown surface ID in waypoint: {surf_id!r}")
+
+                        if isinstance(pt, dict) and "x" in pt and "y" in pt:
+                            raw_x, raw_y = pt["x"], pt["y"]
+                        elif isinstance(pt, (list, tuple)) and len(pt) == 2:
+                            raw_x, raw_y = pt[0], pt[1]
+                        elif isinstance(pt, Vec2D):
+                            raw_x, raw_y = pt.x, pt.y
+                        else:
+                            raise ValueError(f"Invalid coordinate format for waypoint on surface {surf_id}: {pt!r}")
+
+                        try:
+                            x_val = float(raw_x)
+                            y_val = float(raw_y)
+                        except (ValueError, TypeError):
+                            raise ValueError(f"Non-numeric coordinate in waypoint: {raw_x!r}, {raw_y!r}")
+                        if not math.isfinite(x_val) or not math.isfinite(y_val):
+                            raise ValueError(f"Non-finite coordinate in waypoint: x={x_val}, y={y_val}")
+
+                        vec_pt = Vec2D(x_val, y_val)
+                        surf = habitat.topology.surfaces[surf_id]
+                        dist = surf.distance_to_point(vec_pt)
+                        if dist > 0.05:
+                            raise ValueError(
+                                f"Waypoint {vec_pt} does not lie on surface {surf_id} (distance={dist:.4f} > 0.05)"
+                            )
+                        restored_wps.append((surf_id, vec_pt))
+
+                    if not (0 <= saved_idx <= len(restored_wps)):
+                        raise ValueError(f"current_waypoint_idx {saved_idx} out of bounds for route length {len(restored_wps)}")
+                    habitat.current_waypoints = restored_wps
+                    habitat.current_waypoint_idx = saved_idx
+                else:
+                    if saved_idx != 0:
+                        raise ValueError(f"current_waypoint_idx {saved_idx} out of bounds for empty route")
+                    habitat.current_waypoints = []
+                    habitat.current_waypoint_idx = 0
+            else:
+                habitat.current_waypoints = []
+                habitat.current_waypoint_idx = 0
 
             b_data = c_data.get("body_state", {})
             habitat.body_state = BodyState.from_dict(b_data)
@@ -353,24 +551,45 @@ class TerrariumSaveManager:
 
             # Restore entities with exact affordances (no lossy defaults)
             habitat.entities.clear()
-            for eid, edata in data.get("entities", {}).items():
+            entities_dict = data.get("entities", {})
+            if not isinstance(entities_dict, dict):
+                raise ValueError("entities must be a dictionary")
+            for eid, edata in entities_dict.items():
+                if not isinstance(edata, dict):
+                    raise ValueError(f"Entity {eid} data must be a dict")
+                try:
+                    ex = float(edata["x"])
+                    ey = float(edata["y"])
+                except (ValueError, TypeError, KeyError):
+                    raise ValueError(f"Entity {eid} must have numeric coordinates")
+                if not math.isfinite(ex) or not math.isfinite(ey):
+                    raise ValueError(f"Entity {eid} coordinates must be finite")
+
+                try:
+                    rad = float(edata.get("radius", 0.5))
+                    nut = float(edata.get("nutrition", 0.0))
+                except (ValueError, TypeError):
+                    raise ValueError(f"Entity {eid} radius and nutrition must be numeric")
+                if not math.isfinite(rad) or not math.isfinite(nut) or rad <= 0:
+                    raise ValueError(f"Entity {eid} invalid radius or nutrition")
+
                 aff = Affordance(
                     is_edible=bool(edata.get("is_edible", False)),
                     is_movable=bool(edata.get("is_movable", True)),
                     is_inspectable=bool(edata.get("is_inspectable", True)),
-                    nutrition=float(edata.get("nutrition", 0.0)),
+                    nutrition=nut,
                 )
                 ent = Entity(
-                    id=eid,
+                    id=str(eid),
                     name=str(edata.get("name", eid)),
                     entity_type=EntityType(edata["kind"]),
                     shape=ShapeType(edata["shape"]),
                     color=ColorType(edata["color"]),
-                    position=Vec2D(float(edata["x"]), float(edata["y"])),
+                    position=Vec2D(ex, ey),
                     affordances=aff,
-                    radius=float(edata.get("radius", 0.5)),
+                    radius=rad,
                 )
-                habitat.entities[eid] = ent
+                habitat.entities[str(eid)] = ent
 
         # 3. Restore RNG states (Python, NumPy/Random, Torch)
         rng_data = data.get("rng_state", {})

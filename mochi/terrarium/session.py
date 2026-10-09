@@ -64,10 +64,12 @@ class TerrariumSession:
         appearance: Optional[MochlingAppearance] = None,
         log_session: bool = False,
         log_dir: str | Path = "logs/sessions",
+        habitat_profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
     ) -> None:
         self.seed = seed
         self.device = device
         self.ancestor_name = ancestor_name
+        self.habitat_profile = habitat_profile
 
         if checkpoint_path is not None:
             self.checkpoint_path = resolve_checkpoint(explicit_path=checkpoint_path, allow_download=False)
@@ -75,7 +77,7 @@ class TerrariumSession:
             self.checkpoint_path = resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False)
 
         # 1. Physics & Terrarium Environment
-        self.habitat = TerrariumHabitat(seed=seed)
+        self.habitat = TerrariumHabitat(seed=seed, profile=habitat_profile)
 
         # 2. Episodic Memory Bank
         self.memory_bank = EngramMemoryBank(capacity=memory_capacity)
@@ -519,6 +521,7 @@ class TerrariumSession:
                 "reward": outcome.reward,
                 "memories_retrieved": [m["id"] for m in retrieved],
                 "memory_written": engram.id if wrote_mem and engram else None,
+                "motor_route": self.habitat.get_current_motor_route() if hasattr(self.habitat, "get_current_motor_route") else [],
                 "caretaker_touching": self.habitat.is_caretaker_touching,
                 "decision_latency_ms": round(self.last_decision_latency_ms, 2),
             }
@@ -615,6 +618,7 @@ class TerrariumSession:
             latest_memory_id=self.latest_written_engram_id,
             velocity={"x": round(self.habitat.motor_velocity.x, 3), "y": round(self.habitat.motor_velocity.y, 3)},
             motor_mode=self.habitat.motor_mode,
+            motor_route=self.habitat.get_current_motor_route() if hasattr(self.habitat, "get_current_motor_route") else [],
             last_utterance=self.last_mochi_utterance,
         )
 
@@ -691,4 +695,6 @@ class TerrariumSession:
             type="world_state",
             debug_telemetry=debug_view,
             recent_engrams=recent_engrams,
+            habitat_profile=getattr(self.habitat, "profile", "flat_debug"),
+            topology=self.habitat.topology.to_dict() if getattr(self.habitat, "topology", None) else None,
         )

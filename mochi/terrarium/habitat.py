@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -21,13 +22,16 @@ from mochi.core.physiology import BodyState, PhysiologyEngine
 from mochi.perception.observation import CaretakerGesture, CaretakerPercept, Observation, PerceivedEntity
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.sim.world import ToyWorld
+from mochi.terrarium.topology import HabitatTopology, create_default_layered_topology
 
 
 class TerrariumHabitat(ToyWorld):
-    """Compact, interactable terrarium habitat.
-    
-    Designed to allow frequent, natural encounters between the Mochling,
-    caretaker interactions, and movable objects without lengthy empty-space wandering.
+    """Interactive terrarium habitat supporting flat debug arena and layered side-view topology.
+
+    Profiles:
+      - 'flat_debug': 16x12 flat arena (legacy test/benchmark compatibility).
+      - 'layered_habitat': 36x14 multi-level side-view habitat with 3 levels,
+        7 distinct zones, walkable ledges, ramps, and surface navigation.
     """
 
     DEFAULT_WIDTH: float = 16.0
@@ -35,19 +39,51 @@ class TerrariumHabitat(ToyWorld):
     DEFAULT_NEST_POS: Vec2D = Vec2D(2.5, 2.5)
     DEFAULT_NEST_RADIUS: float = 1.8
 
+    LAYERED_WIDTH: float = 36.0
+    LAYERED_HEIGHT: float = 14.0
+    LAYERED_NEST_POS: Vec2D = Vec2D(3.5, 12.2)
+    LAYERED_NEST_RADIUS: float = 2.0
+    LAYERED_CREATURE_START: Vec2D = Vec2D(4.5, 12.2)
+
+    PROFILE_FLAT_DEBUG: str = "flat_debug"
+    PROFILE_LAYERED_HABITAT: str = "layered_habitat"
+    KNOWN_PROFILES: Tuple[str, ...] = (PROFILE_FLAT_DEBUG, PROFILE_LAYERED_HABITAT)
+
     def __init__(
         self,
-        width: float = DEFAULT_WIDTH,
-        height: float = DEFAULT_HEIGHT,
+        width: Optional[float] = None,
+        height: Optional[float] = None,
         view_distance: float = 12.0,
         reach_distance: float = 1.0,
         move_speed: float = 1.5,
         walk_speed: float = 0.8,
         dt: float = 1.0,
         seed: Optional[int] = None,
+        profile: str = PROFILE_FLAT_DEBUG,
     ) -> None:
+        if profile not in self.KNOWN_PROFILES:
+            raise ValueError(
+                f"Unknown habitat profile '{profile}'. Known profiles: {self.KNOWN_PROFILES}"
+            )
+        self.profile = profile
+
+        if profile == self.PROFILE_LAYERED_HABITAT:
+            eff_width = width if width is not None else self.LAYERED_WIDTH
+            eff_height = height if height is not None else self.LAYERED_HEIGHT
+            self.topology: Optional[HabitatTopology] = create_default_layered_topology(eff_width, eff_height)
+            self.nest_pos = Vec2D(self.LAYERED_NEST_POS.x, self.LAYERED_NEST_POS.y)
+            self.nest_radius = self.LAYERED_NEST_RADIUS
+            self.creature_pos = Vec2D(self.LAYERED_CREATURE_START.x, self.LAYERED_CREATURE_START.y)
+        else:
+            eff_width = width if width is not None else self.DEFAULT_WIDTH
+            eff_height = height if height is not None else self.DEFAULT_HEIGHT
+            self.topology = None
+            self.nest_pos = Vec2D(self.DEFAULT_NEST_POS.x, self.DEFAULT_NEST_POS.y)
+            self.nest_radius = self.DEFAULT_NEST_RADIUS
+            self.creature_pos = Vec2D(3.5, 3.5)
+
         # Caretaker presence state
-        self.caretaker_pos = Vec2D(width / 2.0, height / 2.0)
+        self.caretaker_pos = Vec2D(eff_width / 2.0, eff_height / 2.0)
         self.is_caretaker_touching: bool = False
         self.pointed_entity_id: Optional[str] = None
         self.held_entity_id: Optional[str] = None
@@ -61,6 +97,8 @@ class TerrariumHabitat(ToyWorld):
         self.motor_target_id: Optional[str] = None
         self.motor_velocity: Vec2D = Vec2D(0.0, 0.0)
         self.contact_distance: float = 0.25
+        self.current_waypoints: List[Tuple[str, Vec2D]] = []
+        self.current_waypoint_idx: int = 0
 
         # Replenishment ecology
         self.replenishment_queue: List[Dict[str, Any]] = []
@@ -71,19 +109,14 @@ class TerrariumHabitat(ToyWorld):
         self.mote_velocity: Vec2D = Vec2D(0.25, 0.18)
 
         super().__init__(
-            width=width,
-            height=height,
+            width=eff_width,
+            height=eff_height,
             view_distance=view_distance,
             reach_distance=reach_distance,
             move_speed=move_speed,
             dt=dt,
             seed=seed,
         )
-        self.nest_pos = Vec2D(self.DEFAULT_NEST_POS.x, self.DEFAULT_NEST_POS.y)
-        self.nest_radius = self.DEFAULT_NEST_RADIUS
-
-        # Creature starting position near nest
-        self.creature_pos = Vec2D(3.5, 3.5)
 
     def reset(self, seed: Optional[int] = None) -> Observation:
         """Reset terrarium to a fresh initial state."""
@@ -93,7 +126,13 @@ class TerrariumHabitat(ToyWorld):
             self.rng = random.Random(self.seed)
 
         self.tick = 0
-        self.creature_pos = Vec2D(3.5, 3.5)
+        if self.profile == self.PROFILE_LAYERED_HABITAT:
+            self.creature_pos = Vec2D(self.LAYERED_CREATURE_START.x, self.LAYERED_CREATURE_START.y)
+            self.caretaker_pos = Vec2D(self.width / 2.0, self.height / 2.0)
+        else:
+            self.creature_pos = Vec2D(3.5, 3.5)
+            self.caretaker_pos = Vec2D(self.width / 2.0, self.height / 2.0)
+
         self.creature_heading = 0.0
         self.body_state = BodyState(energy=0.55, hunger=0.75, fatigue=0.15, curiosity=0.60)
         self.entities.clear()
@@ -101,7 +140,6 @@ class TerrariumHabitat(ToyWorld):
         self.seen_entity_ids.clear()
         self.mote_velocity = Vec2D(0.25, 0.18)
         self.working_state = WorkingInteractionState()
-        self.caretaker_pos = Vec2D(self.width / 2.0 if hasattr(self, "width") else 8.0, self.height / 2.0 if hasattr(self, "height") else 6.0)
         self.is_caretaker_touching = False
         self.pointed_entity_id = None
         self.held_entity_id = None
@@ -111,10 +149,15 @@ class TerrariumHabitat(ToyWorld):
         self.motor_mode = "stopped"
         self.motor_target_id = None
         self.motor_velocity = Vec2D(0.0, 0.0)
+        self.current_waypoints = []
+        self.current_waypoint_idx = 0
         self.replenishment_queue.clear()
         self.replenishment_counter = 0
 
-        self._spawn_default_entities()
+        if self.profile == self.PROFILE_LAYERED_HABITAT:
+            self._spawn_layered_entities()
+        else:
+            self._spawn_default_entities()
         return self.get_observation()
 
     def _spawn_default_entities(self) -> None:
@@ -187,18 +230,89 @@ class TerrariumHabitat(ToyWorld):
             name="nest",
         )
 
+    def _spawn_layered_entities(self) -> None:
+        """Populate the 3-level layered habitat with 8 distinct entities on valid surfaces."""
+        # 1. Primary nutritious food: Red Sweet Berry in Greenhouse Terrace (Upper Level, y=3.5)
+        self.entities["red_berry"] = create_food(
+            entity_id="red_berry",
+            position=Vec2D(20.0, 3.5),
+            color=ColorType.RED,
+            shape=ShapeType.CIRCLE,
+            nutrition=0.45,
+            name="red_berry",
+        )
+        # 2. Secondary food: Red Sweet Berry 2 in Greenhouse Terrace (Upper Level, y=3.5)
+        self.entities["red_berry_2"] = create_food(
+            entity_id="red_berry_2",
+            position=Vec2D(28.0, 3.5),
+            color=ColorType.RED,
+            shape=ShapeType.CIRCLE,
+            nutrition=0.40,
+            name="red_berry_2",
+        )
+        # 3. Inedible obstacle: Yellow Rock in Quiet Alcove (Lower Level, y=12.2)
+        self.entities["yellow_rock"] = create_obstacle(
+            entity_id="yellow_rock",
+            position=Vec2D(31.0, 12.2),
+            color=ColorType.YELLOW,
+            shape=ShapeType.SQUARE,
+            name="yellow_rock",
+        )
+        # 4. Inedible obstacle: Yellow Rock 2 on Common Floor (Lower Level, y=12.5)
+        self.entities["yellow_rock_2"] = create_obstacle(
+            entity_id="yellow_rock_2",
+            position=Vec2D(18.0, 12.5),
+            color=ColorType.YELLOW,
+            shape=ShapeType.SQUARE,
+            name="yellow_rock_2",
+        )
+        # 5. Movable toy: Blue Sparkle Star on Toy Nursery Ledge (Middle Level, y=8.0)
+        self.entities["blue_star"] = create_toy(
+            entity_id="blue_star",
+            position=Vec2D(7.0, 8.0),
+            color=ColorType.BLUE,
+            shape=ShapeType.STAR,
+            name="blue_star",
+        )
+        # 6. Secondary food: Crisp Green Herb on Common Floor (Lower Level, y=12.5)
+        self.entities["green_herb"] = create_food(
+            entity_id="green_herb",
+            position=Vec2D(10.0, 12.5),
+            color=ColorType.GREEN,
+            shape=ShapeType.TRIANGLE,
+            nutrition=0.35,
+            name="green_herb",
+        )
+        # 7. Slow moving environmental stimulus: Wandering Star Mote (drifting in central air)
+        self.entities["wandering_mote"] = create_toy(
+            entity_id="wandering_mote",
+            position=Vec2D(15.0, 6.0),
+            color=ColorType.BLUE,
+            shape=ShapeType.STAR,
+            name="wandering_mote",
+        )
+        # 8. Nest region environmental anchor in Nest Nook (Lower Level)
+        self.entities["nest"] = create_obstacle(
+            entity_id="nest",
+            position=Vec2D(self.nest_pos.x, self.nest_pos.y),
+            color=ColorType.YELLOW,
+            shape=ShapeType.CIRCLE,
+            name="nest",
+        )
+
     def move_entity(self, entity_id: str, new_x: float, new_y: float) -> bool:
-        """Reposition an existing entity (clamped to habitat boundaries).
-        
-        Preserves complete physical and sensory realism: Mochling perceives the changed
-        coordinates normally on the subsequent observation tick without privileged label leakage.
-        """
+        """Reposition an existing entity (settling onto valid surface in layered habitat)."""
         if entity_id not in self.entities:
             return False
 
-        clamped_x = max(0.5, min(self.width - 0.5, new_x))
-        clamped_y = max(0.5, min(self.height - 0.5, new_y))
-        self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+        if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and entity_id != "wandering_mote":
+            clamped_x = max(1.0, min(self.width - 1.0, new_x))
+            settled = self.topology.settle_position(Vec2D(clamped_x, new_y))
+            self.entities[entity_id].position = settled
+        else:
+            clamped_x = max(0.5, min(self.width - 0.5, new_x))
+            clamped_y = max(0.5, min(self.height - 0.5, new_y))
+            self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
         return True
 
     def spawn_entity(
@@ -214,10 +328,14 @@ class TerrariumHabitat(ToyWorld):
         """Spawn a new entity into the terrarium."""
         s_enum = ShapeType(shape) if isinstance(shape, str) else shape
         c_enum = ColorType(color) if isinstance(color, str) else color
-        clamped_pos = Vec2D(
-            max(0.5, min(self.width - 0.5, x)),
-            max(0.5, min(self.height - 0.5, y)),
-        )
+
+        if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and kind not in ("mote", "stimulus"):
+            clamped_pos = self.topology.settle_position(Vec2D(x, y))
+        else:
+            clamped_pos = Vec2D(
+                max(0.5, min(self.width - 0.5, x)),
+                max(0.5, min(self.height - 0.5, y)),
+            )
 
         eid = entity_id or f"{kind}_{len(self.entities) + 1}"
         if kind == "food":
@@ -292,7 +410,7 @@ class TerrariumHabitat(ToyWorld):
         return False
 
     def end_grab(self, entity_id: str, x: float, y: float, seq: int = 0) -> bool:
-        """Commit final position and release grabbed entity."""
+        """Commit final position and release grabbed entity (settles onto surface in layered habitat)."""
         if seq > 0 and seq < self.last_applied_player_seq:
             return False
         if self.held_entity_id != entity_id:
@@ -302,7 +420,11 @@ class TerrariumHabitat(ToyWorld):
         clamped_y = max(0.5, min(self.height - 0.5, y))
         self.caretaker_pos = Vec2D(clamped_x, clamped_y)
         if entity_id in self.entities:
-            self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+            if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and entity_id != "wandering_mote":
+                settled = self.topology.settle_position(Vec2D(clamped_x, clamped_y))
+                self.entities[entity_id].position = settled
+            else:
+                self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
         self.held_entity_id = None
         self.caretaker_gesture = CaretakerGesture.NONE
         return True
@@ -347,6 +469,11 @@ class TerrariumHabitat(ToyWorld):
 
     def clear_caretaker_interactions(self) -> None:
         """Clear all ongoing caretaker physical manipulations upon disconnect or focus loss."""
+        if self.held_entity_id and self.held_entity_id in self.entities:
+            if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and self.held_entity_id != "wandering_mote":
+                self.entities[self.held_entity_id].position = self.topology.settle_position(
+                    self.entities[self.held_entity_id].position
+                )
         self.held_entity_id = None
         self.is_caretaker_touching = False
         self.pointed_entity_id = None
@@ -464,25 +591,40 @@ class TerrariumHabitat(ToyWorld):
                 target = self.entities[executed_action.target_id]
                 self.motor_mode = "walking"
                 self.motor_target_id = executed_action.target_id
-                self.creature_heading = self.creature_pos.angle_to(target.position)
+                if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
+                    self.current_waypoints = self.topology.find_path(self.creature_pos, target.position)
+                    self.current_waypoint_idx = 0
+                    if self.current_waypoints:
+                        next_pos = self.current_waypoints[0][1]
+                        self.creature_heading = self.creature_pos.angle_to(next_pos)
+                    else:
+                        self.motor_mode = "stopped"
+                        self.motor_target_id = None
+                        self.motor_velocity = Vec2D(0.0, 0.0)
+                else:
+                    self.creature_heading = self.creature_pos.angle_to(target.position)
             else:
                 self.motor_mode = "stopped"
                 self.motor_target_id = None
                 self.motor_velocity = Vec2D(0.0, 0.0)
+                self.current_waypoints = []
 
         elif executed_action.verb == ActionVerb.RETREAT and executed_action.target_id:
             if executed_action.target_id in self.entities:
                 self.motor_mode = "retreating"
                 self.motor_target_id = executed_action.target_id
+                self.current_waypoints = []
             else:
                 self.motor_mode = "stopped"
                 self.motor_target_id = None
                 self.motor_velocity = Vec2D(0.0, 0.0)
+                self.current_waypoints = []
 
         elif executed_action.verb == ActionVerb.LOOK and executed_action.target_id:
             self.motor_mode = "stopped"
             self.motor_target_id = None
             self.motor_velocity = Vec2D(0.0, 0.0)
+            self.current_waypoints = []
             if executed_action.target_id in self.entities:
                 target = self.entities[executed_action.target_id]
                 self.creature_heading = self.creature_pos.angle_to(target.position)
@@ -493,6 +635,7 @@ class TerrariumHabitat(ToyWorld):
             self.motor_mode = "stopped"
             self.motor_target_id = None
             self.motor_velocity = Vec2D(0.0, 0.0)
+            self.current_waypoints = []
             if executed_action.target_id in self.entities:
                 target = self.entities[executed_action.target_id]
                 nutrition_gained = target.affordances.nutrition
@@ -504,20 +647,37 @@ class TerrariumHabitat(ToyWorld):
             self.motor_mode = "stopped"
             self.motor_target_id = None
             self.motor_velocity = Vec2D(0.0, 0.0)
+            self.current_waypoints = []
             if executed_action.target_id in self.entities:
                 target = self.entities[executed_action.target_id]
                 disp = target.position - self.creature_pos
                 push_dir = disp.normalized() if disp.norm() > 1e-6 else Vec2D(1.0, 0.0)
-                push_dist = 0.8
-                new_pos = (target.position + push_dir * push_dist).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
-                displacement = target.position.distance_to(new_pos)
-                target.position = new_pos
+                # Readable physical differences (Section 11)
+                if self.profile == self.PROFILE_LAYERED_HABITAT:
+                    if target.shape in (ShapeType.CIRCLE, ShapeType.STAR):
+                        push_dist = 1.2  # round toy / ball rolls farther
+                    elif target.shape == ShapeType.SQUARE:
+                        push_dist = 0.5  # block / rock has heavier response
+                    else:
+                        push_dist = 0.8
+                else:
+                    push_dist = 0.8  # Legacy flat_debug constant push distance
+                new_pos = target.position + push_dir * push_dist
+                if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and executed_action.target_id != "wandering_mote":
+                    settled = self.topology.settle_position(new_pos)
+                    displacement = target.position.distance_to(settled)
+                    target.position = settled
+                else:
+                    clamped = new_pos.clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
+                    displacement = target.position.distance_to(clamped)
+                    target.position = clamped
                 reward += 0.15
 
         else:  # WAIT or unhandled
             self.motor_mode = "stopped"
             self.motor_target_id = None
             self.motor_velocity = Vec2D(0.0, 0.0)
+            self.current_waypoints = []
 
         outcome = ActionOutcome(
             proposed_action=proposed_action,
@@ -544,20 +704,98 @@ class TerrariumHabitat(ToyWorld):
         if self.motor_mode == "walking" and self.motor_target_id:
             if self.motor_target_id in self.entities:
                 target = self.entities[self.motor_target_id]
-                disp = target.position - self.creature_pos
-                dist = disp.norm()
+                dist = self.creature_pos.distance_to(target.position)
                 if dist <= self.contact_distance:
                     # Reached contact distance
                     self.motor_mode = "stopped"
                     self.motor_velocity = Vec2D(0.0, 0.0)
+                elif self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
+                    # Surface waypoint traversal
+                    if not self.current_waypoints or self.current_waypoint_idx >= len(self.current_waypoints):
+                        self.current_waypoints = self.topology.find_path(self.creature_pos, target.position)
+                        self.current_waypoint_idx = 0
+
+                    if self.current_waypoints and self.current_waypoint_idx < len(self.current_waypoints):
+                        initial_pos = self.creature_pos
+                        remaining_budget = self.walk_speed * dt
+                        reached_target = False
+
+                        while remaining_budget > 1e-7 and self.current_waypoint_idx < len(self.current_waypoints):
+                            # Target contact check at current position
+                            if self.creature_pos.distance_to(target.position) <= self.contact_distance:
+                                self.motor_mode = "stopped"
+                                reached_target = True
+                                break
+
+                            surf_id, wp_pos = self.current_waypoints[self.current_waypoint_idx]
+                            surf = self.topology.get_surface(surf_id)
+
+                            disp = wp_pos - self.creature_pos
+                            dist_to_wp = disp.norm()
+
+                            # If already at or past the waypoint (numerical tolerance)
+                            if dist_to_wp <= 1e-6:
+                                if self.current_waypoint_idx < len(self.current_waypoints) - 1:
+                                    self.current_waypoint_idx += 1
+                                    continue
+                                else:
+                                    self.motor_mode = "stopped"
+                                    reached_target = True
+                                    break
+
+                            if dist_to_wp <= remaining_budget:
+                                # Creature walks all the way to this waypoint within this physics step
+                                self.creature_pos = wp_pos
+                                if dist_to_wp > 1e-6:
+                                    self.creature_heading = math.atan2(disp.y, disp.x)
+                                remaining_budget -= dist_to_wp
+                                if self.current_waypoint_idx < len(self.current_waypoints) - 1:
+                                    self.current_waypoint_idx += 1
+                                    # Continue traversing to next waypoint with remaining budget
+                                else:
+                                    self.motor_mode = "stopped"
+                                    reached_target = True
+                                    break
+                            else:
+                                # Spend all remaining budget towards wp_pos along the surface
+                                step_dir = disp.normalized()
+                                candidate_pos = self.creature_pos + step_dir * remaining_budget
+                                if surf:
+                                    cx = surf.clamp_x(candidate_pos.x)
+                                    cy = surf.get_y_at(cx)
+                                    clamped_cand = Vec2D(cx, cy)
+                                    # Bound Euclidean step length to remaining_budget
+                                    cand_step = self.creature_pos.distance_to(clamped_cand)
+                                    if cand_step > remaining_budget + 1e-7:
+                                        cdisp = clamped_cand - self.creature_pos
+                                        if cdisp.norm() > 1e-6:
+                                            clamped_cand = self.creature_pos + cdisp.normalized() * remaining_budget
+                                    self.creature_pos = clamped_cand
+                                else:
+                                    self.creature_pos = candidate_pos
+                                self.creature_heading = math.atan2(disp.y, disp.x)
+                                remaining_budget = 0.0
+                                break
+
+                        # Authoritative velocity calculated from total displacement across the step:
+                        actual_disp = self.creature_pos - initial_pos
+                        self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
+                        if reached_target or self.creature_pos.distance_to(target.position) <= self.contact_distance:
+                            self.motor_mode = "stopped"
+                            self.motor_velocity = Vec2D(0.0, 0.0)
+                    else:
+                        self.motor_mode = "stopped"
+                        self.motor_velocity = Vec2D(0.0, 0.0)
                 else:
+                    initial_pos = self.creature_pos
+                    disp = target.position - self.creature_pos
                     self.creature_heading = self.creature_pos.angle_to(target.position)
                     step_dist = min(self.walk_speed * dt, dist - self.contact_distance)
                     step_dist = max(0.0, step_dist)
                     if step_dist > 1e-6 and dist > 1e-6:
                         step_vec = disp.normalized() * step_dist
                         self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
-                        self.motor_velocity = disp.normalized() * self.walk_speed
+                        self.motor_velocity = (self.creature_pos - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
                     else:
                         self.motor_mode = "stopped"
                         self.motor_velocity = Vec2D(0.0, 0.0)
@@ -569,14 +807,59 @@ class TerrariumHabitat(ToyWorld):
         elif self.motor_mode == "retreating" and self.motor_target_id:
             if self.motor_target_id in self.entities:
                 target = self.entities[self.motor_target_id]
-                disp = self.creature_pos - target.position
-                dist = disp.norm()
-                if dist > 1e-6:
-                    step_vec = disp.normalized() * (self.walk_speed * dt)
-                    self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
-                    self.motor_velocity = disp.normalized() * self.walk_speed
+                initial_pos = self.creature_pos
+                budget = self.walk_speed * dt
+                if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
+                    surf = self.topology.find_surface_at(self.creature_pos)
+                    if surf:
+                        surf_dx = surf.x_end - surf.x_start
+                        surf_dy = surf.y_end - surf.y_start
+                        surf_len = math.hypot(surf_dx, surf_dy)
+                        if surf_len > 1e-6:
+                            ux = surf_dx / surf_len
+                            uy = surf_dy / surf_len
+                            cand1 = Vec2D(self.creature_pos.x + ux * budget, self.creature_pos.y + uy * budget)
+                            cand2 = Vec2D(self.creature_pos.x - ux * budget, self.creature_pos.y - uy * budget)
+                            c1_x = surf.clamp_x(cand1.x)
+                            c1_y = surf.get_y_at(c1_x)
+                            p1 = Vec2D(c1_x, c1_y)
+                            c2_x = surf.clamp_x(cand2.x)
+                            c2_y = surf.get_y_at(c2_x)
+                            p2 = Vec2D(c2_x, c2_y)
+
+                            d1 = p1.distance_to(target.position)
+                            d2 = p2.distance_to(target.position)
+                            cur_dist = self.creature_pos.distance_to(target.position)
+
+                            best_p = p1 if d1 >= d2 else p2
+                            best_dist = max(d1, d2)
+
+                            if best_dist > cur_dist:
+                                actual_step = self.creature_pos.distance_to(best_p)
+                                if actual_step > budget + 1e-7:
+                                    step_dir = (best_p - self.creature_pos).normalized()
+                                    best_p = self.creature_pos + step_dir * budget
+                                self.creature_pos = best_p
+                                actual_disp = self.creature_pos - initial_pos
+                                self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
+                                if actual_disp.norm() > 1e-6:
+                                    self.creature_heading = math.atan2(actual_disp.y, actual_disp.x)
+                            else:
+                                self.motor_velocity = Vec2D(0.0, 0.0)
+                                self.motor_mode = "stopped"
+                        else:
+                            self.motor_velocity = Vec2D(0.0, 0.0)
+                    else:
+                        self.motor_velocity = Vec2D(0.0, 0.0)
                 else:
-                    self.motor_velocity = Vec2D(0.0, 0.0)
+                    disp = self.creature_pos - target.position
+                    dist = disp.norm()
+                    if dist > 1e-6:
+                        step_vec = disp.normalized() * (self.walk_speed * dt)
+                        self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
+                        self.motor_velocity = (self.creature_pos - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
+                    else:
+                        self.motor_velocity = Vec2D(0.0, 0.0)
             else:
                 self.motor_mode = "stopped"
                 self.motor_target_id = None
@@ -592,20 +875,32 @@ class TerrariumHabitat(ToyWorld):
             new_x = mote.position.x + self.mote_velocity.x * dt
             new_y = mote.position.y + self.mote_velocity.y * dt
             vx, vy = self.mote_velocity.x, self.mote_velocity.y
-            if new_x <= 1.0:
-                new_x = 1.0
+            if self.profile == self.PROFILE_LAYERED_HABITAT:
+                min_x, max_x = (2.0, self.width - 2.0)
+                min_y, max_y = (2.0, self.height - 2.0)
+            else:
+                min_x, max_x = (1.0, self.width - 1.0)
+                min_y, max_y = (1.0, self.height - 1.0)
+            if new_x <= min_x:
+                new_x = min_x
                 vx = abs(vx)
-            elif new_x >= self.width - 1.0:
-                new_x = self.width - 1.0
+            elif new_x >= max_x:
+                new_x = max_x
                 vx = -abs(vx)
-            if new_y <= 1.0:
-                new_y = 1.0
+            if new_y <= min_y:
+                new_y = min_y
                 vy = abs(vy)
-            elif new_y >= self.height - 1.0:
-                new_y = self.height - 1.0
+            elif new_y >= max_y:
+                new_y = max_y
                 vy = -abs(vy)
             self.mote_velocity = Vec2D(vx, vy)
             mote.position = Vec2D(new_x, new_y)
+
+    def get_current_motor_route(self) -> List[str]:
+        """Return list of surface IDs in active navigation route for telemetry."""
+        if not hasattr(self, "current_waypoints") or not self.current_waypoints:
+            return []
+        return [surf_id for surf_id, _ in self.current_waypoints[self.current_waypoint_idx:]]
 
     def count_novel_stimuli(self) -> int:
         """Count newly perceived entities within sensory range (event-based novelty)."""
