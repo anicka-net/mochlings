@@ -21,7 +21,8 @@ from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.habitat import TerrariumHabitat, CaretakerGesture
 
 
-SAVE_FORMAT_VERSION = "1.2"
+SAVE_FORMAT_VERSION = "1.3"
+SUPPORTED_SAVE_FORMAT_VERSIONS = {"1.2", "1.3"}
 
 
 def _runtime_configuration(brain):
@@ -132,6 +133,11 @@ class TerrariumSaveManager:
                     "x": habitat.motor_velocity.x if hasattr(habitat, "motor_velocity") else 0.0,
                     "y": habitat.motor_velocity.y if hasattr(habitat, "motor_velocity") else 0.0,
                 },
+                "current_waypoints": [
+                    [surf_id, [pt.x, pt.y]]
+                    for surf_id, pt in getattr(habitat, "current_waypoints", [])
+                ] if hasattr(habitat, "current_waypoints") and habitat.current_waypoints is not None else [],
+                "current_waypoint_idx": int(getattr(habitat, "current_waypoint_idx", 0)),
             },
             "bounds": {"width": habitat.width, "height": habitat.height},
             "habitat_configuration": {
@@ -236,8 +242,8 @@ class TerrariumSaveManager:
     ) -> Dict[str, Any]:
         """Preflight identity/schema, stage decoding, then commit complete state."""
         version = data.get("format_version")
-        if version != SAVE_FORMAT_VERSION:
-            raise ValueError(f"Unsupported save format version {version!r}; supported: {SAVE_FORMAT_VERSION}")
+        if version not in SUPPORTED_SAVE_FORMAT_VERSIONS:
+            raise ValueError(f"Unsupported save format version {version!r}; supported: {sorted(SUPPORTED_SAVE_FORMAT_VERSIONS)}")
         if brain is not None:
             saved = data.get("brain", {})
             checks = {
@@ -292,6 +298,10 @@ class TerrariumSaveManager:
 
         # 2. Restore habitat if provided
         if habitat is not None:
+            # Atomically clear destination habitat route state
+            habitat.current_waypoints = []
+            habitat.current_waypoint_idx = 0
+
             habitat.seed = int(data["seed"])
             habitat.width = float(data["bounds"]["width"])
             habitat.height = float(data["bounds"]["height"])
@@ -299,11 +309,17 @@ class TerrariumSaveManager:
             configuration = data["habitat_configuration"]
             if "habitat_profile" in configuration:
                 habitat.profile = str(configuration["habitat_profile"])
+                if habitat.profile not in TerrariumHabitat.KNOWN_PROFILES:
+                    raise ValueError(f"Invalid saved habitat profile {habitat.profile}")
                 if habitat.profile == "layered_habitat":
                     from mochi.terrarium.topology import create_default_layered_topology
                     habitat.topology = create_default_layered_topology(habitat.width, habitat.height)
                 else:
                     habitat.topology = None
+            else:
+                # Pre-profile format-1.2 saves default to flat_debug
+                habitat.profile = "flat_debug"
+                habitat.topology = None
             for key in ("view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius"):
                 value = float(configuration["parameters"][key])
                 if not math.isfinite(value) or value <= 0:
@@ -329,6 +345,33 @@ class TerrariumSaveManager:
             if "motor_velocity" in c_data:
                 mv = c_data["motor_velocity"]
                 habitat.motor_velocity = Vec2D(float(mv.get("x", 0.0)), float(mv.get("y", 0.0)))
+            if "current_waypoints" in c_data:
+                saved_wps = c_data["current_waypoints"]
+                saved_idx = int(c_data.get("current_waypoint_idx", 0))
+                if habitat.topology is not None and isinstance(saved_wps, list) and saved_wps:
+                    restored_wps = []
+                    valid = True
+                    for item in saved_wps:
+                        if isinstance(item, (list, tuple)) and len(item) == 2:
+                            surf_id, pt = item
+                            if surf_id not in habitat.topology.surfaces:
+                                valid = False
+                                break
+                            if isinstance(pt, dict) and "x" in pt and "y" in pt:
+                                restored_wps.append((str(surf_id), Vec2D(float(pt["x"]), float(pt["y"]))))
+                            elif isinstance(pt, (list, tuple)) and len(pt) == 2:
+                                restored_wps.append((str(surf_id), Vec2D(float(pt[0]), float(pt[1]))))
+                            elif isinstance(pt, Vec2D):
+                                restored_wps.append((str(surf_id), pt))
+                            else:
+                                valid = False
+                                break
+                        else:
+                            valid = False
+                            break
+                    if valid and 0 <= saved_idx <= len(restored_wps):
+                        habitat.current_waypoints = restored_wps
+                        habitat.current_waypoint_idx = saved_idx
 
             b_data = c_data.get("body_state", {})
             habitat.body_state = BodyState.from_dict(b_data)

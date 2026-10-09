@@ -188,10 +188,10 @@ class HabitatTopology:
         return None
 
     def find_path(self, start_pos: Vec2D, target_pos: Vec2D) -> List[Tuple[str, Vec2D]]:
-        """Compute surface waypoints from start_pos to target_pos using BFS/Dijkstra.
+        """Compute surface waypoints from start_pos to target_pos using Dijkstra shortest-path search.
 
         Returns a list of (surface_id, waypoint_position) tuples leading to target_pos.
-        If start and target are on the same surface, returns [(start_surf.id, target_pos)].
+        If start and target are on the same surface, returns [(start_surf.id, proj_target)].
         If unreachable, returns empty list.
         """
         start_surf = self.find_surface_at(start_pos)
@@ -200,42 +200,53 @@ class HabitatTopology:
         if not start_surf or not target_surf:
             return []
 
-        # Target projected onto target surface
+        proj_start = start_surf.project_point(start_pos)
         proj_target = target_surf.project_point(target_pos)
 
         if start_surf.id == target_surf.id:
             return [(start_surf.id, proj_target)]
 
-        # Dijkstra search over surface graph
         import heapq
 
-        # Priority queue entries: (cost, current_surf_id, path_tuples)
-        # path_tuples: list of (surface_id, waypoint_Vec2D)
-        start_proj = start_surf.project_point(start_pos)
-        queue: List[Tuple[float, str, List[Tuple[str, Vec2D]]]] = [
-            (0.0, start_surf.id, [])
+        counter = 0
+        queue: List[Tuple[float, int, str, Vec2D, List[Tuple[str, Vec2D]]]] = [
+            (0.0, counter, start_surf.id, proj_start, [])
         ]
-        visited: set[str] = set()
+        visited: Dict[Tuple[str, float, float], float] = {}
 
         while queue:
-            cost, current_id, path = heapq.heappop(queue)
-            if current_id in visited:
+            cost, _, current_id, curr_pos, path = heapq.heappop(queue)
+            state_key = (current_id, round(curr_pos.x, 3), round(curr_pos.y, 3))
+            if state_key in visited and visited[state_key] <= cost + 1e-6:
                 continue
-            visited.add(current_id)
+            visited[state_key] = cost
+
+            if current_id == target_surf.id and curr_pos.distance_to(proj_target) < 1e-4:
+                return path
 
             if current_id == target_surf.id:
-                # Reached target surface! Append final target point
-                return path + [(target_surf.id, proj_target)]
-
-            current_surf = self.surfaces[current_id]
-            curr_pos = path[-1][1] if path else start_proj
+                step_cost = curr_pos.distance_to(proj_target)
+                counter += 1
+                new_path = path + [(target_surf.id, proj_target)]
+                heapq.heappush(queue, (cost + step_cost, counter, target_surf.id, proj_target, new_path))
 
             for neighbor_id, junction_pos in self.adj.get(current_id, []):
-                if neighbor_id not in visited:
-                    # Cost is distance from curr_pos along surface to junction_pos
-                    step_cost = curr_pos.distance_to(junction_pos)
-                    new_path = path + [(current_id, junction_pos)]
-                    heapq.heappush(queue, (cost + step_cost, neighbor_id, new_path))
+                neighbor_surf = self.surfaces.get(neighbor_id)
+                if not neighbor_surf:
+                    continue
+                walk_cost = curr_pos.distance_to(junction_pos)
+                proj_j_neighbor = neighbor_surf.project_point(junction_pos)
+                trans_cost = junction_pos.distance_to(proj_j_neighbor)
+                total_step_cost = walk_cost + trans_cost
+                neighbor_key = (neighbor_id, round(proj_j_neighbor.x, 3), round(proj_j_neighbor.y, 3))
+                if neighbor_key in visited and visited[neighbor_key] <= cost + total_step_cost + 1e-6:
+                    continue
+                counter += 1
+                new_path = path + [(current_id, junction_pos)]
+                heapq.heappush(
+                    queue,
+                    (cost + total_step_cost, counter, neighbor_id, proj_j_neighbor, new_path)
+                )
 
         return []
 
@@ -353,11 +364,21 @@ def create_default_layered_topology(
         HabitatSurface(
             id="surf_nest",
             x_start=1.0,
-            x_end=7.0,
+            x_end=6.0,
             y_start=12.2,
             y_end=12.2,
             level=0,
             zone_id="nest_nook",
+        ),
+        HabitatSurface(
+            id="ramp_nest_main",
+            x_start=6.0,
+            x_end=7.0,
+            y_start=12.2,
+            y_end=12.5,
+            level=0,
+            zone_id="main_floor",
+            is_ramp=True,
         ),
         HabitatSurface(
             id="surf_main",
@@ -369,8 +390,18 @@ def create_default_layered_topology(
             zone_id="main_floor",
         ),
         HabitatSurface(
-            id="surf_alcove",
+            id="ramp_main_alcove",
             x_start=25.0,
+            x_end=26.0,
+            y_start=12.5,
+            y_end=12.2,
+            level=0,
+            zone_id="alcove",
+            is_ramp=True,
+        ),
+        HabitatSurface(
+            id="surf_alcove",
+            x_start=26.0,
             x_end=35.0,
             y_start=12.2,
             y_end=12.2,
@@ -381,11 +412,21 @@ def create_default_layered_topology(
         HabitatSurface(
             id="surf_nursery",
             x_start=2.0,
-            x_end=13.0,
+            x_end=12.0,
             y_start=8.0,
             y_end=8.0,
             level=1,
             zone_id="nursery",
+        ),
+        HabitatSurface(
+            id="ramp_nursery_bridge",
+            x_start=12.0,
+            x_end=13.0,
+            y_start=8.0,
+            y_end=7.6,
+            level=1,
+            zone_id="bridge",
+            is_ramp=True,
         ),
         HabitatSurface(
             id="surf_bridge",
@@ -415,7 +456,7 @@ def create_default_layered_topology(
             level=2,
             zone_id="garden",
         ),
-        # Ramps connecting levels
+        # Inter-level Ramps
         HabitatSurface(
             id="ramp_lower_mid_center",
             x_start=11.5,
@@ -459,11 +500,14 @@ def create_default_layered_topology(
     ]
 
     connectors = [
-        # Level 0 internal transitions
-        HabitatConnector("conn_nest_main", "surf_nest", "surf_main", 7.0, 12.35),
-        HabitatConnector("conn_main_alcove", "surf_main", "surf_alcove", 25.0, 12.35),
-        # Level 1 internal transition
-        HabitatConnector("conn_nursery_bridge", "surf_nursery", "surf_bridge", 13.0, 7.8),
+        # Level 0 transitions
+        HabitatConnector("conn_nest_main_a", "surf_nest", "ramp_nest_main", 6.0, 12.2),
+        HabitatConnector("conn_nest_main_b", "ramp_nest_main", "surf_main", 7.0, 12.5),
+        HabitatConnector("conn_main_alcove_a", "surf_main", "ramp_main_alcove", 25.0, 12.5),
+        HabitatConnector("conn_main_alcove_b", "ramp_main_alcove", "surf_alcove", 26.0, 12.2),
+        # Level 1 transitions
+        HabitatConnector("conn_nursery_bridge_a", "surf_nursery", "ramp_nursery_bridge", 12.0, 8.0),
+        HabitatConnector("conn_nursery_bridge_b", "ramp_nursery_bridge", "surf_bridge", 13.0, 7.6),
         # Ramps
         # 1. Center ramp: main_floor <-> nursery
         HabitatConnector("conn_ramp_c_lower", "surf_main", "ramp_lower_mid_center", 16.5, 12.5),

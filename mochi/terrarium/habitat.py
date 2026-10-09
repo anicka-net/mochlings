@@ -469,6 +469,11 @@ class TerrariumHabitat(ToyWorld):
 
     def clear_caretaker_interactions(self) -> None:
         """Clear all ongoing caretaker physical manipulations upon disconnect or focus loss."""
+        if self.held_entity_id and self.held_entity_id in self.entities:
+            if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and self.held_entity_id != "wandering_mote":
+                self.entities[self.held_entity_id].position = self.topology.settle_position(
+                    self.entities[self.held_entity_id].position
+                )
         self.held_entity_id = None
         self.is_caretaker_touching = False
         self.pointed_entity_id = None
@@ -648,12 +653,15 @@ class TerrariumHabitat(ToyWorld):
                 disp = target.position - self.creature_pos
                 push_dir = disp.normalized() if disp.norm() > 1e-6 else Vec2D(1.0, 0.0)
                 # Readable physical differences (Section 11)
-                if target.shape in (ShapeType.CIRCLE, ShapeType.STAR):
-                    push_dist = 1.2  # round toy / ball rolls farther
-                elif target.shape == ShapeType.SQUARE:
-                    push_dist = 0.5  # block / rock has heavier response
+                if self.profile == self.PROFILE_LAYERED_HABITAT:
+                    if target.shape in (ShapeType.CIRCLE, ShapeType.STAR):
+                        push_dist = 1.2  # round toy / ball rolls farther
+                    elif target.shape == ShapeType.SQUARE:
+                        push_dist = 0.5  # block / rock has heavier response
+                    else:
+                        push_dist = 0.8
                 else:
-                    push_dist = 0.8
+                    push_dist = 0.8  # Legacy flat_debug constant push distance
                 new_pos = target.position + push_dir * push_dist
                 if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and executed_action.target_id != "wandering_mote":
                     settled = self.topology.settle_position(new_pos)
@@ -708,50 +716,78 @@ class TerrariumHabitat(ToyWorld):
                         self.current_waypoint_idx = 0
 
                     if self.current_waypoints and self.current_waypoint_idx < len(self.current_waypoints):
-                        surf_id, wp_pos = self.current_waypoints[self.current_waypoint_idx]
-                        surf = self.topology.get_surface(surf_id)
-                        disp = wp_pos - self.creature_pos
-                        dist_to_wp = disp.norm()
+                        initial_pos = self.creature_pos
+                        remaining_budget = self.walk_speed * dt
+                        reached_target = False
 
-                        # Advance to next waypoint if reached intermediate junction
-                        at_junction = (
-                            dist_to_wp <= max(0.35, self.walk_speed * dt)
-                            or (
-                                abs(self.creature_pos.x - wp_pos.x) <= max(0.20, self.walk_speed * dt)
-                                and abs(self.creature_pos.y - wp_pos.y) <= 0.6
-                            )
-                        )
-                        if at_junction and self.current_waypoint_idx < len(self.current_waypoints) - 1:
-                            self.current_waypoint_idx += 1
+                        while remaining_budget > 1e-7 and self.current_waypoint_idx < len(self.current_waypoints):
+                            # Target contact check at current position
+                            if self.creature_pos.distance_to(target.position) <= self.contact_distance:
+                                self.motor_mode = "stopped"
+                                reached_target = True
+                                break
+
                             surf_id, wp_pos = self.current_waypoints[self.current_waypoint_idx]
                             surf = self.topology.get_surface(surf_id)
-                            if surf:
-                                cx = surf.clamp_x(self.creature_pos.x)
-                                cy = surf.get_y_at(cx)
-                                self.creature_pos = Vec2D(cx, cy)
+
                             disp = wp_pos - self.creature_pos
                             dist_to_wp = disp.norm()
 
-                        step_dist = min(self.walk_speed * dt, dist_to_wp)
-                        if step_dist > 1e-6 and dist_to_wp > 1e-6:
-                            step_vec = disp.normalized() * step_dist
-                            candidate_pos = self.creature_pos + step_vec
-                            if surf:
-                                cx = surf.clamp_x(candidate_pos.x)
-                                cy = surf.get_y_at(cx)
-                                new_pos = Vec2D(cx, cy)
+                            # If already at or past the waypoint (numerical tolerance)
+                            if dist_to_wp <= 1e-6:
+                                if self.current_waypoint_idx < len(self.current_waypoints) - 1:
+                                    self.current_waypoint_idx += 1
+                                    continue
+                                else:
+                                    self.motor_mode = "stopped"
+                                    reached_target = True
+                                    break
+
+                            if dist_to_wp <= remaining_budget:
+                                # Creature walks all the way to this waypoint within this physics step
+                                self.creature_pos = wp_pos
+                                if dist_to_wp > 1e-6:
+                                    self.creature_heading = math.atan2(disp.y, disp.x)
+                                remaining_budget -= dist_to_wp
+                                if self.current_waypoint_idx < len(self.current_waypoints) - 1:
+                                    self.current_waypoint_idx += 1
+                                    # Continue traversing to next waypoint with remaining budget
+                                else:
+                                    self.motor_mode = "stopped"
+                                    reached_target = True
+                                    break
                             else:
-                                new_pos = candidate_pos
-                            actual_disp = new_pos - self.creature_pos
-                            self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
-                            self.creature_pos = new_pos
-                            self.creature_heading = self.creature_pos.angle_to(wp_pos)
-                        else:
+                                # Spend all remaining budget towards wp_pos along the surface
+                                step_dir = disp.normalized()
+                                candidate_pos = self.creature_pos + step_dir * remaining_budget
+                                if surf:
+                                    cx = surf.clamp_x(candidate_pos.x)
+                                    cy = surf.get_y_at(cx)
+                                    clamped_cand = Vec2D(cx, cy)
+                                    # Bound Euclidean step length to remaining_budget
+                                    cand_step = self.creature_pos.distance_to(clamped_cand)
+                                    if cand_step > remaining_budget + 1e-7:
+                                        cdisp = clamped_cand - self.creature_pos
+                                        if cdisp.norm() > 1e-6:
+                                            clamped_cand = self.creature_pos + cdisp.normalized() * remaining_budget
+                                    self.creature_pos = clamped_cand
+                                else:
+                                    self.creature_pos = candidate_pos
+                                self.creature_heading = math.atan2(disp.y, disp.x)
+                                remaining_budget = 0.0
+                                break
+
+                        # Authoritative velocity calculated from total displacement across the step:
+                        actual_disp = self.creature_pos - initial_pos
+                        self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
+                        if reached_target or self.creature_pos.distance_to(target.position) <= self.contact_distance:
+                            self.motor_mode = "stopped"
                             self.motor_velocity = Vec2D(0.0, 0.0)
                     else:
                         self.motor_mode = "stopped"
                         self.motor_velocity = Vec2D(0.0, 0.0)
                 else:
+                    initial_pos = self.creature_pos
                     disp = target.position - self.creature_pos
                     self.creature_heading = self.creature_pos.angle_to(target.position)
                     step_dist = min(self.walk_speed * dt, dist - self.contact_distance)
@@ -759,7 +795,7 @@ class TerrariumHabitat(ToyWorld):
                     if step_dist > 1e-6 and dist > 1e-6:
                         step_vec = disp.normalized() * step_dist
                         self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
-                        self.motor_velocity = disp.normalized() * self.walk_speed
+                        self.motor_velocity = (self.creature_pos - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
                     else:
                         self.motor_mode = "stopped"
                         self.motor_velocity = Vec2D(0.0, 0.0)
@@ -771,18 +807,48 @@ class TerrariumHabitat(ToyWorld):
         elif self.motor_mode == "retreating" and self.motor_target_id:
             if self.motor_target_id in self.entities:
                 target = self.entities[self.motor_target_id]
+                initial_pos = self.creature_pos
+                budget = self.walk_speed * dt
                 if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
                     surf = self.topology.find_surface_at(self.creature_pos)
                     if surf:
-                        dx = 1.0 if self.creature_pos.x >= target.position.x else -1.0
-                        step_x = dx * self.walk_speed * dt
-                        new_x = surf.clamp_x(self.creature_pos.x + step_x)
-                        new_y = surf.get_y_at(new_x)
-                        new_pos = Vec2D(new_x, new_y)
-                        actual_disp = new_pos - self.creature_pos
-                        self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
-                        self.creature_pos = new_pos
-                        self.creature_heading = 0.0 if dx > 0 else math.pi
+                        surf_dx = surf.x_end - surf.x_start
+                        surf_dy = surf.y_end - surf.y_start
+                        surf_len = math.hypot(surf_dx, surf_dy)
+                        if surf_len > 1e-6:
+                            ux = surf_dx / surf_len
+                            uy = surf_dy / surf_len
+                            cand1 = Vec2D(self.creature_pos.x + ux * budget, self.creature_pos.y + uy * budget)
+                            cand2 = Vec2D(self.creature_pos.x - ux * budget, self.creature_pos.y - uy * budget)
+                            c1_x = surf.clamp_x(cand1.x)
+                            c1_y = surf.get_y_at(c1_x)
+                            p1 = Vec2D(c1_x, c1_y)
+                            c2_x = surf.clamp_x(cand2.x)
+                            c2_y = surf.get_y_at(c2_x)
+                            p2 = Vec2D(c2_x, c2_y)
+
+                            d1 = p1.distance_to(target.position)
+                            d2 = p2.distance_to(target.position)
+                            cur_dist = self.creature_pos.distance_to(target.position)
+
+                            best_p = p1 if d1 >= d2 else p2
+                            best_dist = max(d1, d2)
+
+                            if best_dist > cur_dist:
+                                actual_step = self.creature_pos.distance_to(best_p)
+                                if actual_step > budget + 1e-7:
+                                    step_dir = (best_p - self.creature_pos).normalized()
+                                    best_p = self.creature_pos + step_dir * budget
+                                self.creature_pos = best_p
+                                actual_disp = self.creature_pos - initial_pos
+                                self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
+                                if actual_disp.norm() > 1e-6:
+                                    self.creature_heading = math.atan2(actual_disp.y, actual_disp.x)
+                            else:
+                                self.motor_velocity = Vec2D(0.0, 0.0)
+                                self.motor_mode = "stopped"
+                        else:
+                            self.motor_velocity = Vec2D(0.0, 0.0)
                     else:
                         self.motor_velocity = Vec2D(0.0, 0.0)
                 else:
@@ -791,7 +857,7 @@ class TerrariumHabitat(ToyWorld):
                     if dist > 1e-6:
                         step_vec = disp.normalized() * (self.walk_speed * dt)
                         self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
-                        self.motor_velocity = disp.normalized() * self.walk_speed
+                        self.motor_velocity = (self.creature_pos - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
                     else:
                         self.motor_velocity = Vec2D(0.0, 0.0)
             else:
@@ -809,8 +875,12 @@ class TerrariumHabitat(ToyWorld):
             new_x = mote.position.x + self.mote_velocity.x * dt
             new_y = mote.position.y + self.mote_velocity.y * dt
             vx, vy = self.mote_velocity.x, self.mote_velocity.y
-            min_x, max_x = (2.0, self.width - 2.0)
-            min_y, max_y = (2.0, self.height - 2.0)
+            if self.profile == self.PROFILE_LAYERED_HABITAT:
+                min_x, max_x = (2.0, self.width - 2.0)
+                min_y, max_y = (2.0, self.height - 2.0)
+            else:
+                min_x, max_x = (1.0, self.width - 1.0)
+                min_y, max_y = (1.0, self.height - 1.0)
             if new_x <= min_x:
                 new_x = min_x
                 vx = abs(vx)

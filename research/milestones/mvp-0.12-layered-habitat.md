@@ -31,48 +31,78 @@ Inspired structurally by the multi-level side-view architecture of the classic *
 
 ## 2. Deterministic Habitat Topology Architecture
 
-The layered habitat geometry is defined deterministically in `mochi.terrarium.topology` as a typed topological graph (`HabitatTopology`) composed of zones, walk surfaces, and traversable ramp connectors:
+The layered habitat geometry is defined deterministically in `mochi.terrarium.topology` as a typed topological graph (`HabitatTopology`) composed of 2D zone bounding boxes, 1D traversable walk surfaces, and physically continuous ramp segments:
 
 ```
-Level 2 (y=3.5)  [Canopy Lookout]                  [Greenhouse Garden Terrace]
-                  x: [2.0, 14.0]                     x: [18.0, 34.0]
-                          \                         /
-                           \ (Ramp 2)     (Ramp 3) /
-                            \                     /
-Level 1 (y=8.0)         [Toy Nursery Shelf]  [Wooden Bridge]
-                         x: [6.0, 18.0]       x: [20.0, 32.0]
-                                  \           /
-                                   \ (Ramp 1)/ (Ramp 0)
-                                    \       /
-Level 0 (y=12.2) [Nest Nook]   [Common Floor]        [Quiet Alcove]
-                  x: [0.0, 8.0]  x: [8.0, 24.0]        x: [28.0, 36.0]
+Level 2 (Canopy/Garden):
+  [Canopy Lookout (y=4.0)]                    [Greenhouse Terrace (y=3.5)]
+       x: [3.0, 13.0]                                 x: [14.0, 31.0]
+              \                                             /
+  (ramp_upper_ \                                           / (ramp_mid_
+    mid_west)   \                                         /   upper_east)
+                 \                                       /
+Level 1 (Nursery/Bridge):
+         [Toy Nursery (y=8.0)] === [Wooden Bridge (y=7.6)]
+             x: [2.0, 12.0]     |      x: [13.0, 25.0]
+                   \            |             \
+       (ramp_lower_ \     (ramp_nursery_       \ (ramp_mid_
+        mid_center)  \       bridge)            \   lower_east)
+                      \                          \
+Level 0 (Floor):       \                          \
+  [Nest Nook (y=12.2)] === [Common Floor (y=12.5)] === [Quiet Alcove (y=12.2)]
+     x: [1.0, 6.0]               x: [7.0, 25.0]               x: [26.0, 35.0]
 ```
 
-### Topological Specifications
+### Distinction Between Zone Bounds and Walk Surfaces
 
-| Level | Zone ID | Zone Name | X Bounds (m) | Elevation Y (m) | Type / Purpose |
+To prevent ambiguity between 2D regional classifications and 1D walkable geometry, Project Mochi establishes two strictly separate concepts:
+
+1. **Zone Bounds (`HabitatZone`, 2D AABB):**
+   Axis-aligned bounding boxes $(x_{\min}, x_{\max}, y_{\min}, y_{\max})$ that partition the habitat into named biological and functional territories. Used for camera framing, regional presence classification, and debug inspection.
+2. **Walk Surfaces (`HabitatSurface`, 1D Segments):**
+   Continuous linear segments from $(x_{\text{start}}, y_{\text{start}})$ to $(x_{\text{end}}, y_{\text{end}})$ that Mochlings and entities physically occupy. Every junction $(x, y)$ between adjacent surfaces has identical start/end coordinates (zero vertical cliff), guaranteeing that physics integration spends arclength budgets continuously without teleports.
+
+### Authoritative Zone Bounds (AABB)
+
+| Level | Zone ID | Zone Name | X Range (m) | Y Range (m) | Functional Role |
 |---|---|---|---|---|---|
-| **0** | `nest_nook` | Nest Nook | [0.0, 8.0] | 12.2 | Primary bedding, resting, homeostatic recovery |
-| **0** | `common_floor` | Common Floor | [8.0, 24.0] | 12.2 | Central corridor, toy play, transit hub |
-| **0** | `quiet_alcove` | Quiet Alcove | [28.0, 36.0] | 12.2 | Inedible obstacle inspection, solitude |
-| **1** | `nursery_shelf` | Toy Nursery Shelf | [6.0, 18.0] | 8.0 | Elevated shelf, toy exploration |
-| **1** | `wooden_bridge` | Wooden Bridge | [20.0, 32.0] | 8.0 | Suspended walkway connecting upper ramps |
-| **2** | `canopy_lookout` | Canopy Lookout | [2.0, 14.0] | 3.5 | High vantage point, lookout platform |
-| **2** | `greenhouse_terrace` | Greenhouse Terrace | [18.0, 34.0] | 3.5 | Sweet food foraging, sunlight garden |
+| **0** | `nest_nook` | Nest Nook | [0.5, 7.0] | [10.0, 13.5] | Recessed nest, soft bedding, sleep recovery |
+| **0** | `main_floor` | Common Floor | [7.0, 25.0] | [10.0, 13.5] | Broad corridor, transit hub, mossy ground |
+| **0** | `alcove` | Quiet Alcove | [25.0, 35.5] | [10.0, 13.5] | Sheltered corner, obstacle investigation |
+| **1** | `nursery` | Toy Nursery | [1.5, 13.0] | [6.5, 9.5] | Middle ledge for blocks and toys |
+| **1** | `bridge` | Wooden Bridge | [13.0, 25.0] | [6.0, 9.0] | Suspended plank walkway spanning center |
+| **2** | `lookout` | Canopy Lookout | [2.0, 14.0] | [1.5, 5.5] | High canopy perch (West), ambient sun |
+| **2** | `garden` | Greenhouse Terrace | [14.0, 32.0] | [1.5, 5.5] | Elevated garden planters (East), sweet food |
 
-### Traversable Connectors (Ramps)
+### Authoritative Walk Surfaces (1D Line Segments)
 
-Ramps provide bidirectional physical connectivity between vertical tiers:
-- **Ramp 0 (`ramp_floor_to_bridge`):** Connects Common Floor (Level 0, x=22.0) to Wooden Bridge (Level 1, x=22.0).
-- **Ramp 1 (`ramp_nursery_to_floor`):** Connects Toy Nursery Shelf (Level 1, x=12.0) to Common Floor (Level 0, x=12.0).
-- **Ramp 2 (`ramp_canopy_to_nursery`):** Connects Canopy Lookout (Level 2, x=8.0) to Toy Nursery Shelf (Level 1, x=8.0).
-- **Ramp 3 (`ramp_bridge_to_greenhouse`):** Connects Wooden Bridge (Level 1, x=26.0) to Greenhouse Terrace (Level 2, x=26.0).
+| Surface ID | X Range (m) | Y Coordinates (m) | Type | Adjoining Transitions |
+|---|---|---|---|---|
+| `surf_nest` | [1.0, 6.0] | $y = 12.2$ | Flat surface | Junction with `ramp_nest_main` at (6.0, 12.2) |
+| `ramp_nest_main` | [6.0, 7.0] | $y: 12.2 \to 12.5$ | Transition ramp | Connects `surf_nest` (6.0, 12.2) to `surf_main` (7.0, 12.5) |
+| `surf_main` | [7.0, 25.0] | $y = 12.5$ | Flat surface | Junctions with `ramp_nest_main`, `ramp_main_alcove`, `ramp_lower_mid_center` |
+| `ramp_main_alcove` | [25.0, 26.0] | $y: 12.5 \to 12.2$ | Transition ramp | Connects `surf_main` (25.0, 12.5) to `surf_alcove` (26.0, 12.2) |
+| `surf_alcove` | [26.0, 35.0] | $y = 12.2$ | Flat surface | Junctions with `ramp_main_alcove`, `ramp_mid_lower_east` |
+| `surf_nursery` | [2.0, 12.0] | $y = 8.0$ | Flat surface | Junctions with `ramp_upper_mid_west`, `ramp_lower_mid_center`, `ramp_nursery_bridge` |
+| `ramp_nursery_bridge` | [12.0, 13.0] | $y: 8.0 \to 7.6$ | Transition ramp | Connects `surf_nursery` (12.0, 8.0) to `surf_bridge` (13.0, 7.6) |
+| `surf_bridge` | [13.0, 25.0] | $y = 7.6$ | Flat surface | Junctions with `ramp_nursery_bridge`, `ramp_mid_upper_east`, `ramp_mid_lower_east` |
+| `surf_lookout` | [3.0, 13.0] | $y = 4.0$ | Flat surface | Junction with `ramp_upper_mid_west` at (5.5, 4.0) |
+| `surf_garden` | [14.0, 31.0] | $y = 3.5$ | Flat surface | Junction with `ramp_mid_upper_east` at (25.5, 3.5) |
+
+### Traversable Inter-Level Ramps
+
+| Ramp ID | X Range (m) | Y Coordinates (m) | Connects Surfaces |
+|---|---|---|---|
+| `ramp_lower_mid_center` | [11.5, 16.5] | $y: 8.0 \to 12.5$ | `surf_nursery` (11.5, 8.0) $\longleftrightarrow$ `surf_main` (16.5, 12.5) |
+| `ramp_mid_lower_east` | [24.5, 29.0] | $y: 7.6 \to 12.2$ | `surf_bridge` (24.5, 7.6) $\longleftrightarrow$ `surf_alcove` (29.0, 12.2) |
+| `ramp_mid_upper_east` | [20.0, 25.5] | $y: 7.6 \to 3.5$ | `surf_bridge` (20.0, 7.6) $\longleftrightarrow$ `surf_garden` (25.5, 3.5) |
+| `ramp_upper_mid_west` | [2.5, 5.5] | $y: 8.0 \to 4.0$ | `surf_nursery` (2.5, 8.0) $\longleftrightarrow$ `surf_lookout` (5.5, 4.0) |
 
 ### Physical Surface Settling
 
 In the layered habitat profile:
-- Movable physical entities (`food`, `toy`, `obstacle`) settle onto the nearest valid surface beneath or adjacent to their position.
-- Caretaker drag-and-drop operations snap dropped objects onto valid surface ledges within physics bounds.
+- Movable physical entities (`food`, `toy`, `obstacle`) settle onto the nearest valid surface beneath or adjacent to their position via `topology.settle_position(pos)`.
+- Caretaker drag-and-drop operations, as well as socket disconnection during an active grab, settle dropped objects cleanly onto valid surfaces within bounds.
 - Non-draggable world fixtures (`nest`, `wandering_mote`) remain anchored to their functional definitions.
 
 ---
@@ -90,8 +120,12 @@ In the layered habitat:
 2. **Embodied Motor Translation:**
    - The brain proposes standard embodied action verbs (`APPROACH <target>`, `RETREAT <target>`, `LOOK`, `EAT`, `PUSH`, `WAIT`).
    - The physical embodiment subsystem (`TerrariumHabitat`) determines the physical path required to execute that motion across surfaces and ramps.
-   - If the target is on a different vertical tier, Dijkstra multi-surface pathfinding resolves the intermediate waypoints (e.g. walk across Level 0 → enter Ramp 0 → ascend to Level 1 → enter Ramp 3 → ascend to Level 2).
-   - Authoritative 20 Hz physics steps the creature smoothly along this trajectory at 0.8 m/s, strictly respecting ramp inclines and surface clamping.
+   - If the target is on a different vertical tier, exact state-based Dijkstra shortest-path search resolves the optimal intermediate waypoints (e.g. walk across Level 0 `surf_main` → enter `ramp_lower_mid_center` → ascend to Level 1 `surf_nursery` → traverse `ramp_nursery_bridge` to `surf_bridge` → enter `ramp_mid_upper_east` → ascend to Level 2 `surf_garden`).
+   - Authoritative 20 Hz physics steps the creature continuously along this trajectory at 0.8 m/s, strictly budgeting arclength traversal ($0.04$ m per $50$ ms step) with zero junction jumping.
+3. **Telemetry Boundary vs. Cognitive Observation Boundary:**
+   - The topology graph, surface segments, zone bounds, and motor waypoint route exist solely within `TerrariumHabitat` and `TerrariumTopology` in the physical embodiment engine.
+   - For visual inspection, this topological state is emitted over IPC in the client debug telemetry bundle and consumed by the Godot visualizer and F1 science HUD.
+   - It is strictly omitted and filtered out from the `Observation` dataclass, perceptual feature slots, working interaction state, and neural model tensor inputs. Tests in `tests/terrarium/test_layered_habitat.py::test_information_boundary_zero_topology_leakage` enforce this separation across all slot fields and observation attributes.
 
 ---
 
