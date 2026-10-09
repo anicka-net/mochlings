@@ -608,12 +608,15 @@ func _draw_layered_habitat() -> void:
 
 	# 3. Physical Walkable Surfaces & Ledges
 	# Level 0 Surfaces (y = 12.2 - 12.5)
-	_draw_surface_ledge(Vector2(1.0, 12.2), Vector2(7.0, 12.2), Color("#6B4F3A"), "surf_nest")
+	_draw_surface_ledge(Vector2(1.0, 12.2), Vector2(6.0, 12.2), Color("#6B4F3A"), "surf_nest")
+	_draw_transition_ramp(Vector2(6.0, 12.2), Vector2(7.0, 12.5), Color("#5E5547"))
 	_draw_surface_ledge(Vector2(7.0, 12.5), Vector2(25.0, 12.5), Color("#525B53"), "surf_main")
-	_draw_surface_ledge(Vector2(25.0, 12.2), Vector2(35.0, 12.2), Color("#474F49"), "surf_alcove")
+	_draw_transition_ramp(Vector2(25.0, 12.5), Vector2(26.0, 12.2), Color("#4D554E"))
+	_draw_surface_ledge(Vector2(26.0, 12.2), Vector2(35.0, 12.2), Color("#474F49"), "surf_alcove")
 
 	# Level 1 Surfaces (y = 7.6 - 8.0)
-	_draw_surface_ledge(Vector2(2.0, 8.0), Vector2(13.0, 8.0), Color("#8C6239"), "surf_nursery")
+	_draw_surface_ledge(Vector2(2.0, 8.0), Vector2(12.0, 8.0), Color("#8C6239"), "surf_nursery")
+	_draw_transition_ramp(Vector2(12.0, 8.0), Vector2(13.0, 7.6), Color("#8C5E32"))
 	_draw_bridge_ledge(Vector2(13.0, 7.6), Vector2(25.0, 7.6))
 
 	# Level 2 Surfaces (y = 3.5 - 4.0)
@@ -682,6 +685,28 @@ func _draw_surface_ledge(start_sim: Vector2, end_sim: Vector2, col: Color, s_id:
 			Vector2(bx - 2, by + 16),
 		])
 		draw_colored_polygon(bracket_poly, col.darkened(0.3))
+
+
+func _draw_transition_ramp(start_sim: Vector2, end_sim: Vector2, col: Color) -> void:
+	var p1 := _sim_to_screen(start_sim)
+	var p2 := _sim_to_screen(end_sim)
+	var ledge_thickness := 14.0
+
+	# Drop shadow under transition ramp
+	draw_line(p1 + Vector2(0, ledge_thickness + 2), p2 + Vector2(0, ledge_thickness + 2), Color(0, 0, 0, 0.35), 4.0)
+
+	# Main ramp plank connecting adjoining ledges
+	var poly := PackedVector2Array([
+		p1,
+		p2,
+		p2 + Vector2(0, ledge_thickness),
+		p1 + Vector2(0, ledge_thickness),
+	])
+	draw_colored_polygon(poly, col)
+	# Surface highlight edge
+	draw_line(p1, p2, col.lightened(0.35), 2.5)
+	# Bottom bevel line
+	draw_line(p1 + Vector2(0, ledge_thickness), p2 + Vector2(0, ledge_thickness), col.darkened(0.4), 2.0)
 
 
 func _draw_bridge_ledge(start_sim: Vector2, end_sim: Vector2) -> void:

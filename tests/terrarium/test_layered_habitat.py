@@ -425,3 +425,192 @@ def test_dijkstra_optimal_pathfinding():
     surface_sequence = [s for s, _ in path]
     assert "ramp_mid_upper_east" in surface_sequence
     assert "ramp_mid_lower_east" in surface_sequence
+
+
+def test_near_junction_goal_pathfinding_and_approach():
+    """Verify that targets situated near entry junctions have distinct search identities and remain reachable."""
+    topo = create_default_layered_topology()
+    start = Vec2D(3.0, 12.2)
+
+    # 1. Target just beyond surf_nest -> ramp_nest_main junction
+    target_ramp = Vec2D(6.0002, 12.20006)
+    path = topo.find_path(start, target_ramp)
+    assert len(path) == 2
+    assert path[0][0] == "surf_nest"
+    assert path[1][0] == "ramp_nest_main"
+    assert abs(path[1][1].x - target_ramp.x) < 1e-4
+    assert abs(path[1][1].y - target_ramp.y) < 1e-4
+
+    # 2. Target just before junction on surf_nest
+    target_surf = Vec2D(5.9998, 12.2)
+    path_surf = topo.find_path(start, target_surf)
+    assert len(path_surf) == 1
+    assert path_surf[0][0] == "surf_nest"
+
+    # 3. Target near ramp_nest_main -> surf_main junction
+    target_main = Vec2D(7.0002, 12.5)
+    path_main = topo.find_path(start, target_main)
+    assert len(path_main) == 3
+    assert path_main[-1][0] == "surf_main"
+
+    # 4. Motor execution test
+    hab = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    hab.creature_pos = start
+    hab.entities["green_herb"].position = target_ramp
+    status, _ = hab.apply_cognitive_action(Action(ActionVerb.APPROACH, "green_herb"))
+    assert status.status.value == "success"
+    assert hab.motor_mode == "walking"
+    hab.step_physics(0.05)
+    assert hab.creature_pos.x > start.x
+
+
+def test_save_preflight_rejects_corrupt_routes_and_aborts_atomically(tmp_path):
+    """Verify that malformed/incomplete format-1.3 route state raises loudly and leaves state unchanged."""
+    import random
+    import torch
+
+    class MockBrain:
+        def __init__(self):
+            self.checkpoint_identity = {"checkpoint_id": "test_ckpt"}
+            self.model_name = "mock_model"
+            self.ancestor_revision = "rev1"
+            self.memory_enabled = True
+            self.memory_min_similarity = 0.5
+            self.max_retrieved_memories = 5
+            self.supported_verbs = [ActionVerb.WAIT, ActionVerb.APPROACH]
+            class Context:
+                max_tokens = 32
+                token_ids = [1, 2, 3]
+            self.context = Context()
+            class Selector:
+                contact_threshold = 0.5
+                reach_distance = 1.0
+                p_base = 0.1
+                w_curiosity = 1.0
+                w_hunger = 1.0
+                w_harmful = 1.0
+                p_max = 0.9
+                rng = random.Random(42)
+            self.action_selector = Selector()
+        def get_ancestor_hash(self):
+            return "hash123"
+
+    hab = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    bank = EngramMemoryBank()
+    app = MochlingAppearance()
+    brain = MockBrain()
+
+    # Set active route
+    hab.apply_cognitive_action(Action(ActionVerb.APPROACH, "green_herb"))
+    for _ in range(5):
+        hab.step_physics(0.05)
+    assert len(hab.current_waypoints) > 0
+
+    valid_bundle = TerrariumSaveManager.save_to_dict(
+        habitat=hab,
+        memory_bank=bank,
+        appearance=app,
+        checkpoint_id="test_ckpt",
+        brain=brain,
+        simulation_time=0.25,
+        speed_multiplier=1.0,
+        time_since_last_cognition=0.1,
+    )
+
+    cases = {
+        "unknown_surface": (
+            lambda b: b["creature"]["current_waypoints"][0].__setitem__(0, "missing_surface"),
+            "Unknown surface ID",
+        ),
+        "impossible_index": (
+            lambda b: b["creature"].__setitem__("current_waypoint_idx", 999),
+            "out of bounds",
+        ),
+        "waypoint_off_its_surface": (
+            lambda b: b["creature"]["current_waypoints"][0].__setitem__(1, [4.5, 0.5]),
+            "does not lie on surface",
+        ),
+        "nonfinite_coordinate": (
+            lambda b: b["creature"]["current_waypoints"][0].__setitem__(1, ["Infinity", 12.2]),
+            "Non-finite coordinate",
+        ),
+        "missing_1_3_route_field": (
+            lambda b: b["creature"].pop("current_waypoints"),
+            "requires 'current_waypoints'",
+        ),
+        "missing_1_3_profile_field": (
+            lambda b: b["habitat_configuration"].pop("habitat_profile"),
+            "requires 'habitat_profile'",
+        ),
+    }
+
+    for case_name, (mutator, err_snippet) in cases.items():
+        bundle = copy.deepcopy(valid_bundle)
+        mutator(bundle)
+
+        target_hab = copy.deepcopy(hab)
+        target_bank = copy.deepcopy(bank)
+        target_brain = copy.deepcopy(brain)
+        py_rng_before = random.getstate()
+        torch_rng_before = torch.get_rng_state()
+
+        with pytest.raises(ValueError, match=err_snippet):
+            TerrariumSaveManager.restore_from_dict(
+                bundle,
+                habitat=target_hab,
+                memory_bank=target_bank,
+                brain=target_brain,
+            )
+
+        # Assert atomic rollback: destination state completely untouched
+        assert target_hab.creature_pos.x == hab.creature_pos.x
+        assert target_hab.creature_pos.y == hab.creature_pos.y
+        assert target_hab.tick == hab.tick
+        assert target_hab.motor_mode == hab.motor_mode
+        assert target_hab.current_waypoint_idx == hab.current_waypoint_idx
+        assert len(target_hab.current_waypoints) == len(hab.current_waypoints)
+        assert len(target_bank.engrams) == len(bank.engrams)
+        assert target_brain.context.token_ids == brain.context.token_ids
+        assert random.getstate() == py_rng_before
+        assert torch.equal(torch.get_rng_state(), torch_rng_before)
+
+
+def test_visualizer_ledge_and_ramp_parity_with_topology():
+    """Verify that terrarium_view.gd rendered surfaces and transition ramps match topology.py exactly."""
+    import re
+    gd_path = Path(__file__).resolve().parent.parent.parent / "terrarium" / "scripts" / "terrarium_view.gd"
+    assert gd_path.exists(), f"Could not find {gd_path}"
+    content = gd_path.read_text(encoding="utf-8")
+
+    topo = create_default_layered_topology()
+
+    # Verify ledges
+    ledge_matches = re.findall(
+        r'_draw_surface_ledge\(Vector2\(([\d.]+),\s*([\d.]+)\),\s*Vector2\(([\d.]+),\s*([\d.]+)\),\s*Color\("[^"]+"\),\s*"([^"]+)"\)',
+        content,
+    )
+    drawn_ledges = {
+        sid: (float(x1), float(y1), float(x2), float(y2))
+        for x1, y1, x2, y2, sid in ledge_matches
+    }
+
+    for sid, (x1, y1, x2, y2) in drawn_ledges.items():
+        assert sid in topo.surfaces, f"Visualizer draws unknown surface {sid}"
+        surf = topo.surfaces[sid]
+        assert (surf.x_start, surf.y_start, surf.x_end, surf.y_end) == (x1, y1, x2, y2), (
+            f"Ledge {sid} geometry mismatch: visualizer=({x1}, {y1}, {x2}, {y2}), topology=({surf.x_start}, {surf.y_start}, {surf.x_end}, {surf.y_end})"
+        )
+
+    # Verify transition ramps
+    ramp_matches = re.findall(
+        r'_draw_transition_ramp\(Vector2\(([\d.]+),\s*([\d.]+)\),\s*Vector2\(([\d.]+),\s*([\d.]+)\),\s*Color\("[^"]+"\)\)',
+        content,
+    )
+    drawn_ramps = [(float(x1), float(y1), float(x2), float(y2)) for x1, y1, x2, y2 in ramp_matches]
+    expected_transition_ramps = [
+        (6.0, 12.2, 7.0, 12.5),  # ramp_nest_main
+        (25.0, 12.5, 26.0, 12.2),  # ramp_main_alcove
+        (12.0, 8.0, 13.0, 7.6),  # ramp_nursery_bridge
+    ]
+    assert drawn_ramps == expected_transition_ramps, f"Transition ramps mismatch: {drawn_ramps} != {expected_transition_ramps}"
+
