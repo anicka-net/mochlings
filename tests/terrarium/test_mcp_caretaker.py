@@ -114,3 +114,17 @@ def test_backend_error_is_not_mistaken_for_success(monkeypatch):
 def test_loopback_only():
     with pytest.raises(ValueError, match="loopback"):
         CaretakerIPC(host="0.0.0.0")
+
+def test_mcp_v2_tool_registration_if_installed():
+    """Verify actual SDK registration when the optional extra is installed."""
+    pytest.importorskip("mcp.server")
+    import asyncio
+    from mochi.terrarium.mcp_bridge import create_server
+
+    server = create_server(CaretakerIPC())
+    names = {tool.name for tool in asyncio.run(server.list_tools())}
+    assert names == {
+        "play_observe", "play_point", "play_touch", "play_drag",
+        "play_spawn", "play_say", "play_pause", "play_step",
+        "play_reset", "science_inspect",
+    }
