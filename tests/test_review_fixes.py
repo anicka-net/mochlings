@@ -705,7 +705,7 @@ def test_historical_load_invalidates_verified_identity(tmp_path):
     assert prov["schema"] == "historical-5verb"
     assert "verb_head:5to6" in prov["migrations_applied"]
     assert "memory_projector:23to24" in prov["migrations_applied"]
-    assert set(prov["modules_from_seeded_init"]) == {"caretaker_projector", "working_projector", "speech_query_embed", "speech_body_query", "speech_start_head", "speech_readout", "speech_readout_conditioner"}
+    assert set(prov["modules_from_seeded_init"]) == {"caretaker_projector", "working_projector", "speech_query_embed", "speech_body_query", "speech_start_head", "speech_readout", "speech_readout_conditioner", "speech_body_conditioner"}
     assert len(prov["source_sha256"]) == 64
 
 

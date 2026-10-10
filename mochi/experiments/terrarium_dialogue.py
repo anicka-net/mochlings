@@ -294,6 +294,7 @@ def main():
     parser.add_argument('--epochs',type=int,default=20)
     parser.add_argument('--readout',action='store_true',help='Train only the residual speech decoder on cached frozen features')
     parser.add_argument('--sensory-readout',action='store_true',help='Also train the direct unprivileged observation conditioner')
+    parser.add_argument('--body-readout',action='store_true',help='Also train the nonlinear numerical body conditioner')
     parser.add_argument('--augment-questions',action='store_true',help='Train question contrasts at identical snapshots and varied dialogue positions')
     parser.add_argument('--text-query',action='store_true',help='Decode from native final dialogue token rather than the virtual speech query')
     parser.add_argument('--fresh-readout',action='store_true',help='Initialize a fresh decoder while retaining all frozen parent inputs')
@@ -306,7 +307,7 @@ def main():
     args=parser.parse_args()
     if args.mode == 'train' and args.split != 'development':
         parser.error('Training may evaluate development only; reserved episodes are a separate final check')
-    if (args.sensory_readout or args.text_query or args.fresh_readout) and not args.readout:
+    if (args.sensory_readout or args.body_readout or args.text_query or args.fresh_readout) and not args.readout:
         parser.error('Decoder options require --readout')
     if args.seed_offset < 0 or (args.seed_offset and args.mode != 'prepare'):
         parser.error('--seed-offset must be nonnegative and applies only to prepare')
@@ -355,11 +356,15 @@ def main():
             brain.speech_readout[2].weight.data.zero_()
             brain.speech_readout[2].bias.data.zero_()
             brain.speech_readout_conditioner.weight.data.zero_()
+            brain.speech_body_conditioner[2].weight.data.zero_()
+            brain.speech_body_conditioner[2].bias.data.zero_()
         brain.speech_readout.requires_grad_(True)
         brain.speech_readout.enabled.fill_(True)
         brain.speech_readout.use_text_query.fill_(args.text_query)
         if args.sensory_readout:
             brain.speech_readout_conditioner.requires_grad_(True)
+        if args.body_readout:
+            brain.speech_body_conditioner.requires_grad_(True)
     else:
         brain.speech_query_embed.requires_grad_(True)
         brain.speech_body_query.requires_grad_(True)
@@ -374,6 +379,7 @@ def main():
         'lr':args.learning_rate,'batch':128 if args.readout else 12,
         'trainable':'speech readout only' if args.readout else 'speech query + body query',
         'sensory_conditioner':args.sensory_readout,'question_contrasts':args.augment_questions,
+        'body_conditioner':args.body_readout,
         'use_text_query':args.text_query,'fresh_readout':args.fresh_readout,
         'effective_trainable_parameters':sum(p.numel() for p in brain.parameters() if p.requires_grad),
         'source_sha256':sha256_file(Path(__file__))})
