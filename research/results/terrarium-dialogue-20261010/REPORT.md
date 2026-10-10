@@ -42,6 +42,7 @@ reserved worlds, seeds 16000–16047, have not been evaluated.
 | Live tokenization parity/contextual Why | 62/120 | 4/24 |
 | Native final-text query, fresh decoder | 76/120 | 5/24 |
 | Stronger constant learning rate, same cache | 50/120 | 0/24 |
+| Nonlinear numerical body encoder | 88/120 | 9/24 |
 
 The query result used the original matcher. A subsequently verified greeting
 alias (`Hiya`) raises it to 31/120, still zero complete episodes. Keep the
@@ -62,14 +63,17 @@ greetings pass. This is a question/history and body-answer reliability failure,
 not a failure to produce a greeting token. The stronger constant-rate pass degraded results to 50/120 turns. Exact
 teacher-forced training response fit in the better native checkpoint is only
 10,437/11,854 (88.05%), including about 75–77% body answers despite 97.33% token
-accuracy. A new 1,168-parameter nonlinear body encoder is being tested in the
-speech branch using the same verified frozen cache. No reserved evaluation has
+accuracy. The 1,168-parameter nonlinear body encoder improves to 88/120 turns and 9/24
+complete exchanges but still fails acceptance, including 20/24 greetings.
+A speech-only rank-8 QKV correction on the last two transformer layers is now
+being tested; the ancestral weights remain frozen and corrections are gated
+out of raw-language and motor forwards. No reserved evaluation has
 occurred. The native path’s first attempt failed before training
 because query removal occurred after embedding concatenation. The fix is exercised by a native-prefix parity test.
 
 ## Verification and promotion status
 
-Full CPU suite: **334 passed, 4 expected failures**, 76.13 seconds. Tests cover
+Full CPU suite: **336 passed, 4 expected failures**, 80.88 seconds. Tests cover
 motor and raw-language isolation, strict checkpoint loading, old-checkpoint
 compatibility, unprivileged feature boundaries, generated-history replay,
 chunk-tokenization parity and cached-loss/gradient parity. Wisdom Care Stage A

@@ -191,6 +191,7 @@ def flatten(brain, episodes, augment=False):
             question_ids=brain.tokenizer.encode(f"Caretaker: {turn['question']}\nMochi:",add_special_tokens=False)
             ids = (history_ids + question_ids)[-brain.context.max_tokens:]
             row={'seed':ep['seed'], 'observation':Observation.from_dict(turn['observation']),
+                         'kind':turn['kind'],
                          'memories':[Engram.from_dict(m) for m in turn['memories']],
                          'text':brain.tokenizer.decode(ids,clean_up_tokenization_spaces=False),
                          'text_ids':ids,
@@ -211,7 +212,7 @@ def flatten(brain, episodes, augment=False):
                 basic['why']='Why what?';questions['why']='Why?'
                 for kind,target in basic.items():
                     prompt=f"Caretaker: {questions[kind]}\nMochi:"
-                    rows.append({**row,'text':prompt,'text_ids':brain.tokenizer.encode(prompt,add_special_tokens=False),'target':target})
+                    rows.append({**row,'kind':kind,'text':prompt,'text_ids':brain.tokenizer.encode(prompt,add_special_tokens=False),'target':target})
                 if turn['kind']!='why':
                     rows.append({**row,'text':f"Caretaker: {turn['question']}\nMochi:",'text_ids':question_ids})
             history = text + f" {turn['target']}\n"

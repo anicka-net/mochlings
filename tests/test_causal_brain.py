@@ -496,3 +496,72 @@ def test_nonlinear_body_conditioner_affects_speech_only_and_old_load_zeros_it(tm
     assert torch.count_nonzero(brain.speech_body_conditioner[2].weight) == 0
     assert torch.count_nonzero(brain.speech_body_conditioner[2].bias) == 0
     assert torch.equal(before, brain.speech_logits(hidden, features))
+
+
+def test_attention_adapters_are_speech_only_differentiable_and_hooks_restore(tmp_path):
+    brain = get_tiny_test_causal_brain()
+    ids = torch.tensor([[10, 11, 12]])
+    kwargs = {'input_ids': ids}
+    batch = brain.encoder.encode([Observation(body_state=BodyState(hunger=.8))])
+    motor = brain.forward_prefix_and_text(batch)
+    raw = brain.model(ids).logits.detach().clone()
+    before = brain.forward_speech_hidden(**kwargs).detach().clone()
+    for p in brain.parameters():
+        p.requires_grad_(False)
+    brain.speech_attention_adapters.requires_grad_(True)
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_attention_adapters.enabled.fill_(True)
+    assert torch.equal(before, brain.forward_speech_hidden(**kwargs))
+    older = tmp_path / 'older.pt'
+    brain.save_bridge_checkpoint(older)
+    payload = torch.load(older, weights_only=True)
+    payload.pop('speech_attention_adapters')
+    torch.save(payload, older)
+    with torch.no_grad():
+        for adapter in brain.speech_attention_adapters:
+            adapter[1].weight.normal_(std=.02)
+    speech = brain.forward_speech_hidden(**kwargs)
+    assert not torch.equal(before, speech)
+    speech[..., 0].sum().backward()
+    assert any(p.grad is not None and torch.count_nonzero(p.grad) for p in brain.speech_attention_adapters.parameters())
+    assert all(p.grad is None for p in brain.model.parameters())
+    assert all(torch.equal(a, b) for a, b in zip(motor, brain.forward_prefix_and_text(batch)))
+    assert torch.equal(raw, brain.model(ids).logits)
+    layers = brain.model.base_model.h[-len(brain.speech_attention_adapters):]
+    assert all(not layer.attn.c_attn._forward_hooks for layer in layers)
+    from unittest.mock import patch
+    with patch.object(brain.model.base_model, 'forward', side_effect=RuntimeError('test failure')):
+        with pytest.raises(RuntimeError, match='test failure'):
+            brain.forward_speech_hidden(**kwargs)
+    assert all(not layer.attn.c_attn._forward_hooks for layer in layers)
+    current = tmp_path / 'current.pt'
+    brain.save_bridge_checkpoint(current)
+    brain.load_bridge_checkpoint(current)
+    assert torch.equal(speech.detach(), brain.forward_speech_hidden(**kwargs))
+    brain.load_bridge_checkpoint(older)
+    assert not bool(brain.speech_attention_adapters.enabled)
+    assert torch.equal(before, brain.forward_speech_hidden(**kwargs))
+
+
+def test_attention_adapter_context_does_not_leak_to_concurrent_raw_forward():
+    from concurrent.futures import ThreadPoolExecutor
+    from unittest.mock import patch
+    brain = get_tiny_test_causal_brain()
+    ids = torch.tensor([[10, 11, 12]])
+    original = brain.model.base_model.forward
+    raw = original(input_ids=ids).last_hidden_state.detach().clone()
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_attention_adapters.enabled.fill_(True)
+        for adapter in brain.speech_attention_adapters:
+            adapter[1].weight.normal_(std=.02)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        def checked_forward(**kwargs):
+            concurrent = pool.submit(lambda: original(input_ids=ids).last_hidden_state).result()
+            assert torch.equal(raw, concurrent)
+            return original(**kwargs)
+        with patch.object(brain.model.base_model, 'forward', side_effect=checked_forward):
+            speech = brain.forward_speech_hidden(input_ids=ids)
+    assert not torch.equal(raw, speech)
+    assert torch.equal(raw, original(input_ids=ids).last_hidden_state)

@@ -159,6 +159,28 @@
       "all_non_speech_parameters_exact": true,
       "plain_language_exact": true,
       "checkpoint_sha256": "062d3c3d24b832401c5d756773a96b517adc05abf6c6a490ec0e30a1a37e09de"
+    },
+    {
+      "run": "terrarium-dialogue-readout-v7-20261010",
+      "turn_rate": 0.7333333333333333,
+      "episode_rate": 0.375,
+      "by_kind": {
+        "clarify": 0.875,
+        "greeting": 0.8333333333333334,
+        "happened": 1.0,
+        "hungry": 0.7,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.3333333333333333,
+        "state": 0.7894736842105263,
+        "thanks": 0.5,
+        "tried": 1.0,
+        "why": 0.5
+      },
+      "mean_turn_seconds": 0.21438328546549504,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "checkpoint_sha256": "53cbe5c7651b1b7146bd0446449398d67d96351d45052796d4649011bcc87c5e"
     }
   ],
   "reserved_seeds": [
@@ -167,9 +189,9 @@
   ],
   "reserved_evaluated": false,
   "tests": {
-    "passed": 334,
+    "passed": 336,
     "xfailed": 4,
-    "seconds": 76.13
+    "seconds": 80.88
   },
   "stage_a_frozen_files_verified": 45,
   "v5b-first-question": {
