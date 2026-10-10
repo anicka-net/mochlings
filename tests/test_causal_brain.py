@@ -596,3 +596,38 @@ def test_actual_utterance_features_are_ordered_speech_only_and_old_load_zeros(tm
     brain.load_bridge_checkpoint(old)
     assert torch.count_nonzero(brain.speech_utterance_conditioner.weight)==0
     assert torch.equal(before,brain.speech_logits(h,sensory,spoken[:1]))
+
+
+def test_care_body_features_are_optional_speech_only_and_checkpointed(tmp_path):
+    import pytest
+    brain=get_tiny_test_causal_brain()
+    batch=brain.encoder.encode([Observation(body_state=BodyState(hunger=.65,fatigue=.84))])
+    features=brain.speech_features(batch);hidden=torch.randn(1,brain.d_model)
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_readout[2].weight.normal_(std=.01)
+        brain.speech_body_conditioner[2].weight.normal_(std=.02)
+    motor=brain.forward_prefix_and_text(batch)
+    original=brain.speech_logits(hidden,features)
+    with torch.no_grad(): brain.speech_start_head[0].bias.add_(2)
+    assert torch.equal(original,brain.speech_logits(hidden,features))
+    legacy=tmp_path/'legacy.pt';brain.save_bridge_checkpoint(legacy)
+    payload=torch.load(legacy,weights_only=True)
+    payload['speech_readout'].pop('use_care_body_features');torch.save(payload,legacy)
+    brain.speech_readout.use_care_body_features.fill_(True)
+    spoken=brain.speech_logits(hidden,features)
+    assert not torch.equal(original,spoken)
+    assert all(torch.equal(a,b) for a,b in zip(motor,brain.forward_prefix_and_text(batch)))
+    modern=tmp_path/'modern.pt';brain.save_bridge_checkpoint(modern)
+    brain.load_bridge_checkpoint(legacy)
+    assert not bool(brain.speech_readout.use_care_body_features)
+    assert torch.equal(original,brain.speech_logits(hidden,features))
+    brain.load_bridge_checkpoint(modern)
+    assert bool(brain.speech_readout.use_care_body_features)
+    assert torch.equal(spoken,brain.speech_logits(hidden,features))
+    bad=torch.load(modern,weights_only=True);bad.pop('speech_start_head')
+    path=tmp_path/'bad.pt';torch.save(bad,path)
+    before={k:v.clone() for k,v in brain.state_dict().items()}
+    with pytest.raises(ValueError,match='require the body classifier'):
+        brain.load_bridge_checkpoint(path)
+    assert all(torch.equal(v,brain.state_dict()[k]) for k,v in before.items())

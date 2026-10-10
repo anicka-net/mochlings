@@ -164,6 +164,7 @@ def main():
     parser.add_argument('--focus-contrast-token', action='store_true')
     parser.add_argument('--factorial-body-pairs', action='store_true')
     parser.add_argument('--recovery-world-count', type=int, default=0)
+    parser.add_argument('--care-body-features', action='store_true')
     args = parser.parse_args()
     if args.steps < 2 or args.steps % 2:
         parser.error('--steps must be a positive even integer >=2')
@@ -195,6 +196,7 @@ def main():
         'contrast_token_loss_weight': .5 if args.focus_contrast_token else 0,
         'factorial_body_pairs': args.factorial_body_pairs,
         'recovery_world_count': args.recovery_world_count,
+        'care_body_features': args.care_body_features or bool(brain.speech_readout.use_care_body_features),
         'recovery_sampling': '8 own-history +8 original responses; retain8completebodypairs' if args.recovery_world_count else None,
         'learning_rates': {'numeric_body': .003, 'decoder': .0003, 'words': .0001},
         'schedule': 'cosine to .00005', 'development_checks': checks,
@@ -226,6 +228,8 @@ def main():
     for module in [brain.speech_readout, brain.speech_readout_conditioner,
                    brain.speech_body_conditioner, brain.speech_utterance_conditioner]:
         module.requires_grad_(True)
+    if args.care_body_features or bool(brain.speech_readout.use_care_body_features):
+        brain.speech_body_conditioner[0].requires_grad_(False)
     frozen = {n: p.detach().clone() for n, p in brain.named_parameters() if not p.requires_grad}
     plain = language_loss(brain)
     previous_cache = parent.parent / 'paired-cache.pt'
@@ -279,6 +283,27 @@ def main():
     pair_groups = defaultdict(list)
     for i in range(0, len(pairs), 2):
         pair_groups[pairs[i]['kind']].append(i)
+    if args.care_body_features and not bool(brain.speech_readout.use_care_body_features):
+        care = Path('runs/terrarium-care-20261010-v3/candidate.pt')
+        assert sha256_file(care) == 'fabd48124a18aa1883ea335fbe228a6d0f16c875a47fef297efde20b651dd017'
+        original = torch.load(care, map_location='cpu', weights_only=True)['speech_start_head']
+        for key, value in brain.speech_start_head.named_parameters():
+            assert torch.equal(value, original[key]), key
+        with torch.no_grad():
+            bodies = cache['sensory'][:, :4]
+            previous = brain.speech_body_conditioner(bodies)
+            learned = brain.speech_start_head[1](brain.speech_start_head[0](bodies))
+            design = torch.cat([learned, torch.ones(len(learned), 1)], dim=-1)
+            solution = torch.linalg.lstsq(design, previous, rcond=1e-4, driver='gelsd').solution
+            assert torch.isfinite(solution).all()
+            brain.speech_body_conditioner[2].weight.copy_(solution[:-1].T)
+            brain.speech_body_conditioner[2].bias.copy_(solution[-1])
+            brain.speech_readout.use_care_body_features.fill_(True)
+            write_json(out / 'body-feature-initialization.json', {
+                'source_checkpoint_sha256': sha256_file(care), 'classifier_parameters_exact': True,
+                'initializer': 'least squares to parent conditioner on training bodies only; rcond1e-4',
+                'mse': F.mse_loss(design @ solution, previous).item(),
+                'trainable_parameters': sum(p.numel() for p in brain.parameters() if p.requires_grad)})
     write_json(out / 'fit-before.json', fit(brain, cache, rows, indices))
     opt = torch.optim.AdamW([
         {'params': list(brain.speech_readout_conditioner.parameters()) + list(brain.speech_body_conditioner.parameters()), 'lr': .003},
@@ -321,7 +346,8 @@ def main():
             brain.save_bridge_checkpoint(path, extra_meta={'parent_sha256': args.parent_sha256,
                 'paired_body_steps': step, 'focus_contrast_token': args.focus_contrast_token,
                 'factorial_body_pairs': args.factorial_body_pairs,
-                'recovery_world_count': args.recovery_world_count})
+                'recovery_world_count': args.recovery_world_count,
+                'care_body_features': bool(brain.speech_readout.use_care_body_features)})
             transcript = evaluate(brain, dev)
             result = metrics(transcript)
             write_json(out / f'development-{step}.json', {'metrics': result, 'transcripts': transcript})

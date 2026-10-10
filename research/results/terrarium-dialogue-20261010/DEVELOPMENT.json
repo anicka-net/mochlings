@@ -342,6 +342,29 @@
       "checkpoint_sha256": "15c290e7c049b75083347ad2e94a50592ba5a373a26161f9643ad40f67a8e867",
       "all_non_speech_parameters_exact": true,
       "plain_language_exact": true
+    },
+    {
+      "run": "terrarium-dialogue-own-history-20261011",
+      "turn_rate": 0.9416666666666667,
+      "episode_rate": 0.7083333333333334,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 0.7894736842105263,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.8125
+      },
+      "mean_turn_seconds": 0.4473458776754948,
+      "selected_step": "step-2000.pt",
+      "checkpoint_sha256": "852645a784d356652889908e9dac478836b9b36dbe7d75f6e374126d140f767b",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true
     }
   ],
   "reserved_seeds": [
@@ -350,9 +373,9 @@
   ],
   "reserved_evaluated": false,
   "tests": {
-    "passed": 341,
+    "passed": 343,
     "xfailed": 4,
-    "seconds": 76.06
+    "seconds": 90.63
   },
   "stage_a_frozen_files_verified": 45,
   "v5b-first-question": {
@@ -855,5 +878,55 @@
       2,
       2
     ]
+  },
+  "own_history_fit": {
+    "all": {
+      "correct": 14363,
+      "total": 14734
+    },
+    "hungry": {
+      "correct": 1769,
+      "total": 1797
+    },
+    "sleepy": {
+      "correct": 1481,
+      "total": 1590
+    },
+    "state": {
+      "correct": 2126,
+      "total": 2247
+    },
+    "need": {
+      "correct": 1739,
+      "total": 1834
+    },
+    "thanks": {
+      "correct": 239,
+      "total": 239
+    },
+    "greeting": {
+      "correct": 1495,
+      "total": 1495
+    },
+    "see": {
+      "correct": 1957,
+      "total": 1958
+    },
+    "why": {
+      "correct": 1241,
+      "total": 1258
+    },
+    "clarify": {
+      "correct": 242,
+      "total": 242
+    },
+    "tried": {
+      "correct": 1040,
+      "total": 1040
+    },
+    "happened": {
+      "correct": 1034,
+      "total": 1034
+    }
   }
 }
