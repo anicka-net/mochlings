@@ -176,3 +176,81 @@ A checkpointed boolean defaultsfalse for old checkpoints. Strict loading rejects
 feature mode without its classifier/conditioner, before mutation. Focused67tests
 pass11.85s; full343passed4xfail90.63s. State19/19 numerical control supports
 trying this representation, not a claim that reuse will improve conversation.
+
+
+The frozen hidden-feature follow-up selected4000steps (SHA6933a3393a7453f6d4b4ae2e14582cdca1e7cedbdae6cedf94d6af1c1d73b561):114/120turns,18/24episodes;
+state16/19,Why13/16,all other kinds perfect. Non-speech parameters and all28raw
+ancestral losses remain exact. It failed the complete-conversation gate. Six
+failed word comparisons in its saved generated histories were decomposed into
+raw LM projection and trained correction: all six raw pairwise margins favored
+the expected word, and the correction reversed them toward sleepy. This rules
+out raw logits overpowering a correct correction on these selected cases; it
+does not establish raw-LM grounding or full-vocabulary accuracy. Diagnostic and
+its source are preserved under /var/tmp/mochlings-dialogue-20261010.
+
+The categorical follow-up uses the existing frozen neural care classifier's
+predicted class (onehot3), all4rawdrives and9paddingzeros in the existing16→64
+speech projection. No simulator answer labels, intent parser, forced replies or
+new parameters. It follows the classifier prediction even when that prediction
+contradicts an oracle threshold (tested). The original classifier is unchanged.
+It starts from the hidden-feature candidate and repeats the4000step schedule,
+full factorial body pairs, original rehearsal and freshly collected own-history
+recovery. Therefore improvement is a continuation result, not an isolated causal
+comparison of representations. Effective trainables141632; LS initialization on
+training bodies only has MSE.05273813.
+
+Selected4000step SHA45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84:
+118/120turns,22/24complete exchanges; greeting24/24,state19/19,Why14/16,
+all other kinds perfect. First-question control240/240,including144/144greetings.
+WarmHi after five turns24/24; full six-turn exchanges142/144turns,22/24episodes.
+All frozen non-speech parameters and raw28ancestral losses exact. Focused68tests
+pass6.31s; CPU344passed4xfail59.08s. Codea47ae2b is local only. Source snapshots
+match prospective plan hashes. Frozen manifestcategories-validation-manifest.json
+records checkpoint/code/data/scoring hashes before opening reserved48episodes.
+Reserved, fresh care and real Godot checks are active; no dialogue candidate
+installed at this point. Criteria and literal matcher remain unchanged.
+
+
+The first and only frozen-candidate reserved evaluation failed:194/240turns
+(80.8%),18/48complete exchanges(37.5%). Kind counts:greeting48/48,clarify16/16,
+thanks16/16,tried15/16,happened11/16,see12/16,hungry21/27,sleepy5/7,
+state32/40,need5/6,Why13/32. Errors include treating the unfamiliar Why wording
+as a request, and confusing attempted action with outcome. Some replies are
+related to the question, but the existing prospective complete-utterance matcher
+and aliases were retained. No posthoc semantic forgiveness/model judge. This
+supports bounded development learning and greeting reliability, not robust
+conversation across unfamiliar wording. Reserved16000..16047 is now consumed;
+do not tune/select another candidate on it. New experiments require prospective
+new untouched wording/worlds.
+
+Real Godot validation passed all10in-engine pointer/protocol cases and framing
+checks on this exact candidate; its speech check only asserts a nonempty reply.
+Fresh care corefeeding48/48 and compoundfeeding18/18/touch100%passed, buttoy
+push12/18(66.7%)failed. All6hello→Hi! trials failed; all12without speech or
+with lookcue speech succeeded. Failure includes an EAT on the toy rejected as
+not edible. Motor weights remain frozen, but generated speech is appended to
+shared context. A matching originalcare-v3 comparison is pending. An initial
+baseline comparison accidentally used flat_debug instead of layered_habitat;
+its results are excluded, preserved and identified as invalid for comparison.
+Continuous600tickcare traces are still being completed. No dialogue promotion.
+
+
+The corrected layered_habitat baseline comparison passes:feeding18/18,
+toy17/18,touch100%,same11201..11206worlds/question fixtures. Thus candidate12/18
+toy success is a real regression against installed care-v3 in this fixture set.
+Exact metric/trace comparison is preserved. Parameter equality alone was
+insufficient: generated replies become motor-context input. Future attempts must
+rehearse the existing motor heads with actual new speech histories while freezing
+the selected speech checkpoint, and add diverse training phrasings before a new
+prospectively untouched wording split. Do not merely retrain on consumed reserved
+phrases or relax the matcher. The current candidate remains experimental.
+
+
+Completed600tickcare validation:11401,11402,11404 each consume11/11meals,
+minimumenergy.397,maximumhunger.772. Seed11403 consumes8/9,leavesfood pending,
+minimumenergy0,maximumhunger1. Final failures:toy_push_rate,continuouscare11403.
+These four traces are preserved; no aggregate success claim. All experiment and
+validation jobs have finished. Installedcare-v3 and publishedbridge SHA256s
+verified unchanged; StageAfreeze.py verifies45files. No dialogue promotion,
+paid/external model calls,GPU,push or publication. Code/report/design are local;
+portable Git bundle refreshed after the final result commit.

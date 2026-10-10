@@ -102,3 +102,27 @@ separate frozen Wisdom Care Stage A. This milestone preceded the dialogue experi
 training and its negative results are recorded in
 `runs/caretaker-mcp/LEARNING-HANDOFF.md`; no dialogue checkpoint has yet passed
 promotion acceptance.
+
+
+## Next experiment after the 2026-10-11 reserved failure
+
+The paired-physiology/own-history proof reaches118/120development turns and
+22/24complete conversations, but only194/240reserved turns and18/48complete
+conversations. Greetings pass bothfresh andhistory checks. New question wording
+still confuses state, request, reason, attempted action and outcome. The reserved
+16000..16047 set is consumed; keep it as evidence, never as a new training or
+checkpoint-selection set.
+
+The next data repair should broaden authored training phrasings and explicitly
+contrast those meanings at identical genuine observations/history. Keep all
+supervision grounded in perceived cues, own experienced transitions and numerical
+body drives. Declare genuinely new held-out wording/worlds and unchanged scoring
+before optimizing. Broader paraphrases alone remain an experimental hypothesis.
+
+Dialogue also changes motor inputs: matching care-v3 succeeds17/18toy trials,
+while the dialogue candidate succeeds12/18 despite bit-identical motor weights.
+After freezing a speech candidate, rehearse only the existing motor heads on
+actual generated dialogue prefixes plus original care examples. First verify
+speech tensor equality and original language retention, then rerun fresh care
+and conversation gates. Do not remove genuine dialogue context, force a reply,
+or replace the learned action controller with simulator affordance rules.
