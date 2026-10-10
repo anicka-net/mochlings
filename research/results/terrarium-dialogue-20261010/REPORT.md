@@ -47,6 +47,7 @@ reserved worlds, seeds 16000–16047, have not been evaluated.
 | Fixed-history question contrasts / repeated greetings | 90/120 | 10/24 |
 | Actual current/previous word projection | 106/120 | 16/24 |
 | Further numerical/body fit, other speech weights frozen | 106/120 | 16/24 |
+| Paired physiology contrasts with original rehearsal | 108/120 | 15/24 |
 
 The query result used the original matcher. A subsequently verified greeting
 alias (`Hiya`) raises it to 31/120, still zero complete episodes. Keep the
@@ -85,7 +86,7 @@ because query removal occurred after embedding concatenation. The fix is exercis
 
 ## Verification and promotion status
 
-Full CPU suite: **339 passed, 4 expected failures**, 60.32 seconds. Tests cover
+Full CPU suite: **340 passed, 4 expected failures**, 89.11 seconds. Tests cover
 motor and raw-language isolation, strict checkpoint loading, old-checkpoint
 compatibility, unprivileged feature boundaries, generated-history replay,
 chunk-tokenization parity and cached-loss/gradient parity. Wisdom Care Stage A
@@ -102,3 +103,24 @@ consume reserved worlds. A hands-on player trial remains necessary afterward.
 Canonical live state and full artifact provenance:
 `runs/caretaker-mcp/LEARNING-HANDOFF.md`. Compact original measurements:
 [DEVELOPMENT.json](DEVELOPMENT.json).
+
+## Paired physiology comparison
+
+Source `mochi/experiments/terrarium_body_contrasts.py`, first run at local commit
+95b95db. Adds 1,024 authored responses in existing training worlds14000..14031.
+Within each pair, current question, neutral prior words/replies, visible scene,
+energy and curiosity are identical. Hunger/fatigue differ across clear and
+near-threshold cases. Targets use observed physiology only; no hidden affordance
+truth or runtime intent labels. Existing 11,854 dialogue rows provide rehearsal.
+Batch: eight complete pairs plus16kind-balanced original responses;6,000steps,
+meanCE per response. All existing speech modules train; ancestor/motor frozen.
+
+Selected6,000step candidate9b184bf51d277966af315fba8245e20a9e7b39f8ec36e4430d91d5cdfe9a0c0f:
+108/120turns,15/24episodes; greeting24/24,hungry10/10,need5/5,sleepy5/6,
+state13/19,Why11/16. Thus the overall turn gate passes but complete exchanges
+and state replies fail. Combined body training fit rises4829/5824→5403/5824
+(82.9%→92.8%), still incomplete. All frozen parameters/raw28language losses exact.
+No promotion or reserved evaluation. A focused follow-up keeps data/modules
+unchanged and adds0.5CE on the first differing answer token in each pair.
+The unchanged common answer prefix makes that position a direct supervised
+physiology distinction; this is a training objective, not a runtime decoding rule.
