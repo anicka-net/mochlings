@@ -1,0 +1,131 @@
+{
+  "status": "development only; no dialogue checkpoint promoted",
+  "runs": [
+    {
+      "run": "terrarium-dialogue-baseline-20261010",
+      "turn_rate": 0.0,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.0,
+        "greeting": 0.0,
+        "happened": 0.0,
+        "hungry": 0.0,
+        "need": 0.0,
+        "see": 0.0,
+        "sleepy": 0.0,
+        "state": 0.0,
+        "thanks": 0.0,
+        "tried": 0.0
+      },
+      "checkpoint_sha256": null,
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-query-20261010",
+      "turn_rate": 0.13333333333333333,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.0,
+        "greeting": 0.0,
+        "happened": 0.0,
+        "hungry": 0.0625,
+        "need": 0.0,
+        "see": 0.0,
+        "sleepy": 0.0,
+        "state": 0.625,
+        "thanks": 0.0,
+        "tried": 0.0
+      },
+      "checkpoint_sha256": "5956748435ae4c7f0e17482be649bcd22006a177bbe9341a57a8d2311e69ac04",
+      "note": "Original query scorer predates greeting alias correction; see handoff."
+    },
+    {
+      "run": "terrarium-dialogue-readout-20261010",
+      "turn_rate": 0.7583333333333333,
+      "episode_rate": 0.3333333333333333,
+      "by_kind": {
+        "clarify": 0.25,
+        "greeting": 1.0,
+        "happened": 0.375,
+        "hungry": 0.875,
+        "need": 1.0,
+        "see": 0.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 0.0,
+        "tried": 1.0
+      },
+      "checkpoint_sha256": "70cbfc39b30fbd04ee70431459bcdfe821ff9a2c72c30923000a7195e1877fa8",
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v2-20261010",
+      "turn_rate": 0.7666666666666667,
+      "episode_rate": 0.20833333333333334,
+      "by_kind": {
+        "clarify": 0.875,
+        "greeting": 1.0,
+        "happened": 0.75,
+        "hungry": 0.4375,
+        "need": 1.0,
+        "see": 0.0,
+        "sleepy": 0.5,
+        "state": 1.0,
+        "thanks": 0.625,
+        "tried": 0.875
+      },
+      "checkpoint_sha256": "4ed1ce16b354f27664fce5309eb6a6653da118e3141864dcbb74b17402b33547",
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v3-20261010",
+      "turn_rate": 0.4583333333333333,
+      "episode_rate": 0.08333333333333333,
+      "by_kind": {
+        "clarify": 0.5,
+        "greeting": 0.3333333333333333,
+        "happened": 0.75,
+        "hungry": 0.375,
+        "need": 0.625,
+        "see": 0.375,
+        "sleepy": 0.375,
+        "state": 0.4166666666666667,
+        "thanks": 0.375,
+        "tried": 0.875
+      },
+      "checkpoint_sha256": "c60d7828b121d951fd4ccd502f7a412e73787d15559b9c8b0853780cedeb2bda",
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v4-20261010",
+      "turn_rate": 0.5166666666666667,
+      "episode_rate": 0.16666666666666666,
+      "by_kind": {
+        "clarify": 0.25,
+        "greeting": 0.625,
+        "happened": 0.875,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.3333333333333333,
+        "state": 0.47368421052631576,
+        "thanks": 0.375,
+        "tried": 0.75,
+        "why": 0.375
+      },
+      "checkpoint_sha256": "644868ad701939c3b2d2975a4cf0bf42f42239b4a51d6c5c0b58d180aa5cbf4e",
+      "note": ""
+    }
+  ],
+  "reserved_seeds": [
+    16000,
+    16047
+  ],
+  "reserved_evaluated": false,
+  "tests": {
+    "passed": 333,
+    "xfailed": 4,
+    "seconds": 77.63
+  },
+  "stage_a_frozen_files_verified": 45
+}

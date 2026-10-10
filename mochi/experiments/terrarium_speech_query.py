@@ -49,9 +49,10 @@ def make_samples(session, seeds):
     return samples
 
 
-def loss(brain, samples):
+def hidden_targets(brain, samples):
     batch = brain.encoder.encode([s["observation"] for s in samples])
-    texts = [brain.tokenizer.encode(s["text"], add_special_tokens=False) for s in samples]
+    texts = [s["text_ids"] if "text_ids" in s else brain.tokenizer.encode(s["text"], add_special_tokens=False)
+             for s in samples]
     targets = [brain.tokenizer.encode(s["target"], add_special_tokens=False)
                + [brain.tokenizer.eos_token_id] for s in samples]
     text_width, target_width = max(map(len, texts)), max(map(len, targets))
@@ -73,9 +74,18 @@ def loss(brain, samples):
     full_positions = torch.cat([positions, positions[:, -1:] + torch.arange(1, target_width)], dim=1)
     hidden = brain.model.base_model(inputs_embeds=full, attention_mask=attention,
                                     position_ids=full_positions).last_hidden_state
-    # Score only the query and answer positions; prefix logits have no labels.
-    logits = brain.model.get_output_embeddings()(hidden[:, prefix.size(1) - 1:])
     labels = gold.masked_fill(gold_mask == 0, -100)
+    return hidden[:, prefix.size(1) - 1:], labels
+
+
+def loss(brain, samples):
+    hidden, labels = hidden_targets(brain, samples)
+    if bool(brain.speech_readout.enabled):
+        features = brain.speech_features(brain.encoder.encode([s['observation'] for s in samples]))
+        logits = brain.speech_logits(hidden, features)
+    else:
+        # Score only the query and answer positions; prefix logits have no labels.
+        logits = brain.model.get_output_embeddings()(hidden)
     return F.cross_entropy(logits.reshape(-1, logits.size(-1)), labels.reshape(-1))
 
 

@@ -1,0 +1,77 @@
+# Conversation-first development — 2026-10-10
+
+The installed care controller answers `Hungry.` regardless of the question.
+Anna's laptop trial made conversation the next product gate, including a plain
+`Hi!` greeting at different body states and dialogue positions. This report
+records local development, not a successful conversational release.
+
+## Method
+
+Authored five-turn supervision is paired with actual numerical observations,
+legitimately retrieved engrams and recorded physical outcomes. Experience
+fixtures cover an untried object, rejected eating, successful pushing and a
+successful meal. Constructor IDs locate objects for experimental interventions;
+the shared encoder excludes hidden type, edibility, nutrition and object names.
+Cue counterfactuals vary actual visible shape and colour while preserving body,
+questions and physical intervention. Body questions include both sides of the
+hunger/fatigue thresholds, and `Why?` requires the preceding question.
+
+The ancestor and motor parameters are frozen. Speech experiments first train
+the existing query, then an optional residual decoder (66,112 parameters), and
+then a numerical observation conditioner (8,896 parameters). Frozen features
+can be cached only for the latter experiments. Complete-prefix and cached loss
+and gradients are compared in tests. Final training verifies every frozen
+parameter and all 28 raw ancestral-language retention losses exactly.
+
+Evaluation greedily generates complete responses and appends those generated
+responses to subsequent history. It resets history between worlds and isolates
+stored memories. Scoring uses bounded complete-utterance equivalents, not keyword
+presence or a model judge. Development phrasing was used adaptively; its scores
+are not blind phrasing-generalization evidence. The separately prepared 48
+reserved worlds, seeds 16000–16047, have not been evaluated.
+
+## Negative results
+
+| Experiment | Correct development turns | Complete five-turn episodes |
+| --- | ---: | ---: |
+| Installed three-word head | 0/120 | 0/24 |
+| Speech query/body query | 16/120 | 0/24 |
+| Residual decoder | 91/120 | 8/24 |
+| More data/cue counterfactuals | 92/120 | 5/24 |
+| Numerical conditioner/question contrasts | 55/120 | 2/24 |
+| Live tokenization parity/contextual Why | 62/120 | 4/24 |
+
+The query result used the original matcher. A subsequently verified greeting
+alias (`Hiya`) raises it to 31/120, still zero complete episodes. Keep the
+original result and the correction separately; neither passes acceptance.
+The parity/Why experiment describes 8/8 pointed visible cues correctly but
+answers only 6/16 contextual Why turns correctly. These failures do not establish
+that a larger ancestor is required.
+
+A decisive input bug was found: the installed ByteLevel tokenizer adds a prefix
+space to each runtime append. Encoding a whole training transcript produced
+different token IDs despite the same apparent text. Training now assembles and
+caps IDs exactly like live question/reply appends. A native final-text-token
+speech experiment is running after this correction; its results are pending.
+Its first attempt failed before training because query removal occurred after
+embedding concatenation. The fix is exercised by a native-prefix parity test.
+
+## Verification and promotion status
+
+Full CPU suite: **333 passed, 4 expected failures**, 77.63 seconds. Tests cover
+motor and raw-language isolation, strict checkpoint loading, old-checkpoint
+compatibility, unprivileged feature boundaries, generated-history replay,
+chunk-tokenization parity and cached-loss/gradient parity. Wisdom Care Stage A
+freeze verifies all 45 files unchanged. No external teacher, reviewer, outcome
+judge, paid API, GPU job or remote publication was used.
+
+No dialogue candidate has passed the prospective gates or been installed.
+The care-v3 checkpoint and paused MCP backend remain the rollback/runtime.
+The gates require at least 90% relevant turns, 80% complete five-turn episodes,
+95% greetings and 80% per other response kind, plus first-question/warm-greeting
+controls and fresh care regression. Only a passing development candidate should
+consume reserved worlds. A hands-on player trial remains necessary afterward.
+
+Canonical live state and full artifact provenance:
+`runs/caretaker-mcp/LEARNING-HANDOFF.md`. Compact original measurements:
+[DEVELOPMENT.json](DEVELOPMENT.json).
