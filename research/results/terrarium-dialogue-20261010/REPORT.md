@@ -48,6 +48,8 @@ reserved worlds, seeds 16000–16047, have not been evaluated.
 | Actual current/previous word projection | 106/120 | 16/24 |
 | Further numerical/body fit, other speech weights frozen | 106/120 | 16/24 |
 | Paired physiology contrasts with original rehearsal | 108/120 | 15/24 |
+| Focused distinguishing-token continuation | 101/120 | 11/24 |
+| Complete body-combination contrast coverage | 110/120 | 18/24 |
 
 The query result used the original matcher. A subsequently verified greeting
 alias (`Hiya`) raises it to 31/120, still zero complete episodes. Keep the
@@ -86,7 +88,7 @@ because query removal occurred after embedding concatenation. The fix is exercis
 
 ## Verification and promotion status
 
-Full CPU suite: **340 passed, 4 expected failures**, 89.11 seconds. Tests cover
+Full CPU suite: **341 passed, 4 expected failures**, 76.06 seconds. Tests cover
 motor and raw-language isolation, strict checkpoint loading, old-checkpoint
 compatibility, unprivileged feature boundaries, generated-history replay,
 chunk-tokenization parity and cached-loss/gradient parity. Wisdom Care Stage A
@@ -124,3 +126,36 @@ No promotion or reserved evaluation. A focused follow-up keeps data/modules
 unchanged and adds0.5CE on the first differing answer token in each pair.
 The unchanged common answer prefix makes that position a direct supervised
 physiology distinction; this is a training objective, not a runtime decoding rule.
+
+The focused continuation (sourcef67a6c9, selectedstep2000) fails:101/120turns,
+11/24episodes. Body fit5204/5824 declines versus its parent5403/5824.
+It is not promoted. This single continuation does not isolate the auxiliary
+loss effect from renewed optimization. A coverage defect was then identified:
+paired state/need fatigue crossings held hunger at.65, so the new pairs lacked
+explicit fatigue-priority crossings at lower hunger. The corrected source7f1c49a
+adds all16H/F combinations per question kind (2560responses), balances body
+pair kinds, and retains original dialogue rehearsal. New4000step run starts
+from the stronger basic-pair parent9b184... with original response loss (no
+focused auxiliary). Eight targeted tests pass5.16s, including full grid coverage
+and identical question/contrasting target assertions. Reserved remains untouched.
+
+The corrected full-grid run selects4000steps:110/120turns,18/24complete exchanges;
+greeting24/24,hungry10/10,need4/5,sleepy5/6,state15/19,Why12/16. Body training
+fit7038/7360(95.6%), overall14089/14414(97.7%). All frozen parameters/raw28
+ancestral losses exact. Fresh-question control239/240:state19/19,greeting144/144,
+all other kinds perfect except sleepy5/6. The same state snapshots/questions
+thus produce different answers when preceding dialogue/previous-user features
+are present; this does not isolate which of those two history paths causes it.
+The installed numerical-only care classifier also gets19/19state classes right;
+it is a control on available physiology, not a conversational judge or solution.
+
+Own-history recovery comparison is active. It rephrases32native training worlds
+into64exchanges beginning with Hi/Hello where greetings occur, with already-seen
+body/Why question wording. Observations, experienced outcomes, and original
+correct-answer supervision remain fixed. Actual checkpoint replies (including
+mistakes) form subsequent prefixes. Eight such rows plus eight original rehearsal
+responses and eight complete body pairs form each32response batch. No external
+teacher/judge, runtime intent labels, backbone training, or reserved evaluation.
+Recovery here means correct next answers under own history, not explicit error
+acknowledgement or a live action-policy rollout. Replay now mirrors the live
+empty-response fallback(...); nine targeted tests pass16.74s.

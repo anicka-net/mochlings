@@ -296,6 +296,52 @@
       "checkpoint_sha256": "9b184bf51d277966af315fba8245e20a9e7b39f8ec36e4430d91d5cdfe9a0c0f",
       "all_non_speech_parameters_exact": true,
       "plain_language_exact": true
+    },
+    {
+      "run": "terrarium-dialogue-paired-focus-20261010",
+      "turn_rate": 0.8416666666666667,
+      "episode_rate": 0.4583333333333333,
+      "by_kind": {
+        "clarify": 0.875,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 0.8,
+        "see": 1.0,
+        "sleepy": 0.8333333333333334,
+        "state": 0.5789473684210527,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.5
+      },
+      "mean_turn_seconds": 0.21997078585360821,
+      "selected_step": "step-2000.pt",
+      "checkpoint_sha256": "9db212f06386c95ea92105d3dae1d7959dbe483f4b99a5e408749e3e2dd87008",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true
+    },
+    {
+      "run": "terrarium-dialogue-paired-factorial-20261010",
+      "turn_rate": 0.9166666666666666,
+      "episode_rate": 0.75,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 0.8,
+        "see": 1.0,
+        "sleepy": 0.8333333333333334,
+        "state": 0.7894736842105263,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.75
+      },
+      "mean_turn_seconds": 0.22957781300647184,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "15c290e7c049b75083347ad2e94a50592ba5a373a26161f9643ad40f67a8e867",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true
     }
   ],
   "reserved_seeds": [
@@ -304,9 +350,9 @@
   ],
   "reserved_evaluated": false,
   "tests": {
-    "passed": 340,
+    "passed": 341,
     "xfailed": 4,
-    "seconds": 89.11
+    "seconds": 76.06
   },
   "stage_a_frozen_files_verified": 45,
   "v5b-first-question": {
@@ -644,5 +690,170 @@
         "total": 1014
       }
     }
+  },
+  "paired_focus_fit": {
+    "all": {
+      "correct": 12248,
+      "total": 12878
+    },
+    "hungry": {
+      "correct": 1469,
+      "total": 1507
+    },
+    "sleepy": {
+      "correct": 1114,
+      "total": 1320
+    },
+    "state": {
+      "correct": 1452,
+      "total": 1683
+    },
+    "need": {
+      "correct": 1169,
+      "total": 1314
+    },
+    "thanks": {
+      "correct": 217,
+      "total": 217
+    },
+    "greeting": {
+      "correct": 1431,
+      "total": 1431
+    },
+    "see": {
+      "correct": 1938,
+      "total": 1938
+    },
+    "why": {
+      "correct": 1205,
+      "total": 1214
+    },
+    "clarify": {
+      "correct": 220,
+      "total": 220
+    },
+    "tried": {
+      "correct": 1019,
+      "total": 1020
+    },
+    "happened": {
+      "correct": 1014,
+      "total": 1014
+    }
+  },
+  "paired_factorial_fit": {
+    "all": {
+      "correct": 14089,
+      "total": 14414
+    },
+    "hungry": {
+      "correct": 1740,
+      "total": 1763
+    },
+    "sleepy": {
+      "correct": 1453,
+      "total": 1576
+    },
+    "state": {
+      "correct": 2091,
+      "total": 2195
+    },
+    "need": {
+      "correct": 1754,
+      "total": 1826
+    },
+    "thanks": {
+      "correct": 217,
+      "total": 217
+    },
+    "greeting": {
+      "correct": 1431,
+      "total": 1431
+    },
+    "see": {
+      "correct": 1938,
+      "total": 1938
+    },
+    "why": {
+      "correct": 1211,
+      "total": 1214
+    },
+    "clarify": {
+      "correct": 220,
+      "total": 220
+    },
+    "tried": {
+      "correct": 1020,
+      "total": 1020
+    },
+    "happened": {
+      "correct": 1014,
+      "total": 1014
+    }
+  },
+  "factorial_first_question": {
+    "turn_rate": 0.9958333333333333,
+    "episode_rate": 0.9958333333333333,
+    "by_kind": {
+      "clarify": 1.0,
+      "greeting": 1.0,
+      "happened": 1.0,
+      "hungry": 1.0,
+      "need": 1.0,
+      "see": 1.0,
+      "sleepy": 0.8333333333333334,
+      "state": 1.0,
+      "thanks": 1.0,
+      "tried": 1.0,
+      "why": 1.0
+    },
+    "mean_turn_seconds": 0.16846091026091017
+  },
+  "care_body_classifier_diagnostic": {
+    "source": "installed care classifier; numerical-only, no generated dialogue",
+    "correct": 19,
+    "total": 19,
+    "predictions": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      2,
+      2
+    ],
+    "targets": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      2,
+      2
+    ]
   }
 }
