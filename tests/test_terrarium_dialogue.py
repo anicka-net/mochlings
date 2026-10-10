@@ -187,3 +187,15 @@ def test_body_contrasts_change_only_physiology_at_identical_question_history():
         assert a == b and left['memories'] == right['memories']
         assert body_a['energy'] == body_b['energy']
         assert body_a['curiosity'] == body_b['curiosity']
+
+
+def test_paired_decision_tokens_follow_common_prefix_and_different_lengths():
+    import torch
+    import pytest
+    from mochi.experiments.terrarium_body_contrasts import contrast_positions
+    # Shared "I am" prefix; longer alternative must not shift the decision.
+    labels = torch.tensor([1, 2, 30, 0, 1, 2, 40, 41, 0, 10, 0, 20, 0])
+    indices = [torch.arange(0,4),torch.arange(4,9),torch.arange(9,11),torch.arange(11,13)]
+    assert contrast_positions(indices, labels) == [2,6,9,11]
+    with pytest.raises(ValueError, match='no differing'):
+        contrast_positions([torch.arange(0,4),torch.arange(0,4)], labels)

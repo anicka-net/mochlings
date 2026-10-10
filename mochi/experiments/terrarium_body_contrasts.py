@@ -1,6 +1,5 @@
 """Paired physiology supervision; no runtime intent labels or new architecture."""
 from collections import defaultdict
-from copy import deepcopy
 import argparse
 import json
 from pathlib import Path
@@ -87,6 +86,19 @@ def response_indices(brain, rows, labels):
     return indices
 
 
+def contrast_positions(indices, labels):
+    """Locate the first differing answer token after an identical gold prefix."""
+    positions = []
+    for left, right in zip(indices[::2], indices[1::2]):
+        a, b = labels[left], labels[right]
+        differing = (a[:min(len(a), len(b))] != b[:min(len(a), len(b))]).nonzero()
+        if not len(differing):
+            raise ValueError('Body pair has no differing answer token')
+        offset = int(differing[0].item())
+        positions.extend([int(left[offset]), int(right[offset])])
+    return positions
+
+
 def fit(brain, cache, rows, indices):
     with torch.no_grad():
         predictions = torch.cat([brain.speech_logits(cache['hidden'][i:i + 128],
@@ -104,14 +116,22 @@ def fit(brain, cache, rows, indices):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--checkpoint', type=Path,
+                        default=Path('runs/terrarium-dialogue-utterance-20261010/candidate.pt'))
+    parser.add_argument('--parent-sha256', default=PARENT_SHA)
+    parser.add_argument('--steps', type=int, default=6000)
+    parser.add_argument('--focus-contrast-token', action='store_true')
     args = parser.parse_args()
+    if args.steps < 2 or args.steps % 2:
+        parser.error('--steps must be a positive even integer >=2')
     out = args.output
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
     torch.manual_seed(20261011)
     parent_run = Path('runs/terrarium-dialogue-utterance-20261010')
-    parent = parent_run / 'candidate.pt'
-    assert sha256_file(parent) == PARENT_SHA
+    parent = args.checkpoint
+    assert sha256_file(parent) == args.parent_sha256
+    checks = [2000, 4000, 6000] if args.steps == 6000 else [args.steps // 2, args.steps]
     data = Path('runs/terrarium-dialogue-data-v5-20261010')
     session = TerrariumSession(checkpoint_path=parent,
                               habitat_profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
@@ -122,12 +142,13 @@ def main():
     pairs = final_rows(brain, episodes)
     old = flatten(brain, json.loads((data / 'train.json').read_text()), augment=True)
     dev = json.loads((data / 'development.json').read_text())
-    write_json(out / 'plan.json', {'parent_sha256': PARENT_SHA, 'steps': 6000,
+    write_json(out / 'plan.json', {'parent_sha256': args.parent_sha256, 'steps': args.steps,
         'pair_worlds': [14000, 14031], 'paired_rows': len(pairs), 'old_rows': len(old),
         'sampling': '8 complete body pairs plus 16 kind-balanced original responses',
         'loss': 'mean CE per response, then mean responses',
+        'contrast_token_loss_weight': .5 if args.focus_contrast_token else 0,
         'learning_rates': {'numeric_body': .003, 'decoder': .0003, 'words': .0001},
-        'schedule': 'cosine to .00005', 'development_checks': [2000, 4000, 6000],
+        'schedule': 'cosine to .00005', 'development_checks': checks,
         'selection': 'complete episodes then turns; reserved untouched',
         'data_sha256': {k: sha256_file(data / f'{k}.json') for k in ['train', 'development', 'reserved']},
         'paired_data_sha256': sha256_file(out / 'paired-train.json'),
@@ -135,7 +156,9 @@ def main():
             'mochi/brain/causal.py', 'mochi/experiments/terrarium_dialogue.py',
             'mochi/perception/encoder.py']}})
     baseline = metrics(evaluate(brain, dev))
-    assert baseline['turn_rate'] == 106 / 120 and baseline['episode_rate'] == 16 / 24
+    expected = json.loads((parent.parent / 'results.json').read_text())
+    for key in ['turn_rate', 'episode_rate', 'by_kind']:
+        assert baseline[key] == expected[key], key
     write_json(out / 'baseline.json', baseline)
     for p in brain.parameters():
         p.requires_grad_(False)
@@ -144,7 +167,17 @@ def main():
         module.requires_grad_(True)
     frozen = {n: p.detach().clone() for n, p in brain.named_parameters() if not p.requires_grad}
     plain = language_loss(brain)
-    cache = cache_rows(brain, pairs)
+    previous_cache = parent.parent / 'paired-cache.pt'
+    if args.focus_contrast_token and previous_cache.exists():
+        assert sha256_file(out / 'paired-train.json') == sha256_file(parent.parent / 'paired-train.json')
+        cache = torch.load(previous_cache, map_location='cpu', weights_only=True)
+        check = cache_rows(brain, pairs[:12])
+        for key in check:
+            assert torch.equal(check[key], cache[key][:len(check[key])]), key
+        write_json(out / 'cache-reuse.json', {'sha256': sha256_file(previous_cache),
+            'paired_data_exact': True, 'first_chunk_exact': True})
+    else:
+        cache = cache_rows(brain, pairs)
     old_cache = torch.load(parent_run / 'frozen-cache.pt', map_location='cpu', weights_only=True)
     old_indices = response_indices(brain, old, old_cache['labels'])
     with torch.no_grad():
@@ -161,6 +194,7 @@ def main():
     torch.save(cache, out / 'paired-cache.pt')
     rows = pairs + old
     pair_indices = response_indices(brain, pairs, cache['labels'])
+    decisions = contrast_positions(pair_indices, cache['labels'])
     offset = len(cache['labels'])
     indices = pair_indices + [i + offset for i in old_indices]
     cache = {key: torch.cat([cache[key], old_cache[key]]) for key in cache}
@@ -172,10 +206,10 @@ def main():
         {'params': list(brain.speech_readout_conditioner.parameters()) + list(brain.speech_body_conditioner.parameters()), 'lr': .003},
         {'params': brain.speech_readout.parameters(), 'lr': .0003},
         {'params': brain.speech_utterance_conditioner.parameters(), 'lr': .0001}])
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, 6000, eta_min=.00005)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.steps, eta_min=.00005)
     rng = random.Random(20261011)
     candidates = []
-    for step in range(1, 6001):
+    for step in range(1, args.steps + 1):
         selected = []
         for _ in range(8):
             pair = rng.randrange(len(pairs) // 2) * 2
@@ -189,6 +223,11 @@ def main():
                                      cache['utterances'][positions])
         token_loss = F.cross_entropy(logits, cache['labels'][positions], reduction='none')
         value = (torch.zeros(32).scatter_add_(0, which, token_loss) / lengths).mean()
+        if args.focus_contrast_token:
+            locations = torch.tensor([decisions[i] for i in selected[:16]])
+            decision_logits = brain.speech_logits(cache['hidden'][locations],
+                cache['sensory'][locations], cache['utterances'][locations])
+            value = value + .5 * F.cross_entropy(decision_logits, cache['labels'][locations])
         assert torch.isfinite(value)
         value.backward()
         torch.nn.utils.clip_grad_norm_([p for p in brain.parameters() if p.requires_grad], 1.)
@@ -196,9 +235,10 @@ def main():
         scheduler.step()
         if step % 500 == 0:
             print('Step', step, 'loss', value.item(), flush=True)
-        if step in [2000, 4000, 6000]:
+        if step in checks:
             path = out / f'step-{step}.pt'
-            brain.save_bridge_checkpoint(path, extra_meta={'parent_sha256': PARENT_SHA, 'paired_body_steps': step})
+            brain.save_bridge_checkpoint(path, extra_meta={'parent_sha256': args.parent_sha256,
+                'paired_body_steps': step, 'focus_contrast_token': args.focus_contrast_token})
             transcript = evaluate(brain, dev)
             result = metrics(transcript)
             write_json(out / f'development-{step}.json', {'metrics': result, 'transcripts': transcript})
