@@ -177,12 +177,9 @@ Claims are classified according to the standard defined in [`methodology.md`](me
 - **Scope:** Grounded multimodal transformer bridge with frozen BabyLM ancestor.
 - **Relevant Reports / Commits:** [`mochi/grounding/social_curriculum.py`](../mochi/grounding/social_curriculum.py).
 
-### `CLAIM-017`: Prefix-Conditioned Dialogue Continuation
-- **Statement:** The causal brain can produce conversational text responses conditioned on both dialogue history and continuous embodied sensory prefix tokens.
-- **Status:** **Demonstrated (Qualified: No Next-Token Speech Loss)**
-- **Evidence:** In MVP-0.10 and MVP-0.10.2, `generate_grounded_speech()` generates coherent ancestral BabyLM continuations conditioned on motor-trained sensory prefix embeddings. The speech query embedding (`speech_query_embed`) is structurally present but excluded from optimizer gradients (`requires_grad=False`). Speech generation is an ancestral continuation conditioned on sensory state, not a separately trained grounded speech policy.
-- **Scope:** Ancestral language model token generation in `MochiCausalBrain`.
-- **Relevant Reports / Commits:** [`mochi/brain/causal.py`](../mochi/brain/causal.py), [`mochi/terrarium/session.py`](../mochi/terrarium/session.py).
-
-
-
+### `CLAIM-017`: Prefix-Conditioned Speech and Limited State Vocabulary
+- **Statement:** A separately supervised neural body classifier chooses one of three first tokens; the prefix-conditioned frozen language model completes the corresponding body-state word.
+- **Status:** **Supported (Qualified: Closed Three-Word Vocabulary; No Conversational Claim)**
+- **Evidence:** The selected local 2026-10-10 checkpoint uses a 131-parameter body classifier with a closed first-step vocabulary (Hungry., Sleepy., Play.). Complete greedy words matched 36/36 fixtures per class on previously unused seeds 10301..10306, crossing two greetings and empty/one/three-turn synthetic histories. These 108 fixtures share six worlds and are not independent replications. Integration reused an independently trained classifier with zero new optimizer steps; every other parameter and all 28 plain-text target losses remained exact. The earlier full-vocabulary logit-bias mode failed Hungry acceptance (32/36) on an earlier reserved set, now development. The first word is selected entirely by the tiny classifier, so these results establish neither ancestral semantic understanding nor an advantage from language-model scale. Motor training excludes speech parameters. General conversation remains unestablished. See [the care report](results/terrarium-care-20261010/REPORT.md) for provenance and combined-runtime checks.
+- **Scope:** Explicit local checkpoint installed in the caretaker MCP; published catalogue weights remain unchanged. Body-class labels are supervised using declared thresholds, with no runtime threshold-to-string rule or system-prompt roleplay. The first-token restriction is explicit; subsequent tokens use the frozen LM.
+- **Relevant Reports / Commits:** [`mochi/brain/causal.py`](../mochi/brain/causal.py), [`mochi/terrarium/session.py`](../mochi/terrarium/session.py), [local care report](results/terrarium-care-20261010/REPORT.md).

@@ -95,6 +95,10 @@ class SensorimotorTrainer:
         # Keep the experimental speech query fixed instead of counting it as trained.
         if hasattr(self.brain, "speech_query_embed"):
             self.brain.speech_query_embed.requires_grad = False
+        if hasattr(self.brain, "speech_body_query"):
+            self.brain.speech_body_query.requires_grad_(False)
+        if hasattr(self.brain, "speech_start_head"):
+            self.brain.speech_start_head.requires_grad_(False)
 
         self.brain.null_target_logit.requires_grad = True
         params.append(self.brain.null_target_logit)
