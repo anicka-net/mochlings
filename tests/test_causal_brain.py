@@ -613,7 +613,8 @@ def test_care_body_features_are_optional_speech_only_and_checkpointed(tmp_path):
     assert torch.equal(original,brain.speech_logits(hidden,features))
     legacy=tmp_path/'legacy.pt';brain.save_bridge_checkpoint(legacy)
     payload=torch.load(legacy,weights_only=True)
-    payload['speech_readout'].pop('use_care_body_features');torch.save(payload,legacy)
+    payload['speech_readout'].pop('use_care_body_features')
+    payload['speech_readout'].pop('use_care_body_categories');torch.save(payload,legacy)
     brain.speech_readout.use_care_body_features.fill_(True)
     spoken=brain.speech_logits(hidden,features)
     assert not torch.equal(original,spoken)
@@ -631,3 +632,26 @@ def test_care_body_features_are_optional_speech_only_and_checkpointed(tmp_path):
     with pytest.raises(ValueError,match='require the body classifier'):
         brain.load_bridge_checkpoint(path)
     assert all(torch.equal(v,brain.state_dict()[k]) for k,v in before.items())
+
+
+def test_body_categories_come_from_learned_classifier_and_retain_raw_drives(tmp_path):
+    brain=get_tiny_test_causal_brain()
+    bodies=torch.tensor([[.5,.8,.15,.25],[.5,.15,.9,.75]])
+    with torch.no_grad():
+        brain.speech_start_head[2].weight.zero_()
+        brain.speech_start_head[2].bias.copy_(torch.tensor([-2.,5.,-2.]))
+        brain.speech_readout.use_care_body_categories.fill_(True)
+    features=brain.speech_body_features(bodies)
+    assert features.shape==(2,16)
+    # Even the low-fatigue example follows the model's output, not an oracle
+    # threshold in the fixture builder or simulator.
+    assert torch.equal(features[:,:3],torch.tensor([[0.,1.,0.],[0.,1.,0.]]))
+    assert torch.equal(features[:,3:7],bodies)
+    assert torch.count_nonzero(features[:,7:])==0
+    path=tmp_path/'categories.pt';brain.save_bridge_checkpoint(path)
+    brain.speech_readout.use_care_body_categories.fill_(False)
+    brain.load_bridge_checkpoint(path)
+    assert bool(brain.speech_readout.use_care_body_categories)
+    assert torch.equal(features,brain.speech_body_features(bodies))
+    with torch.no_grad():brain.speech_start_head[2].bias.copy_(torch.tensor([5.,-2.,-2.]))
+    assert torch.equal(brain.speech_body_features(bodies)[:,:3],torch.tensor([[1.,0.,0.],[1.,0.,0.]]))
