@@ -402,16 +402,19 @@ def test_cached_speech_readout_loss_and_gradients_match_full_prefix():
         p.requires_grad_(False)
     brain.speech_readout.requires_grad_(True)
     brain.speech_readout_conditioner.requires_grad_(True)
+    brain.speech_body_conditioner.requires_grad_(True)
     with torch.no_grad():
         brain.speech_readout.enabled.fill_(True)
         brain.speech_readout[2].weight.normal_(std=.01)
         brain.speech_readout_conditioner.weight.normal_(std=.01)
+        brain.speech_body_conditioner[2].weight.normal_(std=.01)
     samples = [{'observation':Observation(body_state=BodyState(hunger=h)),
                 'text':text,'target':target} for h, text, target in
                [(.2,'Hi','Hi!'),(.8,'Hungry?','Yes.')]]
     full = loss(brain, samples)
     full.backward()
-    parameters = list(brain.speech_readout.parameters()) + list(brain.speech_readout_conditioner.parameters())
+    parameters = (list(brain.speech_readout.parameters()) + list(brain.speech_readout_conditioner.parameters())
+                  + list(brain.speech_body_conditioner.parameters()))
     gradients = [p.grad.clone() for p in parameters]
     brain.zero_grad(set_to_none=True)
     with torch.no_grad():
@@ -469,3 +472,27 @@ def test_native_text_query_changes_speech_prefix_only_and_legacy_defaults_false(
     torch.save(payload, path)
     brain.load_bridge_checkpoint(path)
     assert not bool(brain.speech_readout.use_text_query)
+
+
+def test_nonlinear_body_conditioner_affects_speech_only_and_old_load_zeros_it(tmp_path):
+    brain = get_tiny_test_causal_brain()
+    with torch.no_grad():
+        brain.speech_readout[2].weight.normal_()
+    batch = brain.encoder.encode([Observation(body_state=BodyState(hunger=.8))])
+    hidden = torch.randn(1, brain.d_model)
+    features = brain.speech_features(batch)
+    motor = brain.forward_prefix_and_text(batch)
+    before = brain.speech_logits(hidden, features)
+    path = tmp_path / 'older.pt'
+    brain.save_bridge_checkpoint(path)
+    payload = torch.load(path, weights_only=True)
+    payload.pop('speech_body_conditioner')
+    torch.save(payload, path)
+    with torch.no_grad():
+        brain.speech_body_conditioner[2].weight.normal_()
+    assert not torch.equal(before, brain.speech_logits(hidden, features))
+    assert all(torch.equal(a, b) for a, b in zip(motor, brain.forward_prefix_and_text(batch)))
+    brain.load_bridge_checkpoint(path)
+    assert torch.count_nonzero(brain.speech_body_conditioner[2].weight) == 0
+    assert torch.count_nonzero(brain.speech_body_conditioner[2].bias) == 0
+    assert torch.equal(before, brain.speech_logits(hidden, features))

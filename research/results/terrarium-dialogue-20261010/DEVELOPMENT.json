@@ -115,6 +115,50 @@
       },
       "checkpoint_sha256": "644868ad701939c3b2d2975a4cf0bf42f42239b4a51d6c5c0b58d180aa5cbf4e",
       "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v5b-20261010",
+      "turn_rate": 0.6333333333333333,
+      "episode_rate": 0.20833333333333334,
+      "by_kind": {
+        "clarify": 0.5,
+        "greeting": 0.9166666666666666,
+        "happened": 1.0,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.16666666666666666,
+        "state": 0.631578947368421,
+        "thanks": 0.375,
+        "tried": 1.0,
+        "why": 0.375
+      },
+      "mean_turn_seconds": 0.2140871192018191,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "checkpoint_sha256": "192883e364250c9020fe507c86ee53428dc296bee1b54880a2f0fc5dad0b2eda"
+    },
+    {
+      "run": "terrarium-dialogue-readout-v6-20261010",
+      "turn_rate": 0.4166666666666667,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.125,
+        "greeting": 1.0,
+        "happened": 0.375,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 0.125,
+        "sleepy": 0.3333333333333333,
+        "state": 0.42105263157894735,
+        "thanks": 0.0,
+        "tried": 0.625,
+        "why": 0.125
+      },
+      "mean_turn_seconds": 0.1789034862886183,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "checkpoint_sha256": "062d3c3d24b832401c5d756773a96b517adc05abf6c6a490ec0e30a1a37e09de"
     }
   ],
   "reserved_seeds": [
@@ -123,9 +167,176 @@
   ],
   "reserved_evaluated": false,
   "tests": {
-    "passed": 333,
+    "passed": 334,
     "xfailed": 4,
-    "seconds": 77.63
+    "seconds": 76.13
   },
-  "stage_a_frozen_files_verified": 45
+  "stage_a_frozen_files_verified": 45,
+  "v5b-first-question": {
+    "overall": {
+      "turn_rate": 0.9291666666666667,
+      "episode_rate": 0.9291666666666667,
+      "by_kind": {
+        "clarify": 0.75,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 0.7,
+        "need": 0.4,
+        "see": 1.0,
+        "sleepy": 0.3333333333333333,
+        "state": 0.7368421052631579,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 1.0
+      },
+      "mean_turn_seconds": 0.1752071270699768
+    },
+    "counts": {
+      "clarify": {
+        "correct": 6,
+        "total": 8
+      },
+      "greeting": {
+        "correct": 144,
+        "total": 144
+      },
+      "happened": {
+        "correct": 8,
+        "total": 8
+      },
+      "hungry": {
+        "correct": 7,
+        "total": 10
+      },
+      "need": {
+        "correct": 2,
+        "total": 5
+      },
+      "see": {
+        "correct": 8,
+        "total": 8
+      },
+      "sleepy": {
+        "correct": 2,
+        "total": 6
+      },
+      "state": {
+        "correct": 14,
+        "total": 19
+      },
+      "thanks": {
+        "correct": 8,
+        "total": 8
+      },
+      "tried": {
+        "correct": 8,
+        "total": 8
+      },
+      "why": {
+        "correct": 16,
+        "total": 16
+      }
+    }
+  },
+  "v5b-warm-greeting": {
+    "overall": {
+      "turn_rate": 0.6319444444444444,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.5,
+        "greeting": 0.9166666666666666,
+        "happened": 1.0,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.16666666666666666,
+        "state": 0.631578947368421,
+        "thanks": 0.375,
+        "tried": 1.0,
+        "warm_greeting": 0.625,
+        "why": 0.375
+      },
+      "mean_turn_seconds": 0.3196899455474017
+    },
+    "counts": {
+      "clarify": {
+        "correct": 4,
+        "total": 8
+      },
+      "greeting": {
+        "correct": 22,
+        "total": 24
+      },
+      "happened": {
+        "correct": 8,
+        "total": 8
+      },
+      "hungry": {
+        "correct": 3,
+        "total": 10
+      },
+      "need": {
+        "correct": 1,
+        "total": 5
+      },
+      "see": {
+        "correct": 8,
+        "total": 8
+      },
+      "sleepy": {
+        "correct": 1,
+        "total": 6
+      },
+      "state": {
+        "correct": 12,
+        "total": 19
+      },
+      "thanks": {
+        "correct": 3,
+        "total": 8
+      },
+      "tried": {
+        "correct": 8,
+        "total": 8
+      },
+      "warm_greeting": {
+        "correct": 15,
+        "total": 24
+      },
+      "why": {
+        "correct": 6,
+        "total": 16
+      }
+    }
+  },
+  "v5b_training_fit": {
+    "whole_teacher_forced_response": {
+      "all": {
+        "correct": 10437,
+        "total": 11854
+      },
+      "other": {
+        "correct": 4247,
+        "total": 4409
+      },
+      "greeting": {
+        "correct": 1428,
+        "total": 1431
+      },
+      "body": {
+        "correct": 1867,
+        "total": 2485
+      },
+      "binary_body": {
+        "correct": 1772,
+        "total": 2315
+      },
+      "why": {
+        "correct": 1123,
+        "total": 1214
+      }
+    },
+    "token_accuracy": 0.973292350769043,
+    "note": "Teacher-forced positions; not free-running exchanges or generalization."
+  }
 }
