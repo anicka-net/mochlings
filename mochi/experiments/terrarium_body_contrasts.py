@@ -1,5 +1,6 @@
 """Paired physiology supervision; no runtime intent labels or new architecture."""
 from collections import defaultdict
+from copy import deepcopy
 import argparse
 import json
 from pathlib import Path
@@ -66,6 +67,38 @@ def final_rows(brain, episodes):
     return [flatten(brain, [ep])[-1] for ep in episodes]
 
 
+def recovery_episodes(episodes, count):
+    """Rephrase legitimate training dialogue; keep observed traces/targets fixed."""
+    result = []
+    for ep in episodes[:count]:
+        for greeting in ('Hi', 'Hello'):
+            variant = deepcopy(ep)
+            words = {'greeting': greeting, 'state': 'How are you doing?',
+                     'hungry': 'Do you want food?', 'sleepy': 'Do you want to rest?',
+                     'need': 'What would you like?', 'why': 'Why though?'}
+            for turn in variant['turns']:
+                if turn['kind'] in words:
+                    turn['question'] = words[turn['kind']]
+                    assert turn['question'] in PHRASES['train'][turn['kind']]
+            result.append(variant)
+    return result
+
+
+def own_history_rows(brain, episodes):
+    """Gold next answers after actual model replies, including its mistakes."""
+    transcripts = evaluate(brain, episodes)
+    generated = deepcopy(episodes)
+    targets = []
+    for ep, replay in zip(generated, transcripts, strict=True):
+        for turn, reply in zip(ep['turns'], replay['turns'], strict=True):
+            targets.append(turn['target'])
+            turn['target'] = reply['generated']
+    rows = flatten(brain, generated)
+    for row, target in zip(rows, targets, strict=True):
+        row['target'] = target
+    return rows, transcripts
+
+
 def cache_rows(brain, rows):
     chunks = {k: [] for k in ('hidden', 'labels', 'sensory', 'utterances')}
     with torch.no_grad():
@@ -130,9 +163,12 @@ def main():
     parser.add_argument('--steps', type=int, default=6000)
     parser.add_argument('--focus-contrast-token', action='store_true')
     parser.add_argument('--factorial-body-pairs', action='store_true')
+    parser.add_argument('--recovery-world-count', type=int, default=0)
     args = parser.parse_args()
     if args.steps < 2 or args.steps % 2:
         parser.error('--steps must be a positive even integer >=2')
+    if not 0 <= args.recovery_world_count <= 384:
+        parser.error('--recovery-world-count must be between0and384')
     out = args.output
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
@@ -149,7 +185,8 @@ def main():
     episodes = paired_episodes(session, range(14000, 14032), factorial=args.factorial_body_pairs)
     write_json(out / 'paired-train.json', episodes)
     pairs = final_rows(brain, episodes)
-    old = flatten(brain, json.loads((data / 'train.json').read_text()), augment=True)
+    train_episodes = json.loads((data / 'train.json').read_text())
+    old = flatten(brain, train_episodes, augment=True)
     dev = json.loads((data / 'development.json').read_text())
     write_json(out / 'plan.json', {'parent_sha256': args.parent_sha256, 'steps': args.steps,
         'pair_worlds': [14000, 14031], 'paired_rows': len(pairs), 'old_rows': len(old),
@@ -157,6 +194,8 @@ def main():
         'loss': 'mean CE per response, then mean responses',
         'contrast_token_loss_weight': .5 if args.focus_contrast_token else 0,
         'factorial_body_pairs': args.factorial_body_pairs,
+        'recovery_world_count': args.recovery_world_count,
+        'recovery_sampling': '8 own-history +8 original responses; retain8completebodypairs' if args.recovery_world_count else None,
         'learning_rates': {'numeric_body': .003, 'decoder': .0003, 'words': .0001},
         'schedule': 'cosine to .00005', 'development_checks': checks,
         'selection': 'complete episodes then turns; reserved untouched',
@@ -170,6 +209,18 @@ def main():
     for key in ['turn_rate', 'episode_rate', 'by_kind']:
         assert baseline[key] == expected[key], key
     write_json(out / 'baseline.json', baseline)
+    recovery = []
+    if args.recovery_world_count:
+        native = [ep for ep in train_episodes if not ep.get('cue_variant', 0)]
+        histories = recovery_episodes(native, args.recovery_world_count)
+        write_json(out / 'recovery-train.json', histories)
+        recovery, rollout = own_history_rows(brain, histories)
+        write_json(out / 'recovery-rollout.json', rollout)
+        write_json(out / 'recovery-provenance.json', {
+            'collection_checkpoint_sha256': args.parent_sha256,
+            'data_sha256': sha256_file(out / 'recovery-train.json'),
+            'worlds': sorted({ep['seed'] for ep in histories}), 'rows': len(recovery),
+            'scope': 'own speech history on recorded observed physical traces; no live action-policy rollout'})
     for p in brain.parameters():
         p.requires_grad_(False)
     for module in [brain.speech_readout, brain.speech_readout_conditioner,
@@ -178,7 +229,9 @@ def main():
     frozen = {n: p.detach().clone() for n, p in brain.named_parameters() if not p.requires_grad}
     plain = language_loss(brain)
     previous_cache = parent.parent / 'paired-cache.pt'
-    if args.focus_contrast_token and not args.factorial_body_pairs and previous_cache.exists():
+    matching_data = (previous_cache.exists() and
+        sha256_file(out / 'paired-train.json') == sha256_file(parent.parent / 'paired-train.json'))
+    if matching_data:
         assert sha256_file(out / 'paired-train.json') == sha256_file(parent.parent / 'paired-train.json')
         cache = torch.load(previous_cache, map_location='cpu', weights_only=True)
         check = cache_rows(brain, pairs[:12])
@@ -208,6 +261,18 @@ def main():
     offset = len(cache['labels'])
     indices = pair_indices + [i + offset for i in old_indices]
     cache = {key: torch.cat([cache[key], old_cache[key]]) for key in cache}
+    recovery_groups = defaultdict(list)
+    if recovery:
+        recovery_cache = cache_rows(brain, recovery)
+        recovery_indices = response_indices(brain, recovery, recovery_cache['labels'])
+        offset = len(cache['labels'])
+        first_row = len(rows)
+        indices += [i + offset for i in recovery_indices]
+        rows += recovery
+        cache = {key: torch.cat([cache[key], recovery_cache[key]]) for key in cache}
+        torch.save(recovery_cache, out / 'recovery-cache.pt')
+        for i, row in enumerate(recovery):
+            recovery_groups[row['kind']].append(first_row + i)
     groups = defaultdict(list)
     for i, row in enumerate(old):
         groups[row['kind']].append(i + len(pairs))
@@ -228,7 +293,9 @@ def main():
             pair = (rng.choice(pair_groups[rng.choice(list(pair_groups))]) if args.factorial_body_pairs
                     else rng.randrange(len(pairs) // 2) * 2)
             selected.extend([pair, pair + 1])
-        selected += [rng.choice(groups[rng.choice(list(groups))]) for _ in range(16)]
+        selected += [rng.choice(groups[rng.choice(list(groups))]) for _ in range(8 if recovery else 16)]
+        if recovery:
+            selected += [rng.choice(recovery_groups[rng.choice(list(recovery_groups))]) for _ in range(8)]
         positions = torch.cat([indices[i] for i in selected])
         lengths = torch.tensor([len(indices[i]) for i in selected])
         which = torch.repeat_interleave(torch.arange(32), lengths)
@@ -253,7 +320,8 @@ def main():
             path = out / f'step-{step}.pt'
             brain.save_bridge_checkpoint(path, extra_meta={'parent_sha256': args.parent_sha256,
                 'paired_body_steps': step, 'focus_contrast_token': args.focus_contrast_token,
-                'factorial_body_pairs': args.factorial_body_pairs})
+                'factorial_body_pairs': args.factorial_body_pairs,
+                'recovery_world_count': args.recovery_world_count})
             transcript = evaluate(brain, dev)
             result = metrics(transcript)
             write_json(out / f'development-{step}.json', {'metrics': result, 'transcripts': transcript})

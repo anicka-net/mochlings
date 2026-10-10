@@ -207,3 +207,34 @@ def test_paired_decision_tokens_follow_common_prefix_and_different_lengths():
     assert contrast_positions(indices, labels) == [2,6,9,11]
     with pytest.raises(ValueError, match='no differing'):
         contrast_positions([torch.arange(0,4),torch.arange(0,4)], labels)
+
+
+def test_recovery_rows_keep_gold_next_answer_after_actual_empty_reply():
+    from copy import deepcopy
+    from mochi.experiments.terrarium_body_contrasts import recovery_episodes, own_history_rows
+    class Tokenizer:
+        def encode(self, text, **kw): return list(text.encode())
+        def decode(self, ids, **kw): return bytes(ids).decode()
+    class Brain:
+        def __init__(self):
+            self.tokenizer=Tokenizer();self.context=RollingInteractionContext(max_tokens=128)
+            self.memory_bank=object();self.calls=0
+        def reset(self, seed): self.context.clear();self.calls=0
+        def generate_grounded_speech(self, obs, **kw):
+            self.calls+=1
+            return '' if self.calls==1 else 'Wrong reply.'
+    obs=Observation(body_state=BodyState(hunger=.65)).to_dict()
+    source=[{'seed':14000,'family':'body','turns':[
+        {'question':'Hi!', 'target':'Hi!','kind':'greeting','observation':obs,'memories':[]},
+        {'question':'How are you?', 'target':'I am hungry.','kind':'state','observation':obs,'memories':[]}]}]
+    unchanged=deepcopy(source);brain=Brain();bank=brain.memory_bank
+    variants=recovery_episodes(source,1)
+    rows,rollouts=own_history_rows(brain,variants)
+    assert source==unchanged
+    assert [e['turns'][0]['question'] for e in variants]==['Hi','Hello']
+    assert rows[0]['target']=='Hi!' and rows[1]['target']=='I am hungry.'
+    assert 'Mochi: ...\n' in bytes(rows[1]['text_ids']).decode()
+    assert rows[1]['previous_question']=='Hi' and rows[3]['previous_question']=='Hello'
+    assert all(e['turns'][1]['target']=='I am hungry.' for e in variants)
+    assert all(e['turns'][0]['generated']=='...' for e in rollouts)
+    assert brain.memory_bank is bank

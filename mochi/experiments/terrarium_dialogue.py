@@ -282,7 +282,7 @@ def evaluate(brain, episodes):
                 generated=brain.generate_grounded_speech(Observation.from_dict(turn['observation']),
                     explicit_memories=[Engram.from_dict(m) for m in turn['memories']],
                     temperature=0,max_new_tokens=16,current_question=turn['question'],
-                    previous_question=previous_question).split('\n')[0].strip()
+                    previous_question=previous_question).split('\n')[0].strip() or '...'
                 elapsed=time.perf_counter()-start
                 brain.context.append_text(f' {generated}\n',brain.tokenizer)
                 previous_question=turn['question']
