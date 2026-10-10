@@ -1,5 +1,5 @@
 {
-  "status": "development only; no dialogue checkpoint promoted",
+  "status": "complete; reserved conversation and care FAIL; no dialogue checkpoint promoted",
   "runs": [
     {
       "run": "terrarium-dialogue-baseline-20261010",
@@ -365,6 +365,52 @@
       "checkpoint_sha256": "852645a784d356652889908e9dac478836b9b36dbe7d75f6e374126d140f767b",
       "all_non_speech_parameters_exact": true,
       "plain_language_exact": true
+    },
+    {
+      "turn_rate": 0.95,
+      "episode_rate": 0.75,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 0.8421052631578947,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.8125
+      },
+      "mean_turn_seconds": 0.38920870795845985,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "6933a3393a7453f6d4b4ae2e14582cdca1e7cedbdae6cedf94d6af1c1d73b561",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "run": "terrarium-dialogue-care-features-20261011"
+    },
+    {
+      "turn_rate": 0.9833333333333333,
+      "episode_rate": 0.9166666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.875
+      },
+      "mean_turn_seconds": 0.2771036230066481,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "run": "terrarium-dialogue-care-categories-20261011"
     }
   ],
   "reserved_seeds": [
@@ -928,5 +974,220 @@
       "correct": 1034,
       "total": 1034
     }
+  },
+  "categorical_controls": {
+    "categories-first-question": {
+      "turn_rate": 1.0,
+      "episode_rate": 1.0,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 1.0
+      },
+      "mean_turn_seconds": 0.12409890120616182,
+      "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84"
+    },
+    "categories-warm-greeting": {
+      "turn_rate": 0.9861111111111112,
+      "episode_rate": 0.9166666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "warm_greeting": 1.0,
+        "why": 0.875
+      },
+      "mean_turn_seconds": 0.3114995050677357,
+      "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84"
+    }
+  },
+  "cpu_suite": {
+    "passed": 344,
+    "xfailed": 4,
+    "seconds": 59.08
+  },
+  "reserved_validation": {
+    "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+    "results": {
+      "turn_rate": 0.8083333333333333,
+      "episode_rate": 0.375,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 0.6875,
+        "hungry": 0.7777777777777778,
+        "need": 0.8333333333333334,
+        "see": 0.75,
+        "sleepy": 0.7142857142857143,
+        "state": 0.8,
+        "thanks": 1.0,
+        "tried": 0.9375,
+        "why": 0.40625
+      },
+      "mean_turn_seconds": 0.44543589416037627
+    },
+    "counts": {
+      "clarify": {
+        "correct": 16,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 11,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 21,
+        "total": 27
+      },
+      "need": {
+        "correct": 5,
+        "total": 6
+      },
+      "see": {
+        "correct": 12,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 5,
+        "total": 7
+      },
+      "state": {
+        "correct": 32,
+        "total": 40
+      },
+      "thanks": {
+        "correct": 16,
+        "total": 16
+      },
+      "tried": {
+        "correct": 15,
+        "total": 16
+      },
+      "why": {
+        "correct": 13,
+        "total": 32
+      }
+    },
+    "turns_correct": 194,
+    "turns_total": 240,
+    "episodes_correct": 18,
+    "episodes_total": 48,
+    "verdict": "FAIL; no promotion; this reserved set must not be retuned or used to select another checkpoint"
+  },
+  "care_baseline_control": {
+    "checkpoint_sha256": "fabd48124a18aa1883ea335fbe228a6d0f16c875a47fef297efde20b651dd017",
+    "habitat_profile": "layered_habitat",
+    "metrics": {
+      "feeding_rate": 1.0,
+      "toy_push_rate": 0.9444444444444444,
+      "touch_wait_rate": 1.0
+    },
+    "failures": []
+  },
+  "invalid_control": "categories-care-baseline-interactions.json used flat_debug; excluded from comparisons",
+  "care_validation": {
+    "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+    "failures": [
+      "toy_push_rate",
+      "continuous care seed 11403"
+    ],
+    "core_rates": {
+      "False": 1.0,
+      "True": 1.0
+    },
+    "care_only": true,
+    "interaction_metrics": {
+      "feeding_rate": 1.0,
+      "toy_push_rate": 0.6666666666666666,
+      "touch_wait_rate": 1.0
+    },
+    "speech_rates": {},
+    "continuous": [
+      {
+        "seed": 11401,
+        "offered": 11,
+        "meals": 11,
+        "pending": null,
+        "minimum_energy": 0.397,
+        "maximum_hunger": 0.772,
+        "actions": {
+          "approach": 20,
+          "look": 541,
+          "eat": 11,
+          "push": 14,
+          "wait": 14
+        }
+      },
+      {
+        "seed": 11402,
+        "offered": 11,
+        "meals": 11,
+        "pending": null,
+        "minimum_energy": 0.397,
+        "maximum_hunger": 0.772,
+        "actions": {
+          "approach": 20,
+          "look": 541,
+          "eat": 11,
+          "push": 14,
+          "wait": 14
+        }
+      },
+      {
+        "seed": 11403,
+        "offered": 9,
+        "meals": 8,
+        "pending": "food_spawn_9",
+        "minimum_energy": 0.0,
+        "maximum_hunger": 1.0,
+        "actions": {
+          "approach": 20,
+          "look": 501,
+          "eat": 54,
+          "push": 11,
+          "wait": 14
+        }
+      },
+      {
+        "seed": 11404,
+        "offered": 11,
+        "meals": 11,
+        "pending": null,
+        "minimum_energy": 0.397,
+        "maximum_hunger": 0.772,
+        "actions": {
+          "approach": 20,
+          "look": 541,
+          "eat": 11,
+          "push": 14,
+          "wait": 14
+        }
+      }
+    ]
+  },
+  "godot_validation": {
+    "passed": true,
+    "in_engine_cases": 10,
+    "framing_passed": true,
+    "speech_scope": "nonempty reply only"
   }
 }
