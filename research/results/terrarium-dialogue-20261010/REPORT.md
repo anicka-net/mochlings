@@ -45,6 +45,8 @@ reserved worlds, seeds 16000–16047, have not been evaluated.
 | Nonlinear numerical body encoder | 88/120 | 9/24 |
 | Speech-only upper QKV adapter / balanced turns | 89/120 | 10/24 |
 | Fixed-history question contrasts / repeated greetings | 90/120 | 10/24 |
+| Actual current/previous word projection | 106/120 | 16/24 |
+| Further numerical/body fit, other speech weights frozen | 106/120 | 16/24 |
 
 The query result used the original matcher. A subsequently verified greeting
 alias (`Hiya`) raises it to 31/120, still zero complete episodes. Keep the
@@ -75,7 +77,9 @@ new 768 six-turn training dialogues include repeated greetings, unpunctuated
 Hi/Hello and the adaptively used Why though? wording. Development and reserved
 files remain byte-identical; reserved phrasing is still disjoint and untouched. This run reaches 90/120 correct turns and 10/24 complete exchanges, including 21/24 greetings; body answers and contextual Why still fail.
 
-The next comparison adds a speech-only numerical projection of the actual current and previous caretaker words, using mean frozen word embeddings. It trains from the nonlinear-body checkpoint with attention corrections disabled. The experiment is active; no measured improvement is claimed. No reserved evaluation has
+The actual-word comparison adds a speech-only numerical projection of the actual current and previous caretaker words, using mean frozen word embeddings. It trains from the nonlinear-body checkpoint with attention corrections disabled. The selected 8,000-step checkpoint reaches 106/120 correct turns and 16/24 complete exchanges, with 23/24 greetings. Sleepiness (4/6), needs (3/5) and contextual Why (11/16) remain below acceptance. The ancestor and all non-speech parameters are bitwise unchanged. The repeated Hi! control passes 23/24. Teacher-forced whole-response training fit is 11,213/11,854 (94.6%): all 1,431 greetings and 1,213/1,214 Why examples pass, but body and binary-body fit remain only 2,124/2,485 and 2,036/2,315. The fresh-question control reaches 232/240, including 144/144 greetings; body questions still account for all eight errors. A narrower continuation trained only existing numerical/body conditioners while keeping the word projection and decoder frozen. It ties at 106/120 turns and 16/24 complete exchanges: hungry rises from 9/10 to 10/10 while state falls from 16/19 to 15/19. It is not a reliable improvement.
+
+These are adaptive development results from authored, bounded conversations. Strong first-question and greeting controls do not establish general conversation. Remaining work must improve body-answer fit and robustness under generated history before consuming reserved worlds or replacing the live care checkpoint. No reserved evaluation has
 occurred. The native path’s first attempt failed before training
 because query removal occurred after embedding concatenation. The fix is exercised by a native-prefix parity test.
 
