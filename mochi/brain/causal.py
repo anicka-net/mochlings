@@ -238,6 +238,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.speech_readout = nn.Sequential(nn.Linear(self.d_model, 64), nn.Tanh(), nn.Linear(64, self.d_model))
         self.speech_readout.register_buffer("enabled", torch.tensor(False))
         self.speech_readout.register_buffer("use_text_query", torch.tensor(False))
+        self.speech_readout.register_buffer("use_care_body_features", torch.tensor(False))
         nn.init.zeros_(self.speech_readout[2].weight)
         nn.init.zeros_(self.speech_readout[2].bias)
         # The same numerical observation can condition decoding directly;
@@ -715,7 +716,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
     def speech_logits(self, hidden: torch.Tensor, features: torch.Tensor,
                       utterances: Optional[torch.Tensor] = None) -> torch.Tensor:
-        condition = self.speech_readout_conditioner(features) + self.speech_body_conditioner(features[..., :4])
+        if bool(self.speech_readout.use_care_body_features):
+            body_hidden = self.speech_start_head[1](self.speech_start_head[0](features[..., :4]))
+            body_condition = self.speech_body_conditioner[2](body_hidden)
+        else:
+            body_condition = self.speech_body_conditioner(features[..., :4])
+        condition = self.speech_readout_conditioner(features) + body_condition
         if utterances is not None:
             condition = condition + self.speech_utterance_conditioner(utterances)
         if hidden.ndim == 3:
@@ -1048,6 +1054,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             if isinstance(state["speech_readout"], dict):
                 state["speech_readout"] = dict(state["speech_readout"])
                 state["speech_readout"].setdefault("use_text_query", torch.tensor(False))
+                state["speech_readout"].setdefault("use_care_body_features", torch.tensor(False))
             modules += ("speech_readout",)
         if "speech_readout_conditioner" in state:
             modules += ("speech_readout_conditioner",)
@@ -1066,6 +1073,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 reference = expected[key]
                 if not isinstance(tensor, torch.Tensor) or tensor.shape != reference.shape or tensor.dtype != reference.dtype or not torch.isfinite(tensor).all():
                     raise ValueError(f"Incompatible bridge tensor {name}.{key}")
+        if "speech_readout" in state and bool(state["speech_readout"]["use_care_body_features"]):
+            if not all(name in state for name in ("speech_start_head", "speech_body_conditioner")):
+                raise ValueError("Care body features require the body classifier and conditioner")
         self._validate_speech_start_tokens(state)
         for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
             if name not in state and name == "speech_query_embed":
@@ -1086,6 +1096,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             if "speech_readout" not in state:
                 self.speech_readout.enabled.fill_(False)
                 self.speech_readout.use_text_query.fill_(False)
+                self.speech_readout.use_care_body_features.fill_(False)
                 self.speech_readout[2].weight.zero_()
                 self.speech_readout[2].bias.zero_()
             if "speech_readout_conditioner" not in state:
@@ -1315,6 +1326,7 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     if isinstance(payload.get("speech_readout"), dict):
         payload["speech_readout"] = dict(payload["speech_readout"])
         payload["speech_readout"].setdefault("use_text_query", torch.tensor(False))
+        payload["speech_readout"].setdefault("use_care_body_features", torch.tensor(False))
 
     mp = dict(payload["memory_projector"])
     old_mp = mp.get("proj.weight")
@@ -1365,6 +1377,9 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
             ):
                 raise ValueError(f"Incompatible historical tensor {mod_name}.{key} in {path}")
 
+    if "speech_readout" in payload and bool(payload["speech_readout"]["use_care_body_features"]):
+        if not all(name in payload for name in ("speech_start_head", "speech_body_conditioner")):
+            raise ValueError("Care body features require the body classifier and conditioner")
     brain._validate_speech_start_tokens(payload)
     for p_name in era_essential_params + later_optional_params:
         if p_name not in payload:
@@ -1407,6 +1422,7 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
         if "speech_readout" not in payload:
             brain.speech_readout.enabled.fill_(False)
             brain.speech_readout.use_text_query.fill_(False)
+            brain.speech_readout.use_care_body_features.fill_(False)
             brain.speech_readout[2].weight.zero_()
             brain.speech_readout[2].bias.zero_()
         if "speech_readout_conditioner" not in payload:

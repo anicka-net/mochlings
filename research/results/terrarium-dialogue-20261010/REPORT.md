@@ -50,6 +50,7 @@ reserved worlds, seeds 16000–16047, have not been evaluated.
 | Paired physiology contrasts with original rehearsal | 108/120 | 15/24 |
 | Focused distinguishing-token continuation | 101/120 | 11/24 |
 | Complete body-combination contrast coverage | 110/120 | 18/24 |
+| Own generated-history recovery | 113/120 | 17/24 |
 
 The query result used the original matcher. A subsequently verified greeting
 alias (`Hiya`) raises it to 31/120, still zero complete episodes. Keep the
@@ -88,7 +89,7 @@ because query removal occurred after embedding concatenation. The fix is exercis
 
 ## Verification and promotion status
 
-Full CPU suite: **341 passed, 4 expected failures**, 76.06 seconds. Tests cover
+Full CPU suite: **343 passed, 4 expected failures**, 90.63 seconds. Tests cover
 motor and raw-language isolation, strict checkpoint loading, old-checkpoint
 compatibility, unprivileged feature boundaries, generated-history replay,
 chunk-tokenization parity and cached-loss/gradient parity. Wisdom Care Stage A
@@ -159,3 +160,19 @@ teacher/judge, runtime intent labels, backbone training, or reserved evaluation.
 Recovery here means correct next answers under own history, not explicit error
 acknowledgement or a live action-policy rollout. Replay now mirrors the live
 empty-response fallback(...); nine targeted tests pass16.74s.
+
+Recovery selectsstep2000(tied4000):113/120turns,17/24episodes; greeting24/24,
+hungry10/10,need5/5,sleepy6/6,Why13/16,state15/19. It improves Why/binary/need
+accuracy but still fails complete-exchange and state gates. All non-speech
+parameters/raw28losses exact. Reserved untouched. No candidate installed.
+
+A follow-up reuses the existing care classifier's frozen4→16ReLU body features
+in the speech conditioner's existing16→64 projection. It adds no parameters or
+runtime intent rules. Classifier parameters must match original care-v3 exactly.
+The original bodyMLP's first layer is unused/frozen in this optional mode; effective
+trainable speech parameters141632. The projection is initialized by least squares
+to the parent's body conditioner on training bodies only(rcond1e-4,MSE0.000558).
+A checkpointed boolean defaultsfalse for old checkpoints. Strict loading rejects
+feature mode without its classifier/conditioner, before mutation. Focused67tests
+pass11.85s; full343passed4xfail90.63s. State19/19 numerical control supports
+trying this representation, not a claim that reuse will improve conversation.
