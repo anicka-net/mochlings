@@ -11,7 +11,7 @@ import torch.nn.functional as F
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
-from mochi.perception.observation import Observation, PerceivedEntity
+from mochi.perception.observation import CaretakerGesture, Observation, PerceivedEntity
 
 
 @dataclass
@@ -53,6 +53,14 @@ class SelectionTelemetry:
         )
 
 
+def preferred_visible_target_id(target_logits: torch.Tensor, slots: List[Optional[str]]) -> Optional[str]:
+    """Resolve the LOOK pointer with its null slot excluded, without consuming RNG."""
+    count = min(len(slots), target_logits.numel() - 1)
+    if count <= 0:
+        return None
+    return slots[int(target_logits[1:1 + count].argmax().item())]
+
+
 def compute_valid_action_mask(
     observation: Observation,
     verb_list: List[ActionVerb],
@@ -60,16 +68,20 @@ def compute_valid_action_mask(
     reach_distance: float = 1.0,
     is_known_harmful: bool = False,
     supported_verbs: Optional[Collection[ActionVerb]] = None,
+    preferred_target_id: Optional[str] = None,
 ) -> torch.Tensor:
     """Compute boolean validity mask for action verbs.
 
     Rules:
     - WAIT: Unconditionally valid.
-    - LOOK: Valid if at least one entity is perceived.
+    - LOOK: Visible targets, with a one-tick cooldown on immediately repeating
+      inspection of the neural-preferred reachable cue. This is an explicit
+      action-selection policy; other verbs and targets remain neural choices.
     - APPROACH: Valid if at least one entity has distance > contact_threshold.
       When the organism is already at contact distance (<= contact_threshold) with an entity,
-      APPROACH is invalid unless the contacted entity is known harmful (in which case approaching
-      another entity to flee or seek food elsewhere is valid).
+      The contact-exploration policy blocks APPROACH unless leaving a known
+      harmful contact or responding to a caretaker pointing elsewhere. Target
+      selection still masks redundant approaches to the current contact.
     - RETREAT: Valid if at least one entity is perceived.
     - EAT: Valid only if at least one entity has distance <= reach_distance.
     """
@@ -79,11 +91,24 @@ def compute_valid_action_mask(
     has_distant_candidate = any(e.distance > contact_threshold for e in entities)
 
     if at_contact:
-        can_approach = has_distant_candidate and is_known_harmful
+        caretaker = observation.caretaker
+        pointed = None
+        if caretaker is not None and caretaker.present and caretaker.gesture_type == CaretakerGesture.POINT:
+            pointed = next((e for e in entities if e.id == caretaker.pointed_entity_id), None)
+            if pointed is None and 0 <= caretaker.pointed_entity_slot < len(entities):
+                pointed = sorted(entities, key=lambda e: e.distance)[caretaker.pointed_entity_slot]
+        can_approach = has_distant_candidate and (is_known_harmful or (pointed is not None and pointed.distance > contact_threshold))
     else:
         can_approach = has_distant_candidate
 
     has_reach_candidate = any(e.distance <= reach_distance for e in entities)
+    working = observation.working_state
+    preferred = next((e for e in entities if e.id == preferred_target_id), None)
+    repeat_inspection = (
+        preferred is not None and preferred.distance <= reach_distance
+        and working.last_action == ActionVerb.LOOK and working.recently_inspected
+        and working.ticks_since_action <= 1 and working.matches_target(preferred)
+    )
 
     mask = torch.zeros(len(verb_list), dtype=torch.bool)
     for idx, verb in enumerate(verb_list):
@@ -93,7 +118,7 @@ def compute_valid_action_mask(
         if verb == ActionVerb.WAIT:
             mask[idx] = True
         elif verb == ActionVerb.LOOK:
-            mask[idx] = has_entities
+            mask[idx] = has_entities and not repeat_inspection
         elif verb == ActionVerb.APPROACH:
             mask[idx] = can_approach
         elif verb == ActionVerb.RETREAT:
@@ -206,6 +231,7 @@ class OrganismActionSelector:
             reach_distance=self.reach_distance,
             is_known_harmful=is_known_harmful,
             supported_verbs=supported_verbs,
+            preferred_target_id=preferred_visible_target_id(t_logits, slot_to_entity_id),
         )
         valid_verb_mask_dict = {
             self.verb_list[i].value: bool(verb_mask[i].item())

@@ -1,7 +1,9 @@
 """Tests for MochiCausalBrain, non-linguistic structured prefixes, and action safety."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
 import torch
 from transformers import GPT2Config
 
@@ -35,6 +37,124 @@ def test_causal_brain_instantiation_and_device():
 
     for param in brain.parameters():
         assert param.device == torch.device("cpu")
+
+
+def test_dialogue_padding_keeps_single_example_query_positions():
+    """A short utterance must have the same logits alone and in a longer-text batch."""
+    brain = get_tiny_test_causal_brain()
+    obs = Observation(body_state=BodyState(energy=0.4, hunger=0.8), perceived_entities=[])
+    with torch.no_grad():
+        alone = brain.forward_prefix_and_text(
+            brain.encoder.encode([obs]), text_ids=torch.tensor([[1, 2]]),
+        )
+        batched = brain.forward_prefix_and_text(
+            brain.encoder.encode([obs, obs]),
+            text_ids=torch.tensor([[0, 0, 1, 2], [3, 4, 5, 6]]),
+            text_mask=torch.tensor([[0, 0, 1, 1], [1, 1, 1, 1]]),
+        )
+    assert torch.allclose(alone[0][0], batched[0][0], atol=1e-5, rtol=1e-5)
+    assert torch.allclose(alone[1][0], batched[1][0], atol=1e-5, rtol=1e-5)
+    batch = brain.encoder.encode([obs])
+    prefix, mask, positions = brain.build_prefix_inputs(batch, torch.tensor([[1, 2]]))
+    with torch.no_grad():
+        reference = brain.model(inputs_embeds=prefix, attention_mask=mask,
+                                position_ids=positions, output_hidden_states=True)
+    assert torch.equal(alone[2], reference.hidden_states[-1])
+
+
+def test_approach_can_leave_an_unrelated_contact_for_preferred_target():
+    from mochi.brain.selection import OrganismActionSelector
+    from mochi.perception.observation import CaretakerGesture, CaretakerPercept
+    contact = PerceivedEntity(
+        id="contact", shape=ShapeType.STAR, color=ColorType.BLUE, entity_type=EntityType.TOY,
+        rel_x=.1, rel_y=0., distance=.1,
+        is_edible=False, is_movable=True, is_inspectable=True,
+    )
+    farther = PerceivedEntity(
+        id="preferred", shape=ShapeType.CIRCLE, color=ColorType.RED, entity_type=EntityType.TOY,
+        rel_x=.6, rel_y=0., distance=.6,
+        is_edible=False, is_movable=True, is_inspectable=True,
+    )
+    observation = Observation(body_state=BodyState(hunger=.8), perceived_entities=[contact, farther],
+                              caretaker=CaretakerPercept(present=True, gesture_type=CaretakerGesture.POINT,
+                                                         pointed_entity_id="preferred"))
+    verbs = list(ActionVerb)
+    logits = torch.zeros(1, len(verbs))
+    logits[0, verbs.index(ActionVerb.APPROACH)] = 20.
+    selector = OrganismActionSelector(verbs, p_base=0., w_curiosity=0., w_hunger=0.)
+    action, telemetry = selector.select_action(logits, torch.tensor([[-20., 0., 20.]]),
+                                              observation, ["contact", "preferred"])
+    assert action == Action(ActionVerb.APPROACH, "preferred")
+    assert telemetry.valid_verb_mask["approach"] is True
+    unpointed = Observation(body_state=observation.body_state, perceived_entities=[contact, farther])
+    _, control = selector.select_action(logits, torch.tensor([[-20., 0., 20.]]),
+                                        unpointed, ["contact", "preferred"])
+    assert control.valid_verb_mask["approach"] is False
+
+
+def test_pointed_visible_cue_drives_memory_retrieval_before_nearest():
+    from dataclasses import replace
+    from mochi.memory.engram import build_retrieval_key
+    from mochi.perception.observation import CaretakerGesture, CaretakerPercept
+    near = PerceivedEntity(id="near", shape=ShapeType.STAR, color=ColorType.BLUE,
+                           entity_type=EntityType.TOY, rel_x=.1, rel_y=0., distance=.1,
+                           is_edible=False, is_movable=True, is_inspectable=True)
+    far = PerceivedEntity(id="pointed", shape=ShapeType.CIRCLE, color=ColorType.RED,
+                          entity_type=EntityType.TOY, rel_x=.6, rel_y=0., distance=.6,
+                          is_edible=False, is_movable=True, is_inspectable=True)
+    observation = Observation(body_state=BodyState(hunger=.8), perceived_entities=[near, far],
+                              caretaker=CaretakerPercept(present=True, gesture_type=CaretakerGesture.POINT,
+                                                         pointed_entity_id="pointed"))
+    assert build_retrieval_key(observation) == build_retrieval_key(observation, target_entity=far)
+    observation = replace(observation, caretaker=replace(observation.caretaker, pointed_entity_id=None,
+                                                        pointed_entity_slot=1))
+    assert build_retrieval_key(observation) == build_retrieval_key(observation, target_entity=far)
+    observation = replace(observation, caretaker=replace(observation.caretaker, pointed_entity_slot=-1))
+    assert build_retrieval_key(observation) == build_retrieval_key(observation, target_entity=near)
+    observation = replace(observation, attended_target_id="near",
+                          caretaker=replace(observation.caretaker, pointed_entity_id="pointed"))
+    assert build_retrieval_key(observation) == build_retrieval_key(observation, target_entity=near)
+
+
+def test_inspection_cooldown_preserves_new_distant_targets_and_neural_next_choice(monkeypatch):
+    from dataclasses import replace
+    from mochi.brain.selection import OrganismActionSelector, compute_valid_action_mask
+    from mochi.perception.working_state import WorkingInteractionState
+    entity = PerceivedEntity(id='visible', shape=ShapeType.STAR, color=ColorType.BLUE,
+                             entity_type=EntityType.TOY, rel_x=.1, rel_y=0., distance=.1,
+                             is_edible=False, is_movable=True, is_inspectable=True)
+    working = WorkingInteractionState(last_action=ActionVerb.LOOK, recently_inspected=True,
+                                      last_target_shape=ShapeType.STAR, last_target_color=ColorType.BLUE)
+    obs = Observation(body_state=BodyState(hunger=.8), perceived_entities=[entity], working_state=working)
+    verbs = list(ActionVerb)
+    assert not compute_valid_action_mask(obs, verbs, preferred_target_id='visible')[verbs.index(ActionVerb.LOOK)]
+    for control in (
+        replace(obs, perceived_entities=[replace(entity, shape=ShapeType.CIRCLE)]),
+        replace(obs, perceived_entities=[replace(entity, distance=2., rel_x=2.)]),
+        replace(obs, working_state=replace(working, recently_inspected=False)),
+        replace(obs, working_state=replace(working, ticks_since_action=2)),
+        replace(obs, working_state=replace(working, last_action=ActionVerb.EAT)),
+    ):
+        assert compute_valid_action_mask(control, verbs, preferred_target_id='visible')[verbs.index(ActionVerb.LOOK)]
+    selector = OrganismActionSelector(verbs, p_base=0., w_curiosity=0., w_hunger=0.)
+    for preferred in (ActionVerb.EAT, ActionVerb.PUSH):
+        logits = torch.zeros(1, len(verbs))
+        logits[0, verbs.index(ActionVerb.LOOK)] = 20.
+        logits[0, verbs.index(preferred)] = 15.
+        action, telemetry = selector.select_action(logits, torch.tensor([[-20., 20.]]), obs, ['visible'])
+        assert action.verb == preferred
+        assert telemetry.raw_verb_probs['look'] > telemetry.raw_verb_probs[preferred.value]
+    brain = get_tiny_test_causal_brain()
+    brain.action_selector = selector
+    targets = torch.tensor([[200., 20., -1e9, -1e9, -1e9]])
+    monkeypatch.setattr(brain, 'forward_prefix_and_text', lambda *args, **kwargs: (logits, targets, None))
+    action = brain.decide(obs)
+    rng_before = selector.rng.getstate()
+    replay = brain.get_action_probabilities(obs)
+    assert replay['selected_verb'] == action.verb.value == 'push'
+    assert replay['selected_target_id'] == action.target_id == 'visible'
+    assert replay['valid_verb_mask']['look'] is False
+    assert selector.rng.getstate() == rng_before
 
 
 def test_invariant_visually_identical_entities_produce_identical_prefix_embeddings():
@@ -170,3 +290,61 @@ def test_causal_brain_save_load_weights_cpu(tmp_path: Path):
     for p1, p2 in zip(brain.parameters(), brain_loaded.parameters()):
         assert torch.allclose(p1, p2)
         assert p2.device == torch.device("cpu")
+
+
+def test_vocal_head_changes_first_token_only_and_leaves_motor_unchanged(monkeypatch):
+    brain = get_tiny_test_causal_brain()
+    obs = Observation(body_state=BodyState(hunger=.8), perceived_entities=[])
+    batch = brain.encoder.encode([obs])
+    before = brain.forward_prefix_and_text(batch)
+    with torch.no_grad():
+        brain.speech_start_head.token_ids.copy_(torch.tensor([1, 2, 3]))
+        brain.speech_start_head[2].bias.copy_(torch.tensor([10000., 0., 0.]))
+    after = brain.forward_prefix_and_text(batch)
+    assert all(torch.equal(a, b) for a, b in zip(before, after))
+    calls = []
+
+    def forward(**kwargs):
+        calls.append(kwargs)
+        logits = torch.zeros(1, kwargs['inputs_embeds'].size(1), 500)
+        logits[:, -1, 0] = 20.  # The frozen LM supplies EOS after the first token.
+        return SimpleNamespace(logits=logits)
+
+    brain.tokenizer = SimpleNamespace(eos_token_id=0, decode=lambda ids, **kwargs: 'word' if ids == [1] else '')
+    monkeypatch.setattr(brain.model, 'forward', forward)
+    assert brain.generate_grounded_speech(obs, temperature=0, max_new_tokens=3) == 'word'
+    assert len(calls) == 2
+    calls.clear()
+    with torch.no_grad():
+        brain.speech_start_head.vocabulary_only.fill_(True)
+        brain.speech_start_head[2].bias.copy_(torch.tensor([1., 0., 0.]))
+    # Even a larger ancestral EOS score cannot change the classified first word;
+    # the second token still uses the untouched ancestral EOS score.
+    assert brain.generate_grounded_speech(obs, temperature=0, max_new_tokens=3) == 'word'
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize('historical', [False, True])
+def test_vocal_head_invalid_token_ids_fail_atomically_and_legacy_load_disables_it(tmp_path, historical):
+    from mochi.brain.causal import load_historical_bridge_checkpoint
+    brain = get_tiny_test_causal_brain()
+    path = tmp_path/'voice.pt'
+    brain.save_bridge_checkpoint(path)
+    payload = torch.load(path, weights_only=True)
+    payload['speech_start_head'].pop('vocabulary_only')  # Older first-token bias checkpoints.
+    payload['speech_start_head']['token_ids'] = torch.tensor([1, 1, 501])
+    payload['verb_head']['weight'] += 1.  # A late voice failure must not apply this.
+    torch.save(payload, path)
+    before = {k: v.clone() for k, v in brain.state_dict().items()}
+    load = (lambda: load_historical_bridge_checkpoint(brain, path)) if historical else (lambda: brain.load_bridge_checkpoint(path))
+    with pytest.raises(ValueError, match='speech_start_head.token_ids'):
+        load()
+    assert all(torch.equal(v, brain.state_dict()[k]) for k, v in before.items())
+    payload.pop('speech_start_head')
+    torch.save(payload, path)
+    with torch.no_grad():
+        brain.speech_start_head.token_ids.copy_(torch.tensor([1, 2, 3]))
+        brain.speech_start_head[2].bias.fill_(1000.)
+    load()
+    assert (brain.speech_start_head.token_ids == -1).all()
+    assert not brain.speech_start_head[2].bias.any()

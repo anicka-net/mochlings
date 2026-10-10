@@ -1,0 +1,154 @@
+{
+  "final_matrix": {
+    "checkpoint_sha256": "fabd48124a18aa1883ea335fbe228a6d0f16c875a47fef297efde20b651dd017",
+    "failures": [],
+    "core_rates": {
+      "False": 0.9583333333333334,
+      "True": 1.0
+    },
+    "interaction_metrics": {
+      "feeding_rate": 1.0,
+      "toy_push_rate": 1.0,
+      "touch_wait_rate": 1.0
+    },
+    "speech_rates": {
+      "Hungry.": 1.0,
+      "Sleepy.": 1.0,
+      "Play.": 1.0
+    },
+    "continuous": [
+      {
+        "seed": 10401,
+        "offered": 12,
+        "meals": 12,
+        "pending": null,
+        "minimum_energy": 0.52,
+        "maximum_hunger": 0.765,
+        "actions": {
+          "approach": 3,
+          "look": 571,
+          "eat": 12,
+          "push": 12,
+          "wait": 2
+        }
+      },
+      {
+        "seed": 10402,
+        "offered": 12,
+        "meals": 12,
+        "pending": null,
+        "minimum_energy": 0.52,
+        "maximum_hunger": 0.765,
+        "actions": {
+          "approach": 3,
+          "look": 571,
+          "eat": 12,
+          "push": 12,
+          "wait": 2
+        }
+      },
+      {
+        "seed": 10403,
+        "offered": 12,
+        "meals": 12,
+        "pending": null,
+        "minimum_energy": 0.52,
+        "maximum_hunger": 0.765,
+        "actions": {
+          "approach": 3,
+          "look": 571,
+          "eat": 12,
+          "push": 12,
+          "wait": 2
+        }
+      },
+      {
+        "seed": 10404,
+        "offered": 12,
+        "meals": 12,
+        "pending": null,
+        "minimum_energy": 0.52,
+        "maximum_hunger": 0.765,
+        "actions": {
+          "approach": 3,
+          "look": 571,
+          "eat": 12,
+          "push": 12,
+          "wait": 2
+        }
+      }
+    ]
+  },
+  "candidate_manifest": {
+    "status": "accepted and installed locally",
+    "checkpoint_sha256": "fabd48124a18aa1883ea335fbe228a6d0f16c875a47fef297efde20b651dd017",
+    "motor_parent_sha256": "7155c16f33a0feafa641ab0f10317bf8d991799008953c41c4910dd4849f3b08",
+    "classifier_initializer_sha256": "b559f802d32cd6e342dfd1db615815474cc4beae139d6c8b0c25bb30762dc0fc",
+    "ancestor_name": "qyxu1994/instanton-childes-heavy",
+    "ancestor_hash": "a46ef8a6c119f733",
+    "ancestor_revision": "46b523640cdf264b18f0683d71ca9fd8dd40a064",
+    "bridge_parameters": 844506,
+    "voice_scope": "trained body classifier chooses only the first word; frozen LM completes it; three-word vocabulary, no conversation claim",
+    "vocabulary_only": true,
+    "new_reserved_core_seeds": [
+      10201,
+      10202,
+      10203,
+      10204,
+      10205,
+      10206
+    ],
+    "new_reserved_speech_seeds": [
+      10301,
+      10302,
+      10303,
+      10304,
+      10305,
+      10306
+    ],
+    "new_reserved_continuous_seeds": [
+      10401,
+      10402,
+      10403,
+      10404
+    ],
+    "ticks": 600,
+    "runtime_sources": {
+      "mochi/brain/causal.py": "207956c46a486eda371755bab7ed804469b251594e2af5ae837dc8ce044e62d5",
+      "mochi/brain/selection.py": "904a63fb0dd023da53bb8553e84c4f0666cee2d3b108106e3adb0ff4f39ad509",
+      "mochi/memory/engram.py": "ce1d8d256cb832e8c752625cdea815ebac3685873aeaddf846e04a9b554732ec",
+      "mochi/terrarium/habitat.py": "ab076ad1961d0ab6501451d58605d3b87fa32cd220a000f475a794cfeffd6c14",
+      "mochi/terrarium/session.py": "ab8c404d893cdbb191f3884d3e02a105c20927c46eb844d715c3376eea35958b"
+    },
+    "backend_pid": 3330729,
+    "backend_port": 8766,
+    "paused": true,
+    "seed": 42,
+    "tick": 0,
+    "validation": "runs/terrarium-care-reserved-validation-v3-20261010",
+    "full_suite": "324 passed, 4 xfailed in 77.79s",
+    "godot_artifacts": "/tmp/mochi-final-playtest-o63qc21z",
+    "mcp_protocol": "2025-11-25",
+    "mcp_all_10_tools": true,
+    "global_mcp": "global-mcp-check.json",
+    "loaded_identity": "loaded-identity.json",
+    "retired_prototype_pid": 3310451,
+    "validated_runtime_sources": {
+      "mochi/brain/causal.py": "207956c46a486eda371755bab7ed804469b251594e2af5ae837dc8ce044e62d5",
+      "mochi/brain/selection.py": "904a63fb0dd023da53bb8553e84c4f0666cee2d3b108106e3adb0ff4f39ad509",
+      "mochi/memory/engram.py": "ce1d8d256cb832e8c752625cdea815ebac3685873aeaddf846e04a9b554732ec",
+      "mochi/terrarium/habitat.py": "ab076ad1961d0ab6501451d58605d3b87fa32cd220a000f475a794cfeffd6c14",
+      "mochi/terrarium/session.py": "a6174e5b3825d5c74717afc47c4b170fe4b0bde9f686ab9daadc8bc971ce5496"
+    },
+    "post_validation_source_change": "session.py comment corrected to describe first-token classifier; no executable changes"
+  },
+  "installed_identity": {
+    "log": "/home/anicka/playground/mochlings/logs/sessions/terrarium_1791630461_seed42.jsonl",
+    "ticks_logged": 68,
+    "last_tick": 34,
+    "loaded_checkpoint_identity": {
+      "checkpoint_id": "explicit",
+      "sha256": "fabd48124a18aa1883ea335fbe228a6d0f16c875a47fef297efde20b651dd017"
+    }
+  }
+}
