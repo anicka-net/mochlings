@@ -99,6 +99,10 @@ class SensorimotorTrainer:
             self.brain.speech_body_query.requires_grad_(False)
         if hasattr(self.brain, "speech_start_head"):
             self.brain.speech_start_head.requires_grad_(False)
+        if hasattr(self.brain, "speech_readout"):
+            self.brain.speech_readout.requires_grad_(False)
+        if hasattr(self.brain, "speech_readout_conditioner"):
+            self.brain.speech_readout_conditioner.requires_grad_(False)
 
         self.brain.null_target_logit.requires_grad = True
         params.append(self.brain.null_target_logit)

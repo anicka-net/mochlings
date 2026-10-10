@@ -348,3 +348,124 @@ def test_vocal_head_invalid_token_ids_fail_atomically_and_legacy_load_disables_i
     load()
     assert (brain.speech_start_head.token_ids == -1).all()
     assert not brain.speech_start_head[2].bias.any()
+
+
+def test_speech_readout_changes_words_but_not_motor_or_ancestor():
+    brain = get_tiny_test_causal_brain()
+    obs = Observation(body_state=BodyState(hunger=.8), perceived_entities=[])
+    batch = brain.encoder.encode([obs])
+    with torch.no_grad():
+        motor = brain.forward_prefix_and_text(batch)
+        language = brain.model(torch.tensor([[1, 2, 3]])).logits.clone()
+        embedding = brain.model.get_output_embeddings().weight
+        target = int(embedding.norm(dim=1).argmax())
+        brain.speech_readout[2].bias.copy_(embedding[target] * 100000)
+        brain.speech_readout.enabled.fill_(True)
+    brain.tokenizer = SimpleNamespace(eos_token_id=0, decode=lambda ids, **kw: str(ids))
+    assert brain.generate_grounded_speech(obs, temperature=0, max_new_tokens=1) == ('' if target == 0 else str([target]))
+    after = brain.forward_prefix_and_text(batch)
+    assert all(torch.equal(a, b) for a, b in zip(motor, after))
+    assert torch.equal(language, brain.model(torch.tensor([[1, 2, 3]])).logits)
+
+
+def test_speech_readout_loader_is_atomic_and_legacy_disables_it(tmp_path):
+    brain = get_tiny_test_causal_brain()
+    path = tmp_path / 'bridge.pt'
+    brain.save_bridge_checkpoint(path)
+    payload = torch.load(path, weights_only=True)
+    payload['speech_readout']['2.weight'][0, 0] = float('nan')
+    bad = tmp_path / 'bad.pt'
+    torch.save(payload, bad)
+    before = {n: p.detach().clone() for n, p in brain.named_parameters()}
+    with pytest.raises(ValueError, match='speech_readout'):
+        brain.load_bridge_checkpoint(bad)
+    assert all(torch.equal(p, before[n]) for n, p in brain.named_parameters())
+    payload = torch.load(path, weights_only=True)
+    payload.pop('speech_readout')
+    old = tmp_path / 'old.pt'
+    torch.save(payload, old)
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_readout[2].bias.fill_(5)
+    brain.load_bridge_checkpoint(old)
+    assert not bool(brain.speech_readout.enabled)
+    assert torch.count_nonzero(brain.speech_readout[2].bias) == 0
+
+
+def test_cached_speech_readout_loss_and_gradients_match_full_prefix():
+    from mochi.experiments.terrarium_speech_query import hidden_targets, loss
+    import torch.nn.functional as F
+
+    brain = get_tiny_test_causal_brain()
+    brain.tokenizer = SimpleNamespace(eos_token_id=0, encode=lambda text, **kw: [ord(c) % 499 + 1 for c in text])
+    for p in brain.parameters():
+        p.requires_grad_(False)
+    brain.speech_readout.requires_grad_(True)
+    brain.speech_readout_conditioner.requires_grad_(True)
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_readout[2].weight.normal_(std=.01)
+        brain.speech_readout_conditioner.weight.normal_(std=.01)
+    samples = [{'observation':Observation(body_state=BodyState(hunger=h)),
+                'text':text,'target':target} for h, text, target in
+               [(.2,'Hi','Hi!'),(.8,'Hungry?','Yes.')]]
+    full = loss(brain, samples)
+    full.backward()
+    parameters = list(brain.speech_readout.parameters()) + list(brain.speech_readout_conditioner.parameters())
+    gradients = [p.grad.clone() for p in parameters]
+    brain.zero_grad(set_to_none=True)
+    with torch.no_grad():
+        hidden, labels = hidden_targets(brain, samples)
+        sensory = brain.speech_features(brain.encoder.encode([s['observation'] for s in samples]))
+        keep = labels != -100
+        sensory = sensory[:, None, :].expand(-1, hidden.size(1), -1)[keep]
+        hidden, labels = hidden[keep], labels[keep]
+    cached = F.cross_entropy(brain.speech_logits(hidden, sensory), labels)
+    cached.backward()
+    assert torch.allclose(full, cached, atol=1e-6, rtol=1e-6)
+    for p, expected in zip(parameters, gradients):
+        assert torch.allclose(p.grad, expected, atol=1e-5, rtol=1e-5)
+    assert all(p.grad is None for p in brain.model.parameters())
+
+
+def test_speech_conditioner_uses_observables_and_masks_empty_slots():
+    from dataclasses import replace
+
+    brain = get_tiny_test_causal_brain()
+    entity = PerceivedEntity(id='object', shape=ShapeType.STAR, color=ColorType.BLUE,
+        entity_type=EntityType.TOY, rel_x=.2, rel_y=0, distance=.2,
+        is_edible=False, is_movable=True, is_inspectable=True)
+    hidden_changed = replace(entity, entity_type=EntityType.FOOD,
+        is_edible=True, is_movable=False, is_inspectable=False)
+    a = brain.speech_features(brain.encoder.encode([Observation(body_state=BodyState(), perceived_entities=[entity])]))
+    b = brain.speech_features(brain.encoder.encode([Observation(body_state=BodyState(), perceived_entities=[hidden_changed])]))
+    assert torch.equal(a, b)
+    assert torch.count_nonzero(a[:, 4+11:4+4*11]) == 0
+    visible_changed = replace(entity, shape=ShapeType.CIRCLE)
+    c = brain.speech_features(brain.encoder.encode([Observation(body_state=BodyState(), perceived_entities=[visible_changed])]))
+    assert not torch.equal(a, c)
+
+
+def test_native_text_query_changes_speech_prefix_only_and_legacy_defaults_false(tmp_path):
+    brain = get_tiny_test_causal_brain()
+    obs = Observation(body_state=BodyState(hunger=.8))
+    batch = brain.encoder.encode([obs])
+    text = torch.tensor([[10, 11, 12]])
+    motor = brain.forward_prefix_and_text(batch, text_ids=text)
+    old = brain.build_prefix_inputs(batch, text_ids=text, query_type='speech')
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_readout.use_text_query.fill_(True)
+    native = brain.build_prefix_inputs(batch, text_ids=text, query_type='speech')
+    assert all(torch.equal(a[:, :-1], b) for a, b in zip(old, native))
+    assert all(torch.equal(a, b) for a, b in zip(motor, brain.forward_prefix_and_text(batch, text_ids=text)))
+    # Without dialogue, the fallback speech query remains present.
+    empty = brain.build_prefix_inputs(batch, query_type='speech')
+    assert empty[0].shape[1] == native[0].shape[1] - text.shape[1] + 1
+    path = tmp_path / 'bridge.pt'
+    brain.save_bridge_checkpoint(path)
+    payload = torch.load(path, weights_only=True)
+    payload['speech_readout'].pop('use_text_query')
+    torch.save(payload, path)
+    brain.load_bridge_checkpoint(path)
+    assert not bool(brain.speech_readout.use_text_query)

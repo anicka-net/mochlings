@@ -53,6 +53,7 @@ def main():
     parser.add_argument('--checkpoint', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--development', action='store_true', help='Reuse diagnostic seeds instead of consuming reserved seeds')
+    parser.add_argument('--care-only', action='store_true', help='Validate care while a separate dialogue gate replaces the old three-word speech objective')
     parser.add_argument('--continuous-ticks', type=int, default=120)
     parser.add_argument('--fresh-seed-offset', type=int, default=0, help='Declare a new validation set after adapting to a previous one')
     args = parser.parse_args()
@@ -61,6 +62,8 @@ def main():
         parser.error('--fresh-seed-offset must be nonnegative and applies only to validation')
     core_seeds = list(range(9101, 9107)) if args.development else [seed + args.fresh_seed_offset for seed in FINAL_SEEDS]
     speech_seeds = list(range(9401, 9407)) if args.development else [seed + args.fresh_seed_offset for seed in range(9701, 9707)]
+    if args.care_only:
+        speech_seeds = []
     care_seeds = list(range(9501, 9505)) if args.development else [seed + args.fresh_seed_offset for seed in range(9801, 9805)]
     output.mkdir(exist_ok=False)
     write_json(output/'plan.json', {
@@ -68,8 +71,9 @@ def main():
         'core_and_interaction_seeds': core_seeds, 'speech_seeds': speech_seeds,
         'continuous_seeds': care_seeds, 'evaluation_role': 'development' if args.development else 'reserved validation',
         'continuous_ticks': args.continuous_ticks,
+        'care_only': args.care_only,
         'care': 'Offer food at hunger >= .40 or energy <= .25; offer a toy after feeding; touch at fatigue >= .65.',
-        'criteria': 'Pointed feed >=90%, unpointed >=75%, compound feed >=90%, toy >=80%, touch WAIT >=90%, each speech class >=90%. Continuous care: >=2 meals, maximum hunger <.85, minimum energy >.15, no food offered for more than 20 ticks unconsumed.',
+        'criteria': 'Pointed feed >=90%, unpointed >=75%, compound feed >=90%, toy >=80%, touch WAIT >=90%. Continuous care: >=2 meals, maximum hunger <.85, minimum energy >.15, no food offered for more than 20 ticks unconsumed.' + (' Separate conversation gate required.' if args.care_only else ' Each speech class >=90%.'),
     })
     session = TerrariumSession(checkpoint_path=checkpoint, habitat_profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
     core = evaluate_play(session, seeds=core_seeds)
@@ -79,9 +83,9 @@ def main():
     write_json(output/'interactions.json', interactions)
     metrics, failures = interaction_failures(interactions)
     print('Fresh interactions:', metrics, failures, flush=True)
-    speech = evaluate(session.brain, make_samples(session, speech_seeds))
+    speech = [] if args.care_only else evaluate(session.brain, make_samples(session, speech_seeds))
     write_json(output/'speech.json', speech)
-    speech_rates = {state:sum(r['correct'] for r in speech if r['target']==state)/sum(r['target']==state for r in speech)
+    speech_rates = {} if args.care_only else {state:sum(r['correct'] for r in speech if r['target']==state)/sum(r['target']==state for r in speech)
                     for state in ('Hungry.', 'Sleepy.', 'Play.')}
     print('Fresh speech:', speech_rates, flush=True)
     continuous = evaluate_continuous(session, care_seeds, ticks=args.continuous_ticks)
@@ -100,6 +104,7 @@ def main():
     print('Play validation failures:', failures, flush=True)
     write_json(output/'results.json',{
         'checkpoint_sha256':sha256_file(checkpoint), 'failures': failures, 'core_rates':rates(core),
+        'care_only': args.care_only,
         'interaction_metrics':metrics, 'speech_rates':speech_rates,
         'continuous':[{k:v for k,v in r.items() if k!='trace'} for r in continuous],
     })

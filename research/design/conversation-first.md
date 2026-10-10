@@ -33,6 +33,8 @@ The live backend, checkpoint files and ancestral weights were unchanged.
 ## Target interaction
 
 Short, simple, relevant exchanges about the creature's actual situation.
+A plain **Hi!** must receive a greeting across hunger/fatigue states; it cannot
+be treated as a request for a body label.
 Examples below specify desired meaning, not mandatory strings:
 
 - "What can you see?" → identifies a currently visible cue, such as a blue star.
@@ -94,5 +96,7 @@ must not alter motor logits at identical motor inputs; changed dialogue can
 still influence action, so the closed-loop regression remains necessary.
 
 Preserve the frozen ancestor, original care checkpoint, CPU gameplay and
-separate frozen Wisdom Care Stage A. No new training or deployment was started
-while writing this milestone.
+separate frozen Wisdom Care Stage A. This milestone preceded the dialogue experiments. Subsequent CPU-only
+training and its negative results are recorded in
+`runs/caretaker-mcp/LEARNING-HANDOFF.md`; no dialogue checkpoint has yet passed
+promotion acceptance.
