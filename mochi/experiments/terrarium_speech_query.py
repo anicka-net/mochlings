@@ -72,8 +72,8 @@ def hidden_targets(brain, samples):
     full = torch.cat([prefix, brain.model.get_input_embeddings()(gold[:, :-1])], dim=1)
     attention = torch.cat([mask, gold_mask[:, :-1]], dim=1)
     full_positions = torch.cat([positions, positions[:, -1:] + torch.arange(1, target_width)], dim=1)
-    hidden = brain.model.base_model(inputs_embeds=full, attention_mask=attention,
-                                    position_ids=full_positions).last_hidden_state
+    hidden = brain.forward_speech_hidden(inputs_embeds=full, attention_mask=attention,
+                                         position_ids=full_positions)
     labels = gold.masked_fill(gold_mask == 0, -100)
     return hidden[:, prefix.size(1) - 1:], labels
 
