@@ -22,7 +22,7 @@ from mochi.terrarium.session import TerrariumSession
 PARENT_SHA = '2ad4b2e98dd06911ed328db7a8d3b079034b70f1916a6ce6257da3a036c770d2'
 
 
-def paired_episodes(session, seeds):
+def paired_episodes(session, seeds, factorial=False):
     """Real reset worlds with prescribed body fixtures and neutral gold history."""
     episodes = []
     for seed in seeds:
@@ -36,6 +36,14 @@ def paired_episodes(session, seeds):
                            ((.65, .15), (.65, .9)), ((.65, .84), (.65, .86))] if kind == 'sleepy'
                      else [((.15, .15), (.65, .15)), ((.34, .84), (.36, .84)),
                            ((.65, .15), (.65, .9)), ((.65, .84), (.65, .86))])
+            if factorial:
+                hungry_pairs = [((low, f), (high, f))
+                    for f in ([.15, .84, .86, .9] if kind == 'hungry' else [.15, .84])
+                    for low, high in [(.15, .65), (.34, .36)]]
+                sleepy_pairs = [((h, low), (h, high))
+                    for h in [.15, .34, .36, .65]
+                    for low, high in [(.15, .9), (.84, .86)]]
+                cases = hungry_pairs if kind == 'hungry' else sleepy_pairs if kind == 'sleepy' else hungry_pairs + sleepy_pairs
             for case, bodies in enumerate(cases):
                 question = rng.choice(PHRASES['train'][kind])
                 warm = (seed + case) % 2
@@ -121,6 +129,7 @@ def main():
     parser.add_argument('--parent-sha256', default=PARENT_SHA)
     parser.add_argument('--steps', type=int, default=6000)
     parser.add_argument('--focus-contrast-token', action='store_true')
+    parser.add_argument('--factorial-body-pairs', action='store_true')
     args = parser.parse_args()
     if args.steps < 2 or args.steps % 2:
         parser.error('--steps must be a positive even integer >=2')
@@ -137,16 +146,17 @@ def main():
                               habitat_profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
     brain = session.brain
     assert not bool(brain.speech_attention_adapters.enabled)
-    episodes = paired_episodes(session, range(14000, 14032))
+    episodes = paired_episodes(session, range(14000, 14032), factorial=args.factorial_body_pairs)
     write_json(out / 'paired-train.json', episodes)
     pairs = final_rows(brain, episodes)
     old = flatten(brain, json.loads((data / 'train.json').read_text()), augment=True)
     dev = json.loads((data / 'development.json').read_text())
     write_json(out / 'plan.json', {'parent_sha256': args.parent_sha256, 'steps': args.steps,
         'pair_worlds': [14000, 14031], 'paired_rows': len(pairs), 'old_rows': len(old),
-        'sampling': '8 complete body pairs plus 16 kind-balanced original responses',
+        'sampling': '8 complete body pairs (kind-balanced when factorial) plus 16 kind-balanced original responses',
         'loss': 'mean CE per response, then mean responses',
         'contrast_token_loss_weight': .5 if args.focus_contrast_token else 0,
+        'factorial_body_pairs': args.factorial_body_pairs,
         'learning_rates': {'numeric_body': .003, 'decoder': .0003, 'words': .0001},
         'schedule': 'cosine to .00005', 'development_checks': checks,
         'selection': 'complete episodes then turns; reserved untouched',
@@ -168,7 +178,7 @@ def main():
     frozen = {n: p.detach().clone() for n, p in brain.named_parameters() if not p.requires_grad}
     plain = language_loss(brain)
     previous_cache = parent.parent / 'paired-cache.pt'
-    if args.focus_contrast_token and previous_cache.exists():
+    if args.focus_contrast_token and not args.factorial_body_pairs and previous_cache.exists():
         assert sha256_file(out / 'paired-train.json') == sha256_file(parent.parent / 'paired-train.json')
         cache = torch.load(previous_cache, map_location='cpu', weights_only=True)
         check = cache_rows(brain, pairs[:12])
@@ -201,6 +211,9 @@ def main():
     groups = defaultdict(list)
     for i, row in enumerate(old):
         groups[row['kind']].append(i + len(pairs))
+    pair_groups = defaultdict(list)
+    for i in range(0, len(pairs), 2):
+        pair_groups[pairs[i]['kind']].append(i)
     write_json(out / 'fit-before.json', fit(brain, cache, rows, indices))
     opt = torch.optim.AdamW([
         {'params': list(brain.speech_readout_conditioner.parameters()) + list(brain.speech_body_conditioner.parameters()), 'lr': .003},
@@ -212,7 +225,8 @@ def main():
     for step in range(1, args.steps + 1):
         selected = []
         for _ in range(8):
-            pair = rng.randrange(len(pairs) // 2) * 2
+            pair = (rng.choice(pair_groups[rng.choice(list(pair_groups))]) if args.factorial_body_pairs
+                    else rng.randrange(len(pairs) // 2) * 2)
             selected.extend([pair, pair + 1])
         selected += [rng.choice(groups[rng.choice(list(groups))]) for _ in range(16)]
         positions = torch.cat([indices[i] for i in selected])
@@ -238,7 +252,8 @@ def main():
         if step in checks:
             path = out / f'step-{step}.pt'
             brain.save_bridge_checkpoint(path, extra_meta={'parent_sha256': args.parent_sha256,
-                'paired_body_steps': step, 'focus_contrast_token': args.focus_contrast_token})
+                'paired_body_steps': step, 'focus_contrast_token': args.focus_contrast_token,
+                'factorial_body_pairs': args.factorial_body_pairs})
             transcript = evaluate(brain, dev)
             result = metrics(transcript)
             write_json(out / f'development-{step}.json', {'metrics': result, 'transcripts': transcript})

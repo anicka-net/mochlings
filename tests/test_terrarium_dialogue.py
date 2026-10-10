@@ -187,6 +187,14 @@ def test_body_contrasts_change_only_physiology_at_identical_question_history():
         assert a == b and left['memories'] == right['memories']
         assert body_a['energy'] == body_b['energy']
         assert body_a['curiosity'] == body_b['curiosity']
+    factorial = final_rows(session.brain, paired_episodes(session, [14000], factorial=True))
+    assert len(factorial) == 80
+    for kind in ('hungry','sleepy','state','need'):
+        actual = {(r['observation'].body_state.hunger, r['observation'].body_state.fatigue)
+                  for r in factorial if r['kind'] == kind}
+        assert actual == {(h,f) for h in [.15,.34,.36,.65] for f in [.15,.84,.86,.9]}
+    for left,right in zip(factorial[::2],factorial[1::2]):
+        assert left['text_ids'] == right['text_ids'] and left['target'] != right['target']
 
 
 def test_paired_decision_tokens_follow_common_prefix_and_different_lengths():
