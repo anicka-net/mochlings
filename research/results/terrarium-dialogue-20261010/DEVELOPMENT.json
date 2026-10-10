@@ -227,6 +227,52 @@
       "plain_language_exact": true,
       "selected_step": "step-1600.pt",
       "checkpoint_sha256": "b82bdd8107b524931229557014e0f58587b4e46d11c33f89f1286755375aaa19"
+    },
+    {
+      "run": "terrarium-dialogue-utterance-20261010",
+      "turn_rate": 0.8833333333333333,
+      "episode_rate": 0.6666666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 0.9583333333333334,
+        "happened": 1.0,
+        "hungry": 0.9,
+        "need": 0.6,
+        "see": 1.0,
+        "sleepy": 0.6666666666666666,
+        "state": 0.8421052631578947,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.6875
+      },
+      "mean_turn_seconds": 0.21251640601161245,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "selected_step": "step-8000.pt",
+      "checkpoint_sha256": "2ad4b2e98dd06911ed328db7a8d3b079034b70f1916a6ce6257da3a036c770d2"
+    },
+    {
+      "run": "terrarium-dialogue-body-fit-20261010",
+      "turn_rate": 0.8833333333333333,
+      "episode_rate": 0.6666666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 0.9583333333333334,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 0.6,
+        "see": 1.0,
+        "sleepy": 0.6666666666666666,
+        "state": 0.7894736842105263,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.6875
+      },
+      "mean_turn_seconds": 0.26341221981371443,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "2a913bbbc8bd8ed7043eeda21fc7d9c5ec03309638de6a01e5e145ee626ba32b"
     }
   ],
   "reserved_seeds": [
@@ -406,5 +452,72 @@
     },
     "token_accuracy": 0.973292350769043,
     "note": "Teacher-forced positions; not free-running exchanges or generalization."
+  },
+  "utterance_training_fit": {
+    "whole_teacher_forced_response": {
+      "all": {
+        "correct": 11213,
+        "total": 11854
+      },
+      "other": {
+        "correct": 4409,
+        "total": 4409
+      },
+      "greeting": {
+        "correct": 1431,
+        "total": 1431
+      },
+      "body": {
+        "correct": 2124,
+        "total": 2485
+      },
+      "binary_body": {
+        "correct": 2036,
+        "total": 2315
+      },
+      "why": {
+        "correct": 1213,
+        "total": 1214
+      }
+    },
+    "token_accuracy": 0.9881278872489929,
+    "note": "Teacher-forced positions; not free-running exchanges or generalization."
+  },
+  "utterance_warm_greeting": {
+    "turn_rate": 0.8958333333333334,
+    "episode_rate": 0.6666666666666666,
+    "by_kind": {
+      "clarify": 1.0,
+      "greeting": 0.9583333333333334,
+      "happened": 1.0,
+      "hungry": 0.9,
+      "need": 0.6,
+      "see": 1.0,
+      "sleepy": 0.6666666666666666,
+      "state": 0.8421052631578947,
+      "thanks": 1.0,
+      "tried": 1.0,
+      "warm_greeting": 0.9583333333333334,
+      "why": 0.6875
+    },
+    "mean_turn_seconds": 0.21861210962136587
+  },
+  "utterance_first_question": {
+    "turn_rate": 0.9666666666666667,
+    "episode_rate": 0.9666666666666667,
+    "by_kind": {
+      "clarify": 1.0,
+      "greeting": 1.0,
+      "happened": 1.0,
+      "hungry": 0.9,
+      "need": 0.6,
+      "see": 1.0,
+      "sleepy": 0.6666666666666666,
+      "state": 0.8421052631578947,
+      "thanks": 1.0,
+      "tried": 1.0,
+      "why": 1.0
+    },
+    "mean_turn_seconds": 0.1573912820002685
   }
 }
