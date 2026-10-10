@@ -341,6 +341,7 @@ class TerrariumSession:
         if not clean_text:
             return ""
 
+        previous_question = self.last_caretaker_utterance
         self.last_caretaker_utterance = clean_text
         formatted_prompt = f"Caretaker: {clean_text}\nMochi:"
         self.brain.context.append_text(formatted_prompt, self.brain.tokenizer)
@@ -348,7 +349,8 @@ class TerrariumSession:
         # Greedy decoding keeps body reports repeatable. An optional neural
         # body head chooses the first token; the LM completes the response.
         current_obs = self.habitat.get_observation()
-        raw_response = self.brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0)
+        raw_response = self.brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0,
+            current_question=clean_text, previous_question=previous_question)
         mochi_text = raw_response.split("\n")[0].strip()
         if not mochi_text:
             mochi_text = "..."

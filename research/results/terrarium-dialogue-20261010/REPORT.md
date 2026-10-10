@@ -43,6 +43,8 @@ reserved worlds, seeds 16000–16047, have not been evaluated.
 | Native final-text query, fresh decoder | 76/120 | 5/24 |
 | Stronger constant learning rate, same cache | 50/120 | 0/24 |
 | Nonlinear numerical body encoder | 88/120 | 9/24 |
+| Speech-only upper QKV adapter / balanced turns | 89/120 | 10/24 |
+| Fixed-history question contrasts / repeated greetings | 90/120 | 10/24 |
 
 The query result used the original matcher. A subsequently verified greeting
 alias (`Hiya`) raises it to 31/120, still zero complete episodes. Keep the
@@ -65,15 +67,21 @@ teacher-forced training response fit in the better native checkpoint is only
 10,437/11,854 (88.05%), including about 75–77% body answers despite 97.33% token
 accuracy. The 1,168-parameter nonlinear body encoder improves to 88/120 turns and 9/24
 complete exchanges but still fails acceptance, including 20/24 greetings.
-A speech-only rank-8 QKV correction on the last two transformer layers is now
-being tested; the ancestral weights remain frozen and corrections are gated
-out of raw-language and motor forwards. No reserved evaluation has
+A speech-only rank-8 QKV correction on the last two transformer layers scores 89/120 turns and 10/24 complete exchanges; the ancestral weights
+remain frozen and corrections are gated out of raw-language and motor forwards.
+The revised objective contrasts current questions at identical longer
+histories and observations, instead of mostly empty-history questions. The
+new 768 six-turn training dialogues include repeated greetings, unpunctuated
+Hi/Hello and the adaptively used Why though? wording. Development and reserved
+files remain byte-identical; reserved phrasing is still disjoint and untouched. This run reaches 90/120 correct turns and 10/24 complete exchanges, including 21/24 greetings; body answers and contextual Why still fail.
+
+The next comparison adds a speech-only numerical projection of the actual current and previous caretaker words, using mean frozen word embeddings. It trains from the nonlinear-body checkpoint with attention corrections disabled. The experiment is active; no measured improvement is claimed. No reserved evaluation has
 occurred. The native path’s first attempt failed before training
 because query removal occurred after embedding concatenation. The fix is exercised by a native-prefix parity test.
 
 ## Verification and promotion status
 
-Full CPU suite: **336 passed, 4 expected failures**, 80.88 seconds. Tests cover
+Full CPU suite: **339 passed, 4 expected failures**, 60.32 seconds. Tests cover
 motor and raw-language isolation, strict checkpoint loading, old-checkpoint
 compatibility, unprivileged feature boundaries, generated-history replay,
 chunk-tokenization parity and cached-loss/gradient parity. Wisdom Care Stage A

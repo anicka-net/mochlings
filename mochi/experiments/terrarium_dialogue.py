@@ -78,6 +78,8 @@ PHRASES['train']['why']=['Why?', 'How come?', 'Why is that?']
 PHRASES['development']['why']=['Why though?']
 PHRASES['reserved']['why']=['Can you tell me why?']
 PHRASES['train']['hungry']+=['Are you still hungry?', 'Still hungry?']
+PHRASES['train']['greeting']+=['Hi', 'Hello']
+PHRASES['train']['why']+=['Why though?']
 
 
 def body_replies(body):
@@ -181,17 +183,20 @@ def make_episodes(session, seeds, split, cue_variant=0):
     return episodes
 
 
-def flatten(brain, episodes, augment=False):
+def flatten(brain, episodes, augment=False, context_questions=False):
     rows = []
     for ep in episodes:
         history = ''
         history_ids = []
+        previous_question = ''
         for turn in ep['turns']:
             text = history + f"Caretaker: {turn['question']}\nMochi:"
             question_ids=brain.tokenizer.encode(f"Caretaker: {turn['question']}\nMochi:",add_special_tokens=False)
             ids = (history_ids + question_ids)[-brain.context.max_tokens:]
             row={'seed':ep['seed'], 'observation':Observation.from_dict(turn['observation']),
                          'kind':turn['kind'],
+                         'history_tokens':len(history_ids),
+                         'question':turn['question'],'previous_question':previous_question,
                          'memories':[Engram.from_dict(m) for m in turn['memories']],
                          'text':brain.tokenizer.decode(ids,clean_up_tokenization_spaces=False),
                          'text_ids':ids,
@@ -212,20 +217,31 @@ def flatten(brain, episodes, augment=False):
                 basic['why']='Why what?';questions['why']='Why?'
                 for kind,target in basic.items():
                     prompt=f"Caretaker: {questions[kind]}\nMochi:"
-                    rows.append({**row,'kind':kind,'text':prompt,'text_ids':brain.tokenizer.encode(prompt,add_special_tokens=False),'target':target})
+                    rows.append({**row,'kind':kind,'history_tokens':0,'question':questions[kind],'previous_question':'',
+                                 'text':prompt,'text_ids':brain.tokenizer.encode(prompt,add_special_tokens=False),'target':target})
+                    if context_questions and kind!='why':
+                        # Contrast actual current questions at identical prior
+                        # history and observation, not only on empty history.
+                        words=random.Random(ep['seed']+len(history_ids)+len(kind)).choice(PHRASES['train'][kind])
+                        prompt=f"Caretaker: {words}\nMochi:"
+                        contrast_ids=(history_ids+brain.tokenizer.encode(prompt,add_special_tokens=False))[-brain.context.max_tokens:]
+                        rows.append({**row,'kind':kind,'question':words,'text':brain.tokenizer.decode(contrast_ids,clean_up_tokenization_spaces=False),
+                                     'text_ids':contrast_ids,'target':target})
                 if turn['kind']!='why':
-                    rows.append({**row,'text':f"Caretaker: {turn['question']}\nMochi:",'text_ids':question_ids})
+                    rows.append({**row,'history_tokens':0,'previous_question':'','text':f"Caretaker: {turn['question']}\nMochi:",'text_ids':question_ids})
             history = text + f" {turn['target']}\n"
             # Match live RollingInteractionContext: tokenize each append, cap
             # after the question and after the reply. ByteLevel prefix spaces
             # make whole-transcript encoding a different input representation.
             reply_ids=brain.tokenizer.encode(f" {turn['target']}\n",add_special_tokens=False)
             history_ids=(ids+reply_ids)[-brain.context.max_tokens:]
+            previous_question=turn['question']
     if augment:
         unique={}
         for row in rows:
             key=hashlib.sha256(json.dumps({'observation':row['observation'].to_dict(),
-                'memories':[m.to_dict() for m in row['memories']],'text_ids':row['text_ids']},sort_keys=True).encode()).hexdigest()
+                'memories':[m.to_dict() for m in row['memories']],'text_ids':row['text_ids'],
+                'question':row['question'],'previous_question':row['previous_question']},sort_keys=True).encode()).hexdigest()
             if key in unique and unique[key]['target']!=row['target']:
                 raise RuntimeError('Contradictory targets for identical available information')
             unique[key]=row
@@ -259,14 +275,17 @@ def evaluate(brain, episodes):
         for ep in episodes:
             brain.reset(seed=ep['seed'])
             turns=[]
+            previous_question=''
             for turn in ep['turns']:
                 brain.context.append_text(f"Caretaker: {turn['question']}\nMochi:",brain.tokenizer)
                 start=time.perf_counter()
                 generated=brain.generate_grounded_speech(Observation.from_dict(turn['observation']),
                     explicit_memories=[Engram.from_dict(m) for m in turn['memories']],
-                    temperature=0,max_new_tokens=16).split('\n')[0].strip()
+                    temperature=0,max_new_tokens=16,current_question=turn['question'],
+                    previous_question=previous_question).split('\n')[0].strip()
                 elapsed=time.perf_counter()-start
                 brain.context.append_text(f' {generated}\n',brain.tokenizer)
+                previous_question=turn['question']
                 turns.append({'question':turn['question'],'target':turn['target'],'generated':generated,
                               'kind':turn['kind'],'correct':equivalent(generated,turn['target']),
                               'seconds':elapsed})
@@ -296,6 +315,7 @@ def main():
     parser.add_argument('--readout',action='store_true',help='Train only the residual speech decoder on cached frozen features')
     parser.add_argument('--sensory-readout',action='store_true',help='Also train the direct unprivileged observation conditioner')
     parser.add_argument('--body-readout',action='store_true',help='Also train the nonlinear numerical body conditioner')
+    parser.add_argument('--utterance-readout',action='store_true',help='Also train projections of genuine current and previous caretaker words')
     parser.add_argument('--augment-questions',action='store_true',help='Train question contrasts at identical snapshots and varied dialogue positions')
     parser.add_argument('--text-query',action='store_true',help='Decode from native final dialogue token rather than the virtual speech query')
     parser.add_argument('--fresh-readout',action='store_true',help='Initialize a fresh decoder while retaining all frozen parent inputs')
@@ -308,7 +328,7 @@ def main():
     args=parser.parse_args()
     if args.mode == 'train' and args.split != 'development':
         parser.error('Training may evaluate development only; reserved episodes are a separate final check')
-    if (args.sensory_readout or args.body_readout or args.text_query or args.fresh_readout) and not args.readout:
+    if (args.sensory_readout or args.body_readout or args.utterance_readout or args.text_query or args.fresh_readout) and not args.readout:
         parser.error('Decoder options require --readout')
     if args.seed_offset < 0 or (args.seed_offset and args.mode != 'prepare'):
         parser.error('--seed-offset must be nonnegative and applies only to prepare')
@@ -359,6 +379,7 @@ def main():
             brain.speech_readout_conditioner.weight.data.zero_()
             brain.speech_body_conditioner[2].weight.data.zero_()
             brain.speech_body_conditioner[2].bias.data.zero_()
+            brain.speech_utterance_conditioner.weight.data.zero_()
         brain.speech_readout.requires_grad_(True)
         brain.speech_readout.enabled.fill_(True)
         brain.speech_readout.use_text_query.fill_(args.text_query)
@@ -366,6 +387,8 @@ def main():
             brain.speech_readout_conditioner.requires_grad_(True)
         if args.body_readout:
             brain.speech_body_conditioner.requires_grad_(True)
+        if args.utterance_readout:
+            brain.speech_utterance_conditioner.requires_grad_(True)
     else:
         brain.speech_query_embed.requires_grad_(True)
         brain.speech_body_query.requires_grad_(True)
@@ -381,6 +404,7 @@ def main():
         'trainable':'speech readout only' if args.readout else 'speech query + body query',
         'sensory_conditioner':args.sensory_readout,'question_contrasts':args.augment_questions,
         'body_conditioner':args.body_readout,
+        'utterance_conditioner':args.utterance_readout,
         'use_text_query':args.text_query,'fresh_readout':args.fresh_readout,
         'effective_trainable_parameters':sum(p.numel() for p in brain.parameters() if p.requires_grad),
         'source_sha256':sha256_file(Path(__file__))})
@@ -388,7 +412,7 @@ def main():
     opt=torch.optim.AdamW([p for p in brain.parameters() if p.requires_grad],lr=args.learning_rate)
     history=[]
     if args.readout:
-        chunks=[];targets=[];sensory_chunks=[]
+        chunks=[];targets=[];sensory_chunks=[];utterance_chunks=[]
         with torch.no_grad():
             for start in range(0,len(train),12):
                 hidden,labels=hidden_targets(brain,train[start:start+12])
@@ -396,13 +420,16 @@ def main():
                 sensory=brain.speech_features(brain.encoder.encode([s['observation'] for s in train[start:start+12]]))
                 repeated=sensory[:,None,:].expand(-1,hidden.size(1),-1)[keep]
                 sensory_chunks.append(repeated)
+                utterances=brain.speech_utterance_features(train[start:start+12])
+                utterances=utterances[:,None,:].expand(-1,hidden.size(1),-1)[keep]
+                utterance_chunks.append(utterances)
                 if start==0:
                     full=loss(brain,train[:12])
-                    cached=F.cross_entropy(brain.speech_logits(hidden[keep],repeated),labels[keep])
+                    cached=F.cross_entropy(brain.speech_logits(hidden[keep],repeated,utterances),labels[keep])
                     assert torch.allclose(full,cached,atol=1e-6,rtol=1e-6)
-            features=torch.cat(chunks);labels=torch.cat(targets);sensory=torch.cat(sensory_chunks)
+            features=torch.cat(chunks);labels=torch.cat(targets);sensory=torch.cat(sensory_chunks);utterances=torch.cat(utterance_chunks)
         cache_path=Path(tempfile.mkdtemp(prefix='mochlings-dialogue-cache-'))/'training.pt'
-        torch.save({'hidden':features,'labels':labels,'sensory':sensory},cache_path)
+        torch.save({'hidden':features,'labels':labels,'sensory':sensory,'utterances':utterances},cache_path)
         (args.output/'cached-training.pt').symlink_to(cache_path)
         print('Cached',len(labels),'answer positions; cache loss matches complete prefix loss',flush=True)
         generator=torch.Generator().manual_seed(20261010)
@@ -410,7 +437,7 @@ def main():
             indices=torch.randint(len(labels),(128,),generator=generator)
             hidden=features[indices]
             opt.zero_grad()
-            logits=brain.speech_logits(hidden,sensory[indices])
+            logits=brain.speech_logits(hidden,sensory[indices],utterances[indices])
             value=F.cross_entropy(logits,labels[indices])
             assert torch.isfinite(value)
             value.backward();torch.nn.utils.clip_grad_norm_([p for p in brain.parameters() if p.requires_grad],1.)

@@ -110,3 +110,46 @@ def test_training_context_ids_match_live_chunk_appends_and_caps():
     assert len(rows[-1]['text_ids'])==128
     whole=''.join(f"Caretaker: {t['question']}\nMochi: {t['target']}\n" for t in turns[:1])+f"Caretaker: {turns[1]['question']}\nMochi:"
     assert rows[1]['text_ids']!=tokenizer.encode(whole)
+
+
+def test_question_contrasts_preserve_prior_history_and_available_body():
+    from mochi.experiments.terrarium_dialogue import flatten
+    class Tokenizer:
+        def encode(self, text, **kwargs):
+            return list(text.encode())
+        def decode(self, ids, **kwargs):
+            return bytes(ids).decode()
+    tok=Tokenizer();brain=SimpleNamespace(tokenizer=tok,context=RollingInteractionContext(max_tokens=128))
+    obs=Observation(body_state=BodyState(hunger=.65,fatigue=.15)).to_dict()
+    turns=[{'question':'Hi!', 'target':'Hi!', 'kind':'greeting','observation':obs,'memories':[]},
+           {'question':'Are you hungry?', 'target':'Yes.', 'kind':'hungry','observation':obs,'memories':[]}]
+    rows=flatten(brain,[{'seed':14,'turns':turns}],augment=True,context_questions=True)
+    prior='Caretaker: Hi!\nMochi: Hi!\n'
+    contextual=[r for r in rows if r['text'].startswith(prior)]
+    by_kind={r['kind']:r for r in contextual}
+    assert by_kind['greeting']['target']=='Hi!'
+    assert by_kind['hungry']['target']=='Yes.'
+    assert by_kind['sleepy']['target']=='No.'
+    assert all(r['observation'].body_state.hunger==.65 for r in contextual)
+    assert all(bytes(r['text_ids']).decode()==r['text'] for r in contextual)
+    assert all(r['history_tokens']==len(prior.encode()) for r in contextual)
+    # Contextual Why cannot inherit the empty-history clarification target.
+    assert 'why' not in by_kind
+
+
+def test_live_say_passes_actual_current_and_previous_user_words():
+    from mochi.terrarium.session import TerrariumSession
+    class Tokenizer:
+        def encode(self,text,**kwargs):return list(text.encode())
+    class Brain:
+        def __init__(self):
+            self.context=RollingInteractionContext(max_tokens=128)
+            self.tokenizer=Tokenizer();self.calls=[]
+        def generate_grounded_speech(self,obs,**kwargs):
+            self.calls.append((kwargs['current_question'],kwargs['previous_question']))
+            return 'Wrong prior reply.'
+    session=object.__new__(TerrariumSession)
+    session.brain=Brain();session.last_caretaker_utterance=None
+    session.habitat=SimpleNamespace(get_observation=lambda:Observation(body_state=BodyState()))
+    session.handle_say(' Hi! ');session.handle_say('Why?')
+    assert session.brain.calls==[('Hi!',None),('Why?','Hi!')]
