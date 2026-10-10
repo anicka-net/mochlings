@@ -82,7 +82,8 @@ def loss(brain, samples):
     hidden, labels = hidden_targets(brain, samples)
     if bool(brain.speech_readout.enabled):
         features = brain.speech_features(brain.encoder.encode([s['observation'] for s in samples]))
-        logits = brain.speech_logits(hidden, features)
+        utterances = brain.speech_utterance_features(samples)
+        logits = brain.speech_logits(hidden, features, utterances)
     else:
         # Score only the query and answer positions; prefix logits have no labels.
         logits = brain.model.get_output_embeddings()(hidden)

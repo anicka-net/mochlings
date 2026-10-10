@@ -403,18 +403,20 @@ def test_cached_speech_readout_loss_and_gradients_match_full_prefix():
     brain.speech_readout.requires_grad_(True)
     brain.speech_readout_conditioner.requires_grad_(True)
     brain.speech_body_conditioner.requires_grad_(True)
+    brain.speech_utterance_conditioner.requires_grad_(True)
     with torch.no_grad():
         brain.speech_readout.enabled.fill_(True)
         brain.speech_readout[2].weight.normal_(std=.01)
         brain.speech_readout_conditioner.weight.normal_(std=.01)
         brain.speech_body_conditioner[2].weight.normal_(std=.01)
+        brain.speech_utterance_conditioner.weight.normal_(std=.01)
     samples = [{'observation':Observation(body_state=BodyState(hunger=h)),
-                'text':text,'target':target} for h, text, target in
+                'text':text,'question':text,'previous_question':'Hi','target':target} for h, text, target in
                [(.2,'Hi','Hi!'),(.8,'Hungry?','Yes.')]]
     full = loss(brain, samples)
     full.backward()
     parameters = (list(brain.speech_readout.parameters()) + list(brain.speech_readout_conditioner.parameters())
-                  + list(brain.speech_body_conditioner.parameters()))
+                  + list(brain.speech_body_conditioner.parameters()) + list(brain.speech_utterance_conditioner.parameters()))
     gradients = [p.grad.clone() for p in parameters]
     brain.zero_grad(set_to_none=True)
     with torch.no_grad():
@@ -422,8 +424,10 @@ def test_cached_speech_readout_loss_and_gradients_match_full_prefix():
         sensory = brain.speech_features(brain.encoder.encode([s['observation'] for s in samples]))
         keep = labels != -100
         sensory = sensory[:, None, :].expand(-1, hidden.size(1), -1)[keep]
+        utterances = brain.speech_utterance_features(samples)
+        utterances = utterances[:, None, :].expand(-1, hidden.size(1), -1)[keep]
         hidden, labels = hidden[keep], labels[keep]
-    cached = F.cross_entropy(brain.speech_logits(hidden, sensory), labels)
+    cached = F.cross_entropy(brain.speech_logits(hidden, sensory, utterances), labels)
     cached.backward()
     assert torch.allclose(full, cached, atol=1e-6, rtol=1e-6)
     for p, expected in zip(parameters, gradients):
@@ -565,3 +569,30 @@ def test_attention_adapter_context_does_not_leak_to_concurrent_raw_forward():
             speech = brain.forward_speech_hidden(input_ids=ids)
     assert not torch.equal(raw, speech)
     assert torch.equal(raw, original(input_ids=ids).last_hidden_state)
+
+
+def test_actual_utterance_features_are_ordered_speech_only_and_old_load_zeros(tmp_path):
+    brain = get_tiny_test_causal_brain()
+    brain.tokenizer = SimpleNamespace(encode=lambda text, **kw: [ord(c)%499+1 for c in text])
+    with torch.no_grad():
+        brain.speech_readout[2].weight.normal_(std=.01)
+    spoken = brain.speech_utterance_features([
+        {'question':'Hi!', 'previous_question':'Hungry?'},
+        {'question':'Hungry?', 'previous_question':'Hi!'}])
+    d=brain.d_model
+    assert torch.equal(spoken[0,:d],spoken[1,d:])
+    assert torch.equal(spoken[0,d:],spoken[1,:d])
+    assert not torch.equal(spoken[0],spoken[1])
+    assert torch.count_nonzero(brain.speech_utterance_features([{}]))==0
+    batch=brain.encoder.encode([Observation(body_state=BodyState(hunger=.8))])
+    sensory=brain.speech_features(batch);h=torch.randn(1,d)
+    motor=brain.forward_prefix_and_text(batch)
+    before=brain.speech_logits(h,sensory,spoken[:1])
+    old=tmp_path/'old.pt';brain.save_bridge_checkpoint(old)
+    payload=torch.load(old,weights_only=True);payload.pop('speech_utterance_conditioner');torch.save(payload,old)
+    with torch.no_grad():brain.speech_utterance_conditioner.weight.normal_(std=.05)
+    assert not torch.equal(before,brain.speech_logits(h,sensory,spoken[:1]))
+    assert all(torch.equal(a,b) for a,b in zip(motor,brain.forward_prefix_and_text(batch)))
+    brain.load_bridge_checkpoint(old)
+    assert torch.count_nonzero(brain.speech_utterance_conditioner.weight)==0
+    assert torch.equal(before,brain.speech_logits(h,sensory,spoken[:1]))

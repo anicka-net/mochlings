@@ -60,8 +60,10 @@ Mochling's information state. Fluency alone cannot pass grounding acceptance.
 3. If that cannot learn the small development task, test a speech-only,
    parameter-efficient adapter on the same frozen ancestor. Disable it for
    motor decisions and raw ancestral-language retention checks. Preserve the
-   installed motor path and checkpoint as rollback. This adapter is a proposed
-   experiment, not an implemented or verified solution.
+   installed motor path and checkpoint as rollback. The speech-only residual decoder and upper-layer rank-8 QKV corrections
+   are now implemented as experimental optional modules. They remain below
+   conversation acceptance; no deployment or language-scale benefit follows
+   from their implementation.
 4. Evaluate complete generated exchanges on untouched worlds and held-out
    phrasings. Include the existing body-word head as a relevance floor and
    state/memory/history ablations. Training fit is insufficient.

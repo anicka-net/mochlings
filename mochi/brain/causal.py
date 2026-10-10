@@ -257,6 +257,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.speech_attention_adapters.register_buffer("enabled", torch.tensor(False))
         for adapter in self.speech_attention_adapters:
             nn.init.zeros_(adapter[1].weight)
+        self.speech_utterance_conditioner = nn.Linear(2 * self.d_model, 64, bias=False)
+        nn.init.zeros_(self.speech_utterance_conditioner.weight)
 
         if seed is not None:
             self.reset(seed)
@@ -303,6 +305,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.speech_readout_conditioner,
             self.speech_body_conditioner,
             self.speech_attention_adapters,
+            self.speech_utterance_conditioner,
         ]
         count = sum(sum(p.numel() for p in m.parameters()) for m in bridge_modules)
         count += self.action_query_embed.numel() + self.speech_query_embed.numel() + self.null_target_logit.numel()
@@ -695,8 +698,26 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                           batch.caretaker_vector.to(self.device) * batch.caretaker_mask.to(self.device),
                           batch.working_vector.to(self.device)], dim=-1)
 
-    def speech_logits(self, hidden: torch.Tensor, features: torch.Tensor) -> torch.Tensor:
+    def speech_utterance_features(self, samples: List[dict]) -> torch.Tensor:
+        """Numerical embeddings of genuine current and previous user words."""
+        wte = self.model.get_input_embeddings()
+        vectors = []
+        for sample in samples:
+            parts = []
+            for name in ("question", "previous_question"):
+                words = sample.get(name) or ""
+                ids = self.tokenizer.encode(words, add_special_tokens=False)[-self.context.max_tokens:] if words else []
+                vector = (wte(torch.tensor(ids, device=self.device)).mean(dim=0) if ids
+                          else torch.zeros(self.d_model, device=self.device, dtype=wte.weight.dtype))
+                parts.append(F.layer_norm(vector, (self.d_model,)))
+            vectors.append(torch.cat(parts))
+        return torch.stack(vectors)
+
+    def speech_logits(self, hidden: torch.Tensor, features: torch.Tensor,
+                      utterances: Optional[torch.Tensor] = None) -> torch.Tensor:
         condition = self.speech_readout_conditioner(features) + self.speech_body_conditioner(features[..., :4])
+        if utterances is not None:
+            condition = condition + self.speech_utterance_conditioner(utterances)
         if hidden.ndim == 3:
             condition = condition.unsqueeze(1)
         delta = self.speech_readout[2](self.speech_readout[1](self.speech_readout[0](hidden) + condition))
@@ -732,6 +753,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         temperature: float = 0.7,
         top_k: int = 40,
         explicit_memories: Optional[List[Any]] = None,
+        current_question: Optional[str] = None,
+        previous_question: Optional[str] = None,
     ) -> str:
         """Generate experimental speech conditioned on the multimodal prefix.
 
@@ -770,13 +793,16 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         generated_tokens = []
         speech_features = self.speech_features(batch) if bool(self.speech_readout.enabled) else None
+        utterance_features = self.speech_utterance_features([
+            {"question": current_question, "previous_question": previous_question}
+        ]) if bool(self.speech_readout.enabled) else None
         for step in range(max_new_tokens):
             if bool(self.speech_readout.enabled):
                 hidden = self.forward_speech_hidden(
                     inputs_embeds=inputs_embeds, attention_mask=attn_mask,
                     position_ids=positions,
                 )[:, -1, :]
-                next_token_logits = self.speech_logits(hidden, speech_features)
+                next_token_logits = self.speech_logits(hidden, speech_features, utterance_features)
             else:
                 out = self.model(
                     inputs_embeds=inputs_embeds,
@@ -902,6 +928,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "speech_readout_conditioner": {k: v.cpu() for k, v in self.speech_readout_conditioner.state_dict().items()},
             "speech_body_conditioner": {k: v.cpu() for k, v in self.speech_body_conditioner.state_dict().items()},
             "speech_attention_adapters": {k: v.cpu() for k, v in self.speech_attention_adapters.state_dict().items()},
+            "speech_utterance_conditioner": {k: v.cpu() for k, v in self.speech_utterance_conditioner.state_dict().items()},
             "null_target_logit": self.null_target_logit.data.cpu(),
             "metadata": extra_meta or {},
         }
@@ -948,6 +975,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             attention = {k[len("speech_attention_adapters."):]: v for k, v in flat.items() if k.startswith("speech_attention_adapters.")}
             if attention:
                 state["speech_attention_adapters"] = attention
+            utterance = {k[len("speech_utterance_conditioner."):]: v for k, v in flat.items() if k.startswith("speech_utterance_conditioner.")}
+            if utterance:
+                state["speech_utterance_conditioner"] = utterance
         missing = [k for k in (*modules, "action_query_embed", "null_target_logit") if k not in state]
         missing += [name for name in modules if not state.get(name)]
         if missing:
@@ -1025,6 +1055,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             modules += ("speech_body_conditioner",)
         if "speech_attention_adapters" in state:
             modules += ("speech_attention_adapters",)
+        if "speech_utterance_conditioner" in state:
+            modules += ("speech_utterance_conditioner",)
         for name in modules:
             expected = getattr(self, name).state_dict()
             payload = state[name]
@@ -1065,6 +1097,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 self.speech_attention_adapters.enabled.fill_(False)
                 for adapter in self.speech_attention_adapters:
                     adapter[1].weight.zero_()
+            if "speech_utterance_conditioner" not in state:
+                self.speech_utterance_conditioner.weight.zero_()
             for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
                 if name in state:
                     getattr(self, name).copy_(state[name].to(self.device))
@@ -1259,7 +1293,7 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
         "body_projector", "entity_projector", "memory_projector",
         "verb_head", "target_query_proj", "target_entity_proj",
     )
-    later_optional_modules = ("caretaker_projector", "working_projector", "speech_body_query", "speech_start_head", "speech_readout", "speech_readout_conditioner", "speech_body_conditioner", "speech_attention_adapters")
+    later_optional_modules = ("caretaker_projector", "working_projector", "speech_body_query", "speech_start_head", "speech_readout", "speech_readout_conditioner", "speech_body_conditioner", "speech_attention_adapters", "speech_utterance_conditioner")
     era_essential_params = ("action_query_embed", "null_target_logit")
     later_optional_params = ("speech_query_embed",)
 
@@ -1384,6 +1418,8 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
             brain.speech_attention_adapters.enabled.fill_(False)
             for adapter in brain.speech_attention_adapters:
                 adapter[1].weight.zero_()
+        if "speech_utterance_conditioner" not in payload:
+            brain.speech_utterance_conditioner.weight.zero_()
         for p_name in era_essential_params + later_optional_params:
             if p_name in payload:
                 getattr(brain, p_name).copy_(payload[p_name])
