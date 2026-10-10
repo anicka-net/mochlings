@@ -153,3 +153,37 @@ def test_live_say_passes_actual_current_and_previous_user_words():
     session.habitat=SimpleNamespace(get_observation=lambda:Observation(body_state=BodyState()))
     session.handle_say(' Hi! ');session.handle_say('Why?')
     assert session.brain.calls==[('Hi!',None),('Why?','Hi!')]
+
+
+def test_body_contrasts_change_only_physiology_at_identical_question_history():
+    from copy import deepcopy
+    from mochi.experiments.terrarium_body_contrasts import paired_episodes, final_rows
+    class Tokenizer:
+        def encode(self, text, **kwargs): return list(text.encode())
+        def decode(self, ids, **kwargs): return bytes(ids).decode()
+    class Session:
+        def __init__(self):
+            self.brain = SimpleNamespace(tokenizer=Tokenizer(),
+                context=RollingInteractionContext(max_tokens=128),
+                max_retrieved_memories=4, memory_min_similarity=0)
+            self.memory_bank = SimpleNamespace(retrieve=lambda *args, **kw: [])
+            self.habitat = SimpleNamespace(body_state=BodyState())
+            self.habitat.get_observation = lambda: Observation(body_state=deepcopy(self.habitat.body_state))
+        def reset_world(self, seed): pass
+    session = Session()
+    episodes = paired_episodes(session, [14000, 14001])
+    assert episodes == paired_episodes(session, [14000, 14001])
+    rows = final_rows(session.brain, episodes)
+    assert len(rows) == 64
+    assert {r['kind'] for r in rows} == {'hungry','sleepy','state','need'}
+    assert {bool(r['history_tokens']) for r in rows} == {False, True}
+    for left, right in zip(rows[::2], rows[1::2]):
+        assert left['text_ids'] == right['text_ids']
+        assert left['question'] == right['question']
+        assert left['previous_question'] == right['previous_question']
+        assert left['target'] != right['target']
+        a, b = left['observation'].to_dict(), right['observation'].to_dict()
+        body_a, body_b = a.pop('body_state'), b.pop('body_state')
+        assert a == b and left['memories'] == right['memories']
+        assert body_a['energy'] == body_b['energy']
+        assert body_a['curiosity'] == body_b['curiosity']
