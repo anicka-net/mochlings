@@ -1,0 +1,43 @@
+{
+  "full_offline_cpu_suite": {
+    "passed": 378,
+    "existing_xfail": 4,
+    "seconds": 70.89,
+    "local_socket_escalation": true
+  },
+  "focused_helpers_and_parity": "10 passed",
+  "source_sha256": {
+    "mochi/experiments/dialogue_contrast_helpers.py": "acda2437fb94760d2851bc8ee7588d117fd892ba2e09f0fb726ffdf1171a6dc9",
+    "mochi/experiments/terrarium_intent_contrasts.py": "7b7088ff95c7223f18df07b31dd60d9ce7d16cb9e877fa8396894a7e86e88c9d",
+    "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
+    "mochi/experiments/terrarium_intent_validation.py": "17b324365c2ef19d72dc57514985fb6872ab7f1da1fbede8925e2fe707b1150c",
+    "mochi/experiments/terrarium_word_path.py": "78eecaa89b0bc1c26b3120cb4ca09a31d7f4ba131f320f65808953fbf35c123b",
+    "tests/test_dialogue_contrast_helpers.py": "356958921fedf5bc1a506b289ffa846635a96411719d31add67ca806d471af69"
+  },
+  "artifact_sha256": {
+    "runs/dialogue-intent-contrast-20261011/plan.json": "cacb66d8517c6d7ddfeeaa4eb486bf4dfe30b63d7384555547be1b161840220e",
+    "runs/dialogue-intent-contrast-20261011/data/plan.json": "e9fa9dddc827942c9cbc92ca53c602cda46613c71608c11a61d68bb107fcb320",
+    "runs/dialogue-intent-contrast-20261011/data-integrity.json": "2cdeb9a4b8b0f4deb24cc774524c1eab8170ad5bf536f7ce70bf3a34e194963a",
+    "runs/dialogue-intent-contrast-20261011/training.log": "2afabcefbede2ea8108ff29eff685f4c39a3702e09ce2ecd436b9117266beb5b",
+    "runs/dialogue-intent-contrast-20261011/training/results.json": "6b84ea9c1db58ad9b5efa479fdb38eee3996a3f6302e32c43542f09902265fdd",
+    "runs/dialogue-intent-contrast-20261011/training/transcripts.json": "e678ccecc02668d527e66ee9cfa9c5a2119f8355f16ad46ba3d1d5430bea3eab",
+    "runs/dialogue-intent-contrast-20261011/parent-controls/results.json": "f6a1125643e1f3267feea07344bb85e26653ca4caf627958a28928c6df00716c",
+    "runs/dialogue-intent-contrast-20261011/candidate-controls/results.json": "58262e4bfc2bd7e15c3704bea84adf11a44171847aa5bd0bf2558cc35ff30232",
+    "runs/dialogue-intent-contrast-20261011/candidate-controls/fresh-transcripts.json": "b053ec5a835b2542d2822bd3a44d27111e1aa4949b11541eaeadbf35ba5eac81",
+    "runs/dialogue-intent-contrast-20261011/candidate-controls/first-transcripts.json": "2d7c9f9135dd01173948e9743cc9b19e19ba44710e92b06e7e3685aa30baf959",
+    "runs/dialogue-intent-contrast-20261011/candidate-controls/warm-transcripts.json": "ebf772a189321449909189085c656019704e3c3811764852b5b419479899df20",
+    "runs/dialogue-intent-contrast-20261011/candidate-controls/familiar-transcripts.json": "d607c5800c7c53f486f0f39be9d5cbad7013889fc625969a63af993ba8b9f782",
+    "runs/dialogue-intent-contrast-20261011/word-path-plan.json": "bcca7750d76fdfd1f786ed46a51a4f934d6af4ba6f3e71caec95e2e3f9f79ff1",
+    "runs/dialogue-intent-contrast-20261011/word-path/rows.json": "18d9c92627e0974e4b05e09888c11967775651bd2b25dddf90c4e19dff863a10",
+    "runs/dialogue-intent-contrast-20261011/word-path/results.json": "94672b70a0a80924116a8c8ac7382c01bbba59ca25ebddf6c46cc687a34f9eae",
+    "runs/dialogue-intent-contrast-20261011/pytest-final.log": "9dc33f373d4a77b31d5050491acd88d3fcdaa9e72ede78c86d071fa355e5021e"
+  },
+  "selected_development_replay_240_strings_exact": true,
+  "raw_language_28_losses_exact": true,
+  "frozen_checkpoint_54_tensors_exact": true,
+  "no_reserved_evaluation": true,
+  "no_promotion": true,
+  "no_gpu_or_live_service_mutation": true,
+  "word_path_assertions": "All72 original cases reproduced; features-only keeps exact transcript IDs, text-only keeps exact word-feature tensor hash; 288 deterministic generations completed",
+  "sandbox_infra_attempt": "Initial full pytest had socket.sendall PermissionError and stalled; owned session interrupted(exit130), no complete full-suite result. Approved local-socket suite passes. No code changed to hide failures."
+}

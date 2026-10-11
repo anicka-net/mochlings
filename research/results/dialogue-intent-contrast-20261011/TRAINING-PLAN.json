@@ -1,0 +1,54 @@
+{
+  "parent_sha256": "4ee35c0afde43dafae529c5f6322de68a9b50ebb28f16c22dc1ff8416a98e061",
+  "steps": 4000,
+  "pair_worlds": [
+    14000,
+    14031
+  ],
+  "paired_rows": 2560,
+  "old_rows": 11854,
+  "extra_dialogue_data": "runs/dialogue-intent-contrast-20261011/data",
+  "extra_rows": 7915,
+  "extra_hashes": {
+    "plan_sha256": "e9fa9dddc827942c9cbc92ca53c602cda46613c71608c11a61d68bb107fcb320",
+    "data_sha256": {
+      "train": "a6cf683a1efaed66840e33604d4991db023dba440373d2aa44f15046ade07413",
+      "development": "53f5abd3d2cab642ec3fec59b629f04580e7e2f0c5072d009f93a908f9a9b8fc",
+      "reserved_bytes_sha256": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e"
+    }
+  },
+  "extra_response_count": 8,
+  "sampling": "16 paired rows +8 original +8 recovery +8 explicit extra responses",
+  "loss": "mean CE per response, then mean responses",
+  "contrast_token_loss_weight": 0.5,
+  "factorial_body_pairs": true,
+  "recovery_world_count": 32,
+  "care_body_features": true,
+  "care_body_categories": true,
+  "recovery_sampling": "8 own-history +8 original responses; retain8completebodypairs",
+  "learning_rates": {
+    "numeric_body": 0.003,
+    "decoder": 0.0003,
+    "words": 0.0001
+  },
+  "schedule": "cosine to .00005",
+  "development_checks": [
+    2000,
+    4000
+  ],
+  "selection": "complete episodes then turns; reserved untouched",
+  "data_sha256": {
+    "train": "921941657e14ad1faf55e4b4ef39064f93984439f016aef78037928baa599cee",
+    "development": "ed47e93b3266592d680428aed502318dd30b0ac03a094bb31695618592a8699a",
+    "reserved": "1060a756c57671e7bdfed615e82372aa6395f2700166d32342ba2af3d51faa35"
+  },
+  "paired_data_sha256": "e46f4b9ac499756aec148f504583a6e1e900d0e8608089415528c8f7ceda0bca",
+  "source_sha256": {
+    "/home/anicka/playground/mochlings/mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/perception/encoder.py": "34d09f70e8e7f75c79df52a51c5e0175f25c466efc08e2acc4a8b53ef48e7723",
+    "mochi/experiments/terrarium_dialogue_broader.py": "3a520e6ead663b9e82293a1320dd375e7ff227b9294abdd90e109f2c441ca324",
+    "mochi/experiments/dialogue_contrast_helpers.py": "acda2437fb94760d2851bc8ee7588d117fd892ba2e09f0fb726ffdf1171a6dc9"
+  }
+}

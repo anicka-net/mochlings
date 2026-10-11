@@ -1,0 +1,30 @@
+{
+  "failed_gates": [
+    "fresh complete-dialogue turn rate below90%",
+    "fresh complete-dialogue episode rate below80%",
+    "fresh happened below per-kind threshold",
+    "fresh see below per-kind threshold",
+    "fresh sleepy below per-kind threshold",
+    "fresh tried below per-kind threshold",
+    "fresh why below per-kind threshold",
+    "cold first-question turn rate below90%",
+    "cold clarify below per-kind threshold",
+    "cold happened below per-kind threshold",
+    "cold hungry below per-kind threshold",
+    "cold tried below per-kind threshold"
+  ],
+  "reserved_evaluation_authorized": false,
+  "reserved_evaluated": false,
+  "promoted": false,
+  "raw28_language_losses_exact": true,
+  "original_dialogue_120turns_24episodes_exact_scores": true,
+  "warm_hi_48_of_48": true,
+  "non_speech_54_tensors_exact": true,
+  "fresh_counts": {
+    "parent_turns": 165,
+    "parent_episodes": 8,
+    "candidate_turns": 204,
+    "candidate_episodes": 25
+  },
+  "candidate_sha256": "ed1c40e60e7f55d24f1686aba441c5451e352a9ce80935fe635790ab1dfed406"
+}
