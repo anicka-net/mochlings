@@ -18,7 +18,7 @@ from unittest.mock import patch
 
 import torch
 
-from mochi.checkpoints import CHECKPOINT_CATALOG, sha256_file
+from mochi.checkpoints import CHECKPOINT_CATALOG, sha256_file, suite_content_digest
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.core.entities import ColorType, ShapeType
 from mochi.evaluation.language_sanity import conditional_target_loss, load_prompts_dataset
@@ -93,6 +93,8 @@ def capture_decisions(session, collect=None, teacher_control=False, interactions
                 teacher_reason=reason["reason"],
                 dialogue_text=brain.tokenizer.decode(brain.context.token_ids, clean_up_tokenization_spaces=False)
                               if brain.context.token_ids else None,
+                dialogue_token_ids=list(brain.context.token_ids)
+                                   if getattr(brain, "context", None) is not None and getattr(brain.context, "token_ids", None) is not None else None,
             )))
         action = label if teacher_control else original_decide(observation)
         decisions.append(action.to_dict())
@@ -233,6 +235,48 @@ def promotion_failures(candidate_rates, checks):
     return failures
 
 
+def configure_motor_heads(brain, head_modules, action_query=False, preserve_speech=False):
+    if preserve_speech:
+        for param in brain.parameters():
+            param.requires_grad_(False)
+    for module in (getattr(brain, name) for name in head_modules):
+        for param in module.parameters():
+            param.requires_grad_(True)
+    if action_query:
+        brain.action_query_embed.requires_grad_(True)
+
+
+def snapshot_unselected_and_speech(brain):
+    unselected = {
+        name: param.detach().cpu().clone()
+        for name, param in brain.named_parameters()
+        if not param.requires_grad
+    }
+    speech = {
+        name: tensor.detach().cpu().clone()
+        for name, tensor in brain.state_dict().items()
+        if "speech" in name
+    }
+    for name, buf in brain.named_buffers():
+        if "speech" in name and name not in speech:
+            speech[name] = buf.detach().cpu().clone()
+    return unselected, speech
+
+
+def assert_preserved(brain, unselected_snapshot, speech_snapshot):
+    current_params = dict(brain.named_parameters())
+    for name, orig in unselected_snapshot.items():
+        curr = current_params[name].detach().cpu()
+        if not torch.equal(orig, curr):
+            raise AssertionError(f"Unselected parameter '{name}' changed during training!")
+    current_state = brain.state_dict()
+    for name, orig in speech_snapshot.items():
+        curr = current_state[name].detach().cpu()
+        if not torch.equal(orig, curr):
+            raise AssertionError(f"Speech tensor '{name}' changed during training!")
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -240,6 +284,8 @@ def main():
     parser.add_argument("--train-seed-count", type=int, help="Limit this round's declared training worlds")
     parser.add_argument("--rejection-play-repeats", type=int, default=1,
                         help="Weight genuine post-taste exploration labels; repeated rows are not independent evidence")
+    parser.add_argument("--train-seed-start", type=int, default=2000, help="Start seed for contiguous training worlds")
+    parser.add_argument("--rehearsal-limit", type=int, help="Deterministically sample original rehearsal for bounded CPU smoke")
     parser.add_argument("--base-checkpoint", type=Path, default=BASE)
     parser.add_argument("--previous-rollouts", type=Path,
                         help="Rehearse prior locally collected failures during the next DAgger round")
@@ -248,6 +294,7 @@ def main():
     parser.add_argument("--verb-only", action="store_true", help="Freeze target heads during an interaction round")
     parser.add_argument("--target-only", action="store_true", help="Freeze the verb head and query during an interaction round")
     parser.add_argument("--action-query", action="store_true", help="Also train the small action query during an interaction round")
+    parser.add_argument("--preserve-speech", action="store_true", help="Freeze unselected parameters and verify speech preservation during interaction round")
     parser.add_argument("--learning-rate", type=float)
     parser.add_argument("--reuse-rollouts", action="store_true",
                         help="Use --previous-rollouts as this round's dataset without recollecting it")
@@ -268,6 +315,23 @@ def main():
         parser.error("--target-only requires --interaction-round and excludes --verb-only/--action-query")
     if args.action_query and not args.interaction_round:
         parser.error("--action-query requires --interaction-round")
+    if args.preserve_speech and not args.interaction_round:
+        parser.error("--preserve-speech requires --interaction-round")
+    if args.rehearsal_limit is not None and args.rehearsal_limit < 1:
+        parser.error("--rehearsal-limit must be positive")
+    if args.rejection_play_repeats < 1:
+        parser.error("--rejection-play-repeats must be positive")
+    if args.train_seed_start < 0:
+        parser.error("--train-seed-start must be non-negative")
+    declared_train_seeds = list(range(args.train_seed_start, args.train_seed_start + len(TRAIN_SEEDS)))
+    eval_final_overlap = set(declared_train_seeds) & (set(EVAL_SEEDS) | set(FINAL_SEEDS))
+    if eval_final_overlap:
+        parser.error(f"Declared training seeds overlap with EVAL or FINAL seeds: {sorted(eval_final_overlap)}")
+    train_seeds = declared_train_seeds[::2] if args.previous_rollouts else declared_train_seeds
+    if args.train_seed_count is not None:
+        if not 1 <= args.train_seed_count <= len(train_seeds):
+            parser.error("--train-seed-count must be positive and within the training seed set")
+        train_seeds = declared_train_seeds[:args.train_seed_count]
     lr = args.learning_rate if args.learning_rate is not None else (0.001 if args.interaction_round else 0.0003)
     head_modules = (["target_query_proj", "target_entity_proj"] if args.target_only else
                     ["verb_head"] if args.verb_only else ["verb_head", "target_query_proj", "target_entity_proj"])
@@ -294,18 +358,34 @@ def main():
         return
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "source_snapshot.py").write_text(Path(__file__).read_text())
-    train_seeds = TRAIN_SEEDS[::2] if args.previous_rollouts else TRAIN_SEEDS
-    if args.train_seed_count is not None:
-        if not 1 <= args.train_seed_count <= len(train_seeds):
-            parser.error("--train-seed-count must be positive and within the training seed set")
-        train_seeds = TRAIN_SEEDS[:args.train_seed_count]
-    if args.rejection_play_repeats < 1:
-        parser.error("--rejection-play-repeats must be positive")
     base_digest = sha256_file(args.base_checkpoint)
     if args.base_checkpoint == BASE:
         assert base_digest == CHECKPOINT_CATALOG["mvp-0.11"].expected_sha256
+    gen = ProceduralDatasetGenerator(seed=42)
+    rehearsal = gen.load_jsonl("data/grounding/train.jsonl")
+    rehearsal += BoundaryStateGenerator(seed=1042).generate_boundary_samples(200)
+    rehearsal += SocialLanguageCurriculumGenerator(seed=42).generate_curriculum(
+        num_push=120, num_language=300, num_composition=150)
+    rehearsal += CaretakerCurriculumGenerator(seed=42).generate_curriculum(
+        num_pointing=80, num_counterpoint_pairs=50, num_touch=50, num_hold=30, num_idle=60)
+    original_rehearsal_count = len(rehearsal)
+    if args.rehearsal_limit is not None and args.rehearsal_limit < len(rehearsal):
+        sample_rng = random.Random(42)
+        sampled_indices = sorted(sample_rng.sample(range(len(rehearsal)), args.rehearsal_limit))
+        rehearsal = [rehearsal[i] for i in sampled_indices]
+    rehearsal_count = len(rehearsal)
+    rehearsal_digest = suite_content_digest(rehearsal)
     write_json(args.output / "plan.json", {
         "base_sha256": base_digest, "train_seeds": train_seeds,
+        "declared_train_seeds": declared_train_seeds,
+        "train_seed_start": args.train_seed_start,
+        "preserve_speech": args.preserve_speech,
+        "rehearsal_limit": args.rehearsal_limit,
+        "original_rehearsal_count": original_rehearsal_count,
+        "rehearsal_count": rehearsal_count,
+        "rehearsal_digest": rehearsal_digest,
+        "sampled_rehearsal_count": rehearsal_count,
+        "sampled_rehearsal_sha256": rehearsal_digest,
         "source_sha256": sha256_file(Path(__file__)),
         "runtime_sources": {name: sha256_file(Path(name)) for name in (
             "mochi/brain/causal.py", "mochi/grounding/teacher.py", "mochi/grounding/trainer.py",
@@ -384,13 +464,6 @@ def main():
     with (args.output / "rollouts.jsonl").open("w") as output:
         for sample in samples:
             output.write(json.dumps(sample.to_dict()) + "\n")
-    gen = ProceduralDatasetGenerator(seed=42)
-    rehearsal = gen.load_jsonl("data/grounding/train.jsonl")
-    rehearsal += BoundaryStateGenerator(seed=1042).generate_boundary_samples(200)
-    rehearsal += SocialLanguageCurriculumGenerator(seed=42).generate_curriculum(
-        num_push=120, num_language=300, num_composition=150)
-    rehearsal += CaretakerCurriculumGenerator(seed=42).generate_curriculum(
-        num_pointing=80, num_counterpoint_pairs=50, num_touch=50, num_hold=30, num_idle=60)
     train = rehearsal + samples
     post_taste = [sample for sample in samples if sample.teacher_reason == "exploratory_push_after_consumption_rejection"]
     for sample in post_taste:
@@ -409,24 +482,45 @@ def main():
           dict(Counter(s.target_verb.value for s in samples)), flush=True)
     trainer = SensorimotorTrainer(brain, lr=lr)
     if args.interaction_round:
-        for param in trainer.trainable_params:
-            param.requires_grad_(False)
-        for module in (getattr(brain, name) for name in head_modules):
-            for param in module.parameters():
-                param.requires_grad_(True)
-        if args.action_query:
-            brain.action_query_embed.requires_grad_(True)
+        if not args.preserve_speech:
+            for param in trainer.trainable_params:
+                param.requires_grad_(False)
+        configure_motor_heads(
+            brain, head_modules, action_query=args.action_query, preserve_speech=args.preserve_speech
+        )
+        trainer.trainable_params = [p for p in brain.parameters() if p.requires_grad]
+        trainer.optimizer.param_groups[0]["params"] = list(trainer.trainable_params)
+    if args.preserve_speech:
+        unselected_snapshot, speech_snapshot = snapshot_unselected_and_speech(brain)
     history = trainer.train_epochs(train, epochs=args.epochs, batch_size=16, shuffle_seed=20261009)
+    all_non_motor_parameters_exact = None
+    speech_tensors_exact = None
+    if args.preserve_speech:
+        assert_preserved(brain, unselected_snapshot, speech_snapshot)
+        all_non_motor_parameters_exact = True
+        speech_tensors_exact = True
     assert trainer.verify_backbone_unchanged()
     assert language_loss(brain) == initial_language_loss
     assert sha256_file(args.base_checkpoint) == base_digest
     assert sha256_file(BASE) == CHECKPOINT_CATALOG["mvp-0.11"].expected_sha256
     checkpoint = args.output / "candidate.pt"
-    write_json(args.output / "training.json", {
+    trainable_param_count = trainer.trainable_parameter_count()
+    training_data = {
         "history": history, "ancestor_tensors_unchanged": True,
         "language_loss_before": initial_language_loss, "language_loss_after": language_loss(brain),
-    })
-    brain.save_bridge_checkpoint(checkpoint, extra_meta={
+        "rehearsal_limit": args.rehearsal_limit,
+        "original_rehearsal_count": original_rehearsal_count,
+        "rehearsal_count": rehearsal_count,
+        "rehearsal_digest": rehearsal_digest,
+        "sampled_rehearsal_count": rehearsal_count,
+        "sampled_rehearsal_sha256": rehearsal_digest,
+    }
+    if args.preserve_speech:
+        training_data["all_non_motor_parameters_exact"] = all_non_motor_parameters_exact
+        training_data["speech_tensors_exact"] = speech_tensors_exact
+        training_data["trainable_parameter_count"] = trainable_param_count
+    write_json(args.output / "training.json", training_data)
+    extra_meta = {
         "base_checkpoint_sha256": base_digest, "epochs": args.epochs,
         "train_samples": len(train), "train_world_seeds": train_seeds,
         "rollout_world_seeds": sorted({sample.world_seed for sample in samples}),
@@ -434,7 +528,18 @@ def main():
         "trainable_modules": head_modules
                              if args.interaction_round else "sensorimotor_bridge",
         "action_query": args.action_query,
-    })
+        "rehearsal_limit": args.rehearsal_limit,
+        "original_rehearsal_count": original_rehearsal_count,
+        "rehearsal_count": rehearsal_count,
+        "rehearsal_digest": rehearsal_digest,
+        "sampled_rehearsal_count": rehearsal_count,
+        "sampled_rehearsal_sha256": rehearsal_digest,
+    }
+    if args.preserve_speech:
+        extra_meta["all_non_motor_parameters_exact"] = all_non_motor_parameters_exact
+        extra_meta["speech_tensors_exact"] = speech_tensors_exact
+        extra_meta["trainable_parameter_count"] = trainable_param_count
+    brain.save_bridge_checkpoint(checkpoint, extra_meta=extra_meta)
     candidate = evaluate_play(session)
     write_json(args.output / "candidate-play.json", candidate)
     print("Held-out candidate feeding:", rates(candidate), flush=True)
@@ -454,9 +559,19 @@ def main():
         "ancestor_hash": brain.get_ancestor_hash(), "ancestor_tensors_unchanged": True,
         "language_loss_before": initial_language_loss, "language_loss_after": language_loss(brain),
         "baseline_rates": rates(baseline), "candidate_rates": rates(candidate),
+        "rehearsal_limit": args.rehearsal_limit,
+        "original_rehearsal_count": original_rehearsal_count,
+        "rehearsal_count": rehearsal_count,
+        "rehearsal_digest": rehearsal_digest,
+        "sampled_rehearsal_count": rehearsal_count,
+        "sampled_rehearsal_sha256": rehearsal_digest,
         "history": history, **checks,
         "promotion_failures": promotion_failures(rates(candidate), checks),
     }
+    if args.preserve_speech:
+        result["all_non_motor_parameters_exact"] = all_non_motor_parameters_exact
+        result["speech_tensors_exact"] = speech_tensors_exact
+        result["trainable_parameter_count"] = trainable_param_count
     if args.interaction_round:
         metrics, failures = interaction_failures(interaction_trials)
         result["interactions"] = metrics

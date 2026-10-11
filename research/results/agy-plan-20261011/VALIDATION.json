@@ -1,0 +1,114 @@
+{
+  "full_cpu_pytest": {
+    "passed": 356,
+    "xfail_existing": 4,
+    "seconds": 52.47,
+    "log_sha256": "fafb303373b6cc9323b606f34b06590aa7e00457363759f5be6efbfa0a5efb02"
+  },
+  "godot_feedback_validator": {
+    "passed": true,
+    "engine_errors": 0
+  },
+  "real_godot_pointer_protocol_playtest": {
+    "passed": true,
+    "checkpoint_sha256": "97c50dd2aac9a879adfdcc45f206ed23c776c382e39c38f1d8cd7bbcc690cdc1",
+    "log_sha256": "3bcb3a01ae3dd585bc5e567f4e3488004d0f5ca8bf271e41d84c6a66a35aaf0a"
+  },
+  "source_sha256": {
+    "mochi/experiments/terrarium_context_comparison.py": "bba7b842584a675af610d590a812ae68d0a4c89c0965721f0904cfb7a018580b",
+    "mochi/experiments/terrarium_dialogue_broader.py": "3a520e6ead663b9e82293a1320dd375e7ff227b9294abdd90e109f2c441ca324",
+    "mochi/experiments/terrarium_body_contrasts.py": "85c9dabdd8edc58dbba8adc3377ac434e778f30f9535649515a439eff402063c",
+    "mochi/experiments/terrarium_repair.py": "107340624b288679dcca59c537ae44f6322bba8d7a8d76cb6d3ba631ee3eb045",
+    "mochi/grounding/dataset.py": "1c743aab3be4326354898482d095f444412ac0632cb80f973724b0bb1200bdd9",
+    "mochi/grounding/trainer.py": "2df6ccb5caf96a9aa5dbd6cb952d6e193aa6a900a8bf4fb900229219ddfb77ff",
+    "mochi/terrarium/protocol.py": "28ab1781ec8c16a3066ef3eb394b96d1791b9aeea6ab2b5a43688578343f4169",
+    "mochi/terrarium/server.py": "143411a940f3742d85672333eeaa21976a5bb3f78ef442cbf66b33e765ef8f07",
+    "mochi/terrarium/session.py": "c4f71abb0a0214150c86c032e115087264abe8286262401e3b6ea4a7015936c6",
+    "terrarium/scripts/main.gd": "a423048d6b1614f783a24ccad3f006d749cc5846e3b8b73cf2ad483cb9acaf56",
+    "terrarium/scripts/ui_controller.gd": "cdd52a37210fc7b5538e21d8f7ab7a8331bd5b5aec980d78c20739ddc7e2599a",
+    "terrarium/scripts/conversation_feedback_validator.gd": "db6c079841bad8a40ca67d8360065d380b10e4caa9a4976d05ce920f4cd9cbcd",
+    "tests/test_motor_dialogue_replay.py": "be9ffa7e49b0346aad6c63bc22401347a76b48bef1349bd937d58c6135b74c45",
+    "tests/test_terrarium_dialogue_broader.py": "432cdfa0af81e65727bbda44e7b7e4144e5196df49c276f0433d6e2071a0f9c9",
+    "tests/test_terrarium_feedback_protocol.py": "3a14dad252383bd1af5c9617c0a2e7249061f026aafc4632020739aae845230e",
+    "tests/terrarium/test_final_integrity.py": "b8120accec2cdb8e6c251296c7279cfcc71b845fdf41a6649d0a4722eb42b71f"
+  },
+  "new_reserved_evaluation": false,
+  "default_checkpoint_changed": false,
+  "installed_mcp_care_changed": false,
+  "speech_candidate_accepted": false,
+  "frozen_stage_a_verified_files": 45,
+  "coding_provenance": {
+    "job2/round2": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "92c829e4-4676-4607-9f08-d4628943ac98",
+      "harness_status": "SUCCESS",
+      "recovered_complete_json_from_error_response": false,
+      "tool_calls": 0,
+      "task_sha256": "43aebd961f23d6ad7a0c8a4dae52a2d128916283e01d973731df8d244691ef3d",
+      "events_sha256": "70fb07d13ddd3b68fcc87d73137b707e2f81de276caced6936ab0bd56f305630"
+    },
+    "job3/round2": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "b0510940-63a8-49c0-87c9-4986d1de4c3d",
+      "harness_status": "ERROR",
+      "recovered_complete_json_from_error_response": true,
+      "tool_calls": 0,
+      "task_sha256": "73238cd1ced68947a668951147308ebc172cc76ab7e02870d704d38d11623ac1",
+      "events_sha256": "8ab4765e41978e2e10934aa8aa365fa61986876c7b8caa6a58a13e0fba6023a5"
+    },
+    "job4/round2": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "cda5dbe7-4b48-492c-8425-f6b5c368bac3",
+      "harness_status": "SUCCESS",
+      "recovered_complete_json_from_error_response": false,
+      "tool_calls": 0,
+      "task_sha256": "bf7ffbce47e3e754553fa462f5256a1089976bbb4dd1ca8b82c5c8d7a4068c63",
+      "events_sha256": "a36a6dee6b8fc560aa982dba4e2103c9d2e454d32b4a50c248dc1e65ba43f29c"
+    },
+    "fixup3": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "b04b1fea-7904-4084-84ba-63c694c8da1d",
+      "harness_status": "SUCCESS",
+      "recovered_complete_json_from_error_response": false,
+      "tool_calls": 0,
+      "task_sha256": "73fd19fef00c31d1aa26fac177cf36c16d4894b1190322152df8c99986de17bf",
+      "events_sha256": "f0a6ba0723a042c8b8e70fb55c218bbebfa2593d5c3fe11092d08571860e478b"
+    },
+    "motor-fix3": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "d568a855-b5d6-4d96-b8c7-5fcc6c7dea90",
+      "harness_status": "SUCCESS",
+      "recovered_complete_json_from_error_response": false,
+      "tool_calls": 0,
+      "task_sha256": "1bf4764f0c99b1c8cad39c08caf11190376d4d864e33a2d7e0a8501995ef09cf",
+      "events_sha256": "4bf329429528293019990ea0e5895d5e175f290af7576a1c7bea605da8b26a6c"
+    },
+    "test-fix4": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "6f6b21e6-2450-4c12-b596-d863f980f3e8",
+      "harness_status": "SUCCESS",
+      "recovered_complete_json_from_error_response": false,
+      "tool_calls": 0,
+      "task_sha256": "0bb2df6efc92e31dd56ed4973e4b9d2c3d6d92aea6c4e6aff997ba6da17f4d08",
+      "events_sha256": "7da5457908d34cf1dd2901fd685028bafc152df8c6f47e9978169605e8de9767"
+    },
+    "ack-fix5": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "e5d25254-77ca-49e9-8bf3-fb152babc838",
+      "harness_status": "SUCCESS",
+      "recovered_complete_json_from_error_response": false,
+      "tool_calls": 0,
+      "task_sha256": "bf5e2cf9f2a5201ba66a8799989511ca6e038c61ae4604d24cc8a7a58fe447a6",
+      "events_sha256": "5a48e13c46e133edce405c00ef04dc08e19037893e0c9c49af0d196a092d0a88"
+    },
+    "fixture-fix6": {
+      "model": "gemini-3.8-flash-medium",
+      "conversation_id": "5895d031-47b0-4dcf-b480-4be0096acc5a",
+      "harness_status": "SUCCESS",
+      "recovered_complete_json_from_error_response": false,
+      "tool_calls": 0,
+      "task_sha256": "a536c191fbf766aa59f16675de3a4e67fbfabeb2807402d2d836b26549c13f54",
+      "events_sha256": "48f5520b650d8ae41d3d7e7a7e8e05430c4cf45f760100120c5a80739d6249f8"
+    }
+  }
+}

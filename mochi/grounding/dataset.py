@@ -41,6 +41,7 @@ class GroundingSample:
     target_id: Optional[str]
     teacher_reason: str
     dialogue_text: Optional[str] = None
+    dialogue_token_ids: Optional[List[int]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -54,6 +55,7 @@ class GroundingSample:
             "target_id": self.target_id,
             "teacher_reason": self.teacher_reason,
             "dialogue_text": self.dialogue_text,
+            "dialogue_token_ids": self.dialogue_token_ids,
         }
 
     @classmethod
@@ -71,6 +73,7 @@ class GroundingSample:
             target_id=data.get("target_id"),
             teacher_reason=data.get("teacher_reason", ""),
             dialogue_text=data.get("dialogue_text"),
+            dialogue_token_ids=data.get("dialogue_token_ids"),
         )
 
 

@@ -1,0 +1,86 @@
+{
+  "base_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+  "train_seeds": [
+    24000,
+    24001
+  ],
+  "declared_train_seeds": [
+    24000,
+    24001,
+    24002,
+    24003,
+    24004,
+    24005,
+    24006,
+    24007,
+    24008,
+    24009,
+    24010,
+    24011,
+    24012,
+    24013,
+    24014,
+    24015
+  ],
+  "train_seed_start": 24000,
+  "preserve_speech": true,
+  "rehearsal_limit": 256,
+  "original_rehearsal_count": 1690,
+  "rehearsal_count": 256,
+  "rehearsal_digest": "a47a9d76462d66f489dcfdd6b0c7e6d0eef27ff72eb392208f0b1a5aec630e1d",
+  "sampled_rehearsal_count": 256,
+  "sampled_rehearsal_sha256": "a47a9d76462d66f489dcfdd6b0c7e6d0eef27ff72eb392208f0b1a5aec630e1d",
+  "source_sha256": "107340624b288679dcca59c537ae44f6322bba8d7a8d76cb6d3ba631ee3eb045",
+  "runtime_sources": {
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "mochi/grounding/teacher.py": "a89e7accc5141991317aa777ab56c1b9f58901e97e00f5fdbbe31a94add32f65",
+    "mochi/grounding/trainer.py": "2df6ccb5caf96a9aa5dbd6cb952d6e193aa6a900a8bf4fb900229219ddfb77ff",
+    "mochi/brain/selection.py": "904a63fb0dd023da53bb8553e84c4f0666cee2d3b108106e3adb0ff4f39ad509",
+    "mochi/memory/engram.py": "ce1d8d256cb832e8c752625cdea815ebac3685873aeaddf846e04a9b554732ec",
+    "mochi/terrarium/habitat.py": "ab076ad1961d0ab6501451d58605d3b87fa32cd220a000f475a794cfeffd6c14",
+    "mochi/terrarium/session.py": "c4f71abb0a0214150c86c032e115087264abe8286262401e3b6ea4a7015936c6"
+  },
+  "previous_rollouts": null,
+  "previous_rollouts_sha256": null,
+  "evaluation_seeds": [
+    9001,
+    9002,
+    9003,
+    9004,
+    9005,
+    9006
+  ],
+  "fresh_final_seeds": [
+    9601,
+    9602,
+    9603,
+    9604,
+    9605,
+    9606
+  ],
+  "evaluation_role": "development after the first adaptive iteration",
+  "steps_per_trial": 20,
+  "epochs": 1,
+  "lr": 0.001,
+  "trainable_modules": [
+    "verb_head",
+    "target_query_proj",
+    "target_entity_proj"
+  ],
+  "interaction_round": true,
+  "batch_size": 16,
+  "action_query": false,
+  "reuse_rollouts": false,
+  "repeated_care_round": false,
+  "rejection_play_repeats": 1,
+  "continuous_care_round": false,
+  "split": "world seeds disjoint; original and permuted shape/color cues",
+  "promotion_gates": {
+    "pointed_feeding_rate": 0.9,
+    "unpointed_feeding_rate": 0.75,
+    "offline_action_accuracy_minimum": 0.94,
+    "caretaker_language": "existing regression gates plus touch >= 0.90",
+    "ancestor": "exact tensors and text conditional loss unchanged",
+    "interactions": "feeding >= 90%, toy push >= 80%, touch WAIT >= 90%"
+  }
+}
