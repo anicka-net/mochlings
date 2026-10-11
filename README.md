@@ -56,7 +56,8 @@ pip install -e ".[dev]"
 The opt-in `dialogue-20261011` release adds greetings and short grounded replies.
 It still fails unfamiliar-conversation and care gates. See
 [experimental dialogue installation](docs/experimental_dialogue.md) for matching
-code, checkpoint download, hash and explicit launch instructions. The normal
+code, checkpoint download, hash and launch instructions. Select it with
+`mochi-terrarium --checkpoint-id dialogue-20261011`. The normal
 default remains MVP-0.11.
 
 ### Published bridge checkpoints
