@@ -4,7 +4,27 @@ Anna's laptop playtest confirmed that the new checkpoint gives a useful first
 conversation interaction. This is an experimental release: unfamiliar questions
 and care still fail acceptance. Default launches continue to select MVP-0.11.
 
-## Install the matching code and checkpoint
+## Install from Hugging Face
+
+The experimental checkpoint is published in `anicka/mochlings` at immutable
+revision `8487ac245c3893b7a2d7a27410b5559134e629a2`. The opt-in catalogue entry
+checks its SHA-256 and fails rather than substituting a different checkpoint.
+Update to the matching source branch on Mavis:
+
+```bash
+git fetch origin
+git switch sol/terrarium-learning-loop
+git pull --ff-only
+uv pip install -e ".[dev,mcp]"
+mochi-terrarium --checkpoint-id dialogue-20261011
+```
+
+The first launch downloads the bridge if missing. Later launches can add
+`--offline`. The default remains MVP-0.11. The older GitHub release tag predates
+this new named catalogue entry; use the explicit-path instructions below if
+running that exact tag.
+
+## Install the GitHub release with an explicit checkpoint
 
 From your Mochlings checkout, fetch the release and select its exact source:
 
