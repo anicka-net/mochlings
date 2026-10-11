@@ -11,6 +11,7 @@ import torch
 import torch.nn.functional as F
 
 from mochi.checkpoints import sha256_file
+from mochi.experiments.dialogue_contrast_helpers import balanced_indices
 from mochi.core.physiology import BodyState
 from mochi.experiments.terrarium_dialogue import (
     PHRASES, body_replies, capture_turn, evaluate, flatten, metrics,
@@ -167,11 +168,15 @@ def main():
     parser.add_argument('--care-body-features', action='store_true')
     parser.add_argument('--care-body-categories', action='store_true')
     parser.add_argument('--extra-dialogue-data', type=Path, default=None)
+    parser.add_argument('--extra-response-count', type=int, default=0,
+                        help='Additional kind-balanced extra-data responses per batch; default preserves the original mixed sampling')
     args = parser.parse_args()
     if args.steps < 2 or args.steps % 2:
         parser.error('--steps must be a positive even integer >=2')
     if not 0 <= args.recovery_world_count <= 384:
         parser.error('--recovery-world-count must be between0and384')
+    if args.extra_response_count < 0 or (args.extra_response_count and args.extra_dialogue_data is None):
+        parser.error('--extra-response-count requires extra data and must be nonnegative')
     out = args.output
     out.mkdir(parents=True, exist_ok=False)
     torch.set_num_threads(2)
@@ -232,11 +237,18 @@ def main():
         src_hashes['mochi/experiments/terrarium_dialogue_broader.py'] = sha256_file(
             Path('mochi/experiments/terrarium_dialogue_broader.py')
         )
+    src_hashes['mochi/experiments/dialogue_contrast_helpers.py'] = sha256_file(
+        Path('mochi/experiments/dialogue_contrast_helpers.py'))
     write_json(out / 'plan.json', {'parent_sha256': args.parent_sha256, 'steps': args.steps,
         'pair_worlds': [14000, 14031], 'paired_rows': len(pairs), 'old_rows': len(old),
         'extra_dialogue_data': str(args.extra_dialogue_data) if args.extra_dialogue_data else None,
         'extra_rows': len(extra_rows), 'extra_hashes': extra_hashes,
-        'sampling': '8 complete body pairs (kind-balanced when factorial) plus 16 kind-balanced original responses',
+        'extra_response_count': args.extra_response_count,
+        'sampling': (f'16 paired rows +{8 if args.recovery_world_count else 16} original'
+                     f' +{8 if args.recovery_world_count else 0} recovery'
+                     f' +{args.extra_response_count} explicit extra responses'
+                     if args.extra_response_count else
+                     '8 complete body pairs (kind-balanced when factorial) plus 16 kind-balanced original responses'),
         'loss': 'mean CE per response, then mean responses',
         'contrast_token_loss_weight': .5 if args.focus_contrast_token else 0,
         'factorial_body_pairs': args.factorial_body_pairs,
@@ -327,10 +339,14 @@ def main():
         for i, row in enumerate(recovery):
             recovery_groups[row['kind']].append(first_row + i)
     groups = defaultdict(list)
+    extra_groups = defaultdict(list)
     for i, row in enumerate(old):
         groups[row['kind']].append(i + len(pairs))
     for i, row in enumerate(extra_rows):
-        groups[row['kind']].append(i + len(pairs) + len(old))
+        index = i + len(pairs) + len(old)
+        extra_groups[row['kind']].append(index)
+        if not args.extra_response_count:
+            groups[row['kind']].append(index)
     pair_groups = defaultdict(list)
     for i in range(0, len(pairs), 2):
         pair_groups[pairs[i]['kind']].append(i)
@@ -377,14 +393,16 @@ def main():
         selected += [rng.choice(groups[rng.choice(list(groups))]) for _ in range(8 if recovery else 16)]
         if recovery:
             selected += [rng.choice(recovery_groups[rng.choice(list(recovery_groups))]) for _ in range(8)]
+        selected += balanced_indices(rng, extra_groups, args.extra_response_count)
+        batch_size = len(selected)
         positions = torch.cat([indices[i] for i in selected])
         lengths = torch.tensor([len(indices[i]) for i in selected])
-        which = torch.repeat_interleave(torch.arange(32), lengths)
+        which = torch.repeat_interleave(torch.arange(batch_size), lengths)
         opt.zero_grad()
         logits = brain.speech_logits(cache['hidden'][positions], cache['sensory'][positions],
                                      cache['utterances'][positions])
         token_loss = F.cross_entropy(logits, cache['labels'][positions], reduction='none')
-        value = (torch.zeros(32).scatter_add_(0, which, token_loss) / lengths).mean()
+        value = (torch.zeros(batch_size).scatter_add_(0, which, token_loss) / lengths).mean()
         if args.focus_contrast_token:
             locations = torch.tensor([decisions[i] for i in selected[:16]])
             decision_logits = brain.speech_logits(cache['hidden'][locations],
@@ -406,6 +424,7 @@ def main():
                 'care_body_features': bool(brain.speech_readout.use_care_body_features),
                 'care_body_categories': bool(brain.speech_readout.use_care_body_categories),
                 'extra_dialogue_data': str(args.extra_dialogue_data) if args.extra_dialogue_data else None,
+                'extra_response_count': args.extra_response_count,
                 'extra_rows': len(extra_rows)})
             transcript = evaluate(brain, dev)
             result = metrics(transcript)
