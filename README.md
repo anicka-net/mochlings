@@ -51,6 +51,14 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+### Experimental dialogue checkpoint
+
+The opt-in `dialogue-20261011` release adds greetings and short grounded replies.
+It still fails unfamiliar-conversation and care gates. See
+[experimental dialogue installation](docs/experimental_dialogue.md) for matching
+code, checkpoint download, hash and explicit launch instructions. The normal
+default remains MVP-0.11.
+
 ### Published bridge checkpoints
 
 Large bridge checkpoints are intentionally not stored in Git. The launcher resolves a named checkpoint from the local `checkpoints/` directory and, if it is absent, downloads the exact file from Hugging Face. It never silently substitutes an older bridge.

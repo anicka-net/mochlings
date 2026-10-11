@@ -1,0 +1,72 @@
+{
+  "checkpoint_id": "dialogue-20261011",
+  "filename": "childes_dialogue_20261011_bridge.pt",
+  "sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+  "status": "experimental; conversation and care acceptance failed",
+  "source_code_commit": "edf46e2203b9ee8463406085f58a99905a67fe57",
+  "source_repository": "https://github.com/anicka-net/mochlings",
+  "ancestor_model": "qyxu1994/instanton-childes-heavy",
+  "ancestor_revision": "46b523640cdf264b18f0683d71ca9fd8dd40a064",
+  "ancestor_hash": "a46ef8a6c119f733",
+  "supported_verbs": [
+    "look",
+    "approach",
+    "retreat",
+    "eat",
+    "push",
+    "wait"
+  ],
+  "cpu_only_runtime": true,
+  "contains_ancestor_weights": false,
+  "evaluation": {
+    "development_turns": [
+      118,
+      120
+    ],
+    "development_complete_conversations": [
+      22,
+      24
+    ],
+    "fresh_questions": [
+      240,
+      240
+    ],
+    "warm_greetings": [
+      24,
+      24
+    ],
+    "reserved_turns": [
+      194,
+      240
+    ],
+    "reserved_complete_conversations": [
+      18,
+      48
+    ],
+    "reserved_greetings": [
+      48,
+      48
+    ],
+    "reserved_why": [
+      13,
+      32
+    ],
+    "toy_trials": [
+      12,
+      18
+    ],
+    "baseline_toy_trials": [
+      17,
+      18
+    ],
+    "continuous_care_worlds_passed": [
+      3,
+      4
+    ],
+    "tests_passed": 344,
+    "expected_failures": 4
+  },
+  "data_scope": "authored synthetic dialogues with unprivileged observations, body drives and own experienced outcomes; no external teacher or judge",
+  "frozen_checks": "all non-speech parameters and all28 raw ancestral language losses bit-identical",
+  "checkpoint_format": "MochiCausalBrain bridge with optional checkpointed speech modules"
+}
