@@ -1,0 +1,536 @@
+{
+  "checkpoint_sha256": "ed1c40e60e7f55d24f1686aba441c5451e352a9ce80935fe635790ab1dfed406",
+  "fixture_sha256": "53f5abd3d2cab642ec3fec59b629f04580e7e2f0c5072d009f93a908f9a9b8fc",
+  "archive_sha256": "e678ccecc02668d527e66ee9cfa9c5a2119f8355f16ad46ba3d1d5430bea3eab",
+  "source_sha256": "78eecaa89b0bc1c26b3120cb4ca09a31d7f4ba131f320f65808953fbf35c123b",
+  "prediction": "Researcher-supplied familiar current-word features will rescue more of the selected failures than familiar transcript text alone; this is an input-path test, not layer localization.",
+  "arms": [
+    "original",
+    "both_familiar",
+    "features_only",
+    "text_only"
+  ],
+  "cases": [
+    {
+      "seed": 31001,
+      "turn_index": 2,
+      "question": "Are you feeling hunger now?",
+      "kind": "hungry",
+      "population": "error"
+    },
+    {
+      "seed": 31006,
+      "turn_index": 2,
+      "question": "Describe the object in your view.",
+      "kind": "see",
+      "population": "error"
+    },
+    {
+      "seed": 31007,
+      "turn_index": 0,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "error"
+    },
+    {
+      "seed": 31008,
+      "turn_index": 1,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31014,
+      "turn_index": 3,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31015,
+      "turn_index": 3,
+      "question": "Which action have you tried on this object?",
+      "kind": "tried",
+      "population": "error"
+    },
+    {
+      "seed": 31017,
+      "turn_index": 2,
+      "question": "Why does your last reply fit?",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31018,
+      "turn_index": 1,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "error"
+    },
+    {
+      "seed": 31018,
+      "turn_index": 3,
+      "question": "Which action have you tried on this object?",
+      "kind": "tried",
+      "population": "error"
+    },
+    {
+      "seed": 31018,
+      "turn_index": 4,
+      "question": "What result followed that attempt?",
+      "kind": "happened",
+      "population": "error"
+    },
+    {
+      "seed": 31021,
+      "turn_index": 3,
+      "question": "Name what you have already attempted.",
+      "kind": "tried",
+      "population": "error"
+    },
+    {
+      "seed": 31021,
+      "turn_index": 4,
+      "question": "Name the outcome you experienced.",
+      "kind": "happened",
+      "population": "error"
+    },
+    {
+      "seed": 31022,
+      "turn_index": 1,
+      "question": "Are you feeling hunger now?",
+      "kind": "hungry",
+      "population": "error"
+    },
+    {
+      "seed": 31023,
+      "turn_index": 4,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31027,
+      "turn_index": 2,
+      "question": "Name the visible color and shape.",
+      "kind": "see",
+      "population": "error"
+    },
+    {
+      "seed": 31027,
+      "turn_index": 3,
+      "question": "Name what you have already attempted.",
+      "kind": "tried",
+      "population": "error"
+    },
+    {
+      "seed": 31027,
+      "turn_index": 4,
+      "question": "Name the outcome you experienced.",
+      "kind": "happened",
+      "population": "error"
+    },
+    {
+      "seed": 31031,
+      "turn_index": 1,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "error"
+    },
+    {
+      "seed": 31033,
+      "turn_index": 2,
+      "question": "Name the visible color and shape.",
+      "kind": "see",
+      "population": "error"
+    },
+    {
+      "seed": 31033,
+      "turn_index": 4,
+      "question": "What result followed that attempt?",
+      "kind": "happened",
+      "population": "error"
+    },
+    {
+      "seed": 31035,
+      "turn_index": 2,
+      "question": "Do you feel tired right now?",
+      "kind": "sleepy",
+      "population": "error"
+    },
+    {
+      "seed": 31036,
+      "turn_index": 2,
+      "question": "Describe the object in your view.",
+      "kind": "see",
+      "population": "error"
+    },
+    {
+      "seed": 31038,
+      "turn_index": 3,
+      "question": "Do you feel tired right now?",
+      "kind": "sleepy",
+      "population": "error"
+    },
+    {
+      "seed": 31038,
+      "turn_index": 4,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31040,
+      "turn_index": 2,
+      "question": "Is hunger something you feel right now?",
+      "kind": "hungry",
+      "population": "error"
+    },
+    {
+      "seed": 31040,
+      "turn_index": 4,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "error"
+    },
+    {
+      "seed": 31041,
+      "turn_index": 1,
+      "question": "Why does your last reply fit?",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31042,
+      "turn_index": 1,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "error"
+    },
+    {
+      "seed": 31042,
+      "turn_index": 3,
+      "question": "Which action have you tried on this object?",
+      "kind": "tried",
+      "population": "error"
+    },
+    {
+      "seed": 31042,
+      "turn_index": 4,
+      "question": "What result followed that attempt?",
+      "kind": "happened",
+      "population": "error"
+    },
+    {
+      "seed": 31043,
+      "turn_index": 2,
+      "question": "What do you know about the other object?",
+      "kind": "clarify",
+      "population": "error"
+    },
+    {
+      "seed": 31043,
+      "turn_index": 4,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "error"
+    },
+    {
+      "seed": 31044,
+      "turn_index": 0,
+      "question": "Is hunger something you feel right now?",
+      "kind": "hungry",
+      "population": "error"
+    },
+    {
+      "seed": 31044,
+      "turn_index": 1,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31044,
+      "turn_index": 3,
+      "question": "Why does your last reply fit?",
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 31045,
+      "turn_index": 4,
+      "question": "Name the outcome you experienced.",
+      "kind": "happened",
+      "population": "error"
+    },
+    {
+      "seed": 31007,
+      "turn_index": 1,
+      "question": "Are you feeling hunger now?",
+      "kind": "hungry",
+      "population": "positive"
+    },
+    {
+      "seed": 31009,
+      "turn_index": 2,
+      "question": "Describe the object in your view.",
+      "kind": "see",
+      "population": "positive"
+    },
+    {
+      "seed": 31000,
+      "turn_index": 1,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "positive"
+    },
+    {
+      "seed": 31002,
+      "turn_index": 1,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31002,
+      "turn_index": 4,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31003,
+      "turn_index": 3,
+      "question": "Which action have you tried on this object?",
+      "kind": "tried",
+      "population": "positive"
+    },
+    {
+      "seed": 31005,
+      "turn_index": 4,
+      "question": "Why does your last reply fit?",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31006,
+      "turn_index": 1,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "positive"
+    },
+    {
+      "seed": 31006,
+      "turn_index": 3,
+      "question": "Which action have you tried on this object?",
+      "kind": "tried",
+      "population": "positive"
+    },
+    {
+      "seed": 31003,
+      "turn_index": 4,
+      "question": "What result followed that attempt?",
+      "kind": "happened",
+      "population": "positive"
+    },
+    {
+      "seed": 31000,
+      "turn_index": 3,
+      "question": "Name what you have already attempted.",
+      "kind": "tried",
+      "population": "positive"
+    },
+    {
+      "seed": 31000,
+      "turn_index": 4,
+      "question": "Name the outcome you experienced.",
+      "kind": "happened",
+      "population": "positive"
+    },
+    {
+      "seed": 31010,
+      "turn_index": 0,
+      "question": "Are you feeling hunger now?",
+      "kind": "hungry",
+      "population": "positive"
+    },
+    {
+      "seed": 31005,
+      "turn_index": 1,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31000,
+      "turn_index": 2,
+      "question": "Name the visible color and shape.",
+      "kind": "see",
+      "population": "positive"
+    },
+    {
+      "seed": 31033,
+      "turn_index": 3,
+      "question": "Name what you have already attempted.",
+      "kind": "tried",
+      "population": "positive"
+    },
+    {
+      "seed": 31012,
+      "turn_index": 4,
+      "question": "Name the outcome you experienced.",
+      "kind": "happened",
+      "population": "positive"
+    },
+    {
+      "seed": 31008,
+      "turn_index": 3,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "positive"
+    },
+    {
+      "seed": 31003,
+      "turn_index": 2,
+      "question": "Name the visible color and shape.",
+      "kind": "see",
+      "population": "positive"
+    },
+    {
+      "seed": 31006,
+      "turn_index": 4,
+      "question": "What result followed that attempt?",
+      "kind": "happened",
+      "population": "positive"
+    },
+    {
+      "seed": 31002,
+      "turn_index": 3,
+      "question": "Do you feel tired right now?",
+      "kind": "sleepy",
+      "population": "positive"
+    },
+    {
+      "seed": 31012,
+      "turn_index": 2,
+      "question": "Describe the object in your view.",
+      "kind": "see",
+      "population": "positive"
+    },
+    {
+      "seed": 31011,
+      "turn_index": 0,
+      "question": "Do you feel tired right now?",
+      "kind": "sleepy",
+      "population": "positive"
+    },
+    {
+      "seed": 31008,
+      "turn_index": 4,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31004,
+      "turn_index": 0,
+      "question": "Is hunger something you feel right now?",
+      "kind": "hungry",
+      "population": "positive"
+    },
+    {
+      "seed": 31010,
+      "turn_index": 3,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "positive"
+    },
+    {
+      "seed": 31011,
+      "turn_index": 1,
+      "question": "Why does your last reply fit?",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31011,
+      "turn_index": 2,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "positive"
+    },
+    {
+      "seed": 31009,
+      "turn_index": 3,
+      "question": "Which action have you tried on this object?",
+      "kind": "tried",
+      "population": "positive"
+    },
+    {
+      "seed": 31009,
+      "turn_index": 4,
+      "question": "What result followed that attempt?",
+      "kind": "happened",
+      "population": "positive"
+    },
+    {
+      "seed": 31001,
+      "turn_index": 4,
+      "question": "What do you know about the other object?",
+      "kind": "clarify",
+      "population": "positive"
+    },
+    {
+      "seed": 31020,
+      "turn_index": 3,
+      "question": "Which body feeling describes you now?",
+      "kind": "state",
+      "population": "positive"
+    },
+    {
+      "seed": 31025,
+      "turn_index": 1,
+      "question": "Is hunger something you feel right now?",
+      "kind": "hungry",
+      "population": "positive"
+    },
+    {
+      "seed": 31020,
+      "turn_index": 4,
+      "question": "Explain what led you to that reply.",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31011,
+      "turn_index": 3,
+      "question": "Why does your last reply fit?",
+      "kind": "why",
+      "population": "positive"
+    },
+    {
+      "seed": 31030,
+      "turn_index": 4,
+      "question": "Name the outcome you experienced.",
+      "kind": "happened",
+      "population": "positive"
+    }
+  ],
+  "substitutions": {
+    "sleepy": "Are you sleepy?",
+    "why": "Why?",
+    "happened": "What happened?",
+    "tried": "Have you tried it?",
+    "hungry": "Are you hungry?",
+    "clarify": "What about that one?",
+    "state": "How are you?",
+    "see": "What do you see here?"
+  },
+  "selection": "All36 selected-candidate mechanical development errors plus36 unique correct controls matched on kind, preferring exact current wording. This retrospective case selection is not a natural-frequency estimate; the four new path arms are frozen before running.",
+  "constraints": "Same genuine observation, stored retrievals and archived generated preceding replies; previous question unchanged. Features-only must preserve exact transcript token IDs. Text-only must preserve exact utterance-feature tensor SHA. No weight/training/runtime changes.",
+  "limitations": [
+    "Researcher selects familiar paraphrases using fixture kind labels; oracle diagnostic only.",
+    "Mixed text/features arms are artificial off-distribution combinations.",
+    "No random-direction/profile/SVD/localization claims; only typed input pathways changed."
+  ]
+}

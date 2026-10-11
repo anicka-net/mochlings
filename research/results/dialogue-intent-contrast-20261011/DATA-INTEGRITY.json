@@ -1,0 +1,9 @@
+{
+  "rows": 7915,
+  "unique_inputs": 4678,
+  "identical_same_target_duplicates": 3237,
+  "contradictions": 0,
+  "reserved_evaluated": false,
+  "data_sha256": "a6cf683a1efaed66840e33604d4991db023dba440373d2aa44f15046ade07413",
+  "scope": "Stored-structure plus exact bounded token-ID check; no inference evaluation"
+}

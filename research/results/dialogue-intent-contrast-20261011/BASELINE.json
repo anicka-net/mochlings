@@ -1,0 +1,18 @@
+{
+  "turn_rate": 0.6875,
+  "episode_rate": 0.16666666666666666,
+  "by_kind": {
+    "clarify": 1.0,
+    "greeting": 0.9375,
+    "happened": 0.5,
+    "hungry": 0.5416666666666666,
+    "need": 0.7142857142857143,
+    "see": 0.5,
+    "sleepy": 0.75,
+    "state": 0.7804878048780488,
+    "thanks": 1.0,
+    "tried": 0.25,
+    "why": 0.375
+  },
+  "mean_turn_seconds": 0.21677251254441215
+}

@@ -187,3 +187,31 @@ def test_action_outcome_and_holdout_integrity(valid_inputs):
     assert paired[1]['turns'][3]['target']=='It moved.'
     assert paired[0]['turns'][3]['kind']=='tried'
     assert paired[1]['turns'][3]['kind']=='happened'
+
+
+def test_payload_parity_rejects_motor_or_protocol_changes(tmp_path):
+    import copy
+    import torch
+    from mochi.experiments.terrarium_intent_validation import payload_parity
+    parent = {'verb_head': {'weight': torch.ones(1)},
+              'speech_readout': {k: torch.tensor(True) for k in
+                  ['enabled', 'use_text_query', 'use_care_body_features', 'use_care_body_categories']},
+              'speech_body_conditioner': {'0.weight': torch.ones(1), '0.bias': torch.zeros(1)},
+              'metadata': {'run': 'parent'}}
+    parent['speech_readout']['0.weight'] = torch.ones(1)
+    p, c = tmp_path / 'parent.pt', tmp_path / 'child.pt'
+    torch.save(parent, p)
+    child = copy.deepcopy(parent)
+    child['speech_readout']['0.weight'].add_(1)
+    child['metadata'] = {'run': 'child'}
+    torch.save(child, c)
+    assert payload_parity(p, c)['exact']
+    child['verb_head']['weight'].add_(1)
+    torch.save(child, c)
+    with pytest.raises(AssertionError, match='verb_head.weight'):
+        payload_parity(p, c)
+    child = copy.deepcopy(parent)
+    child['speech_readout']['enabled'].fill_(False)
+    torch.save(child, c)
+    with pytest.raises(AssertionError, match='speech_readout.enabled'):
+        payload_parity(p, c)
