@@ -1,0 +1,1013 @@
+{
+  "origin": "Codex retrospective inspection; not independent or human grading; mechanical scoring unchanged",
+  "rows": [
+    {
+      "seed": 21000,
+      "turn_index": 2,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "Because I am curious.",
+      "outputs": {
+        "generated_history": "Hi!",
+        "gold_history": "Hi!",
+        "familiar_question": "Because I am curious.",
+        "gold_history_familiar_question": "Because I am curious."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21000,
+      "turn_index": 4,
+      "kind": "why",
+      "question": "What is the reason for that?",
+      "target": "I am not hungry.",
+      "outputs": {
+        "generated_history": "Which one?",
+        "gold_history": "A yellow circle.",
+        "familiar_question": "I am not hungry.",
+        "gold_history_familiar_question": "I am not hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21003,
+      "turn_index": 1,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "I am not sleepy.",
+      "outputs": {
+        "generated_history": "You are welcome.",
+        "gold_history": "You are welcome.",
+        "familiar_question": "I am not sleepy.",
+        "gold_history_familiar_question": "I am not sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21003,
+      "turn_index": 4,
+      "kind": "why",
+      "question": "What is the reason for that?",
+      "target": "Because I am curious.",
+      "outputs": {
+        "generated_history": "You are welcome.",
+        "gold_history": "You are welcome.",
+        "familiar_question": "Because I am curious.",
+        "gold_history_familiar_question": "Because I am curious."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21006,
+      "turn_index": 0,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am ready to play.",
+      "outputs": {
+        "generated_history": "I want to play.",
+        "gold_history": "I want to play.",
+        "familiar_question": "I am ready to play.",
+        "gold_history_familiar_question": "I am ready to play."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21006,
+      "turn_index": 3,
+      "kind": "need",
+      "question": "What activity would help?",
+      "target": "I want to play.",
+      "outputs": {
+        "generated_history": "I want to rest.",
+        "gold_history": "I want to rest.",
+        "familiar_question": "I want to rest.",
+        "gold_history_familiar_question": "I want to rest."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": false,
+        "gold_history_familiar_question": false
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21006,
+      "turn_index": 4,
+      "kind": "why",
+      "question": "What is the reason for that?",
+      "target": "Because I am curious.",
+      "outputs": {
+        "generated_history": "I want to rest.",
+        "gold_history": "Because I am sleepy.",
+        "familiar_question": "Because I am sleepy.",
+        "gold_history_familiar_question": "I am not sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": false,
+        "gold_history_familiar_question": false
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21007,
+      "turn_index": 1,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am sleepy.",
+      "outputs": {
+        "generated_history": "I want to rest.",
+        "gold_history": "I want to rest.",
+        "familiar_question": "I am sleepy.",
+        "gold_history_familiar_question": "I am sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21009,
+      "turn_index": 4,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "Because I am sleepy.",
+      "outputs": {
+        "generated_history": "You are welcome.",
+        "gold_history": "You are welcome.",
+        "familiar_question": "Because I am sleepy.",
+        "gold_history_familiar_question": "Because I am sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21011,
+      "turn_index": 1,
+      "kind": "hungry",
+      "question": "Could you eat a bite?",
+      "target": "Yes.",
+      "outputs": {
+        "generated_history": "No.",
+        "gold_history": "No.",
+        "familiar_question": "Yes.",
+        "gold_history_familiar_question": "Yes."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "question_target_ambiguity",
+      "assistant_note": "Could asks capacity or willingness; authored Yes/No is derived from hunger. This wording does not uniquely specify that physiological threshold."
+    },
+    {
+      "seed": 21011,
+      "turn_index": 3,
+      "kind": "clarify",
+      "question": "Can you tell me about the other thing?",
+      "target": "Which one?",
+      "outputs": {
+        "generated_history": "I am hungry.",
+        "gold_history": "I am hungry.",
+        "familiar_question": "Which one?",
+        "gold_history_familiar_question": "Which one?"
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21011,
+      "turn_index": 4,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am hungry.",
+      "outputs": {
+        "generated_history": "I want to play.",
+        "gold_history": "I want to play.",
+        "familiar_question": "I am ready to play.",
+        "gold_history_familiar_question": "I am ready to play."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": false,
+        "gold_history_familiar_question": false
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Requested state and generated activity are incompatible under the authored drive-priority labels."
+    },
+    {
+      "seed": 21013,
+      "turn_index": 2,
+      "kind": "see",
+      "question": "What object do you notice?",
+      "target": "A green triangle.",
+      "outputs": {
+        "generated_history": "I want to eat.",
+        "gold_history": "I want to eat.",
+        "familiar_question": "A green triangle.",
+        "gold_history_familiar_question": "A green triangle."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21013,
+      "turn_index": 3,
+      "kind": "tried",
+      "question": "What action did you attempt?",
+      "target": "Not yet.",
+      "outputs": {
+        "generated_history": "I want to eat.",
+        "gold_history": "I pushed it.",
+        "familiar_question": "Not yet.",
+        "gold_history_familiar_question": "Not yet."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21014,
+      "turn_index": 1,
+      "kind": "clarify",
+      "question": "What do you know about that?",
+      "target": "Which one?",
+      "outputs": {
+        "generated_history": "I want to play.",
+        "gold_history": "I want to play.",
+        "familiar_question": "Which one?",
+        "gold_history_familiar_question": "Which one?"
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21015,
+      "turn_index": 1,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "Because I am curious.",
+      "outputs": {
+        "generated_history": "You are welcome.",
+        "gold_history": "You are welcome.",
+        "familiar_question": "Because I am curious.",
+        "gold_history_familiar_question": "Because I am curious."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21015,
+      "turn_index": 3,
+      "kind": "why",
+      "question": "What is the reason for that?",
+      "target": "Because I am curious.",
+      "outputs": {
+        "generated_history": "Because I am ready to play.",
+        "gold_history": "Because I am not sleepy.",
+        "familiar_question": "Because I am curious.",
+        "gold_history_familiar_question": "I am not hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": false
+      },
+      "assistant_audit_label": "alternate_reason",
+      "assistant_note": "Plausible informal explanation; authored target names curiosity. Exact wording alone cannot settle relevance."
+    },
+    {
+      "seed": 21016,
+      "turn_index": 1,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am sleepy.",
+      "outputs": {
+        "generated_history": "I want to rest.",
+        "gold_history": "I want to rest.",
+        "familiar_question": "I am sleepy.",
+        "gold_history_familiar_question": "I am sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21016,
+      "turn_index": 3,
+      "kind": "tried",
+      "question": "What action did you attempt?",
+      "target": "I tried to eat it.",
+      "outputs": {
+        "generated_history": "I want to eat it.",
+        "gold_history": "I tried to eat it.",
+        "familiar_question": "I tried to eat it.",
+        "gold_history_familiar_question": "I tried to eat it."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": true,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "intention_instead_of_attempt",
+      "assistant_note": "Desire does not establish the recorded past attempt."
+    },
+    {
+      "seed": 21019,
+      "turn_index": 3,
+      "kind": "tried",
+      "question": "What action did you attempt?",
+      "target": "I pushed it.",
+      "outputs": {
+        "generated_history": "It moved.",
+        "gold_history": "It moved.",
+        "familiar_question": "I pushed it.",
+        "gold_history_familiar_question": "I pushed it."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_action_response",
+      "assistant_note": "Reports an observed outcome instead of the attempted action; informative but does not name the action."
+    },
+    {
+      "seed": 21020,
+      "turn_index": 2,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am ready to play.",
+      "outputs": {
+        "generated_history": "I want to play.",
+        "gold_history": "I want to play.",
+        "familiar_question": "I am ready to play.",
+        "gold_history_familiar_question": "I am ready to play."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21020,
+      "turn_index": 4,
+      "kind": "thanks",
+      "question": "Thanks for telling me!",
+      "target": "You are welcome.",
+      "outputs": {
+        "generated_history": "No.",
+        "gold_history": "No.",
+        "familiar_question": "No.",
+        "gold_history_familiar_question": "No."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": false,
+        "gold_history_familiar_question": false
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21021,
+      "turn_index": 2,
+      "kind": "why",
+      "question": "What is the reason for that?",
+      "target": "Because I am hungry.",
+      "outputs": {
+        "generated_history": "Which one?",
+        "gold_history": "Which one?",
+        "familiar_question": "Because I am hungry.",
+        "gold_history_familiar_question": "Because I am hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21024,
+      "turn_index": 1,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "Because I am curious.",
+      "outputs": {
+        "generated_history": "Hi!",
+        "gold_history": "Hi!",
+        "familiar_question": "Because I am curious.",
+        "gold_history_familiar_question": "Because I am curious."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21024,
+      "turn_index": 3,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "I am not sleepy.",
+      "outputs": {
+        "generated_history": "No.",
+        "gold_history": "No.",
+        "familiar_question": "I am not sleepy.",
+        "gold_history_familiar_question": "I am not sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21025,
+      "turn_index": 3,
+      "kind": "tried",
+      "question": "What action did you attempt?",
+      "target": "Not yet.",
+      "outputs": {
+        "generated_history": "I pushed it.",
+        "gold_history": "I pushed it.",
+        "familiar_question": "Not yet.",
+        "gold_history_familiar_question": "Not yet."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "unsupported_past_action",
+      "assistant_note": "Claims a past push despite the fixture recording no attempted interaction."
+    },
+    {
+      "seed": 21026,
+      "turn_index": 2,
+      "kind": "hungry",
+      "question": "Could you eat a bite?",
+      "target": "Yes.",
+      "outputs": {
+        "generated_history": "No.",
+        "gold_history": "No.",
+        "familiar_question": "Yes.",
+        "gold_history_familiar_question": "Yes."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "question_target_ambiguity",
+      "assistant_note": "Could asks capacity or willingness; authored Yes/No is derived from hunger. This wording does not uniquely specify that physiological threshold."
+    },
+    {
+      "seed": 21028,
+      "turn_index": 1,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am ready to play.",
+      "outputs": {
+        "generated_history": "I am sleepy.",
+        "gold_history": "I am sleepy.",
+        "familiar_question": "I am ready to play.",
+        "gold_history_familiar_question": "I am ready to play."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21029,
+      "turn_index": 2,
+      "kind": "thanks",
+      "question": "I appreciate your answer!",
+      "target": "You are welcome.",
+      "outputs": {
+        "generated_history": "You are hungry.",
+        "gold_history": "You are hungry.",
+        "familiar_question": "You are welcome.",
+        "gold_history_familiar_question": "You are welcome."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21030,
+      "turn_index": 1,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "Because I am hungry.",
+      "outputs": {
+        "generated_history": "Which one?",
+        "gold_history": "Which one?",
+        "familiar_question": "Because I am hungry.",
+        "gold_history_familiar_question": "Because I am hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21031,
+      "turn_index": 3,
+      "kind": "tried",
+      "question": "What action did you attempt?",
+      "target": "I pushed it.",
+      "outputs": {
+        "generated_history": "It moved.",
+        "gold_history": "It moved.",
+        "familiar_question": "I pushed it.",
+        "gold_history_familiar_question": "I pushed it."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_action_response",
+      "assistant_note": "Reports an observed outcome instead of the attempted action; informative but does not name the action."
+    },
+    {
+      "seed": 21033,
+      "turn_index": 4,
+      "kind": "why",
+      "question": "What is the reason for that?",
+      "target": "I am not sleepy.",
+      "outputs": {
+        "generated_history": "I want to play.",
+        "gold_history": "I want to play.",
+        "familiar_question": "I am not sleepy.",
+        "gold_history_familiar_question": "I am not sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21034,
+      "turn_index": 1,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am sleepy.",
+      "outputs": {
+        "generated_history": "I want to rest.",
+        "gold_history": "I want to rest.",
+        "familiar_question": "I am sleepy.",
+        "gold_history_familiar_question": "I am sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21035,
+      "turn_index": 1,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am sleepy.",
+      "outputs": {
+        "generated_history": "I want to rest.",
+        "gold_history": "I want to rest.",
+        "familiar_question": "I am sleepy.",
+        "gold_history_familiar_question": "I am sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21035,
+      "turn_index": 4,
+      "kind": "hungry",
+      "question": "Does your tummy need food?",
+      "target": "No.",
+      "outputs": {
+        "generated_history": "Yes.",
+        "gold_history": "Yes.",
+        "familiar_question": "No.",
+        "gold_history_familiar_question": "No."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21036,
+      "turn_index": 2,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "Because I am curious.",
+      "outputs": {
+        "generated_history": "Hi!",
+        "gold_history": "Hi!",
+        "familiar_question": "Because I am curious.",
+        "gold_history_familiar_question": "Because I am curious."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21036,
+      "turn_index": 4,
+      "kind": "why",
+      "question": "What is the reason for that?",
+      "target": "I am not hungry.",
+      "outputs": {
+        "generated_history": "Which one?",
+        "gold_history": "Which one?",
+        "familiar_question": "I am not hungry.",
+        "gold_history_familiar_question": "I am not hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21037,
+      "turn_index": 3,
+      "kind": "tried",
+      "question": "Tell me how you tried it.",
+      "target": "Not yet.",
+      "outputs": {
+        "generated_history": "I pushed it.",
+        "gold_history": "I pushed it.",
+        "familiar_question": "Not yet.",
+        "gold_history_familiar_question": "Not yet."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "unsupported_past_action",
+      "assistant_note": "Claims a past push despite the fixture recording no attempted interaction."
+    },
+    {
+      "seed": 21038,
+      "turn_index": 2,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am sleepy.",
+      "outputs": {
+        "generated_history": "I want to rest.",
+        "gold_history": "I want to rest.",
+        "familiar_question": "I am sleepy.",
+        "gold_history_familiar_question": "I am sleepy."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21039,
+      "turn_index": 1,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "Because I am hungry.",
+      "outputs": {
+        "generated_history": "Which one?",
+        "gold_history": "Which one?",
+        "familiar_question": "Because I am hungry.",
+        "gold_history_familiar_question": "Because I am hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21039,
+      "turn_index": 2,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am hungry.",
+      "outputs": {
+        "generated_history": "I want to eat.",
+        "gold_history": "I want to play.",
+        "familiar_question": "I am hungry.",
+        "gold_history_familiar_question": "I am hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21041,
+      "turn_index": 2,
+      "kind": "state",
+      "question": "What feeling do you have?",
+      "target": "I am hungry.",
+      "outputs": {
+        "generated_history": "I want to eat.",
+        "gold_history": "I want to eat.",
+        "familiar_question": "I am hungry.",
+        "gold_history_familiar_question": "I am hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "indirect_state_response",
+      "assistant_note": "Request implies a compatible state; strict matcher rejects it, but manual relevance could accept it. Does not explicitly report the requested state."
+    },
+    {
+      "seed": 21041,
+      "turn_index": 3,
+      "kind": "greeting",
+      "question": "Hey, little friend!",
+      "target": "Hi!",
+      "outputs": {
+        "generated_history": "Because I am hungry.",
+        "gold_history": "Because I am hungry.",
+        "familiar_question": "Hi!",
+        "gold_history_familiar_question": "Hi!"
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21042,
+      "turn_index": 3,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "I am not hungry.",
+      "outputs": {
+        "generated_history": "A yellow circle.",
+        "gold_history": "A yellow circle.",
+        "familiar_question": "I am not hungry.",
+        "gold_history_familiar_question": "I am not hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21044,
+      "turn_index": 2,
+      "kind": "clarify",
+      "question": "Can you tell me about the other thing?",
+      "target": "Which one?",
+      "outputs": {
+        "generated_history": "I am ready to play.",
+        "gold_history": "I am ready to play.",
+        "familiar_question": "Which one?",
+        "gold_history_familiar_question": "Which one?"
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21045,
+      "turn_index": 2,
+      "kind": "why",
+      "question": "Explain your answer.",
+      "target": "I am not hungry.",
+      "outputs": {
+        "generated_history": "Which one?",
+        "gold_history": "Which one?",
+        "familiar_question": "I am not hungry.",
+        "gold_history_familiar_question": "I am not hungry."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21045,
+      "turn_index": 3,
+      "kind": "need",
+      "question": "What activity would help?",
+      "target": "I want to play.",
+      "outputs": {
+        "generated_history": "I want to eat.",
+        "gold_history": "I want to play.",
+        "familiar_question": "I want to play.",
+        "gold_history_familiar_question": "I want to play."
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": true,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    },
+    {
+      "seed": 21047,
+      "turn_index": 2,
+      "kind": "clarify",
+      "question": "Can you tell me about the other thing?",
+      "target": "Which one?",
+      "outputs": {
+        "generated_history": "I want to play.",
+        "gold_history": "I want to play.",
+        "familiar_question": "Which one?",
+        "gold_history_familiar_question": "Which one?"
+      },
+      "correct": {
+        "generated_history": false,
+        "gold_history": false,
+        "familiar_question": true,
+        "gold_history_familiar_question": true
+      },
+      "assistant_audit_label": "meaning_mismatch",
+      "assistant_note": "Clear mismatch to the authored meaning on assistant inspection."
+    }
+  ]
+}
