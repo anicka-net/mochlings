@@ -1,0 +1,21 @@
+{
+  "turn_rate": 0.8354166666666667,
+  "episode_rate": 0.8354166666666667,
+  "by_kind": {
+    "clarify": 0.75,
+    "greeting": 0.9965277777777778,
+    "happened": 0.875,
+    "hungry": 0.9583333333333334,
+    "need": 0.625,
+    "see": 0.875,
+    "sleepy": 1.0,
+    "state": 0.45,
+    "thanks": 1.0,
+    "tried": 0.25,
+    "why": 0.0
+  },
+  "mean_turn_seconds": 0.13907459429562247,
+  "checkpoint_sha256": "4ee35c0afde43dafae529c5f6322de68a9b50ebb28f16c22dc1ff8416a98e061",
+  "fixture_sha256": "afd5cb28a55e654fbe315fd9ff09bff06e6cd0db4429f35910c4fb0bd6f531d8",
+  "scope": "development control; no reserved evaluation"
+}

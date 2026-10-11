@@ -684,6 +684,15 @@ class TerrariumSession:
                 "retrieval_count": eng.metadata.retrieval_count,
             })
 
+        checkpoint_ident = None
+        raw_ident = getattr(self.brain, "checkpoint_identity", None)
+        if isinstance(raw_ident, dict):
+            checkpoint_ident = {
+                k: str(raw_ident[k])
+                for k in ("checkpoint_id", "sha256")
+                if k in raw_ident and isinstance(raw_ident[k], (str, int, float))
+            }
+
         return WorldState(
             tick=self.habitat.tick,
             sim_time=round(self.simulation_time, 2),
@@ -700,4 +709,5 @@ class TerrariumSession:
             recent_engrams=recent_engrams,
             habitat_profile=getattr(self.habitat, "profile", "flat_debug"),
             topology=self.habitat.topology.to_dict() if getattr(self.habitat, "topology", None) else None,
+            checkpoint_identity=checkpoint_ident,
         )

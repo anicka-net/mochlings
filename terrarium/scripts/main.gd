@@ -8,6 +8,8 @@ extends Node
 @onready var debug_overlay = $DebugOverlay
 @onready var memory_viewer = $MemoryViewer
 
+var _next_player_seq: int = 1
+
 
 func _ready() -> void:
 	# Network signals
@@ -26,6 +28,25 @@ func _ready() -> void:
 
 
 func _send_command(cmd: Dictionary) -> void:
+	var raw_seq = cmd.get("player_seq", null)
+	var seq: int = 0
+	if raw_seq is int and not (raw_seq is bool) and raw_seq > 0:
+		seq = raw_seq
+		if seq >= _next_player_seq:
+			_next_player_seq = seq + 1
+	else:
+		if terrarium_view and "player_seq" in terrarium_view:
+			var view_seq := int(terrarium_view.player_seq)
+			if view_seq >= _next_player_seq:
+				_next_player_seq = view_seq + 1
+		seq = _next_player_seq
+		_next_player_seq += 1
+		cmd["player_seq"] = seq
+		_sync_view_seq()
+
+	if str(cmd.get("command", "")) == "say":
+		if ui_controller and ui_controller.has_method("notify_say_sent"):
+			ui_controller.notify_say_sent(seq, str(cmd.get("text", "")))
 	network_client.send_command(cmd)
 
 
@@ -39,7 +60,11 @@ func _on_network_disconnected() -> void:
 
 
 func _on_world_state_updated(state: Dictionary) -> void:
+	var state_seq := int(state.get("last_applied_player_seq", 0))
+	if state_seq >= _next_player_seq:
+		_next_player_seq = state_seq + 1
 	terrarium_view.update_world_state(state)
+	_sync_view_seq()
 	ui_controller.update_from_state(state)
 	if debug_overlay:
 		debug_overlay.update_telemetry(state)
@@ -48,8 +73,21 @@ func _on_world_state_updated(state: Dictionary) -> void:
 
 
 func _on_player_ack_received(ack: Dictionary) -> void:
+	var ack_seq: int = maxi(int(ack.get("player_seq", 0)), int(ack.get("last_applied_player_seq", 0)))
+	if ack_seq >= _next_player_seq:
+		_next_player_seq = ack_seq + 1
 	if terrarium_view and terrarium_view.has_method("receive_player_ack"):
 		terrarium_view.receive_player_ack(ack)
+	if ui_controller and ui_controller.has_method("receive_player_ack"):
+		ui_controller.receive_player_ack(ack)
+	_sync_view_seq()
+
+
+func _sync_view_seq() -> void:
+	if terrarium_view and "player_seq" in terrarium_view:
+		var target_seq: int = _next_player_seq - 1
+		if int(terrarium_view.player_seq) < target_seq:
+			terrarium_view.player_seq = target_seq
 
 
 func _on_toggle_debug() -> void:

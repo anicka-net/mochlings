@@ -166,6 +166,7 @@ def main():
     parser.add_argument('--recovery-world-count', type=int, default=0)
     parser.add_argument('--care-body-features', action='store_true')
     parser.add_argument('--care-body-categories', action='store_true')
+    parser.add_argument('--extra-dialogue-data', type=Path, default=None)
     args = parser.parse_args()
     if args.steps < 2 or args.steps % 2:
         parser.error('--steps must be a positive even integer >=2')
@@ -189,9 +190,52 @@ def main():
     pairs = final_rows(brain, episodes)
     train_episodes = json.loads((data / 'train.json').read_text())
     old = flatten(brain, train_episodes, augment=True)
-    dev = json.loads((data / 'development.json').read_text())
+    orig_dev = json.loads((data / 'development.json').read_text())
+    orig_baseline = metrics(evaluate(brain, orig_dev))
+    parent_plan_path = parent.parent / 'plan.json'
+    parent_plan = json.loads(parent_plan_path.read_text()) if parent_plan_path.exists() else {}
+    if parent_plan.get('extra_dialogue_data'):
+        parent_dev_path = Path(parent_plan['extra_dialogue_data']) / 'development.json'
+        assert sha256_file(parent_dev_path) == parent_plan['extra_hashes']['data_sha256']['development']
+        parent_dev = json.loads(parent_dev_path.read_text())
+        parent_baseline = metrics(evaluate(brain, parent_dev))
+    else:
+        parent_baseline = orig_baseline
+    expected = json.loads((parent.parent / 'results.json').read_text())
+    for key in ['turn_rate', 'episode_rate', 'by_kind']:
+        assert parent_baseline[key] == expected[key], key
+    write_json(out / 'original-baseline.json', orig_baseline)
+    if args.extra_dialogue_data:
+        dev = json.loads((args.extra_dialogue_data / 'development.json').read_text())
+        baseline = metrics(evaluate(brain, dev))
+        extra_episodes = json.loads((args.extra_dialogue_data / 'train.json').read_text())
+        extra_rows = flatten(brain, extra_episodes, augment=False)
+        extra_hashes = {
+            'plan_sha256': sha256_file(args.extra_dialogue_data / 'plan.json'),
+            'data_sha256': {
+                'train': sha256_file(args.extra_dialogue_data / 'train.json'),
+                'development': sha256_file(args.extra_dialogue_data / 'development.json'),
+                'reserved_bytes_sha256': sha256_file(args.extra_dialogue_data / 'reserved.json'),
+            },
+        }
+    else:
+        dev = orig_dev
+        baseline = orig_baseline
+        extra_rows = []
+        extra_hashes = None
+    write_json(out / 'baseline.json', baseline)
+    src_hashes = {p: sha256_file(Path(p)) for p in [
+        __file__, 'mochi/brain/causal.py', 'mochi/experiments/terrarium_dialogue.py',
+        'mochi/perception/encoder.py'
+    ]}
+    if Path('mochi/experiments/terrarium_dialogue_broader.py').exists():
+        src_hashes['mochi/experiments/terrarium_dialogue_broader.py'] = sha256_file(
+            Path('mochi/experiments/terrarium_dialogue_broader.py')
+        )
     write_json(out / 'plan.json', {'parent_sha256': args.parent_sha256, 'steps': args.steps,
         'pair_worlds': [14000, 14031], 'paired_rows': len(pairs), 'old_rows': len(old),
+        'extra_dialogue_data': str(args.extra_dialogue_data) if args.extra_dialogue_data else None,
+        'extra_rows': len(extra_rows), 'extra_hashes': extra_hashes,
         'sampling': '8 complete body pairs (kind-balanced when factorial) plus 16 kind-balanced original responses',
         'loss': 'mean CE per response, then mean responses',
         'contrast_token_loss_weight': .5 if args.focus_contrast_token else 0,
@@ -205,17 +249,10 @@ def main():
         'selection': 'complete episodes then turns; reserved untouched',
         'data_sha256': {k: sha256_file(data / f'{k}.json') for k in ['train', 'development', 'reserved']},
         'paired_data_sha256': sha256_file(out / 'paired-train.json'),
-        'source_sha256': {p: sha256_file(Path(p)) for p in [__file__,
-            'mochi/brain/causal.py', 'mochi/experiments/terrarium_dialogue.py',
-            'mochi/perception/encoder.py']}})
-    baseline = metrics(evaluate(brain, dev))
-    expected = json.loads((parent.parent / 'results.json').read_text())
-    for key in ['turn_rate', 'episode_rate', 'by_kind']:
-        assert baseline[key] == expected[key], key
-    write_json(out / 'baseline.json', baseline)
+        'source_sha256': src_hashes})
     recovery = []
     if args.recovery_world_count:
-        native = [ep for ep in train_episodes if not ep.get('cue_variant', 0)]
+        native = [ep for ep in train_episodes if not ep.get('cue_variant', 0) and 14000 <= ep['seed'] <= 14383]
         histories = recovery_episodes(native, args.recovery_world_count)
         write_json(out / 'recovery-train.json', histories)
         recovery, rollout = own_history_rows(brain, histories)
@@ -224,7 +261,7 @@ def main():
             'collection_checkpoint_sha256': args.parent_sha256,
             'data_sha256': sha256_file(out / 'recovery-train.json'),
             'worlds': sorted({ep['seed'] for ep in histories}), 'rows': len(recovery),
-            'scope': 'own speech history on recorded observed physical traces; no live action-policy rollout'})
+            'scope': 'own speech history on recorded observed physical traces from original native 14000..14383 worlds; no live action-policy rollout'})
     for p in brain.parameters():
         p.requires_grad_(False)
     for module in [brain.speech_readout, brain.speech_readout_conditioner,
@@ -263,12 +300,20 @@ def main():
             assert torch.equal(check[key], old_cache[key][:len(check[key])]), key
     # Cache storage is part of the run, never a volatile /tmp dependency.
     torch.save(cache, out / 'paired-cache.pt')
-    rows = pairs + old
+    extra_indices = []
+    if args.extra_dialogue_data:
+        extra_cache = cache_rows(brain, extra_rows)
+        extra_indices = response_indices(brain, extra_rows, extra_cache['labels'])
+        all_cache = {key: torch.cat([old_cache[key], extra_cache[key]]) for key in old_cache}
+    else:
+        all_cache = old_cache
+    rows = pairs + old + extra_rows
     pair_indices = response_indices(brain, pairs, cache['labels'])
     decisions = contrast_positions(pair_indices, cache['labels'])
-    offset = len(cache['labels'])
-    indices = pair_indices + [i + offset for i in old_indices]
-    cache = {key: torch.cat([cache[key], old_cache[key]]) for key in cache}
+    old_offset = len(cache['labels'])
+    extra_offset = old_offset + len(old_cache['labels'])
+    indices = pair_indices + [i + old_offset for i in old_indices] + [i + extra_offset for i in extra_indices]
+    cache = {key: torch.cat([cache[key], all_cache[key]]) for key in cache}
     recovery_groups = defaultdict(list)
     if recovery:
         recovery_cache = cache_rows(brain, recovery)
@@ -284,6 +329,8 @@ def main():
     groups = defaultdict(list)
     for i, row in enumerate(old):
         groups[row['kind']].append(i + len(pairs))
+    for i, row in enumerate(extra_rows):
+        groups[row['kind']].append(i + len(pairs) + len(old))
     pair_groups = defaultdict(list)
     for i in range(0, len(pairs), 2):
         pair_groups[pairs[i]['kind']].append(i)
@@ -357,7 +404,9 @@ def main():
                 'factorial_body_pairs': args.factorial_body_pairs,
                 'recovery_world_count': args.recovery_world_count,
                 'care_body_features': bool(brain.speech_readout.use_care_body_features),
-                'care_body_categories': bool(brain.speech_readout.use_care_body_categories)})
+                'care_body_categories': bool(brain.speech_readout.use_care_body_categories),
+                'extra_dialogue_data': str(args.extra_dialogue_data) if args.extra_dialogue_data else None,
+                'extra_rows': len(extra_rows)})
             transcript = evaluate(brain, dev)
             result = metrics(transcript)
             write_json(out / f'development-{step}.json', {'metrics': result, 'transcripts': transcript})

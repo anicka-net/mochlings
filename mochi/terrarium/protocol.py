@@ -147,6 +147,7 @@ class WorldState:
     protocol_version: str = PROTOCOL_VERSION
     habitat_profile: str = "flat_debug"
     topology: Optional[Dict[str, Any]] = None
+    checkpoint_identity: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -174,6 +175,7 @@ class WorldState:
             protocol_version=str(data.get("protocol_version", PROTOCOL_VERSION)),
             habitat_profile=str(data.get("habitat_profile", "flat_debug")),
             topology=data.get("topology"),
+            checkpoint_identity=data.get("checkpoint_identity"),
         )
 
 
