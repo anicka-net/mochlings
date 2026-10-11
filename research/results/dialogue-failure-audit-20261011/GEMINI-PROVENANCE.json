@@ -1,0 +1,22 @@
+{
+  "model": "gemini-3.8-flash-medium",
+  "conversation_id": "32e3fa26-bc71-4d3f-a856-28b78093ff3c",
+  "status": "SUCCESS",
+  "tool_calls": 0,
+  "generic_only": true,
+  "payload_chars": 2943,
+  "payload_sha256": "b5b7b92989d018cad52398b86195c70a16e079dcaef29dab4f71c661da26a4d2",
+  "events_sha256": "2490fdc000dc10c0b6ff09e238c478e8cbd98033d87e97f902365b80b651bebc",
+  "codex_corrections": [
+    "Decode individual stored memory records, not the memory list as one record.",
+    "Match original empty-string previous_question on first turn.",
+    "Integrate named-tuple result with local runner.",
+    "Simplify archive map and remove duplicate error table aliases.",
+    "Add memory-item, actual bounded-context, matcher and hash-tampering checks."
+  ],
+  "infra_attempts": [
+    "Initial sandbox could not open local socket or write agy log directory.",
+    "Approval review rejected original task containing repository source and archived transcripts; it was not sent.",
+    "Approved generic task from /tmp contains no repository source, actual transcripts, checkpoint paths or hashes."
+  ]
+}

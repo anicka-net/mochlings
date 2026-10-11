@@ -1,0 +1,614 @@
+{
+  "summaries": {
+    "generated_history": {
+      "total": 240,
+      "count": 192,
+      "baseline_count": 192,
+      "rescued": 0,
+      "harmed": 0,
+      "unchanged": 240,
+      "by_kind": {
+        "greeting": {
+          "total": 48,
+          "count": 47,
+          "baseline_count": 47,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 48
+        },
+        "state": {
+          "total": 40,
+          "count": 29,
+          "baseline_count": 29,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 40
+        },
+        "why": {
+          "total": 32,
+          "count": 14,
+          "baseline_count": 14,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 32
+        },
+        "hungry": {
+          "total": 24,
+          "count": 21,
+          "baseline_count": 21,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 24
+        },
+        "see": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 15,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "tried": {
+          "total": 16,
+          "count": 10,
+          "baseline_count": 10,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "happened": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 16,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "thanks": {
+          "total": 16,
+          "count": 14,
+          "baseline_count": 14,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "clarify": {
+          "total": 16,
+          "count": 12,
+          "baseline_count": 12,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "sleepy": {
+          "total": 8,
+          "count": 8,
+          "baseline_count": 8,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        },
+        "need": {
+          "total": 8,
+          "count": 6,
+          "baseline_count": 6,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        }
+      }
+    },
+    "gold_history": {
+      "total": 240,
+      "count": 189,
+      "baseline_count": 192,
+      "rescued": 2,
+      "harmed": 5,
+      "unchanged": 233,
+      "by_kind": {
+        "greeting": {
+          "total": 48,
+          "count": 47,
+          "baseline_count": 47,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 48
+        },
+        "state": {
+          "total": 40,
+          "count": 28,
+          "baseline_count": 29,
+          "rescued": 0,
+          "harmed": 1,
+          "unchanged": 39
+        },
+        "why": {
+          "total": 32,
+          "count": 12,
+          "baseline_count": 14,
+          "rescued": 0,
+          "harmed": 2,
+          "unchanged": 30
+        },
+        "hungry": {
+          "total": 24,
+          "count": 21,
+          "baseline_count": 21,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 24
+        },
+        "see": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 15,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "tried": {
+          "total": 16,
+          "count": 10,
+          "baseline_count": 10,
+          "rescued": 1,
+          "harmed": 1,
+          "unchanged": 14
+        },
+        "happened": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 16,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "thanks": {
+          "total": 16,
+          "count": 14,
+          "baseline_count": 14,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "clarify": {
+          "total": 16,
+          "count": 12,
+          "baseline_count": 12,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "sleepy": {
+          "total": 8,
+          "count": 8,
+          "baseline_count": 8,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        },
+        "need": {
+          "total": 8,
+          "count": 6,
+          "baseline_count": 6,
+          "rescued": 1,
+          "harmed": 1,
+          "unchanged": 6
+        }
+      }
+    },
+    "familiar_question": {
+      "total": 240,
+      "count": 231,
+      "baseline_count": 192,
+      "rescued": 44,
+      "harmed": 5,
+      "unchanged": 191,
+      "by_kind": {
+        "greeting": {
+          "total": 48,
+          "count": 48,
+          "baseline_count": 47,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 47
+        },
+        "state": {
+          "total": 40,
+          "count": 39,
+          "baseline_count": 29,
+          "rescued": 10,
+          "harmed": 0,
+          "unchanged": 30
+        },
+        "why": {
+          "total": 32,
+          "count": 29,
+          "baseline_count": 14,
+          "rescued": 17,
+          "harmed": 2,
+          "unchanged": 13
+        },
+        "hungry": {
+          "total": 24,
+          "count": 24,
+          "baseline_count": 21,
+          "rescued": 3,
+          "harmed": 0,
+          "unchanged": 21
+        },
+        "see": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 15,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "tried": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 10,
+          "rescued": 6,
+          "harmed": 1,
+          "unchanged": 9
+        },
+        "happened": {
+          "total": 16,
+          "count": 14,
+          "baseline_count": 16,
+          "rescued": 0,
+          "harmed": 2,
+          "unchanged": 14
+        },
+        "thanks": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 14,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "clarify": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 12,
+          "rescued": 4,
+          "harmed": 0,
+          "unchanged": 12
+        },
+        "sleepy": {
+          "total": 8,
+          "count": 8,
+          "baseline_count": 8,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        },
+        "need": {
+          "total": 8,
+          "count": 7,
+          "baseline_count": 6,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 7
+        }
+      }
+    },
+    "gold_history_familiar_question": {
+      "total": 240,
+      "count": 234,
+      "baseline_count": 192,
+      "rescued": 43,
+      "harmed": 1,
+      "unchanged": 196,
+      "by_kind": {
+        "greeting": {
+          "total": 48,
+          "count": 48,
+          "baseline_count": 47,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 47
+        },
+        "state": {
+          "total": 40,
+          "count": 39,
+          "baseline_count": 29,
+          "rescued": 10,
+          "harmed": 0,
+          "unchanged": 30
+        },
+        "why": {
+          "total": 32,
+          "count": 30,
+          "baseline_count": 14,
+          "rescued": 16,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "hungry": {
+          "total": 24,
+          "count": 24,
+          "baseline_count": 21,
+          "rescued": 3,
+          "harmed": 0,
+          "unchanged": 21
+        },
+        "see": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 15,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "tried": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 10,
+          "rescued": 6,
+          "harmed": 0,
+          "unchanged": 10
+        },
+        "happened": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 16,
+          "rescued": 0,
+          "harmed": 1,
+          "unchanged": 15
+        },
+        "thanks": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 14,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "clarify": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 12,
+          "rescued": 4,
+          "harmed": 0,
+          "unchanged": 12
+        },
+        "sleepy": {
+          "total": 8,
+          "count": 8,
+          "baseline_count": 8,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        },
+        "need": {
+          "total": 8,
+          "count": 7,
+          "baseline_count": 6,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 7
+        }
+      }
+    },
+    "familiar_vs_gold": {
+      "total": 240,
+      "count": 234,
+      "baseline_count": 189,
+      "rescued": 46,
+      "harmed": 1,
+      "unchanged": 193,
+      "by_kind": {
+        "greeting": {
+          "total": 48,
+          "count": 48,
+          "baseline_count": 47,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 47
+        },
+        "state": {
+          "total": 40,
+          "count": 39,
+          "baseline_count": 28,
+          "rescued": 11,
+          "harmed": 0,
+          "unchanged": 29
+        },
+        "why": {
+          "total": 32,
+          "count": 30,
+          "baseline_count": 12,
+          "rescued": 18,
+          "harmed": 0,
+          "unchanged": 14
+        },
+        "hungry": {
+          "total": 24,
+          "count": 24,
+          "baseline_count": 21,
+          "rescued": 3,
+          "harmed": 0,
+          "unchanged": 21
+        },
+        "see": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 15,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "tried": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 10,
+          "rescued": 6,
+          "harmed": 0,
+          "unchanged": 10
+        },
+        "happened": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 16,
+          "rescued": 0,
+          "harmed": 1,
+          "unchanged": 15
+        },
+        "thanks": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 14,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "clarify": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 12,
+          "rescued": 4,
+          "harmed": 0,
+          "unchanged": 12
+        },
+        "sleepy": {
+          "total": 8,
+          "count": 8,
+          "baseline_count": 8,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        },
+        "need": {
+          "total": 8,
+          "count": 7,
+          "baseline_count": 6,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 7
+        }
+      }
+    },
+    "gold_vs_familiar": {
+      "total": 240,
+      "count": 234,
+      "baseline_count": 231,
+      "rescued": 4,
+      "harmed": 1,
+      "unchanged": 235,
+      "by_kind": {
+        "greeting": {
+          "total": 48,
+          "count": 48,
+          "baseline_count": 48,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 48
+        },
+        "state": {
+          "total": 40,
+          "count": 39,
+          "baseline_count": 39,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 40
+        },
+        "why": {
+          "total": 32,
+          "count": 30,
+          "baseline_count": 29,
+          "rescued": 2,
+          "harmed": 1,
+          "unchanged": 29
+        },
+        "hungry": {
+          "total": 24,
+          "count": 24,
+          "baseline_count": 24,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 24
+        },
+        "see": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 16,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "tried": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 15,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "happened": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 14,
+          "rescued": 1,
+          "harmed": 0,
+          "unchanged": 15
+        },
+        "thanks": {
+          "total": 16,
+          "count": 15,
+          "baseline_count": 15,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "clarify": {
+          "total": 16,
+          "count": 16,
+          "baseline_count": 16,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 16
+        },
+        "sleepy": {
+          "total": 8,
+          "count": 8,
+          "baseline_count": 8,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        },
+        "need": {
+          "total": 8,
+          "count": 7,
+          "baseline_count": 7,
+          "rescued": 0,
+          "harmed": 0,
+          "unchanged": 8
+        }
+      }
+    }
+  },
+  "all_five_correct_groups": {
+    "generated_history": 16,
+    "gold_history": 16,
+    "familiar_question": 40,
+    "gold_history_familiar_question": 43
+  },
+  "baseline_archive_exact": true,
+  "conditional_groups_are_not_episode_acceptance": true,
+  "reserved_evaluated": false,
+  "limitations": [
+    "authored gold history is oracle scaffolding, not deployment",
+    "familiar question substitution may differ pragmatically; manually inspect referential and Why cases",
+    "mechanical equivalence may reject valid paraphrases; manually audit all 48 baseline errors",
+    "snapshot replay does not execute physical transitions",
+    "observed baseline data already consumed; intervention protocol prospective"
+  ],
+  "changed_input_counts_vs_baseline": {
+    "generated_history": 0,
+    "gold_history": 71,
+    "familiar_question": 240,
+    "gold_history_familiar_question": 240
+  }
+}
