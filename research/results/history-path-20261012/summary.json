@@ -1,0 +1,474 @@
+{
+  "prospective_commit": "9ed7fad",
+  "generation_count": 2016,
+  "summaries": {
+    "attention/warm": {
+      "generated/keep": {
+        "correct": 46,
+        "total": 48,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          }
+        }
+      },
+      "generated/zero": {
+        "correct": 46,
+        "total": 48,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          }
+        }
+      },
+      "gold/keep": {
+        "correct": 46,
+        "total": 48,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          }
+        }
+      },
+      "gold/zero": {
+        "correct": 46,
+        "total": 48,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          }
+        }
+      },
+      "none/keep": {
+        "correct": 48,
+        "total": 48,
+        "rescued": 2,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          }
+        }
+      },
+      "none/zero": {
+        "correct": 48,
+        "total": 48,
+        "rescued": 2,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          }
+        }
+      }
+    },
+    "readout/fresh": {
+      "generated/keep": {
+        "correct": 174,
+        "total": 240,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "clarify": {
+            "correct": 13,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 47,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 8,
+            "total": 8
+          },
+          "see": {
+            "correct": 15,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 22,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 7,
+            "total": 16
+          },
+          "why": {
+            "correct": 19,
+            "total": 32
+          }
+        }
+      },
+      "generated/zero": {
+        "correct": 159,
+        "total": 240,
+        "rescued": 6,
+        "harmed": 21,
+        "by_kind": {
+          "clarify": {
+            "correct": 15,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 47,
+            "total": 48
+          },
+          "happened": {
+            "correct": 14,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 13,
+            "total": 27
+          },
+          "need": {
+            "correct": 8,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 21,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 3,
+            "total": 16
+          },
+          "why": {
+            "correct": 4,
+            "total": 32
+          }
+        }
+      },
+      "gold/keep": {
+        "correct": 178,
+        "total": 240,
+        "rescued": 8,
+        "harmed": 4,
+        "by_kind": {
+          "clarify": {
+            "correct": 13,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 47,
+            "total": 48
+          },
+          "happened": {
+            "correct": 14,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 8,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 23,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 5,
+            "total": 16
+          },
+          "why": {
+            "correct": 22,
+            "total": 32
+          }
+        }
+      },
+      "gold/zero": {
+        "correct": 164,
+        "total": 240,
+        "rescued": 10,
+        "harmed": 20,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 15,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 13,
+            "total": 27
+          },
+          "need": {
+            "correct": 8,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 21,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 2,
+            "total": 16
+          },
+          "why": {
+            "correct": 7,
+            "total": 32
+          }
+        }
+      },
+      "none/keep": {
+        "correct": 170,
+        "total": 240,
+        "rescued": 18,
+        "harmed": 22,
+        "by_kind": {
+          "clarify": {
+            "correct": 12,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 14,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 13,
+            "total": 27
+          },
+          "need": {
+            "correct": 7,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 17,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 9,
+            "total": 16
+          },
+          "why": {
+            "correct": 16,
+            "total": 32
+          }
+        }
+      },
+      "none/zero": {
+        "correct": 152,
+        "total": 240,
+        "rescued": 9,
+        "harmed": 31,
+        "by_kind": {
+          "clarify": {
+            "correct": 10,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 7,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 16,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 4,
+            "total": 16
+          },
+          "why": {
+            "correct": 8,
+            "total": 32
+          }
+        }
+      }
+    },
+    "readout/warm": {
+      "generated/keep": {
+        "correct": 46,
+        "total": 48,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          }
+        }
+      },
+      "generated/zero": {
+        "correct": 46,
+        "total": 48,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          }
+        }
+      },
+      "gold/keep": {
+        "correct": 46,
+        "total": 48,
+        "rescued": 0,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          }
+        }
+      },
+      "gold/zero": {
+        "correct": 47,
+        "total": 48,
+        "rescued": 1,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 47,
+            "total": 48
+          }
+        }
+      },
+      "none/keep": {
+        "correct": 48,
+        "total": 48,
+        "rescued": 2,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          }
+        }
+      },
+      "none/zero": {
+        "correct": 48,
+        "total": 48,
+        "rescued": 2,
+        "harmed": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          }
+        }
+      }
+    }
+  },
+  "baseline_reproductions": 336,
+  "baseline_archives_exact": true,
+  "path_separation_exact": true,
+  "all_checkpoint_parameters_and_input_hashes_unchanged": true,
+  "reserved_evaluated": false,
+  "scope": "Retrospective conditional replay on all declared consumed development turns and all warm controls, including positives; not closed-loop exchange acceptance or new held-out evidence. Main readout240fresh+48warm; attention corroboration48warm. No training or runtime changes."
+}
