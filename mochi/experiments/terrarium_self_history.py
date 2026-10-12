@@ -67,6 +67,16 @@ def targets(turn,previous,prior_correct):
     return answers
 
 
+def native_answers(episode,turn):
+    # All matching observed snapshots can supply their grounded native answers,
+    # irrespective of the original turn index. This pairs action/outcome intents
+    # at the same experienced state and the same chosen prior transcript.
+    return {candidate['kind']:candidate['target'] for candidate in episode['turns']
+            if candidate['kind'] in ['see','tried','happened','clarify']
+            and candidate['observation']==turn['observation']
+            and candidate['memories']==turn['memories']}
+
+
 def serialize(row):
     return {k:([m.to_dict() for m in v] if k=='memories' else v.to_dict() if k=='observation' else v)
             for k,v in row.items()}
@@ -109,10 +119,11 @@ def prepare(plan):
     brain=session.brain
     phrases=deepcopy(PHRASES);phrases['train']=plan['native_train_phrases'];phrases['development']=plan['development_phrases']
     with scoped_phrases(phrases):
-        train=make_episodes(session,plan['train_seeds'],'train')
+        train=json.loads(Path(plan['reuse_parent_generation']['native']).read_text()) if 'reuse_parent_generation' in plan else make_episodes(session,plan['train_seeds'],'train')
         development=make_episodes(session,plan['development_seeds'],'development')
     write_json(ROOT/'native-train.json',train);write_json(ROOT/'development.json',development)
-    generated=evaluate(brain,train);write_json(ROOT/'parent-training-transcripts.json',generated)
+    generated=json.loads(Path(plan['reuse_parent_generation']['transcripts']).read_text()) if 'reuse_parent_generation' in plan else evaluate(brain,train)
+    write_json(ROOT/'parent-training-transcripts.json',generated)
     gold_rows=[];own_rows=[];skipped_reasons=0
     for ep,transcript in zip(train,generated,strict=True):
         assert ep['seed']==transcript['seed']
@@ -121,6 +132,7 @@ def prepare(plan):
             previous=ep['turns'][index-1] if index else None
             correct=index==0 or equivalent(transcript['turns'][index-1]['generated'],previous['target'])
             answers=targets(turn,previous,correct)
+            answers.update(native_answers(ep,turn))
             if index and previous['kind'] in ['state','hungry','sleepy','need'] and not correct:skipped_reasons+=1
             for kind,target in answers.items():
                 phrase_kind='ambiguous' if kind=='clarify' else kind
