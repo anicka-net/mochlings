@@ -1,0 +1,11 @@
+{
+  "model": "gemini-3.8-flash-medium",
+  "conversation_id": "7be0f586-6c9c-408c-864e-fa2b76c32439",
+  "status": "SUCCESS",
+  "tool_calls": 0,
+  "task_characters": 879,
+  "task_sha256": "57d1f1c0c1d31efd4f7349d536ea0856b7d68c823ad857d42241a343163a9b25",
+  "events_sha256": "f8f019922d2e8d7bb728b4330b268c1b8a72b1fc447696ac4e7db36deedf95e6",
+  "payload_scope": "Generic integer balanced-schedule specification and fake examples only. No private source/data/transcripts exported.",
+  "codex_review": "Reviewed sampler, changed test import only; integration/plan/training executed by Codex."
+}

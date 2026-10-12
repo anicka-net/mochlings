@@ -1,0 +1,48 @@
+{
+  "readout": {
+    "trainable_parameters": 141632,
+    "live_loss": 0.0014589122729375958,
+    "forward_backward_seconds": [
+      0.38663038006052375,
+      0.37827133294194937,
+      0.3841453078202903
+    ],
+    "median_seconds": 0.3841453078202903
+  },
+  "attention": {
+    "trainable_parameters": 174400,
+    "live_loss": 0.0014589122729375958,
+    "forward_backward_seconds": [
+      0.5235062511637807,
+      0.5234941691160202,
+      0.5197230158373713
+    ],
+    "median_seconds": 0.5234941691160202
+  },
+  "fixed_input_speech_forward_seconds": {
+    "readout": [
+      0.34546093409880996,
+      0.3433729177340865,
+      0.3529628016985953,
+      0.3450809898786247,
+      0.34686707565560937,
+      0.35022364370524883,
+      0.34668939700350165
+    ],
+    "attention": [
+      0.3488665306940675,
+      0.35410235496237874,
+      0.347827831748873,
+      0.3513072528876364,
+      0.35383904865011573,
+      0.3523835982196033,
+      0.3541562738828361
+    ]
+  },
+  "adapter_forward_median_ratio": 1.0164245035046289,
+  "zero_adapter_hidden_exact": true,
+  "gradients_reach_both_adapter_outputs": true,
+  "frozen_parameters_exact": true,
+  "motor_outputs_exact": true,
+  "detached_cache_used": false
+}

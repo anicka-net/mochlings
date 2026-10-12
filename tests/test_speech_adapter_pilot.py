@@ -24,3 +24,12 @@ def test_adapter_change_allowed_but_motor_and_classifier_tampering_rejected(tmp_
         corrupted[section][key].zero_()
         torch.save(corrupted,child)
         with pytest.raises(AssertionError): check_payload(parent,child,'attention')
+
+
+def test_prepare_refuses_existing_evidence_before_loading_models(tmp_path,monkeypatch):
+    import mochi.experiments.terrarium_speech_adapter as module
+    monkeypatch.setattr(module,'ROOT',tmp_path)
+    evidence=tmp_path/'development.json'
+    evidence.write_text('preserve this')
+    with pytest.raises(FileExistsError): module.prepare({})
+    assert evidence.read_text()=='preserve this'
