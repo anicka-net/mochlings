@@ -1,0 +1,15 @@
+{
+  "research/tasks/question-encoding-preflight-20261012.json": "74705bd3025868981b3c2a35574df345a44c567b03c12297cc88df0fdd3a09a1",
+  "mochi/experiments/question_encoding_preflight.py": "57843dcad8f00c89bf9b9569e52f5c45bd6e598e3b748218a28103e7562e2a82",
+  "tests/test_question_encoding_preflight.py": "dd2e7a0f5990e9a33e942529187c68c97cdd2226adad0075aa4e71c227c4394f",
+  "runs/speech-adapter-20261012/readout/candidate.pt": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4",
+  "research/results/question-encoding-preflight-20261012/results.json": "a09fc8f791be518e9c155dc51b9f4780de02247e58ad62fc9c9b65be86d5a5f0",
+  "research/results/question-encoding-preflight-20261012/tail-audit.json": "282775ef9717a0ed9e47c2cc0b15c80d44a737c12479a20d2744f6860f240d7a",
+  "research/results/question-encoding-preflight-20261012/tests.log": "f9a3fd372c0fec1770a2b113448a13d7d1aca05c270321ba2e2c900d289600f4",
+  "research/results/question-encoding-preflight-20261012/validation.json": "da00f4c49444f0cf64bf39a2495327df389708e715dd0a4339015564daf01ae8",
+  "research/results/question-encoding-preflight-20261012/preflight.log": "e6b006af61737278b4377413b1994b7da1234489e13f51d2d6af99eadb64d358",
+  "research/results/question-encoding-preflight-20261012/system-python/results.json": "2212cc265a4ae5353c8381e31ac97876bb2049f86481bee3a8fb26bb966a1498",
+  "research/results/question-encoding-preflight-20261012/system-python/tail-audit.json": "5f0cbb32f6adb80b41136c575a510c3b4df4873a81e3f1078f67495577f42fa5",
+  "research/results/question-encoding-preflight-20261012/system-python/tests.log": "6c312a2fc1f0393972fbfd35e191f123ba2444734f2e3becc4aab5d94175f381",
+  "research/results/question-encoding-preflight-20261012/system-python/preflight.log": "b44136284e94c61b6145facf876a7cb53ec229b4820bb308fe5496bda92cf457"
+}
