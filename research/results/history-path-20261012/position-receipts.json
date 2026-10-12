@@ -1,0 +1,83 @@
+{
+  "prospective_commit": "fef2a9a",
+  "generation_count": 384,
+  "checkpoints": {
+    "readout": {
+      "summary": {
+        "original": {
+          "correct": 46,
+          "total": 48,
+          "failures": [
+            {
+              "seed": 41008,
+              "generated": "You are welcome."
+            },
+            {
+              "seed": 41032,
+              "generated": "You are welcome."
+            }
+          ]
+        },
+        "mask_history": {
+          "correct": 48,
+          "total": 48,
+          "failures": []
+        },
+        "none_early": {
+          "correct": 48,
+          "total": 48,
+          "failures": []
+        },
+        "none_late": {
+          "correct": 48,
+          "total": 48,
+          "failures": []
+        }
+      },
+      "baseline_exact": true,
+      "isolation_assertions_passed": true,
+      "all_parameters_exact": true,
+      "reserved_evaluated": false,
+      "scope": "Retrospective conditional warm greeting visibility/absolute-position intervention, all48worlds percheckpoint. Full mask preserves token embeddings/positions and hides history keys only. Current-only late retains original current-token absolute positions and all numerical prefix positions. Original separate word features always retained. No learning, runtime fix, held-out acceptance or layer-localization claim."
+    },
+    "attention": {
+      "summary": {
+        "original": {
+          "correct": 46,
+          "total": 48,
+          "failures": [
+            {
+              "seed": 41008,
+              "generated": "You are welcome."
+            },
+            {
+              "seed": 41032,
+              "generated": "You are welcome."
+            }
+          ]
+        },
+        "mask_history": {
+          "correct": 48,
+          "total": 48,
+          "failures": []
+        },
+        "none_early": {
+          "correct": 48,
+          "total": 48,
+          "failures": []
+        },
+        "none_late": {
+          "correct": 48,
+          "total": 48,
+          "failures": []
+        }
+      },
+      "baseline_exact": true,
+      "isolation_assertions_passed": true,
+      "all_parameters_exact": true,
+      "reserved_evaluated": false,
+      "scope": "Retrospective conditional warm greeting visibility/absolute-position intervention, all48worlds percheckpoint. Full mask preserves token embeddings/positions and hides history keys only. Current-only late retains original current-token absolute positions and all numerical prefix positions. Original separate word features always retained. No learning, runtime fix, held-out acceptance or layer-localization claim."
+    }
+  },
+  "scope": "Retrospective conditional warm greeting visibility/absolute-position intervention, all48worlds percheckpoint. Full mask preserves token embeddings/positions and hides history keys only. Current-only late retains original current-token absolute positions and all numerical prefix positions. Original separate word features always retained. No learning, runtime fix, held-out acceptance or layer-localization claim."
+}
