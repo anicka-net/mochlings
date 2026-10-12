@@ -92,7 +92,7 @@ def verify_inputs(plan):
 
 
 def prepare(plan):
-    for name in ['development.json', 'schedule.json', 'manifest.json']:
+    for name in ['development.json', 'schedule.json', 'manifest.json', 'executed-source.py']:
         if (ROOT/name).exists():
             raise FileExistsError(f'Preserve existing experiment evidence: {ROOT/name}')
     verify_inputs(plan)
@@ -125,9 +125,20 @@ def prepare(plan):
         groups[row['kind']].append(i)
     schedule = balanced_schedule(dict(groups), plan['steps'], plan['batch_size'], plan['seed'])
     write_json(ROOT / 'schedule.json', schedule)
-    write_json(ROOT / 'manifest.json', {'plan_sha256':sha256_file(PLAN), 'development_sha256':sha256_file(ROOT/'development.json'),
-        'schedule_sha256':sha256_file(ROOT/'schedule.json'), 'training_rows':len(rows), 'groups':{k:len(v) for k,v in groups.items()}})
+    record_manifest(groups, len(rows))
     print('Prepared', len(episodes), 'episodes;', len(rows), 'training rows', flush=True)
+
+
+def record_manifest(groups, row_count):
+    (ROOT/'executed-source.py').write_bytes(Path(__file__).read_bytes())
+    write_json(ROOT/'manifest.json', {
+        'plan_sha256':sha256_file(PLAN),
+        'development_sha256':sha256_file(ROOT/'development.json'),
+        'schedule_sha256':sha256_file(ROOT/'schedule.json'),
+        'source_sha256':sha256_file(ROOT/'executed-source.py'),
+        'sampler_sha256':sha256_file(Path('mochi/experiments/dialogue_schedule.py')),
+        'training_rows':row_count, 'groups':{k:len(v) for k,v in groups.items()},
+    })
 
 
 def preflight(plan):

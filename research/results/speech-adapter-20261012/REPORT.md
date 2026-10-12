@@ -106,13 +106,15 @@ Use `python -m mochi.experiments.terrarium_speech_adapter` with `prepare`,
 `preflight`, `baseline`, and `run --arm readout|attention` in a fresh checkout
 with the original input artifacts restored and an empty output run location.
 Preparation now refuses to overwrite existing evidence and creates its output
-directory; this post-experiment guard does not alter optimization/evaluation.
+directory. Source/sampler fingerprints were recorded manually before optimization;
+preparation now records these and the source snapshot automatically. These
+post-experiment packaging fixes do not alter optimization/evaluation.
 The executed runner snapshot is preserved locally as `executed-source.py`,
 hash-bound to the original manifest and source commit `d0b6129`. The frozen plan and local manifest bind parent/data/schedule/source
 hashes. `summarize.py` recomputes counts and gates; `verify_checkpoints.py` checks
 serialized replay and adapter isolation. Raw checkpoints and transcripts remain
 local under `runs/speech-adapter-20261012/`.
 
-Focused CPU checks: 28 passed; final evidence-preservation checks: 6 passed.
-Full final offline CPU suite: **384 passed, 4 existing expected failures** in
-48.68 seconds. Receipt and log digest: `validation.json`.
+Focused CPU checks: 28 passed; final evidence-preservation/fingerprint checks: 7 passed.
+Full final offline CPU suite: **385 passed, 4 existing expected failures** in
+46.76 seconds. Receipt and log digest: `validation.json`.
