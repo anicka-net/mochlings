@@ -92,7 +92,11 @@ def verify_inputs(plan):
 
 
 def prepare(plan):
+    for name in ['development.json', 'schedule.json', 'manifest.json']:
+        if (ROOT/name).exists():
+            raise FileExistsError(f'Preserve existing experiment evidence: {ROOT/name}')
     verify_inputs(plan)
+    ROOT.mkdir(parents=True, exist_ok=True)
     old = deepcopy(PHRASES)
     for path in [Path('research/tasks/dialogue-intent-contrast-plan-20261011.json'),
                  Path('/var/tmp/mochlings-dialogue-20261010/broader-data-20261011/plan.json')]:
