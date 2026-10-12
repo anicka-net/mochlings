@@ -1,0 +1,461 @@
+{
+  "scores": {
+    "parent": {
+      "rehearsal": {
+        "all": {
+          "correct": 1316,
+          "total": 1342
+        },
+        "hungry": {
+          "correct": 115,
+          "total": 128
+        },
+        "sleepy": {
+          "correct": 103,
+          "total": 105
+        },
+        "why": {
+          "correct": 120,
+          "total": 128
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 128,
+          "total": 128
+        },
+        "tried": {
+          "correct": 127,
+          "total": 128
+        },
+        "state": {
+          "correct": 127,
+          "total": 128
+        },
+        "need": {
+          "correct": 128,
+          "total": 128
+        },
+        "greeting": {
+          "correct": 128,
+          "total": 128
+        },
+        "see": {
+          "correct": 128,
+          "total": 128
+        },
+        "happened": {
+          "correct": 127,
+          "total": 128
+        }
+      },
+      "gold": {
+        "all": {
+          "correct": 1708,
+          "total": 2737
+        },
+        "greeting": {
+          "correct": 375,
+          "total": 384
+        },
+        "thanks": {
+          "correct": 384,
+          "total": 384
+        },
+        "state": {
+          "correct": 87,
+          "total": 384
+        },
+        "hungry": {
+          "correct": 240,
+          "total": 384
+        },
+        "sleepy": {
+          "correct": 199,
+          "total": 384
+        },
+        "need": {
+          "correct": 162,
+          "total": 384
+        },
+        "why": {
+          "correct": 55,
+          "total": 129
+        },
+        "clarify": {
+          "correct": 98,
+          "total": 132
+        },
+        "see": {
+          "correct": 30,
+          "total": 36
+        },
+        "tried": {
+          "correct": 16,
+          "total": 68
+        },
+        "happened": {
+          "correct": 62,
+          "total": 68
+        }
+      },
+      "own": {
+        "all": {
+          "correct": 1704,
+          "total": 2737
+        },
+        "greeting": {
+          "correct": 374,
+          "total": 384
+        },
+        "thanks": {
+          "correct": 383,
+          "total": 384
+        },
+        "state": {
+          "correct": 88,
+          "total": 384
+        },
+        "hungry": {
+          "correct": 227,
+          "total": 384
+        },
+        "sleepy": {
+          "correct": 201,
+          "total": 384
+        },
+        "need": {
+          "correct": 163,
+          "total": 384
+        },
+        "why": {
+          "correct": 57,
+          "total": 129
+        },
+        "clarify": {
+          "correct": 101,
+          "total": 132
+        },
+        "see": {
+          "correct": 30,
+          "total": 36
+        },
+        "tried": {
+          "correct": 15,
+          "total": 68
+        },
+        "happened": {
+          "correct": 65,
+          "total": 68
+        }
+      }
+    },
+    "gold": {
+      "rehearsal": {
+        "all": {
+          "correct": 1340,
+          "total": 1342
+        },
+        "hungry": {
+          "correct": 126,
+          "total": 128
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "why": {
+          "correct": 128,
+          "total": 128
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 128,
+          "total": 128
+        },
+        "tried": {
+          "correct": 128,
+          "total": 128
+        },
+        "state": {
+          "correct": 128,
+          "total": 128
+        },
+        "need": {
+          "correct": 128,
+          "total": 128
+        },
+        "greeting": {
+          "correct": 128,
+          "total": 128
+        },
+        "see": {
+          "correct": 128,
+          "total": 128
+        },
+        "happened": {
+          "correct": 128,
+          "total": 128
+        }
+      },
+      "gold": {
+        "all": {
+          "correct": 2695,
+          "total": 2737
+        },
+        "greeting": {
+          "correct": 384,
+          "total": 384
+        },
+        "thanks": {
+          "correct": 384,
+          "total": 384
+        },
+        "state": {
+          "correct": 384,
+          "total": 384
+        },
+        "hungry": {
+          "correct": 348,
+          "total": 384
+        },
+        "sleepy": {
+          "correct": 379,
+          "total": 384
+        },
+        "need": {
+          "correct": 383,
+          "total": 384
+        },
+        "why": {
+          "correct": 129,
+          "total": 129
+        },
+        "clarify": {
+          "correct": 132,
+          "total": 132
+        },
+        "see": {
+          "correct": 36,
+          "total": 36
+        },
+        "tried": {
+          "correct": 68,
+          "total": 68
+        },
+        "happened": {
+          "correct": 68,
+          "total": 68
+        }
+      },
+      "own": {
+        "all": {
+          "correct": 2688,
+          "total": 2737
+        },
+        "greeting": {
+          "correct": 384,
+          "total": 384
+        },
+        "thanks": {
+          "correct": 384,
+          "total": 384
+        },
+        "state": {
+          "correct": 380,
+          "total": 384
+        },
+        "hungry": {
+          "correct": 345,
+          "total": 384
+        },
+        "sleepy": {
+          "correct": 379,
+          "total": 384
+        },
+        "need": {
+          "correct": 383,
+          "total": 384
+        },
+        "why": {
+          "correct": 129,
+          "total": 129
+        },
+        "clarify": {
+          "correct": 132,
+          "total": 132
+        },
+        "see": {
+          "correct": 36,
+          "total": 36
+        },
+        "tried": {
+          "correct": 68,
+          "total": 68
+        },
+        "happened": {
+          "correct": 68,
+          "total": 68
+        }
+      }
+    },
+    "own": {
+      "rehearsal": {
+        "all": {
+          "correct": 1341,
+          "total": 1342
+        },
+        "hungry": {
+          "correct": 127,
+          "total": 128
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "why": {
+          "correct": 128,
+          "total": 128
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 128,
+          "total": 128
+        },
+        "tried": {
+          "correct": 128,
+          "total": 128
+        },
+        "state": {
+          "correct": 128,
+          "total": 128
+        },
+        "need": {
+          "correct": 128,
+          "total": 128
+        },
+        "greeting": {
+          "correct": 128,
+          "total": 128
+        },
+        "see": {
+          "correct": 128,
+          "total": 128
+        },
+        "happened": {
+          "correct": 128,
+          "total": 128
+        }
+      },
+      "gold": {
+        "all": {
+          "correct": 2700,
+          "total": 2737
+        },
+        "greeting": {
+          "correct": 384,
+          "total": 384
+        },
+        "thanks": {
+          "correct": 384,
+          "total": 384
+        },
+        "state": {
+          "correct": 383,
+          "total": 384
+        },
+        "hungry": {
+          "correct": 356,
+          "total": 384
+        },
+        "sleepy": {
+          "correct": 377,
+          "total": 384
+        },
+        "need": {
+          "correct": 383,
+          "total": 384
+        },
+        "why": {
+          "correct": 129,
+          "total": 129
+        },
+        "clarify": {
+          "correct": 132,
+          "total": 132
+        },
+        "see": {
+          "correct": 36,
+          "total": 36
+        },
+        "tried": {
+          "correct": 68,
+          "total": 68
+        },
+        "happened": {
+          "correct": 68,
+          "total": 68
+        }
+      },
+      "own": {
+        "all": {
+          "correct": 2711,
+          "total": 2737
+        },
+        "greeting": {
+          "correct": 384,
+          "total": 384
+        },
+        "thanks": {
+          "correct": 384,
+          "total": 384
+        },
+        "state": {
+          "correct": 383,
+          "total": 384
+        },
+        "hungry": {
+          "correct": 364,
+          "total": 384
+        },
+        "sleepy": {
+          "correct": 380,
+          "total": 384
+        },
+        "need": {
+          "correct": 383,
+          "total": 384
+        },
+        "why": {
+          "correct": 129,
+          "total": 129
+        },
+        "clarify": {
+          "correct": 132,
+          "total": 132
+        },
+        "see": {
+          "correct": 36,
+          "total": 36
+        },
+        "tried": {
+          "correct": 68,
+          "total": 68
+        },
+        "happened": {
+          "correct": 68,
+          "total": 68
+        }
+      }
+    }
+  },
+  "scope": "Post-hoc complete teacher-forced response+EOS fit on training only; not free-generation or held-out acceptance. No selection or optimization."
+}
