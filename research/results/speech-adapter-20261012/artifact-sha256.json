@@ -1,7 +1,7 @@
 {
   "runs/speech-adapter-20261012/executed-source.py": "5565e642fb684bc85841018300ca36bb4e9ad4592f65ecde58d02a8f9a707f1d",
   "research/tasks/speech-adapter-plan-20261012.json": "1515651782d80d5f7249faf2e200fb18ec3bb69bad6a1e7bc13b15f848d04afd",
-  "mochi/experiments/terrarium_speech_adapter.py": "d2d1c57b5eb1f603c07f212ccfe2f07859b5187a49c3e40a9ca58827398ff139",
+  "mochi/experiments/terrarium_speech_adapter.py": "4a7ec033857e6f92d1b94be6a1a6735a612ec14348a14bed0009045250909718",
   "mochi/experiments/dialogue_schedule.py": "14e3ae9eb1cdc916182b7735bae6554a3f8bb0b4caf9c96481defd4ca747daac",
   "mochi/experiments/terrarium_speech_query.py": "95700c5b3ce9f385c0bdb14721c60e8eb112a4b5dc02f33e89cdfb77fadf09dc",
   "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",

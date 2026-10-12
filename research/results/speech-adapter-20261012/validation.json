@@ -1,13 +1,13 @@
 {
-  "full_cpu_passed": 384,
+  "full_cpu_passed": 385,
   "existing_xfail": 4,
-  "seconds": 48.68,
+  "seconds": 46.76,
   "device": "cpu",
   "offline": true,
   "local_socket_fixtures_authorized": true,
   "focused_passed": 28,
-  "post_guard_focused_passed": 6,
-  "full_log_sha256": "3dd52866d62a9b5feaa5cbcc8e2cb4321f377f3ae47372bfda77a9fe0b4032fa",
+  "post_guard_focused_passed": 7,
+  "full_log_sha256": "a4cbd510f46d5719d23ef0c559ae070487852545bf12ba869419bc208d9df19b",
   "checkpoint_replay": {
     "readout": {
       "serialized_replay_turns": 15,
@@ -26,5 +26,6 @@
     }
   },
   "reserved_evaluated": false,
-  "promoted": false
+  "promoted": false,
+  "automatic_manifest_fingerprint_test": true
 }

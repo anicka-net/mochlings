@@ -33,3 +33,20 @@ def test_prepare_refuses_existing_evidence_before_loading_models(tmp_path,monkey
     evidence.write_text('preserve this')
     with pytest.raises(FileExistsError): module.prepare({})
     assert evidence.read_text()=='preserve this'
+
+
+def test_preparation_manifest_records_required_source_hashes(tmp_path,monkeypatch):
+    import json
+    import mochi.experiments.terrarium_speech_adapter as module
+    from pathlib import Path
+    from mochi.checkpoints import sha256_file
+    monkeypatch.setattr(module,'ROOT',tmp_path)
+    monkeypatch.setattr(module,'PLAN',tmp_path/'plan.json')
+    for name in ['plan.json','development.json','schedule.json']:
+        (tmp_path/name).write_text('[]')
+    module.record_manifest({'greeting':[0,1]},2)
+    manifest=json.loads((tmp_path/'manifest.json').read_text())
+    assert manifest['source_sha256']==sha256_file(Path(module.__file__))
+    assert manifest['source_sha256']==sha256_file(tmp_path/'executed-source.py')
+    assert manifest['sampler_sha256']==sha256_file(Path('mochi/experiments/dialogue_schedule.py'))
+    assert manifest['training_rows']==2 and manifest['groups']=={'greeting':2}
