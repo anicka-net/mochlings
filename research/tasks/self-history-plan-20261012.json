@@ -15,9 +15,11 @@
     "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
     "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
     "mochi/experiments/dialogue_schedule.py": "14e3ae9eb1cdc916182b7735bae6554a3f8bb0b4caf9c96481defd4ca747daac",
-    "mochi/experiments/input_audit.py": "c0f43aec464135591b2f081c3e87c0c718e75076a87da0b436bcedebd3067261"
+    "mochi/experiments/input_audit.py": "c0f43aec464135591b2f081c3e87c0c718e75076a87da0b436bcedebd3067261",
+    "runs/self-history-contrast-20261012-v1-before-action-pairing/native-train.json": "3d9a8d760a6825ece633aa6553969b97de9352641c60dfe7c847446b5ae9cd40",
+    "runs/self-history-contrast-20261012-v1-before-action-pairing/parent-training-transcripts.json": "9c88469854bb6984ef5b2d5628a9ab57e482d4b2b38061a81915cfc6dd8551f4"
   },
-  "source_sha256": "8779bcdff0af6095fc245370670ccd8d402309c43e0a84a668f6123cb4f05d95",
+  "source_sha256": "98252bdb6500efb0d4e4455ed5c5ee4107b51ad26ea8f988c9f707478559af75",
   "train_seeds": [
     50000,
     50001,
@@ -310,5 +312,11 @@
     "Current-question contrasts at gold histories can teach intent selection despite earlier transcript content",
     "Matching self-generated prefixes adds robustness beyond matched gold-prefix supervision",
     "The present feature representation may still fail on new wording; failure does not prove need for a larger model"
-  ]
+  ],
+  "version": 2,
+  "preoptimization_amendment": "Before baseline development evaluation or any optimizer step: pair every available native see/tried/happened/clarification answer at identical observation/memories/history, removing native turn-index correlation. V1 dataset/plan/source/caches preserved. Amendment from structural training audit, not development scores.",
+  "reuse_parent_generation": {
+    "native": "runs/self-history-contrast-20261012-v1-before-action-pairing/native-train.json",
+    "transcripts": "runs/self-history-contrast-20261012-v1-before-action-pairing/parent-training-transcripts.json"
+  }
 }

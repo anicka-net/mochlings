@@ -38,3 +38,14 @@ def test_reasons_require_correct_antecedent_and_use_asked_drive():
     assert targets(current,turn('need'),True)['why']=='Because I am sleepy.'
     assert 'why' not in targets(current,turn('tried'),True)
     assert targets(current,None,True)['greeting']=='Hi!'
+
+
+def test_action_and_outcome_targets_share_any_matching_snapshot():
+    from mochi.experiments.terrarium_self_history import native_answers
+    from copy import deepcopy
+    attempted={**turn('tried'),'target':'I tried to eat it.'}
+    outcome={**turn('happened'),'target':'I could not eat it.'}
+    before=deepcopy(outcome);before['observation']['tick']=9
+    episode={'turns':[attempted,outcome]}
+    assert native_answers(episode,outcome)=={'tried':'I tried to eat it.','happened':'I could not eat it.'}
+    assert native_answers(episode,before)=={}
