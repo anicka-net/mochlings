@@ -1,0 +1,34 @@
+{
+  "summaries": {
+    "original": {
+      "correct": 200,
+      "total": 240,
+      "rescued_errors": 0,
+      "harmed_controls": 0
+    },
+    "both_familiar": {
+      "correct": 226,
+      "total": 240,
+      "rescued_errors": 33,
+      "harmed_controls": 7
+    },
+    "features_only": {
+      "correct": 219,
+      "total": 240,
+      "rescued_errors": 29,
+      "harmed_controls": 10
+    },
+    "text_only": {
+      "correct": 207,
+      "total": 240,
+      "rescued_errors": 13,
+      "harmed_controls": 6
+    }
+  },
+  "selection": "All240consumed development turns, including200positives; no selective sampling. Frozen after final two-arm outcomes, before any oracle replay; no reselection/retraining.",
+  "checkpoint_sha256": "62387f881271ddf45d7cf3c2284d95d1a18e48bbb0fb3513a0e9655d81d461d4",
+  "baseline_archive_exact": true,
+  "path_separation_assertions_passed": true,
+  "reserved_evaluated": false,
+  "scope": "conditional researcher-selected error/positive cases; mismatched text/feature controls; no layer localization or deployment claim"
+}

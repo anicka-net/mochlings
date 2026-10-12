@@ -1,0 +1,29 @@
+{
+  "rehearsal": {
+    "live_loss": 0.07241329550743103,
+    "cached_loss": 0.07241329550743103,
+    "gradient_tensor_count": 8,
+    "loss_and_gradients_match": true,
+    "seconds": 64.113896954339,
+    "sha256": "8d4b092f7c0723011a5c59d7227dc0129dc100ccba45e9205545a706049a7f39",
+    "tokens": 6315
+  },
+  "gold": {
+    "live_loss": 0.034666936844587326,
+    "cached_loss": 0.034666966646909714,
+    "gradient_tensor_count": 8,
+    "loss_and_gradients_match": true,
+    "seconds": 125.50190056627616,
+    "sha256": "c0d3ad693abb195e58afea970e35f6e2c24e654251c036a14b52466f7ff37d27",
+    "tokens": 11885
+  },
+  "own": {
+    "live_loss": 0.034666936844587326,
+    "cached_loss": 0.034666966646909714,
+    "gradient_tensor_count": 8,
+    "loss_and_gradients_match": true,
+    "seconds": 117.151399216149,
+    "sha256": "f0dc2e764d18d7dfb6c5b6436d8bd8d7021eaeea335e2d7c4436589ab652fe0f",
+    "tokens": 11885
+  }
+}
