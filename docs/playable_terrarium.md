@@ -173,7 +173,7 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
   Pet the Mochling. Touching the creature while within reach exerts an embodied tactile physiological reflex (gentle reduction in fatigue and boost in curiosity).  
   *Note on caretaker interaction semantics:* This is a built-in tactile reflex mechanism, NOT a learned cognitive attachment or emotional love bond. Diegetic visual feedback is a gentle warm touch glow on the creature (`#FFEAA7`), NOT a romantic or affection heart.
 - **Right-Click on Entity:**
-  Point at an entity. A soft attention guide line appears, and the creature's attended sensory target is biased toward that entity.
+  Point at an entity. Emits a caretaker pointing beam. Caretaker pointing does NOT directly move Mochling's eyes or force attention; the Mochling attends to objects only if its authoritative neural policy selects that target.
 - **Right-Click on Empty Ground:**
   Clear pointing attention.
 
@@ -214,7 +214,43 @@ Displays the contents of the Mochling's `EngramMemoryBank`:
 
 ---
 
-## 6. IPC Protocol Specification (v1.0)
+## 6. Presentation Epistemic Integrity Invariant
+
+> **Core Invariant:** The renderer may increase legibility of authoritative state, but must never provide evidence of cognition or affect that is not present in the authoritative organism state.
+
+The normal player view must remain strictly suitable for blind behavioural evaluation. A blind human or model observer should only be able to infer that the Mochling responded from real, observable embodied behaviour. The client renderer is strictly forbidden from fabricating internal mental states or confirmation cues:
+
+1. **Gaze Tracking Integrity:**
+   - The Mochling's eye gaze steers strictly toward the authoritative neural action/attention target (`attended_target_id`).
+   - Caretaker pointing never directly steers the Mochling's eyes or head unless the neural policy itself independently selects that target.
+   - When no neural target exists, gaze follows physical movement direction or neutral ambient drift.
+
+2. **Science Overlay Isolation:**
+   - Neural gaze arcs (bezier projection arcs between creature and target) are strictly gated behind Science Mode (`F1`).
+   - Gaze arcs are never drawn in normal play, and never triggered merely by mouse cursor hovering.
+   - Gaze arcs connect only to the authoritative neural target, never falling back to caretaker pointing.
+
+3. **No Memory Retrieval Leakage:**
+   - Internal episodic engram retrievals (`retrieved_memories`) must never produce sparkle particles, glows, or visual effects in normal play.
+   - Memory inspection is strictly restricted to the F2 Memory Card Viewer and F1 Science Overlay.
+
+4. **Outcome-Gated Physical Animations:**
+   - Action animations must reflect authoritative physical execution status, not neural proposals.
+   - Chewing bounce, mouth chewing deformation, and munch crumbs appear only when an `EAT` action returns `action_status == "success"`. If the backend rejects or clamps the action (e.g., `rejected_out_of_range`, `rejected_not_edible`), no chewing occurs.
+   - Push exertion movement offsets occur only when `PUSH` returns `action_status == "success"`.
+   - Execution rejections trigger a physical recoil/squint animation representing failed motor dispatch, not subjective displeasure.
+
+5. **Elimination of Fabricated Emotion and Thoughts:**
+   - Caretaker touch causes physical squash compression, ear twitches, tactile ripple particles, and neutral surface highlights, but never affection or heart icons.
+   - Physiological states (hunger, curiosity) are continuous scalar drives displayed on liquid gauges and telemetry; they never fabricate object-specific thoughts (e.g. red berry icons) or authored thought symbols (e.g. question marks).
+   - No visual feature is described as or linked to "social drive satisfaction" or "inner weather".
+
+6. **Local Presentation TTL for Dialogue:**
+   - Dialogue speech bubbles expire automatically after a local presentation TTL (5.0 seconds) following the arrival of a new utterance, preventing persistent session state from freezing a bubble indefinitely.
+
+---
+
+## 7. IPC Protocol Specification (v1.0)
 
 Communication between the Python backend and Godot client occurs over a local TCP socket using **line-delimited JSON strings (`\n`)**.
 
@@ -287,7 +323,7 @@ Emitted on every simulation tick and after state-mutating commands:
 
 ---
 
-## 7. State Persistence & Replay Determinism
+## 8. State Persistence & Replay Determinism
 
 1. **Option A (Exact Continuation) RNG Guarantee:**
    Saving to JSON serializes `habitat.rng.getstate()` and `brain.action_selector.rng.getstate()`. Restoring sets these states, guaranteeing that a loaded session follows an identical pseudo-random trajectory bit-for-bit as an uninterrupted run.
@@ -298,7 +334,7 @@ Emitted on every simulation tick and after state-mutating commands:
 
 ---
 
-## 8. Known Behavioral Characteristics & Limitations
+## 9. Known Behavioral Characteristics & Limitations
 
 1. **Young Organism / Limited Cognitive Horizon:**
    The Mochling's neural policy was trained via sensorimotor grounding on short trajectories. It possesses short-term working interaction state and episodic retrieval, but does not yet maintain long-term multi-step plans.
