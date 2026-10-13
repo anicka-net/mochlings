@@ -1,0 +1,9 @@
+{
+  "canonical_training_questions": 72,
+  "rank": 144,
+  "width": 1024,
+  "novel_residual_max": 25.444172962573532,
+  "novel_residual_mean": 16.648157130956037,
+  "sha256": "23b222795eb3e8af63c0d48f1f223f1b82c114d7dc3632aa2c0f90c0fa2dcd6b",
+  "scope": "Onlylegitimate PHRASES train questions, separatelycurrent/previous; no original/dev/reserved questions usedforbasis."
+}
