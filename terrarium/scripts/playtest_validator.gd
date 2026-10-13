@@ -549,6 +549,166 @@ func _run_playtest() -> void:
 	dbg_node.toggle_overlay()
 	await process_frame
 
+	# =========================================================================
+	# TEST 12: Presentation Epistemic Integrity Invariants
+	# =========================================================================
+	print("\n--- TEST 12: Presentation Epistemic Integrity Invariants ---")
+
+	# Invariant 1: Pointing alone does not steer Mochling eyes
+	print("    [1/11] Checking pointing alone does not steer Mochling eyes...")
+	terr.pointed_entity_id = "green_herb"
+	moch.attended_target_id = ""
+	moch.current_velocity = Vector2.ZERO
+	moch._is_moving = false
+	moch._update_gaze_steering(0.016)
+	assert(moch.gaze_source != "neural_target", "Regression: Mochling eye gaze steered toward caretaker pointed entity without neural target!")
+	assert(moch.gaze_source == "idle", "Expected idle gaze source when stopped with no neural target")
+	# Prove actual neural target DOES steer gaze
+	moch.attended_target_id = "green_herb"
+	moch._update_gaze_steering(0.016)
+	assert(moch.gaze_source == "neural_target", "Mochling failed to steer gaze toward authentic neural target!")
+	moch.attended_target_id = ""
+	await _save_screenshot("playtest_epistemic_pointing_no_gaze.png")
+	print("    [PASS] Pointing alone does not steer Mochling eyes.")
+
+	# Invariant 2: Pointing alone does not create neural gaze arc
+	print("    [2/11] Checking pointing alone does not create science gaze arc...")
+	terr.pointed_entity_id = "green_herb"
+	moch.attended_target_id = ""
+	terr.is_science_mode = true
+	terr.queue_redraw()
+	await process_frame
+	assert(not terr.science_gaze_arc_drawn, "Regression: Caretaker pointing drew science gaze arc without neural target!")
+	terr.is_science_mode = false
+	print("    [PASS] Pointing alone does not create neural gaze arc.")
+
+	# Invariant 3: Gaze arc absent outside Science mode (even when cursor hovers near Mochling)
+	print("    [3/11] Checking gaze arc is strictly absent outside Science mode...")
+	moch.attended_target_id = "green_herb"
+	terr.is_science_mode = false
+	terr.caretaker_cursor = moch.target_sim_pos # Hovering over Mochling
+	terr.queue_redraw()
+	await process_frame
+	assert(not terr.science_gaze_arc_drawn, "Regression: Mouse hover drew gaze arc outside Science mode!")
+	# Prove it draws in Science mode
+	terr.is_science_mode = true
+	terr.queue_redraw()
+	await process_frame
+	assert(terr.science_gaze_arc_drawn, "Science mode failed to draw gaze arc for authentic neural target!")
+	await _save_screenshot("playtest_epistemic_science_gaze.png")
+	terr.is_science_mode = false
+	moch.attended_target_id = ""
+	terr.queue_redraw()
+	await process_frame
+	print("    [PASS] Gaze arc is strictly gated behind Science mode.")
+
+	# Invariant 4: Memory retrieval alone creates no normal-play sparkle/effect
+	print("    [4/11] Checking memory retrieval alone creates no normal-play sparkles...")
+	moch._sparkle_particles.clear()
+	moch.is_touching = false
+	moch.retrieved_memories_count = 10
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._sparkle_particles.is_empty(), "Regression: Memory retrieval spawned sparkle particles in normal play!")
+	print("    [PASS] Memory retrieval creates zero particles or visual cues in normal play.")
+
+	# Invariant 5: Failed EAT creates no munch/crumb animation
+	print("    [5/11] Checking failed EAT produces no chewing or munch particles...")
+	moch._munch_particles.clear()
+	moch.current_action_verb = "eat"
+	moch.action_status = "rejected_out_of_range"
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Regression: eat_animation_active was true on rejected EAT!")
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.is_empty(), "Regression: Munch crumbs spawned on rejected EAT!")
+	await _save_screenshot("playtest_epistemic_eat_failed.png")
+	print("    [PASS] Failed EAT produces zero chewing bounce or munch crumbs.")
+
+	# Invariant 6: Successful EAT creates munch animation
+	print("    [6/11] Checking successful EAT enables chew bounce and munch particles...")
+	moch.current_action_verb = "eat"
+	moch.action_status = "success"
+	moch._process(0.016)
+	assert(moch.eat_animation_active, "Successful EAT should activate eat animation!")
+	for _i in range(20):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.size() > 0, "Successful EAT failed to produce munch crumbs!")
+	await _save_screenshot("playtest_epistemic_eat_success.png")
+	moch._munch_particles.clear()
+	moch.current_action_verb = "wait"
+	moch.action_status = "success"
+	moch._process(0.016)
+	print("    [PASS] Successful EAT correctly drives chewing and munch particles.")
+
+	# Invariant 7: Rejected PUSH does not show successful push exertion
+	print("    [7/11] Checking rejected PUSH does not show exertion offset...")
+	moch.current_action_verb = "push"
+	moch.action_status = "rejected_not_movable"
+	moch._process(0.016)
+	assert(not moch.push_exertion_active, "Regression: push_exertion_active was true on rejected PUSH!")
+	moch.action_status = "success"
+	moch._process(0.016)
+	assert(moch.push_exertion_active, "Successful PUSH should activate push exertion!")
+	moch.current_action_verb = "wait"
+	moch._process(0.016)
+	print("    [PASS] Push exertion bound strictly to successful physical outcome.")
+
+	# Invariant 8: Touch creates no heart icon
+	print("    [8/11] Checking touch creates no heart icon or affection signal...")
+	moch.is_touching = true
+	moch.last_utterance = ""
+	moch.speech_bubble_visible = false
+	moch._recoil_timer = 0.0
+	moch._process(0.016)
+	assert(moch.active_feedback_kind == "none", "Regression: Touch spawned heart icon or fabricated emotional feedback!")
+	await _save_screenshot("playtest_epistemic_touch_no_heart.png")
+	moch.is_touching = false
+	print("    [PASS] Caretaker touch produces no heart icon or affection signal.")
+
+	# Invariant 9: Hunger creates no object-specific thought bubble
+	print("    [9/11] Checking hunger creates no berry thought bubble...")
+	moch.hunger_level = 0.95
+	moch.current_action_verb = "wait"
+	moch.last_utterance = ""
+	moch.speech_bubble_visible = false
+	moch._recoil_timer = 0.0
+	moch._process(0.016)
+	assert(moch.active_feedback_kind == "none", "Regression: High hunger rendered a red berry thought bubble!")
+	print("    [PASS] Hunger does not fabricate an object-specific thought bubble.")
+
+	# Invariant 10: Curiosity creates no authored thought symbol
+	print("    [10/11] Checking curiosity creates no question mark thought symbol...")
+	moch.hunger_level = 0.0
+	moch.curiosity_level = 0.95
+	moch.current_action_verb = "look"
+	moch.last_utterance = ""
+	moch.speech_bubble_visible = false
+	moch._recoil_timer = 0.0
+	moch._process(0.016)
+	assert(moch.active_feedback_kind == "none", "Regression: Curiosity rendered a question mark thought bubble!")
+	print("    [PASS] Curiosity does not fabricate an authored question mark thought bubble.")
+
+	# Invariant 11: Speech bubble expires after presentation TTL
+	print("    [11/11] Checking speech bubble presentation TTL and expiration...")
+	moch.update_from_state({"last_utterance": "hello world"}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "New utterance should make speech bubble visible!")
+	assert(moch.active_feedback_kind == "speech", "Active feedback should be speech while bubble is visible!")
+	# Advance time past TTL (5.0s)
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble failed to expire after SPEECH_TTL!")
+	assert(moch.active_feedback_kind == "none", "Speech bubble should not be active after expiration!")
+	# Re-receiving identical utterance in subsequent state updates must NOT restart TTL
+	moch.update_from_state({"last_utterance": "hello world"}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Stale identical utterance incorrectly resurrected expired speech bubble!")
+	await _save_screenshot("playtest_epistemic_speech_expired.png")
+	print("    [PASS] Speech bubble expires after presentation TTL without infinite persistence.")
+
+	await _save_screenshot("playtest_epistemic_idle.png")
+	print("    [PASS] All 11 Presentation Epistemic Integrity Invariants verified!")
+
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
 	print("====================================================================")
