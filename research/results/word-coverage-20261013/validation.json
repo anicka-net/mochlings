@@ -1,0 +1,18 @@
+{
+  "passed": 413,
+  "existing_xfail": 4,
+  "seconds": 91.31,
+  "device": "cpu",
+  "threads": 2,
+  "log_sha256": "280839b21bf88b9c3f3a507dbce7a891019ab010484444753478002b4824a03e",
+  "concurrency": "Overlapped non-benchmarked cache preparation and old checkpoint verification; not a performance result.",
+  "initial_attempt": {
+    "status": "Interrupted infrastructure failure; no model-quality conclusion",
+    "log_sha256": "119e56bfe8f3f860c42cc24067e6146408c83ffe99dc37a71d2c95464be01eb5",
+    "direct_loopback_bind": "PermissionError [Errno 1] Operation not permitted",
+    "session": 12392,
+    "owned_pid": 3551063,
+    "termination": "SIGINT ignored, SIGTERM exit143",
+    "replacement_session": 35978
+  }
+}
