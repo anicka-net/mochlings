@@ -1,0 +1,155 @@
+{
+  "cases": [
+    {
+      "seed": 65000,
+      "turn_index": 2,
+      "kind": "clarify",
+      "population": "error"
+    },
+    {
+      "seed": 65006,
+      "turn_index": 4,
+      "kind": "clarify",
+      "population": "positive"
+    },
+    {
+      "seed": 65000,
+      "turn_index": 1,
+      "kind": "greeting",
+      "population": "positive"
+    },
+    {
+      "seed": 65005,
+      "turn_index": 4,
+      "kind": "happened",
+      "population": "error"
+    },
+    {
+      "seed": 65002,
+      "turn_index": 4,
+      "kind": "happened",
+      "population": "positive"
+    },
+    {
+      "seed": 65006,
+      "turn_index": 3,
+      "kind": "hungry",
+      "population": "error"
+    },
+    {
+      "seed": 65000,
+      "turn_index": 4,
+      "kind": "hungry",
+      "population": "positive"
+    },
+    {
+      "seed": 65004,
+      "turn_index": 3,
+      "kind": "need",
+      "population": "positive"
+    },
+    {
+      "seed": 65005,
+      "turn_index": 2,
+      "kind": "see",
+      "population": "error"
+    },
+    {
+      "seed": 65002,
+      "turn_index": 2,
+      "kind": "see",
+      "population": "positive"
+    },
+    {
+      "seed": 65007,
+      "turn_index": 0,
+      "kind": "sleepy",
+      "population": "error"
+    },
+    {
+      "seed": 65001,
+      "turn_index": 2,
+      "kind": "sleepy",
+      "population": "positive"
+    },
+    {
+      "seed": 65003,
+      "turn_index": 1,
+      "kind": "state",
+      "population": "error"
+    },
+    {
+      "seed": 65000,
+      "turn_index": 0,
+      "kind": "state",
+      "population": "positive"
+    },
+    {
+      "seed": 65000,
+      "turn_index": 3,
+      "kind": "thanks",
+      "population": "positive"
+    },
+    {
+      "seed": 65020,
+      "turn_index": 3,
+      "kind": "tried",
+      "population": "error"
+    },
+    {
+      "seed": 65002,
+      "turn_index": 3,
+      "kind": "tried",
+      "population": "positive"
+    },
+    {
+      "seed": 65001,
+      "turn_index": 3,
+      "kind": "why",
+      "population": "error"
+    },
+    {
+      "seed": 65001,
+      "turn_index": 1,
+      "kind": "why",
+      "population": "positive"
+    }
+  ],
+  "substitutions": {
+    "state": "How are you?",
+    "greeting": "Hi!",
+    "clarify": "What about that one?",
+    "thanks": "Thank you!",
+    "hungry": "Are you hungry?",
+    "why": "Why?",
+    "sleepy": "Are you sleepy?",
+    "see": "What do you see here?",
+    "tried": "Have you tried it?",
+    "happened": "What happened?",
+    "need": "What do you want?"
+  },
+  "arms": [
+    "original",
+    "features_only",
+    "text_only",
+    "both_familiar"
+  ],
+  "checkpoint_sha256": "6c2674c2f298edac1925951f17294cd071b3860730111dc3a4b17e3bed0dfdbc",
+  "fixture_sha256": "045c7e202a878d4bfeb8329e02a33c0ac68e5cc5ed90d40f4f555cf316e9f1b6",
+  "archive_sha256": "c0e9136583b12f61689bec408f07ec4d22e14c64368d5c833994d5af60599ff1",
+  "source_sha256": "78eecaa89b0bc1c26b3120cb4ca09a31d7f4ba131f320f65808953fbf35c123b",
+  "input_paths": {
+    "checkpoint": "runs/word-hygiene-20261013/anchored/embedding/candidate.pt",
+    "fixture": "runs/word-hygiene-20261013/development.json",
+    "archive": "runs/word-hygiene-20261013/anchored/embedding/fresh-transcripts.json",
+    "source": "mochi/experiments/terrarium_word_path.py"
+  },
+  "selection": "Prospective deterministic first error and first correct turn perkind byseed/index fromconsumed65000 fixture. Conditionaldiagnosis only; no newheldout/generalization/acceptance claim. All19cases/all4arms retained. Baseline must reproducearchivedoutput exactly before pathassertions. No optimizer, no runtimefix, no reserved calls.",
+  "scope": "Researcher-provided familiar current question fromlegitimatePHRASES train byknownquestionkind; explicitlyoracle diagnostic control, never runtimeintent dictionary or learned-controller input. Prior generatedreplies and previousquestion remainactual archive, groundedobs/memories heldfixed. No layerlocalization.",
+  "prediction": "If features-only rescues more than text-only, current question conditioner is a plausible remediable path. If both_familiar stillfails, previousquestion/history or groundedreadout remain uncontrolled explanations; no largerbudget/model conclusion follows automatically.",
+  "threads": 2,
+  "device": "cpu",
+  "output": "runs/word-path-anchor-20261014/output",
+  "alias_root": "runs/word-path-anchor-20261014/input",
+  "no_promotion": true
+}
