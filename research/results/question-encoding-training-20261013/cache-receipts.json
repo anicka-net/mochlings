@@ -1,0 +1,38 @@
+{
+  "embedding-rehearsal": {
+    "live_loss": 1.0251457691192627,
+    "cached_loss": 1.0251458883285522,
+    "gradient_tensor_count": 8,
+    "loss_and_gradients_match": true,
+    "sha256": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+    "tokens": 37145,
+    "elapsed_since_shared_cache_start": 369.4733873959631
+  },
+  "contextual-rehearsal": {
+    "live_loss": 1.0251457691192627,
+    "cached_loss": 1.0251458883285522,
+    "gradient_tensor_count": 8,
+    "loss_and_gradients_match": true,
+    "sha256": "7f949f0d4ddd43f1bcf1b2092d2ad7228f2aa66097a69cbe79aa2c747c109b5d",
+    "tokens": 37145,
+    "elapsed_since_shared_cache_start": 374.7781241899356
+  },
+  "embedding-contrast": {
+    "live_loss": 0.3909251093864441,
+    "cached_loss": 0.3909250795841217,
+    "gradient_tensor_count": 8,
+    "loss_and_gradients_match": true,
+    "sha256": "614d269322620af35c0328ef659ef192c85c48a5ea9a296611451020ab0fc75b",
+    "tokens": 11885,
+    "elapsed_since_shared_cache_start": 122.25703023094684
+  },
+  "contextual-contrast": {
+    "live_loss": 0.3909251093864441,
+    "cached_loss": 0.3909250795841217,
+    "gradient_tensor_count": 8,
+    "loss_and_gradients_match": true,
+    "sha256": "da39f5a7f6a33bdecd87f8faf5cd037220584765f9f5e61361cb5d15575d1664",
+    "tokens": 11885,
+    "elapsed_since_shared_cache_start": 123.73877501720563
+  }
+}

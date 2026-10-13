@@ -1,0 +1,14 @@
+{
+  "passed": 409,
+  "existing_xfail": 4,
+  "seconds": 68.66,
+  "skipped": 0,
+  "device": "cpu",
+  "interpreter": ".venv/bin/python",
+  "offline": true,
+  "log_sha256": "ec7bfdacc6c5a397771b02f29f9def1210e860ea626ad55cf0aa79b7c4bba18f",
+  "scope": "Fullsuite afterfrozen code; tests overlapped cacheprep, not training/evaluation/CPU benchmarks.",
+  "reserved_evaluated": false,
+  "runtime_changed": false,
+  "promoted": false
+}
