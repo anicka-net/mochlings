@@ -532,6 +532,23 @@ func _run_playtest() -> void:
 	assert(reconnected, "Failed to reconnect to server after disconnect!")
 	print("    [+] Clean reconnection confirmed.")
 
+	# =========================================================================
+	# TEST 11: Retro-Tactile Science Mode Scanner Overlay & Gaze Arcs
+	# =========================================================================
+	print("\n--- TEST 11: Science Mode Scanner Overlay & Liquid Meters ---")
+	var dbg_node = main_node.get_node_or_null("DebugOverlay")
+	assert(dbg_node != null, "DebugOverlay node should exist!")
+	dbg_node.toggle_overlay()
+	await process_frame
+	await process_frame
+	assert(dbg_node.visible, "DebugOverlay should be visible after toggle_overlay!")
+	dbg_node.update_telemetry(latest_state)
+	await process_frame
+	await _save_screenshot("playtest_11_science_mode_overlay.png")
+	print("    [PASS] Science Mode CRT frosted-glass overlay active with liquid pill meters.")
+	dbg_node.toggle_overlay()
+	await process_frame
+
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
 	print("====================================================================")

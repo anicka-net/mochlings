@@ -21,6 +21,12 @@ func _ready() -> void:
 	ui_controller.toggle_debug_requested.connect(_on_toggle_debug)
 	ui_controller.toggle_memory_requested.connect(_on_toggle_memory)
 
+	if debug_overlay and debug_overlay.has_signal("overlay_toggled"):
+		debug_overlay.overlay_toggled.connect(func(active: bool):
+			if terrarium_view and terrarium_view.has_method("set_science_mode"):
+				terrarium_view.set_science_mode(active)
+		)
+
 	# Terrarium interaction signals
 	terrarium_view.command_requested.connect(_send_command)
 
