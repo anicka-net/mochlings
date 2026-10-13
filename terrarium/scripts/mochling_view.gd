@@ -35,6 +35,8 @@ var hunger_level: float = 0.0
 var energy_level: float = 0.5
 var curiosity_level: float = 0.5
 var last_utterance: String = ""
+var last_utterance_seq: int = 0
+var action_event_seq: int = 0
 var retrieved_memories_count: int = 0
 
 # Epistemic integrity & presentation test introspection properties
@@ -44,9 +46,10 @@ var push_exertion_active: bool = false
 var speech_bubble_visible: bool = false
 var active_feedback_kind: String = "none" # "speech", "sleep", "recoil", "none"
 
-# Speech bubble presentation TTL
+# Speech bubble presentation TTL and authoritative event sequence tracking
 var _speech_timer: float = 0.0
-var _prev_backend_utterance: String = ""
+var _last_seen_utterance_seq: int = 0
+var _last_seen_action_seq: int = 0
 const SPEECH_TTL: float = 5.0
 
 # Animation timers and spring state
@@ -378,9 +381,23 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		attended_target_id = str(raw_tid) if (raw_tid != null and str(raw_tid) != "<null>") else ""
 
 	if moch_data.has("action_status"):
+		var has_action_seq_field: bool = moch_data.has("action_event_seq")
+		var incoming_action_seq: int = int(moch_data.get("action_event_seq", 0))
 		var new_status := str(moch_data["action_status"])
-		if (new_status.begins_with("rejected") or new_status in ["rejected", "illegal"]) and action_status != new_status:
-			_recoil_timer = 0.55
+		var is_rejection := (new_status.begins_with("rejected") or new_status in ["rejected", "illegal"])
+
+		if has_action_seq_field:
+			action_event_seq = incoming_action_seq
+			if incoming_action_seq > 0:
+				if incoming_action_seq != _last_seen_action_seq:
+					_last_seen_action_seq = incoming_action_seq
+					if is_rejection:
+						_recoil_timer = 0.55
+			else:
+				_last_seen_action_seq = 0
+		else:
+			if is_rejection and action_status != new_status:
+				_recoil_timer = 0.55
 		action_status = new_status
 
 	if moch_data.has("body"):
@@ -414,21 +431,32 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		if app.has("eye_color"):
 			eye_color = Color(app["eye_color"])
 
-	if moch_data.has("last_utterance") and moch_data["last_utterance"] != null:
-		var raw_ut := str(moch_data["last_utterance"])
-		if raw_ut != "" and raw_ut != "<null>":
-			if raw_ut != _prev_backend_utterance:
-				_prev_backend_utterance = raw_ut
+	var has_seq_field: bool = moch_data.has("last_utterance_seq")
+	var incoming_seq: int = int(moch_data.get("last_utterance_seq", 0))
+	var raw_ut: String = str(moch_data.get("last_utterance", "")) if moch_data.get("last_utterance") != null else ""
+	if raw_ut == "<null>":
+		raw_ut = ""
+
+	if has_seq_field:
+		if incoming_seq > 0 and raw_ut != "":
+			if incoming_seq != _last_seen_utterance_seq:
+				_last_seen_utterance_seq = incoming_seq
+				last_utterance = raw_ut
+				last_utterance_seq = incoming_seq
+				_speech_timer = SPEECH_TTL
+		else:
+			_last_seen_utterance_seq = incoming_seq
+			last_utterance = ""
+			last_utterance_seq = 0
+			_speech_timer = 0.0
+	else:
+		if raw_ut != "":
+			if raw_ut != last_utterance:
 				last_utterance = raw_ut
 				_speech_timer = SPEECH_TTL
 		else:
-			_prev_backend_utterance = ""
 			last_utterance = ""
 			_speech_timer = 0.0
-	else:
-		_prev_backend_utterance = ""
-		last_utterance = ""
-		_speech_timer = 0.0
 
 
 func _check_is_nesting() -> bool:

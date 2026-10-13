@@ -82,6 +82,8 @@ class MochlingStateView:
     motor_mode: str = "stopped"
     motor_route: List[str] = field(default_factory=list)
     last_utterance: Optional[str] = None
+    last_utterance_seq: int = 0
+    action_event_seq: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -120,6 +122,7 @@ class DebugTelemetryView:
     trainable_parameters: int = 0
     last_caretaker_utterance: Optional[str] = None
     last_mochi_utterance: Optional[str] = None
+    last_mochi_utterance_seq: int = 0
     context_token_count: int = 0
     paired_prob_deltas: Optional[Dict[str, float]] = None
 
