@@ -689,9 +689,11 @@ func _run_playtest() -> void:
 	assert(moch.active_feedback_kind == "none", "Regression: Curiosity rendered a question mark thought bubble!")
 	print("    [PASS] Curiosity does not fabricate an authored question mark thought bubble.")
 
-	# Invariant 11: Speech bubble expires after presentation TTL
-	print("    [11/11] Checking speech bubble presentation TTL and expiration...")
-	moch.update_from_state({"last_utterance": "hello world"}, false)
+	# Invariant 11: Speech bubble expires after presentation TTL and keys off event sequence identity
+	print("    [11/11] Checking speech bubble presentation TTL and sequence event identity...")
+	var test_seq1: int = moch._last_seen_utterance_seq + 1
+	var test_seq2: int = test_seq1 + 1
+	moch.update_from_state({"last_utterance": "hello world", "last_utterance_seq": test_seq1}, false)
 	moch._process(0.016)
 	assert(moch.speech_bubble_visible, "New utterance should make speech bubble visible!")
 	assert(moch.active_feedback_kind == "speech", "Active feedback should be speech while bubble is visible!")
@@ -699,12 +701,37 @@ func _run_playtest() -> void:
 	moch._process(5.5)
 	assert(not moch.speech_bubble_visible, "Speech bubble failed to expire after SPEECH_TTL!")
 	assert(moch.active_feedback_kind == "none", "Speech bubble should not be active after expiration!")
-	# Re-receiving identical utterance in subsequent state updates must NOT restart TTL
-	moch.update_from_state({"last_utterance": "hello world"}, false)
+	# Re-receiving identical sequence in subsequent state updates must NOT restart TTL
+	moch.update_from_state({"last_utterance": "hello world", "last_utterance_seq": test_seq1}, false)
 	moch._process(0.016)
-	assert(not moch.speech_bubble_visible, "Stale identical utterance incorrectly resurrected expired speech bubble!")
+	assert(not moch.speech_bubble_visible, "Stale identical sequence incorrectly resurrected expired speech bubble!")
+
+	# Receiving NEW speech event with IDENTICAL text but incremented sequence must restart TTL
+	moch.update_from_state({"last_utterance": "hello world", "last_utterance_seq": test_seq2}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "New speech event with identical text must restart speech bubble TTL!")
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble failed to expire after second SPEECH_TTL!")
+
+	# Failure recoil keys off authoritative action event sequence, not status string equality
+	print("           Checking action failure recoil keys off action_event_seq identity...")
+	var act_seq1: int = moch._last_seen_action_seq + 1
+	var act_seq2: int = act_seq1 + 1
+	moch.update_from_state({"action_status": "rejected_out_of_range", "action_event_seq": act_seq1}, false)
+	assert(moch._recoil_timer > 0.0, "Rejection on action event %d should trigger recoil!" % act_seq1)
+	moch._process(0.6)
+	assert(moch._recoil_timer == 0.0, "Recoil timer should have expired!")
+	# Repeated snapshot with identical action_event_seq must NOT re-trigger recoil
+	moch.update_from_state({"action_status": "rejected_out_of_range", "action_event_seq": act_seq1}, false)
+	assert(moch._recoil_timer == 0.0, "Repeated snapshot with same action_event_seq must not re-trigger recoil!")
+	# New action rejection with IDENTICAL status string but incremented action_event_seq MUST re-trigger recoil
+	moch.update_from_state({"action_status": "rejected_out_of_range", "action_event_seq": act_seq2}, false)
+	assert(moch._recoil_timer > 0.0, "New action event with identical rejection status must trigger fresh recoil!")
+	moch._process(0.6)
+	assert(moch._recoil_timer == 0.0, "Second recoil timer should have expired!")
+
 	await _save_screenshot("playtest_epistemic_speech_expired.png")
-	print("    [PASS] Speech bubble expires after presentation TTL without infinite persistence.")
+	print("    [PASS] Speech and recoil presentation TTL strictly keyed to authoritative event sequence identities.")
 
 	await _save_screenshot("playtest_epistemic_idle.png")
 	print("    [PASS] All 11 Presentation Epistemic Integrity Invariants verified!")
