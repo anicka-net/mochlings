@@ -1,0 +1,8 @@
+{
+  "passed": 412,
+  "existing_xfail": 4,
+  "seconds": 52.38,
+  "device": "cpu",
+  "source": "/tmp/mochi-word-retention-tests.log",
+  "log_sha256": "8392dafc35551938fdb0eb326803eb8126a1454c5d2044b49392c308f2572d32"
+}

@@ -1,0 +1,20 @@
+{
+  "research/results/word-retention-20261013/verify_checkpoints.py": "8a940c601a655ba4a760962c50aa297bbb18bcb6caa1af5aa4dffd842f6faa2c",
+  "research/results/word-retention-20261013/summary.json": "44b3ea376429ab0f3f422c58095216fea57288e8f59adcf23256ac56ff823ea7",
+  "research/results/word-retention-20261013/protection-receipt.json": "61b2725b7651e4bc002a3dba3143670770919cd26341fd95915a559f6739921b",
+  "research/results/word-retention-20261013/checkpoint-verification.json": "dc02b0c91fc9f710f121febb7651045c7f114ac2ff0cb992815dafa25157b306",
+  "research/results/word-retention-20261013/REPORT.md": "d3262b8710efd5b585aedaf061c5a2415b81e29358fe5fa5f52766894def504d",
+  "research/results/word-retention-20261013/validation.json": "0f0591283785d174d6174b52ad714f8b73208888fbf9dea386b5bf37a54549a8",
+  "research/tasks/word-retention-plan-20261013.json": "5cbc5ec753b10c2db98882bdc7ec7f91eb61581d25b369543fc03c869076ae00",
+  "mochi/experiments/terrarium_word_retention.py": "0997f417f7cdaf61a5eb1464a1cb4fd537ed9f24791b21f18c7c74ac4641628b",
+  "runs/word-retention-20261013/plain/embedding/candidate.pt": "50e274498435c674b05e4a592ff366e8b9477232d99eb7834742578077581019",
+  "runs/word-retention-20261013/plain/embedding/training.json": "fa50ba37b2a7f1eeff186957c644ce42017345b34a7398664291589ab89c9072",
+  "runs/word-retention-20261013/plain/embedding/results.json": "e094e375380036b52cb511b93860ab3d30cca90cd9c57518b74b7abf04c81dcd",
+  "runs/word-retention-20261013/plain/embedding/optimizer-final.pt": "7e4f7013789d31509618b8385483e5e0b26d00cdb651fd4c88d7dc2da80127a9",
+  "runs/word-retention-20261013/anchored/embedding/candidate.pt": "2032c27b4a9ff5f55f7eab3ed70f3c69443eb21ed6d8850faa95cd75797788ba",
+  "runs/word-retention-20261013/anchored/embedding/training.json": "9cfb50cf57a3e32ea3c97260811c41e9449e86fb213e5cdf972c8097be91053e",
+  "runs/word-retention-20261013/anchored/embedding/results.json": "0f655edfd02084428369451afd3d734f6a08fa42801712a3fb9a9d118e646a28",
+  "runs/word-retention-20261013/anchored/embedding/optimizer-final.pt": "2d096da081f1b1cfb9d31405014190a91d59c22a4fa1151b112dd2c7ed1e0ce9",
+  "runs/word-retention-20261013/plain/constraint-check.json": "a7f84f57d5b9509f26c98b8222e04c376e7c6af8031113dc6fec16699caf0e87",
+  "runs/word-retention-20261013/anchored/constraint-check.json": "fe012c8b576945bb66d69c2eee7fdd7b93bc3f982350ef78e5cfaad25aaf5b85"
+}
