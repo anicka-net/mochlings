@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://mochlingview01"]
+
+[ext_resource type="Script" path="res://scripts/mochling_view.gd" id="1_moch"]
+
+[node name="MochlingView" type="Node2D"]
+script = ExtResource("1_moch")
