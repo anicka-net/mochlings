@@ -1,14 +1,14 @@
 shader_type canvas_item;
 
-// Turing Reaction-Diffusion Coat Pattern & Dynamic Inner Weather Shader
-// Procedurally generates plush coat spots/stripes and physiological bloom
+// Procedural Wave-Interference Coat Pattern Shader
+// Procedurally generates decorative spot/stripe patterns and touch contact highlights
 
 uniform vec4 base_color : source_color = vec4(1.0, 0.875, 0.827, 1.0);     // Warm pastel peach #FFDFD3
 uniform vec4 accent_color : source_color = vec4(1.0, 0.604, 0.635, 1.0);   // Rose blush #FF9AA2
 uniform float pattern_seed = 42.0;
 uniform float spot_scale = 0.08;
 uniform float pattern_intensity : hint_range(0.0, 1.0) = 0.65;
-uniform float inner_weather_glow : hint_range(0.0, 1.0) = 0.0;             // Warm bloom when social drive satisfied
+uniform float touch_contact_glow : hint_range(0.0, 1.0) = 0.0;             // Subtle decorative highlight during active touch contact
 uniform float fatigue_softness : hint_range(0.0, 1.0) = 0.0;               // Contrast softener when sleepy
 
 uniform vec2 body_center = vec2(0.0, 4.0);
@@ -22,8 +22,8 @@ void vertex() {
 	local_pos = VERTEX;
 }
 
-// Procedural multi-frequency Turing wave interference pattern
-float turing_pattern(vec2 p, float seed) {
+// Procedural multi-frequency planar wave interference pattern
+float procedural_wave_pattern(vec2 p, float seed) {
 	float a1 = seed * 0.137;
 	float a2 = a1 + 1.047; // +60 deg
 	float a3 = a1 + 2.094; // +120 deg
@@ -32,7 +32,7 @@ float turing_pattern(vec2 p, float seed) {
 	vec2 d2 = vec2(cos(a2), sin(a2));
 	vec2 d3 = vec2(cos(a3), sin(a3));
 	
-	// Superposition of planar waves forming hexagonal Turing spots/stripes
+	// Superposition of planar waves forming decorative spots/stripes
 	float w1 = cos(dot(p, d1) * 3.14159);
 	float w2 = cos(dot(p, d2) * 3.14159);
 	float w3 = cos(dot(p, d3) * 3.14159);
@@ -60,9 +60,9 @@ void fragment() {
 	}
 	float alpha = smoothstep(1.02, 0.98, min_dist);
 	
-	// Multi-frequency reaction-diffusion coat spots
+	// Multi-frequency wave pattern coat spots
 	vec2 p = local_pos * spot_scale;
-	float pattern_val = turing_pattern(p, pattern_seed);
+	float pattern_val = procedural_wave_pattern(p, pattern_seed);
 	
 	// Contrast modulation based on fatigue (tired = softer, dreamy contrast)
 	float threshold = 0.15;
@@ -82,10 +82,10 @@ void fragment() {
 		col.rgb = mix(col.rgb, accent_color.rgb * 0.80, belly_grad);
 	}
 	
-	// Inner weather: warm social bloom / satisfaction glow
-	if (inner_weather_glow > 0.01) {
+	// Physical touch contact highlight (ambient surface reflection)
+	if (touch_contact_glow > 0.01) {
 		vec3 bloom_col = vec3(1.0, 0.78, 0.68);
-		col.rgb = mix(col.rgb, bloom_col, inner_weather_glow * 0.35 * (1.0 - rim * 0.4));
+		col.rgb = mix(col.rgb, bloom_col, touch_contact_glow * 0.35 * (1.0 - rim * 0.4));
 	}
 	
 	col.a *= alpha;
