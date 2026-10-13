@@ -1,0 +1,30 @@
+{
+  "status": "Retrospective training-wording audit; historical rows, model and scores preserved.",
+  "author": "Codex authored both new questions; target generator is the existing mechanical body_replies function.",
+  "issue": "These are open degree questions, but hunger/sleepy targets are Yes./No.; they are not suitable supervised question-target pairs.",
+  "questions": [
+    "How hungry are you feeling today?",
+    "How tired are you feeling today?"
+  ],
+  "affected": {
+    "How hungry are you feeling today?": {
+      "current_rows": 64,
+      "previous_question_rows": 8,
+      "full_text_rows": 88,
+      "current_targets": [
+        "No.",
+        "Yes."
+      ]
+    },
+    "How tired are you feeling today?": {
+      "current_rows": 64,
+      "previous_question_rows": 6,
+      "full_text_rows": 89,
+      "current_targets": [
+        "No.",
+        "Yes."
+      ]
+    }
+  },
+  "future_policy": "Remove current/prior/history occurrences from a separate new phase, preserve unaffected snapshots and gold replies; do not alter evaluation questions, targets or matcher."
+}
