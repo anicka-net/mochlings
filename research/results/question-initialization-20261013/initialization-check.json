@@ -1,0 +1,22 @@
+{
+  "only_changed_tensor": [
+    "speech_utterance_conditioner.weight"
+  ],
+  "preserved_word_norm": 11.456550598144531,
+  "neutral_word_norm": 0.0,
+  "all_other_state_tensors_exact": true,
+  "cache_gradient_checks": {
+    "rehearsal": {
+      "live_loss": 0.09109742194414139,
+      "cached_loss": 0.0910974070429802,
+      "gradient_tensor_count": 8,
+      "loss_and_gradients_match": true
+    },
+    "contrast": {
+      "live_loss": 0.034666936844587326,
+      "cached_loss": 0.034666966646909714,
+      "gradient_tensor_count": 8,
+      "loss_and_gradients_match": true
+    }
+  }
+}
