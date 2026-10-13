@@ -1,0 +1,179 @@
+{
+  "parent": "runs/speech-adapter-20261012/readout/candidate.pt",
+  "training_data": "runs/dialogue-intent-contrast-20261011/data/train.json",
+  "contrast_rows": "runs/self-history-contrast-20261012/gold-rows.json",
+  "input_sha256": {
+    "runs/speech-adapter-20261012/readout/candidate.pt": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4",
+    "runs/dialogue-intent-contrast-20261011/data/train.json": "a6cf683a1efaed66840e33604d4991db023dba440373d2aa44f15046ade07413",
+    "runs/self-history-contrast-20261012/gold-rows.json": "bce81052eb66632e06ce6bb5214a879f52b17da3bb32a6e248d9defdd5999370",
+    "runs/dialogue-intent-contrast-20261011/data/reserved.json": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "mochi/experiments/terrarium_speech_adapter.py": "4a7ec033857e6f92d1b94be6a1a6735a612ec14348a14bed0009045250909718",
+    "mochi/experiments/terrarium_self_history.py": "98252bdb6500efb0d4e4455ed5c5ee4107b51ad26ea8f988c9f707478559af75",
+    "mochi/experiments/question_encoding_preflight.py": "57843dcad8f00c89bf9b9569e52f5c45bd6e598e3b748218a28103e7562e2a82",
+    "mochi/experiments/question_reuse_preflight.py": "c8be72ec957ad7a22441844732d97eb26d3eaae171c9f48869427180e6a603d9",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
+    "research/tasks/dialogue-phrase-plan-20261011.json": "6e5087392a3bbc46a030becb36590f84da14c0681b723678edde89b671d2fd81",
+    "research/tasks/dialogue-failure-audit-20261011.json": "1289ea8304e14038481e08691637f7f699b953f9221693349b71ce6342cc6a8f",
+    "research/tasks/dialogue-intent-contrast-plan-20261011.json": "cacb66d8517c6d7ddfeeaa4eb486bf4dfe30b63d7384555547be1b161840220e",
+    "research/tasks/dialogue-word-path-plan-20261011.json": "bcca7750d76fdfd1f786ed46a51a4f934d6af4ba6f3e71caec95e2e3f9f79ff1",
+    "research/tasks/speech-adapter-plan-20261012.json": "1515651782d80d5f7249faf2e200fb18ec3bb69bad6a1e7bc13b15f848d04afd",
+    "research/tasks/history-path-plan-20261012.json": "36f8176bdcd71a6f01ec4d5d50d2314d2f24f05e8eb5c0ad45ab01f570da41e1",
+    "research/tasks/history-position-plan-20261012.json": "9c4e05e0eb689f5f0ac4fcd1ac9cb14e2378a33bee25bee2853061274c3096fe",
+    "research/tasks/self-history-plan-20261012.json": "ed6295d671bd07198d62f0714957467d28c393fbe977abe2e8d8b90ddc15b9af",
+    "research/tasks/self-history-word-probe-20261012.json": "3123e10c57681bfce01a3dba90fad0fe809568c1eebfe71a7da743cacbeaecbe",
+    "research/tasks/question-encoding-preflight-20261012.json": "74705bd3025868981b3c2a35574df345a44c567b03c12297cc88df0fdd3a09a1",
+    "research/tasks/question-reuse-preflight-20261013.json": "c4b489bcf0768ed62ac8ac472e6d41c9f88e44f6b07a3d3e8e48da0e3f23ca24",
+    "/var/tmp/mochlings-dialogue-20261010/broader-data-20261011/plan.json": "c145fa6fdfb74716bd784896592fb6aef8150e8b069a4f8de0581039dae39ece"
+  },
+  "source_sha256": "059fec2312a87a76bb13bdea5af6892367726aea7c38b97ff9b7104291815a51",
+  "prior_phrase_plans": [
+    "research/tasks/dialogue-phrase-plan-20261011.json",
+    "research/tasks/dialogue-failure-audit-20261011.json",
+    "research/tasks/dialogue-intent-contrast-plan-20261011.json",
+    "research/tasks/dialogue-word-path-plan-20261011.json",
+    "research/tasks/speech-adapter-plan-20261012.json",
+    "research/tasks/history-path-plan-20261012.json",
+    "research/tasks/history-position-plan-20261012.json",
+    "research/tasks/self-history-plan-20261012.json",
+    "research/tasks/self-history-word-probe-20261012.json",
+    "research/tasks/question-encoding-preflight-20261012.json",
+    "research/tasks/question-reuse-preflight-20261013.json",
+    "/var/tmp/mochlings-dialogue-20261010/broader-data-20261011/plan.json"
+  ],
+  "development_phrases": {
+    "greeting": [
+      "Good day to you, Mochi!",
+      "Hello there, my little Mochi!"
+    ],
+    "state": [
+      "Tell me your body feeling at present.",
+      "How is your body feeling this time?"
+    ],
+    "hungry": [
+      "Does hunger describe you right now?",
+      "Are you feeling any hunger now?"
+    ],
+    "sleepy": [
+      "Does sleepiness describe you right now?",
+      "Are you feeling any tiredness now?"
+    ],
+    "need": [
+      "Which activity would you pick at this time?",
+      "Tell me the activity you would choose now."
+    ],
+    "see": [
+      "Tell me the shape and color you can observe.",
+      "Describe the color and shape in view."
+    ],
+    "tried": [
+      "Which action have you attempted with this object?",
+      "Describe your attempt with the nearby object."
+    ],
+    "happened": [
+      "How did the object react to your attempt?",
+      "What change did you notice from your action?"
+    ],
+    "why": [
+      "What made you give that answer?",
+      "Give the reason behind your answer."
+    ],
+    "ambiguous": [
+      "Describe the other object I have in mind.",
+      "What do you know about the different one?"
+    ],
+    "thanks": [
+      "Thank you for telling me all that!",
+      "Many thanks for your reply!"
+    ]
+  },
+  "development_seeds": [
+    60000,
+    60001,
+    60002,
+    60003,
+    60004,
+    60005,
+    60006,
+    60007,
+    60008,
+    60009,
+    60010,
+    60011,
+    60012,
+    60013,
+    60014,
+    60015,
+    60016,
+    60017,
+    60018,
+    60019,
+    60020,
+    60021,
+    60022,
+    60023,
+    60024,
+    60025,
+    60026,
+    60027,
+    60028,
+    60029,
+    60030,
+    60031,
+    60032,
+    60033,
+    60034,
+    60035,
+    60036,
+    60037,
+    60038,
+    60039,
+    60040,
+    60041,
+    60042,
+    60043,
+    60044,
+    60045,
+    60046,
+    60047
+  ],
+  "seed": 20261013,
+  "threads": 2,
+  "device": "cpu",
+  "steps": 2048,
+  "batch_rehearsal": 16,
+  "batch_contrast": 16,
+  "wall_seconds_per_arm": 900,
+  "rates": {
+    "speech_readout": 0.0003,
+    "speech_readout_conditioner": 0.003,
+    "speech_body_conditioner": 0.003,
+    "speech_utterance_conditioner": 0.0001
+  },
+  "arms": [
+    "embedding",
+    "contextual"
+  ],
+  "initialization": "Same frozen parent; zero speech_utterance_conditioner in BOTH arms before caches/optimizer. Initial logits/loss identical, eight trainable tensors141632params. Current/readout adaptation differs only in word-feature representation.",
+  "retention_coverage": "All7915 prior training rows, no original/development/reserved evaluation targets added to training. Balanced kind order with shuffled without-replacement cycles ensures every row seen;2737 existing gold-history contrast rows samebotharms. Each arm65536responsepresentations.",
+  "cache_policy": "Shared hidden/sensory/label features computed once under exact frozen paths; word-feature tensors separate. Offline token-keyed memo only for preparing frozen contextual tensors, direct live/context checks with full gradients before/aftertraining. Evaluationoneentryprevious reuse reset at episodes/model change. Current+previous tokens independently capped128, no labels/obs/history inwordfeatures.",
+  "selection": "Finalsteponly; botharms recorded, no interimdev/candidate reselection. Single optimizerseed; failuredoesnot authorize moresteps/model orpromote.",
+  "criteria": {
+    "turn_rate": 0.9,
+    "episode_rate": 0.8,
+    "greeting_rate": 0.95,
+    "every_other_kind": 0.8
+  },
+  "retention": "Original120/120 and24/24; warmHi48/48; cold >=.9 andeachkind>=.8; all frozen/non-speech parameters,28rawlosses,motorcases exact; checkpoint replay exact; CPU measured before any architecture change",
+  "reserved_path": "runs/dialogue-intent-contrast-20261011/data/reserved.json",
+  "reserved_sha256": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e",
+  "reserved_policy": "Hashonly, no reserved scoring orpromotion inexploratorycomparison regardlessgates.",
+  "checkpoint_policy": "Contextual checkpoint metadata question_feature_mode and experimental_loader_required; must load with explicit experimental mode wrapper for replay, normalruntime unchanged. Neithercheckpoint promoted.",
+  "budget_policy": "Anna requests largerbudget considered ifissuespersist. No increase this matchedcomparison; assessfit/optimization/representation/retention separately beforeincreasing. Ordinaryencoding100ms passes withreuse; recovery112ms separate150ms exceptioncandidate, notwholeloopacceptance.",
+  "hypotheses": [
+    "Frozen contextualfeatures improveheldoutquestionwording beyondembeddingmean atsameparametercount/budget",
+    "Morecomplete trainingretentioncoverage can avoidprior115/120regression",
+    "Contextfeatures mayrequire differentoptimization; failure atsinglematchedrate/budget isnotcapacityproof"
+  ]
+}
