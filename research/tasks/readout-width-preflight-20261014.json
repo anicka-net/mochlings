@@ -1,0 +1,24 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "cache": "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt",
+  "width": 128,
+  "seed": 20261014,
+  "edge_tokens": 512,
+  "benchmark_tokens": 128,
+  "warmups": 3,
+  "repeats": 21,
+  "maximum_logit_difference": 0.0001,
+  "maximum_decoder_median_ratio": 1.25,
+  "maximum_added_parameter_bytes": 2097152,
+  "hypothesis": "A wider existing nonlinear joint speech readout may improve language/body/history interaction without a larger language backbone. Numeric optimizer coordinates failed, current-question labels remain accessible to a fixed offline readout, and retention gradients are not strongly anti-aligned in the sampled average. These observations motivate feasibility only; neither fit nor probes prove a width bottleneck. Data coverage and representation quality remain alternatives.",
+  "protocol": "No optimization/evaluation. Expand64\u2192128 all joint speech-conditioning channels; copy old rows/columns, random new incoming rows and zero new output columns. Preserve old flags/trunk/ancestor/action states and RNG. Verify native residual algebra, all first512+last512 cached training-token logits and argmax; interleaved native/expanded CPU decoder benchmarks21 repeats after3warmups,2threads. Stop if any fixed feasibility gate fails.",
+  "claim_boundary": "Function-preserving initialization and decoder CPU/memory feasibility only, not a trained-quality result, retention guarantee or full-episode/laptop benchmark. Additional parameter bytes are exact FP32 tensors, not process RSS. Normal runtime/checkpoint loading unchanged; wider artifacts would need an explicit reviewed experimental loader and a separate prospective training/acceptance protocol. No reserved scoring, model training, GPU, deployment or paid provider call.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e",
+    "mochi/experiments/terrarium_readout_width.py": "59b48ddf99a8f994e07006b3c393bb0f6ad9784733bf23443b27436974222ab9",
+    "tests/test_readout_width.py": "47ac6773720625834ae8258f3e7d768c81a0f16bafce8bb46b1854f74c2cb5d9",
+    "research/results/body-coordinates-20261014/REPORT.md": "c97ba368e192b72bd9cf55ce505a156cd4ee19a3a528568e175ccf7f4fcd900a",
+    "research/results/body-coordinates-20261014/objective-audit.json": "f6fd76e742463a2753dd7dfdfbad87c77d7a2c426e509c8e6a4224ab2baa4635"
+  }
+}
