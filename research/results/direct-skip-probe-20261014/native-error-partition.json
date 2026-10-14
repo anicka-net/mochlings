@@ -1,0 +1,79 @@
+{
+  "clarify": {
+    "total": 16,
+    "complete_correct": 16,
+    "first_token_wrong": 0,
+    "first_token_correct_complete_wrong": 0,
+    "first_token_wrong_complete_correct": 0
+  },
+  "greeting": {
+    "total": 48,
+    "complete_correct": 48,
+    "first_token_wrong": 0,
+    "first_token_correct_complete_wrong": 0,
+    "first_token_wrong_complete_correct": 0
+  },
+  "happened": {
+    "total": 16,
+    "complete_correct": 9,
+    "first_token_wrong": 3,
+    "first_token_correct_complete_wrong": 4,
+    "first_token_wrong_complete_correct": 0
+  },
+  "hungry": {
+    "total": 25,
+    "complete_correct": 14,
+    "first_token_wrong": 11,
+    "first_token_correct_complete_wrong": 0,
+    "first_token_wrong_complete_correct": 0
+  },
+  "need": {
+    "total": 7,
+    "complete_correct": 6,
+    "first_token_wrong": 0,
+    "first_token_correct_complete_wrong": 1,
+    "first_token_wrong_complete_correct": 0
+  },
+  "see": {
+    "total": 16,
+    "complete_correct": 16,
+    "first_token_wrong": 0,
+    "first_token_correct_complete_wrong": 0,
+    "first_token_wrong_complete_correct": 0
+  },
+  "sleepy": {
+    "total": 7,
+    "complete_correct": 7,
+    "first_token_wrong": 0,
+    "first_token_correct_complete_wrong": 0,
+    "first_token_wrong_complete_correct": 0
+  },
+  "state": {
+    "total": 41,
+    "complete_correct": 41,
+    "first_token_wrong": 0,
+    "first_token_correct_complete_wrong": 0,
+    "first_token_wrong_complete_correct": 0
+  },
+  "thanks": {
+    "total": 16,
+    "complete_correct": 16,
+    "first_token_wrong": 0,
+    "first_token_correct_complete_wrong": 0,
+    "first_token_wrong_complete_correct": 0
+  },
+  "tried": {
+    "total": 16,
+    "complete_correct": 14,
+    "first_token_wrong": 1,
+    "first_token_correct_complete_wrong": 1,
+    "first_token_wrong_complete_correct": 0
+  },
+  "why": {
+    "total": 32,
+    "complete_correct": 21,
+    "first_token_wrong": 5,
+    "first_token_correct_complete_wrong": 6,
+    "first_token_wrong_complete_correct": 0
+  }
+}
