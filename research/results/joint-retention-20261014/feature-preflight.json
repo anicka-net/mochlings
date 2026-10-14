@@ -1,0 +1,11 @@
+{
+  "initial_training_token_logits_exact": 1024,
+  "max_logit_difference": 0.0,
+  "preserved_payload_tensors": 54,
+  "all_initial_states_roundtrip_exact": true,
+  "original_initial_replays_exact": 15,
+  "ordinary_loader_rejection": "Incomplete or incompatible speech_body_conditioner keys",
+  "joint_head_buffers_exact": true,
+  "initial_checkpoint_sha256": "0369cd8da5a8fde2418bb84af93779823d03e113e2d4aa98ac41b1e6d87ac643",
+  "scope": "Function-preserving initialization/serialization only; post-training dialogue gates remain necessary."
+}
