@@ -1,0 +1,22 @@
+{
+  "teacher": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "candidate": "runs/body-coordinates-20261014/native/embedding/candidate.pt",
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "rates": {
+    "speech_readout": 3e-05,
+    "speech_readout_conditioner": 0.0003,
+    "speech_body_conditioner": 0.0003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "seed": 20261014,
+  "cohort_size": 32,
+  "scope": "Training-only gradient diagnosis, no updates/heldout inputs. Sample32 remaining native complete-response+EOS errors; match32 unique correct rows on kind+target. Measure CE vs residual-distillation gradients (coefficient1) at fixednative6k versus actualteacher4k. Canonical penalty excluded from this component-specific audit, no total-objective/causality claim. Identical-current-teacher zero-gradient control; allstates exact. Gate wrongcohort mean cosine<=-.3, mediannormratio>=.1, >=16 teacherwrong rows permits separately frozen correct-only-retention trial; no acceptance/promotion follows.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "runs/body-coordinates-20261014/native/embedding/candidate.pt": "e5f87d39c0b40929215709387bdadc44b78ee047af2d7fcad2f4f342d96d11ed",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e",
+    "mochi/experiments/terrarium_error_retention.py": "4efc8a077e0e26fe03f979924fcb72126dca862a6b2779609003d37be1e7dab8",
+    "mochi/experiments/terrarium_readout_retention.py": "2388a904a31dd5663296cb8582f9beb6ce26905979117b13f8c489453bb6a894"
+  }
+}
