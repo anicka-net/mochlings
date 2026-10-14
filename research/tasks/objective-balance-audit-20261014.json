@@ -1,0 +1,31 @@
+{
+  "source_root": "runs/body-coordinates-20261014",
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 3e-05,
+    "speech_readout_conditioner": 0.0003,
+    "speech_body_conditioner": 0.0003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "steps": 2048,
+  "batches": 16,
+  "checkpoints": {
+    "native": "runs/body-coordinates-20261014/native/embedding/candidate.pt",
+    "centered": "runs/body-coordinates-20261014/centered/embedding/candidate.pt"
+  },
+  "protocol": "No optimization. Both complete final endpoints, last16 exact scheduled training batches, unchanged CE+residualMSE1+canonicalMSE1 objective. Average native-coordinate gradient for each term before clipping; report loss, vector norm, cosine of CE versus summed retention, and total norm. All states exact. Training cache inputs only, no development-output selection. Parameter groups exactly match original optimizer.",
+  "claim_boundary": "Descriptive local gradient competition on16 training batches at saved endpoints, not causation of all failures, a quality ceiling or a license to waive retention. A strongly opposing retention gradient would justify considering a separately frozen regularization-scope experiment; absence shifts attention to coverage/representation. No training, runtime changes, reserved calls or promotion.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "runs/body-coordinates-20261014/native/embedding/candidate.pt": "e5f87d39c0b40929215709387bdadc44b78ee047af2d7fcad2f4f342d96d11ed",
+    "runs/body-coordinates-20261014/centered/embedding/candidate.pt": "9e63e639b244a082779510b78d9fdb30c7abf2d6e0cdc08f12755b10b761abcb",
+    "research/results/body-coordinates-20261014/objective_audit.py": "c182281a273a8826515283b193e2cb7d93eff57a4a42b2d966afd34d7440ec61",
+    "runs/body-coordinates-20261014/protection.pt": "1d4a9d0e00cb7d72bab04d714851486115324cbf31a6878c373255b2ba8e4784",
+    "runs/body-coordinates-20261014/schedule.json": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+    "runs/body-coordinates-20261014/contrast-schedule.json": "93af9ce7ad2d203a89845998780d06d9ad7bd8d7dc37f1c6f819ac928f83fbf1",
+    "runs/body-coordinates-20261014/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/body-coordinates-20261014/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/body-coordinates-20261014/embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+    "runs/body-coordinates-20261014/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e"
+  }
+}
