@@ -1,0 +1,89 @@
+{
+  "protection-receipt.json": {
+    "canonical_training_questions": 72,
+    "rank": 144,
+    "width": 1024,
+    "novel_residual_max": 26.41182955645847,
+    "novel_residual_mean": 16.170956894658786,
+    "sha256": "23b222795eb3e8af63c0d48f1f223f1b82c114d7dc3632aa2c0f90c0fa2dcd6b",
+    "scope": "Onlylegitimate PHRASES train questions, separatelycurrent/previous; no original/dev/reserved questions usedforbasis."
+  },
+  "manifest.json": {
+    "plan_sha256": "084e307aa28986e4ece44f467bf9055c5a180b9174875c1377552ae77aa7cdae",
+    "sha256": {
+      "rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+      "contrast-rows.json": "8d27d82006aa9a514a8245963646d71280b0ec05489307f3f66faf45c04db68c",
+      "cache-receipts.json": "3c23d7a3a51701acb5f85292239ba114c74a68a81293a1e68871140193d5dd1b",
+      "schedule.json": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+      "contrast-schedule.json": "69d4e719844b397dfac3a01b32c19a4a43252a26967912336c070b9a0f570126",
+      "embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+      "embedding-contrast-cache.pt": "72599a5321eb1fc602c5672d99ba9c1e88dcd8441b4dc2b7bfa5166343e0408e",
+      "contextual-rehearsal-cache.pt": "7f949f0d4ddd43f1bcf1b2092d2ad7228f2aa66097a69cbe79aa2c747c109b5d",
+      "contextual-contrast-cache.pt": "da39f5a7f6a33bdecd87f8faf5cd037220584765f9f5e61361cb5d15575d1664",
+      "development.json": "68afbf6e7e198cde70afc31078cb4e26666d60e412feeddc5551a6a956fd4fba",
+      "protection.pt": "23b222795eb3e8af63c0d48f1f223f1b82c114d7dc3632aa2c0f90c0fa2dcd6b",
+      "protection-receipt.json": "85242824fbab4c56288bfb13d8a2c0888b48141764ad7ec1c9544d238f20ec28",
+      "semantic-targets.pt": "532bfbc8502e0b8abd05f8c4ac6e09e65e34d9c6d9db0521b452ec546b0734c2",
+      "semantic-targets-receipt.json": "7734820705ca1f8cd39e39f6f5967d9572c98edda1cd183d3b1d5c82b2c51ca0"
+    },
+    "rehearsal_rows": 7915,
+    "contrast_rows": 8098,
+    "raw_input_audit": {
+      "rows": 16013,
+      "unique_inputs": 12600,
+      "same_target_duplicates": 3413
+    },
+    "active_input_audits": {
+      "embedding": {
+        "rows": 16013,
+        "unique_inputs": 12600,
+        "same_target_duplicates": 3413
+      }
+    },
+    "full_training_coverage": true,
+    "new_rows": 5361,
+    "source_new_question_counts": {
+      "greeting": 768,
+      "thanks": 768,
+      "state": 768,
+      "hungry": 768,
+      "sleepy": 768,
+      "need": 768,
+      "why": 258,
+      "ambiguous": 264,
+      "see": 72,
+      "tried": 136,
+      "happened": 136
+    },
+    "excluded_rows": 177,
+    "cache_subset": {
+      "row_order_preserved": true,
+      "source_rows": 8275,
+      "selected_rows": 8098,
+      "whole_response_and_eos_indices": true,
+      "all_four_fields_selected_by_same_token_positions": true
+    }
+  },
+  "semantic-targets-receipt.json": {
+    "unique_training_questions": 306,
+    "noncanonical_questions": 234,
+    "canonical_questions": 72,
+    "feature_shape": [
+      468,
+      1024
+    ],
+    "target_shape": [
+      64,
+      468
+    ],
+    "initial_alignment_mse": 4.355762481689453,
+    "target_sha256": "532bfbc8502e0b8abd05f8c4ac6e09e65e34d9c6d9db0521b452ec546b0734c2",
+    "scope": "Only legitimate training question strings/type annotations, no body/world/answer truth or consumed development rows. Both current and previous words independently. Parent canonical within-type means are frozen targets; no runtime type labels."
+  },
+  "objective-receipt.json": {
+    "retention_coefficient": 1.0,
+    "semantic_coefficient": 0.1,
+    "canonical_mse": 0.016156820580363274,
+    "alignment_mse": 1.1437430381774902
+  }
+}
