@@ -84,6 +84,8 @@ class MochlingStateView:
     last_utterance: Optional[str] = None
     last_utterance_seq: int = 0
     action_event_seq: int = 0
+    timeline_epoch: int = 1
+    presentation_sync: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -150,6 +152,8 @@ class WorldState:
     protocol_version: str = PROTOCOL_VERSION
     habitat_profile: str = "flat_debug"
     topology: Optional[Dict[str, Any]] = None
+    timeline_epoch: int = 1
+    presentation_sync: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -177,6 +181,8 @@ class WorldState:
             protocol_version=str(data.get("protocol_version", PROTOCOL_VERSION)),
             habitat_profile=str(data.get("habitat_profile", "flat_debug")),
             topology=data.get("topology"),
+            timeline_epoch=int(data.get("timeline_epoch", 1)),
+            presentation_sync=bool(data.get("presentation_sync", False)),
         )
 
 
