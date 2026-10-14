@@ -1,0 +1,142 @@
+{
+  "scores": {
+    "fresh": {
+      "full": {
+        "correct": 208,
+        "total": 240,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 9,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 14,
+            "total": 25
+          },
+          "need": {
+            "correct": 6,
+            "total": 7
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 7,
+            "total": 7
+          },
+          "state": {
+            "correct": 41,
+            "total": 41
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 14,
+            "total": 16
+          },
+          "why": {
+            "correct": 21,
+            "total": 32
+          }
+        }
+      },
+      "last_pair": {
+        "correct": 203,
+        "total": 240,
+        "rescues": 8,
+        "harms": 13,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 10,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 15,
+            "total": 25
+          },
+          "need": {
+            "correct": 6,
+            "total": 7
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 7,
+            "total": 7
+          },
+          "state": {
+            "correct": 40,
+            "total": 41
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 9,
+            "total": 16
+          },
+          "why": {
+            "correct": 20,
+            "total": 32
+          }
+        }
+      }
+    },
+    "warm": {
+      "full": {
+        "correct": 48,
+        "total": 48,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          }
+        }
+      },
+      "last_pair": {
+        "correct": 48,
+        "total": 48,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          }
+        }
+      }
+    }
+  },
+  "baseline_replays_exact": 288,
+  "parameters_exact": true,
+  "seconds": 176.209669619333,
+  "protocol_sha256": "3e8d2ccf36db3f8fa39362f8394eb7db14356f75bc6b7626f818cf1ffec543ff",
+  "raw_sha256": "6d790d7208983d985208038c462c308b7d1c58387889f755f203a2ab4e592ac4",
+  "scope": "Conditional context-policy test on consumed data only; archived full-history priors held fixed, not fresh closed-loop acceptance. Truncation changes older text AND current absolute positions, so no history-visibility-only or layer claim. No original retention test here; promising results require separate prospective full-episode/CPU/retention checks before runtime integration. No question-type gating, reserved calls, training or promotion."
+}
