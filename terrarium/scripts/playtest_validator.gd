@@ -615,8 +615,11 @@ func _run_playtest() -> void:
 	# Invariant 5: Failed EAT creates no munch/crumb animation
 	print("    [5/11] Checking failed EAT produces no chewing or munch particles...")
 	moch._munch_particles.clear()
-	moch.current_action_verb = "eat"
-	moch.action_status = "rejected_out_of_range"
+	moch.update_from_state({
+		"action": {"verb": "eat"},
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
 	moch._process(0.016)
 	assert(not moch.eat_animation_active, "Regression: eat_animation_active was true on rejected EAT!")
 	for _i in range(10):
@@ -627,8 +630,11 @@ func _run_playtest() -> void:
 
 	# Invariant 6: Successful EAT creates munch animation
 	print("    [6/11] Checking successful EAT enables chew bounce and munch particles...")
-	moch.current_action_verb = "eat"
-	moch.action_status = "success"
+	moch.update_from_state({
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
 	moch._process(0.016)
 	assert(moch.eat_animation_active, "Successful EAT should activate eat animation!")
 	for _i in range(20):
@@ -636,22 +642,28 @@ func _run_playtest() -> void:
 	assert(moch._munch_particles.size() > 0, "Successful EAT failed to produce munch crumbs!")
 	await _save_screenshot("playtest_epistemic_eat_success.png")
 	moch._munch_particles.clear()
-	moch.current_action_verb = "wait"
-	moch.action_status = "success"
-	moch._process(0.016)
+	moch._process(0.8) # Advance past EAT animation window (0.70s) to verify expiration
+	assert(not moch.eat_animation_active, "Successful EAT animation failed to expire after animation window!")
 	print("    [PASS] Successful EAT correctly drives chewing and munch particles.")
 
 	# Invariant 7: Rejected PUSH does not show successful push exertion
 	print("    [7/11] Checking rejected PUSH does not show exertion offset...")
-	moch.current_action_verb = "push"
-	moch.action_status = "rejected_not_movable"
+	moch.update_from_state({
+		"action": {"verb": "push"},
+		"action_status": "rejected_not_movable",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
 	moch._process(0.016)
 	assert(not moch.push_exertion_active, "Regression: push_exertion_active was true on rejected PUSH!")
-	moch.action_status = "success"
+	moch.update_from_state({
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
 	moch._process(0.016)
 	assert(moch.push_exertion_active, "Successful PUSH should activate push exertion!")
-	moch.current_action_verb = "wait"
-	moch._process(0.016)
+	moch._process(0.6) # Advance past PUSH animation window (0.50s) to verify expiration
+	assert(not moch.push_exertion_active, "Successful PUSH exertion failed to expire after animation window!")
 	print("    [PASS] Push exertion bound strictly to successful physical outcome.")
 
 	# Invariant 8: Touch creates no heart icon
@@ -848,8 +860,116 @@ func _run_playtest() -> void:
 
 	print("    [PASS] All presentation synchronization invariants across load, reset, and reconnect verified.")
 
+	# Invariant 13: One-shot successful EAT and PUSH action presentation keyed strictly to new action events
+	print("    [13/13] Checking successful EAT and PUSH event-driven presentation semantics...")
+
+	# Case A: Historical successful EAT on initial sync
+	moch.reset_presentation_sync()
+	moch._munch_particles.clear()
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 10
+	}, false)
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Case A failed: Historical successful EAT on initial sync activated chewing!")
+	assert(moch._eat_animation_timer == 0.0, "Case A failed: Historical successful EAT started eat timer!")
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.is_empty(), "Case A failed: Historical successful EAT spawned munch particles!")
+	print("           [Sub-check 13A] Historical successful EAT on initial sync does not replay chewing or crumbs.")
+
+	# Case B: New successful EAT after sync
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 11
+	}, false)
+	moch._process(0.016)
+	assert(moch.eat_animation_active, "Case B failed: Genuinely new EAT event failed to activate chewing!")
+	assert(moch._eat_animation_timer > 0.0, "Case B failed: Genuinely new EAT event failed to start eat timer!")
+	for _i in range(20):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.size() > 0, "Case B failed: Munch crumbs failed to spawn during active chewing!")
+	# Wait past animation window (0.70s)
+	moch._process(0.8)
+	assert(not moch.eat_animation_active, "Case B failed: EAT animation failed to expire after animation window!")
+	print("           [Sub-check 13B] New successful EAT after sync activates chewing and cleanly expires.")
+
+	# Case C: Repeated snapshot of same EAT event
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 11
+	}, false)
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Case C failed: Repeated snapshot of expired EAT event resurrected chewing!")
+	assert(moch._eat_animation_timer == 0.0, "Case C failed: Repeated snapshot restarted eat animation timer!")
+	print("           [Sub-check 13C] Repeated snapshot of same EAT event does not restart timer.")
+
+	# Case D: Load older save containing historical EAT success
+	moch._munch_particles.clear()
+	moch.update_from_state({
+		"timeline_epoch": 2,
+		"presentation_sync": true,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 10
+	}, false)
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Case D failed: Loading older save containing EAT success replayed chewing!")
+	assert(moch._eat_animation_timer == 0.0, "Case D failed: Loading older save containing EAT success started eat timer!")
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.is_empty(), "Case D failed: Loading older save spawned munch crumbs!")
+	print("           [Sub-check 13D] Loading older save with historical EAT success produces no chewing or crumbs.")
+
+	# Case E: Historical successful PUSH on sync
+	moch.reset_presentation_sync()
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": 20
+	}, false)
+	moch._process(0.016)
+	assert(not moch.push_exertion_active, "Case E failed: Historical successful PUSH on sync activated push exertion!")
+	assert(moch._push_animation_timer == 0.0, "Case E failed: Historical successful PUSH started push timer!")
+	print("           [Sub-check 13E] Historical successful PUSH on sync does not replay push exertion.")
+
+	# Case F: New successful PUSH after sync
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": 21
+	}, false)
+	moch._process(0.016)
+	assert(moch.push_exertion_active, "Case F failed: New successful PUSH after sync failed to activate push exertion!")
+	assert(moch._push_animation_timer > 0.0, "Case F failed: New successful PUSH failed to start push timer!")
+	moch._process(0.6)
+	assert(not moch.push_exertion_active, "Case F failed: PUSH exertion failed to expire after animation window!")
+	print("           [Sub-check 13F] New successful PUSH after sync activates exertion exactly once.")
+
+	# Case G: Repeated PUSH snapshot
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": 21
+	}, false)
+	moch._process(0.016)
+	assert(not moch.push_exertion_active, "Case G failed: Repeated PUSH snapshot restarted push exertion!")
+	assert(moch._push_animation_timer == 0.0, "Case G failed: Repeated PUSH snapshot restarted timer!")
+	print("           [Sub-check 13G] Repeated PUSH snapshot does not restart animation timer.")
+
+	print("    [PASS] All EAT and PUSH event-driven presentation semantics verified.")
+
 	await _save_screenshot("playtest_epistemic_idle.png")
-	print("    [PASS] All 12 Presentation Epistemic Integrity Invariants verified!")
+	print("    [PASS] All 13 Presentation Epistemic Integrity Invariants verified!")
 
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")

@@ -210,6 +210,16 @@ def test_godot_scripts_epistemic_integrity_rules():
     assert "incoming_seq <" not in mochling_view
     assert "incoming_action_seq <" not in mochling_view
 
+    # 9. One-shot action presentation event timers (never persistent state derivation in _process)
+    assert "_eat_animation_timer" in mochling_view
+    assert "_push_animation_timer" in mochling_view
+    assert "EAT_ANIM_DURATION" in mochling_view
+    assert "PUSH_ANIM_DURATION" in mochling_view
+    assert 'eat_animation_active = (current_action_verb == "eat" and action_status == "success")' not in mochling_view
+    assert 'push_exertion_active = (current_action_verb == "push" and action_status == "success")' not in mochling_view
+    assert "eat_animation_active = (_eat_animation_timer > 0.0)" in mochling_view
+    assert "push_exertion_active = (_push_animation_timer > 0.0)" in mochling_view
+
 
 def test_timeline_epoch_and_presentation_sync_lifecycle(session, tmp_path):
     """Verify timeline_epoch increments monotonically and presentation_sync is ephemeral on reset/load."""
@@ -325,7 +335,7 @@ def test_world_state_protocol_serialization_and_defaults():
 
 
 def test_presentation_synchronization_invariants_simulation():
-    """Exact behavioral simulation of GDScript MochlingView state synchronization across the 10 invariant cases."""
+    """Exact behavioral simulation of GDScript MochlingView state synchronization across speech and action events."""
     class MochlingViewSim:
         def __init__(self):
             self.timeline_epoch = 1
@@ -334,16 +344,38 @@ def test_presentation_synchronization_invariants_simulation():
             self._last_seen_action_seq = 0
             self._speech_timer = 0.0
             self._recoil_timer = 0.0
+            self._eat_animation_timer = 0.0
+            self._push_animation_timer = 0.0
             self.speech_bubble_visible = False
+            self.eat_animation_active = False
+            self.push_exertion_active = False
             self.last_utterance = ""
             self.action_status = "success"
+            self.current_action_verb = "wait"
 
         def reset_presentation_sync(self):
             self._last_seen_timeline_epoch = 0
             self._speech_timer = 0.0
             self._recoil_timer = 0.0
+            self._eat_animation_timer = 0.0
+            self._push_animation_timer = 0.0
             self.speech_bubble_visible = False
+            self.eat_animation_active = False
+            self.push_exertion_active = False
             self.last_utterance = ""
+
+        def process(self, delta: float):
+            if self._recoil_timer > 0.0:
+                self._recoil_timer = max(0.0, self._recoil_timer - delta)
+            if self._eat_animation_timer > 0.0:
+                self._eat_animation_timer = max(0.0, self._eat_animation_timer - delta)
+            self.eat_animation_active = self._eat_animation_timer > 0.0
+            if self._push_animation_timer > 0.0:
+                self._push_animation_timer = max(0.0, self._push_animation_timer - delta)
+            self.push_exertion_active = self._push_animation_timer > 0.0
+            if self._speech_timer > 0.0:
+                self._speech_timer = max(0.0, self._speech_timer - delta)
+            self.speech_bubble_visible = (self._speech_timer > 0.0 and bool(self.last_utterance))
 
         def update_from_state(self, moch_data: dict):
             has_epoch = "timeline_epoch" in moch_data
@@ -354,17 +386,34 @@ def test_presentation_synchronization_invariants_simulation():
             if is_sync:
                 self._last_seen_timeline_epoch = incoming_epoch
                 self.timeline_epoch = incoming_epoch
+                self._speech_timer = 0.0
+                self._recoil_timer = 0.0
+                self._eat_animation_timer = 0.0
+                self._push_animation_timer = 0.0
+                self.speech_bubble_visible = False
+                self.eat_animation_active = False
+                self.push_exertion_active = False
+
+            if "action" in moch_data:
+                self.current_action_verb = str(moch_data["action"].get("verb", "wait"))
 
             if "action_status" in moch_data:
                 has_action_seq_field = "action_event_seq" in moch_data
                 incoming_action_seq = int(moch_data.get("action_event_seq", 0))
                 new_status = str(moch_data["action_status"])
                 is_rejection = new_status.startswith("rejected") or new_status in ("rejected", "illegal")
+                act_verb = self.current_action_verb
+                if "action" in moch_data:
+                    act_verb = str(moch_data["action"].get("verb", self.current_action_verb))
 
                 if is_sync:
                     if has_action_seq_field:
                         self._last_seen_action_seq = incoming_action_seq
                     self._recoil_timer = 0.0
+                    self._eat_animation_timer = 0.0
+                    self._push_animation_timer = 0.0
+                    self.eat_animation_active = False
+                    self.push_exertion_active = False
                     self.action_status = new_status
                 elif has_action_seq_field:
                     if incoming_action_seq > 0:
@@ -372,12 +421,34 @@ def test_presentation_synchronization_invariants_simulation():
                             self._last_seen_action_seq = incoming_action_seq
                             if is_rejection:
                                 self._recoil_timer = 0.55
+                                self._eat_animation_timer = 0.0
+                                self._push_animation_timer = 0.0
+                                self.eat_animation_active = False
+                                self.push_exertion_active = False
+                            elif new_status == "success":
+                                if act_verb == "eat":
+                                    self._eat_animation_timer = 0.70
+                                    self.eat_animation_active = True
+                                elif act_verb == "push":
+                                    self._push_animation_timer = 0.50
+                                    self.push_exertion_active = True
                     else:
                         self._last_seen_action_seq = 0
                     self.action_status = new_status
                 else:
                     if is_rejection and self.action_status != new_status:
                         self._recoil_timer = 0.55
+                        self._eat_animation_timer = 0.0
+                        self._push_animation_timer = 0.0
+                        self.eat_animation_active = False
+                        self.push_exertion_active = False
+                    elif new_status == "success" and self.action_status != new_status:
+                        if act_verb == "eat":
+                            self._eat_animation_timer = 0.70
+                            self.eat_animation_active = True
+                        elif act_verb == "push":
+                            self._push_animation_timer = 0.50
+                            self.push_exertion_active = True
                     self.action_status = new_status
 
             has_seq_field = "last_utterance_seq" in moch_data
@@ -517,5 +588,91 @@ def test_presentation_synchronization_invariants_simulation():
     })
     assert not sim.speech_bubble_visible
     assert sim._speech_timer == 0.0
+
+    # 11. Case A: Historical successful EAT on initial sync does not activate chewing
+    sim_eat = MochlingViewSim()
+    sim_eat.update_from_state({
+        "timeline_epoch": 1,
+        "action": {"verb": "eat"},
+        "action_status": "success",
+        "action_event_seq": 10,
+    })
+    sim_eat.process(0.016)
+    assert not sim_eat.eat_animation_active
+    assert sim_eat._eat_animation_timer == 0.0
+
+    # 12. Case B: New successful EAT after sync activates chewing and expires
+    sim_eat.update_from_state({
+        "timeline_epoch": 1,
+        "action": {"verb": "eat"},
+        "action_status": "success",
+        "action_event_seq": 11,
+    })
+    sim_eat.process(0.016)
+    assert sim_eat.eat_animation_active
+    assert sim_eat._eat_animation_timer > 0.0
+    sim_eat.process(0.8)
+    assert not sim_eat.eat_animation_active
+    assert sim_eat._eat_animation_timer == 0.0
+
+    # 13. Case C: Repeated snapshot of same EAT event does not restart timer
+    sim_eat.update_from_state({
+        "timeline_epoch": 1,
+        "action": {"verb": "eat"},
+        "action_status": "success",
+        "action_event_seq": 11,
+    })
+    sim_eat.process(0.016)
+    assert not sim_eat.eat_animation_active
+    assert sim_eat._eat_animation_timer == 0.0
+
+    # 14. Case D: Load older save containing historical EAT success produces no chewing
+    sim_eat.update_from_state({
+        "timeline_epoch": 2,
+        "presentation_sync": True,
+        "action": {"verb": "eat"},
+        "action_status": "success",
+        "action_event_seq": 10,
+    })
+    sim_eat.process(0.016)
+    assert not sim_eat.eat_animation_active
+    assert sim_eat._eat_animation_timer == 0.0
+
+    # 15. Case E: Historical successful PUSH on sync does not activate push exertion
+    sim_push = MochlingViewSim()
+    sim_push.update_from_state({
+        "timeline_epoch": 1,
+        "action": {"verb": "push"},
+        "action_status": "success",
+        "action_event_seq": 20,
+    })
+    sim_push.process(0.016)
+    assert not sim_push.push_exertion_active
+    assert sim_push._push_animation_timer == 0.0
+
+    # 16. Case F: New successful PUSH after sync activates exertion exactly once and expires
+    sim_push.update_from_state({
+        "timeline_epoch": 1,
+        "action": {"verb": "push"},
+        "action_status": "success",
+        "action_event_seq": 21,
+    })
+    sim_push.process(0.016)
+    assert sim_push.push_exertion_active
+    assert sim_push._push_animation_timer > 0.0
+    sim_push.process(0.6)
+    assert not sim_push.push_exertion_active
+    assert sim_push._push_animation_timer == 0.0
+
+    # 17. Case G: Repeated PUSH snapshot does not restart animation timer
+    sim_push.update_from_state({
+        "timeline_epoch": 1,
+        "action": {"verb": "push"},
+        "action_status": "success",
+        "action_event_seq": 21,
+    })
+    sim_push.process(0.016)
+    assert not sim_push.push_exertion_active
+    assert sim_push._push_animation_timer == 0.0
 
 
