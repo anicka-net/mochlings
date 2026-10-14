@@ -1,0 +1,194 @@
+{
+  "checkpoint": "runs/readout-retention-20261014/word/embedding/candidate.pt",
+  "episodes": "runs/readout-retention-20261014/development.json",
+  "archive": "runs/readout-retention-20261014/word/embedding/fresh-transcripts.json",
+  "seeds": [
+    70000,
+    70001,
+    70002,
+    70003,
+    70004,
+    70005,
+    70006,
+    70007,
+    70008,
+    70009,
+    70010,
+    70011,
+    70012,
+    70013,
+    70014,
+    70015,
+    70016,
+    70017,
+    70018,
+    70019,
+    70020,
+    70021,
+    70022,
+    70023,
+    70024,
+    70025,
+    70026,
+    70027,
+    70028,
+    70029,
+    70030,
+    70031,
+    70032,
+    70033,
+    70034,
+    70035,
+    70036,
+    70037,
+    70038,
+    70039,
+    70040,
+    70041,
+    70042,
+    70043,
+    70044,
+    70045,
+    70046,
+    70047
+  ],
+  "cases": [
+    {
+      "seed": 70002,
+      "turn_index": 2
+    },
+    {
+      "seed": 70002,
+      "turn_index": 4
+    },
+    {
+      "seed": 70005,
+      "turn_index": 2
+    },
+    {
+      "seed": 70005,
+      "turn_index": 4
+    },
+    {
+      "seed": 70008,
+      "turn_index": 1
+    },
+    {
+      "seed": 70008,
+      "turn_index": 4
+    },
+    {
+      "seed": 70011,
+      "turn_index": 1
+    },
+    {
+      "seed": 70011,
+      "turn_index": 3
+    },
+    {
+      "seed": 70014,
+      "turn_index": 1
+    },
+    {
+      "seed": 70014,
+      "turn_index": 3
+    },
+    {
+      "seed": 70017,
+      "turn_index": 1
+    },
+    {
+      "seed": 70017,
+      "turn_index": 4
+    },
+    {
+      "seed": 70020,
+      "turn_index": 1
+    },
+    {
+      "seed": 70020,
+      "turn_index": 3
+    },
+    {
+      "seed": 70023,
+      "turn_index": 2
+    },
+    {
+      "seed": 70023,
+      "turn_index": 4
+    },
+    {
+      "seed": 70026,
+      "turn_index": 2
+    },
+    {
+      "seed": 70026,
+      "turn_index": 4
+    },
+    {
+      "seed": 70029,
+      "turn_index": 1
+    },
+    {
+      "seed": 70029,
+      "turn_index": 3
+    },
+    {
+      "seed": 70032,
+      "turn_index": 1
+    },
+    {
+      "seed": 70032,
+      "turn_index": 3
+    },
+    {
+      "seed": 70035,
+      "turn_index": 2
+    },
+    {
+      "seed": 70035,
+      "turn_index": 4
+    },
+    {
+      "seed": 70038,
+      "turn_index": 2
+    },
+    {
+      "seed": 70038,
+      "turn_index": 4
+    },
+    {
+      "seed": 70041,
+      "turn_index": 1
+    },
+    {
+      "seed": 70041,
+      "turn_index": 4
+    },
+    {
+      "seed": 70044,
+      "turn_index": 1
+    },
+    {
+      "seed": 70044,
+      "turn_index": 4
+    },
+    {
+      "seed": 70047,
+      "turn_index": 2
+    },
+    {
+      "seed": 70047,
+      "turn_index": 4
+    }
+  ],
+  "protocol": "All32 why turns on consumed70000 fixture, regardless correctness. Reproduce archived actual-history baseline exactly before interpretation. Same current/previous questions, observation/memories/physical state; replace all prior replies with source gold targets, retaining faithful segmented context caps. Cold comparator has no prior and expects Why what?, a different task; never score it against a specific explanation. All arms retained; assert identical token streams imply identical output.",
+  "claim_boundary": "Conditional history intervention only; gold priors are oracle controls and never runtime/training data. Reply content, token length and retained context can all change. No fresh acceptance, causal layer localization, or broad exposure-bias claim. Counts stratified by actual immediate/all-prior correctness. No reserved calls or promotion.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/word/embedding/fresh-transcripts.json": "9b3aaaba18ba5bbb7791ff2a939e238fa1ed092a686dac869b467028cb25f916",
+    "runs/readout-retention-20261014/development.json": "5b1ae18d9b247a2e78e7bf4908f8ce8277c603b3a6233975fa81506db118646e",
+    "runs/readout-retention-20261014/word/embedding/candidate.pt": "42ba36b504ea94456bb7894c6d799fde5e53876c7f9b2796a83b46ae9e0164b0",
+    "mochi/experiments/terrarium_why_gold_replay.py": "75a6ec7e7181c77e68a2feb7fd9c9898c5529fbc3383aa4144b65a5e05aa6f9b",
+    "mochi/experiments/terrarium_dialogue_audit.py": "3ed5f55b14c64c9b831a7c930a65f9a26e0fbdfe21a1a4aa78c2e429f274887e"
+  }
+}
