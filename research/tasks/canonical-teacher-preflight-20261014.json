@@ -1,0 +1,18 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "base_contrast_rows": 8098,
+  "minimum_added_gain": 23,
+  "protocol": "Training-only feasibility, no optimization. Rewrite fully retained known query segments to first legitimate canonical PHRASES train question of the SAME annotated type; normalize actual current/previous query feature words consistently. Unknown partial leading segments remain untouched; never recover text truncated before rewrite. All8560 contrasts must pass exact current-suffix proof. Sample all462 added hard examples, plus first base row per current question and per kind/target, independent of model outputs. Compare same frozen parent on unchanged/canonical inputs via full reply+EOS teacher-forced greedy correctness. Labels/observations/memories/sensory held exact; first-token bias disabled. No new development/heldout data.",
+  "gate": "Only consider a later distillation optimization protocol if canonical teacher gains at least23 complete added replies (5 percentage points) and does not lose any complete replies in the selected base subset. This is teacher feasibility, not dialogue acceptance or proof of invariance.",
+  "claim_boundary": "Oracle training-language normalization guided by legitimate training type annotations; never runtime dictionary or evaluator input. Rewriting alters query text and positions while preserving intended type; sample is training support, not generalization. No training, reserved calls, deployment or acceptance claim.",
+  "input_sha256": {
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e",
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "mochi/experiments/terrarium_canonical_teacher.py": "a307fa69d849fd01d679e446f6cc25a0e9c62b5566d4b6e7ed583a79c953454d",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/experiments/terrarium_self_history.py": "98252bdb6500efb0d4e4455ed5c5ee4107b51ad26ea8f988c9f707478559af75"
+  }
+}
