@@ -12,8 +12,16 @@ from mochi.experiments import terrarium_question_encoding as original
 from mochi.experiments import terrarium_self_history as history
 from mochi.experiments.terrarium_repair import write_json
 
-PLAN = Path('research/tasks/word-optimization-plan-20261014.json')
-ROOT = Path('runs/word-optimization-20261014')
+PLAN = Path('research/tasks/word-optimization-v2-plan-20261014.json')
+ROOT = Path('runs/word-optimization-20261014-v2')
+
+
+def load_continuation(plan, reset=False):
+    brain = retention.TerrariumSession(checkpoint_path=plan['starting_candidate'], habitat_profile=retention.TerrariumHabitat.PROFILE_LAYERED_HABITAT).brain
+    payload = torch.load(plan['starting_candidate'], map_location='cpu', weights_only=True)
+    assert torch.equal(brain.speech_utterance_conditioner.weight, payload['speech_utterance_conditioner']['weight'])
+    retention.word_configure(brain, 'readout', plan['rates'])
+    return brain
 
 
 def restore_optimizer(optimizer, state, expected_step, expected_rate):
@@ -53,11 +61,6 @@ def train(plan, arm):
     root = ROOT/arm; initial_step = plan['starting_steps'] if arm=='budget' else 0
     optimizer_init = torch.optim.AdamW.__init__; loaded = False
     state = torch.load(plan['starting_optimizer'], map_location='cpu', weights_only=True) if arm=='budget' else None
-    payload = torch.load(plan['starting_candidate'], map_location='cpu', weights_only=True) if arm=='budget' else None
-    def load_continuation(unused, reset=False):
-        brain = retention.TerrariumSession(checkpoint_path=plan['starting_candidate'], habitat_profile=retention.TerrariumHabitat.PROFILE_LAYERED_HABITAT).brain
-        assert torch.equal(brain.speech_utterance_conditioner.weight, payload['speech_utterance_conditioner']['weight'])
-        return brain
     def initialize(optimizer, *args, **kwargs):
         nonlocal loaded
         optimizer_init(optimizer, *args, **kwargs)
