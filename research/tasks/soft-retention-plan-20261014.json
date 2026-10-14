@@ -98,15 +98,15 @@
       "Hey there, my tiny pal!"
     ],
     "state": [
-      "What feeling does your body have now?",
+      "Tell me the bodily feeling you currently notice.",
       "Please describe your feeling right now."
     ],
     "hungry": [
-      "Are you feeling a need to eat right now?",
+      "Is hunger something you feel at present?",
       "Would a snack help you now?"
     ],
     "sleepy": [
-      "Are you feeling a need to sleep right now?",
+      "Is sleepiness something you feel at present?",
       "Would a rest help you now?"
     ],
     "need": [
@@ -135,7 +135,7 @@
     ],
     "thanks": [
       "Thanks for giving me those replies!",
-      "Thank you for telling me all that."
+      "Thank you for sharing those replies with me."
     ]
   },
   "development_seeds": [
