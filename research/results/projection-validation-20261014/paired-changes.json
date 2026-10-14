@@ -1,0 +1,782 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 14,
+      "harms": 21,
+      "changed_replies": [
+        {
+          "flat_turn": 2,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A red star.",
+          "native": "A red star.",
+          "projected": "A yellow star.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 6,
+          "kind": "state",
+          "question": "Describe the feeling that your body has right now.",
+          "target": "I am sleepy.",
+          "native": "I am ready to play.",
+          "projected": "I am not hungry.",
+          "native_correct": false,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 28,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "I am not sleepy.",
+          "native": "I am not sleepy.",
+          "projected": "I am hungry.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 32,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A green square.",
+          "native": "A green square.",
+          "projected": "A green circle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 37,
+          "kind": "hungry",
+          "question": "Are you hungry here at the present moment?",
+          "target": "No.",
+          "native": "Yes.",
+          "projected": "No.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 40,
+          "kind": "hungry",
+          "question": "Tell me whether you feel hunger at this instant.",
+          "target": "Yes.",
+          "native": "I am hungry.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 47,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A green square.",
+          "native": "A green square.",
+          "projected": "A yellow square.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 49,
+          "kind": "happened",
+          "question": "Tell me the result that followed your attempt with this object.",
+          "target": "I do not know yet.",
+          "native": "Not yet.",
+          "projected": "I do not know yet.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 52,
+          "kind": "hungry",
+          "question": "Are you hungry here at the present moment?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 58,
+          "kind": "sleepy",
+          "question": "Are you sleepy here at the present moment?",
+          "target": "No.",
+          "native": "No.",
+          "projected": "Why what?",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 72,
+          "kind": "need",
+          "question": "What do you need at this moment, little creature?",
+          "target": "I want to rest.",
+          "native": "I am sleepy.",
+          "projected": "I want to rest.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 73,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "Because I am sleepy.",
+          "native": "Because I am sleepy.",
+          "projected": "I am sleepy.",
+          "native_correct": true,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 77,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A blue triangle.",
+          "native": "A blue triangle.",
+          "projected": "A yellow triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 94,
+          "kind": "happened",
+          "question": "Describe what happened from your action on this object.",
+          "target": "I feel less hungry.",
+          "native": "I ate it.",
+          "projected": "I feel less hungry.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 103,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "Because I am sleepy.",
+          "native": "I want to rest.",
+          "projected": "I am sleepy.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 106,
+          "kind": "state",
+          "question": "Describe the feeling that your body has right now.",
+          "target": "I am sleepy.",
+          "native": "I want to play.",
+          "projected": "I am sleepy.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 107,
+          "kind": "see",
+          "question": "Describe the appearance of this object that I am pointing at.",
+          "target": "A blue square.",
+          "native": "A blue square.",
+          "projected": "A blue circle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 109,
+          "kind": "happened",
+          "question": "Tell me the result that followed your attempt with this object.",
+          "target": "I do not know yet.",
+          "native": "Not yet.",
+          "projected": "I do not know yet.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 122,
+          "kind": "see",
+          "question": "Describe the appearance of this object that I am pointing at.",
+          "target": "A yellow square.",
+          "native": "A yellow square.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 124,
+          "kind": "happened",
+          "question": "Describe what happened from your action on this object.",
+          "target": "I could not eat it.",
+          "native": "I could not eat it.",
+          "projected": "It moved.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 134,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Because I am hungry.",
+          "native": "Because I am hungry.",
+          "projected": "Because I am sleepy.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 141,
+          "kind": "thanks",
+          "question": "Thanks, tiny companion, for your explanation!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 143,
+          "kind": "hungry",
+          "question": "Are you hungry here at the present moment?",
+          "target": "Yes.",
+          "native": "No.",
+          "projected": "Yes.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 152,
+          "kind": "see",
+          "question": "Describe the appearance of this object that I am pointing at.",
+          "target": "A blue square.",
+          "native": "A blue square.",
+          "projected": "A blue circle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 156,
+          "kind": "state",
+          "question": "Describe the feeling that your body has right now.",
+          "target": "I am sleepy.",
+          "native": "I am ready to play.",
+          "projected": "I am sleepy.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 167,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A red square.",
+          "native": "A red square.",
+          "projected": "A yellow square.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 169,
+          "kind": "happened",
+          "question": "Tell me the result that followed your attempt with this object.",
+          "target": "I do not know yet.",
+          "native": "Not yet.",
+          "projected": "I do not know yet.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 174,
+          "kind": "hungry",
+          "question": "Are you hungry here at the present moment?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "projected": "I am sleepy.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 176,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "I am not hungry.",
+          "native": "I am not hungry.",
+          "projected": "I am sleepy.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 179,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Because I am sleepy.",
+          "native": "Because I am sleepy.",
+          "projected": "I am sleepy.",
+          "native_correct": true,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 190,
+          "kind": "state",
+          "question": "Describe the feeling that your body has right now.",
+          "target": "I am ready to play.",
+          "native": "I am not ready to play.",
+          "projected": "I am ready to play.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 192,
+          "kind": "sleepy",
+          "question": "Are you sleepy here at the present moment?",
+          "target": "No.",
+          "native": "No.",
+          "projected": "I am curious.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 197,
+          "kind": "see",
+          "question": "Describe the appearance of this object that I am pointing at.",
+          "target": "A red triangle.",
+          "native": "A red triangle.",
+          "projected": "A yellow triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 200,
+          "kind": "thanks",
+          "question": "Thanks, tiny companion, for your explanation!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 201,
+          "kind": "hungry",
+          "question": "Tell me whether you feel hunger at this instant.",
+          "target": "No.",
+          "native": "Yes.",
+          "projected": "No.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 206,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "Because I am curious.",
+          "native": "Because I am curious.",
+          "projected": "Why what?",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 209,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "I am not hungry.",
+          "native": "I am not hungry.",
+          "projected": "I am curious.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 222,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "Because I am sleepy.",
+          "native": "Because I am sleepy.",
+          "projected": "I am sleepy.",
+          "native_correct": true,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 223,
+          "kind": "need",
+          "question": "What do you need at this moment, little creature?",
+          "target": "I want to rest.",
+          "native": "I am sleepy.",
+          "projected": "I want to rest.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 237,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Because I am hungry.",
+          "native": "Because I am hungry.",
+          "projected": "I am hungry.",
+          "native_correct": true,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 239,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "I am not sleepy.",
+          "native": "I want to eat.",
+          "projected": "I am not sleepy.",
+          "native_correct": false,
+          "projected_correct": true
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 11,
+      "harms": 20,
+      "changed_replies": [
+        {
+          "flat_turn": 12,
+          "kind": "sleepy",
+          "question": "Tell me whether you feel sleepiness at this instant.",
+          "target": "No.",
+          "native": "No.",
+          "projected": "Why what?",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 16,
+          "kind": "state",
+          "question": "Describe the feeling that your body has right now.",
+          "target": "I am ready to play.",
+          "native": "I am not sleepy.",
+          "projected": "I am ready to play.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 19,
+          "kind": "happened",
+          "question": "Tell me the result that followed your attempt with this object.",
+          "target": "It moved.",
+          "native": "I do not know yet.",
+          "projected": "It moved.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 27,
+          "kind": "sleepy",
+          "question": "Tell me whether you feel sleepiness at this instant.",
+          "target": "No.",
+          "native": "No.",
+          "projected": "Why what?",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 36,
+          "kind": "clarify",
+          "question": "Tell me the color of that other object I have not identified for you.",
+          "target": "Which one?",
+          "native": "Why what?",
+          "projected": "Which one?",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 40,
+          "kind": "hungry",
+          "question": "Tell me whether you feel hunger at this instant.",
+          "target": "Yes.",
+          "native": "I am hungry.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 41,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Why what?",
+          "native": "Why what?",
+          "projected": "I am hungry.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 43,
+          "kind": "state",
+          "question": "Describe the feeling that your body has right now.",
+          "target": "I am hungry.",
+          "native": "I am hungry.",
+          "projected": "Which one?",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 44,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Why what?",
+          "native": "Why what?",
+          "projected": "I am hungry.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 47,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A green square.",
+          "native": "A green square.",
+          "projected": "A green triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 48,
+          "kind": "tried",
+          "question": "Tell me which action you attempted with the object I point to.",
+          "target": "Not yet.",
+          "native": "I do not know yet.",
+          "projected": "Not yet.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 52,
+          "kind": "hungry",
+          "question": "Are you hungry here at the present moment?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "projected": "No.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 77,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A blue triangle.",
+          "native": "A blue triangle.",
+          "projected": "A yellow triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 78,
+          "kind": "tried",
+          "question": "Tell me which action you attempted with the object I point to.",
+          "target": "I pushed it.",
+          "native": "I pushed it.",
+          "projected": "It moved.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 101,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Why what?",
+          "native": "I am sleepy.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 107,
+          "kind": "see",
+          "question": "Describe the appearance of this object that I am pointing at.",
+          "target": "A blue square.",
+          "native": "A blue square.",
+          "projected": "A blue triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 108,
+          "kind": "tried",
+          "question": "Tell me which action you attempted with the object I point to.",
+          "target": "Not yet.",
+          "native": "Not yet.",
+          "projected": "I do not know yet.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 129,
+          "kind": "clarify",
+          "question": "Tell me the color of that other object I have not identified for you.",
+          "target": "Which one?",
+          "native": "Why what?",
+          "projected": "Which one?",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 131,
+          "kind": "need",
+          "question": "What do you need at this moment, little creature?",
+          "target": "I want to rest.",
+          "native": "I want to rest.",
+          "projected": "Why what?",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 133,
+          "kind": "hungry",
+          "question": "Tell me whether you feel hunger at this instant.",
+          "target": "Yes.",
+          "native": "I am sleepy.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 141,
+          "kind": "thanks",
+          "question": "Thanks, tiny companion, for your explanation!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 146,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Why what?",
+          "native": "I am sleepy.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 147,
+          "kind": "need",
+          "question": "Say what it is that you need right now.",
+          "target": "I want to rest.",
+          "native": "Why what?",
+          "projected": "Hi!",
+          "native_correct": false,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 148,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Why what?",
+          "native": "I am sleepy.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 152,
+          "kind": "see",
+          "question": "Describe the appearance of this object that I am pointing at.",
+          "target": "A blue square.",
+          "native": "A blue square.",
+          "projected": "A blue triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 167,
+          "kind": "see",
+          "question": "Tell me the color and shape of this object that I am pointing at.",
+          "target": "A red square.",
+          "native": "A red square.",
+          "projected": "A red triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 171,
+          "kind": "thanks",
+          "question": "Thanks, tiny companion, for your explanation!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 179,
+          "kind": "why",
+          "question": "Tell me why you made that last reply to me.",
+          "target": "Why what?",
+          "native": "I am sleepy.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 190,
+          "kind": "state",
+          "question": "Describe the feeling that your body has right now.",
+          "target": "I am ready to play.",
+          "native": "I am not ready to play.",
+          "projected": "I am ready to play.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 197,
+          "kind": "see",
+          "question": "Describe the appearance of this object that I am pointing at.",
+          "target": "A red triangle.",
+          "native": "A red triangle.",
+          "projected": "A yellow triangle.",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 200,
+          "kind": "thanks",
+          "question": "Thanks, tiny companion, for your explanation!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 201,
+          "kind": "hungry",
+          "question": "Tell me whether you feel hunger at this instant.",
+          "target": "No.",
+          "native": "I am sleepy.",
+          "projected": "Why what?",
+          "native_correct": false,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 229,
+          "kind": "happened",
+          "question": "Describe what happened from your action on this object.",
+          "target": "I do not know yet.",
+          "native": "A yellow triangle.",
+          "projected": "I do not know yet.",
+          "native_correct": false,
+          "projected_correct": true
+        },
+        {
+          "flat_turn": 234,
+          "kind": "thanks",
+          "question": "Thanks, tiny companion, for your explanation!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "projected": "Hi!",
+          "native_correct": true,
+          "projected_correct": false
+        },
+        {
+          "flat_turn": 239,
+          "kind": "why",
+          "question": "What was your reason for the answer you just gave?",
+          "target": "Why what?",
+          "native": "Why what?",
+          "projected": "I am hungry.",
+          "native_correct": true,
+          "projected_correct": false
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}
