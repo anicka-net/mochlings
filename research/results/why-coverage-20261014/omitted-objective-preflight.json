@@ -1,0 +1,27 @@
+{
+  "native_residual_and_teacher_exact": true,
+  "augmented_live_cache": {
+    "rehearsal": {
+      "first": {
+        "live_loss": 0.02970757894217968,
+        "cached_loss": 0.02970759943127632,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    },
+    "contrast": {
+      "first": {
+        "live_loss": 0.001641691429540515,
+        "cached_loss": 0.0016416915459558368,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "added_tail": {
+        "live_loss": 0.02847784385085106,
+        "cached_loss": 0.028477787971496582,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    }
+  }
+}

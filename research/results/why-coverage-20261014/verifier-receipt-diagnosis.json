@@ -1,0 +1,18 @@
+{
+  "v1_failure": "Posthoc verifier read common base cache receipt before variant loop, but this phase legitimately has different added rows/caches per variant. Training used each own receipt and checked it before optimization.",
+  "correction": "Read receipts inside variant loop and verify each full child manifest. No model, cache, outcome, protocol or threshold changed.",
+  "common_base_contrast_sha256": "72599a5321eb1fc602c5672d99ba9c1e88dcd8441b4dc2b7bfa5166343e0408e",
+  "variants": {
+    "eligible": {
+      "own_receipt": "96e4f7e95ffb5435f553c24556e5a224ea0cd14a4649034f75c7133253681026",
+      "actual": "96e4f7e95ffb5435f553c24556e5a224ea0cd14a4649034f75c7133253681026"
+    },
+    "omitted": {
+      "own_receipt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e",
+      "actual": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e"
+    }
+  },
+  "failed_verifier_sha256": "b50ead49a6846f127bca25d67954cdd6342803dba2a34553b88c2333335c9239",
+  "failure_log_sha256": "73f74c53800db4d01e83dc41b70f0d377a939091cbd336d96846192be6e9baaf",
+  "v2_passed": true
+}
