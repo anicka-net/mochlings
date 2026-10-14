@@ -54,6 +54,12 @@ var timeline_epoch: int = 1
 var _last_seen_timeline_epoch: int = 0
 const SPEECH_TTL: float = 5.0
 
+# Authoritative action-event presentation timers
+var _eat_animation_timer: float = 0.0
+var _push_animation_timer: float = 0.0
+const EAT_ANIM_DURATION: float = 0.70
+const PUSH_ANIM_DURATION: float = 0.50
+
 # Animation timers and spring state
 var _anim_time: float = 0.0
 var _blink_timer: float = 0.0
@@ -129,7 +135,11 @@ func reset_presentation_sync() -> void:
 	_last_seen_timeline_epoch = 0
 	_speech_timer = 0.0
 	_recoil_timer = 0.0
+	_eat_animation_timer = 0.0
+	_push_animation_timer = 0.0
 	speech_bubble_visible = false
+	eat_animation_active = false
+	push_exertion_active = false
 	last_utterance = ""
 
 
@@ -147,14 +157,19 @@ func _process(delta: float) -> void:
 	if _recoil_timer > 0.0:
 		_recoil_timer = maxf(0.0, _recoil_timer - delta)
 
+	# Action-event presentation timers: driven strictly by authoritative event window
+	if _eat_animation_timer > 0.0:
+		_eat_animation_timer = maxf(0.0, _eat_animation_timer - delta)
+	eat_animation_active = (_eat_animation_timer > 0.0)
+
+	if _push_animation_timer > 0.0:
+		_push_animation_timer = maxf(0.0, _push_animation_timer - delta)
+	push_exertion_active = (_push_animation_timer > 0.0)
+
 	# Presentation TTL: speech bubble expires automatically after SPEECH_TTL
 	if _speech_timer > 0.0:
 		_speech_timer = maxf(0.0, _speech_timer - delta)
 	speech_bubble_visible = (_speech_timer > 0.0 and last_utterance != "")
-
-	# Authoritative outcome bindings (never fabricate successful outcome on rejected proposal)
-	eat_animation_active = (current_action_verb == "eat" and action_status == "success")
-	push_exertion_active = (current_action_verb == "push" and action_status == "success")
 
 	# Update active feedback state
 	if speech_bubble_visible:
@@ -378,6 +393,13 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	if is_sync:
 		_last_seen_timeline_epoch = incoming_epoch
 		timeline_epoch = incoming_epoch
+		_speech_timer = 0.0
+		_recoil_timer = 0.0
+		_eat_animation_timer = 0.0
+		_push_animation_timer = 0.0
+		speech_bubble_visible = false
+		eat_animation_active = false
+		push_exertion_active = false
 
 	if moch_data.has("position"):
 		var p: Dictionary = moch_data["position"]
@@ -404,12 +426,20 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		var incoming_action_seq: int = int(moch_data.get("action_event_seq", 0))
 		var new_status := str(moch_data["action_status"])
 		var is_rejection := (new_status.begins_with("rejected") or new_status in ["rejected", "illegal"])
+		var act_verb := current_action_verb
+		if moch_data.has("action"):
+			var act_dict: Dictionary = moch_data["action"]
+			act_verb = str(act_dict.get("verb", current_action_verb))
 
 		if is_sync:
 			if has_action_seq_field:
 				action_event_seq = incoming_action_seq
 				_last_seen_action_seq = incoming_action_seq
 			_recoil_timer = 0.0
+			_eat_animation_timer = 0.0
+			_push_animation_timer = 0.0
+			eat_animation_active = false
+			push_exertion_active = false
 			action_status = new_status
 		elif has_action_seq_field:
 			action_event_seq = incoming_action_seq
@@ -418,12 +448,34 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 					_last_seen_action_seq = incoming_action_seq
 					if is_rejection:
 						_recoil_timer = 0.55
+						_eat_animation_timer = 0.0
+						_push_animation_timer = 0.0
+						eat_animation_active = false
+						push_exertion_active = false
+					elif new_status == "success":
+						if act_verb == "eat":
+							_eat_animation_timer = EAT_ANIM_DURATION
+							eat_animation_active = true
+						elif act_verb == "push":
+							_push_animation_timer = PUSH_ANIM_DURATION
+							push_exertion_active = true
 			else:
 				_last_seen_action_seq = 0
 			action_status = new_status
 		else:
 			if is_rejection and action_status != new_status:
 				_recoil_timer = 0.55
+				_eat_animation_timer = 0.0
+				_push_animation_timer = 0.0
+				eat_animation_active = false
+				push_exertion_active = false
+			elif new_status == "success" and action_status != new_status:
+				if act_verb == "eat":
+					_eat_animation_timer = EAT_ANIM_DURATION
+					eat_animation_active = true
+				elif act_verb == "push":
+					_push_animation_timer = PUSH_ANIM_DURATION
+					push_exertion_active = true
 			action_status = new_status
 
 	if moch_data.has("body"):
