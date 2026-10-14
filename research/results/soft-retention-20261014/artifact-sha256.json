@@ -1,0 +1,15 @@
+{
+  "runs/soft-retention-20261014/baseline/fresh-transcripts.json": "4a6dd2d47dfcfce04ad6800b2ac60341cdb9250d906180c0149ec63ede97bdca",
+  "runs/soft-retention-20261014/baseline/original-transcripts.json": "64641bfa7584e2ddecd570f97afc3661593c499499828fe0deda9965d64b9a02",
+  "runs/soft-retention-20261014/baseline/cold-transcripts.json": "b2a8c551a726215c8363be95c7a8c2294c721e41b87564594b48442253ec1353",
+  "runs/soft-retention-20261014/control/fresh-transcripts.json": "5d5accd427a055d450d5fa31b93fd5c7dc4476041b64f1b10c92fe3cb413af0c",
+  "runs/soft-retention-20261014/control/original-transcripts.json": "9af0d15249c45cdd775c332455a3c2d29495b01c1b02429560bc79e5b98cd5b6",
+  "runs/soft-retention-20261014/control/cold-transcripts.json": "8a26e66ef20480a987f6b4e01f38a77b67ab7b79f718bbaead5cfb96235f0623",
+  "runs/soft-retention-20261014/plain/embedding/fresh-transcripts.json": "baff25836693dad654b232f8f72a95191578f2fc383e0a265f04d2220d4b48ec",
+  "runs/soft-retention-20261014/plain/embedding/original-transcripts.json": "0433c7e0a8673023af00b6c705fd5f9a99eada5015da10ddb0e6ec164c4f3f01",
+  "runs/soft-retention-20261014/plain/embedding/cold-transcripts.json": "ccdfdb55eb33b32a8c623a098749a037068d77ff788e095c4b53fd31bc3aa9bd",
+  "runs/soft-retention-20261014/plain/embedding/candidate.pt": "68562fa85a77d968674c531f2053424e18691a601812d4de030cb73f104aa854",
+  "runs/soft-retention-20261014/plain/embedding/optimizer-final.pt": "e8137c1874511a472371b3f672cd809239d531464ad75177795f8de15041ec00",
+  "runs/soft-retention-20261014/plain/embedding/warm-transcripts.json": "b3877decb8ea4ab81db25d03abc33be7e6077a34ab842e0e28cccead6f4f01c6",
+  "runs/soft-retention-20261014/development.json": "8fc3589e625c90485f6b7736d1d91f45624d59843bdb357664fabbb11f14e553"
+}

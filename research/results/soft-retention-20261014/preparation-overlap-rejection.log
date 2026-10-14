@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_soft_retention.py", line 57, in <module>
+    if __name__=='__main__': main()
+                             ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_soft_retention.py", line 49, in main
+    if args.operation=='prepare': retention.prepare(plan)
+                                  ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_word_retention.py", line 55, in prepare
+    assert not set(strings(plan['development_phrases']))&used
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
