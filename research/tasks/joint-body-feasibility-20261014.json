@@ -1,0 +1,98 @@
+{
+  "training_episodes": "runs/self-history-contrast-20261012/native-train.json",
+  "reference_checkpoint": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "seed": 20261014,
+  "shuffle_seed": 20261014,
+  "threads": 2,
+  "device": "cpu",
+  "wall_seconds": 180,
+  "expected_fixture_sizes": [
+    59,
+    16,
+    576
+  ],
+  "calibration_grid": {
+    "energy": [
+      0.3,
+      0.7
+    ],
+    "hunger": [
+      0.3499,
+      0.3501
+    ],
+    "fatigue": [
+      0.8499,
+      0.8501
+    ],
+    "curiosity": [
+      0.3,
+      0.7
+    ]
+  },
+  "test_grid": {
+    "energy": [
+      0.2,
+      0.5,
+      0.8
+    ],
+    "hunger": [
+      0.15,
+      0.34,
+      0.345,
+      0.349,
+      0.351,
+      0.355,
+      0.36,
+      0.65
+    ],
+    "fatigue": [
+      0.15,
+      0.84,
+      0.845,
+      0.849,
+      0.851,
+      0.855,
+      0.86,
+      0.9
+    ],
+    "curiosity": [
+      0.1,
+      0.5,
+      0.9
+    ]
+  },
+  "optimizer": {
+    "lr": 1.0,
+    "max_iter": 256,
+    "max_eval": 512,
+    "tolerance_grad": 1e-10,
+    "tolerance_change": 1e-12,
+    "history_size": 50,
+    "line_search_fn": "strong_wolfe"
+  },
+  "primary": "independent_calibrated",
+  "oracle_thresholds": [
+    0.35,
+    0.85
+  ],
+  "maximum_shuffle_rate": 0.6,
+  "maximum_single_head_seconds": 0.001,
+  "benchmark_warmups": 200,
+  "benchmark_repeats": 31,
+  "benchmark_batch": 200,
+  "protocol": "Standalone CPU physiological coding only. Offline labels come mechanically from existing body_replies on observable BodyState, hungry/sleepy Yes bits. Native59 unique states; calibration16 declared numeric fixtures, not world/interaction traces. Fixed2x2 full affine4\u21922 versus independent diagonal hunger/fatigue affine (10 vs4 effective parameters), native-only versus native+calibration75. Independent family builds in the known feature assignment; it learns thresholds, not which field matters. Train-only mean/std; zero initialization; unregularized full-batch BCE LBFGS with same fixed iteration/evaluation caps, final endpoints only. One fixed label-shuffle control on primary75 rows. Test576 external numeric vectors all disjoint from training; separately report native-HF pairs with novel energy/curiosity and entirely novel HF pairs. Nine nuisance variants per HF pair, no adaptive fitting. Fold normalization into CPU float32 head; decisions must match float64 on train+test and serialized logits exactly. Original3-class head calibration/contingency and unchanged-reference checks. Microbenchmark isolated tiny primary head only.",
+  "gate": "Primary independent_calibrated chosen before fitting. Require native59 and all576 test joint decisions100%, zero nuisance prediction flips, shuffle test joint<=60%, fold/serialization/old-head preservation pass, median isolated tiny-head call<=1ms. Other arms are controls, not alternative candidate selection. No controller training unless separately frozen after this feasibility gate.",
+  "hypotheses": [
+    "The old dominant-category component collapses hunger while sleepy; a learned question-independent joint body code may preserve both drives cheaply. Its raw numerical channels remain available, so this is not information-absence diagnosis.",
+    "Native-only supervision may leave boundary position underspecified or permit nuisance/cross-drive shortcuts; calibrated versus native and independent versus full inputs distinguish those limitations. Correct feature assignment is an explicit physiology prior, not emergent grounding."
+  ],
+  "claim_boundary": "Explicit supervised coding of defined body-drive rules, not emergent understanding, consciousness, dialogue acceptance, or a localization claim. Labels/thresholds exist only offline; inference sees numerical body fields and learned coefficients, no question/answer labels or hardcoded replies. Calibration/test are synthetic physiological tensors and never mutate simulation/body state. Only small standalone heads train, no speech/controller/backbone weights. No new dialogue fixture, dialogue-heldout or reserved calls, runtime changes, GPU, provider spending or promotion. Passing feasibility does not establish that a controller will use the code or that original dialogue retention survives a later intervention.",
+  "input_sha256": {
+    "runs/self-history-contrast-20261012/native-train.json": "3d9a8d760a6825ece633aa6553969b97de9352641c60dfe7c847446b5ae9cd40",
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "mochi/experiments/terrarium_joint_body.py": "2107cf28ef5a918aea156e6c90bc3ae3810d2df72302dfe3cbd5e1e79d4d7115",
+    "tests/test_joint_body.py": "84d6119bc9fb82fd2d96d36e65e01eff84c9e5f8bf9983bf6bbdc5cd0f0543be",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/core/physiology.py": "4ad7db4b91f4254730495e98a49d194344464028ec245855eae829bb6f4b9a84"
+  }
+}
