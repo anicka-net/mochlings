@@ -1,0 +1,254 @@
+{
+  "scores": {
+    "actual": {
+      "all": {
+        "all": {
+          "correct": 526,
+          "total": 639
+        },
+        "greeting": {
+          "correct": 14,
+          "total": 14
+        },
+        "thanks": {
+          "correct": 14,
+          "total": 14
+        },
+        "state": {
+          "correct": 16,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 14,
+          "total": 14
+        },
+        "sleepy": {
+          "correct": 14,
+          "total": 14
+        },
+        "need": {
+          "correct": 15,
+          "total": 15
+        },
+        "why": {
+          "correct": 366,
+          "total": 479
+        },
+        "clarify": {
+          "correct": 14,
+          "total": 14
+        },
+        "see": {
+          "correct": 25,
+          "total": 25
+        },
+        "tried": {
+          "correct": 17,
+          "total": 17
+        },
+        "happened": {
+          "correct": 17,
+          "total": 17
+        }
+      },
+      "base": {
+        "all": {
+          "correct": 177,
+          "total": 177
+        },
+        "greeting": {
+          "correct": 14,
+          "total": 14
+        },
+        "thanks": {
+          "correct": 14,
+          "total": 14
+        },
+        "state": {
+          "correct": 16,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 14,
+          "total": 14
+        },
+        "sleepy": {
+          "correct": 14,
+          "total": 14
+        },
+        "need": {
+          "correct": 15,
+          "total": 15
+        },
+        "why": {
+          "correct": 17,
+          "total": 17
+        },
+        "clarify": {
+          "correct": 14,
+          "total": 14
+        },
+        "see": {
+          "correct": 25,
+          "total": 25
+        },
+        "tried": {
+          "correct": 17,
+          "total": 17
+        },
+        "happened": {
+          "correct": 17,
+          "total": 17
+        }
+      },
+      "added": {
+        "all": {
+          "correct": 349,
+          "total": 462
+        },
+        "why": {
+          "correct": 349,
+          "total": 462
+        }
+      }
+    },
+    "canonical": {
+      "all": {
+        "all": {
+          "correct": 539,
+          "total": 639
+        },
+        "greeting": {
+          "correct": 14,
+          "total": 14
+        },
+        "thanks": {
+          "correct": 14,
+          "total": 14
+        },
+        "state": {
+          "correct": 16,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 14,
+          "total": 14
+        },
+        "sleepy": {
+          "correct": 13,
+          "total": 14
+        },
+        "need": {
+          "correct": 13,
+          "total": 15
+        },
+        "why": {
+          "correct": 388,
+          "total": 479
+        },
+        "clarify": {
+          "correct": 14,
+          "total": 14
+        },
+        "see": {
+          "correct": 21,
+          "total": 25
+        },
+        "tried": {
+          "correct": 15,
+          "total": 17
+        },
+        "happened": {
+          "correct": 17,
+          "total": 17
+        }
+      },
+      "base": {
+        "all": {
+          "correct": 165,
+          "total": 177
+        },
+        "greeting": {
+          "correct": 14,
+          "total": 14
+        },
+        "thanks": {
+          "correct": 14,
+          "total": 14
+        },
+        "state": {
+          "correct": 16,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 14,
+          "total": 14
+        },
+        "sleepy": {
+          "correct": 13,
+          "total": 14
+        },
+        "need": {
+          "correct": 13,
+          "total": 15
+        },
+        "why": {
+          "correct": 14,
+          "total": 17
+        },
+        "clarify": {
+          "correct": 14,
+          "total": 14
+        },
+        "see": {
+          "correct": 21,
+          "total": 25
+        },
+        "tried": {
+          "correct": 15,
+          "total": 17
+        },
+        "happened": {
+          "correct": 17,
+          "total": 17
+        }
+      },
+      "added": {
+        "all": {
+          "correct": 374,
+          "total": 462
+        },
+        "why": {
+          "correct": 374,
+          "total": 462
+        }
+      }
+    }
+  },
+  "feasibility_gate_passed": false,
+  "sample_rows": 639,
+  "all_contrast_rows_rewritten": 8560,
+  "catalog_questions": 306,
+  "rewritten_segment_counts": {
+    "1": 1410,
+    "2": 1395,
+    "3": 1505,
+    "4": 1445,
+    "5": 1701,
+    "6": 1104
+  },
+  "labels_sensory_exact": true,
+  "all_parameters_exact": true,
+  "raw_teacher_audit": {
+    "rows": 639,
+    "unique_inputs": 136,
+    "same_target_duplicates": 503
+  },
+  "active_teacher_audit": {
+    "rows": 639,
+    "unique_inputs": 136,
+    "same_target_duplicates": 503
+  },
+  "protocol_sha256": "46541182de581e8a932d2d5512bc6382e8e714ff11473bb0d810f51a0fc22664",
+  "scope": "Oracle training-language normalization guided by legitimate training type annotations; never runtime dictionary or evaluator input. Rewriting alters query text and positions while preserving intended type; sample is training support, not generalization. No training, reserved calls, deployment or acceptance claim."
+}
