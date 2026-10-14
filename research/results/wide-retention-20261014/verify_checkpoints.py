@@ -35,12 +35,21 @@ for variant in plan['variants']:
     archived=json.loads((ex.ROOT/arm/'fresh-transcripts.json').read_text())[:3]
     assert [t['generated'] for e in restored for t in e['turns']]==[t['generated'] for e in archived for t in e['turns']]
     preserved=check_payload(plan['parent'],checkpoint,'readout');checks={};scores={}
-    reference=budget.wide_parent(plan,reset=False);added_fit={}
+    reference=budget.wide_parent(plan,reset=False);added_fit={};extra_channel_use={}
     for name in ['rehearsal','contrast']:
         path=ex.ROOT/f'{arm}-{name}-cache.pt';assert sha256_file(path)==receipts[f'{arm}-{name}']['sha256']
         cache=torch.load(path,map_location='cpu',weights_only=True);rows=ex.rows(name)
         indices=response_indices(brain,rows,cache['labels']);scores[name]=fit(brain,cache,rows,indices)
         if name=='contrast':
+            with torch.no_grad():
+                h=cache['hidden'][:128];f=cache['sensory'][:128];u=cache['utterances'][:128]
+                condition=brain.speech_readout_conditioner(f)+brain.speech_body_conditioner[2](brain.speech_body_features(f[:,:4]))+brain.speech_utterance_conditioner(u)
+                active=torch.tanh(brain.speech_readout[0](h)+condition)
+                extra=active[:,64:]@brain.speech_readout[2].weight[:,64:].T
+                old=active[:,:64]@brain.speech_readout[2].weight[:,:64].T+brain.speech_readout[2].bias
+                torch.testing.assert_close(extra+old,budget.readout.residual(brain,brain,h,f,u))
+                extra_channel_use={'tokens':len(h),'new_output_column_norm':float(brain.speech_readout[2].weight[:,64:].norm()),'new_channel_residual_norm':float(extra.norm()),'old_channel_residual_norm':float(old.norm()),'scope':'First128 cached training tokens only; nonzero output contribution demonstrates use, not a causal quality benefit.'}
+
             added=rows[plan['base_contrast_rows']:];positions=torch.cat(indices[plan['base_contrast_rows']:])
             ac={k:v[positions] for k,v in cache.items()};ai=response_indices(brain,added,ac['labels'])
             added_fit={'initial':fit(reference,ac,added,ai),'final':fit(brain,ac,added,ai)}
@@ -61,7 +70,7 @@ for variant in plan['variants']:
     frozen=[name for name,p in brain.named_parameters() if not p.requires_grad]
     assert all(torch.equal(dict(brain.named_parameters())[name],dict(reference.named_parameters())[name]) for name in frozen)
     results[variant]={'optimizer_stage_steps':actual_steps,'optimizer_cpu_only':True,'experimental_loader_verified':True,'training_rows_caches_schedules_exact':True,'all_frozen_parameters_exact':True,'frozen_parameter_count':len(frozen),'candidate_sha256':sha256_file(checkpoint),'serialized_replay_exact':True,'serialized_replay_turns':15,
-        'preserved_tensor_count':len(preserved),'nonempty_cache_gradient_checks':checks,'training_fit':scores,'added_training_fit':added_fit,
+        'preserved_tensor_count':len(preserved),'nonempty_cache_gradient_checks':checks,'extra_channel_use':extra_channel_use,'training_fit':scores,'added_training_fit':added_fit,
         'training_fit_scope':'Post-hoc complete teacher-forced response+EOS; not free-generation/heldout acceptance or candidate selection.'}
 (OUT/'checkpoint-verification.json').write_text(json.dumps(results,indent=2)+'\n')
 print({a:{n:s['all'] for n,s in r['training_fit'].items()} for a,r in results.items()})
