@@ -1,0 +1,81 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 0.0003,
+    "speech_readout_conditioner": 0.003,
+    "speech_body_conditioner": 0.003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "training_rows": [
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json"
+  ],
+  "consumed_test_questions": {
+    "greeting": [
+      "Hello again, my tiny companion!",
+      "Hi there to my little Mochling!"
+    ],
+    "state": [
+      "Describe the feeling in your body at this instant.",
+      "Tell me your current bodily feeling, little one."
+    ],
+    "hungry": [
+      "Are you experiencing hunger at this instant?",
+      "Tell me whether you are hungry at present."
+    ],
+    "sleepy": [
+      "Are you experiencing sleepiness at this instant?",
+      "Tell me whether you are sleepy at present."
+    ],
+    "need": [
+      "Which need do you have at this instant?",
+      "Tell me what you currently need, little one."
+    ],
+    "see": [
+      "Describe the appearance of this indicated object.",
+      "Tell me the shape and color of the object indicated here."
+    ],
+    "tried": [
+      "Describe the action you attempted with this indicated object.",
+      "Tell me which action you just tried on this indicated thing."
+    ],
+    "happened": [
+      "Describe the result of your action on this indicated object.",
+      "Tell me the outcome after your attempt with this indicated thing."
+    ],
+    "why": [
+      "Give the reason for the reply you just made.",
+      "Explain the cause of your immediately preceding reply."
+    ],
+    "ambiguous": [
+      "Describe that other object whose identity I have not given.",
+      "Tell me the appearance of that object I mean but have not identified."
+    ],
+    "thanks": [
+      "Thank you for telling me your reply!",
+      "Thanks for the explanation, tiny companion!"
+    ]
+  },
+  "alpha": 1.0,
+  "shuffle_seeds": [
+    20261014,
+    20261015,
+    20261016,
+    20261017,
+    20261018,
+    20261019,
+    20261020,
+    20261021,
+    20261022,
+    20261023
+  ],
+  "protocol": "306 unique training question strings,11 types; no duplicate string weighting. Current question only; compare512d mean token embeddings and frozen final contextual hidden mean. Each row unit L2 norm, center inputs/onehot targets on training only, dual ridge fixed alpha1.0 and prior intercept. No tuning/selection. Ten label permutations per representation using identical seeds. Training and22 consumed67000 test strings disjoint. No new dialogue scoring.",
+  "claim_boundary": "Offline fixed ridge question-type availability recheck on22 consumed72000 question strings only, after the frozen coordinate comparison scores all endpoints. Same alpha1/train-only centering/one-per-string11types/10labelshuffles as prior67000 diagnostic. No optimizer model changes, runtime classifier, fresh acceptance or proof of decoder use. This discriminates accessible current-question information from complete information absence only; does not localize or exclude representation quality limitations.",
+  "input_sha256": {
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "research/results/body-coordinates-20261014/intent_probe.py": "11fc76aed911520242c413a2bcf458f1127cff2c16d363dcd8f1227986447e79",
+    "research/tasks/body-coordinates-plan-20261014.json": "b26838ae97122cc887e17595b6231eefd5df7004e77625d38740bec6056c293b"
+  }
+}
