@@ -1,0 +1,23 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 3e-05,
+    "speech_readout_conditioner": 0.0003,
+    "speech_body_conditioner": 0.0003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "seed": 20261014,
+  "random_extra_rows": 16,
+  "scope": "No optimizer/updates/heldout input. Recompute exact current+previous numerical wordfeatures and sensoryfields for EVERY7915rehearsal+8560contrast row/allreplytokens. Stop on mismatch. Recompute fullhidden cache for firstrowperquery plus16uniformrandom rows perdataset; hiddenatol1e-6/rtol1e-5,otherfieldsexact. Tests cache correctnessexcluding untestedhiddencases; notmodelcapability/generationacceptance. Data alreadyhashed andsampled-live-cachetested, this rulesout systematicmiddle-onlyfield mismatch before newcurriculumtraining.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "mochi/experiments/terrarium_cache_integrity.py": "954aeed05e32aa016320d1a9d1371902e3c6376b48c8e12c8d389d232c0af6b9",
+    "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e"
+  }
+}
