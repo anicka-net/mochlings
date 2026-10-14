@@ -113,7 +113,7 @@
     "runs/binding-retention-20261014/loader-failure.log": "1f6ed460f26880a3275ff237a876dff23f5b8c4f0aa56913bae4e43ecd275b57",
     "runs/binding-retention-20261014/loader-failure-original-plan.json": "584e0b7e4ffe42a41ab21607e3e6bf1c18f975676dc5ff2cfaac888425338fe8",
     "runs/binding-retention-20261014/loader-failure-source.py": "dc04396012a6bdfb89295aa769bd47fb18f04e705fab8f611f11b3361ff58463",
-    "mochi/experiments/terrarium_skip_gating.py": "d18d1d41fee37446005ca7e48206fa4616ac86bab420a42bc70ae82e229e9b2b",
+    "mochi/experiments/terrarium_skip_gating.py": "623c1273a15a0548ff0e62389e0394c92e8baf6ba0d24d191eef8563675c8fe0",
     "tests/test_skip_gating.py": "090254f24eec3c13aa0a9d7b8740a43a218eb03977376cafd55d1e56e39d53af",
     "research/tasks/binding-retention-plan-20261014.json": "7275b4ff0688cd6237718c6adfa4579e49c49f6e3c7bcd0586018325c91a9f6e",
     "research/tasks/projection-validation-20261014.json": "bb138c95d06891118dd3e0ef64f5a9aaf87399581e732392e4be07db2ff2f66a",
@@ -559,8 +559,9 @@
   "native_candidate": "runs/body-coordinates-20261014/native/embedding/candidate.pt",
   "initial_original_archive": "runs/readout-retention-20261014/readout/embedding/original-transcripts.json",
   "original_fixture": "runs/terrarium-dialogue-data-v5-20261010/development.json",
-  "skip_gating_source_sha256": "d18d1d41fee37446005ca7e48206fa4616ac86bab420a42bc70ae82e229e9b2b",
+  "skip_gating_source_sha256": "623c1273a15a0548ff0e62389e0394c92e8baf6ba0d24d191eef8563675c8fe0",
   "maximum_single_token_seconds": 0.02,
   "maximum_overhead_ratio": 1.2,
-  "cpu_preflight": "Beforeoptimization afterallothermodel/testjobsclose: fixedcached single-token fullspeech_logits,20warmups,7alternatingnative/gatedtimingblocks50calls each,2CPUthreads. Gatedmedian<=.02s andrelativehead-overhead<=1.2 required. Record added133120tensorbytes. Notfullancestorforward/replylatency; fullgenerationbenchmarks stillrunaftertraining. Stopifpreflightfails."
+  "cpu_preflight": "Beforeoptimization afterallothermodel/testjobsclose: fixedcached single-token fullspeech_logits,20warmups,7alternatingnative/gatedtimingblocks50calls each,2CPUthreads. Gatedmedian<=.02s andrelativehead-overhead<=1.2 required. Record added133120tensorbytes. Notfullancestorforward/replylatency; fullgenerationbenchmarks stillrunaftertraining. Stopifpreflightfails.",
+  "preexecution_receipt_amendment": "Before any gating execution: save initial function/state receipt before timing, and save all timing samples before asserting CPU gates. No mathematical model, budgets, data, threshold or measurement change."
 }

@@ -100,6 +100,8 @@ def prepare(plan):
     archive=json.loads(Path(plan['initial_original_archive']).read_text())[:3]
     assert [t['generated'] for e in replay for t in e['turns']]==[t['generated'] for e in archive for t in e['turns']]
     configure(brain,'readout',plan['rates']);assert sum(p.numel() for p in brain.parameters() if p.requires_grad)==174912
+    write_json(ROOT/'feature-preflight.json' ,{'initial_token_logits_exact':1024,'initial_replies_exact':15,'all_states_roundtrip_exact':True,
+        'protected_payload_tensors':len(preserved),'added_trainable_parameters':33280,'trainable_parameters':174912,'ordinary_loader_rejection':rejection})
     import time,statistics
     with torch.no_grad():
         h,f,u=[cache[k][:1] for k in ['hidden','sensory','utterances']]
@@ -111,10 +113,9 @@ def prepare(plan):
                 for _ in range(50):model.speech_logits(h,f,u)
                 timings[name].append((time.perf_counter()-start)/50)
     medians={k:statistics.median(v) for k,v in timings.items()}
-    assert medians['gated']<=plan['maximum_single_token_seconds'] and medians['gated']/medians['native']<=plan['maximum_overhead_ratio']
     write_json(ROOT/'cpu-preflight.json',{'seconds':timings,'medians':medians,'overhead_ratio':medians['gated']/medians['native'],'added_tensor_bytes':33280*4,'device':'cpu','threads':2,'scope':'Single-token full speech_logits from cached hidden/features only; not complete ancestor forward or reply generation.'})
-    write_json(ROOT/'feature-preflight.json' ,{'initial_token_logits_exact':1024,'initial_replies_exact':15,'all_states_roundtrip_exact':True,
-        'protected_payload_tensors':len(preserved),'added_trainable_parameters':33280,'trainable_parameters':174912,'ordinary_loader_rejection':rejection})
+    assert medians['gated']<=plan['maximum_single_token_seconds'] and medians['gated']/medians['native']<=plan['maximum_overhead_ratio']
+
 
 
 def main():
