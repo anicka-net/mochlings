@@ -18,13 +18,17 @@
     "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
     "runs/conditioning-oracle-20261014/results.json": "24213bb3232e077c7d1d203a00a738ba365f391c911679dfa9ed08401e12b0bf",
     "research/tasks/conditioning-oracle-20261014.json": "1c4730a6bdc23a12e2d596fee13c0983cf73bef59747e11ade6b0f1562e16104",
-    "mochi/experiments/terrarium_conditioning_projection.py": "009ee981bc7722ad41bf3605562a29b4cf8fba24f2b9af9e5990672a0f4267e3",
+    "mochi/experiments/terrarium_conditioning_projection.py": "a083bdc01a1946dd2b72f53999813acebb65e5f0297bc61685c30d51f6540e54",
     "tests/test_conditioning_projection.py": "de1bd52634ce390cc9418aec91eb484d33beb8475884a28e06b099eb5a919183",
     "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
     "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
     "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
     "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
     "runs/why-coverage-20261014/omitted/embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
-    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e"
-  }
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e",
+    "runs/conditioning-projection-20261014-row-loader-failure/executed-source.py": "009ee981bc7722ad41bf3605562a29b4cf8fba24f2b9af9e5990672a0f4267e3",
+    "runs/conditioning-projection-20261014-row-loader-failure/protocol.json": "09f4e3d5902394326b236dfa1e322dae926cc0488dd39d85adffc518f637b23f",
+    "runs/conditioning-projection-20261014-row-loader-failure/failed.log": "ab994acd55eb8ea2347925965adb648281c91e21aa1d62972f1d53715c869d8d"
+  },
+  "row_loader_amendment": "Before regression or weight edits, initial motor check rejected raw JSON dict observations. Reuse existing typed history.load_rows decoder for unchanged row files. Failed log/source/plan preserved; no alpha, data, thresholds, targets or mathematical solver change."
 }
