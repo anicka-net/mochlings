@@ -1,0 +1,34 @@
+{
+  "reloaded_counts": {
+    "full_native": {
+      "all": 483,
+      "novel_hf": 348,
+      "nuisance_flips": 28
+    },
+    "full_calibrated": {
+      "all": 540,
+      "novel_hf": 405,
+      "nuisance_flips": 0
+    },
+    "independent_native": {
+      "all": 441,
+      "novel_hf": 306,
+      "nuisance_flips": 0
+    },
+    "independent_calibrated": {
+      "all": 576,
+      "novel_hf": 441,
+      "nuisance_flips": 0
+    },
+    "shuffled_independent_calibrated": {
+      "all": 108,
+      "novel_hf": 90,
+      "nuisance_flips": 0
+    }
+  },
+  "total": 576,
+  "novel_hf_total": 441,
+  "fixture_sha256": "22591c9e43ba0d98857e27b5d541d5363eb1097c0f69791a316ee1bc56fde87e",
+  "folded_decisions_exact": true,
+  "no_optimization_in_verifier": true
+}
