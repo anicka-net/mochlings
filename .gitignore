@@ -40,6 +40,8 @@ saves/
 data/
 *_comparison.json
 !research/results/**
+research/results/**/__pycache__/
+research/results/**/*.py[cod]
 
 # Editor and OS
 .DS_Store
