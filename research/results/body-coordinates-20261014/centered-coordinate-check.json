@@ -1,0 +1,42 @@
+{
+  "native_weights_folded_after_every_step": true,
+  "steps": 2048,
+  "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.6847288012504578,
+    0.4051694869995117,
+    0.7423728704452515,
+    0.5992372632026672,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": [
+    1.0,
+    1.0,
+    1.0,
+    0.017328666523098946,
+    0.01986793614923954,
+    0.02573748677968979,
+    0.023596864193677902,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "variant": "centered",
+  "scope": "Fresh AdamW; centered arm moments/decay are in normalized coordinates, checkpoint weights remain native. Other trainable groups unchanged."
+}

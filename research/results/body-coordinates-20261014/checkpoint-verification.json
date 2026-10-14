@@ -1,0 +1,368 @@
+{
+  "native": {
+    "optimizer_stage_steps": [
+      2048
+    ],
+    "optimizer_cpu_only": true,
+    "coordinate_policy_verified": true,
+    "source_rows_caches_schedules_exact": true,
+    "all_frozen_parameters_exact": true,
+    "frozen_parameter_count": 123,
+    "candidate_sha256": "e5f87d39c0b40929215709387bdadc44b78ee047af2d7fcad2f4f342d96d11ed",
+    "serialized_replay_exact": true,
+    "serialized_replay_turns": 15,
+    "preserved_tensor_count": 54,
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "batch_start": 7896,
+        "history_lengths": [
+          29,
+          50,
+          71,
+          91,
+          12,
+          28,
+          49,
+          70,
+          89,
+          14,
+          32,
+          52
+        ],
+        "live_loss": 0.0007494562887586653,
+        "cached_loss": 0.0007494561723433435,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "contrast": {
+        "batch_start": 8544,
+        "history_lengths": [
+          97,
+          97,
+          97,
+          100,
+          98,
+          56,
+          56,
+          56,
+          57,
+          54,
+          56,
+          54
+        ],
+        "live_loss": 0.002763626864179969,
+        "cached_loss": 0.0027636252343654633,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    },
+    "training_fit": {
+      "rehearsal": {
+        "all": {
+          "correct": 7911,
+          "total": 7915
+        },
+        "hungry": {
+          "correct": 202,
+          "total": 203
+        },
+        "why": {
+          "correct": 617,
+          "total": 620
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "greeting": {
+          "correct": 1839,
+          "total": 1839
+        },
+        "state": {
+          "correct": 1341,
+          "total": 1341
+        },
+        "see": {
+          "correct": 1028,
+          "total": 1028
+        },
+        "tried": {
+          "correct": 684,
+          "total": 684
+        },
+        "happened": {
+          "correct": 684,
+          "total": 684
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 1157,
+          "total": 1157
+        },
+        "need": {
+          "correct": 169,
+          "total": 169
+        }
+      },
+      "contrast": {
+        "all": {
+          "correct": 8410,
+          "total": 8560
+        },
+        "greeting": {
+          "correct": 1207,
+          "total": 1207
+        },
+        "thanks": {
+          "correct": 1144,
+          "total": 1145
+        },
+        "state": {
+          "correct": 1131,
+          "total": 1145
+        },
+        "hungry": {
+          "correct": 1014,
+          "total": 1081
+        },
+        "sleepy": {
+          "correct": 1061,
+          "total": 1081
+        },
+        "need": {
+          "correct": 1140,
+          "total": 1145
+        },
+        "why": {
+          "correct": 804,
+          "total": 847
+        },
+        "clarify": {
+          "correct": 393,
+          "total": 393
+        },
+        "see": {
+          "correct": 108,
+          "total": 108
+        },
+        "tried": {
+          "correct": 204,
+          "total": 204
+        },
+        "happened": {
+          "correct": 204,
+          "total": 204
+        }
+      }
+    },
+    "added_training_fit": {
+      "initial": {
+        "all": {
+          "correct": 349,
+          "total": 462
+        },
+        "why": {
+          "correct": 349,
+          "total": 462
+        }
+      },
+      "final": {
+        "all": {
+          "correct": 424,
+          "total": 462
+        },
+        "why": {
+          "correct": 424,
+          "total": 462
+        }
+      }
+    },
+    "training_fit_scope": "Post-hoc complete teacher-forced response+EOS; not free-generation/heldout acceptance or candidate selection."
+  },
+  "centered": {
+    "optimizer_stage_steps": [
+      2048
+    ],
+    "optimizer_cpu_only": true,
+    "coordinate_policy_verified": true,
+    "source_rows_caches_schedules_exact": true,
+    "all_frozen_parameters_exact": true,
+    "frozen_parameter_count": 123,
+    "candidate_sha256": "9e63e639b244a082779510b78d9fdb30c7abf2d6e0cdc08f12755b10b761abcb",
+    "serialized_replay_exact": true,
+    "serialized_replay_turns": 15,
+    "preserved_tensor_count": 54,
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "batch_start": 7896,
+        "history_lengths": [
+          29,
+          50,
+          71,
+          91,
+          12,
+          28,
+          49,
+          70,
+          89,
+          14,
+          32,
+          52
+        ],
+        "live_loss": 0.0007487948751077056,
+        "cached_loss": 0.0007487948169000447,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "contrast": {
+        "batch_start": 8544,
+        "history_lengths": [
+          97,
+          97,
+          97,
+          100,
+          98,
+          56,
+          56,
+          56,
+          57,
+          54,
+          56,
+          54
+        ],
+        "live_loss": 0.002836918458342552,
+        "cached_loss": 0.0028369200881570578,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    },
+    "training_fit": {
+      "rehearsal": {
+        "all": {
+          "correct": 7910,
+          "total": 7915
+        },
+        "hungry": {
+          "correct": 202,
+          "total": 203
+        },
+        "why": {
+          "correct": 616,
+          "total": 620
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "greeting": {
+          "correct": 1839,
+          "total": 1839
+        },
+        "state": {
+          "correct": 1341,
+          "total": 1341
+        },
+        "see": {
+          "correct": 1028,
+          "total": 1028
+        },
+        "tried": {
+          "correct": 684,
+          "total": 684
+        },
+        "happened": {
+          "correct": 684,
+          "total": 684
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 1157,
+          "total": 1157
+        },
+        "need": {
+          "correct": 169,
+          "total": 169
+        }
+      },
+      "contrast": {
+        "all": {
+          "correct": 8413,
+          "total": 8560
+        },
+        "greeting": {
+          "correct": 1207,
+          "total": 1207
+        },
+        "thanks": {
+          "correct": 1144,
+          "total": 1145
+        },
+        "state": {
+          "correct": 1132,
+          "total": 1145
+        },
+        "hungry": {
+          "correct": 1015,
+          "total": 1081
+        },
+        "sleepy": {
+          "correct": 1062,
+          "total": 1081
+        },
+        "need": {
+          "correct": 1140,
+          "total": 1145
+        },
+        "why": {
+          "correct": 804,
+          "total": 847
+        },
+        "clarify": {
+          "correct": 393,
+          "total": 393
+        },
+        "see": {
+          "correct": 108,
+          "total": 108
+        },
+        "tried": {
+          "correct": 204,
+          "total": 204
+        },
+        "happened": {
+          "correct": 204,
+          "total": 204
+        }
+      }
+    },
+    "added_training_fit": {
+      "initial": {
+        "all": {
+          "correct": 349,
+          "total": 462
+        },
+        "why": {
+          "correct": 349,
+          "total": 462
+        }
+      },
+      "final": {
+        "all": {
+          "correct": 424,
+          "total": 462
+        },
+        "why": {
+          "correct": 424,
+          "total": 462
+        }
+      }
+    },
+    "training_fit_scope": "Post-hoc complete teacher-forced response+EOS; not free-generation/heldout acceptance or candidate selection."
+  }
+}
