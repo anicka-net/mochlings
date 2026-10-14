@@ -1,0 +1,165 @@
+{
+  "counts": {
+    "native": {
+      "correct": 201,
+      "rescues": 0,
+      "harms": 0
+    },
+    "canonical_current": {
+      "correct": 217,
+      "rescues": 28,
+      "harms": 12
+    },
+    "wrong_current": {
+      "correct": 19,
+      "rescues": 1,
+      "harms": 183
+    }
+  },
+  "by_kind": {
+    "native": {
+      "clarify": {
+        "correct": 14,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 4,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 21,
+        "total": 26
+      },
+      "need": {
+        "correct": 6,
+        "total": 9
+      },
+      "see": {
+        "correct": 13,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 7,
+        "total": 8
+      },
+      "state": {
+        "correct": 34,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 15,
+        "total": 16
+      },
+      "tried": {
+        "correct": 14,
+        "total": 16
+      },
+      "why": {
+        "correct": 25,
+        "total": 32
+      }
+    },
+    "canonical_current": {
+      "clarify": {
+        "correct": 16,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 14,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 20,
+        "total": 26
+      },
+      "need": {
+        "correct": 9,
+        "total": 9
+      },
+      "see": {
+        "correct": 14,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 7,
+        "total": 8
+      },
+      "state": {
+        "correct": 35,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 16,
+        "total": 16
+      },
+      "tried": {
+        "correct": 15,
+        "total": 16
+      },
+      "why": {
+        "correct": 23,
+        "total": 32
+      }
+    },
+    "wrong_current": {
+      "clarify": {
+        "correct": 0,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 8,
+        "total": 48
+      },
+      "happened": {
+        "correct": 0,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 2,
+        "total": 26
+      },
+      "need": {
+        "correct": 2,
+        "total": 9
+      },
+      "see": {
+        "correct": 0,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 1,
+        "total": 8
+      },
+      "state": {
+        "correct": 0,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 6,
+        "total": 16
+      },
+      "tried": {
+        "correct": 0,
+        "total": 16
+      },
+      "why": {
+        "correct": 0,
+        "total": 32
+      }
+    }
+  },
+  "all_native_replies_exact": true,
+  "initial_token_contexts_exact": true,
+  "all_model_state_exact": true,
+  "further_feasibility_gate": true,
+  "protocol_sha256": "1c4730a6bdc23a12e2d596fee13c0983cf73bef59747e11ade6b0f1562e16104",
+  "scope": "Explicitly privileged OFFLINE query-type oracle on consumed74000 contexts only. Substitute current512d word features with first canonical training phrase of annotated type; previous512d features and initial native text/history/physical inputs unchanged. Same archived prior replies per turn; conditional complete replies, not newly rolled whole episodes or heldout acceptance. No training, runtime text lookup/routing, answer labels or deployment. Cyclic wrong-type feature control; all native replies must replay exactly. Gate>=12 net turn gains supports a later separately frozen continuous conditioning feasibility experiment, not promotion."
+}
