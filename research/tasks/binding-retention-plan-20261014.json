@@ -105,11 +105,14 @@
     "runs/joint-body-feasibility-20261014/results.json": "58cb16fca58a689956b8bf0a198eb4993288f0e2a5d3221d13f4cac9d36bf90e",
     "runs/joint-body-feasibility-20261014/fixtures.json": "22591c9e43ba0d98857e27b5d541d5363eb1097c0f69791a316ee1bc56fde87e",
     "research/tasks/joint-retention-plan-20261014.json": "70fd513a99000023409f6320a0addf208abd5d2179de9dcf607a67da80d8588f",
-    "mochi/experiments/terrarium_binding_retention.py": "dc04396012a6bdfb89295aa769bd47fb18f04e705fab8f611f11b3361ff58463",
-    "tests/test_binding.py": "42c9826f7479d11643e92de77d007604f3fc8cdbffc0a7839011c1d3928c7f9c",
+    "mochi/experiments/terrarium_binding_retention.py": "30d753a17463831b025dfd7e2a1d6b4259b77d8c13e128b60c9baebdcaa4ce5b",
+    "tests/test_binding.py": "b2fff78503597cc7de54a5a4484972beb4568c4f040cef73058aae407c5d6183",
     "mochi/experiments/terrarium_width_recovery.py": "85eb1391a22fb854ce81c390ba887a547eabcc3fc895c35de1a58d4ae2c97ad3",
     "research/tasks/language-readout-20261014.json": "d9b85bc3fb08ccf95f62584606ccfee2c3f3e8c8437ceb771d2e1578ca5cc9e6",
-    "research/results/language-readout-20261014/intent-probe.json": "cd3cc370dbcf504c734b89872be5343f65f60f7add4edda4ed5dc0461a6fe6ca"
+    "research/results/language-readout-20261014/intent-probe.json": "cd3cc370dbcf504c734b89872be5343f65f60f7add4edda4ed5dc0461a6fe6ca",
+    "runs/binding-retention-20261014/loader-failure.log": "1f6ed460f26880a3275ff237a876dff23f5b8c4f0aa56913bae4e43ecd275b57",
+    "runs/binding-retention-20261014/loader-failure-original-plan.json": "584e0b7e4ffe42a41ab21607e3e6bf1c18f975676dc5ff2cfaac888425338fe8",
+    "runs/binding-retention-20261014/loader-failure-source.py": "dc04396012a6bdfb89295aa769bd47fb18f04e705fab8f611f11b3361ff58463"
   },
   "source_sha256": "059fec2312a87a76bb13bdea5af6892367726aea7c38b97ff9b7104291815a51",
   "prior_phrase_plans": [
@@ -546,6 +549,7 @@
   "native_candidate": "runs/body-coordinates-20261014/native/embedding/candidate.pt",
   "initial_original_archive": "runs/readout-retention-20261014/readout/embedding/original-transcripts.json",
   "original_fixture": "runs/terrarium-dialogue-data-v5-20261010/development.json",
-  "binding_source_sha256": "dc04396012a6bdfb89295aa769bd47fb18f04e705fab8f611f11b3361ff58463",
-  "binding_formula": "world=sensory_condition(f)+body_condition(bodyfeatures);words=utterance_condition(u);condition=world+words+gate*LN(world)*LN(words). Existing h/readout/vocabulary unchanged; gate64 starts0; teacher gate0 frozen. No question type, string lookup, task label or privileged simulator field at inference."
+  "binding_source_sha256": "30d753a17463831b025dfd7e2a1d6b4259b77d8c13e128b60c9baebdcaa4ce5b",
+  "binding_formula": "world=sensory_condition(f)+body_condition(bodyfeatures);words=utterance_condition(u);condition=world+words+gate*LN(world)*LN(words). Existing h/readout/vocabulary unchanged; gate64 starts0; teacher gate0 frozen. No question type, string lookup, task label or privileged simulator field at inference.",
+  "preupdate_loader_amendment": "Initial training invocation failed before brain construction/optimizer creation: global configure patched before native parent installedgate. Temporarily restore native configuration only during native construction. No numerical trial inputs, initialization, budgets, selection or thresholds change. Preserve initial source/plan/log and emptyfailedoutput. Focused regression and renewed train-wrapper preflight required before updates."
 }
