@@ -1,0 +1,251 @@
+{
+  "parent": {
+    "results": {
+      "fresh": {
+        "turn_rate": 0.7,
+        "episode_rate": 0.14583333333333334,
+        "by_kind": {
+          "clarify": 0.0,
+          "greeting": 1.0,
+          "happened": 0.875,
+          "hungry": 0.34782608695652173,
+          "need": 1.0,
+          "see": 0.5625,
+          "sleepy": 0.7777777777777778,
+          "state": 0.8837209302325582,
+          "thanks": 1.0,
+          "tried": 0.375,
+          "why": 0.53125
+        },
+        "mean_turn_seconds": 0.21924396985171674
+      },
+      "original": {
+        "turn_rate": 1.0,
+        "episode_rate": 1.0,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.1870003947018025
+      },
+      "cold": {
+        "turn_rate": 0.7,
+        "episode_rate": 0.7,
+        "by_kind": {
+          "clarify": 0.0,
+          "greeting": 1.0,
+          "happened": 0.75,
+          "hungry": 0.6086956521739131,
+          "need": 0.8,
+          "see": 0.375,
+          "sleepy": 0.7777777777777778,
+          "state": 0.9302325581395349,
+          "thanks": 1.0,
+          "tried": 0.375,
+          "why": 0.46875
+        },
+        "mean_turn_seconds": 0.13943748403689823
+      },
+      "warm_hi_correct": 46,
+      "reserved_evaluated": false
+    },
+    "fresh": {
+      "correct": 168,
+      "total": 240,
+      "episodes_correct": 7,
+      "episodes_total": 48
+    },
+    "original": {
+      "correct": 120,
+      "total": 120,
+      "episodes_correct": 24,
+      "episodes_total": 24
+    },
+    "cold": {
+      "correct": 168,
+      "total": 240,
+      "episodes_correct": 168,
+      "episodes_total": 240
+    }
+  },
+  "broader": {
+    "results": {
+      "fresh": {
+        "turn_rate": 0.8458333333333333,
+        "episode_rate": 0.375,
+        "by_kind": {
+          "clarify": 0.5,
+          "greeting": 1.0,
+          "happened": 0.8125,
+          "hungry": 0.782608695652174,
+          "need": 1.0,
+          "see": 0.625,
+          "sleepy": 0.8888888888888888,
+          "state": 0.9534883720930233,
+          "thanks": 1.0,
+          "tried": 0.9375,
+          "why": 0.65625
+        },
+        "mean_turn_seconds": 0.21259266331908294
+      },
+      "original": {
+        "turn_rate": 1.0,
+        "episode_rate": 1.0,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.18704005918310335
+      },
+      "cold": {
+        "turn_rate": 0.8291666666666667,
+        "episode_rate": 0.8291666666666667,
+        "by_kind": {
+          "clarify": 0.6875,
+          "greeting": 1.0,
+          "happened": 0.8125,
+          "hungry": 0.8695652173913043,
+          "need": 1.0,
+          "see": 0.5625,
+          "sleepy": 0.8888888888888888,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 0.625,
+          "why": 0.5
+        },
+        "mean_turn_seconds": 0.13689232764299958
+      },
+      "warm_hi_correct": 47,
+      "reserved_evaluated": false
+    },
+    "fresh": {
+      "correct": 203,
+      "total": 240,
+      "episodes_correct": 18,
+      "episodes_total": 48
+    },
+    "original": {
+      "correct": 120,
+      "total": 120,
+      "episodes_correct": 24,
+      "episodes_total": 24
+    },
+    "cold": {
+      "correct": 199,
+      "total": 240,
+      "episodes_correct": 199,
+      "episodes_total": 240
+    }
+  },
+  "corrected": {
+    "results": {
+      "fresh": {
+        "turn_rate": 0.8416666666666667,
+        "episode_rate": 0.3541666666666667,
+        "by_kind": {
+          "clarify": 0.5,
+          "greeting": 1.0,
+          "happened": 0.8125,
+          "hungry": 0.782608695652174,
+          "need": 1.0,
+          "see": 0.625,
+          "sleepy": 0.8888888888888888,
+          "state": 0.9534883720930233,
+          "thanks": 1.0,
+          "tried": 0.875,
+          "why": 0.65625
+        },
+        "mean_turn_seconds": 0.2112507022645635
+      },
+      "original": {
+        "turn_rate": 1.0,
+        "episode_rate": 1.0,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.18780833682588613
+      },
+      "cold": {
+        "turn_rate": 0.8083333333333333,
+        "episode_rate": 0.8083333333333333,
+        "by_kind": {
+          "clarify": 0.6875,
+          "greeting": 1.0,
+          "happened": 0.8125,
+          "hungry": 0.8695652173913043,
+          "need": 1.0,
+          "see": 0.4375,
+          "sleepy": 0.8888888888888888,
+          "state": 0.9767441860465116,
+          "thanks": 1.0,
+          "tried": 0.5,
+          "why": 0.5
+        },
+        "mean_turn_seconds": 0.1376350096349294
+      },
+      "warm_hi_correct": 47,
+      "reserved_evaluated": false
+    },
+    "fresh": {
+      "correct": 202,
+      "total": 240,
+      "episodes_correct": 17,
+      "episodes_total": 48,
+      "paired_rescues": 0,
+      "paired_harms": 1
+    },
+    "original": {
+      "correct": 120,
+      "total": 120,
+      "episodes_correct": 24,
+      "episodes_total": 24
+    },
+    "cold": {
+      "correct": 194,
+      "total": 240,
+      "episodes_correct": 194,
+      "episodes_total": 240,
+      "paired_rescues": 0,
+      "paired_harms": 5
+    },
+    "constraint": {
+      "all_nonword_state_tensors_exact": true,
+      "nonword_tensor_count": 138,
+      "effective_free_parameters": 56320,
+      "variant": "anchored",
+      "protected_condition_max_change": 1.6279290185328144e-07,
+      "trained_parameters": 65536,
+      "optimizer_final_sha256": "969b7f673108dee0219312bc598f95cc2e450670826e2af57ae93a1306d7b0a1"
+    },
+    "optimizer_seconds": 117.93339946679771,
+    "candidate_sha256": "6c2674c2f298edac1925951f17294cd071b3860730111dc3a4b17e3bed0dfdbc"
+  }
+}

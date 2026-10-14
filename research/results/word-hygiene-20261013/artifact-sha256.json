@@ -1,0 +1,14 @@
+{
+  "research/results/word-hygiene-20261013/verify_checkpoints.py": "7266bc6a34034996a16c627b1e279ed9473683d4226a46a473d6dcd62039b8ed",
+  "research/results/word-hygiene-20261013/checkpoint-verification.json": "396c81ba109a2d9e21e5c8c3faecc7b7effafb89f04e240ad9094570f95a7e36",
+  "research/results/word-hygiene-20261013/summary.json": "61c2b6c66f8f121e4518646855e12af2ae2d65112b2beee3f6330ad454996c3d",
+  "research/results/word-hygiene-20261013/preparation.json": "cbc68e85cce6dad41a577a2afbe686dffbad55b627f80415d585cb10316739dd",
+  "research/results/word-hygiene-20261013/validation.json": "50494c1d79b76fb5f4771e8c084c76eb7ea8af08bc5ebff30f6361f2f361bf2c",
+  "research/results/word-hygiene-20261013/REPORT.md": "525f3f2f1a2b39543d590d4a9b527f6ddfe424b3974fd651e6ee0a1b38d2f6c6",
+  "research/tasks/word-hygiene-plan-20261013.json": "bb2ff8c29cfb7aa6488ebcd31c32400c77a2cc3fb6298c6edb9ccef99bde9b0b",
+  "mochi/experiments/terrarium_word_hygiene.py": "f2397b5433b2ed8fe30b068bd312ddd0c40d72891423229ed95061d8d38700b8",
+  "runs/word-hygiene-20261013/anchored/embedding/candidate.pt": "6c2674c2f298edac1925951f17294cd071b3860730111dc3a4b17e3bed0dfdbc",
+  "runs/word-hygiene-20261013/anchored/embedding/optimizer-final.pt": "969b7f673108dee0219312bc598f95cc2e450670826e2af57ae93a1306d7b0a1",
+  "runs/word-hygiene-20261013/anchored/embedding/training.json": "5572abc08f331906a54d9c206366818fa50c586baadfe871f2381d7a733ec600",
+  "runs/word-hygiene-20261013/anchored/embedding/results.json": "05bd8f1f614b047f51c8d74385bcbacf06ce4c83fa16331c0febb8f4310812ea"
+}
