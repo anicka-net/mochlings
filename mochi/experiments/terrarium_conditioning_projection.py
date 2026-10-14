@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import torch
+from unittest.mock import patch
+from mochi.experiments import terrarium_self_history as history
 from mochi.checkpoints import sha256_file
 from mochi.experiments import terrarium_word_retention as retention
 from mochi.experiments.terrarium_dialogue import PHRASES
@@ -29,7 +31,8 @@ def main():
     for p,h in plan['input_sha256'].items():assert sha256_file(Path(p))==h,p
     assert json.loads(Path(plan['oracle_result']).read_text())['further_feasibility_gate']
     torch.set_num_threads(2);torch.manual_seed(20261014);ROOT.mkdir(exist_ok=False)
-    data={n:json.loads((Path(plan['source_root'])/(n+'-rows.json')).read_text()) for n in ['rehearsal','contrast']}
+    with patch.object(history,'ROOT',Path(plan['source_root'])):
+        data={n:history.load_rows(n) for n in ['rehearsal','contrast']}
     kinds={}
     for rows in data.values():
         for row in rows:
