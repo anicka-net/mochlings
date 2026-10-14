@@ -690,7 +690,7 @@ func _run_playtest() -> void:
 	print("    [PASS] Curiosity does not fabricate an authored question mark thought bubble.")
 
 	# Invariant 11: Speech bubble expires after presentation TTL and keys off event sequence identity
-	print("    [11/11] Checking speech bubble presentation TTL and sequence event identity...")
+	print("    [11/12] Checking speech bubble presentation TTL and sequence event identity...")
 	var test_seq1: int = moch._last_seen_utterance_seq + 1
 	var test_seq2: int = test_seq1 + 1
 	moch.update_from_state({"last_utterance": "hello world", "last_utterance_seq": test_seq1}, false)
@@ -733,8 +733,123 @@ func _run_playtest() -> void:
 	await _save_screenshot("playtest_epistemic_speech_expired.png")
 	print("    [PASS] Speech and recoil presentation TTL strictly keyed to authoritative event sequence identities.")
 
+	# Invariant 12: Authoritative presentation synchronization across load, reset, and reconnect
+	print("    [12/12] Checking presentation synchronization across load, reset, and reconnect...")
+	# 12a. Initial state synchronization on fresh node / reconnect adopts cursors without replaying effects
+	moch.reset_presentation_sync()
+	assert(moch._last_seen_timeline_epoch == 0, "reset_presentation_sync must reset last seen epoch to 0")
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"last_utterance": "historical saved speech",
+		"last_utterance_seq": 10,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 5
+	}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Initial sync must not replay historical speech bubble!")
+	assert(moch._speech_timer == 0.0, "Initial sync must not start speech timer!")
+	assert(moch._recoil_timer == 0.0, "Initial sync must not trigger rejection recoil!")
+	assert(moch._last_seen_utterance_seq == 10, "Initial sync must adopt last_utterance_seq cursor")
+	assert(moch._last_seen_action_seq == 5, "Initial sync must adopt action_event_seq cursor")
+	print("           [Sub-check] Initial connection/reconnect sync adopts cursors without replay.")
+
+	# 12b. Genuinely new events after initial sync render normally
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"last_utterance": "fresh post-connect utterance",
+		"last_utterance_seq": 11,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 6
+	}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "Genuinely new speech event after initial sync must render bubble!")
+	assert(moch._recoil_timer > 0.0, "Genuinely new rejection event after initial sync must trigger recoil!")
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble must expire after TTL")
+	assert(moch._recoil_timer == 0.0, "Recoil must expire")
+	print("           [Sub-check] Genuinely new events after initial sync render normally.")
+
+	# 12c. Loading older save (advancing timeline_epoch) restores older sequence IDs without replaying
+	# Advance session timeline_epoch to 2 (as TerrariumSession does on LoadWorldCommand)
+	moch.update_from_state({
+		"timeline_epoch": 2,
+		"presentation_sync": true,
+		"last_utterance": "historical saved speech",
+		"last_utterance_seq": 10,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 5
+	}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Loading older save must NOT replay restored historical speech!")
+	assert(moch._speech_timer == 0.0, "Loading older save must NOT set speech timer!")
+	assert(moch._recoil_timer == 0.0, "Loading older save must NOT trigger recoil!")
+	assert(moch._last_seen_utterance_seq == 10, "Load sync must synchronize utterance sequence cursor")
+	assert(moch._last_seen_action_seq == 5, "Load sync must synchronize action sequence cursor")
+	assert(moch.timeline_epoch == 2, "Load sync must update timeline_epoch")
+	print("           [Sub-check] Load older save synchronizes state without replaying historical events.")
+
+	# 12d. New events within the new epoch after load render normally
+	moch.update_from_state({
+		"timeline_epoch": 2,
+		"presentation_sync": false,
+		"last_utterance": "speech after load",
+		"last_utterance_seq": 11,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 6
+	}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "New speech event after load must render speech bubble!")
+	assert(moch._recoil_timer > 0.0, "New rejection after load must trigger recoil!")
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble must expire after TTL")
+	assert(moch._recoil_timer == 0.0, "Recoil must expire")
+	print("           [Sub-check] Genuinely new events after load render normally.")
+
+	# 12e. Reset world (timeline_epoch 3, presentation_sync true) clears one-shot state
+	# Start an active speech & recoil
+	moch._speech_timer = 3.0
+	moch.speech_bubble_visible = true
+	moch._recoil_timer = 0.4
+	moch.update_from_state({
+		"timeline_epoch": 3,
+		"presentation_sync": true,
+		"last_utterance": "",
+		"last_utterance_seq": 0,
+		"action_status": "success",
+		"action_event_seq": 0
+	}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Reset world must clear visible speech bubble!")
+	assert(moch._speech_timer == 0.0, "Reset world must reset speech timer!")
+	assert(moch._recoil_timer == 0.0, "Reset world must reset recoil timer!")
+	assert(moch._last_seen_utterance_seq == 0, "Reset world must reset last seen utterance sequence")
+	assert(moch._last_seen_action_seq == 0, "Reset world must reset last seen action sequence")
+	print("           [Sub-check] World reset clears local one-shot presentation state.")
+
+	# 12f. Reconnect clears presentation sync and adopts incoming cursors without replay
+	terr.reset_presentation_sync()
+	terr.update_world_state({
+		"timeline_epoch": 3,
+		"presentation_sync": false,
+		"mochling": {
+			"last_utterance": "ancient server speech",
+			"last_utterance_seq": 99,
+			"action_status": "rejected_out_of_range",
+			"action_event_seq": 77
+		}
+	})
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "TerrariumView reconnect sync must not replay speech bubble!")
+	assert(moch._speech_timer == 0.0, "TerrariumView reconnect sync must not set speech timer!")
+	assert(moch._recoil_timer == 0.0, "TerrariumView reconnect sync must not trigger recoil!")
+	assert(moch._last_seen_utterance_seq == 99, "TerrariumView reconnect sync must adopt utterance seq")
+	assert(moch._last_seen_action_seq == 77, "TerrariumView reconnect sync must adopt action seq")
+	print("           [Sub-check] TerrariumView reconnect sync adopts cursors without replay.")
+
+	print("    [PASS] All presentation synchronization invariants across load, reset, and reconnect verified.")
+
 	await _save_screenshot("playtest_epistemic_idle.png")
-	print("    [PASS] All 11 Presentation Epistemic Integrity Invariants verified!")
+	print("    [PASS] All 12 Presentation Epistemic Integrity Invariants verified!")
 
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")

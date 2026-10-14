@@ -50,6 +50,8 @@ var active_feedback_kind: String = "none" # "speech", "sleep", "recoil", "none"
 var _speech_timer: float = 0.0
 var _last_seen_utterance_seq: int = 0
 var _last_seen_action_seq: int = 0
+var timeline_epoch: int = 1
+var _last_seen_timeline_epoch: int = 0
 const SPEECH_TTL: float = 5.0
 
 # Animation timers and spring state
@@ -121,6 +123,14 @@ func _ready() -> void:
 func set_touching(touching: bool) -> void:
 	is_touching = touching
 	_redraw_all()
+
+
+func reset_presentation_sync() -> void:
+	_last_seen_timeline_epoch = 0
+	_speech_timer = 0.0
+	_recoil_timer = 0.0
+	speech_bubble_visible = false
+	last_utterance = ""
 
 
 func _redraw_all() -> void:
@@ -360,6 +370,15 @@ func _update_shader_uniforms() -> void:
 
 
 func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> void:
+	var has_epoch: bool = moch_data.has("timeline_epoch")
+	var incoming_epoch: int = int(moch_data.get("timeline_epoch", _last_seen_timeline_epoch if _last_seen_timeline_epoch > 0 else 1))
+	var presentation_sync: bool = bool(moch_data.get("presentation_sync", false))
+	var is_sync: bool = presentation_sync or (_last_seen_timeline_epoch == 0) or (has_epoch and incoming_epoch != _last_seen_timeline_epoch)
+
+	if is_sync:
+		_last_seen_timeline_epoch = incoming_epoch
+		timeline_epoch = incoming_epoch
+
 	if moch_data.has("position"):
 		var p: Dictionary = moch_data["position"]
 		target_sim_pos = Vector2(float(p.get("x", 3.5)), float(p.get("y", 3.5)))
@@ -386,7 +405,13 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		var new_status := str(moch_data["action_status"])
 		var is_rejection := (new_status.begins_with("rejected") or new_status in ["rejected", "illegal"])
 
-		if has_action_seq_field:
+		if is_sync:
+			if has_action_seq_field:
+				action_event_seq = incoming_action_seq
+				_last_seen_action_seq = incoming_action_seq
+			_recoil_timer = 0.0
+			action_status = new_status
+		elif has_action_seq_field:
 			action_event_seq = incoming_action_seq
 			if incoming_action_seq > 0:
 				if incoming_action_seq != _last_seen_action_seq:
@@ -395,10 +420,11 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 						_recoil_timer = 0.55
 			else:
 				_last_seen_action_seq = 0
+			action_status = new_status
 		else:
 			if is_rejection and action_status != new_status:
 				_recoil_timer = 0.55
-		action_status = new_status
+			action_status = new_status
 
 	if moch_data.has("body"):
 		var b: Dictionary = moch_data["body"]
@@ -437,7 +463,14 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	if raw_ut == "<null>":
 		raw_ut = ""
 
-	if has_seq_field:
+	if is_sync:
+		if has_seq_field:
+			_last_seen_utterance_seq = incoming_seq
+			last_utterance_seq = incoming_seq
+		last_utterance = raw_ut
+		_speech_timer = 0.0
+		speech_bubble_visible = false
+	elif has_seq_field:
 		if incoming_seq > 0 and raw_ut != "":
 			if incoming_seq != _last_seen_utterance_seq:
 				_last_seen_utterance_seq = incoming_seq

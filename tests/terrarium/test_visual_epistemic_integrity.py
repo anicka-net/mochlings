@@ -199,3 +199,323 @@ def test_godot_scripts_epistemic_integrity_rules():
     assert "_last_seen_action_seq" in mochling_view
     assert "_prev_backend_utterance" not in mochling_view
 
+    # 8. Authoritative state synchronization & epoch mechanisms
+    assert "timeline_epoch" in mochling_view
+    assert "_last_seen_timeline_epoch" in mochling_view
+    assert "reset_presentation_sync" in mochling_view
+    assert "reset_presentation_sync" in terrarium_view
+    assert "reset_presentation_sync" in (repo_root / "terrarium/scripts/main.gd").read_text()
+    assert "presentation_sync" in mochling_view
+    # No fragile sequence rollback heuristic
+    assert "incoming_seq <" not in mochling_view
+    assert "incoming_action_seq <" not in mochling_view
+
+
+def test_timeline_epoch_and_presentation_sync_lifecycle(session, tmp_path):
+    """Verify timeline_epoch increments monotonically and presentation_sync is ephemeral on reset/load."""
+    state0 = session.get_world_state()
+    assert state0.timeline_epoch == 1
+    assert state0.presentation_sync is False
+    assert state0.mochling.timeline_epoch == 1
+    assert state0.mochling.presentation_sync is False
+
+    # 1. Reset world increments timeline_epoch and flags presentation_sync on the immediate transition snapshot
+    session.reset_world()
+    state_after_reset = session.get_world_state()
+    assert state_after_reset.timeline_epoch == 2
+    assert state_after_reset.presentation_sync is True
+    assert state_after_reset.mochling.timeline_epoch == 2
+    assert state_after_reset.mochling.presentation_sync is True
+
+    # Subsequent snapshots within the same epoch clear ephemeral presentation_sync
+    state_subsequent = session.get_world_state()
+    assert state_subsequent.timeline_epoch == 2
+    assert state_subsequent.presentation_sync is False
+    assert state_subsequent.mochling.presentation_sync is False
+
+    # 2. Save world and verify save file does not store ephemeral presentation_sync as organism state
+    save_file = tmp_path / "epoch_save.json"
+    session.dispatch_command({"command": "save_world", "filepath": str(save_file)})
+    import json
+    save_data = json.loads(save_file.read_text())
+    assert "presentation_sync" not in save_data
+
+    # Another reset advances epoch
+    session.reset_world()
+    state_reset2 = session.get_world_state()
+    assert state_reset2.timeline_epoch == 3
+    assert state_reset2.presentation_sync is True
+
+    # 3. Load world increments timeline_epoch monotonically and flags presentation_sync
+    session.dispatch_command({"command": "load_world", "filepath": str(save_file)})
+    state_after_load = session.get_world_state()
+    assert state_after_load.timeline_epoch == 4
+    assert state_after_load.presentation_sync is True
+    assert state_after_load.mochling.timeline_epoch == 4
+    assert state_after_load.mochling.presentation_sync is True
+
+    # Next snapshot returns presentation_sync to False
+    state_load_subsequent = session.get_world_state()
+    assert state_load_subsequent.timeline_epoch == 4
+    assert state_load_subsequent.presentation_sync is False
+
+
+def test_world_state_protocol_serialization_and_defaults():
+    """Verify WorldState and MochlingStateView roundtrip and backwards-compatible defaults."""
+    from mochi.terrarium.protocol import WorldState, MochlingStateView, CaretakerView
+
+    # Full custom WorldState
+    ws_custom = WorldState(
+        tick=42,
+        sim_time=2.1,
+        is_paused=True,
+        speed_multiplier=1.5,
+        bounds={"width": 16.0, "height": 12.0},
+        nest={"x": 2.5, "y": 2.5, "radius": 1.8},
+        entities=[],
+        mochling=MochlingStateView(
+            position={"x": 1.0, "y": 2.0},
+            heading=0.5,
+            action={"verb": "wait", "target_id": None},
+            action_status="success",
+            body={"energy": 0.8},
+            working_state={},
+            appearance={"body_scale": 1.0},
+            timeline_epoch=7,
+            presentation_sync=True,
+        ),
+        player=CaretakerView(),
+        timeline_epoch=7,
+        presentation_sync=True,
+    )
+    d = ws_custom.to_dict()
+    assert d["timeline_epoch"] == 7
+    assert d["presentation_sync"] is True
+
+    # Roundtrip
+    restored = WorldState.from_dict(d)
+    assert restored.timeline_epoch == 7
+    assert restored.presentation_sync is True
+    assert restored.mochling.timeline_epoch == 7
+    assert restored.mochling.presentation_sync is True
+
+    # Backwards-compatible default parsing when fields are omitted from older protocol messages
+    legacy_dict = ws_custom.to_dict()
+    legacy_dict.pop("timeline_epoch")
+    legacy_dict.pop("presentation_sync")
+    ws_default = WorldState.from_dict(legacy_dict)
+    assert ws_default.timeline_epoch == 1
+    assert ws_default.presentation_sync is False
+
+    # MochlingStateView
+    mv = MochlingStateView(
+        position={"x": 1.0, "y": 2.0},
+        heading=0.0,
+        action={"verb": "wait"},
+        action_status="success",
+        body={},
+        working_state={},
+        appearance={},
+        timeline_epoch=3,
+        presentation_sync=True,
+    )
+    mv_dict = mv.to_dict()
+    assert mv_dict["timeline_epoch"] == 3
+    assert mv_dict["presentation_sync"] is True
+
+
+def test_presentation_synchronization_invariants_simulation():
+    """Exact behavioral simulation of GDScript MochlingView state synchronization across the 10 invariant cases."""
+    class MochlingViewSim:
+        def __init__(self):
+            self.timeline_epoch = 1
+            self._last_seen_timeline_epoch = 0
+            self._last_seen_utterance_seq = 0
+            self._last_seen_action_seq = 0
+            self._speech_timer = 0.0
+            self._recoil_timer = 0.0
+            self.speech_bubble_visible = False
+            self.last_utterance = ""
+            self.action_status = "success"
+
+        def reset_presentation_sync(self):
+            self._last_seen_timeline_epoch = 0
+            self._speech_timer = 0.0
+            self._recoil_timer = 0.0
+            self.speech_bubble_visible = False
+            self.last_utterance = ""
+
+        def update_from_state(self, moch_data: dict):
+            has_epoch = "timeline_epoch" in moch_data
+            incoming_epoch = int(moch_data.get("timeline_epoch", self._last_seen_timeline_epoch if self._last_seen_timeline_epoch > 0 else 1))
+            presentation_sync = bool(moch_data.get("presentation_sync", False))
+            is_sync = presentation_sync or (self._last_seen_timeline_epoch == 0) or (has_epoch and incoming_epoch != self._last_seen_timeline_epoch)
+
+            if is_sync:
+                self._last_seen_timeline_epoch = incoming_epoch
+                self.timeline_epoch = incoming_epoch
+
+            if "action_status" in moch_data:
+                has_action_seq_field = "action_event_seq" in moch_data
+                incoming_action_seq = int(moch_data.get("action_event_seq", 0))
+                new_status = str(moch_data["action_status"])
+                is_rejection = new_status.startswith("rejected") or new_status in ("rejected", "illegal")
+
+                if is_sync:
+                    if has_action_seq_field:
+                        self._last_seen_action_seq = incoming_action_seq
+                    self._recoil_timer = 0.0
+                    self.action_status = new_status
+                elif has_action_seq_field:
+                    if incoming_action_seq > 0:
+                        if incoming_action_seq != self._last_seen_action_seq:
+                            self._last_seen_action_seq = incoming_action_seq
+                            if is_rejection:
+                                self._recoil_timer = 0.55
+                    else:
+                        self._last_seen_action_seq = 0
+                    self.action_status = new_status
+                else:
+                    if is_rejection and self.action_status != new_status:
+                        self._recoil_timer = 0.55
+                    self.action_status = new_status
+
+            has_seq_field = "last_utterance_seq" in moch_data
+            incoming_seq = int(moch_data.get("last_utterance_seq", 0))
+            raw_ut = str(moch_data.get("last_utterance", "")) if moch_data.get("last_utterance") is not None else ""
+            if raw_ut == "<null>":
+                raw_ut = ""
+
+            if is_sync:
+                if has_seq_field:
+                    self._last_seen_utterance_seq = incoming_seq
+                self.last_utterance = raw_ut
+                self._speech_timer = 0.0
+                self.speech_bubble_visible = False
+            elif has_seq_field:
+                if incoming_seq > 0 and raw_ut != "":
+                    if incoming_seq != self._last_seen_utterance_seq:
+                        self._last_seen_utterance_seq = incoming_seq
+                        self.last_utterance = raw_ut
+                        self._speech_timer = 5.0
+                        self.speech_bubble_visible = True
+                else:
+                    self._last_seen_utterance_seq = incoming_seq
+                    self.last_utterance = ""
+                    self._speech_timer = 0.0
+                    self.speech_bubble_visible = False
+
+    sim = MochlingViewSim()
+
+    # 1. Initial state synchronization does not replay historical speech
+    sim.update_from_state({"last_utterance": "old speech", "last_utterance_seq": 10})
+    assert not sim.speech_bubble_visible
+    assert sim._speech_timer == 0.0
+    assert sim._last_seen_utterance_seq == 10
+
+    # 2. Initial state synchronization does not replay historical rejection
+    sim_fresh = MochlingViewSim()
+    sim_fresh.update_from_state({"action_status": "rejected_out_of_range", "action_event_seq": 5})
+    assert sim_fresh._recoil_timer == 0.0
+    assert sim_fresh._last_seen_action_seq == 5
+
+    # 3. Load older save does not replay speech
+    # Simulate advance to epoch 2 on load with restored older seq 10
+    sim.update_from_state({
+        "timeline_epoch": 2,
+        "presentation_sync": True,
+        "last_utterance": "old speech",
+        "last_utterance_seq": 10,
+    })
+    assert not sim.speech_bubble_visible
+    assert sim._speech_timer == 0.0
+    assert sim._last_seen_utterance_seq == 10
+
+    # 4. Load older save does not replay rejection
+    sim.update_from_state({
+        "timeline_epoch": 2,
+        "presentation_sync": True,
+        "action_status": "rejected_out_of_range",
+        "action_event_seq": 5,
+    })
+    assert sim._recoil_timer == 0.0
+    assert sim._last_seen_action_seq == 5
+
+    # 5. New speech after load renders normally
+    sim.update_from_state({
+        "timeline_epoch": 2,
+        "presentation_sync": False,
+        "last_utterance": "fresh post-load speech",
+        "last_utterance_seq": 11,
+    })
+    assert sim.speech_bubble_visible
+    assert sim._speech_timer == 5.0
+
+    # 6. New rejection after load renders normally
+    sim.update_from_state({
+        "timeline_epoch": 2,
+        "presentation_sync": False,
+        "action_status": "rejected_out_of_range",
+        "action_event_seq": 6,
+    })
+    assert sim._recoil_timer == 0.55
+
+    # 7. Reset clears local one-shot presentation state
+    sim.update_from_state({
+        "timeline_epoch": 3,
+        "presentation_sync": True,
+        "last_utterance": "",
+        "last_utterance_seq": 0,
+        "action_status": "success",
+        "action_event_seq": 0,
+    })
+    assert not sim.speech_bubble_visible
+    assert sim._speech_timer == 0.0
+    assert sim._recoil_timer == 0.0
+    assert sim._last_seen_utterance_seq == 0
+    assert sim._last_seen_action_seq == 0
+
+    # 8. Reconnect/snapshot adoption does not replay historical events
+    sim.reset_presentation_sync()
+    sim.update_from_state({
+        "timeline_epoch": 3,
+        "last_utterance": "server lingering speech",
+        "last_utterance_seq": 99,
+        "action_status": "rejected_out_of_range",
+        "action_event_seq": 88,
+    })
+    assert not sim.speech_bubble_visible
+    assert sim._speech_timer == 0.0
+    assert sim._recoil_timer == 0.0
+    assert sim._last_seen_utterance_seq == 99
+    assert sim._last_seen_action_seq == 88
+
+    # 9. Two distinct identical-text speech events still both render once
+    sim.update_from_state({
+        "timeline_epoch": 3,
+        "last_utterance": "identical text",
+        "last_utterance_seq": 100,
+    })
+    assert sim.speech_bubble_visible
+    sim._speech_timer = 0.0
+    sim.speech_bubble_visible = False
+    sim.update_from_state({
+        "timeline_epoch": 3,
+        "last_utterance": "identical text",
+        "last_utterance_seq": 101,
+    })
+    assert sim.speech_bubble_visible
+    assert sim._speech_timer == 5.0
+
+    # 10. Repeated snapshot of one event still does not retrigger
+    sim.speech_bubble_visible = False
+    sim._speech_timer = 0.0
+    sim.update_from_state({
+        "timeline_epoch": 3,
+        "last_utterance": "identical text",
+        "last_utterance_seq": 101,
+    })
+    assert not sim.speech_bubble_visible
+    assert sim._speech_timer == 0.0
+
+

@@ -448,6 +448,11 @@ func clear_local_interactions() -> void:
 	queue_redraw()
 
 
+func reset_presentation_sync() -> void:
+	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
+		mochling_node.reset_presentation_sync()
+
+
 func update_world_state(state: Dictionary) -> void:
 	if state.has("habitat_profile"):
 		habitat_profile = str(state.get("habitat_profile", "flat_debug"))
@@ -499,7 +504,12 @@ func update_world_state(state: Dictionary) -> void:
 				pointed_entity_id = str(raw_pointed)
 
 	if state.has("mochling") and mochling_node:
-		mochling_node.update_from_state(state["mochling"], is_caretaker_touching)
+		var moch_dict: Dictionary = state["mochling"]
+		if state.has("timeline_epoch") and not moch_dict.has("timeline_epoch"):
+			moch_dict["timeline_epoch"] = state["timeline_epoch"]
+		if state.has("presentation_sync") and not moch_dict.has("presentation_sync"):
+			moch_dict["presentation_sync"] = state["presentation_sync"]
+		mochling_node.update_from_state(moch_dict, is_caretaker_touching)
 
 	queue_redraw()
 	_update_debug_hud()

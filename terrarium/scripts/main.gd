@@ -42,6 +42,8 @@ func _on_network_connected() -> void:
 func _on_network_disconnected() -> void:
 	ui_controller.set_connection_status(false)
 	terrarium_view.clear_local_interactions()
+	if terrarium_view.has_method("reset_presentation_sync"):
+		terrarium_view.reset_presentation_sync()
 
 
 func _on_world_state_updated(state: Dictionary) -> void:
