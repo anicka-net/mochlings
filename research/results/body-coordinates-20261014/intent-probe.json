@@ -1,0 +1,267 @@
+{
+  "protocol_sha256": "eb83a4f84c9e3a7ddba88769e90e9665969289a9c11a68c74c95e68de2c9099b",
+  "results": {
+    "embedding_mean": {
+      "train_correct": 304,
+      "train_total": 306,
+      "test_correct": 22,
+      "test_total": 22,
+      "label_shuffle_correct": [
+        5,
+        2,
+        1,
+        4,
+        2,
+        0,
+        1,
+        4,
+        2,
+        1
+      ],
+      "predictions": [
+        {
+          "question": "Hello again, my tiny companion!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Hi there to my little Mochling!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Describe the feeling in your body at this instant.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Tell me your current bodily feeling, little one.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Are you experiencing hunger at this instant?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Tell me whether you are hungry at present.",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Are you experiencing sleepiness at this instant?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Tell me whether you are sleepy at present.",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Which need do you have at this instant?",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Tell me what you currently need, little one.",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Describe the appearance of this indicated object.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Tell me the shape and color of the object indicated here.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Describe the action you attempted with this indicated object.",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "Tell me which action you just tried on this indicated thing.",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "Describe the result of your action on this indicated object.",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Tell me the outcome after your attempt with this indicated thing.",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Give the reason for the reply you just made.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Explain the cause of your immediately preceding reply.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Describe that other object whose identity I have not given.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Tell me the appearance of that object I mean but have not identified.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Thank you for telling me your reply!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        },
+        {
+          "question": "Thanks for the explanation, tiny companion!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        }
+      ]
+    },
+    "contextual_mean": {
+      "train_correct": 300,
+      "train_total": 306,
+      "test_correct": 21,
+      "test_total": 22,
+      "label_shuffle_correct": [
+        1,
+        2,
+        2,
+        3,
+        2,
+        1,
+        0,
+        1,
+        2,
+        1
+      ],
+      "predictions": [
+        {
+          "question": "Hello again, my tiny companion!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Hi there to my little Mochling!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Describe the feeling in your body at this instant.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Tell me your current bodily feeling, little one.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Are you experiencing hunger at this instant?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Tell me whether you are hungry at present.",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Are you experiencing sleepiness at this instant?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Tell me whether you are sleepy at present.",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Which need do you have at this instant?",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Tell me what you currently need, little one.",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Describe the appearance of this indicated object.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Tell me the shape and color of the object indicated here.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Describe the action you attempted with this indicated object.",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "Tell me which action you just tried on this indicated thing.",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "Describe the result of your action on this indicated object.",
+          "kind": "happened",
+          "predicted": "see"
+        },
+        {
+          "question": "Tell me the outcome after your attempt with this indicated thing.",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Give the reason for the reply you just made.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Explain the cause of your immediately preceding reply.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Describe that other object whose identity I have not given.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Tell me the appearance of that object I mean but have not identified.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Thank you for telling me your reply!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        },
+        {
+          "question": "Thanks for the explanation, tiny companion!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        }
+      ]
+    }
+  },
+  "all_model_states_exact": true,
+  "scope": "Offline fixed ridge question-type availability recheck on22 consumed72000 question strings only, after the frozen coordinate comparison scores all endpoints. Same alpha1/train-only centering/one-per-string11types/10labelshuffles as prior67000 diagnostic. No optimizer model changes, runtime classifier, fresh acceptance or proof of decoder use. This discriminates accessible current-question information from complete information absence only; does not localize or exclude representation quality limitations."
+}
