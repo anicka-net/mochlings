@@ -1,0 +1,3841 @@
+{
+  "assignment-receipt.json": {
+    "retained_new_rows_reconstructed_exactly": 5361,
+    "changed_rows": 4719,
+    "question_world_kind_multiset_exact": true,
+    "all_targets_and_sensory_cache_bitexact": true,
+    "all_original_contrasts_exact": true,
+    "warm_hi_and_bad_full_prior_rows_fixed": 62,
+    "before": [
+      {
+        "kind": "clarify",
+        "question": "Can you describe another thing I mean without pointing?",
+        "rows": 22,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Describe that other one I have not selected.",
+        "rows": 22,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Describe the other object I have not identified.",
+        "rows": 22,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "How does the other unspecified object look?",
+        "rows": 22,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Say the color of an object I have not identified.",
+        "rows": 21,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Say what the unnamed other thing looks like.",
+        "rows": 22,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Tell me about that unspecified thing elsewhere.",
+        "rows": 22,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Tell me about the object I mean but have not shown.",
+        "rows": 21,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "What about some different thing I have not pointed out?",
+        "rows": 22,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "What about the different one I did not indicate?",
+        "rows": 22,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "What is that thing somewhere else I mean?",
+        "rows": 21,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Which shape is that unidentified other thing?",
+        "rows": 22,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "A friendly hello to you!",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Greetings, small friend!",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hello hello, small one!",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hello to you, little fellow!",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hello, dear little creature!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hey, I am here!",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Heya, little one!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hi there, Mochling buddy!",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hi!",
+        "rows": 62,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hi, it is me again!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Howdy there, Mochling!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Morning to you, Mochi!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Describe the outcome after you tried this.",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Did your attempt succeed or fail here?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "How did the action turn out for you?",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "How did this object respond to your attempt?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Say what came after your attempt.",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Tell me the outcome of your attempt on this object.",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Tell me the result of trying this thing.",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What came of your action on this thing?",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What did your attempt cause to happen?",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What happened as a result of your action?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What outcome did you experience from trying it?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What result did your interaction produce?",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Are you feeling hungry at all?",
+        "rows": 64,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Are you in need of a meal?",
+        "rows": 62,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Could you use a snack now?",
+        "rows": 64,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Do you feel a need for food?",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Do you feel like having a bite?",
+        "rows": 62,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Do you have hunger right now?",
+        "rows": 62,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Is it time for you to eat?",
+        "rows": 63,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Is your hunger high right now?",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Tell me if you need to eat something.",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Tell me whether your belly wants food.",
+        "rows": 64,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Would eating something help your hunger?",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Choose what you would like to do.",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Pick the activity you want most.",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Say your most important need now.",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Tell me what you would prefer now.",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Tell me your preferred next activity.",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What activity sounds best to you?",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What do you wish to do next?",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What is your first choice of activity?",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What would help you most now?",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Which activity do you want most?",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Which thing would you like to do next?",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Can you say what you see on this thing?",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Describe the color and outline of this thing.",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Describe the visible object in front.",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Describe this thing by its shape and color.",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Give me the color and the shape you observe.",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Tell me how this visible object looks.",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Tell me the shape and color of this object.",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "What color and shape is the thing here?",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "What do your eyes see on this object?",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "What does this nearby object look like?",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Which color and shape can you observe?",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Are you feeling sleepy at all?",
+        "rows": 64,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Are you in need of a nap?",
+        "rows": 62,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Could you use a nap now?",
+        "rows": 64,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Do you feel a need for rest?",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Do you feel like taking a rest?",
+        "rows": 62,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Do you have sleepiness right now?",
+        "rows": 62,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Is it time for you to sleep?",
+        "rows": 63,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Is your tiredness high right now?",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Tell me if you need to sleep a little.",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Tell me whether your body wants sleep.",
+        "rows": 64,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Would sleeping help your tiredness?",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Are you feeling okay right now?",
+        "rows": 64,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Can you describe how your body feels?",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Describe your present bodily state.",
+        "rows": 64,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "How does it feel to be you right now?",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "How is your body doing today?",
+        "rows": 63,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "How would you describe your condition?",
+        "rows": 64,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Say how your body feels today.",
+        "rows": 62,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Tell me about your current feeling.",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Tell me your feeling at this moment.",
+        "rows": 64,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "What feeling are you having?",
+        "rows": 62,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "What is your present feeling?",
+        "rows": 62,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Which feeling do you have at the moment?",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "I appreciate your reply, thanks!",
+        "rows": 64,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "I thank you for sharing that!",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Many thanks for telling me that!",
+        "rows": 64,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Much appreciated, little creature!",
+        "rows": 64,
+        "prefix_indices": [
+          1
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "My thanks to you for explaining!",
+        "rows": 62,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you for the useful answer!",
+        "rows": 62,
+        "prefix_indices": [
+          3
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you for your reply, little one!",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you kindly for your answer!",
+        "rows": 64,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you, I appreciate the explanation!",
+        "rows": 64,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thanks for answering me, Mochling!",
+        "rows": 63,
+        "prefix_indices": [
+          2
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thanks for explaining things to me!",
+        "rows": 64,
+        "prefix_indices": [
+          0
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thanks, that was helpful to hear!",
+        "rows": 62,
+        "prefix_indices": [
+          4
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Describe your attempt on the nearby thing.",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Did you take an action on this object?",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Have you done anything to this thing?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "How did you try interacting with this?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Say what you did with the thing here.",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Tell me the action you attempted on this object.",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Tell me what you tried with this object.",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "What action did you attempt here?",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "What have you attempted to do with it?",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "What was your attempted action?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Which action did you choose for this thing?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Which thing did you do to this object?",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Can you explain your previous answer?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Explain why you just said that.",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "How come you gave that reply?",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Please explain the reason for your last answer.",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Please tell me why you answered so.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Say the reason for that reply.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Tell me what caused you to answer that way.",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "What is the reason behind what you said?",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "What is your reason for the thing you said?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "What reason do you have for saying that?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Why was that your last reply?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      }
+    ],
+    "after": [
+      {
+        "kind": "clarify",
+        "question": "Can you describe another thing I mean without pointing?",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Describe that other one I have not selected.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Describe the other object I have not identified.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "How does the other unspecified object look?",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Say the color of an object I have not identified.",
+        "rows": 21,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Say what the unnamed other thing looks like.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Tell me about that unspecified thing elsewhere.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Tell me about the object I mean but have not shown.",
+        "rows": 21,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "What about some different thing I have not pointed out?",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "What about the different one I did not indicate?",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "What is that thing somewhere else I mean?",
+        "rows": 21,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "clarify",
+        "question": "Which shape is that unidentified other thing?",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "A friendly hello to you!",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Greetings, small friend!",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hello hello, small one!",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hello to you, little fellow!",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hello, dear little creature!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hey, I am here!",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Heya, little one!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hi there, Mochling buddy!",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hi!",
+        "rows": 62,
+        "prefix_indices": [
+          5
+        ],
+        "source_prior_styles": [
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Hi, it is me again!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Howdy there, Mochling!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "greeting",
+        "question": "Morning to you, Mochi!",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Describe the outcome after you tried this.",
+        "rows": 12,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Did your attempt succeed or fail here?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "How did the action turn out for you?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "How did this object respond to your attempt?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Say what came after your attempt.",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Tell me the outcome of your attempt on this object.",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "Tell me the result of trying this thing.",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What came of your action on this thing?",
+        "rows": 12,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What did your attempt cause to happen?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What happened as a result of your action?",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What outcome did you experience from trying it?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "happened",
+        "question": "What result did your interaction produce?",
+        "rows": 12,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Are you feeling hungry at all?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Are you in need of a meal?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Could you use a snack now?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Do you feel a need for food?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Do you feel like having a bite?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Do you have hunger right now?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Is it time for you to eat?",
+        "rows": 63,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Is your hunger high right now?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Tell me if you need to eat something.",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Tell me whether your belly wants food.",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "hungry",
+        "question": "Would eating something help your hunger?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Choose what you would like to do.",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Pick the activity you want most.",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Say your most important need now.",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Tell me what you would prefer now.",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Tell me your preferred next activity.",
+        "rows": 69,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What activity sounds best to you?",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What do you wish to do next?",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What is your first choice of activity?",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "What would help you most now?",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Which activity do you want most?",
+        "rows": 70,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "need",
+        "question": "Which thing would you like to do next?",
+        "rows": 68,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Can you say what you see on this thing?",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Describe the color and outline of this thing.",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Describe the visible object in front.",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Describe this thing by its shape and color.",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Give me the color and the shape you observe.",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Tell me how this visible object looks.",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Tell me the shape and color of this object.",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "What color and shape is the thing here?",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "What do your eyes see on this object?",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "What does this nearby object look like?",
+        "rows": 7,
+        "prefix_indices": [
+          2,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "see",
+        "question": "Which color and shape can you observe?",
+        "rows": 6,
+        "prefix_indices": [
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Are you feeling sleepy at all?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Are you in need of a nap?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Could you use a nap now?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Do you feel a need for rest?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Do you feel like taking a rest?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Do you have sleepiness right now?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Is it time for you to sleep?",
+        "rows": 63,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Is your tiredness high right now?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Tell me if you need to sleep a little.",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Tell me whether your body wants sleep.",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "sleepy",
+        "question": "Would sleeping help your tiredness?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Are you feeling okay right now?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Can you describe how your body feels?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Describe your present bodily state.",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "How does it feel to be you right now?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "How is your body doing today?",
+        "rows": 63,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "How would you describe your condition?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Say how your body feels today.",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Tell me about your current feeling.",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Tell me your feeling at this moment.",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "What feeling are you having?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "What is your present feeling?",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "state",
+        "question": "Which feeling do you have at the moment?",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "I appreciate your reply, thanks!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "I thank you for sharing that!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Many thanks for telling me that!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Much appreciated, little creature!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "My thanks to you for explaining!",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you for the useful answer!",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you for your reply, little one!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you kindly for your answer!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thank you, I appreciate the explanation!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thanks for answering me, Mochling!",
+        "rows": 63,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thanks for explaining things to me!",
+        "rows": 64,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "thanks",
+        "question": "Thanks, that was helpful to hear!",
+        "rows": 62,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Describe your attempt on the nearby thing.",
+        "rows": 12,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Did you take an action on this object?",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Have you done anything to this thing?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "How did you try interacting with this?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Say what you did with the thing here.",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Tell me the action you attempted on this object.",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Tell me what you tried with this object.",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "What action did you attempt here?",
+        "rows": 11,
+        "prefix_indices": [
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "What have you attempted to do with it?",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "What was your attempted action?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Which action did you choose for this thing?",
+        "rows": 11,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "tried",
+        "question": "Which thing did you do to this object?",
+        "rows": 12,
+        "prefix_indices": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Can you explain your previous answer?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Explain why you just said that.",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "How come you gave that reply?",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Please explain the reason for your last answer.",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Please tell me why you answered so.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Say the reason for that reply.",
+        "rows": 22,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Tell me what caused you to answer that way.",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "What is the reason behind what you said?",
+        "rows": 24,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "What is your reason for the thing you said?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "What reason do you have for saying that?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      },
+      {
+        "kind": "why",
+        "question": "Why was that your last reply?",
+        "rows": 23,
+        "prefix_indices": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "source_prior_styles": [
+          "native",
+          "rephrased"
+        ]
+      }
+    ],
+    "live_cache_checks": {
+      "original": {
+        "live_loss": 0.034666936844587326,
+        "cached_loss": 0.034666966646909714,
+        "gradient_tensor_count": 1,
+        "loss_and_gradients_match": true
+      },
+      "changed": {
+        "live_loss": 0.14261800050735474,
+        "cached_loss": 0.14261798560619354,
+        "gradient_tensor_count": 1,
+        "loss_and_gradients_match": true
+      }
+    }
+  },
+  "protection-receipt.json": {
+    "canonical_training_questions": 72,
+    "rank": 144,
+    "width": 1024,
+    "novel_residual_max": 26.3431983319093,
+    "novel_residual_mean": 16.166696877120195,
+    "sha256": "23b222795eb3e8af63c0d48f1f223f1b82c114d7dc3632aa2c0f90c0fa2dcd6b",
+    "scope": "Onlylegitimate PHRASES train questions, separatelycurrent/previous; no original/dev/reserved questions usedforbasis."
+  },
+  "manifest.json": {
+    "plan_sha256": "e7db8229bd2e49bfa34c89b7e7c946b02aac1a0986f170f1db61b954c61b16aa",
+    "sha256": {
+      "rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+      "contrast-rows.json": "8d27d82006aa9a514a8245963646d71280b0ec05489307f3f66faf45c04db68c",
+      "cache-receipts.json": "3c23d7a3a51701acb5f85292239ba114c74a68a81293a1e68871140193d5dd1b",
+      "schedule.json": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+      "contrast-schedule.json": "69d4e719844b397dfac3a01b32c19a4a43252a26967912336c070b9a0f570126",
+      "embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+      "embedding-contrast-cache.pt": "72599a5321eb1fc602c5672d99ba9c1e88dcd8441b4dc2b7bfa5166343e0408e",
+      "contextual-rehearsal-cache.pt": "7f949f0d4ddd43f1bcf1b2092d2ad7228f2aa66097a69cbe79aa2c747c109b5d",
+      "contextual-contrast-cache.pt": "da39f5a7f6a33bdecd87f8faf5cd037220584765f9f5e61361cb5d15575d1664",
+      "development.json": "7c80c8b57e7bcde728f4c53151bb5bf87e0dd743658313ae4cb72b559d95d84e",
+      "protection.pt": "23b222795eb3e8af63c0d48f1f223f1b82c114d7dc3632aa2c0f90c0fa2dcd6b",
+      "protection-receipt.json": "c703fa1f194ca5ffaf60760efe7fea0d25e5e856bf0bbb17a0191d49d989ad9f",
+      "assignment-receipt.json": "79de4db05652c97570c34ee5e439553773fa8a773d049424fca32b71115225ad"
+    },
+    "rehearsal_rows": 7915,
+    "contrast_rows": 8098,
+    "raw_input_audit": {
+      "rows": 16013,
+      "unique_inputs": 12600,
+      "same_target_duplicates": 3413
+    },
+    "active_input_audits": {
+      "embedding": {
+        "rows": 16013,
+        "unique_inputs": 12600,
+        "same_target_duplicates": 3413
+      }
+    },
+    "full_training_coverage": true,
+    "new_rows": 5361,
+    "source_new_question_counts": {
+      "greeting": 768,
+      "thanks": 768,
+      "state": 768,
+      "hungry": 768,
+      "sleepy": 768,
+      "need": 768,
+      "why": 258,
+      "ambiguous": 264,
+      "see": 72,
+      "tried": 136,
+      "happened": 136
+    },
+    "excluded_rows": 177,
+    "cache_subset": {
+      "row_order_preserved": true,
+      "source_rows": 8275,
+      "selected_rows": 8098,
+      "whole_response_and_eos_indices": true,
+      "all_four_fields_selected_by_same_token_positions": true
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "runs/question-counterbalance-20261014/anchored/embedding/candidate.pt": "c5a29a568240119a89201f6970402f168e4178d2a04e61db275b3a641a16a26d",
+  "runs/question-counterbalance-20261014/anchored/embedding/optimizer-final.pt": "a1563688633664e3ad4c68888c9c2e3dcded3ac034b4d8b4314375a93fa77eda",
+  "runs/question-counterbalance-20261014/anchored/embedding/fresh-transcripts.json": "26544e56fb85f8a132c398715359390e0b28caec9db82e6284c02c82bf15ad1d",
+  "runs/question-counterbalance-20261014/anchored/embedding/cold-transcripts.json": "0af97f498037d67d613eeb9c92ab49c81a95c046c6804d9cd1131e5a283855b9",
+  "runs/question-counterbalance-20261014/anchored/embedding/warm-transcripts.json": "c8ca4d2ca5115c8798cfef8bb50dfcba3cf3a08721f23493b4fa7114ba90a267",
+  "runs/question-counterbalance-20261014/anchored/embedding/original-transcripts.json": "aef76bfe16ab8962a5bcd9e1bbde062f79b664423bbdede30f838741c2161b0c",
+  "runs/question-counterbalance-20261014/development.json": "7c80c8b57e7bcde728f4c53151bb5bf87e0dd743658313ae4cb72b559d95d84e",
+  "research/tasks/question-counterbalance-plan-20261014.json": "e7db8229bd2e49bfa34c89b7e7c946b02aac1a0986f170f1db61b954c61b16aa"
+}
