@@ -51,7 +51,8 @@ def main():
             print(ep['seed'],counts,flush=True)
     assert all(torch.equal(v,brain.state_dict()[k]) for k,v in initial.items())
     by_kind={a:{k:{'correct':sum(r['arms'][a]['correct'] for r in rows if r['kind']==k),'total':sum(r['kind']==k for r in rows)} for k in kinds} for a in counts}
-    passed=counts['canonical_current']['correct']>=counts['native']['correct']+plan['minimum_net_gain']
+    passed=(counts['canonical_current']['correct']>=counts['native']['correct']+plan['minimum_net_gain']
+        and counts['canonical_current']['correct']>=counts['wrong_current']['correct']+plan['minimum_correct_over_wrong'])
     write_json(ROOT/'results.json',{'counts':counts,'by_kind':by_kind,'all_native_replies_exact':True,'initial_token_contexts_exact':True,'all_model_state_exact':True,
         'further_feasibility_gate':passed,'protocol_sha256':sha256_file(PLAN),'scope':plan['scope']})
     print(counts,'gate',passed)

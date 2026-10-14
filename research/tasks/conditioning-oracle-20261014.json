@@ -14,8 +14,10 @@
     "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
     "runs/joint-retention-20261014/development.json": "5e77556482eec3be0666b68f364b67c10ea3d626fe53204855da1a5d91dbf6a6",
     "runs/joint-retention-20261014/initial/fresh-transcripts.json": "f32bfa56e4e0f18106dc89640ba9b4b755695149dc71da27f22b81aa20938904",
-    "mochi/experiments/terrarium_conditioning_oracle.py": "ab514eb7b95ec1c211357316278dbe1d53d42399247602bae37d13c67ffba907",
+    "mochi/experiments/terrarium_conditioning_oracle.py": "139ba711a0a8f6c4a59ec36f664c1375321f050843fe47d2b05f47abf4d0e6c0",
     "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
     "mochi/experiments/terrarium_dialogue_audit.py": "3ed5f55b14c64c9b831a7c930a65f9a26e0fbdfe21a1a4aa78c2e429f274887e"
-  }
+  },
+  "minimum_correct_over_wrong": 12,
+  "control_gate_amendment_before_execution": "Correct-type conditioning must beat both native and wrong-type controls by>=12 turns. Frozen before oracle execution/results; the binding pipeline is still evaluating treatment. This prevents interpreting a nonspecific perturbation as type-specific benefit."
 }
