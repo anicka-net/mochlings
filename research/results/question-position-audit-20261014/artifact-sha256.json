@@ -1,0 +1,7 @@
+{
+  "research/results/question-position-audit-20261014/audit.json": "3c2de677a3673fe3d08befc587c30cdd6f7375faa029cf779c2c883ceb925d01",
+  "research/results/question-position-audit-20261014/REPORT.md": "49893dec8108c099be0efa745340370009caad605c5176e0660bb11f84376d65",
+  "research/tasks/word-coverage-plan-20261013.json": "327d5ca2d8a5ba21819e6f626e0e4cb0c972940dc859d1b6f89f728d7a9c93b4",
+  "runs/word-hygiene-20261013/selected-contrast-indices.json": "9f2a605874f541d90ebe59d90f3e78df41f65fb98987c4dcd077185bb1124f83",
+  "mochi/experiments/terrarium_word_coverage.py": "1ebf0bf9f6ff6baf356162e2e1fc6656dacc30c5c9b8cb877f986f9e9a18142e"
+}
