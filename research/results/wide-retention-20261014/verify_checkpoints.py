@@ -7,7 +7,8 @@ from mochi.experiments import terrarium_question_encoding as ex
 from mochi.experiments.terrarium_dialogue import evaluate
 from mochi.experiments.terrarium_body_contrasts import fit,response_indices
 from mochi.experiments.terrarium_self_history import verify_cache
-from mochi.experiments.terrarium_speech_adapter import configure,check_payload
+from mochi.experiments.terrarium_speech_adapter import configure
+from mochi.experiments.terrarium_width_recovery import check_expanded_payload
 from mochi.terrarium.session import TerrariumSession
 from mochi.terrarium.habitat import TerrariumHabitat
 
@@ -34,7 +35,7 @@ for variant in plan['variants']:
     with ex.mode(brain,arm,reuse=True): restored=evaluate(brain,episodes)
     archived=json.loads((ex.ROOT/arm/'fresh-transcripts.json').read_text())[:3]
     assert [t['generated'] for e in restored for t in e['turns']]==[t['generated'] for e in archived for t in e['turns']]
-    preserved=check_payload(plan['parent'],checkpoint,'readout');checks={};scores={}
+    preserved=check_expanded_payload(plan['parent'],budget.ROOT/'expanded-initial.pt',checkpoint,141120);checks={};scores={}
     reference=budget.wide_parent(plan,reset=False);added_fit={};extra_channel_use={}
     for name in ['rehearsal','contrast']:
         path=ex.ROOT/f'{arm}-{name}-cache.pt';assert sha256_file(path)==receipts[f'{arm}-{name}']['sha256']
