@@ -1,0 +1,30 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 3e-05,
+    "speech_readout_conditioner": 0.0003,
+    "speech_body_conditioner": 0.0003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "oracle_result": "runs/conditioning-oracle-20261014/results.json",
+  "ridge_alpha": 0.01,
+  "protected_max_error": 0.0001,
+  "maximum_mse_ratio": 0.5,
+  "protocol": "One CPU closed-form constrained ridge correction, current512d word half only. Fixedscale sqrt512; fit each unprotected training question once toward frozen old current-word conditioning of first canonical train phrase of its annotated type. Protect every rehearsal query and all canonical training queries in the exact span (FP64 SVD cutoff1e-9), preserving old current-word conditioning; previous half untouched. Fit in complement with ridgealpha.01. Fold into ordinary FP32 weight; no runtime classifier or dictionary and no added parameters.",
+  "gate": "Oracle gate must already pass. Semantic-target MSE must at least halve; zero rehearsal exact-complete-response+EOS fit regression; protected condition error<1e-4; all nonword modelstates exact,CPU,raw28,motor24,payload54 and ordinary serialization exact. If fail stop, preserve candidate and evidence; no retuning. No development/reserved examples in regression. Any fresh dialogue evaluation needs a separately frozen protocol after this feasibility gate.",
+  "claim_boundary": "Type annotations supervise continuous word conditioning offline; not emergent semantic discovery. Training target MSE and teacher-forced fit are not heldout/free-generation acceptance. No deployment, runtime hardcoded routing, roleplay or new ancestral weights.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "runs/conditioning-oracle-20261014/results.json": "24213bb3232e077c7d1d203a00a738ba365f391c911679dfa9ed08401e12b0bf",
+    "research/tasks/conditioning-oracle-20261014.json": "1c4730a6bdc23a12e2d596fee13c0983cf73bef59747e11ade6b0f1562e16104",
+    "mochi/experiments/terrarium_conditioning_projection.py": "009ee981bc7722ad41bf3605562a29b4cf8fba24f2b9af9e5990672a0f4267e3",
+    "tests/test_conditioning_projection.py": "de1bd52634ce390cc9418aec91eb484d33beb8475884a28e06b099eb5a919183",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/why-coverage-20261014/omitted/embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e"
+  }
+}
