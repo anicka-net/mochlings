@@ -1,0 +1,29 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 14072.36it/s]
+[transformers] `loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+embedding 256 0.06572755426168442 14.519620682112873
+embedding 512 0.01263105683028698 29.046816930174828
+embedding 768 0.01752210222184658 43.606964298989624
+embedding 1024 0.07226399332284927 58.18323075212538
+embedding 1280 0.026128729805350304 72.72280055517331
+embedding 1536 0.0558076910674572 87.30159405898303
+embedding 1792 0.029880180954933167 101.89651614520699
+embedding 2048 0.020833292976021767 116.44407295808196
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_word_optimization.py", line 102, in <module>
+    if __name__=='__main__': main()
+                             ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_word_optimization.py", line 95, in main
+    assert args.arm is not None; train(plan, args.arm)
+                                 ~~~~~^^^^^^^^^^^^^^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_word_optimization.py", line 71, in train
+    with patch.object(retention, 'preserved_loader', load_continuation): retention.train(active, 'anchored')
+                                                                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_word_retention.py", line 98, in train
+    original.train(plan,'embedding')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_question_encoding.py", line 203, in train
+    assert validation.frozen_digest(brain)==frozen and language_loss(brain)==language
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,11 @@
+{
+  "all_state_tensors_exact_after_flag_configuration": true,
+  "state_tensor_count": 139,
+  "bare_trainable_parameter_tensors": 131,
+  "configured_trainable_parameter_tensors": 1,
+  "configured_trainable_names": [
+    "speech_utterance_conditioner.weight"
+  ],
+  "frozen_digest_changed_without_any_state_value_change": true,
+  "cause": "frozen_digest selects parameters using requires_grad; bareloader/configured snapshots coverdifferentsets. V1stop was a verificationmembership defect, not evidence of parameterregression."
+}
