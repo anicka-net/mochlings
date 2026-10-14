@@ -1,0 +1,1090 @@
+[
+  {
+    "seed": 70002,
+    "turn_index": 2,
+    "question": "What reason explains the reply you just made?",
+    "target": "I am not sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "02afec69194b5dce57693457e93e69caeb487ee1386f54b379e9177dbda6b361",
+        "expected": "I am not sleepy.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "02afec69194b5dce57693457e93e69caeb487ee1386f54b379e9177dbda6b361",
+        "expected": "I am not sleepy.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "3a1a6f77a827fe45358a4a0cfd939b42642ebd04ec0af20dc414dca344531d00",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70002,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "I am not hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "3ef6a65672501f6025d40704461ea8ec906dc334852904e4c2c752a6fb95cd0a",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "e1a844bd3a1abc826a8546392bd2cae4f551489a49ba3c7e494d0970df2d16e4",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "64e402ac627fb87ec4c962e5b83e99814eb627f85eb8242985ca1e844fdde4ec",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70005,
+    "turn_index": 2,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there tiredness in your body right now?",
+        "digest": "c47220df255aeed41f797b7d8a9ce7e3fc1b8859629fca0fcc4a6b38c4cacbcd",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there tiredness in your body right now?",
+        "digest": "c47220df255aeed41f797b7d8a9ce7e3fc1b8859629fca0fcc4a6b38c4cacbcd",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "179e4f2ab59a15946e7b87b6e596dc115655003fce7bd8dbb7ea87e7f22bad5e",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70005,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need food?",
+        "digest": "e1bbad742b243815fa785e5c234aa8586cf786c759ade7c899f8c1ef096f9cdb",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need food?",
+        "digest": "e1bbad742b243815fa785e5c234aa8586cf786c759ade7c899f8c1ef096f9cdb",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "179e4f2ab59a15946e7b87b6e596dc115655003fce7bd8dbb7ea87e7f22bad5e",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70008,
+    "turn_index": 1,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there tiredness in your body right now?",
+        "digest": "3ab1b29abd15812840a9d19dddb8c0fdb640ac5c70ebee71124053b2d6a8d8c2",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there tiredness in your body right now?",
+        "digest": "3ab1b29abd15812840a9d19dddb8c0fdb640ac5c70ebee71124053b2d6a8d8c2",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "eb5d05fe90cb1920b16d3f752328074edd2f09955be4fbc99c771df39d27bc11",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70008,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "I am not hungry.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": false,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "01674c3007b1f5bcb45ee152ca9211d0cb935e7f351b11c0819a3872b6b516ea",
+        "expected": "I am not hungry.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "31ebd60881645b6c741c05b37195ee1061b367eb03dda7d001aec4b0eb04d0df",
+        "expected": "I am not hungry.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "eb5d05fe90cb1920b16d3f752328074edd2f09955be4fbc99c771df39d27bc11",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70011,
+    "turn_index": 1,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "720e6c41781c6f255c5ab5d31c007cd0c7b9de768c20779b86ff78aa24f0eb3a",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "720e6c41781c6f255c5ab5d31c007cd0c7b9de768c20779b86ff78aa24f0eb3a",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "cc63e297808ac18b275c8fc660ff74da0602bbdad36034f34f2d1ab6b85b29c0",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70011,
+    "turn_index": 3,
+    "question": "Please give the cause of your previous answer.",
+    "target": "I am not sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there tiredness in your body right now?",
+        "digest": "baf7427c4fd289b27c3ecd71a0b7db36e8c9fb3b287ff8509177fecb48a17d11",
+        "expected": "I am not sleepy.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there tiredness in your body right now?",
+        "digest": "baf7427c4fd289b27c3ecd71a0b7db36e8c9fb3b287ff8509177fecb48a17d11",
+        "expected": "I am not sleepy.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "cc63e297808ac18b275c8fc660ff74da0602bbdad36034f34f2d1ab6b85b29c0",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70014,
+    "turn_index": 1,
+    "question": "What reason explains the reply you just made?",
+    "target": "I am not sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am curious.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "afb0491e2d0171d23166a4f0ae296159ab5cca36fd54885d397903c338d39666",
+        "expected": "I am not sleepy.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am curious.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "afb0491e2d0171d23166a4f0ae296159ab5cca36fd54885d397903c338d39666",
+        "expected": "I am not sleepy.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "3a1a6f77a827fe45358a4a0cfd939b42642ebd04ec0af20dc414dca344531d00",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70014,
+    "turn_index": 3,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am hungry.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "5957ab9040ddabfac5b3ccddab34561f065e690df0015921b697edc856bfd6d4",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "a7f8ff89512e4e8a143c5b56654ff89111040d0ccb92d065b9f513e9c64c4ce9",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "3a1a6f77a827fe45358a4a0cfd939b42642ebd04ec0af20dc414dca344531d00",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70017,
+    "turn_index": 1,
+    "question": "Please give the cause of your previous answer.",
+    "target": "I am not hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "I am not hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "fe5cccb6aae2fff17162e4f7584f5feb242306aeffe0aed5244a87e278f06525",
+        "expected": "I am not hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "I am not hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "fe5cccb6aae2fff17162e4f7584f5feb242306aeffe0aed5244a87e278f06525",
+        "expected": "I am not hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "8757d32d30e6ccc9c1c891c8953ddbe643afcd2c93cecf269586878f97ade50c",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70017,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "6eb6387811d0603128d332cf2693d318cd5f3dd57469cc7aa40722055ad7c386",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "6eb6387811d0603128d332cf2693d318cd5f3dd57469cc7aa40722055ad7c386",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "8757d32d30e6ccc9c1c891c8953ddbe643afcd2c93cecf269586878f97ade50c",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70020,
+    "turn_index": 1,
+    "question": "Please give the cause of your previous answer.",
+    "target": "I am not hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "I am not hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need food?",
+        "digest": "3bf9bccd497b5d68288766a3d6eef3973ec1a82fdfe5c24a927f49ad56a7c4cc",
+        "expected": "I am not hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "I am not hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need food?",
+        "digest": "3bf9bccd497b5d68288766a3d6eef3973ec1a82fdfe5c24a927f49ad56a7c4cc",
+        "expected": "I am not hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "181472180b6d348910f83872082b3c23967528a5fa167218d2ed01f3d7bf4590",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70020,
+    "turn_index": 3,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Describe the feeling you have right this moment.",
+        "digest": "8a448b2b75ca57db3bfe9c1063de911943067f4129de12574781d268bad2bf2c",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Describe the feeling you have right this moment.",
+        "digest": "8a448b2b75ca57db3bfe9c1063de911943067f4129de12574781d268bad2bf2c",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "ac352a998cd75a7aded955d7adca27a3767dfa889f358309ce1366f3e255820d",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70023,
+    "turn_index": 2,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "24aff70bfa94316db32f16d8a43fd1488037d0c973d9d8e55a7f67ae978e4bd0",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "24aff70bfa94316db32f16d8a43fd1488037d0c973d9d8e55a7f67ae978e4bd0",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "e64c72f4dcfd4b27d7e02861d933d35affc4474ac490c3cf34142eb43aad2807",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70023,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need food?",
+        "digest": "478ec30171d52c41e0c4fb176d5de96ef88953d7e9c71a2c80d9212d7a73da8a",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need food?",
+        "digest": "478ec30171d52c41e0c4fb176d5de96ef88953d7e9c71a2c80d9212d7a73da8a",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "e64c72f4dcfd4b27d7e02861d933d35affc4474ac490c3cf34142eb43aad2807",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70026,
+    "turn_index": 2,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "b5ff5b1eb2b3d5146917db3854bac3a02802176a129dabe82be21f0d9ded4ebc",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "b5ff5b1eb2b3d5146917db3854bac3a02802176a129dabe82be21f0d9ded4ebc",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "701033039c4e2b48d011fdc011b966c110519a88150c3a3ba6c8f38f1aaf381e",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70026,
+    "turn_index": 4,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "7def262d42ce2f406260bbceb2486b5152ab89ce2f2fc7e593312b93028f396f",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "7def262d42ce2f406260bbceb2486b5152ab89ce2f2fc7e593312b93028f396f",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "c510cb92cc2b8b2e880b5569c3e5fdfe19689ea399549f7797cfc1ed70b727c8",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70029,
+    "turn_index": 1,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "a29ceeda0ee0c257ca352e2510fe1df4b664b7188b2b2cbb0d8eaf7472fe3f88",
+        "expected": "Because I am sleepy.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "a29ceeda0ee0c257ca352e2510fe1df4b664b7188b2b2cbb0d8eaf7472fe3f88",
+        "expected": "Because I am sleepy.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "7f5ca07a819159eb226a61920ee9ccdb095ec24fc8cf31da535d99c43e5e7abb",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70029,
+    "turn_index": 3,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": false,
+    "arms": {
+      "actual": {
+        "generated": "I am not sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "5ac2dd96250d84adea638b84401132739ff2f9e01b71a7743c0584eea6197dec",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "27e5865dea8bd27150c5eaf40e11a5c804493bc11b65f30f5e040db1e675196e",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "7f5ca07a819159eb226a61920ee9ccdb095ec24fc8cf31da535d99c43e5e7abb",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70032,
+    "turn_index": 1,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am curious.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": false,
+    "arms": {
+      "actual": {
+        "generated": "Because I am not sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "0ff0555dbf7bf0603e8e56661ce66ec18e678d9e0502fff1b36c77b17398ec55",
+        "expected": "Because I am curious.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am curious.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "c6217acdbba360382931a491df11c6c822999bbb29fa351f382f9f5506de48ff",
+        "expected": "Because I am curious.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "6827ca7552fb24a3fc55b6b6bac9b87911eb5915ea954a3a8b50f717d414fda7",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70032,
+    "turn_index": 3,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am curious.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "8ae56f25537a6d911b38d2d093031e41222878419f5d61b2ccd0dddbfc8ce13f",
+        "expected": "Because I am curious.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am curious.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "4209dd86af537018290ffc73362f5c9c313a1dab424040760727d0f69d6f1590",
+        "expected": "Because I am curious.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "24599f5aa5a45160094daab3d3bf6ee9be08d38b9883b6096178c18e7dffaab3",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70035,
+    "turn_index": 2,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "b9568ac6572ee63b9a938aac3a2685a3473f5654487de2631b3ab698e828b049",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "b9568ac6572ee63b9a938aac3a2685a3473f5654487de2631b3ab698e828b049",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "8757d32d30e6ccc9c1c891c8953ddbe643afcd2c93cecf269586878f97ade50c",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70035,
+    "turn_index": 4,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "2305a3862422f51d09452e1739f7002f61f6c4d24b9767ffc460f41f087a2bd8",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "2305a3862422f51d09452e1739f7002f61f6c4d24b9767ffc460f41f087a2bd8",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "191933c6f4bf8e4a37fa93574a03404fb71b970d1dd14a7c4dc53c2dc428e835",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70038,
+    "turn_index": 2,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "e184d59a530125a2334fa47b2efb67c92433a408eaa31632b5a0e52684540771",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "e184d59a530125a2334fa47b2efb67c92433a408eaa31632b5a0e52684540771",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "cb6a5af85f1eee112dd817691e8b63d5c1eac88aeffe966ff7e9fa785556bd36",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70038,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "1688c247bba227ea4ebbabef981b3953d4322a547fc4d489e1d4e1c40f94c8ef",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "1688c247bba227ea4ebbabef981b3953d4322a547fc4d489e1d4e1c40f94c8ef",
+        "expected": "Because I am sleepy.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "cb6a5af85f1eee112dd817691e8b63d5c1eac88aeffe966ff7e9fa785556bd36",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70041,
+    "turn_index": 1,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "62c4f07d3f4d8f5b98301f2d30ab0f1ddd7b40568d55e3aa3f1d8e8144c011b5",
+        "expected": "Because I am sleepy.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "62c4f07d3f4d8f5b98301f2d30ab0f1ddd7b40568d55e3aa3f1d8e8144c011b5",
+        "expected": "Because I am sleepy.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "eab0bfc17e829c23db166ae88f08fc2ea978a0f3aa8e2272ce3070e857b9265c",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70041,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "451c66c69497d309ced77952b6ed66aaa802d9942bc04d60a28296dd137e5461",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "51d41f9d7f0b0d438468018387ec74e71881c128b61c94022f88ae38290f4a2e",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "ab9104e4e6c8bf9e0356c186d56bb8008f9e0c3de941e935cd8c364cfe44b9fa",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70044,
+    "turn_index": 1,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "53a20ce3f6472f056de4f71772536ca74f59c7bc12066ddfabd062b95e6e8ea2",
+        "expected": "Because I am sleepy.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "53a20ce3f6472f056de4f71772536ca74f59c7bc12066ddfabd062b95e6e8ea2",
+        "expected": "Because I am sleepy.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "cb6a5af85f1eee112dd817691e8b63d5c1eac88aeffe966ff7e9fa785556bd36",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70044,
+    "turn_index": 4,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am hungry.",
+    "all_prior_correct": false,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am sleepy.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "6a5230656d3371acd02377ef17c3f4b011f628693c1730719b698d2778aab95d",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "gold": {
+        "generated": "Because I am sleepy.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "9813efdf485115500f00d7122622d1ba4f4d391b6048ccf2ac8fe19000360ee0",
+        "expected": "Because I am hungry.",
+        "correct": false
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "a1d476254ff109125f13bf3168dd6eeba6c10b5d425c3d35c79d3dbe706ae69f",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70047,
+    "turn_index": 2,
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "3aedbaf6b162258496cd37489e5c54fc18ed3299b320dd99540fefc831763a6c",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Is there hunger in your belly right now?",
+        "digest": "3aedbaf6b162258496cd37489e5c54fc18ed3299b320dd99540fefc831763a6c",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "",
+        "digest": "89bda2ca8d2640ae9efc22c184ae8059eeded477766ca1913610ef4366b3ad28",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70047,
+    "turn_index": 4,
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am hungry.",
+    "all_prior_correct": true,
+    "immediate_prior_correct": true,
+    "arms": {
+      "actual": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Describe the feeling you have right this moment.",
+        "digest": "f96e01f6dbea5b6a7f275a76773e93b289cf606a785311fd4845052d4713bdca",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "gold": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "Describe the feeling you have right this moment.",
+        "digest": "f96e01f6dbea5b6a7f275a76773e93b289cf606a785311fd4845052d4713bdca",
+        "expected": "Because I am hungry.",
+        "correct": true
+      },
+      "cold": {
+        "generated": "Why what?",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "",
+        "digest": "af748e7b5744735eb52c9f1b679d6a5d12a47cd2f0bbd92c990231017bac43d5",
+        "expected": "Why what?",
+        "correct": true
+      }
+    }
+  }
+]

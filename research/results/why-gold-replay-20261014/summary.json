@@ -1,0 +1,27 @@
+{
+  "scores": {
+    "actual": {
+      "correct": 18,
+      "total": 32
+    },
+    "gold": {
+      "correct": 21,
+      "total": 32
+    },
+    "cold": {
+      "correct": 32,
+      "total": 32
+    },
+    "conditional": {
+      "rescued_errors": 3,
+      "harmed_controls": 0,
+      "all_prior_correct": 24,
+      "immediate_prior_correct": 29,
+      "actual_gold_tokens_identical": 24
+    }
+  },
+  "baseline_replay_exact": 32,
+  "protocol_sha256": "c93e5348464899667124ab7becd3801e3f279a246b70204d76b438ca7a3e7940",
+  "rows_sha256": "316c4b286b86ed6b5ef3833ec0fc2340f04ebd919e6f3a7ba1f9573fcf49b66d",
+  "scope": "Conditional history intervention only; gold priors are oracle controls and never runtime/training data. Reply content, token length and retained context can all change. No fresh acceptance, causal layer localization, or broad exposure-bias claim. Counts stratified by actual immediate/all-prior correctness. No reserved calls or promotion."
+}

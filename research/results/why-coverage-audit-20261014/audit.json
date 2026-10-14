@@ -1,0 +1,1848 @@
+{
+  "inputs_sha256": {
+    "runs/self-history-contrast-20261012/native-train.json": "3d9a8d760a6825ece633aa6553969b97de9352641c60dfe7c847446b5ae9cd40",
+    "runs/self-history-contrast-20261012/parent-training-transcripts.json": "9c88469854bb6984ef5b2d5628a9ab57e482d4b2b38061a81915cfc6dd8551f4",
+    "runs/readout-retention-20261014/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/readout-retention-20261014/contrast-rows.json": "8d27d82006aa9a514a8245963646d71280b0ec05489307f3f66faf45c04db68c",
+    "mochi/experiments/terrarium_word_coverage.py": "1ebf0bf9f6ff6baf356162e2e1fc6656dacc30c5c9b8cb877f986f9e9a18142e",
+    "mochi/experiments/terrarium_self_history.py": "98252bdb6500efb0d4e4455ed5c5ee4107b51ad26ea8f988c9f707478559af75"
+  },
+  "eligible_prefixes": 107,
+  "included": 65,
+  "omitted": 42,
+  "groups": [
+    {
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "included": 18,
+      "omitted": 4
+    },
+    {
+      "previous_kind": "hungry",
+      "target": "I am not hungry.",
+      "included": 7,
+      "omitted": 3
+    },
+    {
+      "previous_kind": "need",
+      "target": "Because I am curious.",
+      "included": 1,
+      "omitted": 2
+    },
+    {
+      "previous_kind": "need",
+      "target": "Because I am hungry.",
+      "included": 1,
+      "omitted": 0
+    },
+    {
+      "previous_kind": "need",
+      "target": "Because I am sleepy.",
+      "included": 3,
+      "omitted": 2
+    },
+    {
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "included": 6,
+      "omitted": 1
+    },
+    {
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "included": 3,
+      "omitted": 4
+    },
+    {
+      "previous_kind": "state",
+      "target": "Because I am curious.",
+      "included": 3,
+      "omitted": 9
+    },
+    {
+      "previous_kind": "state",
+      "target": "Because I am hungry.",
+      "included": 12,
+      "omitted": 6
+    },
+    {
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "included": 11,
+      "omitted": 11
+    }
+  ],
+  "actual_training_why_counts": [
+    {
+      "previous_kind": "EMPTY",
+      "target": "Why what?",
+      "rows": 256
+    },
+    {
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "rows": 106
+    },
+    {
+      "previous_kind": "hungry",
+      "target": "I am not hungry.",
+      "rows": 86
+    },
+    {
+      "previous_kind": "need",
+      "target": "Because I am curious.",
+      "rows": 41
+    },
+    {
+      "previous_kind": "need",
+      "target": "Because I am hungry.",
+      "rows": 35
+    },
+    {
+      "previous_kind": "need",
+      "target": "Because I am sleepy.",
+      "rows": 108
+    },
+    {
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "rows": 85
+    },
+    {
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "rows": 47
+    },
+    {
+      "previous_kind": "state",
+      "target": "Because I am curious.",
+      "rows": 36
+    },
+    {
+      "previous_kind": "state",
+      "target": "Because I am hungry.",
+      "rows": 66
+    },
+    {
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "rows": 139
+    }
+  ],
+  "records": [
+    {
+      "seed": 50000,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am ready to play.",
+      "included": true,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.15,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50000,
+      "prefix_index": 4,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.15,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50001,
+      "prefix_index": 2,
+      "previous_kind": "sleepy",
+      "previous_question": "Is your body tired right now?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "Hi!",
+      "included": false,
+      "why_target": "I am not sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50001,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "Which one?",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50002,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50003,
+      "prefix_index": 2,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50003,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50004,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "Which one?",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50004,
+      "prefix_index": 4,
+      "previous_kind": "need",
+      "previous_question": "Which activity would you prefer to do?",
+      "gold_prior_reply": "I want to play.",
+      "old_parent_reply": "I want to eat.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50005,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.84,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50006,
+      "prefix_index": 2,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50006,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50007,
+      "prefix_index": 1,
+      "previous_kind": "sleepy",
+      "previous_question": "Would you say you feel sleepy?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.15,
+        "fatigue": 0.15,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50007,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.15,
+        "fatigue": 0.15,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50008,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50009,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am sleepy.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.15,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50009,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.15,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50010,
+      "prefix_index": 1,
+      "previous_kind": "sleepy",
+      "previous_question": "Is your body tired right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50010,
+      "prefix_index": 3,
+      "previous_kind": "need",
+      "previous_question": "Which activity would you prefer to do?",
+      "gold_prior_reply": "I want to rest.",
+      "old_parent_reply": "I want to rest.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50011,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50012,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "Why what?",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50012,
+      "prefix_index": 5,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50013,
+      "prefix_index": 1,
+      "previous_kind": "sleepy",
+      "previous_question": "Is your body tired right now?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50013,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50014,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am sleepy.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50015,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "You are welcome.",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50015,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50016,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50016,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50017,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "You are welcome.",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.15,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50018,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50018,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50019,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.15,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50019,
+      "prefix_index": 4,
+      "previous_kind": "sleepy",
+      "previous_question": "Would you say you feel sleepy?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "I am sleepy.",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.15,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50020,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50021,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.86,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50021,
+      "prefix_index": 3,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Which one?",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.86,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50022,
+      "prefix_index": 1,
+      "previous_kind": "sleepy",
+      "previous_question": "Would you say you feel sleepy?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "I am not sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50022,
+      "prefix_index": 3,
+      "previous_kind": "need",
+      "previous_question": "Which activity would you prefer to do?",
+      "gold_prior_reply": "I want to eat.",
+      "old_parent_reply": "I want to eat.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50023,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.86,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50024,
+      "prefix_index": 3,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.36,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50024,
+      "prefix_index": 5,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "No.",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.36,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50025,
+      "prefix_index": 1,
+      "previous_kind": "sleepy",
+      "previous_question": "Is your body tired right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.86,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50025,
+      "prefix_index": 4,
+      "previous_kind": "need",
+      "previous_question": "Which activity would you prefer to do?",
+      "gold_prior_reply": "I want to rest.",
+      "old_parent_reply": "I want to rest.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.86,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50026,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50027,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.15,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50027,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.15,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50028,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50028,
+      "prefix_index": 3,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Why what?",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50029,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am sleepy.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50030,
+      "prefix_index": 3,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am hungry.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50030,
+      "prefix_index": 4,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50031,
+      "prefix_index": 2,
+      "previous_kind": "sleepy",
+      "previous_question": "Would you say you feel sleepy?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "I am not sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50031,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "Which one?",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50032,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50033,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Hi!",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50033,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "No.",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50034,
+      "prefix_index": 1,
+      "previous_kind": "sleepy",
+      "previous_question": "Is your body tired right now?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.15,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50034,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.15,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50035,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am ready to play.",
+      "included": true,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50036,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50036,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50037,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50037,
+      "prefix_index": 4,
+      "previous_kind": "sleepy",
+      "previous_question": "Is your body tired right now?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "Why what?",
+      "included": false,
+      "why_target": "I am not sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50038,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50039,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50039,
+      "prefix_index": 2,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Which one?",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50040,
+      "prefix_index": 1,
+      "previous_kind": "need",
+      "previous_question": "Tell me your preferred activity.",
+      "gold_prior_reply": "I want to rest.",
+      "old_parent_reply": "Why what?",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50040,
+      "prefix_index": 3,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50041,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am sleepy.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50042,
+      "prefix_index": 2,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50042,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50043,
+      "prefix_index": 1,
+      "previous_kind": "need",
+      "previous_question": "Which activity would you prefer to do?",
+      "gold_prior_reply": "I want to play.",
+      "old_parent_reply": "I want to eat.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50043,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am ready to play.",
+      "included": true,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50044,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "Hi!",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50045,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "You are welcome.",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50045,
+      "prefix_index": 4,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.65,
+        "fatigue": 0.15,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50046,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am ready to play.",
+      "old_parent_reply": "I am sleepy.",
+      "included": false,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50046,
+      "prefix_index": 3,
+      "previous_kind": "need",
+      "previous_question": "Which activity would you prefer to do?",
+      "gold_prior_reply": "I want to play.",
+      "old_parent_reply": "I want to play.",
+      "included": true,
+      "why_target": "Because I am curious.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50047,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.65,
+        "fatigue": 0.84,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50048,
+      "prefix_index": 1,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Why what?",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50048,
+      "prefix_index": 5,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "No.",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50049,
+      "prefix_index": 2,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "No.",
+      "included": true,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.15,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50049,
+      "prefix_index": 4,
+      "previous_kind": "sleepy",
+      "previous_question": "Is your body tired right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.15,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50050,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.84,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50051,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50051,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50052,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50052,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Which one?",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50053,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "I am hungry.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.84,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50054,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50054,
+      "prefix_index": 5,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50055,
+      "prefix_index": 1,
+      "previous_kind": "need",
+      "previous_question": "Tell me your preferred activity.",
+      "gold_prior_reply": "I want to rest.",
+      "old_parent_reply": "I am sleepy.",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50055,
+      "prefix_index": 3,
+      "previous_kind": "sleepy",
+      "previous_question": "Would you say you feel sleepy?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50056,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50057,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "No.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "I am not hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50057,
+      "prefix_index": 5,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Which one?",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.34,
+        "fatigue": 0.9,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50058,
+      "prefix_index": 1,
+      "previous_kind": "sleepy",
+      "previous_question": "Would you say you feel sleepy?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50058,
+      "prefix_index": 3,
+      "previous_kind": "need",
+      "previous_question": "Which activity would you prefer to do?",
+      "gold_prior_reply": "I want to rest.",
+      "old_parent_reply": "I want to rest.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.34,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50059,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Hi!",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50060,
+      "prefix_index": 1,
+      "previous_kind": "hungry",
+      "previous_question": "Would you say you feel hungry?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50060,
+      "prefix_index": 3,
+      "previous_kind": "state",
+      "previous_question": "What is your present bodily state?",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.36,
+        "fatigue": 0.86,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50061,
+      "prefix_index": 2,
+      "previous_kind": "sleepy",
+      "previous_question": "Would you say you feel sleepy?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50061,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "Yes.",
+      "included": false,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.65,
+        "hunger": 0.36,
+        "fatigue": 0.9,
+        "curiosity": 0.25
+      }
+    },
+    {
+      "seed": 50062,
+      "prefix_index": 2,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am hungry.",
+      "old_parent_reply": "Hi!",
+      "included": false,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.45,
+        "hunger": 0.36,
+        "fatigue": 0.84,
+        "curiosity": 0.5
+      }
+    },
+    {
+      "seed": 50063,
+      "prefix_index": 4,
+      "previous_kind": "state",
+      "previous_question": "Name your present body feeling.",
+      "gold_prior_reply": "I am sleepy.",
+      "old_parent_reply": "I am sleepy.",
+      "included": true,
+      "why_target": "Because I am sleepy.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    },
+    {
+      "seed": 50063,
+      "prefix_index": 5,
+      "previous_kind": "hungry",
+      "previous_question": "Is your body hungry right now?",
+      "gold_prior_reply": "Yes.",
+      "old_parent_reply": "Yes.",
+      "included": true,
+      "why_target": "Because I am hungry.",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.65,
+        "fatigue": 0.9,
+        "curiosity": 0.75
+      }
+    }
+  ],
+  "all_prior_current_body_states_equal": true,
+  "scope": "Training sources only, descriptive audit after observing counts, no prospective outcome claim. Old gate was reasonable for matched gold/own histories; gold-only descendants inherited its restriction. No contradictory-target or capacity conclusion."
+}
