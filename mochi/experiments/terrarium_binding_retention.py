@@ -42,7 +42,10 @@ def install(brain):
 
 
 def binding_parent(plan,reset=False):
-    brain=NATIVE_LOADER(plan,reset=False);install(brain)
+    # Native construction configures before the experimental parameter exists.
+    with patch.object(original.validation,'configure',CONFIGURE):
+        brain=NATIVE_LOADER(plan,reset=False)
+    install(brain)
     save=brain.save_bridge_checkpoint
     def experimental_save(path,extra_meta=None):
         save(path,extra_meta={**(extra_meta or {}),'experimental_loader_required':True,
