@@ -1,0 +1,15 @@
+{
+  "input_sha256": {
+    "mochi/experiments/terrarium_cache_provenance_replay.py": "1de045d6485e6923b487d01f5f6e6c0c5809bdb38541221fd9ecaa0b527a5737",
+    "runs/word-coverage-20261013/contrast-rows.json": "d973ba5a826b5de842de433dcfd8cdd4be8758eb61850f6cd8726edb1f1aef22",
+    "runs/word-hygiene-20261013/contrast-rows.json": "e9d13626eb2c90d976451633b8caf1323f360f4e996a2c034368e73a47b6f87e",
+    "runs/word-hygiene-20261013/selected-contrast-indices.json": "9f2a605874f541d90ebe59d90f3e78df41f65fb98987c4dcd077185bb1124f83",
+    "runs/question-counterbalance-20261014/contrast-rows.json": "8d27d82006aa9a514a8245963646d71280b0ec05489307f3f66faf45c04db68c",
+    "runs/cache-batch-replay-20261015/contrast-selection.json": "f74aee0df27381dd5193f9d533fe0b45807739f78664fc42c5c034eb63f4750c",
+    "runs/cache-batch-replay-20261015/rehearsal-fields.json": "027ef008c7c471872bfb8eaa230a26f474326f6a20f4085072ee2bcff8926f30",
+    "runs/cache-batch-replay-20261015/contrast-fields.json": "4698420e2557e429b751eec75e3894db9bafc8418f0862b5113314a756527da1"
+  },
+  "retained_indices": "runs/word-hygiene-20261013/selected-contrast-indices.json",
+  "selection": "runs/cache-batch-replay-20261015/contrast-selection.json",
+  "scope": "Follow-up after naive adjacent12 replay passed rehearsal756rows but contrast failed at2748maxhidden1.907e-6. Preserve both previous stopped audits. Source code shows wordcoverage entire8275cache -> hygienefilter8098 -> counterbalance replacechangedsubset batches -> append462whyrows separately. Reconstruct and verify exact row lineage, then replay every creationbatch containing previously selected contrastrow, require all4fields BIT EXACT (no tolerated drift). All16475 inputfields alreadyexact; rehearsal selected756 hiddenrows exact prior. Only if provenance replay passes permit coldcurriculumtraining. No updates/heldout inputs, no claim entirehiddencache replayed."
+}
