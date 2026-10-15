@@ -20,8 +20,8 @@ from mochi.experiments.terrarium_repair import write_json, language_loss
 from mochi.terrarium.session import TerrariumSession
 from mochi.terrarium.habitat import TerrariumHabitat
 
-PLAN = Path('research/tasks/live-attention-plan-20261015.json')
-ROOT = Path('runs/live-attention-20261015')
+PLAN = Path('research/tasks/live-attention-plan-20261015-v2.json')
+ROOT = Path('runs/live-attention-20261015-v2')
 
 
 def load_checkpoint(path):
