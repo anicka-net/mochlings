@@ -1,0 +1,48 @@
+{
+  "forward_backward_seconds": {
+    "readout": [
+      2.081306966021657,
+      2.0858092359267175,
+      2.093610243871808,
+      2.0865456559695303,
+      2.09302538074553
+    ],
+    "attention": [
+      2.9768927940167487,
+      2.967798437923193,
+      2.9866931191645563,
+      3.067433428019285,
+      3.0964699648320675
+    ]
+  },
+  "forward_seconds": {
+    "readout": [
+      2.021205381024629,
+      2.03198755485937,
+      2.029105427209288,
+      2.0377371441572905,
+      2.0335170389153063
+    ],
+    "attention": [
+      2.116767424158752,
+      2.1486315419897437,
+      2.137314233928919,
+      2.199506630189717,
+      2.2204417646862566
+    ]
+  },
+  "median_step_seconds": {
+    "readout": 2.0865456559695303,
+    "attention": 2.9866931191645563
+  },
+  "forward_overhead_ratio": 1.0574038885481494,
+  "estimated_2048_step_seconds": 6116.747508049011,
+  "all_model_states_exact": true,
+  "zero_adapter_live_hidden_exact": true,
+  "both_adapter_output_gradients_nonzero": true,
+  "initial_cached_teacher_hidden_max_difference": 2.384185791015625e-06,
+  "responses_per_step": 32,
+  "reply_tokens_per_step": 146,
+  "hidden_retention_scope": "Full effective pre-vocabulary hidden, student live vs frozen cached teacher; not raw delta after changing h.",
+  "protocol_sha256": "3cb6cf7ebfb0d24208c71913442f2218bd039e2b1a50d1996ce9b24d40417b09"
+}

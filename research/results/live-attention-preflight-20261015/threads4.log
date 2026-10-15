@@ -1,0 +1,14 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 13988.99it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_live_attention_threads4.py", line 23, in <module>
+    main()
+    ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_live_attention_threads4.py", line 19, in main
+    base.main()
+    ~~~~~~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_live_attention_preflight.py", line 109, in main
+    assert medians['attention'] <= p['maximum_step_seconds'] and ratio <= p['maximum_forward_ratio']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
