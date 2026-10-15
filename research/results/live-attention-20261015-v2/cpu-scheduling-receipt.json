@@ -1,0 +1,7 @@
+{
+  "pid": 3628821,
+  "purpose": "Brief own-CPU-job pause to prioritize attention within unchanged one-hour wall caps; no optimizer/data/model changes.",
+  "pause_started_unix": 1792088161.1533291,
+  "maximum_pause_seconds": 600,
+  "resumed_unix": 1792088761.238442
+}
