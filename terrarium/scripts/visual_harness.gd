@@ -1,0 +1,309 @@
+extends SceneTree
+
+# Deterministic visual review screenshot harness for Project Mochi.
+# Captures consistent camera zones, follow shots, walking steps, caretaker interaction, and science overlay.
+
+var main_node: Node
+var net: Node
+var terr: Control
+var moch: Node2D
+var latest_state: Dictionary = {}
+var out_dir: String = ""
+var seed_val: int = 42
+var frames: Array = []
+var port: int = 8765
+
+
+func _init() -> void:
+	print("====================================================================")
+	print(" 🌸 MOCHI TERRARIUM — DETERMINISTIC VISUAL REVIEW HARNESS 🌸")
+	print("====================================================================")
+
+	out_dir = OS.get_environment("MOCHI_HARNESS_OUT")
+	if out_dir == "":
+		out_dir = "artifacts/visual"
+
+	var seed_env := OS.get_environment("MOCHI_HARNESS_SEED")
+	if seed_env != "":
+		seed_val = int(seed_env)
+
+	if not DirAccess.dir_exists_absolute(out_dir):
+		var err := DirAccess.make_dir_recursive_absolute(out_dir)
+		if err != OK:
+			_fail("Failed to create output directory: " + out_dir)
+			return
+
+	var main_scene = load("res://scenes/main.tscn")
+	if main_scene == null:
+		_fail("Failed to load res://scenes/main.tscn")
+		return
+
+	main_node = main_scene.instantiate()
+	root.add_child(main_node)
+
+	net = main_node.get_node("NetworkClient")
+	terr = main_node.get_node("TerrariumView")
+	moch = terr.get_node("MochlingView")
+
+	net.world_state_updated.connect(func(s): latest_state = s)
+
+	_run_harness()
+
+
+func _fail(reason: String) -> void:
+	print("[HARNESS FAIL] " + reason)
+	quit(1)
+
+
+func _send_motion(screen_pos: Vector2) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = screen_pos
+	ev.global_position = screen_pos
+	Input.parse_input_event(ev)
+
+
+func _send_button(screen_pos: Vector2, btn: MouseButton, pressed: bool) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.position = screen_pos
+	ev.global_position = screen_pos
+	ev.button_index = btn
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+
+
+func place_camera_at(sim_point: Vector2) -> void:
+	terr.camera_mode = "follow"
+	terr.meter_to_pixels = 85.0
+	terr.terrarium_origin = Vector2(0.0, 28.0)
+
+	var vp_size: Vector2 = terr.get_viewport_rect().size
+	var vp_w: float = vp_size.x
+	var vp_h: float = vp_size.y
+
+	var max_scroll_x: float = maxf(0.0, terr.world_bounds.x * terr.meter_to_pixels - vp_w)
+	var max_scroll_y: float = maxf(0.0, terr.world_bounds.y * terr.meter_to_pixels - (vp_h - 28.0))
+
+	var scroll_x: float = terr.terrarium_origin.x + sim_point.x * terr.meter_to_pixels - 640.0
+	var scroll_y: float = terr.terrarium_origin.y + sim_point.y * terr.meter_to_pixels - (28.0 + (800.0 - 28.0) * 0.5)
+
+	scroll_x = clampf(scroll_x, 0.0, max_scroll_x)
+	scroll_y = clampf(scroll_y, 0.0, max_scroll_y)
+
+	terr.set_process(false)
+	terr.camera_scroll_x = scroll_x
+	terr.camera_scroll_y = scroll_y
+	terr.target_camera_scroll_x = scroll_x
+	terr.target_camera_scroll_y = scroll_y
+	terr.queue_redraw()
+
+
+func _freeze_presentation_clocks() -> void:
+	# Harness-only determinism control: presentation clocks (breathing phase, science
+	# overlay pulse) depend on how many frames elapsed before connect. Pin them per capture.
+	seed(seed_val)
+	if "_anim_time" in moch:
+		moch._anim_time = 0.0
+	if "_anim_time" in terr:
+		terr._anim_time = 0.0
+	var overlay := main_node.get_node_or_null("DebugOverlay")
+	if overlay and "_anim_time" in overlay:
+		overlay._anim_time = 0.0
+
+
+func capture(name: String, note: String) -> void:
+	var was_disabled := not terr.is_processing()
+	for _i in range(3):
+		_freeze_presentation_clocks()
+		if was_disabled:
+			terr.camera_scroll_x = terr.target_camera_scroll_x
+			terr.camera_scroll_y = terr.target_camera_scroll_y
+			terr.queue_redraw()
+		await process_frame
+
+	var img: Image = root.get_texture().get_image()
+	if was_disabled:
+		terr.set_process(true)
+
+	if img == null:
+		_fail("Failed to capture image from viewport for " + name)
+		return
+
+	var file_name := name + ".png"
+	var file_path := out_dir.path_join(file_name)
+	var err: Error = img.save_png(file_path)
+	if err != OK:
+		_fail("Failed to save image to " + file_path + ": error " + str(err))
+		return
+
+	print("    [Captured] %s -> %s (scroll: [%.1f, %.1f], scale: %.1f)" % [
+		name, file_name, terr.camera_scroll_x, terr.camera_scroll_y, terr.meter_to_pixels
+	])
+
+	frames.append({
+		"name": name,
+		"file": file_name,
+		"camera_mode": terr.camera_mode,
+		"scroll": [terr.camera_scroll_x, terr.camera_scroll_y],
+		"meter_to_pixels": terr.meter_to_pixels,
+		"note": note,
+	})
+
+
+func _run_harness() -> void:
+	print("[*] Waiting for connection to backend on 127.0.0.1:%d..." % port)
+	var timeout := 15.0
+	var elapsed := 0.0
+	while not net._connected and elapsed < timeout:
+		await process_frame
+		elapsed += 1.0 / 60.0
+
+	if not net._connected:
+		_fail("Failed to connect to backend on 127.0.0.1:%d within timeout" % port)
+		return
+
+	print("[+] Connected to backend! Resetting world to seed %d and pausing..." % seed_val)
+	net.send_command({"command": "reset_world", "seed": seed_val})
+	net.send_command({"command": "pause"})
+
+	elapsed = 0.0
+	while elapsed < 10.0:
+		await process_frame
+		if not terr.topology_data.is_empty() and terr.topology_data.has("surfaces") and not terr.entities_data.is_empty():
+			break
+		elapsed += 1.0 / 60.0
+
+	if terr.topology_data.is_empty() or not terr.topology_data.has("surfaces"):
+		_fail("Failed to receive world state with topology within timeout")
+		return
+
+	print("[+] Initial WorldState received. Surfaces count: %d" % terr.topology_data["surfaces"].size())
+
+	# 1. ZONE FRAMES (camera fixed at each surface center, sim paused)
+	print("\n--- Capturing Zone Frames ---")
+	terr.camera_mode = "follow"
+	terr._snap_camera = true
+	for _i in range(60):
+		await process_frame
+
+	var surfaces: Array = terr.topology_data.get("surfaces", [])
+	var zone_count := 0
+	for surf in surfaces:
+		if bool(surf.get("is_ramp", false)):
+			continue
+		var sid: String = str(surf.get("id", ""))
+		var x_start: float = float(surf.get("x_start", 0.0))
+		var x_end: float = float(surf.get("x_end", 0.0))
+		var y_start: float = float(surf.get("y_start", 0.0))
+		var cx: float = (x_start + x_end) * 0.5
+		var cy: float = y_start - 1.5
+		place_camera_at(Vector2(cx, cy))
+		await capture("zone_" + sid, "Zone framing for " + sid)
+		zone_count += 1
+
+	print("[+] Captured %d zone frames" % zone_count)
+	terr.set_process(true)
+
+	# 2. OVERVIEW FULL FRAME
+	print("\n--- Capturing Overview Frame ---")
+	terr.camera_mode = "overview"
+	for _i in range(30):
+		await process_frame
+	await capture("overview_full", "Full overview camera")
+
+	# 3. IDLE FOLLOW FRAME
+	print("\n--- Capturing Idle Follow Frame ---")
+	terr.camera_mode = "follow"
+	for _i in range(90):
+		await process_frame
+	await capture("idle_follow", "Follow camera settled on creature (paused sim)")
+
+	# 4. WALK_0 .. WALK_3 FRAMES (deterministic single steps)
+	print("\n--- Capturing Walk Steps (walk_0 .. walk_3) ---")
+	# Deterministic: never run the sim on wall-clock; only explicit paused single steps.
+
+	# Issue paused single cognition steps until the creature has actually moved, capturing
+	# up to 4 frames on steps where its authoritative position changed. Bounded; deterministic.
+	var creature_start_pos: Vector2 = moch.target_sim_pos
+	var prev_pos: Vector2 = moch.target_sim_pos
+	var walk_captured := 0
+	var steps_used := 0
+	while walk_captured < 4 and steps_used < 80:
+		net.send_command({"command": "step"})
+		steps_used += 1
+		for _i in range(45):
+			await process_frame
+		if moch.target_sim_pos.distance_to(prev_pos) > 0.05:
+			await capture("walk_" + str(walk_captured), "paused authoritative step %d; motor_mode=%s" % [steps_used, moch.motor_mode])
+			walk_captured += 1
+		prev_pos = moch.target_sim_pos
+	while walk_captured < 4:
+		await capture("walk_" + str(walk_captured), "creature did not move within step budget")
+		walk_captured += 1
+	print("[*] Walk capture used %d steps; moved %.2f m" % [steps_used, creature_start_pos.distance_to(moch.target_sim_pos)])
+	if creature_start_pos.distance_to(moch.target_sim_pos) < 0.001:
+		print("WARNING: Creature did not move across authoritative steps")
+
+	# 5. INTERACTION POINT FRAME
+	print("\n--- Capturing Caretaker Pointing Interaction ---")
+	terr.camera_mode = "follow"
+	for _i in range(10):
+		await process_frame
+
+	var creature_cur_pos: Vector2 = moch.target_sim_pos
+	var nearest_ent: Dictionary = {}
+	var min_dist: float = 1e9
+	for e in terr.entities_data:
+		var eid: String = str(e.get("id", ""))
+		if eid == "nest":
+			continue
+		var pos_dict = e.get("position", {})
+		var ent_pos := Vector2(float(pos_dict.get("x", 0.0)), float(pos_dict.get("y", 0.0)))
+		var dist: float = creature_cur_pos.distance_to(ent_pos)
+		if dist < min_dist:
+			min_dist = dist
+			nearest_ent = e
+
+	if not nearest_ent.is_empty():
+		var ent_sim_pos := Vector2(float(nearest_ent["position"]["x"]), float(nearest_ent["position"]["y"]))
+		var ent_screen_pos: Vector2 = terr.sim_to_screen(ent_sim_pos)
+		_send_motion(ent_screen_pos)
+		await process_frame
+		_send_button(ent_screen_pos, MOUSE_BUTTON_RIGHT, true)
+		await process_frame
+		_send_button(ent_screen_pos, MOUSE_BUTTON_RIGHT, false)
+		for _i in range(20):
+			await process_frame
+		await capture("interaction_point", "Caretaker pointing at nearest entity " + str(nearest_ent.get("id", "")))
+	else:
+		print("WARNING: No non-nest entity found for interaction_point")
+		for _i in range(20):
+			await process_frame
+		await capture("interaction_point", "No non-nest entity found")
+
+	# 6. SCIENCE OVERLAY FRAME
+	print("\n--- Capturing Science Telemetry Overlay Frame ---")
+	var dbg_node = main_node.get_node_or_null("DebugOverlay")
+	if dbg_node == null:
+		_fail("DebugOverlay node not found in main scene")
+		return
+
+	dbg_node.toggle_overlay()
+	for _i in range(20):
+		await process_frame
+	await capture("science_overlay", "Science mode telemetry debug overlay active")
+	dbg_node.toggle_overlay()
+	for _i in range(5):
+		await process_frame
+
+	# 7. WRITE FRAMES MANIFEST & FINISH
+	var json_str := JSON.stringify(frames, "\t")
+	var frames_file := out_dir.path_join("frames.json")
+	var f := FileAccess.open(frames_file, FileAccess.WRITE)
+	if f == null:
+		_fail("Failed to open " + frames_file + " for writing: error " + str(FileAccess.get_open_error()))
+		return
+	f.store_string(json_str)
+	f.close()
+
+	print("[HARNESS DONE] %d frames" % frames.size())
+	quit(0)
