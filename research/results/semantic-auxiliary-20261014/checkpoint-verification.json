@@ -1,0 +1,272 @@
+{
+  "learned": {
+    "candidate_sha256": "1b235c7c6ee7bf52a205b0b4e4bfa9e110453350422b864058c7978f8f20c70c",
+    "ordinary_loader_and_prototype_absence_verified": true,
+    "runtime_trainable_scalars": 141632,
+    "runtime_trainable_tensors": 8,
+    "optimizer_states": 9,
+    "external_prototype_scalars": 704,
+    "actual_optimizer_steps": 2048,
+    "optimizer_all_cpu": true,
+    "all_123_frozen_parameters_exact": true,
+    "protected_payload_tensors": 54,
+    "serialized_replies_exact": 15,
+    "training_rows_caches_schedules_exact": true,
+    "training_fit": {
+      "rehearsal": {
+        "all": {
+          "correct": 7911,
+          "total": 7915
+        },
+        "hungry": {
+          "correct": 202,
+          "total": 203
+        },
+        "why": {
+          "correct": 617,
+          "total": 620
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "greeting": {
+          "correct": 1839,
+          "total": 1839
+        },
+        "state": {
+          "correct": 1341,
+          "total": 1341
+        },
+        "see": {
+          "correct": 1028,
+          "total": 1028
+        },
+        "tried": {
+          "correct": 684,
+          "total": 684
+        },
+        "happened": {
+          "correct": 684,
+          "total": 684
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 1157,
+          "total": 1157
+        },
+        "need": {
+          "correct": 169,
+          "total": 169
+        }
+      },
+      "contrast": {
+        "all": {
+          "correct": 8414,
+          "total": 8560
+        },
+        "greeting": {
+          "correct": 1206,
+          "total": 1207
+        },
+        "thanks": {
+          "correct": 1144,
+          "total": 1145
+        },
+        "state": {
+          "correct": 1134,
+          "total": 1145
+        },
+        "hungry": {
+          "correct": 1014,
+          "total": 1081
+        },
+        "sleepy": {
+          "correct": 1062,
+          "total": 1081
+        },
+        "need": {
+          "correct": 1140,
+          "total": 1145
+        },
+        "why": {
+          "correct": 805,
+          "total": 847
+        },
+        "clarify": {
+          "correct": 393,
+          "total": 393
+        },
+        "see": {
+          "correct": 108,
+          "total": 108
+        },
+        "tried": {
+          "correct": 204,
+          "total": 204
+        },
+        "happened": {
+          "correct": 204,
+          "total": 204
+        }
+      }
+    },
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "live_loss": 0.001075456733815372,
+        "cached_loss": 0.0010754585964605212,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "contrast": {
+        "live_loss": 0.0026590852066874504,
+        "cached_loss": 0.002659086836501956,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    },
+    "final_auxiliary_loss": 0.05254102125763893,
+    "auxiliary_live_cached_features_and_two_gradients_exact": true,
+    "fixed_prototypes_bit_exact": false,
+    "training_raw_loss_count": 28,
+    "training_motor_cases": 24
+  },
+  "fixed": {
+    "candidate_sha256": "e226dae2b9ff7147e926e0ef1f5ab0e7440161eb789583db87a3b2efb2f3fe57",
+    "ordinary_loader_and_prototype_absence_verified": true,
+    "runtime_trainable_scalars": 141632,
+    "runtime_trainable_tensors": 8,
+    "optimizer_states": 9,
+    "external_prototype_scalars": 704,
+    "actual_optimizer_steps": 2048,
+    "optimizer_all_cpu": true,
+    "all_123_frozen_parameters_exact": true,
+    "protected_payload_tensors": 54,
+    "serialized_replies_exact": 15,
+    "training_rows_caches_schedules_exact": true,
+    "training_fit": {
+      "rehearsal": {
+        "all": {
+          "correct": 7911,
+          "total": 7915
+        },
+        "hungry": {
+          "correct": 202,
+          "total": 203
+        },
+        "why": {
+          "correct": 617,
+          "total": 620
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "greeting": {
+          "correct": 1839,
+          "total": 1839
+        },
+        "state": {
+          "correct": 1341,
+          "total": 1341
+        },
+        "see": {
+          "correct": 1028,
+          "total": 1028
+        },
+        "tried": {
+          "correct": 684,
+          "total": 684
+        },
+        "happened": {
+          "correct": 684,
+          "total": 684
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 1157,
+          "total": 1157
+        },
+        "need": {
+          "correct": 169,
+          "total": 169
+        }
+      },
+      "contrast": {
+        "all": {
+          "correct": 8420,
+          "total": 8560
+        },
+        "greeting": {
+          "correct": 1206,
+          "total": 1207
+        },
+        "thanks": {
+          "correct": 1144,
+          "total": 1145
+        },
+        "state": {
+          "correct": 1136,
+          "total": 1145
+        },
+        "hungry": {
+          "correct": 1015,
+          "total": 1081
+        },
+        "sleepy": {
+          "correct": 1062,
+          "total": 1081
+        },
+        "need": {
+          "correct": 1140,
+          "total": 1145
+        },
+        "why": {
+          "correct": 808,
+          "total": 847
+        },
+        "clarify": {
+          "correct": 393,
+          "total": 393
+        },
+        "see": {
+          "correct": 108,
+          "total": 108
+        },
+        "tried": {
+          "correct": 204,
+          "total": 204
+        },
+        "happened": {
+          "correct": 204,
+          "total": 204
+        }
+      }
+    },
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "live_loss": 0.0009221030632033944,
+        "cached_loss": 0.0009221030049957335,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "contrast": {
+        "live_loss": 0.0026471097953617573,
+        "cached_loss": 0.002647111425176263,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    },
+    "final_auxiliary_loss": 0.23406749963760376,
+    "auxiliary_live_cached_features_and_two_gradients_exact": true,
+    "fixed_prototypes_bit_exact": true,
+    "training_raw_loss_count": 28,
+    "training_motor_cases": 24
+  }
+}

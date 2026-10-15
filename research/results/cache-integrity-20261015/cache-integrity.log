@@ -1,0 +1,17 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 13273.11it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_cache_integrity.py", line 52, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_cache_integrity.py", line 44, in main
+    if key=='hidden':torch.testing.assert_close(actual,value,atol=1e-6,rtol=1e-5)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/torch/testing/_comparison.py", line 1689, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not close!
+
+Mismatched elements: 44 / 420864 (0.0%)
+Greatest absolute difference: 1.8477439880371094e-06 at index (350, 163) (up to 1e-06 allowed)
+Greatest relative difference: 0.03136155754327774 at index (470, 427) (up to 1e-05 allowed)

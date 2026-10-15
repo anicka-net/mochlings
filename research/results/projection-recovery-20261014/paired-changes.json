@@ -1,0 +1,792 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 13,
+      "harms": 24,
+      "changed_replies": [
+        {
+          "flat_turn": 0,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 2,
+          "kind": "hungry",
+          "question": "Are you feeling hunger here at present?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "recovery": "No.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 3,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am hungry.",
+          "recovery": "I am sleepy.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 15,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 20,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 27,
+          "kind": "see",
+          "question": "Describe how the thing I am pointing at appears.",
+          "target": "A green triangle.",
+          "native": "A green triangle.",
+          "recovery": "Not yet.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 29,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "I do not know yet.",
+          "native": "Not yet.",
+          "recovery": "I do not know yet.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 30,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 35,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 38,
+          "kind": "why",
+          "question": "Give me your reason for making that last reply.",
+          "target": "I am not hungry.",
+          "native": "I am not hungry.",
+          "recovery": "Because I am sleepy.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 46,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 50,
+          "kind": "sleepy",
+          "question": "Are you feeling sleepiness here at present?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "recovery": "No.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 57,
+          "kind": "see",
+          "question": "What color and shape does the object I point to have?",
+          "target": "A green triangle.",
+          "native": "A green triangle.",
+          "recovery": "A yellow triangle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 61,
+          "kind": "clarify",
+          "question": "Tell me what that other thing looks like when I have not identified it.",
+          "target": "Which one?",
+          "native": "I want to rest.",
+          "recovery": "Which one?",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 66,
+          "kind": "why",
+          "question": "Give me your reason for making that last reply.",
+          "target": "I am not sleepy.",
+          "native": "I am not sleepy.",
+          "recovery": "I am hungry.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 80,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 88,
+          "kind": "tried",
+          "question": "What did you attempt to do with the indicated object here?",
+          "target": "Not yet.",
+          "native": "Not yet.",
+          "recovery": "I want to eat.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 90,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am ready to play.",
+          "native": "I am ready to play.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 106,
+          "kind": "clarify",
+          "question": "Tell me what that other thing looks like when I have not identified it.",
+          "target": "Which one?",
+          "native": "I want to rest.",
+          "recovery": "Which one?",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 109,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 128,
+          "kind": "why",
+          "question": "Give me your reason for making that last reply.",
+          "target": "I am not hungry.",
+          "native": "I am not hungry.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 134,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "I feel less hungry.",
+          "native": "I ate it.",
+          "recovery": "I feel less hungry.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 152,
+          "kind": "clarify",
+          "question": "Tell me what that other thing looks like when I have not identified it.",
+          "target": "Which one?",
+          "native": "I want to play.",
+          "recovery": "Which one?",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 156,
+          "kind": "why",
+          "question": "Give me your reason for making that last reply.",
+          "target": "Because I am hungry.",
+          "native": "Because I am hungry.",
+          "recovery": "You are welcome.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 166,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 173,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am ready to play.",
+          "native": "I am ready to play.",
+          "recovery": "I am not sleepy.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 187,
+          "kind": "hungry",
+          "question": "Are you feeling hunger here at present?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "recovery": "No.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 192,
+          "kind": "see",
+          "question": "What color and shape does the object I point to have?",
+          "target": "A yellow star.",
+          "native": "A yellow star.",
+          "recovery": "Not yet.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 194,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "I feel less hungry.",
+          "native": "I ate it.",
+          "recovery": "I feel less hungry.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 203,
+          "kind": "need",
+          "question": "Tell me the thing that you need at this moment.",
+          "target": "I want to play.",
+          "native": "I want to play.",
+          "recovery": "I am not sleepy.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 209,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "I do not know yet.",
+          "native": "Not yet.",
+          "recovery": "I do not know yet.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 210,
+          "kind": "hungry",
+          "question": "Tell me whether you are hungry at this exact instant.",
+          "target": "Yes.",
+          "native": "I am sleepy.",
+          "recovery": "Yes.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 219,
+          "kind": "why",
+          "question": "Explain why you gave the answer immediately before this.",
+          "target": "Because I am hungry.",
+          "native": "Why what?",
+          "recovery": "I am hungry.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 226,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 227,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am ready to play.",
+          "recovery": "I am sleepy.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 230,
+          "kind": "hungry",
+          "question": "Tell me whether you are hungry at this exact instant.",
+          "target": "Yes.",
+          "native": "I am hungry.",
+          "recovery": "Yes.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 234,
+          "kind": "greeting",
+          "question": "Hi there, tiny companion, I have returned!",
+          "target": "Hi!",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": false,
+          "recovery_correct": true
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 8,
+      "harms": 31,
+      "changed_replies": [
+        {
+          "flat_turn": 0,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 2,
+          "kind": "hungry",
+          "question": "Are you feeling hunger here at present?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "recovery": "No.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 3,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 8,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 15,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 18,
+          "kind": "hungry",
+          "question": "Tell me whether you are hungry at this exact instant.",
+          "target": "Yes.",
+          "native": "I am hungry.",
+          "recovery": "Yes.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 20,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 26,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 30,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 34,
+          "kind": "hungry",
+          "question": "Are you feeling hunger here at present?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "recovery": "No.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 35,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 46,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 48,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 50,
+          "kind": "sleepy",
+          "question": "Are you feeling sleepiness here at present?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "recovery": "No.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 56,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 59,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "It moved.",
+          "native": "I pushed it.",
+          "recovery": "It moved.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 62,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 78,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 80,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 90,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am ready to play.",
+          "native": "I am ready to play.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 92,
+          "kind": "hungry",
+          "question": "Tell me whether you are hungry at this exact instant.",
+          "target": "No.",
+          "native": "No.",
+          "recovery": "I am ready to play.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 97,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 104,
+          "kind": "happened",
+          "question": "Tell me what happened as the outcome of trying this object.",
+          "target": "I could not eat it.",
+          "native": "I could not eat it.",
+          "recovery": "It moved.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 107,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 116,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am ready to play.",
+          "native": "I am ready to play.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 119,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "It moved.",
+          "native": "I do it.",
+          "recovery": "It moved.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 137,
+          "kind": "clarify",
+          "question": "Tell me what that other thing looks like when I have not identified it.",
+          "target": "Which one?",
+          "native": "Why what?",
+          "recovery": "Which one?",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 146,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am ready to play.",
+          "native": "I am ready to play.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 164,
+          "kind": "happened",
+          "question": "Tell me what happened as the outcome of trying this object.",
+          "target": "I could not eat it.",
+          "native": "I could not eat it.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 166,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 182,
+          "kind": "thanks",
+          "question": "Thanks for answering me, dear tiny companion!",
+          "target": "You are welcome.",
+          "native": "You are welcome.",
+          "recovery": "Hi!",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 191,
+          "kind": "state",
+          "question": "What is the feeling in your body at this moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 194,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "I feel less hungry.",
+          "native": "I ate it.",
+          "recovery": "I feel less hungry.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 203,
+          "kind": "need",
+          "question": "Tell me the thing that you need at this moment.",
+          "target": "I want to play.",
+          "native": "Why what?",
+          "recovery": "I am not sleepy.",
+          "native_correct": false,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 210,
+          "kind": "hungry",
+          "question": "Tell me whether you are hungry at this exact instant.",
+          "target": "Yes.",
+          "native": "I am sleepy.",
+          "recovery": "Yes.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 221,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "Why what?",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 224,
+          "kind": "happened",
+          "question": "Tell me what happened as the outcome of trying this object.",
+          "target": "I could not eat it.",
+          "native": "I could not eat it.",
+          "recovery": "It moved.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 227,
+          "kind": "state",
+          "question": "Tell me how your body feels at this particular instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "recovery": "A yellow circle.",
+          "native_correct": true,
+          "recovery_correct": false
+        },
+        {
+          "flat_turn": 230,
+          "kind": "hungry",
+          "question": "Tell me whether you are hungry at this exact instant.",
+          "target": "Yes.",
+          "native": "I am hungry.",
+          "recovery": "Yes.",
+          "native_correct": false,
+          "recovery_correct": true
+        },
+        {
+          "flat_turn": 239,
+          "kind": "happened",
+          "question": "What resulted when you attempted that action on this object?",
+          "target": "It moved.",
+          "native": "I pushed it.",
+          "recovery": "It moved.",
+          "native_correct": false,
+          "recovery_correct": true
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

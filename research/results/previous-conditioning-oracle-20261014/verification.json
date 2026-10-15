@@ -1,0 +1,35 @@
+{
+  "counts": {
+    "native": {
+      "correct": 201,
+      "rescues": 0,
+      "harms": 0
+    },
+    "previous": {
+      "correct": 218,
+      "rescues": 25,
+      "harms": 8
+    },
+    "both": {
+      "correct": 218,
+      "rescues": 32,
+      "harms": 15
+    },
+    "wrong_previous": {
+      "correct": 178,
+      "rescues": 14,
+      "harms": 37
+    },
+    "wrong_both": {
+      "correct": 201,
+      "rescues": 30,
+      "harms": 30
+    }
+  },
+  "draws": 1200,
+  "native_contexts": 240,
+  "all_initial_context_ids_exact": true,
+  "all_native_replies_exact": true,
+  "raw_sha256": "3fc1c0b6af12dffdcb3889a0d0f37995f1ba5098e6f013e0bb29dc784bb1fae0",
+  "protocol_sha256": "9bfbf397834b2f7eeaa6de7548d99bcdd6c72feb774144829be733dc1861d767"
+}
