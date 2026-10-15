@@ -109,3 +109,47 @@ def test_presentation_unit_tests_headless(tmp_path):
     assert proc.returncode == 0, f"Godot exited with returncode {proc.returncode}.\n{combined_output}"
     assert "[FAIL]" not in proc.stdout, f"Failure reported in Godot unit tests.\n{combined_output}"
     assert "[ALL PASS]" in proc.stdout, f"Expected [ALL PASS] banner missing in output.\n{combined_output}"
+
+
+def test_player_view_ui_reduction():
+    """Verify Task D3 player-view UI reduction invariants."""
+    import re
+
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    main_tscn_path = repo_root / "terrarium/scenes/main.tscn"
+    main_tscn = main_tscn_path.read_text(encoding="utf-8")
+
+    # 1. TopBar offset_bottom <= 28
+    topbar_match = re.search(r'\[node name="TopBar"[^\]]*\].*?(?=\n\[|\Z)', main_tscn, re.DOTALL)
+    assert topbar_match is not None, "TopBar node not found in main.tscn"
+    offset_match = re.search(r"offset_bottom = ([0-9.]+)", topbar_match.group(0))
+    assert offset_match is not None, "offset_bottom not found on TopBar in main.tscn"
+    assert float(offset_match.group(1)) <= 28.0, f"TopBar offset_bottom {offset_match.group(1)} > 28"
+
+    # 2. No node named "Title" under TopBar
+    assert '[node name="Title"' not in main_tscn
+
+    # 3. ConversationBar has "visible = false"
+    convbar_match = re.search(r'\[node name="ConversationBar"[^\]]*\].*?(?=\n\[|\Z)', main_tscn, re.DOTALL)
+    assert convbar_match is not None, "ConversationBar node not found in main.tscn"
+    assert "visible = false" in convbar_match.group(0), "ConversationBar should have visible = false"
+
+    # 4. None of these emoji appear anywhere in main.tscn:
+    forbidden_emojis = ["🌸", "💾", "📂", "🔄", "🔬", "🧠", "❓", "💬", "⏸", "⏭", "▶"]
+    for emoji in forbidden_emojis:
+        assert emoji not in main_tscn, f"Forbidden emoji '{emoji}' found in main.tscn"
+
+    # 5. terrarium_view.gd: no "Nutritious", "Playful Toy", "Sturdy Obstacle", "Nursery Shelf", "\"desc\"" substrings.
+    tv_path = repo_root / "terrarium/scripts/terrarium_view.gd"
+    tv_content = tv_path.read_text(encoding="utf-8")
+    forbidden_tv = ["Nutritious", "Playful Toy", "Sturdy Obstacle", "Nursery Shelf", '"desc"']
+    for sub in forbidden_tv:
+        assert sub not in tv_content, f"Forbidden substring '{sub}' found in terrarium_view.gd"
+
+    # 6. ui_controller.gd: no "⏸" or "▶".
+    ui_path = repo_root / "terrarium/scripts/ui_controller.gd"
+    ui_content = ui_path.read_text(encoding="utf-8")
+    forbidden_ui = ["⏸", "▶"]
+    for sub in forbidden_ui:
+        assert sub not in ui_content, f"Forbidden emoji '{sub}' found in ui_controller.gd"
+

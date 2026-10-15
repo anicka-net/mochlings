@@ -6,6 +6,7 @@ signal toggle_memory_requested()
 
 var is_paused: bool = false
 var speed_multiplier: float = 1.0
+var is_science_mode: bool = false
 
 @onready var btn_play_pause: Button = $TopBar/HBox/BtnPlayPause
 @onready var btn_step: Button = $TopBar/HBox/BtnStep
@@ -22,12 +23,15 @@ var speed_multiplier: float = 1.0
 @onready var lbl_status: Label = $TopBar/HBox/StatusLabel
 @onready var panel_help: PanelContainer = $HelpPanel
 
+@onready var bar_conversation: PanelContainer = $ConversationBar if has_node("ConversationBar") else null
+@onready var btn_talk_toggle: Button = $BtnTalkToggle if has_node("BtnTalkToggle") else null
 @onready var line_dialogue: LineEdit = $ConversationBar/HBox/DialogueInput if has_node("ConversationBar/HBox/DialogueInput") else null
 @onready var btn_say: Button = $ConversationBar/HBox/BtnSay if has_node("ConversationBar/HBox/BtnSay") else null
 @onready var lbl_dialogue_history: Label = $ConversationBar/HBox/DialogueHistory if has_node("ConversationBar/HBox/DialogueHistory") else null
 
 
 func _ready() -> void:
+	lbl_status.visible = false
 	btn_play_pause.pressed.connect(_on_play_pause_pressed)
 	btn_step.pressed.connect(_on_step_pressed)
 	btn_speed_1x.pressed.connect(func(): _set_speed(1.0))
@@ -40,10 +44,13 @@ func _ready() -> void:
 	btn_memory.pressed.connect(func(): toggle_memory_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
 
+	if btn_talk_toggle:
+		btn_talk_toggle.pressed.connect(_toggle_talk)
 	if btn_say:
 		btn_say.pressed.connect(_on_say_pressed)
 	if line_dialogue:
 		line_dialogue.text_submitted.connect(_on_say_submitted)
+		line_dialogue.gui_input.connect(_on_dialogue_gui_input)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -58,11 +65,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_load_pressed()
 		elif event.keycode == KEY_H:
 			_toggle_help()
+		elif event.keycode == KEY_T and not event.ctrl_pressed and not event.alt_pressed:
+			var focus_owner = get_viewport().gui_get_focus_owner()
+			if not (focus_owner is LineEdit):
+				_toggle_talk()
+		elif event.keycode == KEY_ESCAPE:
+			if line_dialogue and line_dialogue.has_focus():
+				_close_talk()
 
 
 func update_from_state(state: Dictionary) -> void:
 	is_paused = bool(state.get("is_paused", false))
-	btn_play_pause.text = "▶ Resume" if is_paused else "⏸ Pause"
+	btn_play_pause.text = "Resume" if is_paused else "Pause"
 	btn_step.disabled = not is_paused
 
 	speed_multiplier = float(state.get("speed_multiplier", 1.0))
@@ -88,6 +102,32 @@ func update_from_state(state: Dictionary) -> void:
 			lbl_dialogue_history.text = "You: \"%s\"" % last_caretaker_msg
 
 
+func _toggle_talk() -> void:
+	if not bar_conversation:
+		return
+	bar_conversation.visible = not bar_conversation.visible
+	if bar_conversation.visible:
+		if line_dialogue:
+			line_dialogue.grab_focus()
+	else:
+		if line_dialogue and line_dialogue.has_focus():
+			line_dialogue.release_focus()
+
+
+func _close_talk() -> void:
+	if bar_conversation:
+		bar_conversation.visible = false
+	if line_dialogue and line_dialogue.has_focus():
+		line_dialogue.release_focus()
+
+
+func _on_dialogue_gui_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			_close_talk()
+			get_viewport().set_input_as_handled()
+
+
 func _on_say_pressed() -> void:
 	if line_dialogue and line_dialogue.text.strip_edges() != "":
 		_on_say_submitted(line_dialogue.text)
@@ -104,9 +144,17 @@ func _on_say_submitted(text: String) -> void:
 		lbl_dialogue_history.text = "You: \"%s\"" % clean
 
 
+func set_science_mode(active: bool) -> void:
+	is_science_mode = active
+	lbl_status.visible = active
+
+
 func set_connection_status(is_online: bool) -> void:
 	if not is_online:
+		lbl_status.visible = true
 		lbl_status.text = "[!] Disconnected from server (reconnecting...)"
+	else:
+		lbl_status.visible = is_science_mode
 
 
 func _on_play_pause_pressed() -> void:

@@ -67,42 +67,40 @@ script = ExtResource("5_ui")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 48.0
+offset_bottom = 28.0
 grow_horizontal = 2
 
 [node name="HBox" type="HBoxContainer" parent="UIController/TopBar"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="UIController/TopBar/HBox"]
-layout_mode = 2
-text = "  🌸 Mochi Terrarium"
-
-[node name="VSep1" type="VSeparator" parent="UIController/TopBar/HBox"]
-layout_mode = 2
-
 [node name="BtnPlayPause" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
-text = "⏸ Pause"
+theme_override_font_sizes/font_size = 12
+text = "Pause"
 
 [node name="BtnStep" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
 disabled = true
-text = "⏭ Step"
+theme_override_font_sizes/font_size = 12
+text = "Step"
 
 [node name="VSep2" type="VSeparator" parent="UIController/TopBar/HBox"]
 layout_mode = 2
 
 [node name="BtnSpeed1" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "1x"
 
 [node name="BtnSpeed2" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "2x"
 
 [node name="BtnSpeed4" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "4x"
 
 [node name="VSep3" type="VSeparator" parent="UIController/TopBar/HBox"]
@@ -110,37 +108,45 @@ layout_mode = 2
 
 [node name="BtnSave" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
-text = "💾 Save"
+theme_override_font_sizes/font_size = 12
+text = "Save"
 
 [node name="BtnLoad" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
-text = "📂 Load"
+theme_override_font_sizes/font_size = 12
+text = "Load"
 
 [node name="BtnReset" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
-text = "🔄 Reset"
+theme_override_font_sizes/font_size = 12
+text = "Reset"
 
 [node name="VSep4" type="VSeparator" parent="UIController/TopBar/HBox"]
 layout_mode = 2
 
 [node name="BtnDebug" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
-text = "🔬 F1 Science"
+theme_override_font_sizes/font_size = 12
+text = "Science (F1)"
 
 [node name="BtnMemory" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
-text = "🧠 F2 Memories"
+theme_override_font_sizes/font_size = 12
+text = "Memories (F2)"
 
 [node name="BtnHelp" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
-text = "❓ Help"
+theme_override_font_sizes/font_size = 12
+text = "Help"
 
 [node name="VSep5" type="VSeparator" parent="UIController/TopBar/HBox"]
 layout_mode = 2
 
 [node name="StatusLabel" type="Label" parent="UIController/TopBar/HBox"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
 text = "Connecting to server..."
 
 [node name="HelpPanel" type="PanelContainer" parent="UIController"]
@@ -164,7 +170,7 @@ layout_mode = 2
 [node name="HelpTitle" type="Label" parent="UIController/HelpPanel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "🌸 Terrarium Caretaker Controls"
+text = "Terrarium Caretaker Controls"
 horizontal_alignment = 1
 
 [node name="HelpText" type="RichTextLabel" parent="UIController/HelpPanel/VBox"]
@@ -173,13 +179,15 @@ size_flags_vertical = 3
 bbcode_enabled = true
 text = "[b]Caretaker Hand & Habitat:[/b]
 • [color=#FFE066]Left Click & Drag in World[/color]: Pick up and move objects
-• [color=#588157]Nursery Shelf (Right)[/color]: Drag berries, herbs, blocks, or toys into habitat
+• [color=#588157]Caretaker tray (right edge)[/color]: Drag berries, herbs, blocks, or toys into habitat
 • [color=#FF9AA2]Left Click on Mochling[/color]: Pet/comfort the Mochling (gentle touch)
 • [color=#90E0EF]Right Click on Object[/color]: Point at object to guide Mochling attention
 • [color=#6C757D]Right Click Empty Space[/color]: Clear pointing attention
 
 [b]Simulation & Hotkeys:[/b]
 • [b]Space[/b]: Pause / Resume simulation
+• [b]T[/b]: Show/hide the experimental Talk bar
+• [b]Z[/b]: Toggle overview / follow camera
 • [b]F1[/b]: Toggle Real-Time Science & Neural Telemetry
 • [b]F2[/b]: Toggle Episodic Engram Memory Card Viewer
 • [b]F3[/b]: Toggle Input & Sequence Debug Telemetry
@@ -187,6 +195,7 @@ text = "[b]Caretaker Hand & Habitat:[/b]
 • [b]Ctrl+R[/b]: Reset terrarium deterministically"
 
 [node name="ConversationBar" type="PanelContainer" parent="UIController"]
+visible = false
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -205,7 +214,7 @@ theme_override_constants/separation = 8
 
 [node name="Label" type="Label" parent="UIController/ConversationBar/HBox"]
 layout_mode = 2
-text = "💬 Talk (Experimental):"
+text = "Talk (experimental):"
 
 [node name="DialogueInput" type="LineEdit" parent="UIController/ConversationBar/HBox"]
 layout_mode = 2
@@ -224,13 +233,26 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 text = "Ready to talk"
 
+[node name="BtnTalkToggle" type="Button" parent="UIController"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -36.0
+offset_right = 72.0
+offset_bottom = -8.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 12
+text = "Talk"
+
 [node name="DebugOverlay" type="PanelContainer" parent="."]
 visible = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -380.0
-offset_top = 56.0
+offset_top = 36.0
 offset_right = -16.0
 offset_bottom = 440.0
 grow_horizontal = 0
@@ -242,7 +264,7 @@ layout_mode = 2
 [node name="HeaderLabel" type="Label" parent="DebugOverlay/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-text = "🔬 Neural Science Telemetry"
+text = "Neural Science Telemetry"
 
 [node name="ModelInfoLabel" type="Label" parent="DebugOverlay/VBox"]
 layout_mode = 2
@@ -336,7 +358,7 @@ layout_mode = 2
 [node name="HeaderLabel" type="Label" parent="MemoryViewer/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-text = "🧠 Episodic Engram Memory Bank"
+text = "Episodic Engram Memory Bank"
 
 [node name="Scroll" type="ScrollContainer" parent="MemoryViewer/VBox"]
 layout_mode = 2

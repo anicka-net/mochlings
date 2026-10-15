@@ -25,6 +25,7 @@ func _ready() -> void:
 		debug_overlay.overlay_toggled.connect(func(active: bool):
 			if terrarium_view and terrarium_view.has_method("set_science_mode"):
 				terrarium_view.set_science_mode(active)
+			ui_controller.set_science_mode(active)
 		)
 
 	# Terrarium interaction signals
