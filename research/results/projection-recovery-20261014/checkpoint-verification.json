@@ -1,0 +1,185 @@
+{
+  "recovery": {
+    "optimizer_stage_steps": [
+      2048
+    ],
+    "optimizer_cpu_only": true,
+    "ordinary_loader_verified": true,
+    "training_rows_caches_schedules_exact": true,
+    "all_frozen_parameters_exact": true,
+    "frozen_parameter_count": 123,
+    "candidate_sha256": "a688a89d8189b2edd44813ff58a515100b949b11a776cbfe5a3ea96284d6c50d",
+    "serialized_replay_exact": true,
+    "serialized_replay_turns": 15,
+    "preserved_tensor_count": 54,
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "batch_start": 7896,
+        "history_lengths": [
+          29,
+          50,
+          71,
+          91,
+          12,
+          28,
+          49,
+          70,
+          89,
+          14,
+          32,
+          52
+        ],
+        "live_loss": 0.0008056695223785937,
+        "cached_loss": 0.0008056694641709328,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "contrast": {
+        "batch_start": 8544,
+        "history_lengths": [
+          97,
+          97,
+          97,
+          100,
+          98,
+          56,
+          56,
+          56,
+          57,
+          54,
+          56,
+          54
+        ],
+        "live_loss": 0.004889743402600288,
+        "cached_loss": 0.004889744333922863,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    },
+    "training_fit": {
+      "rehearsal": {
+        "all": {
+          "correct": 7909,
+          "total": 7915
+        },
+        "hungry": {
+          "correct": 202,
+          "total": 203
+        },
+        "why": {
+          "correct": 618,
+          "total": 620
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "greeting": {
+          "correct": 1839,
+          "total": 1839
+        },
+        "state": {
+          "correct": 1340,
+          "total": 1341
+        },
+        "see": {
+          "correct": 1028,
+          "total": 1028
+        },
+        "tried": {
+          "correct": 684,
+          "total": 684
+        },
+        "happened": {
+          "correct": 682,
+          "total": 684
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 1157,
+          "total": 1157
+        },
+        "need": {
+          "correct": 169,
+          "total": 169
+        }
+      },
+      "contrast": {
+        "all": {
+          "correct": 8357,
+          "total": 8560
+        },
+        "greeting": {
+          "correct": 1207,
+          "total": 1207
+        },
+        "thanks": {
+          "correct": 1145,
+          "total": 1145
+        },
+        "state": {
+          "correct": 1124,
+          "total": 1145
+        },
+        "hungry": {
+          "correct": 995,
+          "total": 1081
+        },
+        "sleepy": {
+          "correct": 1056,
+          "total": 1081
+        },
+        "need": {
+          "correct": 1125,
+          "total": 1145
+        },
+        "why": {
+          "correct": 796,
+          "total": 847
+        },
+        "clarify": {
+          "correct": 393,
+          "total": 393
+        },
+        "see": {
+          "correct": 108,
+          "total": 108
+        },
+        "tried": {
+          "correct": 204,
+          "total": 204
+        },
+        "happened": {
+          "correct": 204,
+          "total": 204
+        }
+      }
+    },
+    "added_training_fit": {
+      "initial": {
+        "all": {
+          "correct": 320,
+          "total": 462
+        },
+        "why": {
+          "correct": 320,
+          "total": 462
+        }
+      },
+      "final": {
+        "all": {
+          "correct": 426,
+          "total": 462
+        },
+        "why": {
+          "correct": 426,
+          "total": 462
+        }
+      }
+    },
+    "training_fit_scope": "Post-hoc complete teacher-forced response+EOS; not free-generation/heldout acceptance or candidate selection."
+  }
+}

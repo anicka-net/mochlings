@@ -1,0 +1,20 @@
+{
+  "variant": "semantic",
+  "trained_parameters": 141632,
+  "trainable_parameter_tensors": [
+    "speech_readout.0.weight",
+    "speech_readout.0.bias",
+    "speech_readout.2.weight",
+    "speech_readout.2.bias",
+    "speech_readout_conditioner.weight",
+    "speech_body_conditioner.2.weight",
+    "speech_body_conditioner.2.bias",
+    "speech_utterance_conditioner.weight"
+  ],
+  "all_frozen_parameters_exact": true,
+  "frozen_parameter_tensors": 123,
+  "new_optimizer_steps": 2048,
+  "initialization_sha256": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+  "optimizer_final_sha256": "edb05648d1d248e5e582baa0a18784bfcc042b27782f73e0c10bee3f5164aba6",
+  "scope": "Two-stage initialization, fresh AdamW in this stage; not continuation of the prior AdamW state. Same inference architecture."
+}

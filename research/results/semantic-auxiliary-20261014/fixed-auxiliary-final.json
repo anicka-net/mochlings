@@ -1,0 +1,8 @@
+{
+  "steps": 2048,
+  "final_all_training_query_loss": 0.23406749963760376,
+  "training_only_parameters": 704,
+  "prototype_sha256": "bf50729fb6b858f9c0a5c74c64ad3e6acde053b73545990f22e5482a018b2d8b",
+  "runtime_prototypes_absent": true,
+  "ordinary_loader_verified": true
+}
