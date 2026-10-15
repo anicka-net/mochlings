@@ -1,0 +1,32 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 3e-05,
+    "speech_readout_conditioner": 0.0003,
+    "speech_body_conditioner": 0.0003,
+    "speech_utterance_conditioner": 0.0003,
+    "speech_attention_adapters": 0.0001
+  },
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "seed": 20261014,
+  "random_extra_rows": 16,
+  "scope": "Prospective no-update repeat with training CPU threads4 instead of2, all other data/objective/gates identical. Preserve original failed2s gate: attention2.98669s,readout2.08655s,forwardratio1.0574,gradient/statechecks passed. Four-threadtraining is allowed while runtime remains first-class CPU; original2thread inferenceforwardoverhead already passed. No optimizer/freshdata/qualityclaim. Only if this new2s step gate and1.25forwardratio pass may a separate larger training plan be frozen. No other model/testjobs active during timings.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e",
+    "mochi/experiments/terrarium_live_attention_preflight.py": "ef79f5b5fbe350d2f45a3923169b3c26fffff474c48ecd7ebc25c32cdece3339",
+    "mochi/experiments/terrarium_speech_adapter.py": "4a7ec033857e6f92d1b94be6a1a6735a612ec14348a14bed0009045250909718",
+    "mochi/experiments/terrarium_readout_retention.py": "2388a904a31dd5663296cb8582f9beb6ce26905979117b13f8c489453bb6a894",
+    "runs/why-coverage-20261014/omitted/schedule.json": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+    "runs/why-coverage-20261014/omitted/contrast-schedule.json": "93af9ce7ad2d203a89845998780d06d9ad7bd8d7dc37f1c6f819ac928f83fbf1",
+    "runs/live-attention-preflight-20261015/results.json": "a425a22cb4d11975dec0ee3591c211eb141d0e822234fea0bd5c4e857368081b"
+  },
+  "maximum_step_seconds": 2.0,
+  "maximum_forward_ratio": 1.25,
+  "thread_repeat_source_sha256": "c8426c629260a7df6a403cd7055fe80295ce30fea08e0427ecd855ec0dfb5cfb"
+}
