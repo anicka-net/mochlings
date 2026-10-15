@@ -6,6 +6,7 @@ extends Node2D
 
 # Coordinate transform is unified in TerrariumView; MochlingView maintains no separate scale or origin
 var target_sim_pos := Vector2(3.5, 3.5)
+var presented_sim_pos := Vector2.ZERO
 var current_pos := Vector2.ZERO
 var target_heading: float = 0.0
 var current_heading: float = 0.0
@@ -91,11 +92,12 @@ var _turing_material: ShaderMaterial = null
 
 
 func _ready() -> void:
+	presented_sim_pos = target_sim_pos
 	var terrarium_view = get_parent()
 	if terrarium_view and terrarium_view.has_method("sim_to_screen"):
-		current_pos = terrarium_view.sim_to_screen(target_sim_pos)
+		current_pos = terrarium_view.sim_to_screen(presented_sim_pos)
 	else:
-		current_pos = target_sim_pos * 58.0
+		current_pos = presented_sim_pos * 58.0
 	position = current_pos
 
 	# Setup Turing coat shader material
@@ -129,6 +131,7 @@ func set_touching(touching: bool) -> void:
 
 
 func reset_presentation_sync() -> void:
+	presented_sim_pos = target_sim_pos
 	_last_seen_timeline_epoch = 0
 	_speech_timer = 0.0
 	_recoil_timer = 0.0
@@ -176,28 +179,23 @@ func _process(delta: float) -> void:
 	else:
 		active_feedback_kind = "none"
 
-	# Smoothly interpolate position towards target using TerrariumView's unified coordinate transform
+	# Trajectory tracking & distance-driven gait in world (sim) space
+	var prev_sim := presented_sim_pos
+	presented_sim_pos = presented_sim_pos.lerp(target_sim_pos, clampf(delta * 10.0, 0.0, 1.0))
+	presented_sim_pos = presented_sim_pos.move_toward(target_sim_pos, delta * 0.5)
+
 	var terrarium_view = get_parent()
-	var dest_pixels: Vector2
 	if terrarium_view and terrarium_view.has_method("sim_to_screen"):
-		dest_pixels = terrarium_view.sim_to_screen(target_sim_pos)
+		current_pos = terrarium_view.sim_to_screen(presented_sim_pos)
 	else:
-		dest_pixels = target_sim_pos * 58.0
-
-	var dist := current_pos.distance_to(dest_pixels)
-	var vel_mag := current_velocity.length()
-	_is_moving = vel_mag > 0.05 or dist > 1.5
-
-	# Trajectory tracking & distance-driven gait measurement
-	var prev_frame_pos := current_pos
-	var follow_factor := clampf(delta * 10.0, 0.0, 1.0)
-	current_pos = current_pos.lerp(dest_pixels, follow_factor)
-	current_pos = current_pos.move_toward(dest_pixels, delta * 30.0)
+		current_pos = presented_sim_pos * 58.0
 	position = current_pos
 
-	var moved_px := current_pos.distance_to(prev_frame_pos)
-	if moved_px > 0.0001:
-		_gait_phase = fmod(_gait_phase + TAU * moved_px / STRIDE_PX, TAU)
+	var moved_local_px := presented_sim_pos.distance_to(prev_sim) * 58.0
+	if moved_local_px > 0.0001:
+		_gait_phase = fmod(_gait_phase + TAU * moved_local_px / STRIDE_PX, TAU)
+
+	_is_moving = current_velocity.length() > 0.05 or presented_sim_pos.distance_to(target_sim_pos) > 0.03
 
 	# Smooth heading
 	current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 9.0, 0.0, 1.0))
@@ -206,8 +204,8 @@ func _process(delta: float) -> void:
 	# TODO(phase1): Replace horizontal feature shift approximation with full profile rig and turn pose.
 	if absf(current_velocity.x) > 0.05:
 		_facing_target = signf(current_velocity.x)
-	elif absf(dest_pixels.x - current_pos.x) > 1.5:
-		_facing_target = signf(dest_pixels.x - current_pos.x)
+	elif absf(target_sim_pos.x - presented_sim_pos.x) > 0.03:
+		_facing_target = signf(target_sim_pos.x - presented_sim_pos.x)
 	facing = move_toward(facing, _facing_target, delta * 10.0)
 
 	# --- Single Pose Computation (deduplicated) ---
@@ -351,6 +349,8 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	if moch_data.has("position"):
 		var p: Dictionary = moch_data["position"]
 		target_sim_pos = Vector2(float(p.get("x", 3.5)), float(p.get("y", 3.5)))
+	if is_sync:
+		presented_sim_pos = target_sim_pos
 
 	if moch_data.has("heading"):
 		target_heading = float(moch_data["heading"])

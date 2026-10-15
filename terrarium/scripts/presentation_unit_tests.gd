@@ -26,8 +26,8 @@ func _init() -> void:
 	# -------------------------------------------------------------------------
 	print("[RUN] (a) FLAT WALK...")
 	moch.target_sim_pos = Vector2(2.0, 3.5)
-	moch.current_pos = moch.target_sim_pos * 58.0
-	moch.position = moch.current_pos
+	moch.presented_sim_pos = moch.target_sim_pos
+	moch.position = moch.target_sim_pos * 58.0
 	moch.current_velocity = Vector2(0.8, 0.0)
 	moch.motor_mode = "walking"
 
@@ -156,7 +156,49 @@ func _init() -> void:
 
 	print("  [PASS] (e) IDLE STILLNESS: gaze remains still at Vector2.ZERO when idle.")
 
+	# -------------------------------------------------------------------------
+	# (f) CAMERA PAN DOES NOT WALK: camera movement does not cause gait or sim drift.
+	# -------------------------------------------------------------------------
+	print("[RUN] (f) CAMERA PAN DOES NOT WALK...")
+	var fake_view = FakeView.new()
+	root.add_child(fake_view)
+	moch.get_parent().remove_child(moch)
+	fake_view.add_child(moch)
+
+	moch.target_sim_pos = Vector2(5.0, 5.0)
+	moch.presented_sim_pos = moch.target_sim_pos
+	moch.current_velocity = Vector2.ZERO
+	moch.motor_mode = "stopped"
+
+	# Allow presented position to converge to target
+	for _c in range(60):
+		moch._process(delta)
+
+	var stable_phase: float = moch._gait_phase
+	var stable_sim: Vector2 = moch.presented_sim_pos
+
+	for frame in range(60):
+		fake_view.offset.x += 300.0 / 60.0
+		moch._process(delta)
+		if absf(moch._gait_phase - stable_phase) > 1e-6:
+			print("[FAIL] (f) CAMERA PAN DOES NOT WALK: _gait_phase changed during pan at frame %d: was %f, now %f" % [frame, stable_phase, moch._gait_phase])
+			quit(1)
+			return
+		if not moch.presented_sim_pos.is_equal_approx(stable_sim):
+			print("[FAIL] (f) CAMERA PAN DOES NOT WALK: presented_sim_pos changed during pan at frame %d: was %s, now %s" % [frame, str(stable_sim), str(moch.presented_sim_pos)])
+			quit(1)
+			return
+
+	print("  [PASS] (f) CAMERA PAN DOES NOT WALK: camera panning produces zero gait advance or sim drift.")
+
 	print("====================================================================")
 	print(" [ALL PASS] All presentation unit tests passed successfully.")
 	print("====================================================================")
 	quit(0)
+
+
+class FakeView extends Node2D:
+	var offset := Vector2.ZERO
+
+	func sim_to_screen(p: Vector2) -> Vector2:
+		return p * 85.0 - offset

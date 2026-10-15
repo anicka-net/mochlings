@@ -12,8 +12,14 @@ var habitat_profile: String = "flat_debug"
 var topology_data: Dictionary = {}
 
 # Camera scrolling for side-view layered habitat
+var camera_mode: String = "follow" # "follow" (default, player view) or "overview"
 var camera_scroll_x: float = 0.0
 var target_camera_scroll_x: float = 0.0
+var camera_scroll_y: float = 0.0
+var target_camera_scroll_y: float = 0.0
+var _snap_camera: bool = true
+var _prev_habitat_profile: String = ""
+var _prev_camera_mode: String = ""
 
 var entities_data: Array = []
 var held_entity_id: String = ""
@@ -106,7 +112,6 @@ const FLOOR_PEBBLES = [
 var is_science_mode: bool = false
 var science_gaze_arc_drawn: bool = false
 var _anim_time: float = 0.0
-var _dust_motes: Array = []
 
 # Network throttling
 var last_sent_pointer_pos := Vector2(-999.0, -999.0)
@@ -134,7 +139,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if input_telemetry_label:
 		input_telemetry_label.visible = false
-	_init_dust_motes()
 	_update_debug_hud()
 
 
@@ -143,57 +147,108 @@ func set_science_mode(active: bool) -> void:
 	queue_redraw()
 
 
-func _init_dust_motes() -> void:
-	_dust_motes.clear()
-	for i in range(24):
-		_dust_motes.append({
-			"sim": Vector2(randf_range(1.0, 35.0), randf_range(1.0, 13.0)),
-			"vel": Vector2(randf_range(-0.15, 0.15), randf_range(-0.08, -0.22)),
-			"phase": randf_range(0.0, TAU),
-			"r": randf_range(1.4, 2.6),
-			"alpha": randf_range(0.20, 0.50),
-		})
-
-
 func _process(delta: float) -> void:
 	_anim_time += delta
 
-	# Drift ambient dust motes
-	for m in _dust_motes:
-		m["sim"] += m["vel"] * delta
-		m["phase"] += delta * 1.5
-		if m["sim"].y < 0.5:
-			m["sim"].y = world_bounds.y - 0.5
-			m["sim"].x = randf_range(1.0, world_bounds.x - 1.0)
-		if m["sim"].x < 0.5:
-			m["sim"].x = world_bounds.x - 0.5
-		elif m["sim"].x > world_bounds.x - 0.5:
-			m["sim"].x = 0.5
-
 	if habitat_profile == "layered_habitat":
-		meter_to_pixels = 50.0
-		terrarium_origin = Vector2(40.0, 52.0)
-		var vp_size := get_viewport_rect().size
-		shelf_origin = Vector2(vp_size.x - 240.0, 52.0)
-		shelf_size = Vector2(230.0, 480.0)
+		if _prev_habitat_profile != "layered_habitat" or camera_mode != _prev_camera_mode:
+			_snap_camera = true
+		_prev_habitat_profile = habitat_profile
+		_prev_camera_mode = camera_mode
 
-		# Camera follow Mochling horizontally
-		var visible_w := vp_size.x - 250.0
-		var moch_x: float = 4.5
-		if mochling_node and is_instance_valid(mochling_node):
-			moch_x = mochling_node.target_sim_pos.x
-		var moch_px := terrarium_origin.x + moch_x * meter_to_pixels
-		var desired_scroll := moch_px - (visible_w * 0.5)
-		var max_scroll := maxf(0.0, (world_bounds.x * meter_to_pixels) - visible_w + 50.0)
-		target_camera_scroll_x = clampf(desired_scroll, 0.0, max_scroll)
-		camera_scroll_x = lerpf(camera_scroll_x, target_camera_scroll_x, clampf(delta * 4.0, 0.0, 1.0))
+		var vp_size := get_viewport_rect().size
+		var vp_w := vp_size.x
+		var vp_h := vp_size.y
+
+		if camera_mode == "overview":
+			meter_to_pixels = 50.0
+			terrarium_origin = Vector2(40.0, 52.0)
+			shelf_origin = Vector2(vp_w - 240.0, 52.0)
+			shelf_size = Vector2(230.0, 480.0)
+
+			# Camera follow Mochling horizontally
+			var visible_w := vp_w - 250.0
+			var moch_x: float = 4.5
+			if mochling_node and is_instance_valid(mochling_node):
+				moch_x = mochling_node.target_sim_pos.x
+			var moch_px := terrarium_origin.x + moch_x * meter_to_pixels
+			var desired_scroll := moch_px - (visible_w * 0.5)
+			var max_scroll := maxf(0.0, (world_bounds.x * meter_to_pixels) - visible_w + 50.0)
+			target_camera_scroll_x = clampf(desired_scroll, 0.0, max_scroll)
+			target_camera_scroll_y = 0.0
+
+			if _snap_camera:
+				camera_scroll_x = target_camera_scroll_x
+				camera_scroll_y = 0.0
+				_snap_camera = false
+			else:
+				camera_scroll_x = lerpf(camera_scroll_x, target_camera_scroll_x, clampf(delta * 4.0, 0.0, 1.0))
+				camera_scroll_y = 0.0
+		else: # "follow" mode
+			meter_to_pixels = 85.0
+			terrarium_origin = Vector2(0.0, 28.0)
+			shelf_origin = Vector2(vp_w - 240.0, 52.0)
+			shelf_size = Vector2(230.0, 480.0)
+
+			var moch_sim := Vector2(world_bounds.x * 0.5, world_bounds.y * 0.5)
+			if mochling_node and is_instance_valid(mochling_node):
+				moch_sim = mochling_node.presented_sim_pos
+
+			# Visible rect = viewport size minus 28 px top strip
+			var center_x := vp_w * 0.5
+			var center_y := 28.0 + (vp_h - 28.0) * 0.5
+			var box_min_x := center_x - 160.0
+			var box_max_x := center_x + 160.0
+			var box_min_y := center_y - 90.0
+			var box_max_y := center_y + 90.0
+
+			var max_scroll_x := maxf(0.0, world_bounds.x * meter_to_pixels - vp_w)
+			var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
+
+			if _snap_camera:
+				target_camera_scroll_x = terrarium_origin.x + moch_sim.x * meter_to_pixels - center_x
+				target_camera_scroll_y = terrarium_origin.y + moch_sim.y * meter_to_pixels - center_y
+				target_camera_scroll_x = clampf(target_camera_scroll_x, 0.0, max_scroll_x)
+				target_camera_scroll_y = clampf(target_camera_scroll_y, 0.0, max_scroll_y)
+				camera_scroll_x = target_camera_scroll_x
+				camera_scroll_y = target_camera_scroll_y
+				_snap_camera = false
+			else:
+				var screen_x := terrarium_origin.x + moch_sim.x * meter_to_pixels - target_camera_scroll_x
+				var screen_y := terrarium_origin.y + moch_sim.y * meter_to_pixels - target_camera_scroll_y
+
+				if screen_x < box_min_x:
+					target_camera_scroll_x = terrarium_origin.x + moch_sim.x * meter_to_pixels - box_min_x
+				elif screen_x > box_max_x:
+					target_camera_scroll_x = terrarium_origin.x + moch_sim.x * meter_to_pixels - box_max_x
+
+				if screen_y < box_min_y:
+					target_camera_scroll_y = terrarium_origin.y + moch_sim.y * meter_to_pixels - box_min_y
+				elif screen_y > box_max_y:
+					target_camera_scroll_y = terrarium_origin.y + moch_sim.y * meter_to_pixels - box_max_y
+
+				target_camera_scroll_x = clampf(target_camera_scroll_x, 0.0, max_scroll_x)
+				target_camera_scroll_y = clampf(target_camera_scroll_y, 0.0, max_scroll_y)
+
+				camera_scroll_x = lerpf(camera_scroll_x, target_camera_scroll_x, clampf(delta * 3.0, 0.0, 1.0))
+				camera_scroll_y = lerpf(camera_scroll_y, target_camera_scroll_y, clampf(delta * 3.0, 0.0, 1.0))
+				camera_scroll_x = clampf(camera_scroll_x, 0.0, max_scroll_x)
+				camera_scroll_y = clampf(camera_scroll_y, 0.0, max_scroll_y)
 	else:
+		_prev_habitat_profile = habitat_profile
 		meter_to_pixels = 58.0
 		terrarium_origin = Vector2(80.0, 70.0)
 		shelf_origin = Vector2(1028.0, 70.0)
 		shelf_size = Vector2(236.0, 480.0)
 		camera_scroll_x = 0.0
 		target_camera_scroll_x = 0.0
+		camera_scroll_y = 0.0
+		target_camera_scroll_y = 0.0
+		_snap_camera = true
+
+	# Creature scale: mochling_node.scale = Vector2.ONE * (meter_to_pixels / 58.0) every frame (layered and flat). In flat_debug this is 1.0.
+	if mochling_node and is_instance_valid(mochling_node):
+		mochling_node.scale = Vector2.ONE * (meter_to_pixels / 58.0)
 
 	queue_redraw()
 
@@ -207,6 +262,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F3:
 			toggle_input_telemetry()
+			return
+		elif event.keycode == KEY_Z:
+			camera_mode = "overview" if camera_mode == "follow" else "follow"
+			queue_redraw()
 			return
 	_handle_input_event(event)
 
@@ -449,6 +508,7 @@ func clear_local_interactions() -> void:
 
 
 func reset_presentation_sync() -> void:
+	_snap_camera = true
 	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
 		mochling_node.reset_presentation_sync()
 
@@ -517,11 +577,11 @@ func update_world_state(state: Dictionary) -> void:
 
 # Unified world <-> screen coordinate transforms (single source of truth)
 func sim_to_screen(p: Vector2) -> Vector2:
-	return terrarium_origin + p * meter_to_pixels - Vector2(camera_scroll_x, 0.0)
+	return terrarium_origin + p * meter_to_pixels - Vector2(camera_scroll_x, camera_scroll_y)
 
 
 func screen_to_sim(p: Vector2) -> Vector2:
-	return (p + Vector2(camera_scroll_x, 0.0) - terrarium_origin) / meter_to_pixels
+	return (p + Vector2(camera_scroll_x, camera_scroll_y) - terrarium_origin) / meter_to_pixels
 
 
 func _sim_to_screen(p: Vector2) -> Vector2:
@@ -530,6 +590,14 @@ func _sim_to_screen(p: Vector2) -> Vector2:
 
 func _screen_to_sim(p: Vector2) -> Vector2:
 	return screen_to_sim(p)
+
+
+func get_visible_sim_rect() -> Rect2:
+	var top_left_screen := Vector2(0.0, 28.0) if (habitat_profile == "layered_habitat" and camera_mode == "follow") else Vector2.ZERO
+	var bot_right_screen := get_viewport_rect().size
+	var p1 := screen_to_sim(top_left_screen)
+	var p2 := screen_to_sim(bot_right_screen)
+	return Rect2(p1, p2 - p1)
 
 
 func _get_ent_pos(ent: Dictionary) -> Vector2:
@@ -603,10 +671,6 @@ func _draw_flat_habitat() -> void:
 	draw_rect(floor_rect, COLOR_BG_FLOOR, true)
 	draw_rect(floor_rect, COLOR_BORDER_INNER, false, 2.5)
 
-	# Ceiling Heat Lamp Warm Glow Dome
-	var lamp_center := terrarium_origin + Vector2(habitat_w * 0.5, 0.0)
-	_draw_radial_lamp_glow(lamp_center, habitat_w * 0.45, Color(1.0, 0.88, 0.62, 0.12))
-
 	# Organic Moss Patches
 	for moss in MOSS_PATCHES:
 		var moss_pos := _sim_to_screen(moss["sim"])
@@ -629,9 +693,6 @@ func _draw_flat_habitat() -> void:
 	draw_arc(nest_screen, nest_px_radius, 0, TAU, 48, COLOR_NEST_RIM, 5.0)
 	draw_circle(nest_screen, nest_px_radius * 0.65, COLOR_NEST_BASE.lerp(Color("#D4A373"), 0.45))
 
-	# Ambient Floating Dust Motes
-	_draw_ambient_dust_motes()
-
 	for ent in entities_data:
 		_draw_entity(ent)
 
@@ -646,13 +707,6 @@ func _draw_layered_habitat() -> void:
 	
 	# Atmosphere backdrop: warm greenhouse slate/sage
 	draw_rect(wall_rect, Color("#1E2420"), true)
-
-	# Architectural Greenhouse Arched Skylight Beams
-	var arch_step: float = 6.0
-	for ax in range(0, int(world_bounds.x) + 4, int(arch_step)):
-		var p_top := _sim_to_screen(Vector2(ax, 0.0))
-		var p_mid := _sim_to_screen(Vector2(ax + 3.0, 4.0))
-		draw_line(p_top, p_mid, Color(0.28, 0.35, 0.30, 0.25), 3.0)
 
 	# 2. Zone Backdrop Paneling
 	# Nest Nook (x: 0.5 - 7.0, y: 10.0 - 13.5): warm cedar paneling
@@ -671,12 +725,6 @@ func _draw_layered_habitat() -> void:
 	# Greenhouse Terrace (x: 14.0 - 32.0, y: 1.5 - 5.5): sunlit glass canopy
 	var garden_wall := Rect2(_sim_to_screen(Vector2(14.0, 1.2)), Vector2(18.0 * meter_to_pixels, 4.5 * meter_to_pixels))
 	draw_rect(garden_wall, Color(0.25, 0.38, 0.28, 0.20), true)
-
-	# Ceiling Heat Lamp Warm Glow Domes
-	var lamp_1 := _sim_to_screen(Vector2(6.0, 1.0))
-	var lamp_2 := _sim_to_screen(Vector2(20.0, 1.0))
-	_draw_radial_lamp_glow(lamp_1, 180.0, Color(1.0, 0.88, 0.60, 0.12))
-	_draw_radial_lamp_glow(lamp_2, 220.0, Color(1.0, 0.90, 0.65, 0.10))
 
 	# 3. Physical Walkable Surfaces & Ledges (Stratified Dollhouse Contours)
 	# Level 0 Surfaces (y = 12.2 - 12.5)
@@ -704,14 +752,10 @@ func _draw_layered_habitat() -> void:
 	# 5. Sheltered Nest Nook Cushion & Ambient Lamp
 	var nest_screen := _sim_to_screen(nest_center)
 	var nest_px_radius := nest_radius * meter_to_pixels * 0.95
-	draw_circle(nest_screen + Vector2(0, -nest_px_radius * 0.6), nest_px_radius * 1.4, Color(1.0, 0.85, 0.45, 0.14))
 	draw_circle(nest_screen + Vector2(0, 6), nest_px_radius + 4, Color(0, 0, 0, 0.3))
 	draw_circle(nest_screen, nest_px_radius, COLOR_NEST_BASE)
 	draw_arc(nest_screen, nest_px_radius, 0, TAU, 36, COLOR_NEST_RIM, 5.0)
 	draw_circle(nest_screen, nest_px_radius * 0.65, COLOR_NEST_BASE.lerp(Color("#D4A373"), 0.5))
-
-	# Ambient Floating Dust Motes
-	_draw_ambient_dust_motes()
 
 	# 6. Entities in Habitat
 	for ent in entities_data:
@@ -936,10 +980,6 @@ func _draw_entity(ent: Dictionary) -> void:
 	var color_name: String = str(ent.get("color", "red"))
 	var size: float = float(ent.get("size", 0.5)) * meter_to_pixels * 0.85
 
-	if eid == "wandering_mote":
-		_draw_wandering_mote(screen_pos, size)
-		return
-
 	var col := COLOR_ENT_RED
 	if color_name == "blue":
 		col = COLOR_ENT_BLUE
@@ -948,46 +988,23 @@ func _draw_entity(ent: Dictionary) -> void:
 	elif color_name == "yellow":
 		col = COLOR_ENT_YELLOW
 
-	# Subtle physics idle bobbing
-	var is_held: bool = (eid == held_entity_id)
-	var bob: float = sin(_anim_time * 3.2 + float(eid.hash() % 100)) * 1.5 if not is_held else 0.0
-	var bob_pos := screen_pos + Vector2(0.0, bob)
-
 	# Anchored surface drop shadow
 	_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
 
 	if eid == pointed_entity_id:
-		draw_arc(bob_pos, size + 10.0, 0, TAU, 32, Color("#F72585"), 3.5)
+		draw_arc(screen_pos, size + 10.0, 0, TAU, 32, Color("#F72585"), 3.5)
 
 	if eid == held_entity_id:
-		draw_arc(bob_pos, size + 7.0, 0, TAU, 32, Color.WHITE, 2.5)
+		draw_arc(screen_pos, size + 7.0, 0, TAU, 32, Color.WHITE, 2.5)
 
 	if shape == "circle":
-		_draw_glossy_berry(bob_pos, size, col)
+		_draw_glossy_berry(screen_pos, size, col)
 	elif shape == "square":
-		_draw_wooden_block(bob_pos, size, col)
+		_draw_wooden_block(screen_pos, size, col)
 	elif shape == "triangle":
-		_draw_herb_sprig(bob_pos, size, col)
+		_draw_herb_sprig(screen_pos, size, col)
 	elif shape == "star":
-		_draw_sparkle_star(bob_pos, size, col)
-
-
-func _draw_wandering_mote(pos: Vector2, size: float) -> void:
-	var t := Time.get_ticks_msec() / 1000.0
-	var pulse := sin(t * 3.5) * 0.2 + 0.8
-	var bob := sin(t * 4.2) * 4.0
-	var mote_center := pos + Vector2(0.0, bob)
-
-	draw_circle(mote_center, size * 2.4 * pulse, Color(0.3, 0.8, 1.0, 0.15))
-	draw_circle(mote_center, size * 1.5 * pulse, Color(0.5, 0.95, 0.85, 0.35))
-	draw_circle(mote_center, size * 0.85, Color(0.85, 1.0, 0.95, 0.85))
-	draw_circle(mote_center, size * 0.45, Color.WHITE)
-
-	for i in range(4):
-		var ang := t * 2.2 + i * (TAU / 4.0)
-		var spk_r := size * (1.2 + 0.3 * sin(t * 4.5 + i))
-		var spk_pos := mote_center + Vector2(cos(ang), sin(ang)) * spk_r
-		draw_circle(spk_pos, 2.2, Color(1.0, 1.0, 1.0, 0.7))
+		_draw_sparkle_star(screen_pos, size, col)
 
 
 func _draw_glossy_berry(pos: Vector2, size: float, col: Color) -> void:
@@ -1119,20 +1136,6 @@ func _draw_science_gaze_arcs() -> void:
 	# Target beacon reticle ring
 	var reticle_pulse := sin(_anim_time * 6.0) * 2.0
 	draw_arc(p_end, 20.0 + reticle_pulse, 0, TAU, 32, Color(0.2, 0.9, 0.8, 0.7), 2.0)
-
-
-func _draw_radial_lamp_glow(center: Vector2, radius: float, col: Color) -> void:
-	for i in range(4):
-		var frac := (4 - i) / 4.0
-		draw_circle(center, radius * frac, Color(col.r, col.g, col.b, col.a * (1.0 - frac * 0.7)))
-
-
-func _draw_ambient_dust_motes() -> void:
-	for m in _dust_motes:
-		var p := _sim_to_screen(m["sim"])
-		var pulse := sin(m["phase"]) * 0.25 + 0.75
-		var a: float = m["alpha"] * pulse
-		draw_circle(p, m["r"], Color(1.0, 0.95, 0.85, a))
 
 
 func _get_rounded_rect_points(rect: Rect2, radius: float) -> PackedVector2Array:

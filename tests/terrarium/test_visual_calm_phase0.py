@@ -32,6 +32,43 @@ def test_mochling_view_static_calm_checks():
         assert item not in content, f"Forbidden substring '{item}' found in mochling_view.gd"
 
 
+def test_terrarium_view_static_calm_checks():
+    """Verify terrarium/scripts/terrarium_view.gd has no ambient dust, lamp glows, bob, or entity-id rendering."""
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    tv_path = repo_root / "terrarium/scripts/terrarium_view.gd"
+    content = tv_path.read_text(encoding="utf-8")
+
+    forbidden_substrings = [
+        "_dust_motes",
+        "_draw_radial_lamp_glow",
+        "_draw_wandering_mote",
+        "bob_pos",
+        "Arched Skylight",
+    ]
+
+    for item in forbidden_substrings:
+        assert item not in content, f"Forbidden substring '{item}' found in terrarium_view.gd"
+
+    # Slice the function text from 'func _draw_entity' to the next '\nfunc '
+    assert "func _draw_entity" in content
+    start = content.index("func _draw_entity")
+    next_func = content.find("\nfunc ", start + 1)
+    if next_func == -1:
+        draw_entity_text = content[start:]
+    else:
+        draw_entity_text = content[start:next_func]
+
+    assert 'eid == "wandering_mote"' not in draw_entity_text, (
+        'Forbidden \'eid == "wandering_mote"\' found inside _draw_entity in terrarium_view.gd'
+    )
+
+    forbidden_keys = ['"kind"', '"is_edible"', '"nutrition"', '"name"']
+    for key in forbidden_keys:
+        assert key not in draw_entity_text, (
+            f"Forbidden dictionary key {key} found in _draw_entity in terrarium_view.gd"
+        )
+
+
 def test_presentation_unit_tests_headless(tmp_path):
     """Run presentation_unit_tests.gd in headless Godot on an isolated copy of terrarium."""
     godot_bin = shutil.which("godot")
