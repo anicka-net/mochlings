@@ -549,6 +549,428 @@ func _run_playtest() -> void:
 	dbg_node.toggle_overlay()
 	await process_frame
 
+	# =========================================================================
+	# TEST 12: Presentation Epistemic Integrity Invariants
+	# =========================================================================
+	print("\n--- TEST 12: Presentation Epistemic Integrity Invariants ---")
+
+	# Invariant 1: Pointing alone does not steer Mochling eyes
+	print("    [1/11] Checking pointing alone does not steer Mochling eyes...")
+	terr.pointed_entity_id = "green_herb"
+	moch.attended_target_id = ""
+	moch.current_velocity = Vector2.ZERO
+	moch._is_moving = false
+	moch._update_gaze_steering(0.016)
+	assert(moch.gaze_source != "neural_target", "Regression: Mochling eye gaze steered toward caretaker pointed entity without neural target!")
+	assert(moch.gaze_source == "idle", "Expected idle gaze source when stopped with no neural target")
+	# Prove actual neural target DOES steer gaze
+	moch.attended_target_id = "green_herb"
+	moch._update_gaze_steering(0.016)
+	assert(moch.gaze_source == "neural_target", "Mochling failed to steer gaze toward authentic neural target!")
+	moch.attended_target_id = ""
+	await _save_screenshot("playtest_epistemic_pointing_no_gaze.png")
+	print("    [PASS] Pointing alone does not steer Mochling eyes.")
+
+	# Invariant 2: Pointing alone does not create neural gaze arc
+	print("    [2/11] Checking pointing alone does not create science gaze arc...")
+	terr.pointed_entity_id = "green_herb"
+	moch.attended_target_id = ""
+	terr.is_science_mode = true
+	terr.queue_redraw()
+	await process_frame
+	assert(not terr.science_gaze_arc_drawn, "Regression: Caretaker pointing drew science gaze arc without neural target!")
+	terr.is_science_mode = false
+	print("    [PASS] Pointing alone does not create neural gaze arc.")
+
+	# Invariant 3: Gaze arc absent outside Science mode (even when cursor hovers near Mochling)
+	print("    [3/11] Checking gaze arc is strictly absent outside Science mode...")
+	moch.attended_target_id = "green_herb"
+	terr.is_science_mode = false
+	terr.caretaker_cursor = moch.target_sim_pos # Hovering over Mochling
+	terr.queue_redraw()
+	await process_frame
+	assert(not terr.science_gaze_arc_drawn, "Regression: Mouse hover drew gaze arc outside Science mode!")
+	# Prove it draws in Science mode
+	terr.is_science_mode = true
+	terr.queue_redraw()
+	await process_frame
+	assert(terr.science_gaze_arc_drawn, "Science mode failed to draw gaze arc for authentic neural target!")
+	await _save_screenshot("playtest_epistemic_science_gaze.png")
+	terr.is_science_mode = false
+	moch.attended_target_id = ""
+	terr.queue_redraw()
+	await process_frame
+	print("    [PASS] Gaze arc is strictly gated behind Science mode.")
+
+	# Invariant 4: Memory retrieval alone creates no normal-play sparkle/effect
+	print("    [4/11] Checking memory retrieval alone creates no normal-play sparkles...")
+	moch._sparkle_particles.clear()
+	moch.is_touching = false
+	moch.retrieved_memories_count = 10
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._sparkle_particles.is_empty(), "Regression: Memory retrieval spawned sparkle particles in normal play!")
+	print("    [PASS] Memory retrieval creates zero particles or visual cues in normal play.")
+
+	# Invariant 5: Failed EAT creates no munch/crumb animation
+	print("    [5/11] Checking failed EAT produces no chewing or munch particles...")
+	moch._munch_particles.clear()
+	moch.update_from_state({
+		"action": {"verb": "eat"},
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Regression: eat_animation_active was true on rejected EAT!")
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.is_empty(), "Regression: Munch crumbs spawned on rejected EAT!")
+	await _save_screenshot("playtest_epistemic_eat_failed.png")
+	print("    [PASS] Failed EAT produces zero chewing bounce or munch crumbs.")
+
+	# Invariant 6: Successful EAT creates munch animation
+	print("    [6/11] Checking successful EAT enables chew bounce and munch particles...")
+	moch.update_from_state({
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
+	moch._process(0.016)
+	assert(moch.eat_animation_active, "Successful EAT should activate eat animation!")
+	for _i in range(20):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.size() > 0, "Successful EAT failed to produce munch crumbs!")
+	await _save_screenshot("playtest_epistemic_eat_success.png")
+	moch._munch_particles.clear()
+	moch._process(0.8) # Advance past EAT animation window (0.70s) to verify expiration
+	assert(not moch.eat_animation_active, "Successful EAT animation failed to expire after animation window!")
+	print("    [PASS] Successful EAT correctly drives chewing and munch particles.")
+
+	# Invariant 7: Rejected PUSH does not show successful push exertion
+	print("    [7/11] Checking rejected PUSH does not show exertion offset...")
+	moch.update_from_state({
+		"action": {"verb": "push"},
+		"action_status": "rejected_not_movable",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
+	moch._process(0.016)
+	assert(not moch.push_exertion_active, "Regression: push_exertion_active was true on rejected PUSH!")
+	moch.update_from_state({
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": moch._last_seen_action_seq + 1
+	}, false)
+	moch._process(0.016)
+	assert(moch.push_exertion_active, "Successful PUSH should activate push exertion!")
+	moch._process(0.6) # Advance past PUSH animation window (0.50s) to verify expiration
+	assert(not moch.push_exertion_active, "Successful PUSH exertion failed to expire after animation window!")
+	print("    [PASS] Push exertion bound strictly to successful physical outcome.")
+
+	# Invariant 8: Touch creates no heart icon
+	print("    [8/11] Checking touch creates no heart icon or affection signal...")
+	moch.is_touching = true
+	moch.last_utterance = ""
+	moch.speech_bubble_visible = false
+	moch._recoil_timer = 0.0
+	moch._process(0.016)
+	assert(moch.active_feedback_kind == "none", "Regression: Touch spawned heart icon or fabricated emotional feedback!")
+	await _save_screenshot("playtest_epistemic_touch_no_heart.png")
+	moch.is_touching = false
+	print("    [PASS] Caretaker touch produces no heart icon or affection signal.")
+
+	# Invariant 9: Hunger creates no object-specific thought bubble
+	print("    [9/11] Checking hunger creates no berry thought bubble...")
+	moch.hunger_level = 0.95
+	moch.current_action_verb = "wait"
+	moch.last_utterance = ""
+	moch.speech_bubble_visible = false
+	moch._recoil_timer = 0.0
+	moch._process(0.016)
+	assert(moch.active_feedback_kind == "none", "Regression: High hunger rendered a red berry thought bubble!")
+	print("    [PASS] Hunger does not fabricate an object-specific thought bubble.")
+
+	# Invariant 10: Curiosity creates no authored thought symbol
+	print("    [10/11] Checking curiosity creates no question mark thought symbol...")
+	moch.hunger_level = 0.0
+	moch.curiosity_level = 0.95
+	moch.current_action_verb = "look"
+	moch.last_utterance = ""
+	moch.speech_bubble_visible = false
+	moch._recoil_timer = 0.0
+	moch._process(0.016)
+	assert(moch.active_feedback_kind == "none", "Regression: Curiosity rendered a question mark thought bubble!")
+	print("    [PASS] Curiosity does not fabricate an authored question mark thought bubble.")
+
+	# Invariant 11: Speech bubble expires after presentation TTL and keys off event sequence identity
+	print("    [11/12] Checking speech bubble presentation TTL and sequence event identity...")
+	var test_seq1: int = moch._last_seen_utterance_seq + 1
+	var test_seq2: int = test_seq1 + 1
+	moch.update_from_state({"last_utterance": "hello world", "last_utterance_seq": test_seq1}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "New utterance should make speech bubble visible!")
+	assert(moch.active_feedback_kind == "speech", "Active feedback should be speech while bubble is visible!")
+	# Advance time past TTL (5.0s)
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble failed to expire after SPEECH_TTL!")
+	assert(moch.active_feedback_kind == "none", "Speech bubble should not be active after expiration!")
+	# Re-receiving identical sequence in subsequent state updates must NOT restart TTL
+	moch.update_from_state({"last_utterance": "hello world", "last_utterance_seq": test_seq1}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Stale identical sequence incorrectly resurrected expired speech bubble!")
+
+	# Receiving NEW speech event with IDENTICAL text but incremented sequence must restart TTL
+	moch.update_from_state({"last_utterance": "hello world", "last_utterance_seq": test_seq2}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "New speech event with identical text must restart speech bubble TTL!")
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble failed to expire after second SPEECH_TTL!")
+
+	# Failure recoil keys off authoritative action event sequence, not status string equality
+	print("           Checking action failure recoil keys off action_event_seq identity...")
+	var act_seq1: int = moch._last_seen_action_seq + 1
+	var act_seq2: int = act_seq1 + 1
+	moch.update_from_state({"action_status": "rejected_out_of_range", "action_event_seq": act_seq1}, false)
+	assert(moch._recoil_timer > 0.0, "Rejection on action event %d should trigger recoil!" % act_seq1)
+	moch._process(0.6)
+	assert(moch._recoil_timer == 0.0, "Recoil timer should have expired!")
+	# Repeated snapshot with identical action_event_seq must NOT re-trigger recoil
+	moch.update_from_state({"action_status": "rejected_out_of_range", "action_event_seq": act_seq1}, false)
+	assert(moch._recoil_timer == 0.0, "Repeated snapshot with same action_event_seq must not re-trigger recoil!")
+	# New action rejection with IDENTICAL status string but incremented action_event_seq MUST re-trigger recoil
+	moch.update_from_state({"action_status": "rejected_out_of_range", "action_event_seq": act_seq2}, false)
+	assert(moch._recoil_timer > 0.0, "New action event with identical rejection status must trigger fresh recoil!")
+	moch._process(0.6)
+	assert(moch._recoil_timer == 0.0, "Second recoil timer should have expired!")
+
+	await _save_screenshot("playtest_epistemic_speech_expired.png")
+	print("    [PASS] Speech and recoil presentation TTL strictly keyed to authoritative event sequence identities.")
+
+	# Invariant 12: Authoritative presentation synchronization across load, reset, and reconnect
+	print("    [12/12] Checking presentation synchronization across load, reset, and reconnect...")
+	# 12a. Initial state synchronization on fresh node / reconnect adopts cursors without replaying effects
+	moch.reset_presentation_sync()
+	assert(moch._last_seen_timeline_epoch == 0, "reset_presentation_sync must reset last seen epoch to 0")
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"last_utterance": "historical saved speech",
+		"last_utterance_seq": 10,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 5
+	}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Initial sync must not replay historical speech bubble!")
+	assert(moch._speech_timer == 0.0, "Initial sync must not start speech timer!")
+	assert(moch._recoil_timer == 0.0, "Initial sync must not trigger rejection recoil!")
+	assert(moch._last_seen_utterance_seq == 10, "Initial sync must adopt last_utterance_seq cursor")
+	assert(moch._last_seen_action_seq == 5, "Initial sync must adopt action_event_seq cursor")
+	print("           [Sub-check] Initial connection/reconnect sync adopts cursors without replay.")
+
+	# 12b. Genuinely new events after initial sync render normally
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"last_utterance": "fresh post-connect utterance",
+		"last_utterance_seq": 11,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 6
+	}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "Genuinely new speech event after initial sync must render bubble!")
+	assert(moch._recoil_timer > 0.0, "Genuinely new rejection event after initial sync must trigger recoil!")
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble must expire after TTL")
+	assert(moch._recoil_timer == 0.0, "Recoil must expire")
+	print("           [Sub-check] Genuinely new events after initial sync render normally.")
+
+	# 12c. Loading older save (advancing timeline_epoch) restores older sequence IDs without replaying
+	# Advance session timeline_epoch to 2 (as TerrariumSession does on LoadWorldCommand)
+	moch.update_from_state({
+		"timeline_epoch": 2,
+		"presentation_sync": true,
+		"last_utterance": "historical saved speech",
+		"last_utterance_seq": 10,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 5
+	}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Loading older save must NOT replay restored historical speech!")
+	assert(moch._speech_timer == 0.0, "Loading older save must NOT set speech timer!")
+	assert(moch._recoil_timer == 0.0, "Loading older save must NOT trigger recoil!")
+	assert(moch._last_seen_utterance_seq == 10, "Load sync must synchronize utterance sequence cursor")
+	assert(moch._last_seen_action_seq == 5, "Load sync must synchronize action sequence cursor")
+	assert(moch.timeline_epoch == 2, "Load sync must update timeline_epoch")
+	print("           [Sub-check] Load older save synchronizes state without replaying historical events.")
+
+	# 12d. New events within the new epoch after load render normally
+	moch.update_from_state({
+		"timeline_epoch": 2,
+		"presentation_sync": false,
+		"last_utterance": "speech after load",
+		"last_utterance_seq": 11,
+		"action_status": "rejected_out_of_range",
+		"action_event_seq": 6
+	}, false)
+	moch._process(0.016)
+	assert(moch.speech_bubble_visible, "New speech event after load must render speech bubble!")
+	assert(moch._recoil_timer > 0.0, "New rejection after load must trigger recoil!")
+	moch._process(5.5)
+	assert(not moch.speech_bubble_visible, "Speech bubble must expire after TTL")
+	assert(moch._recoil_timer == 0.0, "Recoil must expire")
+	print("           [Sub-check] Genuinely new events after load render normally.")
+
+	# 12e. Reset world (timeline_epoch 3, presentation_sync true) clears one-shot state
+	# Start an active speech & recoil
+	moch._speech_timer = 3.0
+	moch.speech_bubble_visible = true
+	moch._recoil_timer = 0.4
+	moch.update_from_state({
+		"timeline_epoch": 3,
+		"presentation_sync": true,
+		"last_utterance": "",
+		"last_utterance_seq": 0,
+		"action_status": "success",
+		"action_event_seq": 0
+	}, false)
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "Reset world must clear visible speech bubble!")
+	assert(moch._speech_timer == 0.0, "Reset world must reset speech timer!")
+	assert(moch._recoil_timer == 0.0, "Reset world must reset recoil timer!")
+	assert(moch._last_seen_utterance_seq == 0, "Reset world must reset last seen utterance sequence")
+	assert(moch._last_seen_action_seq == 0, "Reset world must reset last seen action sequence")
+	print("           [Sub-check] World reset clears local one-shot presentation state.")
+
+	# 12f. Reconnect clears presentation sync and adopts incoming cursors without replay
+	terr.reset_presentation_sync()
+	terr.update_world_state({
+		"timeline_epoch": 3,
+		"presentation_sync": false,
+		"mochling": {
+			"last_utterance": "ancient server speech",
+			"last_utterance_seq": 99,
+			"action_status": "rejected_out_of_range",
+			"action_event_seq": 77
+		}
+	})
+	moch._process(0.016)
+	assert(not moch.speech_bubble_visible, "TerrariumView reconnect sync must not replay speech bubble!")
+	assert(moch._speech_timer == 0.0, "TerrariumView reconnect sync must not set speech timer!")
+	assert(moch._recoil_timer == 0.0, "TerrariumView reconnect sync must not trigger recoil!")
+	assert(moch._last_seen_utterance_seq == 99, "TerrariumView reconnect sync must adopt utterance seq")
+	assert(moch._last_seen_action_seq == 77, "TerrariumView reconnect sync must adopt action seq")
+	print("           [Sub-check] TerrariumView reconnect sync adopts cursors without replay.")
+
+	print("    [PASS] All presentation synchronization invariants across load, reset, and reconnect verified.")
+
+	# Invariant 13: One-shot successful EAT and PUSH action presentation keyed strictly to new action events
+	print("    [13/13] Checking successful EAT and PUSH event-driven presentation semantics...")
+
+	# Case A: Historical successful EAT on initial sync
+	moch.reset_presentation_sync()
+	moch._munch_particles.clear()
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 10
+	}, false)
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Case A failed: Historical successful EAT on initial sync activated chewing!")
+	assert(moch._eat_animation_timer == 0.0, "Case A failed: Historical successful EAT started eat timer!")
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.is_empty(), "Case A failed: Historical successful EAT spawned munch particles!")
+	print("           [Sub-check 13A] Historical successful EAT on initial sync does not replay chewing or crumbs.")
+
+	# Case B: New successful EAT after sync
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 11
+	}, false)
+	moch._process(0.016)
+	assert(moch.eat_animation_active, "Case B failed: Genuinely new EAT event failed to activate chewing!")
+	assert(moch._eat_animation_timer > 0.0, "Case B failed: Genuinely new EAT event failed to start eat timer!")
+	for _i in range(20):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.size() > 0, "Case B failed: Munch crumbs failed to spawn during active chewing!")
+	# Wait past animation window (0.70s)
+	moch._process(0.8)
+	assert(not moch.eat_animation_active, "Case B failed: EAT animation failed to expire after animation window!")
+	print("           [Sub-check 13B] New successful EAT after sync activates chewing and cleanly expires.")
+
+	# Case C: Repeated snapshot of same EAT event
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 11
+	}, false)
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Case C failed: Repeated snapshot of expired EAT event resurrected chewing!")
+	assert(moch._eat_animation_timer == 0.0, "Case C failed: Repeated snapshot restarted eat animation timer!")
+	print("           [Sub-check 13C] Repeated snapshot of same EAT event does not restart timer.")
+
+	# Case D: Load older save containing historical EAT success
+	moch._munch_particles.clear()
+	moch.update_from_state({
+		"timeline_epoch": 2,
+		"presentation_sync": true,
+		"action": {"verb": "eat"},
+		"action_status": "success",
+		"action_event_seq": 10
+	}, false)
+	moch._process(0.016)
+	assert(not moch.eat_animation_active, "Case D failed: Loading older save containing EAT success replayed chewing!")
+	assert(moch._eat_animation_timer == 0.0, "Case D failed: Loading older save containing EAT success started eat timer!")
+	for _i in range(10):
+		moch._update_particles(0.1)
+	assert(moch._munch_particles.is_empty(), "Case D failed: Loading older save spawned munch crumbs!")
+	print("           [Sub-check 13D] Loading older save with historical EAT success produces no chewing or crumbs.")
+
+	# Case E: Historical successful PUSH on sync
+	moch.reset_presentation_sync()
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": 20
+	}, false)
+	moch._process(0.016)
+	assert(not moch.push_exertion_active, "Case E failed: Historical successful PUSH on sync activated push exertion!")
+	assert(moch._push_animation_timer == 0.0, "Case E failed: Historical successful PUSH started push timer!")
+	print("           [Sub-check 13E] Historical successful PUSH on sync does not replay push exertion.")
+
+	# Case F: New successful PUSH after sync
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": 21
+	}, false)
+	moch._process(0.016)
+	assert(moch.push_exertion_active, "Case F failed: New successful PUSH after sync failed to activate push exertion!")
+	assert(moch._push_animation_timer > 0.0, "Case F failed: New successful PUSH failed to start push timer!")
+	moch._process(0.6)
+	assert(not moch.push_exertion_active, "Case F failed: PUSH exertion failed to expire after animation window!")
+	print("           [Sub-check 13F] New successful PUSH after sync activates exertion exactly once.")
+
+	# Case G: Repeated PUSH snapshot
+	moch.update_from_state({
+		"timeline_epoch": 1,
+		"action": {"verb": "push"},
+		"action_status": "success",
+		"action_event_seq": 21
+	}, false)
+	moch._process(0.016)
+	assert(not moch.push_exertion_active, "Case G failed: Repeated PUSH snapshot restarted push exertion!")
+	assert(moch._push_animation_timer == 0.0, "Case G failed: Repeated PUSH snapshot restarted timer!")
+	print("           [Sub-check 13G] Repeated PUSH snapshot does not restart animation timer.")
+
+	print("    [PASS] All EAT and PUSH event-driven presentation semantics verified.")
+
+	await _save_screenshot("playtest_epistemic_idle.png")
+	print("    [PASS] All 13 Presentation Epistemic Integrity Invariants verified!")
+
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")
 	print("====================================================================")
