@@ -104,6 +104,7 @@ const FLOOR_PEBBLES = [
 
 # Science mode & animation state
 var is_science_mode: bool = false
+var science_gaze_arc_drawn: bool = false
 var _anim_time: float = 0.0
 var _dust_motes: Array = []
 
@@ -447,6 +448,11 @@ func clear_local_interactions() -> void:
 	queue_redraw()
 
 
+func reset_presentation_sync() -> void:
+	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
+		mochling_node.reset_presentation_sync()
+
+
 func update_world_state(state: Dictionary) -> void:
 	if state.has("habitat_profile"):
 		habitat_profile = str(state.get("habitat_profile", "flat_debug"))
@@ -498,7 +504,12 @@ func update_world_state(state: Dictionary) -> void:
 				pointed_entity_id = str(raw_pointed)
 
 	if state.has("mochling") and mochling_node:
-		mochling_node.update_from_state(state["mochling"], is_caretaker_touching)
+		var moch_dict: Dictionary = state["mochling"]
+		if state.has("timeline_epoch") and not moch_dict.has("timeline_epoch"):
+			moch_dict["timeline_epoch"] = state["timeline_epoch"]
+		if state.has("presentation_sync") and not moch_dict.has("presentation_sync"):
+			moch_dict["presentation_sync"] = state["presentation_sync"]
+		mochling_node.update_from_state(moch_dict, is_caretaker_touching)
 
 	queue_redraw()
 	_update_debug_hud()
@@ -1049,18 +1060,20 @@ func _draw_sparkle_star(pos: Vector2, size: float, col: Color) -> void:
 
 
 func _draw_science_gaze_arcs() -> void:
+	science_gaze_arc_drawn = false
 	if not mochling_node or not is_instance_valid(mochling_node):
 		return
 
-	var is_hovered := caretaker_cursor.distance_to(mochling_node.target_sim_pos) <= 1.8
-	if not is_science_mode and not is_hovered:
+	# Epistemic invariant: Science gaze arcs must be visible ONLY when Science mode
+	# is explicitly active (never during ordinary play, never triggered by mouse hover)
+	if not is_science_mode:
 		return
 
+	# Epistemic invariant: Science gaze arc represents the authoritative neural target ONLY.
+	# Never fall back to caretaker pointing.
 	var target_eid := ""
 	if "attended_target_id" in mochling_node and mochling_node.attended_target_id != "":
 		target_eid = mochling_node.attended_target_id
-	elif pointed_entity_id != "":
-		target_eid = pointed_entity_id
 
 	if target_eid == "":
 		return
@@ -1075,6 +1088,8 @@ func _draw_science_gaze_arcs() -> void:
 
 	if not found:
 		return
+
+	science_gaze_arc_drawn = true
 
 	var p_start := sim_to_screen(mochling_node.target_sim_pos) + Vector2(0, -14.0)
 	var p_end := sim_to_screen(target_sim)

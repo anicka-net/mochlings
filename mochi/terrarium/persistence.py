@@ -54,6 +54,8 @@ class TerrariumSaveManager:
         time_since_last_cognition: float = 0.0,
         last_caretaker_utterance: Optional[str] = None,
         last_mochi_utterance: Optional[str] = None,
+        last_mochi_utterance_seq: int = 0,
+        action_event_seq: int = 0,
         last_applied_player_seq: int = 0,
     ) -> Dict[str, Any]:
         """Serialize current session into a comprehensive dictionary bundle for exact continuation."""
@@ -170,6 +172,8 @@ class TerrariumSaveManager:
             "last_applied_player_seq": last_applied_player_seq or getattr(habitat, "last_applied_player_seq", 0),
             "last_caretaker_utterance": last_caretaker_utterance,
             "last_mochi_utterance": last_mochi_utterance,
+            "last_mochi_utterance_seq": last_mochi_utterance_seq,
+            "action_event_seq": action_event_seq,
             "rng_state": rng_state,
             "brain": brain_data,
         }
@@ -190,6 +194,8 @@ class TerrariumSaveManager:
         time_since_last_cognition: float = 0.0,
         last_caretaker_utterance: Optional[str] = None,
         last_mochi_utterance: Optional[str] = None,
+        last_mochi_utterance_seq: int = 0,
+        action_event_seq: int = 0,
         last_applied_player_seq: int = 0,
     ) -> Path:
         """Save session state to a JSON file."""
@@ -208,6 +214,8 @@ class TerrariumSaveManager:
             time_since_last_cognition=time_since_last_cognition,
             last_caretaker_utterance=last_caretaker_utterance,
             last_mochi_utterance=last_mochi_utterance,
+            last_mochi_utterance_seq=last_mochi_utterance_seq,
+            action_event_seq=action_event_seq,
             last_applied_player_seq=last_applied_player_seq,
         )
         with open(path, "w", encoding="utf-8") as f:
@@ -641,4 +649,6 @@ class TerrariumSaveManager:
             "last_applied_player_seq": int(data.get("last_applied_player_seq", 0)),
             "last_caretaker_utterance": data.get("last_caretaker_utterance"),
             "last_mochi_utterance": data.get("last_mochi_utterance"),
+            "last_mochi_utterance_seq": int(data.get("last_mochi_utterance_seq", 0)),
+            "action_event_seq": int(data.get("action_event_seq", 0)),
         }
