@@ -34,6 +34,7 @@ hf_cache/
 logs/
 runs/
 saves/
+artifacts/
 *.log
 *.jsonl
 !tests/**/*.jsonl
