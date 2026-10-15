@@ -604,12 +604,12 @@ func _run_playtest() -> void:
 
 	# Invariant 4: Memory retrieval alone creates no normal-play sparkle/effect
 	print("    [4/11] Checking memory retrieval alone creates no normal-play sparkles...")
-	moch._sparkle_particles.clear()
+	assert(not ("_sparkle_particles" in moch), "Regression: _sparkle_particles exists in mochling_view!")
 	moch.is_touching = false
 	moch.retrieved_memories_count = 10
 	for _i in range(10):
 		moch._update_particles(0.1)
-	assert(moch._sparkle_particles.is_empty(), "Regression: Memory retrieval spawned sparkle particles in normal play!")
+	assert(not ("_sparkle_particles" in moch), "Regression: Memory retrieval spawned sparkle particles in normal play!")
 	print("    [PASS] Memory retrieval creates zero particles or visual cues in normal play.")
 
 	# Invariant 5: Failed EAT creates no munch/crumb animation
