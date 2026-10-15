@@ -342,7 +342,7 @@ func _run_playtest() -> void:
 	print("    Current habitat entity count: %d" % initial_ent_count)
 
 	# Click on Slot 0 (Sweet Berry) on the right shelf
-	var shelf_slot_0_pos := Vector2(terr.shelf_origin.x + 80.0, terr.shelf_origin.y + 100.0)
+	var shelf_slot_0_pos: Vector2 = terr.get_shelf_slot_rect(0).get_center()
 	print("    Clicking shelf slot 0 at %s..." % shelf_slot_0_pos)
 	_send_motion(shelf_slot_0_pos)
 	await process_frame

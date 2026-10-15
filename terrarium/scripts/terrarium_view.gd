@@ -45,8 +45,8 @@ var last_sent_player_seq: int = 0
 var last_confirmed_player_seq: int = 0
 
 # Caretaker Object Shelf
-var shelf_origin := Vector2(1028.0, 70.0)
-var shelf_size := Vector2(236.0, 480.0)
+var shelf_size := Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+var shelf_origin := Vector2(1280.0 - 64.0 - 8.0, 36.0)
 var hovered_shelf_idx: int = -1
 var is_dragging_shelf_item: bool = false
 var dragged_shelf_idx: int = -1
@@ -55,28 +55,24 @@ var shelf_drag_mouse_pos := Vector2.ZERO
 const SHELF_ITEMS = [
 	{
 		"title": "Sweet Berry",
-		"desc": "Nutritious Fruit",
 		"kind": "food",
 		"shape": "circle",
 		"color": "red",
 	},
 	{
 		"title": "Crisp Herb",
-		"desc": "Fresh Greens",
 		"kind": "food",
 		"shape": "triangle",
 		"color": "green",
 	},
 	{
 		"title": "Wood Block",
-		"desc": "Sturdy Obstacle",
 		"kind": "obstacle",
 		"shape": "square",
 		"color": "yellow",
 	},
 	{
 		"title": "Sparkle Star",
-		"desc": "Playful Toy",
 		"kind": "toy",
 		"shape": "star",
 		"color": "blue",
@@ -137,6 +133,9 @@ const COLOR_ENT_YELLOW := Color("#E9C46A")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vp_w := get_viewport_rect().size.x
+	shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
+	shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
 	if input_telemetry_label:
 		input_telemetry_label.visible = false
 	_update_debug_hud()
@@ -163,8 +162,8 @@ func _process(delta: float) -> void:
 		if camera_mode == "overview":
 			meter_to_pixels = 50.0
 			terrarium_origin = Vector2(40.0, 52.0)
-			shelf_origin = Vector2(vp_w - 240.0, 52.0)
-			shelf_size = Vector2(230.0, 480.0)
+			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
+			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
 
 			# Camera follow Mochling horizontally
 			var visible_w := vp_w - 250.0
@@ -187,8 +186,8 @@ func _process(delta: float) -> void:
 		else: # "follow" mode
 			meter_to_pixels = 85.0
 			terrarium_origin = Vector2(0.0, 28.0)
-			shelf_origin = Vector2(vp_w - 240.0, 52.0)
-			shelf_size = Vector2(230.0, 480.0)
+			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
+			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
 
 			var moch_sim := Vector2(world_bounds.x * 0.5, world_bounds.y * 0.5)
 			if mochling_node and is_instance_valid(mochling_node):
@@ -238,8 +237,9 @@ func _process(delta: float) -> void:
 		_prev_habitat_profile = habitat_profile
 		meter_to_pixels = 58.0
 		terrarium_origin = Vector2(80.0, 70.0)
-		shelf_origin = Vector2(1028.0, 70.0)
-		shelf_size = Vector2(236.0, 480.0)
+		var vp_w := get_viewport_rect().size.x
+		shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
+		shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
 		camera_scroll_x = 0.0
 		target_camera_scroll_x = 0.0
 		camera_scroll_y = 0.0
@@ -279,7 +279,7 @@ func _handle_input_event(event: InputEvent) -> void:
 		return
 
 	var mouse_event := event as InputEventMouse
-	if mouse_event.position.y < 48.0 and not is_dragging and not is_caretaker_touching and not is_dragging_shelf_item:
+	if mouse_event.position.y < 28.0 and not is_dragging and not is_caretaker_touching and not is_dragging_shelf_item:
 		return
 
 	if event is InputEventMouseMotion:
@@ -473,11 +473,15 @@ func _handle_input_event(event: InputEvent) -> void:
 			_update_debug_hud()
 
 
+func get_shelf_slot_rect(i: int) -> Rect2:
+	var slot_x := shelf_origin.x + 6.0
+	var slot_y := shelf_origin.y + 6.0 + float(i) * (52.0 + 6.0)
+	return Rect2(slot_x, slot_y, 52.0, 52.0)
+
+
 func _get_shelf_slot_at(mouse_pos: Vector2) -> int:
-	var slot_start_y := shelf_origin.y + 54.0
 	for i in range(SHELF_ITEMS.size()):
-		var slot_y := slot_start_y + i * 102.0
-		var rect := Rect2(shelf_origin.x + 12, slot_y, shelf_size.x - 24, 90.0)
+		var rect := get_shelf_slot_rect(i)
 		if rect.has_point(mouse_pos):
 			return i
 	return -1
@@ -650,7 +654,6 @@ func _draw() -> void:
 	if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
 		var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
 		_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0)
-		draw_arc(shelf_drag_mouse_pos, 28.0, 0, TAU, 24, Color.WHITE, 2.0)
 
 	# Caretaker Hand Cursor / Pointing Beam
 	var cursor_screen := _sim_to_screen(caretaker_cursor)
@@ -917,35 +920,37 @@ func _draw_stone_ramp(start_sim: Vector2, end_sim: Vector2) -> void:
 func _draw_shelf() -> void:
 	var frame_rect := Rect2(shelf_origin, shelf_size)
 	draw_rect(frame_rect, COLOR_BORDER_WOOD, true)
-	draw_rect(frame_rect, Color(0, 0, 0, 0.4), false, 2.5)
+	draw_rect(frame_rect, Color(0, 0, 0, 0.4), false, 1.5)
 
-	var inner_rect := Rect2(shelf_origin + Vector2(8, 8), shelf_size - Vector2(16, 16))
+	var inner_rect := Rect2(shelf_origin + Vector2(2, 2), shelf_size - Vector2(4, 4))
 	draw_rect(inner_rect, Color("#1E2320"), true)
 
-	var title_rect := Rect2(shelf_origin + Vector2(12, 12), Vector2(shelf_size.x - 24, 32))
-	draw_rect(title_rect, Color("#2B332C"), true)
-	draw_rect(title_rect, COLOR_BORDER_WOOD, false, 1.5)
-	var font: Font = ThemeDB.fallback_font
-	draw_string(font, shelf_origin + Vector2(28.0, 33.0), "🌱 Nursery Shelf", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#FFEAA7"))
-
-	var slot_start_y := shelf_origin.y + 54.0
 	for i in range(SHELF_ITEMS.size()):
 		var item: Dictionary = SHELF_ITEMS[i]
-		var slot_y := slot_start_y + i * 102.0
-		var slot_rect := Rect2(shelf_origin.x + 12, slot_y, shelf_size.x - 24, 90.0)
+		var slot_rect := get_shelf_slot_rect(i)
 
-		var is_hovered := (hovered_shelf_idx == i and not is_dragging_shelf_item)
+		var is_hovered := (hovered_shelf_idx == i and not is_dragging_shelf_item and not is_dragging)
 		var bg_col := Color("#353F36") if is_hovered else Color("#262D27")
 		var border_col := Color("#EE9B00") if is_hovered else Color("#414E43")
 
 		draw_rect(slot_rect, bg_col, true)
 		draw_rect(slot_rect, border_col, false, 2.0 if is_hovered else 1.0)
 
-		var icon_pos := Vector2(shelf_origin.x + 44.0, slot_y + 45.0)
-		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 18.0)
+		var icon_pos := slot_rect.get_center()
+		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 14.0)
 
-		draw_string(font, Vector2(shelf_origin.x + 76.0, slot_y + 40.0), item["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#F8F9FA"))
-		draw_string(font, Vector2(shelf_origin.x + 76.0, slot_y + 58.0), item["desc"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#A0AAB2"))
+	if hovered_shelf_idx >= 0 and hovered_shelf_idx < SHELF_ITEMS.size() and not is_dragging_shelf_item and not is_dragging:
+		var item: Dictionary = SHELF_ITEMS[hovered_shelf_idx]
+		var slot_rect := get_shelf_slot_rect(hovered_shelf_idx)
+		var font: Font = ThemeDB.fallback_font
+		var title_str: String = item["title"]
+		var font_size := 11
+		var text_size := font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		var pad := Vector2(6.0, 4.0)
+		var tip_size := text_size + pad * 2.0
+		var tip_pos := Vector2(slot_rect.position.x - tip_size.x - 6.0, slot_rect.get_center().y - tip_size.y * 0.5)
+		draw_rect(Rect2(tip_pos, tip_size), Color(0.0, 0.0, 0.0, 0.6), true)
+		draw_string(font, tip_pos + Vector2(pad.x, pad.y + text_size.y * 0.8), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
 
 func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, size: float) -> void:
