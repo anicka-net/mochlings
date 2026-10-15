@@ -1,0 +1,30 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 3e-05,
+    "speech_readout_conditioner": 0.0003,
+    "speech_body_conditioner": 0.0003,
+    "speech_utterance_conditioner": 0.0003,
+    "speech_attention_adapters": 0.0001
+  },
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "seed": 20261014,
+  "random_extra_rows": 16,
+  "scope": "No-update CPU preflight only. Existing two rank8 speech-only QKV adapters, zero outputs. Readout4k unchanged. First scheduled16+16 training rows, 1warmup+5measured forward/backwards per arm and no-grad speechhidden forward. Fullpre-vocab retention must compare live studenth+delta vs oldcachedh+teacherdelta. No hidden-state training cache for student. Require all modelstates unchanged, zeroenabledhiddenexact, bothoutputgradientsnonzero; medianattentionstep<=2s and forwardratio<=1.25 before any larger trial is frozen. Does not authorize or imply quality/capacity conclusions. Execute only after active generation/benchmark jobs finish for isolated timings.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/embedding-rehearsal-cache.pt": "bd75abbf8327ee4ae26db749486308ab2aaf61530003d07ff413279725f3a243",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/why-coverage-20261014/omitted/embedding-contrast-cache.pt": "e84b53b4e98be90c7da6ed8190dcdcfa1b2b97cfed186f54b3512165cb679b7e",
+    "mochi/experiments/terrarium_live_attention_preflight.py": "f1ae3ca2b51f93c76bcc214a6da761863a75db5f133dd99e5ccc4f6b7cdfb58b",
+    "mochi/experiments/terrarium_speech_adapter.py": "4a7ec033857e6f92d1b94be6a1a6735a612ec14348a14bed0009045250909718",
+    "mochi/experiments/terrarium_readout_retention.py": "2388a904a31dd5663296cb8582f9beb6ce26905979117b13f8c489453bb6a894",
+    "runs/why-coverage-20261014/omitted/schedule.json": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+    "runs/why-coverage-20261014/omitted/contrast-schedule.json": "93af9ce7ad2d203a89845998780d06d9ad7bd8d7dc37f1c6f819ac928f83fbf1"
+  },
+  "maximum_step_seconds": 2.0,
+  "maximum_forward_ratio": 1.25
+}
