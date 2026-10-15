@@ -61,6 +61,11 @@ def main():
         positions = torch.cat([indices[i] for i in selected])
         chunks.append({k: v[positions] for k, v in cache.items()})
     joined = {k: torch.cat([c[k] for c in chunks]) for k in chunks[0]}
+    with torch.no_grad():
+        initial_h, initial_labels = hidden_targets(brain, samples)
+        initial_h = initial_h[initial_labels != -100]
+        initial_difference = float((initial_h - joined['hidden']).abs().max())
+    assert initial_difference <= 1e-5, 'Cached teacher and live student must agree within declared batching drift'
     timings = {}
     forwards = {}
     raw_hidden = None
@@ -97,7 +102,7 @@ def main():
     result = {'forward_backward_seconds': timings, 'forward_seconds': forwards, 'median_step_seconds': medians,
               'forward_overhead_ratio': ratio, 'estimated_2048_step_seconds': medians['attention'] * 2048,
               'all_model_states_exact': True, 'zero_adapter_live_hidden_exact': True, 'both_adapter_output_gradients_nonzero': True,
-              'responses_per_step': len(samples), 'reply_tokens_per_step': len(joined['labels']),
+              'initial_cached_teacher_hidden_max_difference': initial_difference, 'responses_per_step': len(samples), 'reply_tokens_per_step': len(joined['labels']),
               'hidden_retention_scope': 'Full effective pre-vocabulary hidden, student live vs frozen cached teacher; not raw delta after changing h.',
               'protocol_sha256': sha256_file(PLAN)}
     write_json(ROOT / 'results.json', result)
