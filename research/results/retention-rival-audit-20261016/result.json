@@ -1,0 +1,54 @@
+{
+  "protocol_sha256": "96703ca74f258702b36d7199c7bdce87b334c70189d007a9ac86d6703af62052",
+  "objective": 0.014846325823707164,
+  "gradient_inf": 0.005054059443122081,
+  "gradient_l2": 0.08961140700816601,
+  "expected_smooth_positive_rate": -0.08961140700816601,
+  "expected_smooth_negative_rate": 0.08961140700816601,
+  "active_penalty_tokens": 2,
+  "active_rival_ties": {
+    "0.0": 0,
+    "1e-12": 0,
+    "1e-09": 0
+  },
+  "minimum_active_rival_gap": 9.270774954355321,
+  "probes": [
+    {
+      "step": 0.0001,
+      "positive_objective": 0.014858965523761201,
+      "negative_objective": 0.01841827915326843,
+      "positive_direction_rate": 0.12639700054037362,
+      "negative_direction_rate": 35.71953329561264
+    },
+    {
+      "step": 1e-06,
+      "positive_objective": 0.014846318897043985,
+      "negative_objective": 0.014846771734332928,
+      "positive_direction_rate": -0.006926663178793979,
+      "negative_direction_rate": 0.44591062576399
+    },
+    {
+      "step": 1e-08,
+      "positive_objective": 0.01484632496322302,
+      "negative_objective": 0.014846326755451132,
+      "positive_direction_rate": -0.08604841440079669,
+      "negative_direction_rate": 0.09317439684380924
+    },
+    {
+      "step": 1e-10,
+      "positive_objective": 0.014846325814749576,
+      "negative_objective": 0.014846325832671887,
+      "positive_direction_rate": -0.08957588143454487,
+      "negative_direction_rate": 0.0896472306111118
+    },
+    {
+      "step": 1e-12,
+      "positive_objective": 0.014846325823617538,
+      "negative_objective": 0.01484632582379676,
+      "positive_direction_rate": -0.08962622310981772,
+      "negative_direction_rate": 0.08959673281072611
+    }
+  ],
+  "no_candidate_or_optimizer_state_written": true,
+  "scope": "Pure numerical saved-head diagnostic, NOTanotherfit orcandidate update. Fixed oldprecision434head, exactsameobjective. Countactive largest-rivalties atpredeclared thresholds andevaluateBOTHsignsofunitnegative-autograd-gradientatfixedsteps. No candidateweightswritten, nogeneration/fitcounts/heldoutaccess, noongoingbudgetrunchange. A nonzerochosenautogradsubgradientatnonsmoothmaxdoesNOTprovefailuretoconverge; directionaltestsarelocaldiagnostic, notglobalfeasibility/capacityproof."
+}

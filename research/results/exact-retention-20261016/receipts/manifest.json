@@ -1,0 +1,9 @@
+{
+  "plan_sha256": "1c1615850893f59756ca4e66a4a036620955c0335d697176bdf1a95f29737a5e",
+  "outside_max_sha256": "7a2809464050bad3325f3eb7253090d8448a583f075865b67b2e85ce8eb70d15",
+  "tokens": 75175,
+  "all_outside_logsumexp_exact_old_cache": true,
+  "reused_warmstart_sha256": "94f70f57cb3d98e14bcab2fae91415f510021420f20e6a7877783e1d814d67d0",
+  "reused_coefficient_zero_candidate_sha256": "15ddfe9841d871b3772bccf9fce70057c4f35f60589332556c92c0a8c0674a5e",
+  "reused_fresh_fixture_sha256": "aceeb53df1964de2e004770700f6ea696196e269b44f3376ce817147500ae516"
+}

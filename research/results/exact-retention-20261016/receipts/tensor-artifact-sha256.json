@@ -1,0 +1,14 @@
+{
+  "runs/exact-retention-20261016/decision-constraints.pt": "afd5f517025ac7e66129f3345edce31a9905dd87dbe2d25162807ae4c06fb6bd",
+  "runs/exact-retention-20261016/outside-max.pt": "7a2809464050bad3325f3eb7253090d8448a583f075865b67b2e85ce8eb70d15",
+  "runs/exact-retention-20261016/retained/candidate.pt": "1e53e560c40e2a3de1ecae91ebed803170f2f1cd1278893a7c35fbc98acfe544",
+  "runs/exact-retention-20261016/retained/contrast-predictions.pt": "c7521c93b624c3006322151b5ad475983b7bc5196a56ba67b0badf8d4d4ee26f",
+  "runs/exact-retention-20261016/retained/head-fit.pt": "740a42c5366bb3fdf9834163fe588e38eea8af4c9f0a7388dd4230e0b7437c7e",
+  "runs/exact-retention-20261016/retained/optimizer-final.pt": "ab4205bd9e9628986e2c51b834f1372a4318d2d7752b5bb5688db286bf414bf2",
+  "runs/exact-retention-20261016/retained/rehearsal-predictions.pt": "b39da05294ea051edb5c550032a464c3e4b27896bb98c12768ce8cb5a0f55fd2",
+  "runs/exact-retention-20261016/unconstrained/candidate.pt": "15ddfe9841d871b3772bccf9fce70057c4f35f60589332556c92c0a8c0674a5e",
+  "runs/exact-retention-20261016/unconstrained/contrast-predictions.pt": "123b2bb4825311bc1e2576bd9f56be44571a7c5dbd1ac590f7aa1444cffd0d89",
+  "runs/exact-retention-20261016/unconstrained/head-fit.pt": "c7a7c512165e980194c11be93a4ca53f7989b1db0eb98d0547ca4f84a786eaca",
+  "runs/exact-retention-20261016/unconstrained/optimizer-final.pt": "606c8d70e510b18186f3b53bd83992e73f446a5123dd5717571d4cd638a09941",
+  "runs/exact-retention-20261016/unconstrained/rehearsal-predictions.pt": "078310bc99af8042c475c9e79a58ac3fbb22ba9f1830177212db02dd5998d8e1"
+}
