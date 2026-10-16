@@ -1,0 +1,22 @@
+{
+  "torch_version": "2.14.1+cu130",
+  "lbfgs_source": "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/torch/optim/lbfgs.py",
+  "lbfgs_source_sha256": "9feb016749bd7b7a6c0233745a6811c6867e27a932313faa62aae107c746eaba",
+  "iterations": 16,
+  "evaluations": 186,
+  "final_gradient_inf": 0.08468445276811151,
+  "gradient_tolerance": 1e-07,
+  "previous_loss": 0.01766351826182299,
+  "accepted_final_loss": 0.017663518215381972,
+  "absolute_loss_change": 4.644101769812892e-11,
+  "change_tolerance": 1e-10,
+  "accepted_step_multiplier": 1.5183142677875022e-05,
+  "max_abs_parameter_step": 7.843748199884001e-09,
+  "previous_gradient_dot_direction": -9.336897022382677e-06,
+  "gradient_criterion_met": false,
+  "parameter_change_criterion_met": false,
+  "loss_change_criterion_met": true,
+  "iteration_cap_reached": false,
+  "evaluation_cap_reached": false,
+  "interpretation": "Installed LBFGS stop ordering and saved accepted state identify loss-change termination, not gradient convergence or iteration/evaluation cap. This is not a proof about model capacity or joint constraint feasibility."
+}
