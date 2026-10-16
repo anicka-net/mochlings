@@ -153,3 +153,44 @@ def test_player_view_ui_reduction():
     for sub in forbidden_ui:
         assert sub not in ui_content, f"Forbidden emoji '{sub}' found in ui_controller.gd"
 
+
+def test_d5_visual_calm_checks():
+    """Verify Task D5 nest hollow, selection feedback, and caretaker cursor calm checks."""
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    tv_path = repo_root / "terrarium/scripts/terrarium_view.gd"
+    content = tv_path.read_text(encoding="utf-8")
+
+    assert "#F72585" not in content, "Forbidden '#F72585' found in terrarium_view.gd"
+    assert "COLOR_NEST_RIM" not in content, "Forbidden 'COLOR_NEST_RIM' found in terrarium_view.gd"
+    assert "func _draw_nest_hollow" in content, "_draw_nest_hollow function missing in terrarium_view.gd"
+
+    # called from both habitat draw functions
+    assert "func _draw_flat_habitat" in content
+    flat_start = content.index("func _draw_flat_habitat")
+    flat_next = content.find("\nfunc ", flat_start + 1)
+    flat_text = content[flat_start:flat_next] if flat_next != -1 else content[flat_start:]
+    assert "_draw_nest_hollow" in flat_text, "_draw_nest_hollow not called in _draw_flat_habitat"
+
+    assert "func _draw_layered_habitat" in content
+    layered_start = content.index("func _draw_layered_habitat")
+    layered_next = content.find("\nfunc ", layered_start + 1)
+    layered_text = content[layered_start:layered_next] if layered_next != -1 else content[layered_start:]
+    assert "_draw_nest_hollow" in layered_text, "_draw_nest_hollow not called in _draw_layered_habitat"
+
+    # inside the text of func _draw_nest_hollow (slice to next "\nfunc "): no "draw_circle" and no "draw_arc"
+    nest_start = content.index("func _draw_nest_hollow")
+    nest_next = content.find("\nfunc ", nest_start + 1)
+    nest_text = content[nest_start:nest_next] if nest_next != -1 else content[nest_start:]
+    assert "draw_circle" not in nest_text, "Forbidden 'draw_circle' found inside _draw_nest_hollow"
+    assert "draw_arc" not in nest_text, "Forbidden 'draw_arc' found inside _draw_nest_hollow"
+
+    # "_pointer_seen" present; inside func _draw_caretaker_cursor: no "glow"
+    assert "_pointer_seen" in content, "_pointer_seen missing in terrarium_view.gd"
+
+    assert "func _draw_caretaker_cursor" in content
+    cursor_start = content.index("func _draw_caretaker_cursor")
+    cursor_next = content.find("\nfunc ", cursor_start + 1)
+    cursor_text = content[cursor_start:cursor_next] if cursor_next != -1 else content[cursor_start:]
+    assert "glow" not in cursor_text, "Forbidden 'glow' found inside _draw_caretaker_cursor"
+
+

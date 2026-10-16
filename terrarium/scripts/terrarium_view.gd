@@ -32,6 +32,7 @@ var pending_reconcile_seq: int = 0
 var caretaker_cursor := Vector2(8.0, 6.0) # Local mouse in sim coords
 var is_caretaker_touching: bool = false
 var pointed_entity_id: String = ""
+var _pointer_seen: bool = false
 
 # Backend acknowledged caretaker state
 var backend_hand_pos := Vector2(8.0, 6.0)
@@ -120,9 +121,6 @@ const SEND_INTERVAL: float = 0.05
 const COLOR_BG_FLOOR := Color("#353F36")
 const COLOR_BORDER_WOOD := Color("#5C4033")
 const COLOR_BORDER_INNER := Color("#232924")
-const COLOR_NEST_BASE := Color("#E9D8A6")
-const COLOR_NEST_RIM := Color("#EE9B00")
-const COLOR_NEST_FIBER := Color("#CA6702")
 
 # Entity visual colors
 const COLOR_ENT_RED := Color("#E63946")
@@ -279,6 +277,7 @@ func _handle_input_event(event: InputEvent) -> void:
 		return
 
 	var mouse_event := event as InputEventMouse
+	_pointer_seen = true
 	if mouse_event.position.y < 28.0 and not is_dragging and not is_caretaker_touching and not is_dragging_shelf_item:
 		return
 
@@ -656,8 +655,9 @@ func _draw() -> void:
 		_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0)
 
 	# Caretaker Hand Cursor / Pointing Beam
-	var cursor_screen := _sim_to_screen(caretaker_cursor)
-	_draw_caretaker_cursor(cursor_screen)
+	if _pointer_seen or is_dragging or is_caretaker_touching:
+		var cursor_screen := _sim_to_screen(caretaker_cursor)
+		_draw_caretaker_cursor(cursor_screen)
 
 
 func _draw_flat_habitat() -> void:
@@ -689,12 +689,7 @@ func _draw_flat_habitat() -> void:
 		draw_circle(peb_pos + Vector2(-peb_r * 0.25, -peb_r * 0.25), peb_r * 0.35, Color(0.65 * tone, 0.62 * tone, 0.58 * tone))
 
 	# Braided Straw Nest
-	var nest_screen := _sim_to_screen(nest_center)
-	var nest_px_radius := nest_radius * meter_to_pixels
-	draw_circle(nest_screen + Vector2(0, 4), nest_px_radius + 4, Color(0, 0, 0, 0.25))
-	draw_circle(nest_screen, nest_px_radius, COLOR_NEST_BASE)
-	draw_arc(nest_screen, nest_px_radius, 0, TAU, 48, COLOR_NEST_RIM, 5.0)
-	draw_circle(nest_screen, nest_px_radius * 0.65, COLOR_NEST_BASE.lerp(Color("#D4A373"), 0.45))
+	_draw_nest_hollow(nest_center, nest_radius)
 
 	for ent in entities_data:
 		_draw_entity(ent)
@@ -752,17 +747,41 @@ func _draw_layered_habitat() -> void:
 	_draw_wooden_ramp(Vector2(20.0, 7.6), Vector2(25.5, 3.5))
 	_draw_wooden_ramp(Vector2(2.5, 8.0), Vector2(5.5, 4.0))
 
-	# 5. Sheltered Nest Nook Cushion & Ambient Lamp
-	var nest_screen := _sim_to_screen(nest_center)
-	var nest_px_radius := nest_radius * meter_to_pixels * 0.95
-	draw_circle(nest_screen + Vector2(0, 6), nest_px_radius + 4, Color(0, 0, 0, 0.3))
-	draw_circle(nest_screen, nest_px_radius, COLOR_NEST_BASE)
-	draw_arc(nest_screen, nest_px_radius, 0, TAU, 36, COLOR_NEST_RIM, 5.0)
-	draw_circle(nest_screen, nest_px_radius * 0.65, COLOR_NEST_BASE.lerp(Color("#D4A373"), 0.5))
+	# 5. Sheltered Nest Nook Hollow
+	_draw_nest_hollow(nest_center, nest_radius)
 
 	# 6. Entities in Habitat
 	for ent in entities_data:
 		_draw_entity(ent)
+
+
+func _draw_nest_hollow(center_sim: Vector2, radius_m: float) -> void:
+	var p := _sim_to_screen(center_sim)
+	var m := meter_to_pixels
+	var half_w := radius_m * m * 0.75
+	var h := 0.38 * m
+
+	# Filled polygon bowl
+	var bowl_pts := PackedVector2Array()
+	var segs := 20
+	for i in range(segs + 1):
+		var t := float(i) * PI / float(segs)
+		bowl_pts.append(Vector2(p.x + cos(t) * half_w, p.y - h * 0.35 + sin(t) * h))
+	draw_colored_polygon(bowl_pts, Color("#6E5A3C"))
+
+	# Inner darker band
+	var inner_half_w := half_w * 0.82
+	var inner_h := h * 0.55
+	var inner_pts := PackedVector2Array()
+	for i in range(segs + 1):
+		var t := float(i) * PI / float(segs)
+		inner_pts.append(Vector2(p.x + cos(t) * inner_half_w, p.y - inner_h * 0.35 + sin(t) * inner_h))
+	draw_colored_polygon(inner_pts, Color("#4E4029"))
+
+	# 7 straw strokes
+	for i in range(7):
+		var x0 := p.x - half_w * 0.8 + float(i) * (half_w * 1.6 / 6.0)
+		draw_line(Vector2(x0, p.y - h * 0.30), Vector2(x0 + half_w * 0.18, p.y - h * 0.05), Color("#8A744E"), 1.5)
 
 
 func _draw_surface_ledge(start_sim: Vector2, end_sim: Vector2, col: Color, _s_id: String) -> void:
@@ -997,10 +1016,10 @@ func _draw_entity(ent: Dictionary) -> void:
 	_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
 
 	if eid == pointed_entity_id:
-		draw_arc(screen_pos, size + 10.0, 0, TAU, 32, Color("#F72585"), 3.5)
+		_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.55), 1.5)
 
 	if eid == held_entity_id:
-		draw_arc(screen_pos, size + 7.0, 0, TAU, 32, Color.WHITE, 2.5)
+		_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.85), 2.0)
 
 	if shape == "circle":
 		_draw_glossy_berry(screen_pos, size, col)
@@ -1160,20 +1179,19 @@ func _get_rounded_rect_points(rect: Rect2, radius: float) -> PackedVector2Array:
 
 
 func _draw_caretaker_cursor(pos: Vector2) -> void:
-	var glow_col := Color(1.0, 0.9, 0.6, 0.35)
 	if is_caretaker_touching:
-		glow_col = Color(1.0, 0.4, 0.6, 0.55)
+		draw_circle(pos, 4.0, Color(0.92, 0.90, 0.82, 0.9))
+	else:
+		draw_arc(pos, 6.0, 0, TAU, 20, Color(0.92, 0.90, 0.82, 0.8), 1.5)
 
-	draw_circle(pos, 16.0, glow_col)
-	draw_circle(pos, 7.0, Color.WHITE)
-	draw_arc(pos, 11.0, 0, TAU, 24, Color(1.0, 0.85, 0.4, 0.8), 2.0)
 
-	if pointed_entity_id != "":
-		for ent in entities_data:
-			if str(ent.get("id", "")) == pointed_entity_id:
-				var ent_pos := _sim_to_screen(_get_ent_pos(ent))
-				draw_line(pos, ent_pos, Color(1.0, 0.85, 0.4, 0.45), 1.5)
-				break
+func _draw_ground_mark(center: Vector2, rx: float, ry: float, col: Color, width: float) -> void:
+	var pts := PackedVector2Array()
+	var segs := 28
+	for i in range(segs + 1):
+		var theta := float(i) * TAU / float(segs)
+		pts.append(center + Vector2(cos(theta) * rx, sin(theta) * ry))
+	draw_polyline(pts, col, width)
 
 
 func _draw_ellipse(center: Vector2, rx: float, ry: float, color: Color) -> void:
