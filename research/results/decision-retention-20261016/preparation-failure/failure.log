@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_decision_retention.py", line 152, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_decision_retention.py", line 140, in main
+    if a.operation=='prepare':prepare(p)
+                              ~~~~~~~^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_decision_retention.py", line 32, in prepare
+    study.cal.retention.prepare(p)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_word_retention.py", line 55, in prepare
+    assert not set(strings(plan['development_phrases']))&used
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

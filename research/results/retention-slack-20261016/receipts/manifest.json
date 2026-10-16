@@ -1,0 +1,8 @@
+{
+  "plan_sha256": "9c039ac2ae9b51c2f56dd8278f169907951ada47f390a7731ef07055b20bc4db",
+  "reuse_root": "runs/decision-retention-20261016",
+  "reused_source_manifest_sha256": "a0fcac471b08f843e3280e033e1db27aad1bfcd725b1f4cda120a2e14a4b76a1",
+  "development_sha256": "aceeb53df1964de2e004770700f6ea696196e269b44f3376ce817147500ae516",
+  "constraints_sha256": "afd5f517025ac7e66129f3345edce31a9905dd87dbe2d25162807ae4c06fb6bd",
+  "fresh88000_never_scored_in_previous_trial": true
+}
