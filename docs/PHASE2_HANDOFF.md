@@ -31,3 +31,20 @@ obj_circle/triangle/square/star. Props use a magenta (#FF00FF) background that m
 2. Fix or replace the parity test; run pytest, run_playtest_validation.sh, and visual_harness.py, then inspect the screenshots.
 3. Generate the remaining assets, key the magenta backgrounds, and add provenance.
 4. Then the creature rig (Phase 2 item 3) and the motion state machine (item 4).
+
+## Update 2026-10-16 (after review, commit bb70b87)
+- I reviewed the D7 diff against the spec, and it is accepted. Changes I made during review:
+  - Replaced the legacy parity test with a contract test. It checks that the topology is canonical, that the renderer reads
+    only real surface fields, and that no topology point literal appears in terrarium_view.gd. I verified that the test fails
+    when a hardcoded `Vector2(7.0, 12.5)` is reintroduced.
+  - Level-0 ground is now one continuous mass carved to the side walls; short ground-level ramps fill the gaps.
+  - The wood and root textures keep their painted aspect ratio (TEX_ASPECT).
+  - The back wall uses a 6 m tile and is darker.
+- Verified: pytest 328 passed, 0 failed; validator ALL PASS; harness frames render.
+- Provenance for the 3 textures is in terrarium/art/provenance.jsonl (status: development placeholder, licensing unrecorded).
+- The second generation run (assets_rest.json) failed on all 16 assets with 429 quota on gemini-3.1-flash-image. Re-run with:
+  `cd artifacts/phase2_wip/assets_gen && agy --model gemini-3.8-flash-medium --sandbox --dangerously-skip-permissions
+  --print-timeout 3400s -p="$(cat task_rest.txt)"` (style_ref.png and objects_ref.png must be in the same folder).
+- Visual state (harness overview): the textured wall, wood shelves, earth ground and arches render. Because the moss, root,
+  stone-floor, backdrop and prop textures are missing, those parts still show flat fallback colours (grey stone floor, brown
+  bridge, dark arches). Objects still use the old glossy procedural drawing until the obj_*.png files exist.
