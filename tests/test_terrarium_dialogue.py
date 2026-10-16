@@ -150,9 +150,11 @@ def test_live_say_passes_actual_current_and_previous_user_words():
             return 'Wrong prior reply.'
     session=object.__new__(TerrariumSession)
     session.brain=Brain();session.last_caretaker_utterance=None
+    session.last_mochi_utterance_seq=0
     session.habitat=SimpleNamespace(get_observation=lambda:Observation(body_state=BodyState()))
     session.handle_say(' Hi! ');session.handle_say('Why?')
     assert session.brain.calls==[('Hi!',None),('Why?','Hi!')]
+    assert session.last_mochi_utterance_seq==2
 
 
 def test_body_contrasts_change_only_physiology_at_identical_question_history():

@@ -108,6 +108,10 @@ class TerrariumSession:
         self.last_applied_player_seq: int = 0
         self.last_caretaker_utterance: Optional[str] = None
         self.last_mochi_utterance: Optional[str] = None
+        self.last_mochi_utterance_seq: int = 0
+        self.action_event_seq: int = 0
+        self.timeline_epoch: int = 1
+        self._pending_presentation_sync: bool = False
         self.last_paired_prob_deltas: Optional[Dict[str, float]] = None
 
         # 7. Session Telemetry Logging
@@ -125,7 +129,7 @@ class TerrariumSession:
     def set_speed(self, speed: float) -> None:
         self.speed_multiplier = max(0.25, min(8.0, speed))
 
-    def reset_world(self, seed: Optional[int] = None) -> WorldState:
+    def reset_world(self, seed: Optional[int] = None) -> None:
         """Reset world habitat, memory bank, brain, and working state deterministically."""
         new_seed = seed if seed is not None else self.seed
         self.seed = new_seed
@@ -140,8 +144,11 @@ class TerrariumSession:
         self.last_applied_player_seq = 0
         self.last_caretaker_utterance = None
         self.last_mochi_utterance = None
+        self.last_mochi_utterance_seq = 0
+        self.action_event_seq = 0
+        self.timeline_epoch += 1
+        self._pending_presentation_sync = True
         self.last_paired_prob_deltas = None
-        return self.get_world_state()
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
         """Dispatch and execute an incoming player command safely."""
@@ -286,6 +293,8 @@ class TerrariumSession:
                 time_since_last_cognition=self.time_since_last_cognition,
                 last_caretaker_utterance=self.last_caretaker_utterance,
                 last_mochi_utterance=self.last_mochi_utterance,
+                last_mochi_utterance_seq=self.last_mochi_utterance_seq,
+                action_event_seq=self.action_event_seq,
                 last_applied_player_seq=self.last_applied_player_seq,
             )
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
@@ -310,6 +319,13 @@ class TerrariumSession:
                 self.last_caretaker_utterance = load_meta["last_caretaker_utterance"]
             if "last_mochi_utterance" in load_meta:
                 self.last_mochi_utterance = load_meta["last_mochi_utterance"]
+            if "last_mochi_utterance_seq" in load_meta:
+                self.last_mochi_utterance_seq = int(load_meta["last_mochi_utterance_seq"])
+            if "action_event_seq" in load_meta:
+                self.action_event_seq = int(load_meta["action_event_seq"])
+            # Structural world replacement: advance timeline epoch and flag presentation sync
+            self.timeline_epoch += 1
+            self._pending_presentation_sync = True
             if "seed" in load_meta and load_meta["seed"] is not None:
                 self.seed = int(load_meta["seed"])
             if "is_paused" in load_meta and load_meta["is_paused"] is not None:
@@ -355,6 +371,7 @@ class TerrariumSession:
         if not mochi_text:
             mochi_text = "..."
         self.last_mochi_utterance = mochi_text
+        self.last_mochi_utterance_seq += 1
 
         # Append response to rolling context
         self.brain.context.append_text(f" {mochi_text}\n", self.brain.tokenizer)
@@ -395,6 +412,10 @@ class TerrariumSession:
                 is_paused=self.is_paused,
                 speed_multiplier=self.speed_multiplier,
                 time_since_last_cognition=self.time_since_last_cognition,
+                last_caretaker_utterance=self.last_caretaker_utterance,
+                last_mochi_utterance=self.last_mochi_utterance,
+                last_mochi_utterance_seq=self.last_mochi_utterance_seq,
+                action_event_seq=self.action_event_seq,
                 last_applied_player_seq=self.last_applied_player_seq,
             )
             encoded = self.brain.encoder.encode([current_obs])
@@ -411,6 +432,7 @@ class TerrariumSession:
 
         # 3. Apply cognitive action to habitat
         outcome, action_deltas = self.habitat.apply_cognitive_action(action)
+        self.action_event_seq += 1
 
         # 4. Physiology engine step ONCE per cognitive tick (including nest rest bonus)
         novel_count = self.habitat.count_novel_stimuli()
@@ -596,6 +618,9 @@ class TerrariumSession:
         cur_verb = telemetry.get("selected_verb", "wait") if telemetry else "wait"
         cur_target = telemetry.get("selected_target_id") if telemetry else None
 
+        sync_flag = self._pending_presentation_sync
+        self._pending_presentation_sync = False
+
         mochling_view = MochlingStateView(
             position={"x": round(self.habitat.creature_pos.x, 3), "y": round(self.habitat.creature_pos.y, 3)},
             heading=round(self.habitat.creature_heading, 3),
@@ -623,6 +648,10 @@ class TerrariumSession:
             motor_mode=self.habitat.motor_mode,
             motor_route=self.habitat.get_current_motor_route() if hasattr(self.habitat, "get_current_motor_route") else [],
             last_utterance=self.last_mochi_utterance,
+            last_utterance_seq=self.last_mochi_utterance_seq,
+            action_event_seq=self.action_event_seq,
+            timeline_epoch=self.timeline_epoch,
+            presentation_sync=sync_flag,
         )
 
         # Caretaker view
@@ -658,6 +687,7 @@ class TerrariumSession:
                 trainable_parameters=self.brain.trainable_parameter_count(),
                 last_caretaker_utterance=self.last_caretaker_utterance,
                 last_mochi_utterance=self.last_mochi_utterance,
+                last_mochi_utterance_seq=self.last_mochi_utterance_seq,
                 context_token_count=len(self.brain.context),
                 paired_prob_deltas=self.last_paired_prob_deltas,
             )
@@ -710,4 +740,6 @@ class TerrariumSession:
             habitat_profile=getattr(self.habitat, "profile", "flat_debug"),
             topology=self.habitat.topology.to_dict() if getattr(self.habitat, "topology", None) else None,
             checkpoint_identity=checkpoint_ident,
+            timeline_epoch=self.timeline_epoch,
+            presentation_sync=sync_flag,
         )

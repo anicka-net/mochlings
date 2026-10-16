@@ -35,12 +35,14 @@ def _make_dummy_world_state(**kwargs) -> WorldState:
 
 def test_world_state_checkpoint_identity_roundtrip():
     ckpt = {"checkpoint_id": "test_checkpoint", "sha256": "1234567890abcdef"}
-    ws = _make_dummy_world_state(checkpoint_identity=ckpt)
+    ws = _make_dummy_world_state(checkpoint_identity=ckpt, timeline_epoch=7, presentation_sync=True)
     data = ws.to_dict()
     assert data["checkpoint_identity"] == ckpt
 
     reconstructed = WorldState.from_dict(data)
     assert reconstructed.checkpoint_identity == ckpt
+    assert reconstructed.timeline_epoch == 7
+    assert reconstructed.presentation_sync is True
 
 
 def test_world_state_legacy_missing_checkpoint_identity():

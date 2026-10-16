@@ -82,6 +82,10 @@ class MochlingStateView:
     motor_mode: str = "stopped"
     motor_route: List[str] = field(default_factory=list)
     last_utterance: Optional[str] = None
+    last_utterance_seq: int = 0
+    action_event_seq: int = 0
+    timeline_epoch: int = 1
+    presentation_sync: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -120,6 +124,7 @@ class DebugTelemetryView:
     trainable_parameters: int = 0
     last_caretaker_utterance: Optional[str] = None
     last_mochi_utterance: Optional[str] = None
+    last_mochi_utterance_seq: int = 0
     context_token_count: int = 0
     paired_prob_deltas: Optional[Dict[str, float]] = None
 
@@ -148,6 +153,8 @@ class WorldState:
     habitat_profile: str = "flat_debug"
     topology: Optional[Dict[str, Any]] = None
     checkpoint_identity: Optional[Dict[str, Any]] = None
+    timeline_epoch: int = 1
+    presentation_sync: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -176,6 +183,8 @@ class WorldState:
             habitat_profile=str(data.get("habitat_profile", "flat_debug")),
             topology=data.get("topology"),
             checkpoint_identity=data.get("checkpoint_identity"),
+            timeline_epoch=int(data.get("timeline_epoch", 1)),
+            presentation_sync=bool(data.get("presentation_sync", False)),
         )
 
 

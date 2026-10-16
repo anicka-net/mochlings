@@ -102,6 +102,12 @@ const FLOOR_PEBBLES = [
 @onready var mochling_node: Node2D = $MochlingView
 @onready var input_telemetry_label: Label = $InputTelemetryLabel if has_node("InputTelemetryLabel") else null
 
+# Science mode & animation state
+var is_science_mode: bool = false
+var science_gaze_arc_drawn: bool = false
+var _anim_time: float = 0.0
+var _dust_motes: Array = []
+
 # Network throttling
 var last_sent_pointer_pos := Vector2(-999.0, -999.0)
 var last_pointer_send_time: float = 0.0
@@ -128,10 +134,42 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if input_telemetry_label:
 		input_telemetry_label.visible = false
+	_init_dust_motes()
 	_update_debug_hud()
 
 
+func set_science_mode(active: bool) -> void:
+	is_science_mode = active
+	queue_redraw()
+
+
+func _init_dust_motes() -> void:
+	_dust_motes.clear()
+	for i in range(24):
+		_dust_motes.append({
+			"sim": Vector2(randf_range(1.0, 35.0), randf_range(1.0, 13.0)),
+			"vel": Vector2(randf_range(-0.15, 0.15), randf_range(-0.08, -0.22)),
+			"phase": randf_range(0.0, TAU),
+			"r": randf_range(1.4, 2.6),
+			"alpha": randf_range(0.20, 0.50),
+		})
+
+
 func _process(delta: float) -> void:
+	_anim_time += delta
+
+	# Drift ambient dust motes
+	for m in _dust_motes:
+		m["sim"] += m["vel"] * delta
+		m["phase"] += delta * 1.5
+		if m["sim"].y < 0.5:
+			m["sim"].y = world_bounds.y - 0.5
+			m["sim"].x = randf_range(1.0, world_bounds.x - 1.0)
+		if m["sim"].x < 0.5:
+			m["sim"].x = world_bounds.x - 0.5
+		elif m["sim"].x > world_bounds.x - 0.5:
+			m["sim"].x = 0.5
+
 	if habitat_profile == "layered_habitat":
 		meter_to_pixels = 50.0
 		terrarium_origin = Vector2(40.0, 52.0)
@@ -410,6 +448,11 @@ func clear_local_interactions() -> void:
 	queue_redraw()
 
 
+func reset_presentation_sync() -> void:
+	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
+		mochling_node.reset_presentation_sync()
+
+
 func update_world_state(state: Dictionary) -> void:
 	if state.has("habitat_profile"):
 		habitat_profile = str(state.get("habitat_profile", "flat_debug"))
@@ -461,7 +504,12 @@ func update_world_state(state: Dictionary) -> void:
 				pointed_entity_id = str(raw_pointed)
 
 	if state.has("mochling") and mochling_node:
-		mochling_node.update_from_state(state["mochling"], is_caretaker_touching)
+		var moch_dict: Dictionary = state["mochling"]
+		if state.has("timeline_epoch") and not moch_dict.has("timeline_epoch"):
+			moch_dict["timeline_epoch"] = state["timeline_epoch"]
+		if state.has("presentation_sync") and not moch_dict.has("presentation_sync"):
+			moch_dict["presentation_sync"] = state["presentation_sync"]
+		mochling_node.update_from_state(moch_dict, is_caretaker_touching)
 
 	queue_redraw()
 	_update_debug_hud()
@@ -524,6 +572,9 @@ func _draw() -> void:
 	else:
 		_draw_flat_habitat()
 
+	# Science Mode Gaze Bezier Arc
+	_draw_science_gaze_arcs()
+
 	# Caretaker Supplies Shelf (Always screen-fixed)
 	_draw_shelf()
 
@@ -542,29 +593,44 @@ func _draw_flat_habitat() -> void:
 	var habitat_w := world_bounds.x * meter_to_pixels
 	var habitat_h := world_bounds.y * meter_to_pixels
 
-	var border_rect := Rect2(terrarium_origin - Vector2(14, 14), Vector2(habitat_w + 28, habitat_h + 28))
+	# Wooden Cabinet Enclosure with Beveled Frame
+	var border_rect := Rect2(terrarium_origin - Vector2(16, 16), Vector2(habitat_w + 32, habitat_h + 32))
 	draw_rect(border_rect, COLOR_BORDER_WOOD, true)
-	draw_rect(border_rect, Color(0, 0, 0, 0.45), false, 3.0)
+	draw_rect(border_rect, Color(0, 0, 0, 0.45), false, 3.5)
 
+	# Inner Habitat Floor
 	var floor_rect := Rect2(terrarium_origin, Vector2(habitat_w, habitat_h))
 	draw_rect(floor_rect, COLOR_BG_FLOOR, true)
 	draw_rect(floor_rect, COLOR_BORDER_INNER, false, 2.5)
 
+	# Ceiling Heat Lamp Warm Glow Dome
+	var lamp_center := terrarium_origin + Vector2(habitat_w * 0.5, 0.0)
+	_draw_radial_lamp_glow(lamp_center, habitat_w * 0.45, Color(1.0, 0.88, 0.62, 0.12))
+
+	# Organic Moss Patches
 	for moss in MOSS_PATCHES:
 		var moss_pos := _sim_to_screen(moss["sim"])
-		_draw_ellipse(moss_pos, moss["rx"], moss["ry"], Color(0.24, 0.32, 0.22, 0.55))
+		_draw_ellipse(moss_pos, moss["rx"], moss["ry"], Color(0.24, 0.35, 0.22, 0.55))
 
+	# Smooth River Pebbles with 3D Depth
 	for peb in FLOOR_PEBBLES:
 		var peb_pos := _sim_to_screen(peb["sim"])
 		var peb_r: float = peb["r"]
 		var tone: float = peb["tone"]
+		draw_circle(peb_pos + Vector2(0, peb_r * 0.3), peb_r * 0.9, Color(0, 0, 0, 0.22))
 		draw_circle(peb_pos, peb_r, Color(0.48 * tone, 0.45 * tone, 0.40 * tone))
+		draw_circle(peb_pos + Vector2(-peb_r * 0.25, -peb_r * 0.25), peb_r * 0.35, Color(0.65 * tone, 0.62 * tone, 0.58 * tone))
 
-	# Flat Nest
+	# Braided Straw Nest
 	var nest_screen := _sim_to_screen(nest_center)
 	var nest_px_radius := nest_radius * meter_to_pixels
+	draw_circle(nest_screen + Vector2(0, 4), nest_px_radius + 4, Color(0, 0, 0, 0.25))
 	draw_circle(nest_screen, nest_px_radius, COLOR_NEST_BASE)
 	draw_arc(nest_screen, nest_px_radius, 0, TAU, 48, COLOR_NEST_RIM, 5.0)
+	draw_circle(nest_screen, nest_px_radius * 0.65, COLOR_NEST_BASE.lerp(Color("#D4A373"), 0.45))
+
+	# Ambient Floating Dust Motes
+	_draw_ambient_dust_motes()
 
 	for ent in entities_data:
 		_draw_entity(ent)
@@ -578,7 +644,7 @@ func _draw_layered_habitat() -> void:
 	var wall_top_left := _sim_to_screen(Vector2(0.0, 0.0))
 	var wall_rect := Rect2(wall_top_left, Vector2(habitat_w, habitat_h))
 	
-	# Atmosphere backdrop: muted greenhouse slate/sage
+	# Atmosphere backdrop: warm greenhouse slate/sage
 	draw_rect(wall_rect, Color("#1E2420"), true)
 
 	# Architectural Greenhouse Arched Skylight Beams
@@ -606,7 +672,13 @@ func _draw_layered_habitat() -> void:
 	var garden_wall := Rect2(_sim_to_screen(Vector2(14.0, 1.2)), Vector2(18.0 * meter_to_pixels, 4.5 * meter_to_pixels))
 	draw_rect(garden_wall, Color(0.25, 0.38, 0.28, 0.20), true)
 
-	# 3. Physical Walkable Surfaces & Ledges
+	# Ceiling Heat Lamp Warm Glow Domes
+	var lamp_1 := _sim_to_screen(Vector2(6.0, 1.0))
+	var lamp_2 := _sim_to_screen(Vector2(20.0, 1.0))
+	_draw_radial_lamp_glow(lamp_1, 180.0, Color(1.0, 0.88, 0.60, 0.12))
+	_draw_radial_lamp_glow(lamp_2, 220.0, Color(1.0, 0.90, 0.65, 0.10))
+
+	# 3. Physical Walkable Surfaces & Ledges (Stratified Dollhouse Contours)
 	# Level 0 Surfaces (y = 12.2 - 12.5)
 	_draw_surface_ledge(Vector2(1.0, 12.2), Vector2(6.0, 12.2), Color("#6B4F3A"), "surf_nest")
 	_draw_transition_ramp(Vector2(6.0, 12.2), Vector2(7.0, 12.5), Color("#5E5547"))
@@ -624,43 +696,37 @@ func _draw_layered_habitat() -> void:
 	_draw_garden_terrace(Vector2(14.0, 3.5), Vector2(31.0, 3.5))
 
 	# 4. Connecting Ramps
-	# Ramp 1: main_floor (16.5, 12.5) <-> nursery (11.5, 8.0)
 	_draw_wooden_ramp(Vector2(16.5, 12.5), Vector2(11.5, 8.0))
-
-	# Ramp 2: bridge (24.5, 7.6) <-> alcove (29.0, 12.2)
 	_draw_stone_ramp(Vector2(24.5, 7.6), Vector2(29.0, 12.2))
-
-	# Ramp 3: bridge (20.0, 7.6) <-> garden (25.5, 3.5)
 	_draw_wooden_ramp(Vector2(20.0, 7.6), Vector2(25.5, 3.5))
-
-	# Ramp 4: nursery (2.5, 8.0) <-> lookout (5.5, 4.0)
 	_draw_wooden_ramp(Vector2(2.5, 8.0), Vector2(5.5, 4.0))
 
 	# 5. Sheltered Nest Nook Cushion & Ambient Lamp
 	var nest_screen := _sim_to_screen(nest_center)
 	var nest_px_radius := nest_radius * meter_to_pixels * 0.95
-	# Warm lantern glow above nest
-	draw_circle(nest_screen + Vector2(0, -nest_px_radius * 0.6), nest_px_radius * 1.4, Color(1.0, 0.85, 0.45, 0.12))
-	# Braided straw nest
+	draw_circle(nest_screen + Vector2(0, -nest_px_radius * 0.6), nest_px_radius * 1.4, Color(1.0, 0.85, 0.45, 0.14))
 	draw_circle(nest_screen + Vector2(0, 6), nest_px_radius + 4, Color(0, 0, 0, 0.3))
 	draw_circle(nest_screen, nest_px_radius, COLOR_NEST_BASE)
 	draw_arc(nest_screen, nest_px_radius, 0, TAU, 36, COLOR_NEST_RIM, 5.0)
 	draw_circle(nest_screen, nest_px_radius * 0.65, COLOR_NEST_BASE.lerp(Color("#D4A373"), 0.5))
+
+	# Ambient Floating Dust Motes
+	_draw_ambient_dust_motes()
 
 	# 6. Entities in Habitat
 	for ent in entities_data:
 		_draw_entity(ent)
 
 
-func _draw_surface_ledge(start_sim: Vector2, end_sim: Vector2, col: Color, s_id: String) -> void:
+func _draw_surface_ledge(start_sim: Vector2, end_sim: Vector2, col: Color, _s_id: String) -> void:
 	var p1 := _sim_to_screen(start_sim)
 	var p2 := _sim_to_screen(end_sim)
-	var ledge_thickness := 14.0
+	var ledge_thickness := 15.0
 
-	# Drop shadow under shelf/ledge
-	draw_line(p1 + Vector2(0, ledge_thickness + 2), p2 + Vector2(0, ledge_thickness + 2), Color(0, 0, 0, 0.35), 4.0)
+	# 1. Soft Drop Shadow under shelf/ledge
+	draw_line(p1 + Vector2(0, ledge_thickness + 3), p2 + Vector2(0, ledge_thickness + 3), Color(0, 0, 0, 0.38), 5.0)
 
-	# Main shelf plank
+	# 2. Main stratified shelf cross-section
 	var poly := PackedVector2Array([
 		p1,
 		p2,
@@ -668,34 +734,42 @@ func _draw_surface_ledge(start_sim: Vector2, end_sim: Vector2, col: Color, s_id:
 		p1 + Vector2(0, ledge_thickness),
 	])
 	draw_colored_polygon(poly, col)
-	# Surface highlight edge
-	draw_line(p1, p2, col.lightened(0.35), 2.5)
-	# Bottom bevel line
-	draw_line(p1 + Vector2(0, ledge_thickness), p2 + Vector2(0, ledge_thickness), col.darkened(0.4), 2.0)
 
-	# Shelf support brackets underneath
+	# Substrate soil/grain stratification lines
+	var mid_y := p1.y + ledge_thickness * 0.55
+	draw_line(Vector2(p1.x + 2, mid_y), Vector2(p2.x - 2, mid_y), col.darkened(0.25), 1.5)
+
+	# 3. Lush Top Moss/Felt Layer with rounded contour caps
+	var moss_col := Color("#40916C") if col.g > col.r else col.lightened(0.25)
+	draw_line(p1, p2, moss_col, 3.5)
+	draw_circle(p1, 2.0, moss_col)
+	draw_circle(p2, 2.0, moss_col)
+
+	# 4. Bottom Bevel shadow
+	draw_line(p1 + Vector2(0, ledge_thickness), p2 + Vector2(0, ledge_thickness), col.darkened(0.45), 2.2)
+
+	# 5. Shelf support brackets underneath with carved wooden pegs
 	var span := p2.x - p1.x
 	var num_brackets: int = maxi(2, int(span / 180.0))
 	for b in range(num_brackets + 1):
 		var bx := p1.x + b * (span / float(num_brackets))
 		var by := p1.y + ledge_thickness
 		var bracket_poly := PackedVector2Array([
-			Vector2(bx - 4, by),
-			Vector2(bx + 4, by),
-			Vector2(bx - 2, by + 16),
+			Vector2(bx - 5, by),
+			Vector2(bx + 5, by),
+			Vector2(bx - 2, by + 18),
 		])
-		draw_colored_polygon(bracket_poly, col.darkened(0.3))
+		draw_colored_polygon(bracket_poly, col.darkened(0.35))
+		draw_circle(Vector2(bx, by + 4), 2.2, Color("#E9C46A").darkened(0.2))
 
 
 func _draw_transition_ramp(start_sim: Vector2, end_sim: Vector2, col: Color) -> void:
 	var p1 := _sim_to_screen(start_sim)
 	var p2 := _sim_to_screen(end_sim)
-	var ledge_thickness := 14.0
+	var ledge_thickness := 15.0
 
-	# Drop shadow under transition ramp
-	draw_line(p1 + Vector2(0, ledge_thickness + 2), p2 + Vector2(0, ledge_thickness + 2), Color(0, 0, 0, 0.35), 4.0)
+	draw_line(p1 + Vector2(0, ledge_thickness + 3), p2 + Vector2(0, ledge_thickness + 3), Color(0, 0, 0, 0.35), 4.0)
 
-	# Main ramp plank connecting adjoining ledges
 	var poly := PackedVector2Array([
 		p1,
 		p2,
@@ -703,9 +777,7 @@ func _draw_transition_ramp(start_sim: Vector2, end_sim: Vector2, col: Color) -> 
 		p1 + Vector2(0, ledge_thickness),
 	])
 	draw_colored_polygon(poly, col)
-	# Surface highlight edge
 	draw_line(p1, p2, col.lightened(0.35), 2.5)
-	# Bottom bevel line
 	draw_line(p1 + Vector2(0, ledge_thickness), p2 + Vector2(0, ledge_thickness), col.darkened(0.4), 2.0)
 
 
@@ -714,14 +786,12 @@ func _draw_bridge_ledge(start_sim: Vector2, end_sim: Vector2) -> void:
 	var p2 := _sim_to_screen(end_sim)
 	var col := Color("#8B5A2B")
 
-	# Support pilings down to lower floor
 	var span := p2.x - p1.x
 	var posts := 4
 	for i in range(posts + 1):
 		var px := p1.x + i * (span / float(posts))
 		draw_line(Vector2(px, p1.y + 12), Vector2(px, p1.y + 240), Color("#3E2723"), 6.0)
 
-	# Main bridge deck
 	var poly := PackedVector2Array([
 		p1,
 		p2,
@@ -731,7 +801,6 @@ func _draw_bridge_ledge(start_sim: Vector2, end_sim: Vector2) -> void:
 	draw_colored_polygon(poly, col)
 	draw_line(p1, p2, col.lightened(0.3), 2.0)
 
-	# Rope railing
 	draw_line(p1 + Vector2(0, -14), p2 + Vector2(0, -14), Color("#D4A373"), 2.0)
 	for i in range(posts + 1):
 		var px := p1.x + i * (span / float(posts))
@@ -743,7 +812,6 @@ func _draw_garden_terrace(start_sim: Vector2, end_sim: Vector2) -> void:
 	var p2 := _sim_to_screen(end_sim)
 	var col := Color("#4F6352")
 
-	# Terrace floor
 	var poly := PackedVector2Array([
 		p1,
 		p2,
@@ -753,7 +821,6 @@ func _draw_garden_terrace(start_sim: Vector2, end_sim: Vector2) -> void:
 	draw_colored_polygon(poly, col)
 	draw_line(p1, p2, Color("#74A87A"), 2.5)
 
-	# Terracotta planters & greenery
 	var span := p2.x - p1.x
 	var planters := 5
 	for i in range(planters):
@@ -761,7 +828,6 @@ func _draw_garden_terrace(start_sim: Vector2, end_sim: Vector2) -> void:
 		var box := Rect2(Vector2(pl_x - 18, p1.y - 12), Vector2(36, 12))
 		draw_rect(box, Color("#BC6C25"), true)
 		draw_rect(box, Color("#8C4A15"), false, 1.5)
-		# Green bush leaves
 		draw_circle(Vector2(pl_x - 8, p1.y - 16), 11.0, Color("#2D6A4F"))
 		draw_circle(Vector2(pl_x + 8, p1.y - 16), 11.0, Color("#40916C"))
 		draw_circle(Vector2(pl_x, p1.y - 20), 12.0, Color("#52B788"))
@@ -782,7 +848,6 @@ func _draw_wooden_ramp(start_sim: Vector2, end_sim: Vector2) -> void:
 	draw_colored_polygon(poly, ramp_col)
 	draw_line(p1, p2, ramp_col.lightened(0.3), 2.5)
 
-	# Cross slats / grip treads
 	var steps := 8
 	for s in range(1, steps):
 		var sp := p1.lerp(p2, s / float(steps))
@@ -883,20 +948,28 @@ func _draw_entity(ent: Dictionary) -> void:
 	elif color_name == "yellow":
 		col = COLOR_ENT_YELLOW
 
+	# Subtle physics idle bobbing
+	var is_held: bool = (eid == held_entity_id)
+	var bob: float = sin(_anim_time * 3.2 + float(eid.hash() % 100)) * 1.5 if not is_held else 0.0
+	var bob_pos := screen_pos + Vector2(0.0, bob)
+
+	# Anchored surface drop shadow
+	_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
+
 	if eid == pointed_entity_id:
-		draw_arc(screen_pos, size + 10.0, 0, TAU, 32, Color("#F72585"), 3.5)
+		draw_arc(bob_pos, size + 10.0, 0, TAU, 32, Color("#F72585"), 3.5)
 
 	if eid == held_entity_id:
-		draw_arc(screen_pos, size + 7.0, 0, TAU, 32, Color.WHITE, 2.5)
+		draw_arc(bob_pos, size + 7.0, 0, TAU, 32, Color.WHITE, 2.5)
 
 	if shape == "circle":
-		_draw_glossy_berry(screen_pos, size, col)
+		_draw_glossy_berry(bob_pos, size, col)
 	elif shape == "square":
-		_draw_wooden_block(screen_pos, size, col)
+		_draw_wooden_block(bob_pos, size, col)
 	elif shape == "triangle":
-		_draw_herb_sprig(screen_pos, size, col)
+		_draw_herb_sprig(bob_pos, size, col)
 	elif shape == "star":
-		_draw_sparkle_star(screen_pos, size, col)
+		_draw_sparkle_star(bob_pos, size, col)
 
 
 func _draw_wandering_mote(pos: Vector2, size: float) -> void:
@@ -905,13 +978,11 @@ func _draw_wandering_mote(pos: Vector2, size: float) -> void:
 	var bob := sin(t * 4.2) * 4.0
 	var mote_center := pos + Vector2(0.0, bob)
 
-	# Soft ethereal luminescence
 	draw_circle(mote_center, size * 2.4 * pulse, Color(0.3, 0.8, 1.0, 0.15))
 	draw_circle(mote_center, size * 1.5 * pulse, Color(0.5, 0.95, 0.85, 0.35))
 	draw_circle(mote_center, size * 0.85, Color(0.85, 1.0, 0.95, 0.85))
 	draw_circle(mote_center, size * 0.45, Color.WHITE)
 
-	# Ambient drifting light dust
 	for i in range(4):
 		var ang := t * 2.2 + i * (TAU / 4.0)
 		var spk_r := size * (1.2 + 0.3 * sin(t * 4.5 + i))
@@ -954,25 +1025,130 @@ func _draw_herb_sprig(pos: Vector2, size: float, col: Color) -> void:
 
 
 func _draw_wooden_block(pos: Vector2, size: float, col: Color) -> void:
-	var sh_rect := Rect2(pos - Vector2(size * 0.9, size * 0.6), Vector2(size * 1.8, size * 1.8))
-	draw_rect(sh_rect, Color(0, 0, 0, 0.25), true)
 	var b_rect := Rect2(pos - Vector2(size, size), Vector2(size * 2, size * 2))
-	draw_rect(b_rect, col, true)
-	draw_line(pos + Vector2(-size, size), pos + Vector2(size, size), col.darkened(0.35), 3.0)
-	draw_line(pos + Vector2(size, -size), pos + Vector2(size, size), col.darkened(0.35), 3.0)
-	draw_line(pos + Vector2(-size, -size), pos + Vector2(size, -size), col.lightened(0.4), 2.5)
-	draw_line(pos + Vector2(-size, -size), pos + Vector2(-size, size), col.lightened(0.4), 2.5)
+	var pts := _get_rounded_rect_points(b_rect, 4.0)
+	draw_colored_polygon(pts, col)
+
+	# Bevel highlight edges
+	draw_line(pos + Vector2(-size + 3, -size + 1), pos + Vector2(size - 3, -size + 1), col.lightened(0.45), 2.0)
+	draw_line(pos + Vector2(-size + 1, -size + 3), pos + Vector2(-size + 1, size - 3), col.lightened(0.45), 2.0)
+
+	# Bevel shadow edges
+	draw_line(pos + Vector2(-size + 3, size - 1), pos + Vector2(size - 3, size - 1), col.darkened(0.4), 2.5)
+	draw_line(pos + Vector2(size - 1, -size + 3), pos + Vector2(size - 1, size - 3), col.darkened(0.4), 2.5)
+
+	# Subtle wood grain horizontal lines
+	draw_line(pos + Vector2(-size * 0.7, -size * 0.2), pos + Vector2(size * 0.6, -size * 0.2), col.darkened(0.18), 1.2)
+	draw_line(pos + Vector2(-size * 0.5, size * 0.3), pos + Vector2(size * 0.7, size * 0.3), col.darkened(0.18), 1.2)
 
 
 func _draw_sparkle_star(pos: Vector2, size: float, col: Color) -> void:
-	draw_circle(pos + Vector2(0, size * 0.4), size * 0.85, Color(0, 0, 0, 0.25))
 	var pts := PackedVector2Array()
+	var inner_pts := PackedVector2Array()
 	for i in range(10):
 		var angle := -PI / 2.0 + i * PI / 5.0
-		var r := size * 1.15 if i % 2 == 0 else size * 0.52
+		var r := size * 1.15 if i % 2 == 0 else size * 0.55
 		pts.append(pos + Vector2(cos(angle) * r, sin(angle) * r))
+		var r_inner := r * 0.78
+		inner_pts.append(pos + Vector2(cos(angle) * r_inner, sin(angle) * r_inner))
+
 	draw_colored_polygon(pts, col)
-	draw_circle(pos, size * 0.22, Color.WHITE)
+	for p in inner_pts:
+		draw_circle(p, 1.2, Color.WHITE.lerp(col, 0.45))
+	draw_circle(pos, size * 0.24, Color.WHITE.lerp(col, 0.25))
+	draw_circle(pos + Vector2(-size * 0.06, -size * 0.06), size * 0.12, Color.WHITE)
+
+
+func _draw_science_gaze_arcs() -> void:
+	science_gaze_arc_drawn = false
+	if not mochling_node or not is_instance_valid(mochling_node):
+		return
+
+	# Epistemic invariant: Science gaze arcs must be visible ONLY when Science mode
+	# is explicitly active (never during ordinary play, never triggered by mouse hover)
+	if not is_science_mode:
+		return
+
+	# Epistemic invariant: Science gaze arc represents the authoritative neural target ONLY.
+	# Never fall back to caretaker pointing.
+	var target_eid := ""
+	if "attended_target_id" in mochling_node and mochling_node.attended_target_id != "":
+		target_eid = mochling_node.attended_target_id
+
+	if target_eid == "":
+		return
+
+	var target_sim := Vector2.ZERO
+	var found := false
+	for ent in entities_data:
+		if str(ent.get("id", "")) == target_eid:
+			target_sim = _get_ent_pos(ent)
+			found = true
+			break
+
+	if not found:
+		return
+
+	science_gaze_arc_drawn = true
+
+	var p_start := sim_to_screen(mochling_node.target_sim_pos) + Vector2(0, -14.0)
+	var p_end := sim_to_screen(target_sim)
+
+	var dist_x := absf(p_end.x - p_start.x)
+	var arch_h := clampf(dist_x * 0.25 + 30.0, 30.0, 80.0)
+	var p_ctrl := (p_start + p_end) * 0.5 + Vector2(0, -arch_h)
+
+	var pts := PackedVector2Array()
+	var segs := 24
+	for i in range(segs + 1):
+		var t := float(i) / float(segs)
+		var p := (1.0 - t) * (1.0 - t) * p_start + 2.0 * (1.0 - t) * t * p_ctrl + t * t * p_end
+		pts.append(p)
+
+	# Glowing laser gaze arc
+	draw_polyline(pts, Color(0.16, 0.75, 0.70, 0.22), 6.0)
+	draw_polyline(pts, Color(0.28, 0.90, 0.85, 0.55), 2.5)
+	draw_polyline(pts, Color(0.85, 1.0, 0.95, 0.90), 1.0)
+
+	# Animated light pulses flowing toward target
+	var pulse_t := fmod(_anim_time * 1.6, 1.0)
+	var pulse_p := (1.0 - pulse_t) * (1.0 - pulse_t) * p_start + 2.0 * (1.0 - pulse_t) * pulse_t * p_ctrl + pulse_t * pulse_t * p_end
+	draw_circle(pulse_p, 4.0, Color.WHITE)
+	draw_circle(pulse_p, 8.0, Color(0.2, 0.9, 0.8, 0.45))
+
+	# Target beacon reticle ring
+	var reticle_pulse := sin(_anim_time * 6.0) * 2.0
+	draw_arc(p_end, 20.0 + reticle_pulse, 0, TAU, 32, Color(0.2, 0.9, 0.8, 0.7), 2.0)
+
+
+func _draw_radial_lamp_glow(center: Vector2, radius: float, col: Color) -> void:
+	for i in range(4):
+		var frac := (4 - i) / 4.0
+		draw_circle(center, radius * frac, Color(col.r, col.g, col.b, col.a * (1.0 - frac * 0.7)))
+
+
+func _draw_ambient_dust_motes() -> void:
+	for m in _dust_motes:
+		var p := _sim_to_screen(m["sim"])
+		var pulse := sin(m["phase"]) * 0.25 + 0.75
+		var a: float = m["alpha"] * pulse
+		draw_circle(p, m["r"], Color(1.0, 0.95, 0.85, a))
+
+
+func _get_rounded_rect_points(rect: Rect2, radius: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var r := minf(radius, minf(rect.size.x, rect.size.y) * 0.5)
+	var corners := [
+		{"center": Vector2(rect.position.x + rect.size.x - r, rect.position.y + r), "start": -PI * 0.5, "end": 0.0},
+		{"center": Vector2(rect.position.x + rect.size.x - r, rect.position.y + rect.size.y - r), "start": 0.0, "end": PI * 0.5},
+		{"center": Vector2(rect.position.x + r, rect.position.y + rect.size.y - r), "start": PI * 0.5, "end": PI},
+		{"center": Vector2(rect.position.x + r, rect.position.y + r), "start": PI, "end": PI * 1.5},
+	]
+	for c in corners:
+		for i in range(5):
+			var ang = lerpf(c["start"], c["end"], float(i) / 4.0)
+			pts.append(c["center"] + Vector2(cos(ang), sin(ang)) * r)
+	return pts
 
 
 func _draw_caretaker_cursor(pos: Vector2) -> void:
@@ -999,3 +1175,4 @@ func _draw_ellipse(center: Vector2, rx: float, ry: float, color: Color) -> void:
 		var theta := i * TAU / segs
 		points.append(center + Vector2(cos(theta) * rx, sin(theta) * ry))
 	draw_colored_polygon(points, color)
+
