@@ -1,0 +1,5 @@
+{
+  "passed": false,
+  "reason": "No positive predeclared step preserves old training fit",
+  "selected_alpha": null
+}

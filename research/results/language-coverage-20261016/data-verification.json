@@ -1,0 +1,22 @@
+{
+  "paired_rows": 512,
+  "all_control_rows_exact_existing_source": true,
+  "all_novel_splices_and_unchanged_facts_verified": true,
+  "strata": 32,
+  "draws_per_stratum": 16,
+  "unique_sources": 470,
+  "all_control_cache_fields_exact_source_subset": true,
+  "all_novel_hidden_sensory_words_labels_replayed_exact": true,
+  "arms": {
+    "control": {
+      "all_extra_features_logits_normalizers_labels_weights_exact": true,
+      "tokens": 2656
+    },
+    "novel": {
+      "all_extra_features_logits_normalizers_labels_weights_exact": true,
+      "tokens": 2656
+    }
+  },
+  "all_original_rows_caches_schedules_exact": true,
+  "prepare_manifest_matches_final_prefit_protocol": true
+}

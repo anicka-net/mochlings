@@ -1,0 +1,6 @@
+{
+  "runs/language-coverage-20261016/control/candidate.pt": "1834955222d6447b28e493449ca7bf2f62f98fb3e67f23434d91e2a3f99f8389",
+  "runs/language-coverage-20261016/control/head-fit.pt": "db7ed17356fc097c82c8cb4067c3f1116e39f4aa58da07d91443c604fa4ef42e",
+  "runs/language-coverage-20261016/novel/candidate.pt": "0f6822d8cdd8953d56c4e66fb5c6ff2584b66e55482eb9629e1c9ce97ecf7de5",
+  "runs/language-coverage-20261016/novel/head-fit.pt": "acd6a642c38660f02dfda1347ee1e6ac44403d33b42087f3e602687328b8be7e"
+}
