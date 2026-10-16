@@ -1,0 +1,199 @@
+{
+  "frame": "zone_surf_lookout",
+  "scroll": [
+    40.0,
+    0.0
+  ],
+  "viewport": [
+    1280,
+    772
+  ],
+  "meter_to_pixels": 85.0,
+  "surfaces": [
+    {
+      "id": "surf_nursery",
+      "is_ramp": false,
+      "level": 1,
+      "zone_id": "nursery",
+      "endpoints": [
+        [
+          130.0,
+          680.0
+        ],
+        [
+          980.0,
+          680.0
+        ]
+      ],
+      "start": [
+        130.0,
+        680.0
+      ],
+      "end": [
+        980.0,
+        680.0
+      ]
+    },
+    {
+      "id": "ramp_nursery_bridge",
+      "is_ramp": true,
+      "level": 1,
+      "zone_id": "bridge",
+      "endpoints": [
+        [
+          980.0,
+          680.0
+        ],
+        [
+          1065.0,
+          646.0
+        ]
+      ],
+      "start": [
+        980.0,
+        680.0
+      ],
+      "end": [
+        1065.0,
+        646.0
+      ]
+    },
+    {
+      "id": "surf_bridge",
+      "is_ramp": false,
+      "level": 1,
+      "zone_id": "bridge",
+      "endpoints": [
+        [
+          1065.0,
+          646.0
+        ],
+        [
+          2085.0,
+          646.0
+        ]
+      ],
+      "start": [
+        1065.0,
+        646.0
+      ],
+      "end": [
+        2085.0,
+        646.0
+      ]
+    },
+    {
+      "id": "surf_lookout",
+      "is_ramp": false,
+      "level": 2,
+      "zone_id": "lookout",
+      "endpoints": [
+        [
+          215.0,
+          340.0
+        ],
+        [
+          1065.0,
+          340.0
+        ]
+      ],
+      "start": [
+        215.0,
+        340.0
+      ],
+      "end": [
+        1065.0,
+        340.0
+      ]
+    },
+    {
+      "id": "surf_garden",
+      "is_ramp": false,
+      "level": 2,
+      "zone_id": "garden",
+      "endpoints": [
+        [
+          1150.0,
+          297.5
+        ],
+        [
+          2595.0,
+          297.5
+        ]
+      ],
+      "start": [
+        1150.0,
+        297.5
+      ],
+      "end": [
+        2595.0,
+        297.5
+      ]
+    },
+    {
+      "id": "ramp_lower_mid_center",
+      "is_ramp": true,
+      "level": 0,
+      "zone_id": "main_floor",
+      "endpoints": [
+        [
+          937.5,
+          680.0
+        ],
+        [
+          1362.5,
+          1062.5
+        ]
+      ],
+      "start": [
+        937.5,
+        680.0
+      ],
+      "end": [
+        1362.5,
+        1062.5
+      ]
+    },
+    {
+      "id": "ramp_upper_mid_west",
+      "is_ramp": true,
+      "level": 1,
+      "zone_id": "lookout",
+      "endpoints": [
+        [
+          172.5,
+          680.0
+        ],
+        [
+          427.5,
+          340.0
+        ]
+      ],
+      "start": [
+        172.5,
+        680.0
+      ],
+      "end": [
+        427.5,
+        340.0
+      ]
+    }
+  ],
+  "visible_surface_ids": [
+    "surf_nursery",
+    "ramp_nursery_bridge",
+    "surf_bridge",
+    "surf_lookout",
+    "surf_garden",
+    "ramp_lower_mid_center",
+    "ramp_upper_mid_west"
+  ],
+  "creature_bar": {
+    "x": 24,
+    "y_bottom": 680,
+    "y_top": 585,
+    "height": 95,
+    "tick_width": 10,
+    "surface_id": "ramp_lower_mid_center"
+  }
+}

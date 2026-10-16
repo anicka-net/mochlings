@@ -1,0 +1,174 @@
+{
+  "frame": "zone_surf_alcove",
+  "scroll": [
+    1780.0,
+    418.0
+  ],
+  "viewport": [
+    1280,
+    772
+  ],
+  "meter_to_pixels": 85.0,
+  "surfaces": [
+    {
+      "id": "surf_main",
+      "is_ramp": false,
+      "level": 0,
+      "zone_id": "main_floor",
+      "endpoints": [
+        [
+          -1185.0,
+          644.5
+        ],
+        [
+          345.0,
+          644.5
+        ]
+      ],
+      "start": [
+        -1185.0,
+        644.5
+      ],
+      "end": [
+        345.0,
+        644.5
+      ]
+    },
+    {
+      "id": "ramp_main_alcove",
+      "is_ramp": true,
+      "level": 0,
+      "zone_id": "alcove",
+      "endpoints": [
+        [
+          345.0,
+          644.5
+        ],
+        [
+          430.0,
+          619.0
+        ]
+      ],
+      "start": [
+        345.0,
+        644.5
+      ],
+      "end": [
+        430.0,
+        619.0
+      ]
+    },
+    {
+      "id": "surf_alcove",
+      "is_ramp": false,
+      "level": 0,
+      "zone_id": "alcove",
+      "endpoints": [
+        [
+          430.0,
+          619.0
+        ],
+        [
+          1195.0,
+          619.0
+        ]
+      ],
+      "start": [
+        430.0,
+        619.0
+      ],
+      "end": [
+        1195.0,
+        619.0
+      ]
+    },
+    {
+      "id": "surf_bridge",
+      "is_ramp": false,
+      "level": 1,
+      "zone_id": "bridge",
+      "endpoints": [
+        [
+          -675.0,
+          228.0
+        ],
+        [
+          345.0,
+          228.0
+        ]
+      ],
+      "start": [
+        -675.0,
+        228.0
+      ],
+      "end": [
+        345.0,
+        228.0
+      ]
+    },
+    {
+      "id": "ramp_mid_lower_east",
+      "is_ramp": true,
+      "level": 0,
+      "zone_id": "alcove",
+      "endpoints": [
+        [
+          302.5,
+          228.0
+        ],
+        [
+          685.0,
+          619.0
+        ]
+      ],
+      "start": [
+        302.5,
+        228.0
+      ],
+      "end": [
+        685.0,
+        619.0
+      ]
+    },
+    {
+      "id": "ramp_mid_upper_east",
+      "is_ramp": true,
+      "level": 1,
+      "zone_id": "bridge",
+      "endpoints": [
+        [
+          -80.0,
+          228.0
+        ],
+        [
+          387.5,
+          -120.5
+        ]
+      ],
+      "start": [
+        -80.0,
+        228.0
+      ],
+      "end": [
+        387.5,
+        -120.5
+      ]
+    }
+  ],
+  "visible_surface_ids": [
+    "surf_main",
+    "ramp_main_alcove",
+    "surf_alcove",
+    "surf_bridge",
+    "ramp_mid_lower_east",
+    "ramp_mid_upper_east"
+  ],
+  "creature_bar": {
+    "x": 24,
+    "y_bottom": 644,
+    "y_top": 549,
+    "height": 95,
+    "tick_width": 10,
+    "surface_id": "surf_main"
+  }
+}
