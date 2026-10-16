@@ -704,6 +704,49 @@ func _sprite(tex_name: String, sim_rect: Rect2, modulate := Color.WHITE, region_
 	draw_texture_rect_region(tex, screen_rect, src_rect, modulate)
 
 
+# Inner shadow along a closed sim-space outline: a ring fading from `col` at the edge to clear at `width_m` inward.
+func _draw_soft_rim(outline_sim: PackedVector2Array, center_sim: Vector2, width_m: float, col: Color) -> void:
+	var clear := Color(col.r, col.g, col.b, 0.0)
+	var n := outline_sim.size()
+	for i in range(n):
+		var a := outline_sim[i]
+		var b := outline_sim[(i + 1) % n]
+		var a_in := a + (center_sim - a).normalized() * width_m
+		var b_in := b + (center_sim - b).normalized() * width_m
+		draw_polygon(
+			PackedVector2Array([sim_to_screen(a), sim_to_screen(b), sim_to_screen(b_in), sim_to_screen(a_in)]),
+			PackedColorArray([col, col, clear, clear])
+		)
+
+
+# Pillar x near `start_x`, stepping inward (`dir`), whose 0.55 m column between y0 and y1 crosses no ramp.
+# Returns NAN if no clear position exists within 3 m (or before `limit_x`).
+func _clear_pillar_x(surfaces: Array, start_x: float, dir: float, y0: float, y1: float, limit_x: float) -> float:
+	var x := start_x
+	for _i in range(13):
+		if (dir > 0.0 and x > limit_x - 0.3) or (dir < 0.0 and x < limit_x + 0.3):
+			return NAN
+		var blocked := false
+		for r in surfaces:
+			if not bool(r.get("is_ramp", false)):
+				continue
+			var rxs: float = float(r.get("x_start", 0.0))
+			var rxe: float = float(r.get("x_end", 0.0))
+			if x + 0.4 < rxs or x - 0.4 > rxe:
+				continue
+			var rys: float = float(r.get("y_start", 0.0))
+			var rye: float = float(r.get("y_end", 0.0))
+			var lo := minf(rys, rye)
+			var hi := maxf(rys, rye)
+			if hi > y0 + 0.05 and lo < y1 - 0.05:
+				blocked = true
+				break
+		if not blocked:
+			return x
+		x += dir * 0.25
+	return NAN
+
+
 func _get_surface_material(zone_id: String) -> Dictionary:
 	match zone_id:
 		"nest_nook":
@@ -832,11 +875,7 @@ func _draw_layered_habitat() -> void:
 
 			_tex_poly(arch_pts, "backdrop_deep.png", 12.0, Color(0.62, 0.66, 0.62), Color("#1A1F1C"))
 
-			var screen_arch := PackedVector2Array()
-			for ap in arch_pts:
-				screen_arch.append(sim_to_screen(ap))
-			screen_arch.append(screen_arch[0])
-			draw_polyline(screen_arch, Color(0.10, 0.10, 0.09, 0.6), 3.0)
+			_draw_soft_rim(arch_pts, Vector2(cx, y_bot - 1.0), 0.35, Color(0.08, 0.08, 0.07, 0.75))
 
 	# 4. Baked light
 	var light_screen_pts := PackedVector2Array([
@@ -935,8 +974,9 @@ func _draw_layered_habitat() -> void:
 							var oys: float = float(other.get("y_start", 0.0))
 							if oxs <= sx_start and sx_start <= oxe and oys > slab_bottom_y:
 								target_y_left = minf(target_y_left, oys)
-					if target_y_left > slab_bottom_y:
-						var pil_rect_l := Rect2(sx_start - 0.275, slab_bottom_y, 0.55, target_y_left - slab_bottom_y)
+					var px_l := _clear_pillar_x(surfaces, sx_start + 0.275, 1.0, slab_bottom_y, target_y_left, sx_end)
+					if target_y_left > slab_bottom_y and not is_nan(px_l):
+						var pil_rect_l := Rect2(px_l - 0.275, slab_bottom_y, 0.55, target_y_left - slab_bottom_y)
 						_sprite("prop_pillar.png", pil_rect_l)
 
 				if sx_end < W:
@@ -948,8 +988,9 @@ func _draw_layered_habitat() -> void:
 							var oys: float = float(other.get("y_start", 0.0))
 							if oxs <= sx_end and sx_end <= oxe and oys > slab_bottom_y:
 								target_y_right = minf(target_y_right, oys)
-					if target_y_right > slab_bottom_y:
-						var pil_rect_r := Rect2(sx_end - 0.275, slab_bottom_y, 0.55, target_y_right - slab_bottom_y)
+					var px_r := _clear_pillar_x(surfaces, sx_end - 0.275, -1.0, slab_bottom_y, target_y_right, sx_start)
+					if target_y_right > slab_bottom_y and not is_nan(px_r):
+						var pil_rect_r := Rect2(px_r - 0.275, slab_bottom_y, 0.55, target_y_right - slab_bottom_y)
 						_sprite("prop_pillar.png", pil_rect_r)
 
 			draw_line(sim_to_screen(Vector2(sx_start, slab_bottom_y)), sim_to_screen(Vector2(sx_end, slab_bottom_y)), Color(0.0, 0.0, 0.0, 0.45), 2.0)
