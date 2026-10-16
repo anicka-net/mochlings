@@ -1,0 +1,585 @@
+{
+  "scores": {
+    "previous_words": {
+      "dimensions": 512,
+      "scores": {
+        "true": {
+          "correct": 32,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 8,
+              "total": 8
+            },
+            "priority": {
+              "correct": 16,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 8,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 1.0
+        },
+        "shuffled_1103": {
+          "correct": 5,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 5,
+              "total": 8
+            },
+            "priority": {
+              "correct": 0,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.20833333333333334
+        },
+        "shuffled_2207": {
+          "correct": 3,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 3,
+              "total": 8
+            },
+            "priority": {
+              "correct": 0,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.125
+        },
+        "shuffled_3301": {
+          "correct": 10,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 5,
+              "total": 8
+            },
+            "priority": {
+              "correct": 5,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.3125
+        }
+      }
+    },
+    "previous_projection": {
+      "dimensions": 64,
+      "scores": {
+        "true": {
+          "correct": 27,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 8,
+              "total": 8
+            },
+            "priority": {
+              "correct": 16,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 3,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.7916666666666666
+        },
+        "shuffled_1103": {
+          "correct": 8,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 8,
+              "total": 8
+            },
+            "priority": {
+              "correct": 0,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.3333333333333333
+        },
+        "shuffled_2207": {
+          "correct": 3,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 3,
+              "total": 8
+            },
+            "priority": {
+              "correct": 0,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.125
+        },
+        "shuffled_3301": {
+          "correct": 5,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 0,
+              "total": 8
+            },
+            "priority": {
+              "correct": 5,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.10416666666666667
+        }
+      }
+    },
+    "word_projection": {
+      "dimensions": 64,
+      "scores": {
+        "true": {
+          "correct": 27,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 8,
+              "total": 8
+            },
+            "priority": {
+              "correct": 16,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 3,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.7916666666666666
+        },
+        "shuffled_1103": {
+          "correct": 14,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 5,
+              "total": 8
+            },
+            "priority": {
+              "correct": 9,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.3958333333333333
+        },
+        "shuffled_2207": {
+          "correct": 8,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 8,
+              "total": 8
+            },
+            "priority": {
+              "correct": 0,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.3333333333333333
+        },
+        "shuffled_3301": {
+          "correct": 9,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 0,
+              "total": 8
+            },
+            "priority": {
+              "correct": 9,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.1875
+        }
+      }
+    },
+    "world_only": {
+      "dimensions": 64,
+      "scores": {
+        "true": {
+          "correct": 4,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 3,
+              "total": 8
+            },
+            "priority": {
+              "correct": 0,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 1,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.16666666666666666
+        },
+        "shuffled_1103": {
+          "correct": 6,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 1,
+              "total": 8
+            },
+            "priority": {
+              "correct": 3,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 2,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.1875
+        },
+        "shuffled_2207": {
+          "correct": 8,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 2,
+              "total": 8
+            },
+            "priority": {
+              "correct": 3,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 3,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.2708333333333333
+        },
+        "shuffled_3301": {
+          "correct": 7,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 4,
+              "total": 8
+            },
+            "priority": {
+              "correct": 0,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 3,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.2916666666666667
+        }
+      }
+    },
+    "joint_pre_tanh": {
+      "dimensions": 64,
+      "scores": {
+        "true": {
+          "correct": 27,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 8,
+              "total": 8
+            },
+            "priority": {
+              "correct": 16,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 3,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.7916666666666666
+        },
+        "shuffled_1103": {
+          "correct": 13,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 4,
+              "total": 8
+            },
+            "priority": {
+              "correct": 8,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 1,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.375
+        },
+        "shuffled_2207": {
+          "correct": 9,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 3,
+              "total": 8
+            },
+            "priority": {
+              "correct": 2,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 4,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.3333333333333333
+        },
+        "shuffled_3301": {
+          "correct": 11,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 1,
+              "total": 8
+            },
+            "priority": {
+              "correct": 10,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 0,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.25
+        }
+      }
+    },
+    "joint_tanh": {
+      "dimensions": 64,
+      "scores": {
+        "true": {
+          "correct": 19,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 4,
+              "total": 8
+            },
+            "priority": {
+              "correct": 11,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 4,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.5625
+        },
+        "shuffled_1103": {
+          "correct": 6,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 0,
+              "total": 8
+            },
+            "priority": {
+              "correct": 5,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 1,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.14583333333333334
+        },
+        "shuffled_2207": {
+          "correct": 10,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 4,
+              "total": 8
+            },
+            "priority": {
+              "correct": 5,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 1,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.3125
+        },
+        "shuffled_3301": {
+          "correct": 15,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 6,
+              "total": 8
+            },
+            "priority": {
+              "correct": 8,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 1,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.4583333333333333
+        }
+      }
+    },
+    "body_gated": {
+      "dimensions": 192,
+      "scores": {
+        "true": {
+          "correct": 14,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 4,
+              "total": 8
+            },
+            "priority": {
+              "correct": 7,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 3,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.4375
+        },
+        "shuffled_1103": {
+          "correct": 5,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 1,
+              "total": 8
+            },
+            "priority": {
+              "correct": 3,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 1,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.14583333333333334
+        },
+        "shuffled_2207": {
+          "correct": 11,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 5,
+              "total": 8
+            },
+            "priority": {
+              "correct": 4,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 2,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.375
+        },
+        "shuffled_3301": {
+          "correct": 11,
+          "total": 32,
+          "by_class": {
+            "hungry": {
+              "correct": 4,
+              "total": 8
+            },
+            "priority": {
+              "correct": 5,
+              "total": 16
+            },
+            "sleepy": {
+              "correct": 2,
+              "total": 8
+            }
+          },
+          "macro_accuracy": 0.3541666666666667
+        }
+      }
+    }
+  },
+  "gates": {
+    "word_at_least_28": false,
+    "word_to_joint_drop_at_least_4": true,
+    "shuffled_at_most_20": true,
+    "world_control_at_most_20": true
+  },
+  "causal_patch_followup_gate": false,
+  "all_model_tensors_exact": true,
+  "serialized_baseline_replies_exact": 240,
+  "training_rows": 1467,
+  "test_why_rows": 32,
+  "plan_sha256": "34f939a4fe95ee966b85103e4800cacd6d1792998f4c6767e86af95ec58da368",
+  "feature_sha256": "bf075e9c6e6259b5c492dea9649b5881c6a523b6f58b460af59550c9da9de39a",
+  "scope": "Observational offline previous-question-type decodability diagnostic on wholly frozen learned-body-gated candidate; NOT localization, information-erasure, understanding or controller improvement claim. No LM/controller optimization, intervention, new fixture, encoder, reserved access beyond hash, runtime/default/visual change or deployment. First speech-prediction token ONLY: old teacher-forced training caches1467Why rows and32Why contexts within EXACT replay of all240already-consumed85000 learned closed-loop replies. Train labels mechanical from existing previous question kinds: hungry, sleepy, state/need collapsedpriority (samegrounded reason family), empty. Same token position before firstreply, no answer token/gold reply used asfeatures. Testpreviousqueries normalizeddisjointfromtrainingprevqueries. Compare LN/L2 previousword512 diagnostic reference, previousprojected64, fullwordprojected64, worldonly64 nuisancecontrol, jointpreTanh64, jointTanh64, actuallearnedbodygated192. Allfeatures matched perrow/prefix/physical input; no raw-norm crosslayer comparisons. RowL2normalization, sameclassbalancedridgealpha.01+bias, fixed3 independentlyrow-shuffledlabelcontrols eachrepresentation. Dimensions512/192 unmatched referencecontrols are not direct capacity-matched localization. Compare64Dbranches, reportexactcounts/perclass/macro/predictions; no statistical-significance claim atn32. Prospective causal-patch followup gate: fullword64>=28/32, jointTanh64>=4fewer, BOTH maxshuffledacross3<=20/32 and worldonlytrue<=20/32. Anygatefailstopautomaticpatch/architectureproposal; preservealloutcomes. A passinggapstillcouldbegeometry/nuisance/selfgeneratedprefix shift, notlostinformation; causalpatch requiresa separatelyfrozenmatchedprotocol. Trainingprefixteacherforced versusfreshselfgenerated is confound shared bybranches. Prefixes/contexttokens saved andall240completebaseline replies MUSTexactmatcharchive, allmodelstateexactbefore/after. Oldbodyheadknownsupervisedprior unchanged. Other currentquestion/motor/spatialfeatures not being evaluated. Prior broadcanonical-word intervention alreadycompleted; thisdiagnostic testsconditionalfeature-readabilityatfusion instead of repeatingoracle. PR8 staysdraft/separatefromGemini visualwork; no merges/publication/paidcalls/GPU/dependencies. Instrumentation amendment before reading pilot outputs: joint preTanh adds hproj+(world+word), exactly matching actual controller floating-point operation order; every extracted z MUSTtorch.equal actual cal.latent. First252322d capture used (hproj+world)+word; retain its original source/plan/results as superseded pilot, not decision evidence. Same inputs, alpha, labels, controls and gate; no outcome-based tuning."
+}
