@@ -103,6 +103,16 @@ func _freeze_presentation_clocks() -> void:
 	seed(seed_val)
 	if "_anim_time" in moch:
 		moch._anim_time = 0.0
+	# Wall-clock-eased presentation values: snap to their targets so captures do not depend on frame timing.
+	if "_facing_target" in moch:
+		moch.facing = moch._facing_target
+	if "target_heading" in moch:
+		moch.current_heading = moch.target_heading
+	# Gait phase integrates frame-timed smoothing of the presented position; pin to the rest phase.
+	if "_gait_phase" in moch:
+		moch._gait_phase = 0.0
+	if "_target_gaze" in moch:
+		moch._gaze_offset = moch._target_gaze
 	if "_anim_time" in terr:
 		terr._anim_time = 0.0
 	var overlay := main_node.get_node_or_null("DebugOverlay")
