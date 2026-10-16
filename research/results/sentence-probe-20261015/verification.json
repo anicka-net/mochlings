@@ -1,0 +1,16 @@
+{
+  "all_792_predictions_recomputed": true,
+  "all_four_ridge_normal_equations_verified": {
+    "native_mean_wte_true": 2.4424906541753444e-15,
+    "native_mean_wte_shuffled": 1.7763568394002505e-15,
+    "minilm_true": 2.220446049250313e-15,
+    "minilm_shuffled": 2.4424906541753444e-15
+  },
+  "three_frozen_encoder_vectors_replayed": [
+    0,
+    306,
+    503
+  ],
+  "all_gates_recomputed": true,
+  "no_controller_or_runtime_integration": true
+}

@@ -1,0 +1,45 @@
+{
+  "native_residual_and_teacher_exact": true,
+  "augmented_live_cache": {
+    "rehearsal": {
+      "first": {
+        "live_loss": 0.06046634912490845,
+        "cached_loss": 0.06046637147665024,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "tail": {
+        "live_loss": 0.000491584709379822,
+        "cached_loss": 0.0004915837198495865,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "each_kind": {
+        "live_loss": 0.05111415311694145,
+        "cached_loss": 0.051114149391651154,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    },
+    "contrast": {
+      "first": {
+        "live_loss": 0.005950613878667355,
+        "cached_loss": 0.005950622260570526,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "tail": {
+        "live_loss": 0.01815907284617424,
+        "cached_loss": 0.018159043043851852,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "each_kind": {
+        "live_loss": 0.0076582180336117744,
+        "cached_loss": 0.007658235728740692,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    }
+  }
+}
