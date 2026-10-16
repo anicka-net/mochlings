@@ -319,7 +319,7 @@
       "For the indicated object, describe its visible shape and color."
     ],
     "why": [
-      "What is the explanation for the answer you just gave?",
+      "Explain what led you to give your last response.",
       "Give a reason for your most recent reply."
     ],
     "tried": [
@@ -399,5 +399,12 @@
     "runs/language-coverage-20261016/novel/added-rows.json": "6353a11a31cddc37d1c63318bfae574567e16d7254dbebe23315d1dd6a80c778",
     "runs/fit-replay-20261016/baseline-rehearsal-predictions.pt": "c45e74881ef6d2ed6fa83b6d635cad2b7a465ddc34c8e872eab5e2549729fea1",
     "runs/fit-replay-20261016/baseline-contrast-predictions.pt": "7b6591178fa6c9be8127eda33873dbcddd080730ad905642a639e1a985fab1ed"
+  },
+  "preparation_failure": {
+    "commit": "684b17c",
+    "plan_sha256": "a7273d3cf57d8df35286aea25c4db9f4b452c7550cac521837d7c640c49f85d8",
+    "root": "runs/decision-retention-20261016-preparation-failure",
+    "reason": "Exact guarded duplicate fresh Why phrase; no fitting/scoring ran",
+    "changed": "One unused fresh Why phrase only; training/loss/budget/gates unchanged"
   }
 }
