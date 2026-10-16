@@ -90,6 +90,27 @@ var _body_layer: Node2D
 var _face_layer: Node2D
 var _turing_material: ShaderMaterial = null
 
+# --- Painted cut-out rig (Phase 2) ---
+# Parts are neutral-grey paintings tinted by coat_rig.gdshader. If any part is missing the
+# procedural Phase-0 drawing is used instead.
+var _rig: Dictionary = {}
+var _rig_material: ShaderMaterial = null
+var _rig_ready: bool = false
+# Rig-space layout, in local px (x forward, y down, ground contact at y = 0).
+const RIG_BODY_W := 84.0
+# Anchors as fractions of the bodyhead image (measured on terrarium/art/creature/part_bodyhead.png).
+const RIG_BODY_BOTTOM_FRAC := 0.97
+const RIG_CLEARANCE := 9.0
+const RIG_HIND_ANCHOR := Vector2(0.27, 0.81)
+const RIG_FORE_ANCHOR := Vector2(0.63, 0.80)
+const RIG_TAIL_ANCHOR := Vector2(0.06, 0.55)
+const RIG_EAR_ANCHOR := Vector2(0.70, 0.08)
+const RIG_EYE_ANCHOR := Vector2(0.855, 0.30)
+const RIG_MOUTH_ANCHOR := Vector2(0.955, 0.455)
+const RIG_HEAD_ANCHOR := Vector2(0.80, 0.25)
+# Leg swing amplitude (rad) per unit gait phase; legs only swing while authoritative travel advances the phase.
+const RIG_LEG_SWING := 0.32
+
 
 func _ready() -> void:
 	presented_sim_pos = target_sim_pos
@@ -123,6 +144,39 @@ func _ready() -> void:
 	_face_layer.name = "FaceLayer"
 	_face_layer.draw.connect(_on_draw_face)
 	add_child(_face_layer)
+
+	_setup_rig()
+
+
+func _load_part(name: String) -> Texture2D:
+	# TODO(export): switch to imported resources when an export preset exists.
+	var res_path := "res://art/creature/" + name
+	if not FileAccess.file_exists(res_path):
+		return null
+	var img := Image.load_from_file(ProjectSettings.globalize_path(res_path))
+	if img == null:
+		return null
+	return ImageTexture.create_from_image(img)
+
+
+func _setup_rig() -> void:
+	for part in ["bodyhead", "leg", "ear", "tail"]:
+		var tex := _load_part("part_" + part + ".png")
+		if tex == null:
+			push_warning("creature rig part missing: " + part + "; using procedural creature")
+			return
+		_rig[part] = tex
+	var shader_path := "res://shaders/coat_rig.gdshader"
+	if not FileAccess.file_exists(shader_path):
+		push_warning("coat_rig shader missing; using procedural creature")
+		return
+	var sh := Shader.new()
+	sh.code = FileAccess.get_file_as_string(shader_path)
+	_rig_material = ShaderMaterial.new()
+	_rig_material.shader = sh
+	_body_layer.material = _rig_material
+	_body_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_rig_ready = true
 
 
 func set_touching(touching: bool) -> void:
@@ -201,7 +255,7 @@ func _process(delta: float) -> void:
 	current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 9.0, 0.0, 1.0))
 
 	# Facing direction of travel (Phase-0 approximation)
-	# TODO(phase1): Replace horizontal feature shift approximation with full profile rig and turn pose.
+	# Phase 2: the painted rig mirrors on facing; the procedural fallback still shifts features.
 	if absf(current_velocity.x) > 0.05:
 		_facing_target = signf(current_velocity.x)
 	elif absf(target_sim_pos.x - presented_sim_pos.x) > 0.03:
@@ -304,6 +358,12 @@ func _update_particles(delta: float) -> void:
 
 
 func _update_shader_uniforms() -> void:
+	if _rig_ready:
+		_rig_material.set_shader_parameter("base_color", base_color)
+		_rig_material.set_shader_parameter("accent_color", accent_color)
+		_rig_material.set_shader_parameter("pattern_seed", float(pattern_seed))
+		_rig_material.set_shader_parameter("fatigue_softness", clampf(fatigue_level, 0.0, 1.0))
+		return
 	if not _turing_material:
 		return
 
@@ -499,8 +559,175 @@ func _check_is_nesting() -> bool:
 	return false
 
 
+# ---------------------------------------------------------------------------
+# Painted cut-out rig
+# Every animated channel has an authoritative driver:
+#   legs/tail swing  <- _gait_phase (advances only with presented travel distance)
+#   facing / turn    <- travel direction (facing)
+#   ear flatten/perk <- _recoil_timer (authoritative recoil) / current_action_verb == "look"
+#   eyelid           <- fatigue_level
+#   eye glint offset <- _gaze_offset (neural attention target only)
+#   chew             <- eat_animation_active (authoritative EAT event window)
+#   breathing        <- pose_breath (<= 1.5 %)
+#   nest dip / push  <- pose_root_offset
+# ---------------------------------------------------------------------------
+
+func _rig_body_size() -> Vector2:
+	var tex: Texture2D = _rig["bodyhead"]
+	return Vector2(RIG_BODY_W, RIG_BODY_W * float(tex.get_height()) / float(tex.get_width()))
+
+
+func _rig_body_top_left() -> Vector2:
+	var sz := _rig_body_size()
+	return Vector2(-sz.x * 0.5, -RIG_CLEARANCE - RIG_BODY_BOTTOM_FRAC * sz.y)
+
+
+func _rig_point(frac: Vector2) -> Vector2:
+	return _rig_body_top_left() + frac * _rig_body_size()
+
+
+# Rig space -> MochlingView local space.
+func _rig_xf() -> Transform2D:
+	var turn_sign := 1.0 if facing >= 0.0 else -1.0
+	# Turn approximation: the rig narrows while facing passes through zero.
+	# TODO(phase2): authored three-quarter turn frame.
+	var sx := turn_sign * lerpf(0.55, 1.0, absf(facing)) * body_scale * pose_scale.x * (1.0 - pose_breath * 0.5)
+	var sy := body_scale * pose_scale.y * (1.0 + pose_breath)
+	var ground := Vector2(0.0, 18.0) + pose_root_offset
+	return Transform2D(Vector2(sx, 0.0), Vector2(0.0, sy), ground)
+
+
+# Draw texture `tex` into `node` so that image point `pivot_frac` lands on rig point `at`,
+# with size `size` (rig px) and rotation `rot` (rad, rig space).
+func _rig_part(node: Node2D, xf: Transform2D, tex: Texture2D, at: Vector2, pivot_frac: Vector2, size: Vector2, rot: float, mod: Color) -> void:
+	node.draw_set_transform_matrix(xf * Transform2D(rot, at))
+	node.draw_texture_rect(tex, Rect2(-pivot_frac * size, size), false, mod)
+
+
+func _rig_leg_size() -> Vector2:
+	var tex: Texture2D = _rig["leg"]
+	var anchor_y := _rig_point(RIG_FORE_ANCHOR).y
+	var pivot_y := 0.08
+	var length := -anchor_y / (1.0 - pivot_y)
+	return Vector2(length * float(tex.get_width()) / float(tex.get_height()), length)
+
+
+func _rig_ear_params() -> Dictionary:
+	var length := 26.0 * ear_size
+	var width_mul := 1.0
+	var rot := -0.35
+	if ear_shape == "round":
+		length *= 0.7
+		width_mul = 1.4
+	elif ear_shape == "floppy":
+		rot = -1.35
+	if _recoil_timer > 0.0:
+		rot -= 0.7
+	elif current_action_verb == "look":
+		rot += 0.2
+	var tex: Texture2D = _rig["ear"]
+	var w := length * float(tex.get_width()) / float(tex.get_height()) * width_mul
+	return {"size": Vector2(w, length), "rot": rot}
+
+
+func _rig_tail_params() -> Dictionary:
+	var length := 32.0
+	var thick := 1.0
+	var rot := -0.12
+	if tail_shape == "slim":
+		length = 40.0
+		thick = 0.75
+	elif tail_shape == "puff":
+		length = 24.0
+		thick = 1.25
+	elif tail_shape == "curled":
+		rot = -0.65
+	if _is_moving:
+		rot += sin(_gait_phase) * 0.06
+	var tex: Texture2D = _rig["tail"]
+	var h := length * float(tex.get_height()) / float(tex.get_width()) * thick
+	return {"size": Vector2(length, h), "rot": rot}
+
+
+func _rig_leg_rot(phase_offset: float) -> float:
+	if not _is_moving:
+		return 0.0
+	return sin(_gait_phase + phase_offset) * RIG_LEG_SWING
+
+
+func _draw_rig_shadow() -> void:
+	var is_nesting := _check_is_nesting()
+	var nest_dip: float = 3.5 if is_nesting else 0.0
+	_draw_ellipse(Vector2(0, 18.0 + nest_dip), 30.0 * body_scale * pose_scale.x, 5.5 * body_scale, Color(0.0, 0.0, 0.0, 0.28))
+
+
+func _draw_rig_body() -> void:
+	var xf := _rig_xf()
+	var far := Color(0.72, 0.72, 0.72)
+	var leg_tex: Texture2D = _rig["leg"]
+	var leg_sz := _rig_leg_size()
+	var leg_pivot := Vector2(0.45, 0.08)
+	var hind := _rig_point(RIG_HIND_ANCHOR)
+	var fore := _rig_point(RIG_FORE_ANCHOR)
+	var ear := _rig_ear_params()
+	var tail := _rig_tail_params()
+
+	# Far side (behind the body, darker): legs in diagonal gait opposite to the near side, far ear.
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.0, -1.0), leg_pivot, leg_sz, _rig_leg_rot(PI), far)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(-3.0, -1.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), far)
+	_rig_part(_body_layer, xf, _rig["ear"], _rig_point(RIG_EAR_ANCHOR) + Vector2(-3.0, 1.0), Vector2(0.5, 0.98), ear["size"], float(ear["rot"]) - 0.12, far)
+	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.96, 0.5), tail["size"], tail["rot"], Color.WHITE)
+
+	_rig_part(_body_layer, xf, _rig["bodyhead"], _rig_body_top_left(), Vector2.ZERO, _rig_body_size(), 0.0, Color.WHITE)
+
+	# Near side.
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(2.0, 0.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), Color.WHITE)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(2.0, 0.0), leg_pivot, leg_sz, _rig_leg_rot(PI), Color.WHITE)
+	_rig_part(_body_layer, xf, _rig["ear"], _rig_point(RIG_EAR_ANCHOR), Vector2(0.5, 0.98), ear["size"], ear["rot"], Color.WHITE)
+	_body_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_rig_face() -> void:
+	var xf := _rig_xf()
+	var turn_sign := 1.0 if facing >= 0.0 else -1.0
+
+	# Eye (profile: one visible eye). Eyelid lowers continuously with fatigue.
+	var eye := _rig_point(RIG_EYE_ANCHOR)
+	var eye_rx := 3.3 * eye_scale
+	var eye_ry := 3.7 * eye_scale
+	var lid: float = clampf((fatigue_level - 0.4) / 0.6, 0.0, 1.0) * 0.75
+	var current_eye_ry: float = eye_ry * (1.0 - lid)
+	_face_layer.draw_set_transform_matrix(xf)
+	if current_eye_ry < 1.1:
+		_face_layer.draw_line(eye + Vector2(-eye_rx, 0.3), eye + Vector2(eye_rx, 0.0), eye_color, 1.6)
+	else:
+		_draw_ellipse_node(_face_layer, eye, eye_rx, current_eye_ry, eye_color)
+		# Static glint; displaced only by the neural-attention gaze offset (screen x mirrored into rig space).
+		var gaze_local := Vector2(_gaze_offset.x * turn_sign, _gaze_offset.y) * 0.35
+		_draw_ellipse_node(_face_layer, eye + Vector2(1.0, -1.2) + gaze_local, eye_rx * 0.28, current_eye_ry * 0.28, Color(1, 1, 1, 0.9))
+
+	# Mouth: faint seam; chew only inside the authoritative EAT window.
+	var mouth := _rig_point(RIG_MOUTH_ANCHOR)
+	if eat_animation_active:
+		var chew: float = absf(sin(_anim_time * 16.0)) * 1.6 + 0.8
+		_draw_ellipse_node(_face_layer, mouth + Vector2(-1.5, 0.0), 2.2, chew, eye_color)
+	_face_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+	var mouth_local := xf * mouth
+	if eat_animation_active:
+		for p in _munch_particles:
+			var p_col: Color = p["color"]
+			p_col.a = clampf(p["life"] / p["max_life"], 0.0, 1.0)
+			_face_layer.draw_circle(mouth_local + p["pos"], 2.0, p_col)
+
+	_draw_diegetic_feedback(xf * _rig_point(RIG_HEAD_ANCHOR) + Vector2(0.0, 6.0))
+
+
 # --- LAYER 1: Shadow & Tail (Drawn directly by MochlingView behind body) ---
 func _draw() -> void:
+	if _rig_ready:
+		_draw_rig_shadow()
+		return
 	var is_nesting := _check_is_nesting()
 	var nest_dip: float = 3.5 if is_nesting else 0.0
 
@@ -526,6 +753,9 @@ func _draw() -> void:
 
 # --- LAYER 2: Torso & Head (Drawn by _body_layer with Turing Coat Shader) ---
 func _on_draw_body() -> void:
+	if _rig_ready:
+		_draw_rig_body()
+		return
 	var body_w := 25.0 * body_scale * pose_scale.x * (1.0 - pose_breath)
 	var body_h := 21.0 * body_scale * pose_scale.y * (1.0 + pose_breath)
 	var head_radius := 21.0 * head_scale
@@ -552,6 +782,9 @@ func _on_draw_body() -> void:
 
 # --- LAYER 3: Feet, Ears, Facial Triangle, Speech (Drawn on top) ---
 func _on_draw_face() -> void:
+	if _rig_ready:
+		_draw_rig_face()
+		return
 	var h_center := pose_root_offset + Vector2(0.0, -11.0 * pose_scale.y)
 	var head_radius := 21.0 * head_scale
 	var head_h := head_radius * pose_scale.y
