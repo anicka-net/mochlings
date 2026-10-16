@@ -63,3 +63,29 @@ obj_circle/triangle/square/star. Props use a magenta (#FF00FF) background that m
   - The arch openings have hard edges.
   - The pillar on the main floor stands in front of the lower-mid ramp.
   - Objects are about 25% smaller than in the concept art.
+
+## Update 2026-10-16 (creature rig)
+- Harness determinism is fixed: facing, heading, gait phase and gaze are pinned per capture. All frames are byte-identical
+  across runs except science_overlay, whose inference-latency readout is genuine wall-clock telemetry.
+- Habitat: the arch rims are now soft inner shadows. Support pillars step sideways until they no longer cross a ramp.
+- Creature: a painted cut-out rig in mochling_view.gd, with the procedural Phase-0 creature kept as fallback.
+  - Parts: terrarium/art/creature/part_{bodyhead,leg,ear,tail}.png. These are neutral-grey paintings made with
+    OpenRouter google/gemini-3-pro-image from creature_v2. Provenance is in terrarium/art/provenance.jsonl.
+  - Coat: tinted by the new terrarium/shaders/coat_rig.gdshader, which uses phenotype base/accent colours, a
+    domain-warped wave pattern keyed by pattern_seed, and fatigue softening. It has no TIME and no glow.
+  - Profile view mirrors on facing. A turn is approximated by narrowing the rig.
+  - Every channel has an authoritative driver:
+    - Legs swing in a diagonal gait from _gait_phase (moving only), and the tail sways slightly while moving.
+    - The ear flattens on recoil and perks on look.
+    - The eyelid follows fatigue_level, and the glint follows the neural gaze.
+    - Chewing happens only in the EAT window.
+    - Breathing is capped at 1.5%.
+  - Phenotype hooks: body_scale, ear_size/ear_shape (round = shorter and wider, floppy = rotated down), tail_shape
+    (slim/puff/curled), eye_scale, base/accent/eye colour, pattern_seed.
+  - Static contract: tests/terrarium/test_creature_rig.py.
+- Known rig TODOs:
+  - There is no authored three-quarter turn frame.
+  - The leg-to-body seam is visible at the hips.
+  - The ear plume is pale and close to white under pink coats; consider multiplying it by the accent colour.
+  - Variation between Mochlings is limited to the existing appearance fields. Designing genome-to-phenotype is MVP-1,
+    so not now.
