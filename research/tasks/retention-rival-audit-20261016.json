@@ -1,0 +1,29 @@
+{
+  "training_plan": "research/tasks/retention-precision-plan-20261016.json",
+  "constraints": "runs/retention-precision-20261016/decision-constraints.pt",
+  "outside_max": "runs/retention-precision-20261016/outside-max.pt",
+  "head": "runs/retention-precision-20261016/retained/head-fit.pt",
+  "tie_tolerances": [
+    0.0,
+    1e-12,
+    1e-09
+  ],
+  "steps": [
+    0.0001,
+    1e-06,
+    1e-08,
+    1e-10,
+    1e-12
+  ],
+  "scope": "Pure numerical saved-head diagnostic, NOTanotherfit orcandidate update. Fixed oldprecision434head, exactsameobjective. Countactive largest-rivalties atpredeclared thresholds andevaluateBOTHsignsofunitnegative-autograd-gradientatfixedsteps. No candidateweightswritten, nogeneration/fitcounts/heldoutaccess, noongoingbudgetrunchange. A nonzerochosenautogradsubgradientatnonsmoothmaxdoesNOTprovefailuretoconverge; directionaltestsarelocaldiagnostic, notglobalfeasibility/capacityproof.",
+  "input_sha256": {
+    "research/tasks/retention-precision-plan-20261016.json": "da11c0b4ad82ff57a8ec5275791c406913c5e62cbcaa055eb9dc1305abc3e9d1",
+    "runs/retention-precision-20261016/decision-constraints.pt": "afd5f517025ac7e66129f3345edce31a9905dd87dbe2d25162807ae4c06fb6bd",
+    "runs/retention-precision-20261016/outside-max.pt": "7a2809464050bad3325f3eb7253090d8448a583f075865b67b2e85ce8eb70d15",
+    "runs/retention-precision-20261016/retained/head-fit.pt": "ad20520f3e7e8d9cacaf6919055ee438a1007771eda6f5ed8973b25382541f45",
+    "research/results/retention-rival-audit-20261016/run.py": "074af2d7932224041fdd6913f293fc950e520d960545787b74c1b81c066e81a2",
+    "runs/logit-calibration-20261015/fit-inputs.pt": "a78b51e1081c2964a77d340c96e796f8d48d461c4a4952d77fdead046f946c27",
+    "runs/body-gated-logits-20261016-v2/learned-features.pt": "35b352df294b827a9686e27417ed12877480f14ec30f5da81f83913d7349917b",
+    "runs/language-coverage-20261016/novel/added-fit-inputs.pt": "c13ee4b2cd7e72b06e6395a3d6b5598b5a4b1d3a52e0a8c01baf757669c7d67c"
+  }
+}
