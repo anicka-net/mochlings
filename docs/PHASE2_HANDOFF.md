@@ -48,3 +48,18 @@ obj_circle/triangle/square/star. Props use a magenta (#FF00FF) background that m
 - Visual state (harness overview): the textured wall, wood shelves, earth ground and arches render. Because the moss, root,
   stone-floor, backdrop and prop textures are missing, those parts still show flat fallback colours (grey stone floor, brown
   bridge, dark arches). Objects still use the old glossy procedural drawing until the obj_*.png files exist.
+
+## Update 2026-10-16 (OpenRouter assets)
+- All 19 habitat/object assets are now in terrarium/art/. The remaining 16 were generated with scripts/asset_gen_openrouter.py
+  (OpenRouter, google/gemini-3.1-flash-image, key ~/.openrouter_api_key) for about $1.15 in total, using the same verbatim
+  prompts and refs. Magenta was keyed with ImageMagick (fuzz 30%, alpha erode+blur, despill), then trimmed and resized to
+  <=1024 px. Provenance, including raw and processed sha256 and the postprocess recipe, is in terrarium/art/provenance.jsonl.
+- Fix: back props and front props skip ramps (a duplicate puddle had appeared on ramp_nest_main / ramp_main_alcove).
+- Harness frames are now not bit-identical across runs, only in frames that contain the creature (1-67 px AE of 1M).
+  Frames without the creature are identical. TODO: find the source (likely sub-pixel creature placement over textured
+  ground); if it is benign, compare with a small AE tolerance.
+- Remaining visual issues (reviewer):
+  - The creature is still the pink front-facing plush. Next: cut-out rig from creature_v2.
+  - The arch openings have hard edges.
+  - The pillar on the main floor stands in front of the lower-mid ramp.
+  - Objects are about 25% smaller than in the concept art.

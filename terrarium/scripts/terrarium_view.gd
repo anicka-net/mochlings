@@ -853,8 +853,10 @@ func _draw_layered_habitat() -> void:
 	])
 	draw_polygon(light_screen_pts, light_cols)
 
-	# 5. Back props (behind masses)
+	# 5. Back props (behind masses) — walkable flats only, never ramps.
 	for surf in surfaces:
+		if bool(surf.get("is_ramp", false)):
+			continue
 		var zid: String = str(surf.get("zone_id", ""))
 		var xs: float = float(surf.get("x_start", 0.0))
 		var xe: float = float(surf.get("x_end", 0.0))
@@ -992,6 +994,8 @@ func _draw_layered_habitat() -> void:
 		_draw_nest_hollow(nest_center, nest_radius)
 
 	for surf in surfaces:
+		if bool(surf.get("is_ramp", false)):
+			continue
 		var zid: String = str(surf.get("zone_id", ""))
 		var xs: float = float(surf.get("x_start", 0.0))
 		var xe: float = float(surf.get("x_end", 0.0))
