@@ -12,8 +12,8 @@ from mochi.experiments.terrarium_dialogue import evaluate
 from mochi.experiments.terrarium_sentence_probe import ridge,digest
 from mochi.experiments.terrarium_repair import write_json
 
-PLAN=Path('research/tasks/fusion-probe-20261016.json')
-ROOT=Path('runs/fusion-probe-20261016')
+PLAN=Path('research/tasks/fusion-probe-20261016-v2.json')
+ROOT=Path('runs/fusion-probe-20261016-v2')
 CLASSES=['empty','hungry','priority','sleepy']
 
 
@@ -26,8 +26,9 @@ def previous_label(kind):
 def representations(brain,h,f,u):
     word=brain.speech_utterance_conditioner(u)
     world=brain.speech_readout_conditioner(f)+brain.speech_body_conditioner[2](brain.speech_body_features(f[...,:4]))
-    pre=brain.speech_readout[0](h)+world+word
+    pre=brain.speech_readout[0](h)+(world+word)
     z=brain.speech_readout[1](pre)
+    assert torch.equal(z,gated.cal.latent(brain,h,f,u))
     module=brain.speech_readout
     return {'previous_words':u[...,512:],
             'previous_projection':F.linear(u[...,512:],brain.speech_utterance_conditioner.weight[:,512:]),
