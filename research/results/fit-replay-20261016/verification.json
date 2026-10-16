@@ -1,0 +1,41 @@
+{
+  "selection_reconstructed_from_all_saved_predictions": true,
+  "all_raw_replies_and_grades_recounted": true,
+  "clean_loader_repeat_counts": {
+    "baseline": 7,
+    "control_full": 7,
+    "novel_full": 7,
+    "novel_small": 7
+  },
+  "summaries": {
+    "control_full": {
+      "selected": 54,
+      "semantic_harms": 5,
+      "semantic_rescues": 2,
+      "lost_exact_fits": 5,
+      "gained_exact_fits": 3,
+      "lost_fit_semantic_harms": 5,
+      "lost_fit_still_semantically_correct": 0
+    },
+    "novel_full": {
+      "selected": 54,
+      "semantic_harms": 26,
+      "semantic_rescues": 2,
+      "lost_exact_fits": 27,
+      "gained_exact_fits": 3,
+      "lost_fit_semantic_harms": 26,
+      "lost_fit_still_semantically_correct": 1
+    },
+    "novel_small": {
+      "selected": 54,
+      "semantic_harms": 2,
+      "semantic_rescues": 0,
+      "lost_exact_fits": 2,
+      "gained_exact_fits": 1,
+      "lost_fit_semantic_harms": 2,
+      "lost_fit_still_semantically_correct": 0
+    }
+  },
+  "all_86000_87000_scoring_skipped": true,
+  "reserved_hash_unchanged": true
+}
