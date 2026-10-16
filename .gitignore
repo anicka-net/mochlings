@@ -38,6 +38,7 @@ artifacts/
 *.log
 *.jsonl
 !tests/**/*.jsonl
+!art/**
 data/
 *_comparison.json
 !research/results/**

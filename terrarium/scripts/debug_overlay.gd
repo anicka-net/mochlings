@@ -7,6 +7,7 @@ signal overlay_toggled(is_active: bool)
 
 var is_visible_overlay: bool = false
 var _anim_time: float = 0.0
+var _last_state: Dictionary = {}
 
 @onready var lbl_model: Label = $VBox/ModelInfoLabel
 @onready var lbl_latency: Label = $VBox/LatencyLabel
@@ -128,9 +129,12 @@ func toggle_overlay() -> void:
 	is_visible_overlay = not is_visible_overlay
 	visible = is_visible_overlay
 	overlay_toggled.emit(is_visible_overlay)
+	if visible and not _last_state.is_empty():
+		update_telemetry(_last_state)
 
 
 func update_telemetry(state: Dictionary) -> void:
+	_last_state = state
 	if not visible:
 		return
 
