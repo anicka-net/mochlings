@@ -1,0 +1,26 @@
+{
+  "raw": {
+    "initial_logits_exact": 1024,
+    "original_replies_exact": 15,
+    "all_state_roundtrip_exact": true,
+    "protected_tensors": 54,
+    "ordinary_loader_rejected": true,
+    "features_shape": [
+      75175,
+      192
+    ],
+    "features_sha256": "1c897816355e7e4eb757f292a7cb6b8fb23f28d3d35e9188095a7b991381dc3d"
+  },
+  "learned": {
+    "initial_logits_exact": 1024,
+    "original_replies_exact": 15,
+    "all_state_roundtrip_exact": true,
+    "protected_tensors": 54,
+    "ordinary_loader_rejected": true,
+    "features_shape": [
+      75175,
+      192
+    ],
+    "features_sha256": "35b352df294b827a9686e27417ed12877480f14ec30f5da81f83913d7349917b"
+  }
+}
