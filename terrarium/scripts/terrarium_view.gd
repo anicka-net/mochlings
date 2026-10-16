@@ -131,12 +131,19 @@ const COLOR_ENT_YELLOW := Color("#E9C46A")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var vp_w := get_viewport_rect().size.x
 	shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
 	shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
 	if input_telemetry_label:
 		input_telemetry_label.visible = false
 	_update_debug_hud()
+
+	var fg: Node2D = load("res://scripts/foreground_layer.gd").new()
+	fg.name = "ForegroundLayer"
+	fg.z_index = 1
+	add_child(fg)
 
 
 func set_science_mode(active: bool) -> void:
@@ -249,6 +256,9 @@ func _process(delta: float) -> void:
 		mochling_node.scale = Vector2.ONE * (meter_to_pixels / 58.0)
 
 	queue_redraw()
+	var fg: Node2D = get_node_or_null("ForegroundLayer") as Node2D
+	if fg:
+		fg.queue_redraw()
 
 
 func toggle_input_telemetry() -> void:
@@ -637,6 +647,72 @@ func _update_debug_hud() -> void:
 	]
 
 
+var _art_cache: Dictionary = {}
+
+
+func _art(name: String) -> Texture2D:
+	# TODO(export): switch to imported resources when an export preset exists.
+	if _art_cache.has(name):
+		return _art_cache[name]
+	var res_path := "res://art/" + name
+	var global_path := ProjectSettings.globalize_path(res_path)
+	if not FileAccess.file_exists(res_path) and not FileAccess.file_exists(global_path):
+		_art_cache[name] = null
+		return null
+	var img := Image.load_from_file(global_path)
+	if img == null:
+		_art_cache[name] = null
+		return null
+	var tex := ImageTexture.create_from_image(img)
+	_art_cache[name] = tex
+	return tex
+
+
+func _tex_poly(sim_pts: PackedVector2Array, tex_name: String, tile_m: float, modulate: Color, fallback: Color) -> void:
+	var screen_pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var tile_scale := maxf(0.001, tile_m)
+	for p in sim_pts:
+		screen_pts.append(sim_to_screen(p))
+		uvs.append(p / tile_scale)
+	var tex := _art(tex_name)
+	if tex != null:
+		draw_colored_polygon(screen_pts, modulate, uvs, tex)
+	else:
+		draw_colored_polygon(screen_pts, fallback)
+
+
+func _sprite(tex_name: String, sim_rect: Rect2, modulate := Color.WHITE, region_frac := Rect2(0, 0, 1, 1)) -> void:
+	var tex := _art(tex_name)
+	if tex == null:
+		return
+	var screen_pos := sim_to_screen(sim_rect.position)
+	var screen_size := sim_rect.size * meter_to_pixels
+	var screen_rect := Rect2(screen_pos, screen_size)
+	var tex_sz := tex.get_size()
+	var src_rect := Rect2(
+		region_frac.position.x * tex_sz.x,
+		region_frac.position.y * tex_sz.y,
+		region_frac.size.x * tex_sz.x,
+		region_frac.size.y * tex_sz.y
+	)
+	draw_texture_rect_region(tex, screen_rect, src_rect, modulate)
+
+
+func _get_surface_material(zone_id: String) -> Dictionary:
+	match zone_id:
+		"nest_nook":
+			return {"tex": "tex_earth.png", "fallback": Color("#3B2E22")}
+		"main_floor", "alcove", "garden":
+			return {"tex": "tex_stone_floor.png", "fallback": Color("#4A4B45")}
+		"nursery", "lookout":
+			return {"tex": "tex_wood.png", "fallback": Color("#5A4030")}
+		"bridge":
+			return {"tex": "tex_root.png", "fallback": Color("#4A3A28")}
+		_:
+			return {"tex": "tex_earth.png", "fallback": Color("#3B2E22")}
+
+
 func _draw() -> void:
 	if habitat_profile == "layered_habitat":
 		_draw_layered_habitat()
@@ -696,61 +772,229 @@ func _draw_flat_habitat() -> void:
 
 
 func _draw_layered_habitat() -> void:
-	var habitat_w := world_bounds.x * meter_to_pixels
-	var habitat_h := world_bounds.y * meter_to_pixels
+	var W: float = world_bounds.x
+	var H: float = world_bounds.y
+	var surfaces: Array = topology_data.get("surfaces", [])
 
-	# 1. Terrarium Enclosure Frame & Wall
-	var wall_top_left := _sim_to_screen(Vector2(0.0, 0.0))
-	var wall_rect := Rect2(wall_top_left, Vector2(habitat_w, habitat_h))
-	
-	# Atmosphere backdrop: warm greenhouse slate/sage
-	draw_rect(wall_rect, Color("#1E2420"), true)
+	# 1. Deep backdrop with parallax
+	var world_screen_rect := Rect2(sim_to_screen(Vector2.ZERO), Vector2(W * meter_to_pixels, H * meter_to_pixels))
+	var tex_backdrop := _art("backdrop_deep.png")
+	if tex_backdrop != null:
+		var tex_sz := tex_backdrop.get_size()
+		var scale_to_tex := Vector2(
+			tex_sz.x / maxf(1.0, world_screen_rect.size.x),
+			tex_sz.y / maxf(1.0, world_screen_rect.size.y)
+		)
+		var offset := Vector2(camera_scroll_x, camera_scroll_y) * 0.35 * scale_to_tex
+		draw_texture_rect_region(tex_backdrop, world_screen_rect, Rect2(offset, tex_sz), Color(0.55, 0.58, 0.55))
+	else:
+		draw_rect(world_screen_rect, Color("#1A1F1C"), true)
 
-	# 2. Zone Backdrop Paneling
-	# Nest Nook (x: 0.5 - 7.0, y: 10.0 - 13.5): warm cedar paneling
-	var nest_rect := Rect2(_sim_to_screen(Vector2(0.5, 9.8)), Vector2(6.5 * meter_to_pixels, 3.8 * meter_to_pixels))
-	draw_rect(nest_rect, Color("#2C2218"), true)
-	draw_rect(nest_rect, Color("#4A3728"), false, 2.0)
+	# 2. Back wall
+	var world_poly := PackedVector2Array([
+		Vector2.ZERO,
+		Vector2(W, 0),
+		Vector2(W, H),
+		Vector2(0, H),
+	])
+	_tex_poly(world_poly, "tex_stone_wall.png", 3.0, Color(0.50, 0.52, 0.48), Color("#2A2D28"))
 
-	# Common Floor (x: 7.0 - 25.0, y: 10.0 - 13.5): stone brick wall
-	var main_wall := Rect2(_sim_to_screen(Vector2(7.0, 10.0)), Vector2(18.0 * meter_to_pixels, 3.8 * meter_to_pixels))
-	draw_rect(main_wall, Color("#222923"), true)
+	# 3. Openings into the deep backdrop (topology-derived)
+	for surf in surfaces:
+		var is_ramp: bool = bool(surf.get("is_ramp", false))
+		var xs: float = float(surf.get("x_start", 0.0))
+		var xe: float = float(surf.get("x_end", 0.0))
+		var ys: float = float(surf.get("y_start", 0.0))
+		var ye: float = float(surf.get("y_end", 0.0))
+		var surf_len := xe - xs
+		if not is_ramp and surf_len >= 8.0:
+			var cx := (xs + xe) * 0.5
+			var arch_w := minf(4.0, 0.35 * surf_len)
+			var arch_r := arch_w * 0.5
+			var y_bot := ys - 0.2
+			var top_y := maxf(0.3, y_bot - 2.6)
+			var y_arc_center := top_y + arch_r
+			var arch_pts := PackedVector2Array()
+			arch_pts.append(Vector2(cx - arch_r, y_bot))
+			if y_arc_center < y_bot:
+				arch_pts.append(Vector2(cx - arch_r, y_arc_center))
+			var arc_count := 16
+			for i in range(arc_count):
+				var ang := PI - float(i) * PI / float(arc_count - 1)
+				arch_pts.append(Vector2(cx + cos(ang) * arch_r, y_arc_center - sin(ang) * arch_r))
+			if y_arc_center < y_bot:
+				arch_pts.append(Vector2(cx + arch_r, y_bot))
 
-	# Quiet Alcove (x: 25.0 - 35.5, y: 10.0 - 13.5): granite boulder shade
-	var alcove_wall := Rect2(_sim_to_screen(Vector2(25.0, 9.8)), Vector2(10.5 * meter_to_pixels, 3.8 * meter_to_pixels))
-	draw_rect(alcove_wall, Color("#1A2022"), true)
+			_tex_poly(arch_pts, "backdrop_deep.png", 12.0, Color(0.62, 0.66, 0.62), Color("#1A1F1C"))
 
-	# Greenhouse Terrace (x: 14.0 - 32.0, y: 1.5 - 5.5): sunlit glass canopy
-	var garden_wall := Rect2(_sim_to_screen(Vector2(14.0, 1.2)), Vector2(18.0 * meter_to_pixels, 4.5 * meter_to_pixels))
-	draw_rect(garden_wall, Color(0.25, 0.38, 0.28, 0.20), true)
+			var screen_arch := PackedVector2Array()
+			for ap in arch_pts:
+				screen_arch.append(sim_to_screen(ap))
+			screen_arch.append(screen_arch[0])
+			draw_polyline(screen_arch, Color(0.10, 0.10, 0.09, 0.6), 3.0)
 
-	# 3. Physical Walkable Surfaces & Ledges (Stratified Dollhouse Contours)
-	# Level 0 Surfaces (y = 12.2 - 12.5)
-	_draw_surface_ledge(Vector2(1.0, 12.2), Vector2(6.0, 12.2), Color("#6B4F3A"), "surf_nest")
-	_draw_transition_ramp(Vector2(6.0, 12.2), Vector2(7.0, 12.5), Color("#5E5547"))
-	_draw_surface_ledge(Vector2(7.0, 12.5), Vector2(25.0, 12.5), Color("#525B53"), "surf_main")
-	_draw_transition_ramp(Vector2(25.0, 12.5), Vector2(26.0, 12.2), Color("#4D554E"))
-	_draw_surface_ledge(Vector2(26.0, 12.2), Vector2(35.0, 12.2), Color("#474F49"), "surf_alcove")
+	# 4. Baked light
+	var light_screen_pts := PackedVector2Array([
+		sim_to_screen(Vector2.ZERO),
+		sim_to_screen(Vector2(W, 0)),
+		sim_to_screen(Vector2(W, H)),
+		sim_to_screen(Vector2(0, H)),
+	])
+	var light_cols := PackedColorArray([
+		Color(1.0, 0.86, 0.6, 0.04),
+		Color(1.0, 0.86, 0.6, 0.16),
+		Color(0.0, 0.0, 0.0, 0.25),
+		Color(0.0, 0.0, 0.0, 0.25),
+	])
+	draw_polygon(light_screen_pts, light_cols)
 
-	# Level 1 Surfaces (y = 7.6 - 8.0)
-	_draw_surface_ledge(Vector2(2.0, 8.0), Vector2(12.0, 8.0), Color("#8C6239"), "surf_nursery")
-	_draw_transition_ramp(Vector2(12.0, 8.0), Vector2(13.0, 7.6), Color("#8C5E32"))
-	_draw_bridge_ledge(Vector2(13.0, 7.6), Vector2(25.0, 7.6))
+	# 5. Back props (behind masses)
+	for surf in surfaces:
+		var zid: String = str(surf.get("zone_id", ""))
+		var xs: float = float(surf.get("x_start", 0.0))
+		var xe: float = float(surf.get("x_end", 0.0))
+		var ys: float = float(surf.get("y_start", 0.0))
+		if zid == "garden":
+			var glass_w := maxf(0.0, (xe - 0.5) - (xs + 0.5))
+			var glass_rect := Rect2(xs + 0.5, ys - 2.8, glass_w, 2.8)
+			_sprite("prop_glass.png", glass_rect, Color(0.85, 0.9, 0.85, 0.9))
+		elif zid == "alcove":
+			var pillar_rect := Rect2((xe - 2.0) - 0.55, ys - 3.6, 1.1, 3.6)
+			_sprite("prop_pillar.png", pillar_rect)
 
-	# Level 2 Surfaces (y = 3.5 - 4.0)
-	_draw_surface_ledge(Vector2(3.0, 4.0), Vector2(13.0, 4.0), Color("#7A593F"), "surf_lookout")
-	_draw_garden_terrace(Vector2(14.0, 3.5), Vector2(31.0, 3.5))
+	var lamp_rect := Rect2(0.8 * W - 0.8, 0.0, 1.6, 2.0)
+	_sprite("prop_lamp.png", lamp_rect)
 
-	# 4. Connecting Ramps
-	_draw_wooden_ramp(Vector2(16.5, 12.5), Vector2(11.5, 8.0))
-	_draw_stone_ramp(Vector2(24.5, 7.6), Vector2(29.0, 12.2))
-	_draw_wooden_ramp(Vector2(20.0, 7.6), Vector2(25.5, 3.5))
-	_draw_wooden_ramp(Vector2(2.5, 8.0), Vector2(5.5, 4.0))
+	# 6. Masses (per surface)
+	for surf in surfaces:
+		var is_ramp: bool = bool(surf.get("is_ramp", false))
+		var level: int = int(surf.get("level", 0))
+		var zid: String = str(surf.get("zone_id", ""))
+		var xs: float = float(surf.get("x_start", 0.0))
+		var xe: float = float(surf.get("x_end", 0.0))
+		var ys: float = float(surf.get("y_start", 0.0))
+		var ye: float = float(surf.get("y_end", 0.0))
+		var mat := _get_surface_material(zid)
 
-	# 5. Sheltered Nest Nook Hollow
-	_draw_nest_hollow(nest_center, nest_radius)
+		if not is_ramp and level == 0:
+			# a) level 0 non-ramp
+			var top_band := PackedVector2Array([
+				Vector2(xs, ys),
+				Vector2(xe, ye),
+				Vector2(xe, ye + 0.45),
+				Vector2(xs, ys + 0.45),
+			])
+			_tex_poly(top_band, mat.tex, 1.5, Color.WHITE, mat.fallback)
 
-	# 6. Entities in Habitat
+			var earth_pts := PackedVector2Array([
+				Vector2(xs, ys + 0.45),
+				Vector2(xe, ye + 0.45),
+				Vector2(xe, H),
+				Vector2(xs, H),
+			])
+			_tex_poly(earth_pts, "tex_earth.png", 2.0, Color(0.8, 0.8, 0.8), Color("#3B2E22"))
+
+		elif not is_ramp and level >= 1:
+			# b) level >= 1 non-ramp
+			var sx_start := 0.0 if xs <= 3.5 else xs
+			var sx_end := W if xe >= W - 3.5 else xe
+			var slab_bottom_y := ys + 0.6
+			var slab_pts := PackedVector2Array([
+				Vector2(sx_start, ys),
+				Vector2(sx_end, ye),
+				Vector2(sx_end, slab_bottom_y),
+				Vector2(sx_start, slab_bottom_y),
+			])
+			_tex_poly(slab_pts, mat.tex, 1.5, Color.WHITE, mat.fallback)
+
+			# Under slab: hanging-roots
+			var roots_rect := Rect2(sx_start, slab_bottom_y - 0.05, sx_end - sx_start, 0.6)
+			_sprite("prop_roots.png", roots_rect)
+
+			# Support pillar if zone_id != "bridge" and slab does not touch side wall
+			if zid != "bridge":
+				if sx_start > 0.0:
+					var target_y_left := H
+					for other in surfaces:
+						if not other.get("is_ramp", false):
+							var oxs: float = float(other.get("x_start", 0.0))
+							var oxe: float = float(other.get("x_end", 0.0))
+							var oys: float = float(other.get("y_start", 0.0))
+							if oxs <= sx_start and sx_start <= oxe and oys > slab_bottom_y:
+								target_y_left = minf(target_y_left, oys)
+					if target_y_left > slab_bottom_y:
+						var pil_rect_l := Rect2(sx_start - 0.275, slab_bottom_y, 0.55, target_y_left - slab_bottom_y)
+						_sprite("prop_pillar.png", pil_rect_l)
+
+				if sx_end < W:
+					var target_y_right := H
+					for other in surfaces:
+						if not other.get("is_ramp", false):
+							var oxs: float = float(other.get("x_start", 0.0))
+							var oxe: float = float(other.get("x_end", 0.0))
+							var oys: float = float(other.get("y_start", 0.0))
+							if oxs <= sx_end and sx_end <= oxe and oys > slab_bottom_y:
+								target_y_right = minf(target_y_right, oys)
+					if target_y_right > slab_bottom_y:
+						var pil_rect_r := Rect2(sx_end - 0.275, slab_bottom_y, 0.55, target_y_right - slab_bottom_y)
+						_sprite("prop_pillar.png", pil_rect_r)
+
+			draw_line(sim_to_screen(Vector2(sx_start, slab_bottom_y)), sim_to_screen(Vector2(sx_end, slab_bottom_y)), Color(0.0, 0.0, 0.0, 0.45), 2.0)
+
+		elif is_ramp:
+			# c) ramps
+			# TODO(phase2): root-stair dressing.
+			var ramp_tex := "tex_root.png" if (zid == "bridge" or zid == "lookout") else "tex_earth.png"
+			var ramp_fallback := Color("#4A3A28") if (zid == "bridge" or zid == "lookout") else Color("#3B2E22")
+			var ramp_pts := PackedVector2Array([
+				Vector2(xs, ys),
+				Vector2(xe, ye),
+				Vector2(xe, ye + 0.4),
+				Vector2(xs, ys + 0.4),
+			])
+			_tex_poly(ramp_pts, ramp_tex, 1.5, Color.WHITE, ramp_fallback)
+
+		# d) moss strip on every surface (including ramps)
+		var moss_pts := PackedVector2Array([
+			sim_to_screen(Vector2(xs, ys - 0.22)),
+			sim_to_screen(Vector2(xe, ye - 0.22)),
+			sim_to_screen(Vector2(xe, ye + 0.06)),
+			sim_to_screen(Vector2(xs, ys + 0.06)),
+		])
+		var moss_uvs := PackedVector2Array([
+			Vector2(xs * 0.5, 0),
+			Vector2(xe * 0.5, 0),
+			Vector2(xe * 0.5, 1),
+			Vector2(xs * 0.5, 1),
+		])
+		var tex_moss := _art("strip_moss.png")
+		if tex_moss != null:
+			draw_colored_polygon(moss_pts, Color(0.9, 0.95, 0.9), moss_uvs, tex_moss)
+
+	# 7. Front props on surfaces
+	var nest_w := 2.0 * nest_radius * 0.85
+	var nest_h := 0.75
+	var nest_rect := Rect2(nest_center.x - nest_w * 0.5, nest_center.y + 0.08 - nest_h, nest_w, nest_h)
+	if _art("prop_nest.png") != null:
+		_sprite("prop_nest.png", nest_rect)
+	else:
+		_draw_nest_hollow(nest_center, nest_radius)
+
+	for surf in surfaces:
+		var zid: String = str(surf.get("zone_id", ""))
+		var xs: float = float(surf.get("x_start", 0.0))
+		var xe: float = float(surf.get("x_end", 0.0))
+		var ys: float = float(surf.get("y_start", 0.0))
+		if zid == "nursery":
+			var pots_cx := xs + 0.25 * (xe - xs)
+			var pots_rect := Rect2(pots_cx - 1.2, ys - 0.8, 2.4, 0.8)
+			_sprite("prop_pots.png", pots_rect)
+		elif zid == "main_floor":
+			var puddle_cx := xs + 0.62 * (xe - xs)
+			var puddle_rect := Rect2(puddle_cx - 1.5, ys + 0.05 - 0.35, 3.0, 0.35)
+			_sprite("prop_puddle.png", puddle_rect)
+
+	# Entities
 	for ent in entities_data:
 		_draw_entity(ent)
 
@@ -782,158 +1026,6 @@ func _draw_nest_hollow(center_sim: Vector2, radius_m: float) -> void:
 	for i in range(7):
 		var x0 := p.x - half_w * 0.8 + float(i) * (half_w * 1.6 / 6.0)
 		draw_line(Vector2(x0, p.y - h * 0.30), Vector2(x0 + half_w * 0.18, p.y - h * 0.05), Color("#8A744E"), 1.5)
-
-
-func _draw_surface_ledge(start_sim: Vector2, end_sim: Vector2, col: Color, _s_id: String) -> void:
-	var p1 := _sim_to_screen(start_sim)
-	var p2 := _sim_to_screen(end_sim)
-	var ledge_thickness := 15.0
-
-	# 1. Soft Drop Shadow under shelf/ledge
-	draw_line(p1 + Vector2(0, ledge_thickness + 3), p2 + Vector2(0, ledge_thickness + 3), Color(0, 0, 0, 0.38), 5.0)
-
-	# 2. Main stratified shelf cross-section
-	var poly := PackedVector2Array([
-		p1,
-		p2,
-		p2 + Vector2(0, ledge_thickness),
-		p1 + Vector2(0, ledge_thickness),
-	])
-	draw_colored_polygon(poly, col)
-
-	# Substrate soil/grain stratification lines
-	var mid_y := p1.y + ledge_thickness * 0.55
-	draw_line(Vector2(p1.x + 2, mid_y), Vector2(p2.x - 2, mid_y), col.darkened(0.25), 1.5)
-
-	# 3. Lush Top Moss/Felt Layer with rounded contour caps
-	var moss_col := Color("#40916C") if col.g > col.r else col.lightened(0.25)
-	draw_line(p1, p2, moss_col, 3.5)
-	draw_circle(p1, 2.0, moss_col)
-	draw_circle(p2, 2.0, moss_col)
-
-	# 4. Bottom Bevel shadow
-	draw_line(p1 + Vector2(0, ledge_thickness), p2 + Vector2(0, ledge_thickness), col.darkened(0.45), 2.2)
-
-	# 5. Shelf support brackets underneath with carved wooden pegs
-	var span := p2.x - p1.x
-	var num_brackets: int = maxi(2, int(span / 180.0))
-	for b in range(num_brackets + 1):
-		var bx := p1.x + b * (span / float(num_brackets))
-		var by := p1.y + ledge_thickness
-		var bracket_poly := PackedVector2Array([
-			Vector2(bx - 5, by),
-			Vector2(bx + 5, by),
-			Vector2(bx - 2, by + 18),
-		])
-		draw_colored_polygon(bracket_poly, col.darkened(0.35))
-		draw_circle(Vector2(bx, by + 4), 2.2, Color("#E9C46A").darkened(0.2))
-
-
-func _draw_transition_ramp(start_sim: Vector2, end_sim: Vector2, col: Color) -> void:
-	var p1 := _sim_to_screen(start_sim)
-	var p2 := _sim_to_screen(end_sim)
-	var ledge_thickness := 15.0
-
-	draw_line(p1 + Vector2(0, ledge_thickness + 3), p2 + Vector2(0, ledge_thickness + 3), Color(0, 0, 0, 0.35), 4.0)
-
-	var poly := PackedVector2Array([
-		p1,
-		p2,
-		p2 + Vector2(0, ledge_thickness),
-		p1 + Vector2(0, ledge_thickness),
-	])
-	draw_colored_polygon(poly, col)
-	draw_line(p1, p2, col.lightened(0.35), 2.5)
-	draw_line(p1 + Vector2(0, ledge_thickness), p2 + Vector2(0, ledge_thickness), col.darkened(0.4), 2.0)
-
-
-func _draw_bridge_ledge(start_sim: Vector2, end_sim: Vector2) -> void:
-	var p1 := _sim_to_screen(start_sim)
-	var p2 := _sim_to_screen(end_sim)
-	var col := Color("#8B5A2B")
-
-	var span := p2.x - p1.x
-	var posts := 4
-	for i in range(posts + 1):
-		var px := p1.x + i * (span / float(posts))
-		draw_line(Vector2(px, p1.y + 12), Vector2(px, p1.y + 240), Color("#3E2723"), 6.0)
-
-	var poly := PackedVector2Array([
-		p1,
-		p2,
-		p2 + Vector2(0, 12),
-		p1 + Vector2(0, 12),
-	])
-	draw_colored_polygon(poly, col)
-	draw_line(p1, p2, col.lightened(0.3), 2.0)
-
-	draw_line(p1 + Vector2(0, -14), p2 + Vector2(0, -14), Color("#D4A373"), 2.0)
-	for i in range(posts + 1):
-		var px := p1.x + i * (span / float(posts))
-		draw_line(Vector2(px, p1.y + 2), Vector2(px, p1.y - 14), Color("#5C4033"), 3.0)
-
-
-func _draw_garden_terrace(start_sim: Vector2, end_sim: Vector2) -> void:
-	var p1 := _sim_to_screen(start_sim)
-	var p2 := _sim_to_screen(end_sim)
-	var col := Color("#4F6352")
-
-	var poly := PackedVector2Array([
-		p1,
-		p2,
-		p2 + Vector2(0, 16),
-		p1 + Vector2(0, 16),
-	])
-	draw_colored_polygon(poly, col)
-	draw_line(p1, p2, Color("#74A87A"), 2.5)
-
-	var span := p2.x - p1.x
-	var planters := 5
-	for i in range(planters):
-		var pl_x := p1.x + 40.0 + i * (span / float(planters))
-		var box := Rect2(Vector2(pl_x - 18, p1.y - 12), Vector2(36, 12))
-		draw_rect(box, Color("#BC6C25"), true)
-		draw_rect(box, Color("#8C4A15"), false, 1.5)
-		draw_circle(Vector2(pl_x - 8, p1.y - 16), 11.0, Color("#2D6A4F"))
-		draw_circle(Vector2(pl_x + 8, p1.y - 16), 11.0, Color("#40916C"))
-		draw_circle(Vector2(pl_x, p1.y - 20), 12.0, Color("#52B788"))
-
-
-func _draw_wooden_ramp(start_sim: Vector2, end_sim: Vector2) -> void:
-	var p1 := _sim_to_screen(start_sim)
-	var p2 := _sim_to_screen(end_sim)
-	var ramp_col := Color("#7F5539")
-
-	var normal := (p2 - p1).normalized().orthogonal() * 10.0
-	var poly := PackedVector2Array([
-		p1,
-		p2,
-		p2 + normal,
-		p1 + normal,
-	])
-	draw_colored_polygon(poly, ramp_col)
-	draw_line(p1, p2, ramp_col.lightened(0.3), 2.5)
-
-	var steps := 8
-	for s in range(1, steps):
-		var sp := p1.lerp(p2, s / float(steps))
-		draw_line(sp, sp + normal, ramp_col.darkened(0.3), 2.0)
-
-
-func _draw_stone_ramp(start_sim: Vector2, end_sim: Vector2) -> void:
-	var p1 := _sim_to_screen(start_sim)
-	var p2 := _sim_to_screen(end_sim)
-	var stone_col := Color("#5A655C")
-
-	var normal := (p2 - p1).normalized().orthogonal() * 12.0
-	var poly := PackedVector2Array([
-		p1,
-		p2,
-		p2 + normal,
-		p1 + normal,
-	])
-	draw_colored_polygon(poly, stone_col)
-	draw_line(p1, p2, stone_col.lightened(0.35), 2.5)
 
 
 func _draw_shelf() -> void:
@@ -973,6 +1065,28 @@ func _draw_shelf() -> void:
 
 
 func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, size: float) -> void:
+	var col_idx := 0
+	if color_name == "blue":
+		col_idx = 1
+	elif color_name == "green":
+		col_idx = 2
+	elif color_name == "yellow":
+		col_idx = 3
+
+	var tex := _art("obj_" + shape + ".png")
+	if tex != null:
+		var tex_w := float(tex.get_width())
+		var tex_h := float(tex.get_height())
+		var col_w := tex_w * 0.25
+		var aspect := col_w / maxf(1.0, tex_h)
+		var spr_h := size * 2.0
+		var spr_w := spr_h * aspect
+		var spr_rect := Rect2(pos.x - spr_w * 0.5, pos.y - spr_h * 0.5, spr_w, spr_h)
+		draw_circle(pos + Vector2(0, size * 0.4), size * 0.7, Color(0, 0, 0, 0.3))
+		var src_rect := Rect2(float(col_idx) * col_w, 0.0, col_w, tex_h)
+		draw_texture_rect_region(tex, spr_rect, src_rect)
+		return
+
 	var col := COLOR_ENT_RED
 	if color_name == "blue":
 		col = COLOR_ENT_BLUE
@@ -1002,33 +1116,65 @@ func _draw_entity(ent: Dictionary) -> void:
 	var screen_pos := _sim_to_screen(sim_pos)
 	var shape: String = str(ent.get("shape", "circle"))
 	var color_name: String = str(ent.get("color", "red"))
-	var size: float = float(ent.get("size", 0.5)) * meter_to_pixels * 0.85
+	var ent_size: float = float(ent.get("size", 0.5))
 
-	var col := COLOR_ENT_RED
+	var col_idx := 0
 	if color_name == "blue":
-		col = COLOR_ENT_BLUE
+		col_idx = 1
 	elif color_name == "green":
-		col = COLOR_ENT_GREEN
+		col_idx = 2
 	elif color_name == "yellow":
-		col = COLOR_ENT_YELLOW
+		col_idx = 3
 
-	# Anchored surface drop shadow
-	_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
+	var tex := _art("obj_" + shape + ".png")
+	if tex != null:
+		var tex_w := float(tex.get_width())
+		var tex_h := float(tex.get_height())
+		var col_w := tex_w * 0.25
+		var aspect := col_w / maxf(1.0, tex_h)
+		var spr_h := ent_size * meter_to_pixels * 1.5
+		var spr_w := spr_h * aspect
 
-	if eid == pointed_entity_id:
-		_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+		var base_pos := Vector2(screen_pos.x, screen_pos.y + 2.0)
+		var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h, spr_w, spr_h)
 
-	if eid == held_entity_id:
-		_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+		# Contact shadow: flat ellipse under the base (rx = 0.45*sprite width, ry = 3 px, Color(0,0,0,0.35))
+		_draw_ellipse(base_pos, 0.45 * spr_w, 3.0, Color(0.0, 0.0, 0.0, 0.35))
 
-	if shape == "circle":
-		_draw_glossy_berry(screen_pos, size, col)
-	elif shape == "square":
-		_draw_wooden_block(screen_pos, size, col)
-	elif shape == "triangle":
-		_draw_herb_sprig(screen_pos, size, col)
-	elif shape == "star":
-		_draw_sparkle_star(screen_pos, size, col)
+		# Ground marks for pointed/held at base of sprite
+		if eid == pointed_entity_id:
+			_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+		if eid == held_entity_id:
+			_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+
+		var src_rect := Rect2(float(col_idx) * col_w, 0.0, col_w, tex_h)
+		draw_texture_rect_region(tex, spr_rect, src_rect)
+	else:
+		var size: float = ent_size * meter_to_pixels * 0.85
+		var col := COLOR_ENT_RED
+		if color_name == "blue":
+			col = COLOR_ENT_BLUE
+		elif color_name == "green":
+			col = COLOR_ENT_GREEN
+		elif color_name == "yellow":
+			col = COLOR_ENT_YELLOW
+
+		_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
+
+		if eid == pointed_entity_id:
+			_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+
+		if eid == held_entity_id:
+			_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+
+		if shape == "circle":
+			_draw_glossy_berry(screen_pos, size, col)
+		elif shape == "square":
+			_draw_wooden_block(screen_pos, size, col)
+		elif shape == "triangle":
+			_draw_herb_sprig(screen_pos, size, col)
+		elif shape == "star":
+			_draw_sparkle_star(screen_pos, size, col)
 
 
 func _draw_glossy_berry(pos: Vector2, size: float, col: Color) -> void:
