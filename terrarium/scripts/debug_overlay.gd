@@ -1,8 +1,12 @@
 extends PanelContainer
 
 # Science and cognitive telemetry inspection overlay
+# Retro-tactile CRT & frosted-glass scanner aesthetic with liquid pill meters
+
+signal overlay_toggled(is_active: bool)
 
 var is_visible_overlay: bool = false
+var _anim_time: float = 0.0
 
 @onready var lbl_model: Label = $VBox/ModelInfoLabel
 @onready var lbl_latency: Label = $VBox/LatencyLabel
@@ -16,6 +20,102 @@ var is_visible_overlay: bool = false
 
 func _ready() -> void:
 	visible = is_visible_overlay
+	_setup_crt_frosted_styles()
+
+
+func _setup_crt_frosted_styles() -> void:
+	# 1. Frosted Glass / Retro CRT scanner container style
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.06, 0.09, 0.11, 0.92) # translucent dark frosted glass
+	panel_style.border_color = Color("#2A9D8F")           # retro phosphor cyan border
+	panel_style.border_width_left = 2
+	panel_style.border_width_top = 2
+	panel_style.border_width_right = 2
+	panel_style.border_width_bottom = 2
+	panel_style.corner_radius_top_left = 12
+	panel_style.corner_radius_top_right = 12
+	panel_style.corner_radius_bottom_left = 12
+	panel_style.corner_radius_bottom_right = 12
+	panel_style.shadow_color = Color(0, 0, 0, 0.45)
+	panel_style.shadow_size = 12
+	panel_style.content_margin_left = 16
+	panel_style.content_margin_top = 14
+	panel_style.content_margin_right = 16
+	panel_style.content_margin_bottom = 14
+	add_theme_stylebox_override("panel", panel_style)
+
+	# 2. Organic liquid pill meters
+	_style_liquid_meter(bar_energy, Color("#F4A261"))    # Warm honey
+	_style_liquid_meter(bar_hunger, Color("#E63946"))    # Soft strawberry
+	_style_liquid_meter(bar_fatigue, Color("#7209B7"))   # Lavender twilight
+	_style_liquid_meter(bar_curiosity, Color("#2A9D8F")) # Mint green
+
+
+func _style_liquid_meter(bar: ProgressBar, liquid_color: Color) -> void:
+	if not bar:
+		return
+	bar.custom_minimum_size = Vector2(110, 16)
+	bar.show_percentage = false
+
+	# Background pill track with dark inset depth
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.03, 0.05, 0.06, 0.85)
+	bg.border_color = Color(0.18, 0.28, 0.26, 0.7)
+	bg.border_width_left = 1
+	bg.border_width_top = 1
+	bg.border_width_right = 1
+	bg.border_width_bottom = 1
+	bg.corner_radius_top_left = 8
+	bg.corner_radius_top_right = 8
+	bg.corner_radius_bottom_left = 8
+	bg.corner_radius_bottom_right = 8
+	bar.add_theme_stylebox_override("background", bg)
+
+	# Liquid fill
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = liquid_color
+	fill.corner_radius_top_left = 8
+	fill.corner_radius_top_right = 8
+	fill.corner_radius_bottom_left = 8
+	fill.corner_radius_bottom_right = 8
+	bar.add_theme_stylebox_override("fill", fill)
+
+
+func _process(delta: float) -> void:
+	if visible:
+		_anim_time += delta
+		queue_redraw()
+
+
+func _draw() -> void:
+	if not visible:
+		return
+
+	var panel_size := size
+
+	# Subtle retro CRT horizontal scanlines
+	for y in range(8, int(panel_size.y) - 8, 4):
+		draw_line(
+			Vector2(6, y),
+			Vector2(panel_size.x - 6, y),
+			Color(0.16, 0.61, 0.56, 0.05),
+			1.0
+		)
+
+	# Frosted glass specular sheen curve (top-left gloss arc)
+	var sheen_pts := PackedVector2Array([
+		Vector2(12, 12),
+		Vector2(panel_size.x * 0.45, 12),
+		Vector2(panel_size.x * 0.25, 34),
+		Vector2(12, 34),
+	])
+	draw_colored_polygon(sheen_pts, Color(1.0, 1.0, 1.0, 0.04))
+
+	# Phosphor power indicator dot (top-right)
+	var led_pos := Vector2(panel_size.x - 22, 22)
+	var pulse := sin(_anim_time * 3.5) * 0.2 + 0.8
+	draw_circle(led_pos, 4.0 * pulse, Color(0.16, 0.61, 0.56, 0.35))
+	draw_circle(led_pos, 2.2, Color("#2A9D8F"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -27,6 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func toggle_overlay() -> void:
 	is_visible_overlay = not is_visible_overlay
 	visible = is_visible_overlay
+	overlay_toggled.emit(is_visible_overlay)
 
 
 func update_telemetry(state: Dictionary) -> void:
@@ -36,7 +137,7 @@ func update_telemetry(state: Dictionary) -> void:
 	var moch: Dictionary = state.get("mochling", {})
 	var dbg = state.get("debug_telemetry")
 
-	# Physiology
+	# Physiology liquid meters
 	if moch.has("body"):
 		var b: Dictionary = moch["body"]
 		if bar_energy: bar_energy.value = float(b.get("energy", 0.0)) * 100.0
@@ -81,7 +182,6 @@ func update_telemetry(state: Dictionary) -> void:
 			var post_p: Dictionary = dbg.get("post_mask_verb_probs", {})
 			var mask: Dictionary = dbg.get("valid_verb_mask", {})
 
-			# Derive verb list from backend telemetry keys if available, else standard vocabulary
 			var verbs: Array = post_p.keys()
 			if verbs.is_empty():
 				verbs = ["look", "approach", "retreat", "eat", "wait"]

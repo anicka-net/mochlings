@@ -23,6 +23,12 @@ func _ready() -> void:
 	ui_controller.toggle_debug_requested.connect(_on_toggle_debug)
 	ui_controller.toggle_memory_requested.connect(_on_toggle_memory)
 
+	if debug_overlay and debug_overlay.has_signal("overlay_toggled"):
+		debug_overlay.overlay_toggled.connect(func(active: bool):
+			if terrarium_view and terrarium_view.has_method("set_science_mode"):
+				terrarium_view.set_science_mode(active)
+		)
+
 	# Terrarium interaction signals
 	terrarium_view.command_requested.connect(_send_command)
 
@@ -57,6 +63,8 @@ func _on_network_connected() -> void:
 func _on_network_disconnected() -> void:
 	ui_controller.set_connection_status(false)
 	terrarium_view.clear_local_interactions()
+	if terrarium_view.has_method("reset_presentation_sync"):
+		terrarium_view.reset_presentation_sync()
 
 
 func _on_world_state_updated(state: Dictionary) -> void:
