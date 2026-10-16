@@ -29,7 +29,7 @@ with torch.no_grad():
     ties={str(eps):int((active&(gap<=eps)).sum()) for eps in p['tie_tolerances']}
     probes=[]
     for h in p['steps']:
-        plus=float(objective(theta+h*direction));minus=float(objective(theta-h*direction));base=float(value)
+        plus=float(objective(theta+h*direction));minus=float(objective(theta-h*direction));base=float(value.detach())
         probes.append({'step':h,'positive_objective':plus,'negative_objective':minus,'positive_direction_rate':(plus-base)/h,'negative_direction_rate':(minus-base)/h})
 result={'protocol_sha256':sha256_file(plan_path),'objective':float(value.detach()),'gradient_inf':float(gradient.abs().max()),'gradient_l2':float(gradient.norm()),'expected_smooth_positive_rate':-float(gradient.norm()),'expected_smooth_negative_rate':float(gradient.norm()),'active_penalty_tokens':int(active.sum()),'active_rival_ties':ties,'minimum_active_rival_gap':float(gap[active].min()),'probes':probes,'no_candidate_or_optimizer_state_written':True,'scope':p['scope']}
 Path(__file__).with_name('result.json').write_text(json.dumps(result,indent=2)+'\n');print(result,flush=True)
