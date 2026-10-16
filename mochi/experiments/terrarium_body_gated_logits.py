@@ -13,8 +13,8 @@ from mochi.experiments.terrarium_body_contrasts import response_indices,fit
 from mochi.experiments.terrarium_dialogue import evaluate,metrics
 from mochi.experiments.terrarium_repair import write_json
 
-PLAN=Path('research/tasks/body-gated-logits-plan-20261016.json')
-ROOT=Path('runs/body-gated-logits-20261016')
+PLAN=Path('research/tasks/body-gated-logits-plan-20261016-v2.json')
+ROOT=Path('runs/body-gated-logits-20261016-v2')
 BASE=Path('runs/logit-calibration-20261015')
 
 
