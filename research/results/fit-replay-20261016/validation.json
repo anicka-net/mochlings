@@ -1,0 +1,26 @@
+{
+  "initial_full_suite": {
+    "passed": 456,
+    "failed": 1,
+    "xfailed": 4,
+    "seconds": 108.25,
+    "failure": "tests/terrarium/test_mcp_caretaker.py::test_real_cpu_backend_through_mcp_stdio: second spectator initialize request timed out at 15s during concurrent training-cache recount",
+    "raw_log_sha256": "40ec702b0a89d8438c52e175584ae57c5a47b5bd071423f7fd6ebc46135a6e5b"
+  },
+  "isolated_mcp_recheck": {
+    "passed": 1,
+    "seconds": 28.66,
+    "source_changes": false
+  },
+  "focused_fit_classification_test": {
+    "passed": 1,
+    "seconds": 9.55
+  },
+  "final_sequential_full_suite": {
+    "passed": 457,
+    "xfailed": 4,
+    "failed": 0,
+    "seconds": 64.8,
+    "concurrent_owned_experiment_jobs": 0
+  }
+}

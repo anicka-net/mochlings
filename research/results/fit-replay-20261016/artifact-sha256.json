@@ -1,0 +1,16 @@
+{
+  "runs/fit-replay-20261016/baseline-contrast-predictions.pt": "7b6591178fa6c9be8127eda33873dbcddd080730ad905642a639e1a985fab1ed",
+  "runs/fit-replay-20261016/baseline-rehearsal-predictions.pt": "c45e74881ef6d2ed6fa83b6d635cad2b7a465ddc34c8e872eab5e2549729fea1",
+  "runs/fit-replay-20261016/baseline-replay.json": "7a401bf1bc8204c5ee46bd8d3dc56573be9ed4b7d4ed50b28710ab72d2fd7476",
+  "runs/fit-replay-20261016/control_full-contrast-predictions.pt": "d6313ff040691ec09ff8dbf8fc6c55a0ca526ca8e4917efd17662d74b4c951ac",
+  "runs/fit-replay-20261016/control_full-rehearsal-predictions.pt": "327673be4501ec8bdc3df7877c4e4375f64b3f70b751bb1daa78a637e1460569",
+  "runs/fit-replay-20261016/control_full-replay.json": "7f30789ac4499c661285f0227865e65a63c03bd18cb00adef8d5c516edd66d1a",
+  "runs/fit-replay-20261016/novel_full-contrast-predictions.pt": "f75a868cc80c48c5581d8f17382e30200c5c9d0a0195834161a65c00ab901765",
+  "runs/fit-replay-20261016/novel_full-rehearsal-predictions.pt": "223ab7f5514f637e96ebebf3ecefcb8b0f9d8250dce52f5e93a042dc94fafbf0",
+  "runs/fit-replay-20261016/novel_full-replay.json": "5ffc0823ea6d43f2ccf09c23efb988919a0992b62f942b69a3393890a6062bfe",
+  "runs/fit-replay-20261016/novel_small-contrast-predictions.pt": "1b16577c88cd379f5085d35ea7d3d67f52e5e729e4adf9f1e5329c497b053905",
+  "runs/fit-replay-20261016/novel_small-rehearsal-predictions.pt": "a525fbd236256995250302d36ff5620198f682e3758ad56936dfb5683e3a8ac5",
+  "runs/fit-replay-20261016/novel_small-replay.json": "860bc8343f3d2f4db9d4695d8822d36ec32b8208c051c1bdd11b19db686350ac",
+  "runs/fit-replay-20261016/selection.json": "e62f587594fdc8404901adb746fc841af3447009c3ebb0218e2cd3d6378addfc",
+  "runs/fit-replay-20261016/summary.json": "9996311da5f5575418d6ea9b13f01443b41b3e3744514f895590e66de6a0ca45"
+}

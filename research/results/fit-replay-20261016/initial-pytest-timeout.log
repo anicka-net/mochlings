@@ -1,0 +1,102 @@
+........................................................................ [ 15%]
+.............................F.......................................... [ 31%]
+........................................................................ [ 46%]
+........................................................................ [ 62%]
+xxxx.................................................................... [ 78%]
+........................................................................ [ 93%]
+.............................                                            [100%]
+=================================== FAILURES ===================================
+___________________ test_real_cpu_backend_through_mcp_stdio ____________________
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/anicka/playground/mochlings/tests/terrarium/test_mcp_caretaker.py", line 343, in test_real_cpu_backend_through_mcp_stdio
+  |     asyncio.run(exercise())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/lib64/python3.13/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/lib64/python3.13/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/lib64/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/home/anicka/playground/mochlings/tests/terrarium/test_mcp_caretaker.py", line 290, in exercise
+  |     async with stdio_client(parameters) as (read, write):
+  |                ~~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/lib64/python3.13/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/stdio.py", line 201, in stdio_client
+  |     async with anyio.create_task_group() as tg:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/stdio.py", line 205, in stdio_client
+    |     yield read_stream, write_stream
+    |   File "/home/anicka/playground/mochlings/tests/terrarium/test_mcp_caretaker.py", line 291, in exercise
+    |     async with ClientSession(read, write, read_timeout_seconds=15) as client:
+    |                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    |         "unhandled errors in a TaskGroup", self._exceptions
+    |     ) from None
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Exception Group Traceback (most recent call last):
+      |   File "/home/anicka/playground/mochlings/tests/terrarium/test_mcp_caretaker.py", line 334, in exercise
+      |     async with stdio_client(parameters) as (spectator_read, spectator_write):
+      |                ~~~~~~~~~~~~^^^^^^^^^^^^
+      |   File "/usr/lib64/python3.13/contextlib.py", line 235, in __aexit__
+      |     await self.gen.athrow(value)
+      |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/stdio.py", line 201, in stdio_client
+      |     async with anyio.create_task_group() as tg:
+      |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+      |     raise BaseExceptionGroup(
+      |         "unhandled errors in a TaskGroup", self._exceptions
+      |     ) from None
+      | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+      +-+---------------- 1 ----------------
+        | Exception Group Traceback (most recent call last):
+        |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/stdio.py", line 205, in stdio_client
+        |     yield read_stream, write_stream
+        |   File "/home/anicka/playground/mochlings/tests/terrarium/test_mcp_caretaker.py", line 335, in exercise
+        |     async with ClientSession(spectator_read, spectator_write, read_timeout_seconds=15) as spectator:
+        |                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/session.py", line 514, in __aexit__
+        |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+        |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+        |     raise BaseExceptionGroup(
+        |         "unhandled errors in a TaskGroup", self._exceptions
+        |     ) from None
+        | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+        +-+---------------- 1 ----------------
+          | Traceback (most recent call last):
+          |   File "/home/anicka/playground/mochlings/tests/terrarium/test_mcp_caretaker.py", line 336, in exercise
+          |     await spectator.initialize()
+          |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/session.py", line 654, in initialize
+          |     result = await self.send_request(
+          |              ^^^^^^^^^^^^^^^^^^^^^^^^
+          |     ...<9 lines>...
+          |     )
+          |     ^
+          |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/client/session.py", line 586, in send_request
+          |     raw = await self._dispatcher.send_raw_request(method, data.get("params"), opts)
+          |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          |   File "/home/anicka/playground/mochlings/.venv/lib64/python3.13/site-packages/mcp/shared/jsonrpc_dispatcher.py", line 442, in send_raw_request
+          |     raise MCPError(code=REQUEST_TIMEOUT, message=f"Request {method!r} timed out") from None
+          | mcp.shared.exceptions.MCPError: Request 'initialize' timed out
+          +------------------------------------
+----------------------------- Captured stderr call -----------------------------
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 7641.91it/s]
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_mcp_caretaker.py::test_real_cpu_backend_through_mcp_stdio
+1 failed, 456 passed, 4 xfailed in 108.25s (0:01:48)
