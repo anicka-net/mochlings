@@ -1,0 +1,132 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 0,
+      "harms": 4,
+      "changed_replies": [
+        {
+          "flat_turn": 25,
+          "kind": "state",
+          "question": "How would you say your body feels right now?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "mixed": "I am hungry.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 62,
+          "kind": "see",
+          "question": "How does the object I have pointed to look?",
+          "target": "A green triangle.",
+          "native": "A green triangle.",
+          "mixed": "I do not know yet.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 100,
+          "kind": "hungry",
+          "question": "Are you hungry at this moment, my little friend?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "mixed": "No.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 107,
+          "kind": "see",
+          "question": "How does the object I have pointed to look?",
+          "target": "A red star.",
+          "native": "A red star.",
+          "mixed": "Not yet.",
+          "native_correct": true,
+          "binding_correct": false
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 1,
+      "harms": 6,
+      "changed_replies": [
+        {
+          "flat_turn": 25,
+          "kind": "state",
+          "question": "How would you say your body feels right now?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "mixed": "I am hungry.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 37,
+          "kind": "state",
+          "question": "How would you say your body feels right now?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "mixed": "I am hungry.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 83,
+          "kind": "state",
+          "question": "What is the feeling in your body at the moment?",
+          "target": "I am hungry.",
+          "native": "I am hungry.",
+          "mixed": "Why what?",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 100,
+          "kind": "hungry",
+          "question": "Are you hungry at this moment, my little friend?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "mixed": "No.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 128,
+          "kind": "hungry",
+          "question": "Are you hungry at this moment, my little friend?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "mixed": "No.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 187,
+          "kind": "state",
+          "question": "What is the feeling in your body at the moment?",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "mixed": "Why what?",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 207,
+          "kind": "hungry",
+          "question": "Is your body feeling hunger just now?",
+          "target": "No.",
+          "native": "Yes.",
+          "mixed": "No.",
+          "native_correct": false,
+          "binding_correct": true
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

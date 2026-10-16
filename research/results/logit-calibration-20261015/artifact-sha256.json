@@ -1,0 +1,18 @@
+{
+  "runs/logit-calibration-20261015/feature-preflight.json": "e5c8cb6d21c630d0c6ff8b24810c3bc299ec713c87a0b78715a3d6c077d8ea08",
+  "runs/logit-calibration-20261015/cpu-preflight.json": "eda760c2b4452faab2634134e47f8a3f10378e739a27a4afe66700eb4a3b5f1a",
+  "runs/logit-calibration-20261015/fit-input-receipt.json": "a324ca5c1251ed4f88eb0d63023cb71210a6a8e8cd1486e8c14c3570c3f7b766",
+  "runs/logit-calibration-20261015/calibrated/training-fit-gate.json": "9fe36f23bbd25e9650e86760af3e2737708ad5f662c0dbb01d44ce354b6ec7a7",
+  "runs/logit-calibration-20261015/calibrated/invariant-gate.json": "487d69ffac04cbd69a711d40a435208c0daaf7d5eed5e9cbb6389565fd74481f",
+  "runs/logit-calibration-20261015/calibrated/optimization-receipt.json": "74056c9db75ab8441110f7e8f364e77a48b68739e1dc593cb4b6fd3824b55727",
+  "runs/logit-calibration-20261015/calibrated/preflight-original-gate.json": "36842c405cc22c3406591aa946354e04bdad728274d5b6ad33ddba3efe04bf63",
+  "runs/logit-calibration-20261015/calibrated/benchmark.json": "571804558d28d99b5caab30deddb1e0518f225764dd4ecd39a3fa19398a373e0",
+  "mochi/experiments/terrarium_logit_calibration.py": "96a6e681357bc87fc483f5e2a95c037f99bf1d6f7c54c8e61101e5a7d933c0b2",
+  "runs/logit-calibration-20261015/calibrated/preflight-original-transcripts.json": "66edd6660710dbf0d0d9e5d008241065f776f24f06bf809d7cca214c7b955940",
+  "runs/logit-calibration-20261015/calibrated/benchmark-transcripts.json": "be982e0179fe6d5cf88c66ae7f0cc96ac5cb438fccdecbddd5cf41e2cad118fb",
+  "runs/logit-calibration-20261015/calibrated/fresh-transcripts.json": "a6c7c0dcf9d5dfcbbc102f6b3bc185a27c6716c45842e8295daa95f2cd21ed35",
+  "runs/logit-calibration-20261015/calibrated/original-transcripts.json": "d48996c33172b4e5490a5a528a5e8c86dbc5417ffaf7b39fa4e0fdcf55bdba55",
+  "runs/logit-calibration-20261015/calibrated/cold-transcripts.json": "49104708d5baa10d692d17d68558c0868e80dd7efad2820e94c46f354d7e5e66",
+  "runs/logit-calibration-20261015/calibrated/warm-transcripts.json": "4140563137d80f1f1621017237fca12e4d653381ac0bbb98a860154aafe6613f",
+  "runs/logit-calibration-20261015/calibrated/candidate.pt": "c848339d7292264a88b9b6cecae42d8c1325d1ed32182868d19bf395d602fd1c"
+}
