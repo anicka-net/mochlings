@@ -1,7 +1,7 @@
 # Phase 1 concept briefs
 
-Status: **briefs written, generation not yet run** — the Gemini image API on this key returned
-HTTP 429 (free-tier image quota = 0) on 2026-10-15. Re-run when quota/billing allows:
+Status: **round v1 generated 2026-10-16** via the agy CLI `generate_image` tool (see `REVIEW_v1.md`).
+The direct Gemini API key returned HTTP 429 (free-tier image quota = 0); with quota, `scripts/concept_gen.py` can be used instead:
 
 ```bash
 .venv/bin/python scripts/concept_gen.py --model gemini-3-pro-image \
