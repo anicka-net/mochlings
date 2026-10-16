@@ -130,7 +130,7 @@
     "runs/body-gated-logits-20261016-v2/learned-features.pt": "35b352df294b827a9686e27417ed12877480f14ec30f5da81f83913d7349917b",
     "runs/body-gated-logits-20261016-v2/learned-initial.pt": "b8f70bfcdc1ef0620e5ebf42f0bfd32e1c001960f3c4a817b521cde114981f40",
     "runs/body-gated-logits-20261016-v2/cpu-preflight.json": "371b52c44e22956488763e433207636dafbc3b0c9ff3b9635f776d59e1d6709c",
-    "mochi/experiments/terrarium_language_coverage.py": "87d395d3bebccf1de2dfe8a2fd2f98ae295259bf1f4a2e1961234dd5056dade3",
+    "mochi/experiments/terrarium_language_coverage.py": "886b21924e399e627abb6fff1f40b2e2a4d0aa9f16e47b4541ff30796b2136a0",
     "mochi/terrarium/session.py": "8559db6f759ca06359992bbcb200be2bc6ac5ddbd299238da0aeb39608049431"
   },
   "source_sha256": "059fec2312a87a76bb13bdea5af6892367726aea7c38b97ff9b7104291815a51",
@@ -362,7 +362,7 @@
       "Which activity is your present preference?",
       "What activity would suit your current needs?",
       "Tell me the activity you prefer at this instant.",
-      "What is your preferred activity right now?"
+      "Name your currently preferred activity."
     ],
     "state": [
       "Please report your present bodily condition.",
@@ -381,5 +381,5 @@
   "minimum_added_fit": 487,
   "new_mass": 0.1,
   "selection_seed": 20261016,
-  "language_coverage_source_sha256": "87d395d3bebccf1de2dfe8a2fd2f98ae295259bf1f4a2e1961234dd5056dade3"
+  "language_coverage_source_sha256": "886b21924e399e627abb6fff1f40b2e2a4d0aa9f16e47b4541ff30796b2136a0"
 }
