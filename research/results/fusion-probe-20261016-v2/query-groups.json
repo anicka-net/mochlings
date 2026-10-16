@@ -1,0 +1,69 @@
+{
+  "groups": {
+    "Which activity does your body most need now?": {
+      "total": 6,
+      "why_correct": 4,
+      "previous_reply_correct": 6,
+      "probe_previous_words": 6,
+      "probe_previous_projection": 6,
+      "probe_joint_tanh": 4
+    },
+    "Are you feeling a need for sleep right now?": {
+      "total": 3,
+      "why_correct": 3,
+      "previous_reply_correct": 3,
+      "probe_previous_words": 3,
+      "probe_previous_projection": 3,
+      "probe_joint_tanh": 3
+    },
+    "Is your hunger high at this moment?": {
+      "total": 3,
+      "why_correct": 3,
+      "previous_reply_correct": 3,
+      "probe_previous_words": 3,
+      "probe_previous_projection": 3,
+      "probe_joint_tanh": 0
+    },
+    "Which activity would best meet your needs at this moment?": {
+      "total": 5,
+      "why_correct": 5,
+      "previous_reply_correct": 4,
+      "probe_previous_words": 5,
+      "probe_previous_projection": 5,
+      "probe_joint_tanh": 4
+    },
+    "Is your fatigue high at this moment?": {
+      "total": 5,
+      "why_correct": 0,
+      "previous_reply_correct": 2,
+      "probe_previous_words": 5,
+      "probe_previous_projection": 0,
+      "probe_joint_tanh": 1
+    },
+    "Are you feeling a need for food right now?": {
+      "total": 5,
+      "why_correct": 4,
+      "previous_reply_correct": 5,
+      "probe_previous_words": 5,
+      "probe_previous_projection": 5,
+      "probe_joint_tanh": 4
+    },
+    "Describe how your body feels at this moment.": {
+      "total": 1,
+      "why_correct": 0,
+      "previous_reply_correct": 1,
+      "probe_previous_words": 1,
+      "probe_previous_projection": 1,
+      "probe_joint_tanh": 1
+    },
+    "Tell me your current bodily condition, Mochling.": {
+      "total": 4,
+      "why_correct": 3,
+      "previous_reply_correct": 4,
+      "probe_previous_words": 4,
+      "probe_previous_projection": 4,
+      "probe_joint_tanh": 2
+    }
+  },
+  "scope": "Retrospective descriptive grouping on consumed32Whycontexts; classifier errors and actual replies can dissociate, no causal attribution."
+}
