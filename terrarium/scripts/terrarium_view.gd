@@ -668,13 +668,18 @@ func _art(name: String) -> Texture2D:
 	return tex
 
 
+# Horizontal-to-vertical aspect of non-square tileable textures, so world-anchored UVs keep the painted proportions.
+const TEX_ASPECT := {"tex_wood.png": 1.8, "tex_root.png": 2.0}
+
+
 func _tex_poly(sim_pts: PackedVector2Array, tex_name: String, tile_m: float, modulate: Color, fallback: Color) -> void:
 	var screen_pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var tile_scale := maxf(0.001, tile_m)
 	for p in sim_pts:
 		screen_pts.append(sim_to_screen(p))
-		uvs.append(p / tile_scale)
+		var aspect: float = float(TEX_ASPECT.get(tex_name, 1.0))
+		uvs.append(Vector2(p.x / (tile_scale * aspect), p.y / tile_scale))
 	var tex := _art(tex_name)
 	if tex != null:
 		draw_colored_polygon(screen_pts, modulate, uvs, tex)
@@ -797,7 +802,7 @@ func _draw_layered_habitat() -> void:
 		Vector2(W, H),
 		Vector2(0, H),
 	])
-	_tex_poly(world_poly, "tex_stone_wall.png", 3.0, Color(0.50, 0.52, 0.48), Color("#2A2D28"))
+	_tex_poly(world_poly, "tex_stone_wall.png", 6.0, Color(0.36, 0.38, 0.35), Color("#2A2D28"))
 
 	# 3. Openings into the deep backdrop (topology-derived)
 	for surf in surfaces:
@@ -866,6 +871,10 @@ func _draw_layered_habitat() -> void:
 	_sprite("prop_lamp.png", lamp_rect)
 
 	# 6. Masses (per surface)
+	var ground_y_min := H
+	for g in surfaces:
+		if int(g.get("level", 0)) == 0 and not bool(g.get("is_ramp", false)):
+			ground_y_min = minf(ground_y_min, float(g.get("y_start", H)))
 	for surf in surfaces:
 		var is_ramp: bool = bool(surf.get("is_ramp", false))
 		var level: int = int(surf.get("level", 0))
@@ -876,21 +885,23 @@ func _draw_layered_habitat() -> void:
 		var ye: float = float(surf.get("y_end", 0.0))
 		var mat := _get_surface_material(zid)
 
-		if not is_ramp and level == 0:
-			# a) level 0 non-ramp
+		if level == 0 and (not is_ramp or minf(ys, ye) >= ground_y_min - 0.5):
+			# a) level 0 ground (incl. short ground-level ramps): one continuous mass, carved to the side walls.
+			var gx0 := 0.0 if xs <= 3.5 else xs
+			var gx1 := W if xe >= W - 3.5 else xe
 			var top_band := PackedVector2Array([
-				Vector2(xs, ys),
-				Vector2(xe, ye),
-				Vector2(xe, ye + 0.45),
-				Vector2(xs, ys + 0.45),
+				Vector2(gx0, ys),
+				Vector2(gx1, ye),
+				Vector2(gx1, ye + 0.45),
+				Vector2(gx0, ys + 0.45),
 			])
 			_tex_poly(top_band, mat.tex, 1.5, Color.WHITE, mat.fallback)
 
 			var earth_pts := PackedVector2Array([
-				Vector2(xs, ys + 0.45),
-				Vector2(xe, ye + 0.45),
-				Vector2(xe, H),
-				Vector2(xs, H),
+				Vector2(gx0, ys + 0.45),
+				Vector2(gx1, ye + 0.45),
+				Vector2(gx1, H),
+				Vector2(gx0, H),
 			])
 			_tex_poly(earth_pts, "tex_earth.png", 2.0, Color(0.8, 0.8, 0.8), Color("#3B2E22"))
 
@@ -942,15 +953,15 @@ func _draw_layered_habitat() -> void:
 			draw_line(sim_to_screen(Vector2(sx_start, slab_bottom_y)), sim_to_screen(Vector2(sx_end, slab_bottom_y)), Color(0.0, 0.0, 0.0, 0.45), 2.0)
 
 		elif is_ramp:
-			# c) ramps
+			# c) ramps between levels
 			# TODO(phase2): root-stair dressing.
 			var ramp_tex := "tex_root.png" if (zid == "bridge" or zid == "lookout") else "tex_earth.png"
 			var ramp_fallback := Color("#4A3A28") if (zid == "bridge" or zid == "lookout") else Color("#3B2E22")
 			var ramp_pts := PackedVector2Array([
 				Vector2(xs, ys),
 				Vector2(xe, ye),
-				Vector2(xe, ye + 0.4),
-				Vector2(xs, ys + 0.4),
+				Vector2(xe, ye + 0.55),
+				Vector2(xs, ys + 0.55),
 			])
 			_tex_poly(ramp_pts, ramp_tex, 1.5, Color.WHITE, ramp_fallback)
 
