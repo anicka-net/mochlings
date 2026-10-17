@@ -1,30 +1,14 @@
-from copy import deepcopy
 import pytest
-from mochi.experiments.terrarium_why_coverage import pair
+from mochi.experiments.terrarium_why_coverage import match_prefixes
 
 
-class Tokenizer:
-    def encode(self,text,**kwargs): return list(text.encode('ascii'))
-    def decode(self,ids,**kwargs): return bytes(ids).decode('ascii')
-
-
-def row():
-    text='Caretaker: Sleepy?\nMochi: No.\nCaretaker: Why?\nMochi:'
-    return {'question':'Why?','previous_question':'Sleepy?','text':text,'text_ids':list(text.encode()),
-            'target':'I am not sleepy.','observation':{'fatigue':.2},'memories':[]}
-
-
-def test_same_new_why_words_need_different_replies_only_when_history_available():
-    source=row();saved=deepcopy(source)
-    cold,warm=pair(source,'Explain that reply?',Tokenizer(),256)
-    assert cold['question']==warm['question']=='Explain that reply?'
-    assert cold['previous_question']=='' and warm['previous_question']=='Sleepy?'
-    assert cold['history_tokens']==0 and warm['history_tokens']>0
-    assert cold['target']=='Why what?' and warm['target']==source['target']
-    assert cold['observation']==warm['observation']==source['observation']
-    assert cold['memories']==warm['memories']==source['memories']
-    assert cold['text']=='Caretaker: Explain that reply?\nMochi:'
-    assert warm['text'].startswith(source['text'].split('Caretaker: Why?')[0])
-    assert source==saved
-    with pytest.raises(ValueError,match='preceding history'):
-        pair(source,'Explain that reply?',Tokenizer(),50)
+def test_matches_joint_group_with_deterministic_reuse_and_rejects_missing_group():
+    def row(seed,kind,target,kept):return {'seed':seed,'prefix_index':1,'previous_kind':kind,'why_target':target,'included':kept}
+    records=[row(1,'a','x',True),row(2,'b','y',True),row(3,'a','x',False),row(4,'a','x',False),row(5,'b','y',False)]
+    pairs=match_prefixes(records,7)
+    assert pairs==match_prefixes(list(reversed(records)),7)
+    assert len(pairs)==3
+    for missing,eligible in pairs:
+        assert not missing['included'] and eligible['included']
+        assert (missing['previous_kind'],missing['why_target'])==(eligible['previous_kind'],eligible['why_target'])
+    with pytest.raises(ValueError):match_prefixes([row(1,'a','x',False)],7)

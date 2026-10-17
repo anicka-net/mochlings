@@ -1,0 +1,2306 @@
+[
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 3561,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 3391,
+    "group": [
+      "hungry",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8392,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8384,
+    "group": [
+      "hungry",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8252,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 558,
+    "group": [
+      "hungry",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8370,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8362,
+    "group": [
+      "hungry",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8140,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8132,
+    "group": [
+      "need",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8375,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8498,
+    "group": [
+      "need",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 4656,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 4655,
+    "group": [
+      "need",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 458,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 3643,
+    "group": [
+      "need",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8098,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8108,
+    "group": [
+      "sleepy",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8211,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 2127,
+    "group": [
+      "sleepy",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 1470,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8347,
+    "group": [
+      "sleepy",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 2629,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 7885,
+    "group": [
+      "sleepy",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8112,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8292,
+    "group": [
+      "state",
+      false,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8519,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8230,
+    "group": [
+      "state",
+      false,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8196,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8553,
+    "group": [
+      "state",
+      true,
+      false
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8453,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Please account for the reply you just made."
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Tell me the cause of that last response."
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Which reason supports what you just answered?"
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Explain your earlier statement to me."
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "What prompted that response from you?"
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Could you justify your preceding reply?"
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Give me an explanation of your preceding answer."
+  },
+  {
+    "source_index": 8325,
+    "group": [
+      "state",
+      true,
+      true
+    ],
+    "new_question": "Why did you choose those words in reply?"
+  }
+]
