@@ -489,7 +489,6 @@
   ],
   "experiment_input_sha256": {
     "research/tasks/nonlinear-words-plan-20261015.json": "29b430cdcf71914b3063fe19bac27be261c04d0e41114750a11aba97ca5af498",
-    "mochi/experiments/terrarium_why_coverage.py": "ea5c894f5ac544265a595d0ed90d5e88787eefe4053982fa053b230e97af4b23",
     "research/tasks/retention-conditioning-20261016.json": "1c684f411ec8db66484d763e1c0cc796539acf579d82064e38988afdfd6191dc",
     "research/tasks/history-path-plan-20261012.json": "36f8176bdcd71a6f01ec4d5d50d2314d2f24f05e8eb5c0ad45ab01f570da41e1",
     "mochi/experiments/terrarium_language_coverage.py": "886b21924e399e627abb6fff1f40b2e2a4d0aa9f16e47b4541ff30796b2136a0",
@@ -596,6 +595,14 @@
     "research/tasks/recent-history-plan-20261014.json": "3e8d2ccf36db3f8fa39362f8394eb7db14356f75bc6b7626f818cf1ffec543ff",
     "research/tasks/soft-retention-plan-20261014.json": "aa12d439c295998c63a2c9989f970279c8d196b5046af283dc918dac63d79e49",
     "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
-    "tests/test_why_coverage.py": "f792090b2e90afca918b85ad7dd3c1ef16ae7ec51743087d025786d45c0d8250"
+    "mochi/experiments/terrarium_why_coverage.py": "363aae791ac7b219f3d85518ca797441e6d1678ca87947306d2c79d43dda08c2",
+    "mochi/experiments/terrarium_why_history_coverage.py": "ea5c894f5ac544265a595d0ed90d5e88787eefe4053982fa053b230e97af4b23",
+    "tests/test_why_coverage.py": "66a7a099500a4f8f41423378ed1633a89d8b95b37ef4d0257fa50c0d4d9f0edd",
+    "tests/test_why_history_coverage.py": "6d29182ab994b6b5509a8b78ab9c0353c88aad6648bdd1d8b1935f2cdd9f7a8f"
+  },
+  "preparation_correction": {
+    "preparation_commit": "7184297",
+    "preparation_protocol_sha256": "dbfcc48234f7d688e5938beb8d0f19008edcc5573d5ddb2087432715b3c3d18f",
+    "reason": "Existing20261014 module/test filename collision caught at commit review. Original source/test restored byte-exact; new driver/test moved to distinct why_history_coverage names. Prepared data kept; driver bytes and data recipe unchanged. No fitting or scoring before correction."
   }
 }
