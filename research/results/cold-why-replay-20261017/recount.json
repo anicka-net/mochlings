@@ -1,0 +1,41 @@
+{
+  "all_216_attempts_accounted_for": true,
+  "all_input_files_unchanged": true,
+  "arms": {
+    "baseline": {
+      "original_correct": 24,
+      "by_familiar_phrase": {
+        "Explain the basis of your last answer.": {
+          "correct": 32,
+          "rescues": 8,
+          "harms": 0
+        },
+        "What explains the reply you just gave?": {
+          "correct": 32,
+          "rescues": 8,
+          "harms": 0
+        }
+      },
+      "accepted_and_rejected_archive_controls_present": true,
+      "corrupted_input_digest_rejected": true
+    },
+    "retained": {
+      "original_correct": 8,
+      "by_familiar_phrase": {
+        "Explain the basis of your last answer.": {
+          "correct": 32,
+          "rescues": 24,
+          "harms": 0
+        },
+        "What explains the reply you just gave?": {
+          "correct": 32,
+          "rescues": 24,
+          "harms": 0
+        }
+      },
+      "accepted_and_rejected_archive_controls_present": true,
+      "corrupted_input_digest_rejected": true
+    }
+  },
+  "claim_boundary": "Wording-only local replay, not a generalization result or model fix."
+}

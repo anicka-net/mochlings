@@ -1,0 +1,72 @@
+{
+  "protocol_sha256": "96dfa3d59d99b33d4daf84063432ccc067a5d9f136d10825f59f1855f448e4eb",
+  "all_original_archive_outputs_exact": true,
+  "direct_token_ids_and_input_digests_verified": true,
+  "clean_loader_repeats_exact": true,
+  "reserved_hash_unchanged": true,
+  "parameter_receipts": [
+    {
+      "phase": "original",
+      "arm": "baseline",
+      "calls": 32,
+      "all_parameter_digest": "83becd6a12ef5c3842277c99e2a627736cec7dfe0040d46f4c58940932359807",
+      "parameters_unchanged": true
+    },
+    {
+      "phase": "original",
+      "arm": "retained",
+      "calls": 32,
+      "all_parameter_digest": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b",
+      "parameters_unchanged": true
+    },
+    {
+      "phase": "familiar",
+      "arm": "baseline",
+      "calls": 64,
+      "all_parameter_digest": "83becd6a12ef5c3842277c99e2a627736cec7dfe0040d46f4c58940932359807",
+      "parameters_unchanged": true
+    },
+    {
+      "phase": "familiar",
+      "arm": "retained",
+      "calls": 64,
+      "all_parameter_digest": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b",
+      "parameters_unchanged": true
+    },
+    {
+      "phase": "repeat",
+      "arm": "baseline",
+      "calls": 12,
+      "all_parameter_digest": "83becd6a12ef5c3842277c99e2a627736cec7dfe0040d46f4c58940932359807",
+      "parameters_unchanged": true
+    },
+    {
+      "phase": "repeat",
+      "arm": "retained",
+      "calls": 12,
+      "all_parameter_digest": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b",
+      "parameters_unchanged": true
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "original_correct": 24,
+      "familiar_correct": {
+        "Explain the basis of your last answer.": 32,
+        "What explains the reply you just gave?": 32
+      },
+      "repeated_cases": 4
+    },
+    "retained": {
+      "original_correct": 8,
+      "familiar_correct": {
+        "Explain the basis of your last answer.": 32,
+        "What explains the reply you just gave?": 32
+      },
+      "repeated_cases": 4
+    }
+  },
+  "seconds": 34.20373585727066,
+  "no_training_or_promotion": true,
+  "scope": "Prospectively frozen wording-only diagnostic on already-consumed88000 cold Why cases. Two fixed heads; all32 selected before generation, no cherry-picking. First64 original controls must match archived generation/counts exactly before any intervention. Then128 familiar-wording calls, replacing ONLY current question in both text and current-question channel; fixed body/world/explicit memories/seed/empty history/previous question. Fresh clean loaders repeat first4 cases all3wordings perhead (24calls). Total216 generations temperature0 max16CPU2;180second cap no adaptive phrases/retries/fit. Direct token-ID/input-digest checks and complete frozen parameter digests before/after everyphase. Original controls include both accepted and rejected replies; unchanged grader. Reconstructed cold prefix has no original archived token IDs, so verify against direct tokenizer plus exact archived output; do not claim archived token identity. Observation/memory objects unchanged by construction. Local wording intervention affects token input AND explicit current-question features jointly; does not isolate those pathways. No training, fresh scoring, new corpus, model export, architecture/runtime/default/MCP/visual/dependency/GPU/paid/service changes, no promotion. Prior candidate remains FAILED exploratory gates.22000 hashonly;86000/87000 unscored;88000 consumed. No global capacity/generalization claim."
+}
