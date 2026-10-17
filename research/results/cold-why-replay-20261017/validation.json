@@ -1,0 +1,19 @@
+{
+  "generation_calls": 216,
+  "original_archive_replies_exact": 64,
+  "familiar_wording_calls": 128,
+  "clean_loader_repeats_exact": 24,
+  "cpu_threads": 2,
+  "elapsed_seconds": 34.20373585727066,
+  "independent_recount_passed": true,
+  "corrupted_record_rejected": true,
+  "focused_tests": {
+    "passed": 13,
+    "seconds": 3.44
+  },
+  "no_training_or_new_heldout_scoring": true,
+  "no_candidate_promotion": true,
+  "reserved_hash_unchanged": true,
+  "runtime_causal_sha256": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+  "pr8_left_draft_and_unmerged": true
+}
