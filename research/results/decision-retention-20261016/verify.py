@@ -12,10 +12,13 @@ from mochi.experiments.terrarium_body_contrasts import fit,response_indices
 
 torch.set_num_threads(2)
 slack='--slack' in sys.argv
+scale='--scale' in sys.argv
 budget='--budget' in sys.argv
-precision='--precision' in sys.argv or budget
+precision='--precision' in sys.argv or budget or scale
 exact='--exact' in sys.argv or precision
-if budget:
+if scale:
+    from mochi.experiments import terrarium_retention_scale as followup
+elif budget:
     from mochi.experiments import terrarium_retention_budget as followup
 elif precision:
     from mochi.experiments import terrarium_retention_precision as followup
@@ -145,6 +148,10 @@ assert sha256_file(Path(p['reserved_path']))==p['reserved_sha256']
 for previous in ['language-coverage-20261016','coverage-backtrack-20261016']:
     assert not any((Path('runs')/previous).rglob('*fresh*transcript*.json'))
 output=Path('research/results/retention-budget-20261016/verification.json') if budget else Path('research/results/retention-precision-20261016/verification.json') if precision else Path('research/results/exact-retention-20261016/verification.json') if exact else Path('research/results/retention-slack-20261016/verification.json') if slack else Path(__file__).with_name('verification.json')
+if scale:
+    assert int(mask.sum())==p['penalty_normalizer']==75122
+    assert p['penalties']['retained']==p['mean_penalty_weight']/p['penalty_normalizer']
+    output=Path('research/results/retention-scale-20261017/verification.json')
 output.parent.mkdir(exist_ok=True)
 output.write_text(json.dumps({'protected_mask_and_baseline_gold_exact':True,'protected_tokens':int(mask.sum()),'data_reuse_sha_exact':True,'slack_followup':slack,'exact_margin_followup':exact,'optimizer_precision_followup':precision,'larger_budget_followup':budget,'all_outside_maxima_and_normalizers_recomputed':exact and not precision,'outside_max_reused_from_verified_sha256':precision,'warmstart_uniform_bias_and_original_anchor_verified':slack or exact,'arms':result,'reserved_hash_unchanged':True,'old86000_and87000_unscored':True},indent=2)+'\n')
 print({arm:{'fits':{k:v['all'] for k,v in r['independently_recounted_fits'].items()},'lost':{k:len(v) for k,v in r['lost_baseline_correct_rows'].items()},'training_gate':r['training_gate_recomputed']} for arm,r in result.items()},flush=True)
