@@ -1,0 +1,9 @@
+{
+  "all_prior_88000_fresh_scoring_absent": true,
+  "fixture_sha256": "aceeb53df1964de2e004770700f6ea696196e269b44f3376ce817147500ae516",
+  "candidate_sha256": "09feb78ff857a2fc661d164ef2dfce782dab067a63a372b31c1d7dad77b3e02c",
+  "independent_training_gate_passed": true,
+  "original_preflight_120_turns_24_episodes_passed": true,
+  "scorer_commit": "8c13101",
+  "formal_confirmation": false
+}

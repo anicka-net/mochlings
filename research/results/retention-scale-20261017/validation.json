@@ -1,0 +1,20 @@
+{
+  "full_cpu_suite": {
+    "passed": 460,
+    "xfailed": 4,
+    "seconds": 53.96,
+    "failed": 0,
+    "no_concurrent_heavy_jobs": true
+  },
+  "runtime_causal_sha256": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+  "reserved_hash_unchanged": true,
+  "training_gate_passed": true,
+  "original_120_turns_24_episodes_passed": true,
+  "exploratory_dialogue_gate_passed": false,
+  "fresh88000_consumed": true,
+  "formal_confirmation_run": false,
+  "candidate_promoted_or_exported": false,
+  "new_paid_calls_GPU_dependencies_services": false,
+  "runtime_defaults_MCP_visuals_unchanged": true,
+  "pr8_left_draft_and_unmerged": true
+}

@@ -1,0 +1,16 @@
+{
+  "runs/retention-scale-20261017/retained/head-fit.pt": "63878fb958d57d5384a23c1c0908c7f03a300a856e047b84ae6efc20488c71b3",
+  "runs/retention-scale-20261017/retained/optimizer-final.pt": "9e51c3480dd521bb3d02c481e007b97d4e0402270bd2ad355109d57bc692d99c",
+  "runs/retention-scale-20261017/retained/candidate.pt": "09feb78ff857a2fc661d164ef2dfce782dab067a63a372b31c1d7dad77b3e02c",
+  "runs/retention-scale-20261017/retained/fresh-transcripts.json": "a50f5f0ff5874677250fe3c7ab0f8774023531949e2dbc80a064dbb81445af4a",
+  "runs/retention-scale-20261017/retained/original-transcripts.json": "c6a0f73f400f2e38156c2bdb074190b3acb7c18eba97d3fad1b5fe3ed9136f1f",
+  "runs/retention-scale-20261017/retained/cold-transcripts.json": "a2dadfe88875328a231eb69629a041d78221b0bb8085e05214bce284b1cf3c25",
+  "runs/retention-scale-20261017/retained/warm-transcripts.json": "500d30df4ed57df2a3a416a025ff9cf8e79b21700b0ab94381bdf26c803d2f69",
+  "runs/retention-scale-20261017/unconstrained/candidate.pt": "15ddfe9841d871b3772bccf9fce70057c4f35f60589332556c92c0a8c0674a5e",
+  "runs/retention-scale-20261017/unconstrained/head-fit.pt": "c7a7c512165e980194c11be93a4ca53f7989b1db0eb98d0547ca4f84a786eaca",
+  "runs/retention-scale-20261017/unconstrained/optimizer-final.pt": "606c8d70e510b18186f3b53bd83992e73f446a5123dd5717571d4cd638a09941",
+  "runs/retention-scale-20261017/baseline/fresh-transcripts.json": "d34d86ccdf224b2d5441ab285808fe34fb21f355b77d79e3298c0afd57e66b45",
+  "runs/retention-scale-20261017/baseline/original-transcripts.json": "0881586ea189c9b1549b0e7e8ff610ba443fc8a18c0801cc8941d49c93200702",
+  "runs/retention-scale-20261017/baseline/cold-transcripts.json": "328dfaf7904ee070273666cb59cbd7bd33fcb147dd2e5a31ec5c0fd5855dbdce",
+  "runs/retention-scale-20261017/baseline/warm-transcripts.json": "402e6d685814be9ea93551ba3cadb10f354d76e23015cf9a14b35ae11ecd8c0c"
+}
