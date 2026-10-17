@@ -1,0 +1,23 @@
+{
+  "training_plan": "research/tasks/retention-precision-plan-20261016.json",
+  "constraints": "runs/retention-precision-20261016/decision-constraints.pt",
+  "outside_max": "runs/retention-precision-20261016/outside-max.pt",
+  "head": "runs/retention-precision-20261016/retained/head-fit.pt",
+  "steps": [
+    1e-06,
+    0.0001,
+    0.01
+  ],
+  "scope": "Read-only local curvature diagnostic at the saved short precision 434 head. Competing explanations: penalty-induced stiffness versus insufficient useful tangent descent. Measure analytic active-margin Hessian through its small Gram matrix; check against autograd HVPs; measure base curvature and fixed both-sign directional probes. No fits, candidate writes, generation, data changes or held-out access. Local curvature does not prove optimizer causation or global capacity. No launch threshold or acceptance gate is changed.",
+  "penalty_weight": 1000,
+  "input_sha256": {
+    "research/tasks/retention-precision-plan-20261016.json": "da11c0b4ad82ff57a8ec5275791c406913c5e62cbcaa055eb9dc1305abc3e9d1",
+    "runs/retention-precision-20261016/decision-constraints.pt": "afd5f517025ac7e66129f3345edce31a9905dd87dbe2d25162807ae4c06fb6bd",
+    "runs/retention-precision-20261016/outside-max.pt": "7a2809464050bad3325f3eb7253090d8448a583f075865b67b2e85ce8eb70d15",
+    "runs/retention-precision-20261016/retained/head-fit.pt": "ad20520f3e7e8d9cacaf6919055ee438a1007771eda6f5ed8973b25382541f45",
+    "runs/logit-calibration-20261015/fit-inputs.pt": "a78b51e1081c2964a77d340c96e796f8d48d461c4a4952d77fdead046f946c27",
+    "runs/body-gated-logits-20261016-v2/learned-features.pt": "35b352df294b827a9686e27417ed12877480f14ec30f5da81f83913d7349917b",
+    "runs/language-coverage-20261016/novel/added-fit-inputs.pt": "c13ee4b2cd7e72b06e6395a3d6b5598b5a4b1d3a52e0a8c01baf757669c7d67c",
+    "research/results/retention-curvature-20261017/run.py": "2410ff7ad324fc616652247b6376577c420710b5d57c88e82be59286cbd8136f"
+  }
+}
