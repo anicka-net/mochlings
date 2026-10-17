@@ -1,4 +1,13 @@
-# Retention workstream — closed at the added-fit gate
+# Retention workstream — original five studies closed at the added-fit gate
+
+Follow-up on 2026-10-17: the [mean-penalty control](../retention-scale-20261017/REPORT.md)
+clears the unchanged training qualification gate at 496/512 added replies,
+old 7914/8554 and zero newly lost old correct replies. Original 120 turns / 24
+episodes and numerical invariants pass. On the newly consumed 88000 fixture it
+scores 200/240 versus baseline 199/240, both 19/48 complete episodes; cold
+controls regress from 200/240 to 183/240. Exploratory acceptance fails, so there
+is no promotion or formal confirmation. The five failed studies below remain
+failed and their original scoring decisions stand.
 
 Completed 2026-10-17 (Europe/Prague); experiment IDs retain their start date.
 No candidate is accepted, promoted or exported. All work uses offline CPU;
@@ -47,12 +56,13 @@ the saved shorter-run head: no active ties and small-step derivatives agree with
 autograd. The [feature-whitening trigger](../retention-conditioning-20261016/REPORT.md)
 fails: supported Gram condition 29,217.8 < the frozen 1e6 trigger. No whitening
 fit is run. These results do not establish an architecture limit or joint
-constraint infeasibility. Retention-penalty curvature/scaling is a useful next
-diagnostic; it has not been established as the cause.
+constraint infeasibility. A subsequent [curvature diagnostic](../retention-curvature-20261017/REPORT.md)
+measures strong local stiffness from the summed penalty and motivates the
+separately frozen mean-penalty control linked above.
 
-All retained fits fail the added-fit gate. Consequently **no fresh 88000 scoring
-runs, including baseline**, and no original 120-turn re-gate runs for these
-failed fits. Earlier 86000/87000 fixtures remain unscored, reserved 22000 remains
+All retained fits in these five studies fail the added-fit gate. Consequently
+**no fresh 88000 scoring ran in those studies, including baseline**, and no
+original 120-turn re-gate ran for these failed fits. Earlier 86000/87000 fixtures remain unscored, reserved 22000 remains
 hash-only, and no acceptance threshold is relaxed. Any future qualifying model
 still needs exploratory whole-episode checks and separate untouched confirmation.
 
