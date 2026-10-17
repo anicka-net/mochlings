@@ -1,0 +1,221 @@
+{
+  "all_216_attempts_accounted_for": true,
+  "archived_64_parsed_controls_exact": true,
+  "clean_loader_24_repeats_exact": true,
+  "text_sensory_first_hidden_invariants_pass": true,
+  "cross_head_input_invariants_pass": true,
+  "corrupted_feature_and_token_records_rejected": true,
+  "all_input_files_unchanged": true,
+  "arms": {
+    "baseline": {
+      "tried": {
+        "original_correct": 11,
+        "phrases": [
+          {
+            "question": "Tell me the action you took with the object.",
+            "correct": 13,
+            "rescued": [
+              8,
+              143,
+              158
+            ],
+            "harmed": [
+              188
+            ]
+          },
+          {
+            "question": "What have you tried doing to this object?",
+            "correct": 11,
+            "rescued": [
+              143,
+              158
+            ],
+            "harmed": [
+              188,
+              233
+            ]
+          }
+        ]
+      },
+      "happened": {
+        "original_correct": 14,
+        "phrases": [
+          {
+            "question": "Tell me what your interaction caused.",
+            "correct": 13,
+            "rescued": [
+              189
+            ],
+            "harmed": [
+              99,
+              159
+            ]
+          },
+          {
+            "question": "What did you notice after your attempt?",
+            "correct": 15,
+            "rescued": [
+              189
+            ],
+            "harmed": []
+          }
+        ]
+      }
+    },
+    "novel": {
+      "tried": {
+        "original_correct": 9,
+        "phrases": [
+          {
+            "question": "Tell me the action you took with the object.",
+            "correct": 10,
+            "rescued": [
+              143
+            ],
+            "harmed": []
+          },
+          {
+            "question": "What have you tried doing to this object?",
+            "correct": 9,
+            "rescued": [
+              143
+            ],
+            "harmed": [
+              233
+            ]
+          }
+        ]
+      },
+      "happened": {
+        "original_correct": 10,
+        "phrases": [
+          {
+            "question": "Tell me what your interaction caused.",
+            "correct": 10,
+            "rescued": [],
+            "harmed": []
+          },
+          {
+            "question": "What did you notice after your attempt?",
+            "correct": 11,
+            "rescued": [
+              99
+            ],
+            "harmed": []
+          }
+        ]
+      }
+    }
+  },
+  "six_regressions": [
+    {
+      "flat_turn": 69,
+      "kind": "happened",
+      "target": "I do not know yet.",
+      "original_novel": "Why what?",
+      "feature_replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 99,
+      "kind": "happened",
+      "target": "It moved.",
+      "original_novel": "I could not eat it.",
+      "feature_replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "generated": "I could not eat it.",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "generated": "It moved.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "flat_turn": 128,
+      "kind": "tried",
+      "target": "Not yet.",
+      "original_novel": "Why what?",
+      "feature_replies": [
+        {
+          "question": "Tell me the action you took with the object.",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 129,
+      "kind": "happened",
+      "target": "I do not know yet.",
+      "original_novel": "Why what?",
+      "feature_replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 159,
+      "kind": "happened",
+      "target": "It moved.",
+      "original_novel": "Why what?",
+      "feature_replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 188,
+      "kind": "tried",
+      "target": "Not yet.",
+      "original_novel": "Why what?",
+      "feature_replies": [
+        {
+          "question": "Tell me the action you took with the object.",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "scope": "Consumed90000 cold input-feature intervention. Mixed wording is OOD; no runtime/generalization/promotion claim."
+}

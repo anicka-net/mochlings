@@ -1,0 +1,22 @@
+{
+  "generation_session": 10653,
+  "validation_session": 66592,
+  "protocol_commit": "1a59e62",
+  "cpu_threads": 2,
+  "focused_tests": {
+    "passed": 14,
+    "seconds": 3.4
+  },
+  "independent_recount": "PASS",
+  "production_source_changes": false,
+  "raw_sha256": {
+    "runs/cold-action-feature-replay-20261017/attempts.jsonl": "65da83d1ac7effb0f50bc25707732688486fc5a9f7be33303fcbd5970acb0797",
+    "runs/cold-action-feature-replay-20261017/baseline-controls.json": "18829a61f18c7017eec92b136cf4a01d4ab8eb54435ff0407f8f88efcc3501b8",
+    "runs/cold-action-feature-replay-20261017/baseline-mixed.json": "8079aaddd2cd107a5fd8e68d3f8244deea09b3df18ce94c0b1ea6cdeca0df94c",
+    "runs/cold-action-feature-replay-20261017/baseline-repeat.json": "15b1d82395bfae625e8f16e1c9fd5518b771fc3ec7ce82dd525d1b98906e6209",
+    "runs/cold-action-feature-replay-20261017/execution.json": "598b983792ccbd3bb3a24df29626d131afc374cac03395f5ec687b5dd96929eb",
+    "runs/cold-action-feature-replay-20261017/novel-controls.json": "e025fcaed5cdca9c7ee9be8051738f10794a4050df5829db56fc169c7fb727eb",
+    "runs/cold-action-feature-replay-20261017/novel-mixed.json": "c2a22db59a8db4010970fdc2c83653cb6872da9c2ce7ae3bb1a8e1ec3b7df73f",
+    "runs/cold-action-feature-replay-20261017/novel-repeat.json": "7efd7e78650cb7b12b4978534f0ec974a76a8ba37d20ef4d5b851c7dfa7f881b"
+  }
+}
