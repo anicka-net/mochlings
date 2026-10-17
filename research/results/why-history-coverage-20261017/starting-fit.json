@@ -1,0 +1,18 @@
+{
+  "candidate_sha256": "09feb78ff857a2fc661d164ef2dfce782dab067a63a372b31c1d7dad77b3e02c",
+  "fits": {
+    "control": {
+      "whole_gold_plus_eos": 496,
+      "total": 512,
+      "cold": 240,
+      "warm": 256
+    },
+    "novel": {
+      "whole_gold_plus_eos": 399,
+      "total": 512,
+      "cold": 209,
+      "warm": 190
+    }
+  },
+  "scope": "Retrospective measurement on locked training rows after fitting. No fitting, selection, gate or evaluation change."
+}
