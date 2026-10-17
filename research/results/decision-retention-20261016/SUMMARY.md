@@ -1,5 +1,11 @@
 # Retention workstream — original five studies closed at the added-fit gate
 
+Later [balanced Why-history training](../why-history-coverage-20261017/REPORT.md)
+retains all protected replies and fits 506/512 new Why rows. On a new 90000
+fixture, novel scores 212/240 versus baseline/control 209/240, while cold Why
+improves 18→26/32 and six cold action/outcome replies regress. All acceptance
+gates remain unchanged; no model is promoted. That fixture is now consumed.
+
 Follow-up on 2026-10-17: the [mean-penalty control](../retention-scale-20261017/REPORT.md)
 clears the unchanged training qualification gate at 496/512 added replies,
 old 7914/8554 and zero newly lost old correct replies. Original 120 turns / 24

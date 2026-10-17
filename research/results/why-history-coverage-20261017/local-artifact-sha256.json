@@ -1,0 +1,20 @@
+{
+  "runs/why-coverage-20261017/control/head-fit.pt": "847821d4c10ab3ede8d8571d31ce933392b501347eb92de4bbfd2cac1ad3e233",
+  "runs/why-coverage-20261017/control/optimizer-final.pt": "7331e8e8e003551743ebe7ef1991125debd94483e03aaa3c94f27cba64f71545",
+  "runs/why-coverage-20261017/control/candidate.pt": "f5166f618c51071081a6652e99f3653b308750000c2be085dfb19e8ff441fe62",
+  "runs/why-coverage-20261017/control/fresh-transcripts.json": "b9c5bba48fad224485a87da48d594224efdcb242dc9535933e8ca8e3669aeeb2",
+  "runs/why-coverage-20261017/control/original-transcripts.json": "4afde839e3a0f8612f1b38c104de44f674f9b688b2128c4ee44c53aae91ecf90",
+  "runs/why-coverage-20261017/control/cold-transcripts.json": "b74887bbaa3ef86148e1b5f6d51c2e42c999f50d1ec22827f9d31cb83a2f3c32",
+  "runs/why-coverage-20261017/control/warm-transcripts.json": "1b68f71578fc01e4eda7af56e33531bcabee73ad950fd287720c915cd6b54ca1",
+  "runs/why-coverage-20261017/novel/head-fit.pt": "39087f14090aeb1cc749f57837b43bea3daf40d472e56598165b99726fb00004",
+  "runs/why-coverage-20261017/novel/optimizer-final.pt": "dfb48591f98e0465c491a9f452901007b9331d483639d37b162b0645797bd760",
+  "runs/why-coverage-20261017/novel/candidate.pt": "eeff7dd70f71ab32a9f506310481769b80eefbba76f5752811cc3882f79fb459",
+  "runs/why-coverage-20261017/novel/fresh-transcripts.json": "b676d896e57aa94b282d48ec4aeb11aadb1fc453da5538439e1510bb65af2f9c",
+  "runs/why-coverage-20261017/novel/original-transcripts.json": "8d6398a19f8f3821a8bbe5d056dca79f9ce0c9c9ca558e51944aaba41ab9eb10",
+  "runs/why-coverage-20261017/novel/cold-transcripts.json": "1639f31a69558aacd6561ddb0ef8401230edda6ddaf248f60709f177a13f3a72",
+  "runs/why-coverage-20261017/novel/warm-transcripts.json": "517e2e295823ef85fa547c7276e59b869655140beb9798a295119f7a05152d4e",
+  "runs/why-coverage-20261017/baseline/fresh-transcripts.json": "3bf93a02e4f01973a433f1c2be3db44f240d494a7d90858a6d271f9dba8ef260",
+  "runs/why-coverage-20261017/baseline/original-transcripts.json": "d779980118327146294553dbab87ca2974896bd09a01ca4a1ea9b93e9bae52ac",
+  "runs/why-coverage-20261017/baseline/cold-transcripts.json": "c176b52f9760bf90cf5d341d0a075b873ab9682725d624df9af93aa97c1a72ef",
+  "runs/why-coverage-20261017/baseline/warm-transcripts.json": "f7201b995b71311a9fc606a02deb867bbeb9298d5802de9400240ec19fb04152"
+}

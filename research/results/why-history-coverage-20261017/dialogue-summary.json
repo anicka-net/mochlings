@@ -1,0 +1,250 @@
+{
+  "arms": {
+    "baseline": {
+      "fresh": {
+        "correct": 209,
+        "total": 240,
+        "complete": 22,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 0.9791666666666666,
+          "happened": 0.875,
+          "hungry": 0.9047619047619048,
+          "need": 0.875,
+          "see": 0.6875,
+          "sleepy": 1.0,
+          "state": 0.8837209302325582,
+          "thanks": 0.5625,
+          "tried": 0.8125,
+          "why": 0.84375
+        }
+      },
+      "original": {
+        "correct": 120,
+        "total": 120,
+        "complete": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        }
+      },
+      "cold": {
+        "correct": 204,
+        "total": 240,
+        "complete": 204,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.875,
+          "hungry": 0.9047619047619048,
+          "need": 1.0,
+          "see": 0.9375,
+          "sleepy": 1.0,
+          "state": 0.8837209302325582,
+          "thanks": 0.5625,
+          "tried": 0.6875,
+          "why": 0.5625
+        }
+      },
+      "warm_hi_correct": 48,
+      "gates": {
+        "fresh_turns": false,
+        "complete_episodes": false,
+        "fresh_per_kind": false,
+        "original_turns": true,
+        "original_episodes": true,
+        "warm_hi": true,
+        "cold_turns": false,
+        "cold_per_kind": false
+      },
+      "all_dialogue_gates_pass": false
+    },
+    "control": {
+      "fresh": {
+        "correct": 209,
+        "total": 240,
+        "complete": 23,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 0.9791666666666666,
+          "happened": 0.875,
+          "hungry": 0.9047619047619048,
+          "need": 0.875,
+          "see": 0.6875,
+          "sleepy": 1.0,
+          "state": 0.8837209302325582,
+          "thanks": 0.625,
+          "tried": 0.75,
+          "why": 0.84375
+        }
+      },
+      "original": {
+        "correct": 120,
+        "total": 120,
+        "complete": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        }
+      },
+      "cold": {
+        "correct": 203,
+        "total": 240,
+        "complete": 203,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": 0.9375,
+          "greeting": 1.0,
+          "happened": 0.75,
+          "hungry": 0.9047619047619048,
+          "need": 1.0,
+          "see": 0.9375,
+          "sleepy": 1.0,
+          "state": 0.8837209302325582,
+          "thanks": 0.5625,
+          "tried": 0.6875,
+          "why": 0.625
+        }
+      },
+      "warm_hi_correct": 48,
+      "gates": {
+        "fresh_turns": false,
+        "complete_episodes": false,
+        "fresh_per_kind": false,
+        "original_turns": true,
+        "original_episodes": true,
+        "warm_hi": true,
+        "cold_turns": false,
+        "cold_per_kind": false
+      },
+      "all_dialogue_gates_pass": false
+    },
+    "novel": {
+      "fresh": {
+        "correct": 212,
+        "total": 240,
+        "complete": 25,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": 0.9375,
+          "greeting": 1.0,
+          "happened": 0.875,
+          "hungry": 0.9047619047619048,
+          "need": 0.875,
+          "see": 0.6875,
+          "sleepy": 1.0,
+          "state": 0.9069767441860465,
+          "thanks": 0.5625,
+          "tried": 0.8125,
+          "why": 0.90625
+        }
+      },
+      "original": {
+        "correct": 120,
+        "total": 120,
+        "complete": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        }
+      },
+      "cold": {
+        "correct": 206,
+        "total": 240,
+        "complete": 206,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.625,
+          "hungry": 0.9047619047619048,
+          "need": 1.0,
+          "see": 0.9375,
+          "sleepy": 1.0,
+          "state": 0.8837209302325582,
+          "thanks": 0.5625,
+          "tried": 0.5625,
+          "why": 0.8125
+        }
+      },
+      "warm_hi_correct": 48,
+      "gates": {
+        "fresh_turns": false,
+        "complete_episodes": false,
+        "fresh_per_kind": false,
+        "original_turns": true,
+        "original_episodes": true,
+        "warm_hi": true,
+        "cold_turns": false,
+        "cold_per_kind": false
+      },
+      "all_dialogue_gates_pass": false
+    }
+  },
+  "paired_endpoint_changes": {
+    "control": {
+      "fresh": {
+        "rescues": 1,
+        "harms": 1
+      },
+      "original": {
+        "rescues": 0,
+        "harms": 0
+      },
+      "cold": {
+        "rescues": 2,
+        "harms": 3
+      }
+    },
+    "novel": {
+      "fresh": {
+        "rescues": 5,
+        "harms": 2
+      },
+      "original": {
+        "rescues": 0,
+        "harms": 0
+      },
+      "cold": {
+        "rescues": 8,
+        "harms": 6
+      }
+    }
+  },
+  "scope": "Exploratory new fixture, endpoint pairing with potentially different generated history; not matched-prefix causality or formal confirmation.",
+  "reserved_hash_unchanged": true,
+  "no_promotion_or_export": true
+}
