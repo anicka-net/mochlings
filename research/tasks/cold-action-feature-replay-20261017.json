@@ -1,0 +1,63 @@
+{
+  "training_plan": "research/tasks/why-coverage-plan-20261017.json",
+  "fixture": "runs/why-coverage-20261017/development.json",
+  "heads": {
+    "baseline": "runs/retention-scale-20261017/retained/candidate.pt",
+    "novel": "runs/why-coverage-20261017/novel/candidate.pt"
+  },
+  "archives": {
+    "baseline": "runs/why-coverage-20261017/baseline/cold-transcripts.json",
+    "novel": "runs/why-coverage-20261017/novel/cold-transcripts.json"
+  },
+  "familiar_questions": {
+    "tried": [
+      "Tell me the action you took with the object.",
+      "What have you tried doing to this object?"
+    ],
+    "happened": [
+      "Tell me what your interaction caused.",
+      "What did you notice after your attempt?"
+    ]
+  },
+  "selection_counts": {
+    "tried": [
+      [
+        "Tell me the action you took with the object.",
+        39
+      ],
+      [
+        "What have you tried doing to this object?",
+        29
+      ]
+    ],
+    "happened": [
+      [
+        "Tell me what your interaction caused.",
+        35
+      ],
+      [
+        "What did you notice after your attempt?",
+        33
+      ]
+    ]
+  },
+  "repeat_cases": 4,
+  "wall_seconds": 240,
+  "reserved_path": "runs/dialogue-intent-contrast-20261011/data/reserved.json",
+  "reserved_sha256": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e",
+  "scope": "All32 consumed90000 cold tried/happened inputs, two frozen heads. Original text, observation, memories, seed and empty dialogue fixed. OO64 controls must match archived parsed strings and correctness before128 OF feature-only interventions. Old archives lack raw strings/token IDs: record these prospectively, verify direct retokenization, clean-loader repeat first4 cases all3 specifications/head (24calls). Total216 temp0/max16 CPU2 cap240s. Select2 phrases/kind by descending count in old contrast rows, lexical ties, before generation. Actual utterance feature tensors verified, previous halfzero; sensory and first-token hidden and text IDs must remain fixed across interventions and heads. All parameters and file hashes unchanged. Record six known regression cases separately and all32 cohort outcomes including new harms. Inconsistent text/features are OOD diagnostic only; no global localization, generalization, runtime fix, training, promotion or architecture claim.90000/88000 consumed;86000/87000 unscored;22000 hashonly. No GPU/paid/dependencies/services/runtime/default/MCP/visual changes.",
+  "input_sha256": {
+    "research/tasks/why-coverage-plan-20261017.json": "6a71834fad080fa37b05e30651e85a5a3e45364177e61fc9b822347a413e65ad",
+    "runs/why-coverage-20261017/development.json": "6aadd7fc293f96553125e0bc77516c7770a1f3949250c0c5ae80ca170d5bbd9f",
+    "runs/retention-scale-20261017/retained/candidate.pt": "09feb78ff857a2fc661d164ef2dfce782dab067a63a372b31c1d7dad77b3e02c",
+    "runs/why-coverage-20261017/novel/candidate.pt": "eeff7dd70f71ab32a9f506310481769b80eefbba76f5752811cc3882f79fb459",
+    "runs/why-coverage-20261017/baseline/cold-transcripts.json": "c176b52f9760bf90cf5d341d0a075b873ab9682725d624df9af93aa97c1a72ef",
+    "runs/why-coverage-20261017/novel/cold-transcripts.json": "1639f31a69558aacd6561ddb0ef8401230edda6ddaf248f60709f177a13f3a72",
+    "runs/language-coverage-20261016/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/experiments/terrarium_dialogue_audit.py": "3ed5f55b14c64c9b831a7c930a65f9a26e0fbdfe21a1a4aa78c2e429f274887e",
+    "mochi/experiments/terrarium_body_gated_logits.py": "2437181cc0547685d44870281c7fa81d6bba479b26fcaf7fe21aaa1c098e7350",
+    "research/results/cold-action-feature-replay-20261017/run.py": "b3c8d3baef2659a4680998fa488d34e503061c05d0a5c8c51579eaf2f6070cbb"
+  }
+}
