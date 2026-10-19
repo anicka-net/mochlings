@@ -1,0 +1,110 @@
+{
+  "arms": {
+    "control": {
+      "cache_checks": {
+        "first": {
+          "live_loss": 0.00013877914170734584,
+          "cached_loss": 0.00013877914170734584,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        "tail": {
+          "live_loss": 5.117621549288742e-05,
+          "cached_loss": 5.118117042002268e-05,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      },
+      "raw_audit": {
+        "rows": 512,
+        "unique_inputs": 248,
+        "same_target_duplicates": 264
+      },
+      "active_input_audit": {
+        "rows": 512,
+        "unique_inputs": 248,
+        "same_target_duplicates": 264
+      },
+      "normalizer_error": 7.105427357601002e-15,
+      "weight_sum": 1.0,
+      "starting_correct": 512
+    },
+    "coverage": {
+      "cache_checks": {
+        "first": {
+          "live_loss": 0.0020360355265438557,
+          "cached_loss": 0.0020360355265438557,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        "tail": {
+          "live_loss": 0.38141199946403503,
+          "cached_loss": 0.3814117908477783,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      },
+      "raw_audit": {
+        "rows": 512,
+        "unique_inputs": 494,
+        "same_target_duplicates": 18
+      },
+      "active_input_audit": {
+        "rows": 512,
+        "unique_inputs": 494,
+        "same_target_duplicates": 18
+      },
+      "normalizer_error": 7.105427357601002e-15,
+      "weight_sum": 1.0,
+      "starting_correct": 474
+    }
+  },
+  "retention": {
+    "rehearsal": {
+      "correct": 7914,
+      "protected_tokens": 37139
+    },
+    "contrast": {
+      "correct": 8554,
+      "protected_tokens": 38001
+    },
+    "prior": {
+      "correct": 497,
+      "protected_tokens": 2575
+    },
+    "why": {
+      "correct": 506,
+      "protected_tokens": 2524
+    }
+  },
+  "protected_tokens": 80239,
+  "source_unique_rows": 248,
+  "strata_counts": {
+    "('tried', 'Not yet.', True, True)": 48,
+    "('happened', 'I do not know yet.', True, True)": 48,
+    "('tried', 'I tried to eat it.', True, False)": 100,
+    "('happened', 'I could not eat it.', True, False)": 100,
+    "('tried', 'I pushed it.', True, True)": 92,
+    "('happened', 'It moved.', True, True)": 92,
+    "('tried', 'I ate it.', False, True)": 80,
+    "('happened', 'I feel less hungry.', False, True)": 80,
+    "('tried', 'Not yet.', True, False)": 76,
+    "('happened', 'I do not know yet.', True, False)": 76,
+    "('tried', 'I tried to eat it.', False, False)": 72,
+    "('happened', 'I could not eat it.', False, False)": 72,
+    "('tried', 'I pushed it.', False, True)": 56,
+    "('happened', 'It moved.', False, True)": 56,
+    "('tried', 'I ate it.', False, False)": 84,
+    "('happened', 'I feel less hungry.', False, False)": 84,
+    "('tried', 'I pushed it.', True, False)": 20,
+    "('happened', 'It moved.', True, False)": 20,
+    "('tried', 'Not yet.', False, False)": 32,
+    "('happened', 'I do not know yet.', False, False)": 32,
+    "('tried', 'Not yet.', False, True)": 20,
+    "('happened', 'I do not know yet.', False, True)": 20,
+    "('tried', 'I pushed it.', False, False)": 4,
+    "('happened', 'It moved.', False, False)": 4
+  },
+  "no_new_questions_or_physical_states_in_training": true,
+  "fresh_phrase_count": 22
+}

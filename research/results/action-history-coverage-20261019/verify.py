@@ -101,6 +101,7 @@ output={'stage':args.stage,'selection_reconstructed':True,'source_unique_rows':l
         'outside_max_and_lse_verified':True,'exposure_and_reply_weights_verified':True,'arms':{}}
 if args.stage=='fit':
     lock=json.loads(Path(p['fit_lock']).read_text());assert lock['protected_tokens']==int(mask.sum())
+    assert lock['audit_source_sha256']==sha256_file(Path(__file__))
     for arm in p['arms']:
         v,n=ex.arrays(p,arm)
         head=torch.load(root/arm/'head-fit.pt',map_location='cpu',weights_only=True)
