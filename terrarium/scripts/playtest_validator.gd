@@ -89,6 +89,11 @@ func _run_playtest() -> void:
 	print("[+] Initial WorldState received. Entities count: %d" % terr.entities_data.size())
 	await _save_screenshot("playtest_0_initial.png")
 
+	terr.camera_mode = "overview"
+	for _i in range(10):
+		await process_frame
+	print("[*] Pointer tests run under overview camera (follow camera validated in TEST 14)")
+
 	# =========================================================================
 	# TEST 1: Caretaker cursor follows mouse motion
 	# =========================================================================
@@ -337,7 +342,7 @@ func _run_playtest() -> void:
 	print("    Current habitat entity count: %d" % initial_ent_count)
 
 	# Click on Slot 0 (Sweet Berry) on the right shelf
-	var shelf_slot_0_pos := Vector2(terr.shelf_origin.x + 80.0, terr.shelf_origin.y + 100.0)
+	var shelf_slot_0_pos: Vector2 = terr.get_shelf_slot_rect(0).get_center()
 	print("    Clicking shelf slot 0 at %s..." % shelf_slot_0_pos)
 	_send_motion(shelf_slot_0_pos)
 	await process_frame
@@ -610,12 +615,12 @@ func _run_playtest() -> void:
 
 	# Invariant 4: Memory retrieval alone creates no normal-play sparkle/effect
 	print("    [4/11] Checking memory retrieval alone creates no normal-play sparkles...")
-	moch._sparkle_particles.clear()
+	assert(not ("_sparkle_particles" in moch), "Regression: _sparkle_particles exists in mochling_view!")
 	moch.is_touching = false
 	moch.retrieved_memories_count = 10
 	for _i in range(10):
 		moch._update_particles(0.1)
-	assert(moch._sparkle_particles.is_empty(), "Regression: Memory retrieval spawned sparkle particles in normal play!")
+	assert(not ("_sparkle_particles" in moch), "Regression: Memory retrieval spawned sparkle particles in normal play!")
 	print("    [PASS] Memory retrieval creates zero particles or visual cues in normal play.")
 
 	# Invariant 5: Failed EAT creates no munch/crumb animation
@@ -976,6 +981,46 @@ func _run_playtest() -> void:
 
 	await _save_screenshot("playtest_epistemic_idle.png")
 	print("    [PASS] All 13 Presentation Epistemic Integrity Invariants verified!")
+
+	# =========================================================================
+	# TEST 14: Follow camera
+	# =========================================================================
+	print("\n--- TEST 14: Follow Camera ---")
+	terr.camera_mode = "follow"
+	for _i in range(60):
+		await process_frame
+
+	assert(absf(terr.meter_to_pixels - 85.0) < 0.01,
+		"Expected meter_to_pixels == 85.0 in follow mode, got %f" % terr.meter_to_pixels)
+
+	var vp_size: Vector2 = terr.get_viewport_rect().size
+	assert(moch.position.x >= 40.0 and moch.position.x <= vp_size.x - 40.0 and moch.position.y >= 40.0 and moch.position.y <= vp_size.y - 40.0,
+		"Mochling screen position (%s) is outside viewport rect minus 40px margin" % moch.position)
+
+	assert(moch.scale.x > 1.4, "Expected moch.scale.x > 1.4 in follow mode, got %f" % moch.scale.x)
+
+	var prev_scroll_y: float = terr.camera_scroll_y
+	moch.target_sim_pos = Vector2(20.0, 3.5)
+	moch.presented_sim_pos = Vector2(20.0, 3.5)
+
+	for _i in range(120):
+		await process_frame
+
+	assert(terr.camera_scroll_y < prev_scroll_y,
+		"Expected camera_scroll_y (%f) < previous scroll_y (%f) after moving to Level 2" % [terr.camera_scroll_y, prev_scroll_y])
+
+	assert(moch.position.x >= 0.0 and moch.position.x <= vp_size.x and moch.position.y >= 0.0 and moch.position.y <= vp_size.y,
+		"Mochling screen position (%s) is outside viewport" % moch.position)
+
+	var test_sim := Vector2(20.0, 3.5)
+	var screen_p: Vector2 = terr.sim_to_screen(test_sim)
+	var rt_sim: Vector2 = terr.screen_to_sim(screen_p)
+	assert(rt_sim.distance_to(test_sim) < 0.01,
+		"sim_to_screen / screen_to_sim round trip error >= 0.01m: %f" % rt_sim.distance_to(test_sim))
+
+	await _save_screenshot("playtest_14_follow_camera.png")
+	terr.camera_mode = "overview"
+	print("    [PASS] TEST 14: Follow camera verified successfully.")
 
 	print("\n====================================================================")
 	print(" ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY")

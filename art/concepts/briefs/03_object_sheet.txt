@@ -1,0 +1,11 @@
+Prop sheet for a 2D side-view life-simulation game: 16 small objects in a 4x4 grid on a strip of packed-earth floor seen from the side, each object resting on the ground with a soft contact shadow, same warm high key light and cool fill for all, matte painterly rendering, low saturation. Each object is about the size of a small animal's head.
+
+Rows are form families, columns are pigments (red, blue, green, yellow — muted, natural pigments, not candy colours):
+Row 1 — round pods: matte-skinned rounded pod with a tiny stem scar, slightly flattened where it rests. Must not look like a glossy fruit.
+Row 2 — leaf/sprig cones: a folded leaf cluster or cone-shaped sprig lying on its side.
+Row 3 — blocks: a hand-made block of ambiguous material, like lacquered wood or glazed clay brick with worn corners. Must not look like a rock and must not look like food.
+Row 4 — seed-stars: a matte radial shell like a seed-head or sea-urchin test with five blunt points. Strange and tactile; neither food-like nor toy-like.
+
+Important: within a row, all four objects must have the same shape and differ only in pigment; nothing about any object should suggest whether it is edible or a toy.
+
+Do not include: text, labels, glossy highlights, sparkles, glow, halos, faces on objects, perspective.

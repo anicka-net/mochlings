@@ -1,0 +1,149 @@
+{
+  "frame": "zone_surf_garden",
+  "scroll": [
+    1272.5,
+    0.0
+  ],
+  "viewport": [
+    1280,
+    772
+  ],
+  "meter_to_pixels": 85.0,
+  "surfaces": [
+    {
+      "id": "surf_bridge",
+      "is_ramp": false,
+      "level": 1,
+      "zone_id": "bridge",
+      "endpoints": [
+        [
+          -167.5,
+          646.0
+        ],
+        [
+          852.5,
+          646.0
+        ]
+      ],
+      "start": [
+        -167.5,
+        646.0
+      ],
+      "end": [
+        852.5,
+        646.0
+      ]
+    },
+    {
+      "id": "surf_garden",
+      "is_ramp": false,
+      "level": 2,
+      "zone_id": "garden",
+      "endpoints": [
+        [
+          -82.5,
+          297.5
+        ],
+        [
+          1362.5,
+          297.5
+        ]
+      ],
+      "start": [
+        -82.5,
+        297.5
+      ],
+      "end": [
+        1362.5,
+        297.5
+      ]
+    },
+    {
+      "id": "ramp_lower_mid_center",
+      "is_ramp": true,
+      "level": 0,
+      "zone_id": "main_floor",
+      "endpoints": [
+        [
+          -295.0,
+          680.0
+        ],
+        [
+          130.0,
+          1062.5
+        ]
+      ],
+      "start": [
+        -295.0,
+        680.0
+      ],
+      "end": [
+        130.0,
+        1062.5
+      ]
+    },
+    {
+      "id": "ramp_mid_lower_east",
+      "is_ramp": true,
+      "level": 0,
+      "zone_id": "alcove",
+      "endpoints": [
+        [
+          810.0,
+          646.0
+        ],
+        [
+          1192.5,
+          1037.0
+        ]
+      ],
+      "start": [
+        810.0,
+        646.0
+      ],
+      "end": [
+        1192.5,
+        1037.0
+      ]
+    },
+    {
+      "id": "ramp_mid_upper_east",
+      "is_ramp": true,
+      "level": 1,
+      "zone_id": "bridge",
+      "endpoints": [
+        [
+          427.5,
+          646.0
+        ],
+        [
+          895.0,
+          297.5
+        ]
+      ],
+      "start": [
+        427.5,
+        646.0
+      ],
+      "end": [
+        895.0,
+        297.5
+      ]
+    }
+  ],
+  "visible_surface_ids": [
+    "surf_bridge",
+    "surf_garden",
+    "ramp_lower_mid_center",
+    "ramp_mid_lower_east",
+    "ramp_mid_upper_east"
+  ],
+  "creature_bar": {
+    "x": 24,
+    "y_bottom": 967,
+    "y_top": 872,
+    "height": 95,
+    "tick_width": 10,
+    "surface_id": "ramp_lower_mid_center"
+  }
+}

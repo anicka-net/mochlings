@@ -25,7 +25,9 @@ func _run_all_tests() -> void:
 	self.root.add_child(root)
 	await process_frame
 
+	_test_memory_panel_opens_from_paused_snapshot()
 	_test_checkpoint_labels(root)
+	_test_connection_status_visibility(root)
 	_test_input_limit(root)
 	_test_offline_enter(root)
 	_test_duplicate_submission_blocked(root)
@@ -55,7 +57,7 @@ func _build_ui_controller() -> Control:
 	var ui_script: Script = load("res://scripts/ui_controller.gd")
 	root.set_script(ui_script)
 
-	var top_bar := Control.new()
+	var top_bar := PanelContainer.new()
 	top_bar.name = "TopBar"
 	root.add_child(top_bar)
 
@@ -80,7 +82,7 @@ func _build_ui_controller() -> Control:
 	help_panel.name = "HelpPanel"
 	root.add_child(help_panel)
 
-	var conv_bar := Control.new()
+	var conv_bar := PanelContainer.new()
 	conv_bar.name = "ConversationBar"
 	root.add_child(conv_bar)
 
@@ -101,6 +103,34 @@ func _build_ui_controller() -> Control:
 	chbox.add_child(dhist)
 
 	return root
+
+
+func _test_memory_panel_opens_from_paused_snapshot() -> void:
+	var scene: PackedScene = load("res://scenes/main.tscn")
+	var main_node = scene.instantiate()
+	# Only the real panel is needed; do not start a network client.
+	var panel = main_node.get_node("MemoryViewer")
+	main_node.remove_child(panel)
+	main_node.free()
+	self.root.add_child(panel)
+	panel.update_memories({"mochling": {"memory_bank_count": 7}, "recent_engrams": []})
+	_assert(not panel.visible, "Memory panel starts hidden")
+	panel.toggle_viewer()
+	_assert(panel.lbl_header.text.contains("7 stored"), "Opening F2 renders cached paused state")
+	_assert(panel.container_cards.get_child_count() == 1, "Empty snapshot has an explicit empty-state row")
+	panel.free()
+
+
+func _test_connection_status_visibility(ui: Control) -> void:
+	ui.set_connection_status(false)
+	ui.set_science_mode(false)
+	_assert(ui.lbl_status.visible, "Disconnect status stays visible when science mode closes")
+	ui.set_connection_status(true)
+	_assert(not ui.lbl_status.visible, "Connected player view hides telemetry status")
+	ui.set_science_mode(true)
+	_assert(ui.lbl_status.visible, "Science mode exposes connection telemetry")
+	ui.set_science_mode(false)
+	ui.set_connection_status(false)
 
 
 func _test_checkpoint_labels(ui: Control) -> void:
@@ -436,6 +466,9 @@ class StubUIController extends Node:
 	signal toggle_debug_requested
 	signal toggle_memory_requested
 
+	func set_mode_states(_science: bool, _memory: bool) -> void:
+		pass
+
 	var notified_say_seq: int = 0
 	var notified_say_text: String = ""
 
@@ -454,6 +487,8 @@ class StubUIController extends Node:
 
 
 class StubDummyNode extends Node:
+	var is_visible_overlay: bool = false
+	var is_visible_viewer: bool = false
 	func update_telemetry(_state: Dictionary) -> void:
 		pass
 	func toggle_overlay() -> void:

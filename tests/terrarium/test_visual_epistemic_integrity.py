@@ -163,7 +163,7 @@ def test_godot_scripts_epistemic_integrity_rules():
     # 2. Science gaze arcs must not fall back to pointed_entity_id or mouse hover
     arc_start = terrarium_view.find("func _draw_science_gaze_arcs")
     assert arc_start != -1
-    arc_end = terrarium_view.find("func _draw_radial_lamp_glow", arc_start)
+    arc_end = terrarium_view.find("\nfunc ", arc_start + 1)
     assert arc_end != -1
     arc_func = terrarium_view[arc_start:arc_end]
 

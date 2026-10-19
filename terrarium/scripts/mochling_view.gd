@@ -1,12 +1,12 @@
 extends Node2D
 
-# Visual rendering and animation node for the Mochling organism
-# Features plush-toy kawaii proportions, 2D spring squash-and-stretch,
-# pupil gaze tracking, expressive blinking, Turing coat pattern shader,
-# and diegetic thought/state emoticons.
+# Visual rendering and animation node for the Mochling organism.
+# Phase 0 visual calm: grounded distance-driven gait, authoritative physical pose,
+# Turing coat pattern shader, no affect cues, stillness by default.
 
 # Coordinate transform is unified in TerrariumView; MochlingView maintains no separate scale or origin
 var target_sim_pos := Vector2(3.5, 3.5)
+var presented_sim_pos := Vector2.ZERO
 var current_pos := Vector2.ZERO
 var target_heading: float = 0.0
 var current_heading: float = 0.0
@@ -44,7 +44,21 @@ var gaze_source: String = "idle" # "neural_target", "movement", "idle"
 var eat_animation_active: bool = false
 var push_exertion_active: bool = false
 var speech_bubble_visible: bool = false
-var active_feedback_kind: String = "none" # "speech", "sleep", "recoil", "none"
+var active_feedback_kind: String = "none" # "speech", "recoil", "none"
+
+# Pose computation (deduplicated, computed once per frame in _process)
+var pose_root_offset := Vector2.ZERO
+var pose_scale := Vector2.ONE
+var pose_breath: float = 0.0
+
+# Facing direction of travel (Phase-0 approximation)
+var facing: float = 1.0
+var _facing_target: float = 1.0
+
+# Distance-driven gait
+var _gait_phase: float = 0.0
+const STRIDE_PX: float = 22.0
+var _is_moving: bool = false
 
 # Speech bubble presentation TTL and authoritative event sequence tracking
 var _speech_timer: float = 0.0
@@ -60,46 +74,50 @@ var _push_animation_timer: float = 0.0
 const EAT_ANIM_DURATION: float = 0.70
 const PUSH_ANIM_DURATION: float = 0.50
 
-# Animation timers and spring state
+# Animation timer (strictly for breathing and eat chewing)
 var _anim_time: float = 0.0
-var _blink_timer: float = 0.0
-var _is_blinking: bool = false
-var _blink_progress: float = 0.0
-var _next_blink_interval: float = 4.0
-var _waddle_phase: float = 0.0
-var _is_moving: bool = false
-var _head_tilt: float = 0.0
 var _recoil_timer: float = 0.0
-
-# 2D Spring-Damper Squash & Stretch state
-# Δscale_y = -k_s * v_y, Δscale_x = -Δscale_y * 0.5
-var _squash_pos: float = 0.0 # scale_y delta
-var _squash_vel: float = 0.0 # spring velocity
-const SPRING_K: float = 150.0
-const SPRING_DAMP: float = 12.0
-var _prev_hop_height: float = 0.0
-var _prev_screen_pos := Vector2.ZERO
 
 # Pupil gaze steering
 var _gaze_offset := Vector2.ZERO
 var _target_gaze := Vector2.ZERO
 
-# Particle systems (crumbs, thought sparks)
+# Particle systems (crumbs during authoritative EAT only)
 var _munch_particles: Array = []
-var _sparkle_particles: Array = []
 
 # Child rendering layers for shader layering
 var _body_layer: Node2D
 var _face_layer: Node2D
 var _turing_material: ShaderMaterial = null
 
+# --- Painted cut-out rig (Phase 2) ---
+# Parts are neutral-grey paintings tinted by coat_rig.gdshader. If any part is missing the
+# procedural Phase-0 drawing is used instead.
+var _rig: Dictionary = {}
+var _rig_material: ShaderMaterial = null
+var _rig_ready: bool = false
+# Rig-space layout, in local px (x forward, y down, ground contact at y = 0).
+const RIG_BODY_W := 84.0
+const RIG_BODY_BOTTOM_FRAC := 0.84
+const RIG_CLEARANCE := 11.0
+const RIG_HIND_ANCHOR := Vector2(0.20, 0.62)
+const RIG_FORE_ANCHOR := Vector2(0.51, 0.62)
+const RIG_TAIL_ANCHOR := Vector2(0.07, 0.52)
+const RIG_EAR_ANCHOR := Vector2(0.72, 0.05)
+const RIG_EYE_ANCHOR := Vector2(0.845, 0.32)
+const RIG_MOUTH_ANCHOR := Vector2(0.955, 0.455)
+const RIG_HEAD_ANCHOR := Vector2(0.78, 0.08)
+const RIG_LEG_SWING := 0.28
+
 
 func _ready() -> void:
+	presented_sim_pos = target_sim_pos
 	var terrarium_view = get_parent()
 	if terrarium_view and terrarium_view.has_method("sim_to_screen"):
-		current_pos = terrarium_view.sim_to_screen(target_sim_pos)
-		position = current_pos
-	_prev_screen_pos = current_pos
+		current_pos = terrarium_view.sim_to_screen(presented_sim_pos)
+	else:
+		current_pos = presented_sim_pos * 58.0
+	position = current_pos
 
 	# Setup Turing coat shader material
 	var shader_path := "res://shaders/turing_coat.gdshader"
@@ -112,7 +130,7 @@ func _ready() -> void:
 	# Setup child rendering layers for clean compositing:
 	# Layer 1: MochlingView _draw() renders background shadow & tail
 	# Layer 2: _body_layer renders torso and head with Turing coat shader
-	# Layer 3: _face_layer renders feet, ears, cheeks, eyes with gaze & mouth
+	# Layer 3: _face_layer renders feet, ears, eyes with gaze & mouth
 	_body_layer = Node2D.new()
 	_body_layer.name = "BodyLayer"
 	if _turing_material:
@@ -125,6 +143,39 @@ func _ready() -> void:
 	_face_layer.draw.connect(_on_draw_face)
 	add_child(_face_layer)
 
+	_setup_rig()
+
+
+func _load_part(name: String) -> Texture2D:
+	# TODO(export): switch to imported resources when an export preset exists.
+	var res_path := "res://art/creature/" + name
+	if not FileAccess.file_exists(res_path):
+		return null
+	var img := Image.load_from_file(ProjectSettings.globalize_path(res_path))
+	if img == null:
+		return null
+	return ImageTexture.create_from_image(img)
+
+
+func _setup_rig() -> void:
+	for part in ["bodyhead", "leg", "ear", "tail"]:
+		var tex := _load_part("part_" + part + ".png")
+		if tex == null:
+			push_warning("creature rig part missing: " + part + "; using procedural creature")
+			return
+		_rig[part] = tex
+	var shader_path := "res://shaders/coat_rig.gdshader"
+	if not FileAccess.file_exists(shader_path):
+		push_warning("coat_rig shader missing; using procedural creature")
+		return
+	var sh := Shader.new()
+	sh.code = FileAccess.get_file_as_string(shader_path)
+	_rig_material = ShaderMaterial.new()
+	_rig_material.shader = sh
+	_body_layer.material = _rig_material
+	_body_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_rig_ready = true
+
 
 func set_touching(touching: bool) -> void:
 	is_touching = touching
@@ -132,6 +183,7 @@ func set_touching(touching: bool) -> void:
 
 
 func reset_presentation_sync() -> void:
+	presented_sim_pos = target_sim_pos
 	_last_seen_timeline_epoch = 0
 	_speech_timer = 0.0
 	_recoil_timer = 0.0
@@ -153,7 +205,7 @@ func _redraw_all() -> void:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
-	
+
 	if _recoil_timer > 0.0:
 		_recoil_timer = maxf(0.0, _recoil_timer - delta)
 
@@ -171,87 +223,68 @@ func _process(delta: float) -> void:
 		_speech_timer = maxf(0.0, _speech_timer - delta)
 	speech_bubble_visible = (_speech_timer > 0.0 and last_utterance != "")
 
-	# Update active feedback state
+	# Update active feedback state (no symbolic sleep cue)
 	if speech_bubble_visible:
 		active_feedback_kind = "speech"
 	elif _recoil_timer > 0.0:
 		active_feedback_kind = "recoil"
-	elif fatigue_level > 0.70 or _check_is_nesting():
-		active_feedback_kind = "sleep"
 	else:
 		active_feedback_kind = "none"
 
-	# Smoothly interpolate position towards target using TerrariumView's unified coordinate transform
+	# Trajectory tracking & distance-driven gait in world (sim) space
+	var prev_sim := presented_sim_pos
+	presented_sim_pos = presented_sim_pos.lerp(target_sim_pos, clampf(delta * 10.0, 0.0, 1.0))
+	presented_sim_pos = presented_sim_pos.move_toward(target_sim_pos, delta * 0.5)
+
 	var terrarium_view = get_parent()
-	var dest_pixels: Vector2
 	if terrarium_view and terrarium_view.has_method("sim_to_screen"):
-		dest_pixels = terrarium_view.sim_to_screen(target_sim_pos)
+		current_pos = terrarium_view.sim_to_screen(presented_sim_pos)
 	else:
-		dest_pixels = target_sim_pos * 58.0
-
-	var dist := current_pos.distance_to(dest_pixels)
-	var vel_mag := current_velocity.length()
-	_is_moving = vel_mag > 0.05 or dist > 1.5
-
-	# Trajectory tracking
-	var follow_factor := clampf(delta * 10.0, 0.0, 1.0)
-	current_pos = current_pos.lerp(dest_pixels, follow_factor)
-	current_pos = current_pos.move_toward(dest_pixels, delta * 30.0)
+		current_pos = presented_sim_pos * 58.0
 	position = current_pos
+
+	var moved_local_px := presented_sim_pos.distance_to(prev_sim) * 58.0
+	if moved_local_px > 0.0001:
+		_gait_phase = fmod(_gait_phase + TAU * moved_local_px / STRIDE_PX, TAU)
+
+	_is_moving = current_velocity.length() > 0.05 or presented_sim_pos.distance_to(target_sim_pos) > 0.03
 
 	# Smooth heading
 	current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 9.0, 0.0, 1.0))
 
-	# Waddle phase & locomotion hop
-	if _is_moving:
-		var speed_rate := 12.0 if vel_mag <= 0.05 else clampf(vel_mag * 15.0, 8.0, 20.0)
-		_waddle_phase += delta * speed_rate
+	# Facing direction of travel (Phase-0 approximation)
+	# Phase 2: the painted rig mirrors on facing; the procedural fallback still shifts features.
+	if absf(current_velocity.x) > 0.05:
+		_facing_target = signf(current_velocity.x)
+	elif absf(target_sim_pos.x - presented_sim_pos.x) > 0.03:
+		_facing_target = signf(target_sim_pos.x - presented_sim_pos.x)
+	facing = move_toward(facing, _facing_target, delta * 5.0)
+
+	# --- Single Pose Computation (deduplicated) ---
+	# Touch compression: ease toward Vector2(1.03, 0.95), back to Vector2.ONE when not touching.
+	if not is_touching and pose_scale == Vector2.ONE:
+		pass
 	else:
-		_waddle_phase = move_toward(_waddle_phase, 0.0, delta * 8.0)
+		var target_scale := Vector2(1.03, 0.95) if is_touching else Vector2.ONE
+		pose_scale = pose_scale.lerp(target_scale, clampf(delta * 10.0, 0.0, 1.0))
+		if not is_touching and pose_scale.is_equal_approx(Vector2.ONE):
+			pose_scale = Vector2.ONE
 
-	var waddle_tilt := sin(_waddle_phase) * 0.12 if _is_moving else 0.0
-	_head_tilt = lerp_angle(_head_tilt, -waddle_tilt * 0.65, clampf(delta * 8.0, 0.0, 1.0))
+	# Breathing: amplitude max 0.012 (0.015 when nesting); slower rate for fatigue/nesting.
+	var is_nesting: bool = _check_is_nesting()
+	var breath_speed := 1.2 if (fatigue_level > 0.6 or is_nesting) else 2.6
+	pose_breath = sin(_anim_time * breath_speed) * (0.015 if is_nesting else 0.012)
 
-	# --- Procedural 2D Spring-Damper Squash & Stretch ---
-	var hop_amp := 5.2 if current_action_verb == "approach" else 4.0
-	var cur_hop := absf(sin(_waddle_phase)) * hop_amp if _is_moving else 0.0
-	var hop_vy := (cur_hop - _prev_hop_height) / maxf(delta, 0.001)
-	_prev_hop_height = cur_hop
+	# Posture & authoritative displacement offsets
+	var nest_dip: float = 3.5 if is_nesting else 0.0
+	var recoil_offset := Vector2.ZERO
+	if _recoil_timer > 0.0:
+		var recoil_norm := _recoil_timer / 0.55
+		recoil_offset = Vector2(-sin(current_heading) * 6.0, -cos(current_heading) * 6.0) * recoil_norm
+	elif push_exertion_active:
+		recoil_offset = Vector2(cos(current_heading), sin(current_heading)) * 3.0
 
-	var trans_vy := (current_pos.y - _prev_screen_pos.y) / maxf(delta, 0.001)
-	_prev_screen_pos = current_pos
-
-	# Screen coordinate velocity (up is -y)
-	var eff_screen_vy := -hop_vy + trans_vy * 0.25
-	var target_squash := -0.012 * eff_screen_vy
-
-	# Action-specific squash & stretch impulses (bound to authoritative outcome)
-	if eat_animation_active:
-		target_squash += sin(_anim_time * 16.0) * 0.07 # chewing bounce
-	elif current_action_verb == "approach" and _is_moving:
-		target_squash += 0.04 # forward stretch
-	
-	if is_touching:
-		target_squash -= 0.08 # cushy compression when petted
-
-	# Spring integration
-	var spring_force := SPRING_K * (target_squash - _squash_pos) - SPRING_DAMP * _squash_vel
-	_squash_vel += spring_force * delta
-	_squash_pos += _squash_vel * delta
-	_squash_pos = clampf(_squash_pos, -0.35, 0.45)
-
-	# --- Eye Life: Expressive Blink Timer ---
-	_blink_timer += delta
-	if not _is_blinking:
-		if _blink_timer >= _next_blink_interval:
-			_is_blinking = true
-			_blink_progress = 0.0
-	else:
-		_blink_progress += delta / 0.15 # 150ms smooth blink duration
-		if _blink_progress >= 1.0:
-			_is_blinking = false
-			_blink_timer = 0.0
-			_next_blink_interval = randf_range(3.2, 5.0)
+	pose_root_offset = Vector2(0.0, nest_dip) + recoil_offset
 
 	# --- Pupil Gaze Steering ---
 	_update_gaze_steering(delta)
@@ -295,9 +328,7 @@ func _update_gaze_steering(delta: float) -> void:
 			_target_gaze = Vector2(cos(current_heading), sin(current_heading) * 0.4) * 1.5
 		else:
 			gaze_source = "idle"
-			# Slow ambient gaze wander
-			var slow_t := _anim_time * 0.8
-			_target_gaze = Vector2(sin(slow_t) * 1.0, cos(slow_t * 1.3) * 0.5)
+			_target_gaze = Vector2.ZERO
 
 	_gaze_offset = _gaze_offset.lerp(_target_gaze, clampf(delta * 9.0, 0.0, 1.0))
 
@@ -323,59 +354,31 @@ func _update_particles(delta: float) -> void:
 			surviving_crumbs.append(p)
 	_munch_particles = surviving_crumbs
 
-	# Sparkle particles on active physical touch contact only (never from memory retrieval)
-	if is_touching:
-		if randf() < delta * 6.0:
-			_sparkle_particles.append({
-				"pos": Vector2(randf_range(-14.0, 14.0), randf_range(-25.0, -5.0)),
-				"vel": Vector2(randf_range(-8.0, 8.0), randf_range(-25.0, -10.0)),
-				"life": 0.65,
-				"max_life": 0.65,
-				"color": Color("#FFF3B0"),
-				"size": randf_range(2.0, 4.0),
-			})
-
-	var surviving_sparkles: Array = []
-	for spk in _sparkle_particles:
-		spk["life"] -= delta
-		spk["pos"] += spk["vel"] * delta
-		if spk["life"] > 0.0:
-			surviving_sparkles.append(spk)
-	_sparkle_particles = surviving_sparkles
-
 
 func _update_shader_uniforms() -> void:
+	if _rig_ready:
+		_rig_material.set_shader_parameter("base_color", base_color)
+		_rig_material.set_shader_parameter("accent_color", accent_color)
+		_rig_material.set_shader_parameter("pattern_seed", float(pattern_seed))
+		_rig_material.set_shader_parameter("fatigue_softness", clampf(fatigue_level, 0.0, 1.0))
+		return
 	if not _turing_material:
 		return
 
-	var scale_y := 1.0 + _squash_pos
-	var scale_x := 1.0 - _squash_pos * 0.5
-
-	var is_nesting: bool = _check_is_nesting()
-	var breath_speed := 1.2 if (fatigue_level > 0.6 or is_nesting) else 2.6
-	var breath: float = sin(_anim_time * breath_speed) * (0.04 if is_nesting else 0.025)
-
-	var body_w := 25.0 * body_scale * scale_x * (1.0 - breath)
-	var body_h := 21.0 * body_scale * scale_y * (1.0 + breath)
+	var body_w := 25.0 * body_scale * pose_scale.x * (1.0 - pose_breath)
+	var body_h := 21.0 * body_scale * pose_scale.y * (1.0 + pose_breath)
 	var head_radius := 21.0 * head_scale
-	var head_w := head_radius * scale_x * (1.0 - breath * 0.5)
-	var head_h := head_radius * scale_y * (1.0 + breath * 0.5)
+	var head_w := head_radius * pose_scale.x * (1.0 - pose_breath * 0.5)
+	var head_h := head_radius * pose_scale.y * (1.0 + pose_breath * 0.5)
 
-	var waddle_hop: float = absf(sin(_waddle_phase)) * (5.2 if current_action_verb == "approach" else 4.0) if _is_moving else 0.0
-	var nest_dip: float = 3.5 if is_nesting else 0.0
-	var root_offset := Vector2(0, -waddle_hop + nest_dip)
-
-	var b_center := root_offset + Vector2(0.0, 4.0 * scale_y)
-	var h_center := root_offset + Vector2(0.0, -11.0 * scale_y)
+	var b_center := pose_root_offset + Vector2(0.0, 4.0 * pose_scale.y)
+	var h_center := pose_root_offset + Vector2(0.0, -11.0 * pose_scale.y)
 
 	_turing_material.set_shader_parameter("base_color", base_color)
 	_turing_material.set_shader_parameter("accent_color", accent_color)
 	_turing_material.set_shader_parameter("pattern_seed", float(pattern_seed))
 	_turing_material.set_shader_parameter("pattern_intensity", 0.65)
-	
-	# Touch contact highlight: subtle decorative surface reflection during active contact
-	var glow_val := 0.85 if is_touching else clampf(energy_level * 0.25, 0.0, 0.3)
-	_turing_material.set_shader_parameter("touch_contact_glow", glow_val)
+	_turing_material.set_shader_parameter("touch_contact_glow", 0.0)
 	_turing_material.set_shader_parameter("fatigue_softness", clampf(fatigue_level, 0.0, 1.0))
 
 	_turing_material.set_shader_parameter("body_center", b_center)
@@ -404,6 +407,8 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	if moch_data.has("position"):
 		var p: Dictionary = moch_data["position"]
 		target_sim_pos = Vector2(float(p.get("x", 3.5)), float(p.get("y", 3.5)))
+	if is_sync:
+		presented_sim_pos = target_sim_pos
 
 	if moch_data.has("heading"):
 		target_heading = float(moch_data["heading"])
@@ -552,75 +557,218 @@ func _check_is_nesting() -> bool:
 	return false
 
 
-# --- LAYER 1: Shadow & Tail (Drawn directly by MochlingView behind body) ---
-func _draw() -> void:
+# ---------------------------------------------------------------------------
+# Painted cut-out rig
+# Every animated channel has an authoritative driver:
+#   legs/tail swing  <- _gait_phase (advances only with presented travel distance)
+#   facing / turn    <- travel direction (facing)
+#   ear flatten/perk <- _recoil_timer (authoritative recoil) / current_action_verb == "look"
+#   eyelid           <- fatigue_level
+#   eye glint offset <- _gaze_offset (neural attention target only)
+#   chew             <- eat_animation_active (authoritative EAT event window)
+#   breathing        <- pose_breath (<= 1.5 %)
+#   nest dip / push  <- pose_root_offset
+# ---------------------------------------------------------------------------
+
+func _rig_body_size() -> Vector2:
+	var tex: Texture2D = _rig["bodyhead"]
+	return Vector2(RIG_BODY_W, RIG_BODY_W * float(tex.get_height()) / float(tex.get_width()))
+
+
+func _rig_body_top_left() -> Vector2:
+	var sz := _rig_body_size()
+	return Vector2(-sz.x * 0.5, -RIG_CLEARANCE - RIG_BODY_BOTTOM_FRAC * sz.y)
+
+
+func _rig_point(frac: Vector2) -> Vector2:
+	return _rig_body_top_left() + frac * _rig_body_size()
+
+
+# Rig space -> MochlingView local space.
+func _rig_xf() -> Transform2D:
+	var turn_sign := 1.0 if facing >= 0.0 else -1.0
+	# The rig mirrors on facing; a brief width ease is the only turn cue.
+	# TODO(phase3): authored three-quarter turn frames. The concept-sheet 3/4 pose is painted
+	# close-up, so it cannot be swapped in at body scale without changing the creature's proportions.
+	var sx := turn_sign * lerpf(0.90, 1.0, absf(facing)) * body_scale * pose_scale.x * (1.0 - pose_breath * 0.5)
+	var sy := body_scale * pose_scale.y * (1.0 + pose_breath)
+	var ground := Vector2(0.0, 18.0) + pose_root_offset
+	return Transform2D(Vector2(sx, 0.0), Vector2(0.0, sy), ground)
+
+
+# Draw texture `tex` into `node` so that image point `pivot_frac` lands on rig point `at`,
+# with size `size` (rig px) and rotation `rot` (rad, rig space).
+func _rig_part(node: Node2D, xf: Transform2D, tex: Texture2D, at: Vector2, pivot_frac: Vector2, size: Vector2, rot: float, mod: Color) -> void:
+	node.draw_set_transform_matrix(xf * Transform2D(rot, at))
+	node.draw_texture_rect(tex, Rect2(-pivot_frac * size, size), false, mod)
+
+
+func _rig_leg_size() -> Vector2:
+	var tex: Texture2D = _rig["leg"]
+	var anchor_y := _rig_point(RIG_FORE_ANCHOR).y
+	var pivot_y := 0.18
+	var length := -anchor_y / (1.0 - pivot_y)
+	return Vector2(length * float(tex.get_width()) / float(tex.get_height()), length)
+
+
+func _rig_ear_params() -> Dictionary:
+	# The approved reference shows a broad feathery fan, not a spike: the plume image is narrow
+	# (aspect 0.41), so it is fanned out and the far/near pair are splayed apart.
+	var length := 26.0 * ear_size
+	var width_mul := 1.75
+	var rot := -0.30
+	if ear_shape == "round":
+		length *= 0.7
+		width_mul = 2.1
+	elif ear_shape == "floppy":
+		rot = -1.35
+	if _recoil_timer > 0.0:
+		rot -= 0.7
+	elif current_action_verb == "look":
+		rot += 0.2
+	var tex: Texture2D = _rig["ear"]
+	var w := length * float(tex.get_width()) / float(tex.get_height()) * width_mul
+	return {"size": Vector2(w, length), "rot": rot}
+
+
+func _rig_tail_params() -> Dictionary:
+	var length := 32.0
+	var thick := 1.0
+	var rot := -0.12
+	if tail_shape == "slim":
+		length = 40.0
+		thick = 0.75
+	elif tail_shape == "puff":
+		length = 24.0
+		thick = 1.25
+	elif tail_shape == "curled":
+		rot = -0.65
+	if _is_moving:
+		rot += sin(_gait_phase) * 0.06
+	var tex: Texture2D = _rig["tail"]
+	var h := length * float(tex.get_height()) / float(tex.get_width()) * thick
+	return {"size": Vector2(length, h), "rot": rot}
+
+
+func _rig_leg_rot(phase_offset: float) -> float:
+	if not _is_moving:
+		return 0.0
+	return sin(_gait_phase + phase_offset) * RIG_LEG_SWING
+
+
+func _draw_rig_shadow() -> void:
 	var is_nesting := _check_is_nesting()
 	var nest_dip: float = 3.5 if is_nesting else 0.0
-	var waddle_hop: float = absf(sin(_waddle_phase)) * (5.2 if current_action_verb == "approach" else 4.0) if _is_moving else 0.0
+	_draw_ellipse(Vector2(0, 18.0 + nest_dip), 30.0 * body_scale * pose_scale.x, 5.5 * body_scale, Color(0.0, 0.0, 0.0, 0.28))
 
-	var scale_y := 1.0 + _squash_pos
-	var scale_x := 1.0 - _squash_pos * 0.5
 
-	var recoil_offset := Vector2.ZERO
-	if _recoil_timer > 0.0:
-		var recoil_norm := _recoil_timer / 0.55
-		recoil_offset = Vector2(-sin(current_heading) * 6.0, -cos(current_heading) * 6.0) * recoil_norm
-	elif push_exertion_active:
-		var push_phase: float = sin(_anim_time * 12.0) * 3.5
-		recoil_offset = Vector2(cos(current_heading), sin(current_heading)) * push_phase
+func _draw_rig_body() -> void:
+	var xf := _rig_xf()
+	var leg_near := Color(1.0, 1.0, 1.0, 0.85)
+	var leg_far := Color(0.74, 0.71, 0.75, 0.85)
+	var ear_near := Color(1.0, 1.0, 1.0, 0.50)
+	var ear_far := Color(0.80, 0.76, 0.80, 0.50)
+	var leg_tex: Texture2D = _rig["leg"]
+	var leg_sz := _rig_leg_size()
+	var leg_pivot := Vector2(0.48, 0.18)
+	var hind := _rig_point(RIG_HIND_ANCHOR)
+	var fore := _rig_point(RIG_FORE_ANCHOR)
+	var ear := _rig_ear_params()
+	var tail := _rig_tail_params()
+	var ear_at := _rig_point(RIG_EAR_ANCHOR)
 
-	var root_offset := Vector2(0, -waddle_hop + nest_dip) + recoil_offset
+	# Far side (behind the body, darker): legs in diagonal gait opposite to the near side, far ear, tail.
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_far)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_far)
+	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(4.0, 1.0), Vector2(0.5, 0.92), ear["size"], float(ear["rot"]) - 0.32, ear_far)
+	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.94, 0.5), tail["size"], tail["rot"], Color.WHITE)
 
-	# 1. Ground Drop Shadow (Anchored to ground platform level, does not fly into air on hop)
-	var shadow_elevation_shrink := clampf(1.0 - waddle_hop * 0.04, 0.72, 1.0)
-	var shadow_alpha := clampf(0.22 - waddle_hop * 0.015, 0.12, 0.22)
+	_rig_part(_body_layer, xf, _rig["bodyhead"], _rig_body_top_left(), Vector2.ZERO, _rig_body_size(), 0.0, Color.WHITE)
+
+	# Near side.
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_near)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_near)
+	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(-1.0, 2.0), Vector2(0.5, 0.92), ear["size"], ear["rot"], ear_near)
+	_body_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _draw_rig_face() -> void:
+	var xf := _rig_xf()
+	var turn_sign := 1.0 if facing >= 0.0 else -1.0
+
+	# Eye (profile: one visible eye). Eyelid lowers continuously with fatigue.
+	var eye := _rig_point(RIG_EYE_ANCHOR)
+	var eye_rx := 3.3 * eye_scale
+	var eye_ry := 3.7 * eye_scale
+	var lid: float = clampf((fatigue_level - 0.4) / 0.6, 0.0, 1.0) * 0.75
+	var current_eye_ry: float = eye_ry * (1.0 - lid)
+	_face_layer.draw_set_transform_matrix(xf)
+	if current_eye_ry < 1.1:
+		_face_layer.draw_line(eye + Vector2(-eye_rx, 0.3), eye + Vector2(eye_rx, 0.0), eye_color, 1.6)
+	else:
+		_draw_ellipse_node(_face_layer, eye, eye_rx, current_eye_ry, eye_color)
+		# Static glint; displaced only by the neural-attention gaze offset (screen x mirrored into rig space).
+		var gaze_local := Vector2(_gaze_offset.x * turn_sign, _gaze_offset.y) * 0.35
+		_draw_ellipse_node(_face_layer, eye + Vector2(1.0, -1.2) + gaze_local, eye_rx * 0.28, current_eye_ry * 0.28, Color(1, 1, 1, 0.9))
+
+	# Mouth: faint seam; chew only inside the authoritative EAT window.
+	var mouth := _rig_point(RIG_MOUTH_ANCHOR)
+	if eat_animation_active:
+		var chew: float = absf(sin(_anim_time * 16.0)) * 1.6 + 0.8
+		_draw_ellipse_node(_face_layer, mouth + Vector2(-1.5, 0.0), 2.2, chew, eye_color)
+	_face_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+	var mouth_local := xf * mouth
+	if eat_animation_active:
+		for p in _munch_particles:
+			var p_col: Color = p["color"]
+			p_col.a = clampf(p["life"] / p["max_life"], 0.0, 1.0)
+			_face_layer.draw_circle(mouth_local + p["pos"], 2.0, p_col)
+
+	_draw_diegetic_feedback(xf * _rig_point(RIG_HEAD_ANCHOR) + Vector2(0.0, 6.0))
+
+
+# --- LAYER 1: Shadow & Tail (Drawn directly by MochlingView behind body) ---
+func _draw() -> void:
+	if _rig_ready:
+		_draw_rig_shadow()
+		return
+	var is_nesting := _check_is_nesting()
+	var nest_dip: float = 3.5 if is_nesting else 0.0
+
+	# 1. Ground Drop Shadow (Anchored to ground platform level, constant)
 	var shadow_pos := Vector2(0, 18.0 + nest_dip)
 	_draw_ellipse(
 		shadow_pos,
-		24.0 * body_scale * scale_x * shadow_elevation_shrink,
-		8.0 * body_scale * shadow_elevation_shrink,
-		Color(0.0, 0.0, 0.0, shadow_alpha)
+		24.0 * body_scale * pose_scale.x,
+		8.0 * body_scale,
+		Color(0.0, 0.0, 0.0, 0.22)
 	)
 
-	# 2. Tail (rendered behind body)
-	var tail_wiggle: float = sin(_anim_time * 4.0) * 4.0
-	if _is_moving:
-		tail_wiggle += sin(_waddle_phase) * 6.0
-	var tail_pos := root_offset + Vector2(-18.0 * body_scale * scale_x, (2.0 + tail_wiggle) * scale_y)
+	# 2. Tail (rendered behind body, on side opposite to facing)
+	# While moving, tail may follow the gait; no idle tail wiggle.
+	var tail_y_offset: float = sin(_gait_phase) * 2.0 if _is_moving else 0.0
+	var tail_pos := pose_root_offset + Vector2(-facing * 18.0 * body_scale, (2.0 + tail_y_offset) * pose_scale.y)
 	if tail_shape == "curled":
-		_draw_ellipse(tail_pos, 7.0 * scale_x, 10.0 * scale_y, accent_color)
+		_draw_ellipse(tail_pos, 7.0 * pose_scale.x, 10.0 * pose_scale.y, accent_color)
 	else: # puff
-		_draw_circle_shape(tail_pos, 8.0 * body_scale * scale_x, accent_color)
-		_draw_circle_shape(tail_pos + Vector2(2, 0), 5.0 * body_scale * scale_x, base_color)
+		_draw_circle_shape(tail_pos, 8.0 * body_scale * pose_scale.x, accent_color)
+		_draw_circle_shape(tail_pos + Vector2(2, 0), 5.0 * body_scale * pose_scale.x, base_color)
 
 
 # --- LAYER 2: Torso & Head (Drawn by _body_layer with Turing Coat Shader) ---
 func _on_draw_body() -> void:
-	var is_nesting := _check_is_nesting()
-	var nest_dip: float = 3.5 if is_nesting else 0.0
-	var waddle_hop: float = absf(sin(_waddle_phase)) * (5.2 if current_action_verb == "approach" else 4.0) if _is_moving else 0.0
-
-	var scale_y := 1.0 + _squash_pos
-	var scale_x := 1.0 - _squash_pos * 0.5
-
-	var recoil_offset := Vector2.ZERO
-	if _recoil_timer > 0.0:
-		var recoil_norm := _recoil_timer / 0.55
-		recoil_offset = Vector2(-sin(current_heading) * 6.0, -cos(current_heading) * 6.0) * recoil_norm
-
-	var root_offset := Vector2(0, -waddle_hop + nest_dip) + recoil_offset
-
-	var breath_speed := 1.2 if (fatigue_level > 0.6 or is_nesting) else 2.6
-	var breath: float = sin(_anim_time * breath_speed) * (0.04 if is_nesting else 0.025)
-
-	var body_w := 25.0 * body_scale * scale_x * (1.0 - breath)
-	var body_h := 21.0 * body_scale * scale_y * (1.0 + breath)
+	if _rig_ready:
+		_draw_rig_body()
+		return
+	var body_w := 25.0 * body_scale * pose_scale.x * (1.0 - pose_breath)
+	var body_h := 21.0 * body_scale * pose_scale.y * (1.0 + pose_breath)
 	var head_radius := 21.0 * head_scale
-	var head_w := head_radius * scale_x * (1.0 - breath * 0.5)
-	var head_h := head_radius * scale_y * (1.0 + breath * 0.5)
+	var head_w := head_radius * pose_scale.x * (1.0 - pose_breath * 0.5)
+	var head_h := head_radius * pose_scale.y * (1.0 + pose_breath * 0.5)
 
-	var b_center := root_offset + Vector2(0.0, 4.0 * scale_y)
-	var h_center := root_offset + Vector2(0.0, -11.0 * scale_y)
+	var b_center := pose_root_offset + Vector2(0.0, 4.0 * pose_scale.y)
+	var h_center := pose_root_offset + Vector2(0.0, -11.0 * pose_scale.y)
 
 	if _turing_material != null:
 		# Draw bounding quad covering both body and head for the shader
@@ -637,104 +785,71 @@ func _on_draw_body() -> void:
 		_draw_ellipse_node(_body_layer, h_center, head_w, head_h, base_color)
 
 
-# --- LAYER 3: Feet, Ears, Facial Triangle, Emotes, Speech (Drawn on top) ---
+# --- LAYER 3: Feet, Ears, Facial Triangle, Speech (Drawn on top) ---
 func _on_draw_face() -> void:
-	var is_nesting := _check_is_nesting()
-	var nest_dip: float = 3.5 if is_nesting else 0.0
-	var waddle_hop: float = absf(sin(_waddle_phase)) * (5.2 if current_action_verb == "approach" else 4.0) if _is_moving else 0.0
-
-	var scale_y := 1.0 + _squash_pos
-	var scale_x := 1.0 - _squash_pos * 0.5
-
-	var recoil_offset := Vector2.ZERO
-	if _recoil_timer > 0.0:
-		var recoil_norm := _recoil_timer / 0.55
-		recoil_offset = Vector2(-sin(current_heading) * 6.0, -cos(current_heading) * 6.0) * recoil_norm
-
-	var root_offset := Vector2(0, -waddle_hop + nest_dip) + recoil_offset
-	var h_center := root_offset + Vector2(0.0, -11.0 * scale_y)
+	if _rig_ready:
+		_draw_rig_face()
+		return
+	var h_center := pose_root_offset + Vector2(0.0, -11.0 * pose_scale.y)
 	var head_radius := 21.0 * head_scale
-	var head_h := head_radius * scale_y
+	var head_h := head_radius * pose_scale.y
 
-	# 1. Waddling Feet
-	var foot_l_y: float = (14.0 + sin(_waddle_phase) * 4.0) * scale_y
-	var foot_r_y: float = (14.0 - sin(_waddle_phase) * 4.0) * scale_y
-	_draw_ellipse_node(_face_layer, root_offset + Vector2(-10.0 * scale_x, foot_l_y), 7.0 * scale_x, 5.0 * scale_y, accent_color)
-	_draw_ellipse_node(_face_layer, root_offset + Vector2(10.0 * scale_x, foot_r_y), 7.0 * scale_x, 5.0 * scale_y, accent_color)
+	# 1. Feet (constant y, alternating horizontally with gait)
+	var foot_y := 14.0 * pose_scale.y
+	var foot_l_x := -10.0 * pose_scale.x + sin(_gait_phase) * 3.0
+	var foot_r_x := 10.0 * pose_scale.x - sin(_gait_phase) * 3.0
+	_draw_ellipse_node(_face_layer, pose_root_offset + Vector2(foot_l_x, foot_y), 7.0 * pose_scale.x, 5.0 * pose_scale.y, accent_color)
+	_draw_ellipse_node(_face_layer, pose_root_offset + Vector2(foot_r_x, foot_y), 7.0 * pose_scale.x, 5.0 * pose_scale.y, accent_color)
+
+	# Face feature horizontal shift from travel facing
+	# TODO(phase1): Replace horizontal shift with full profile rig and turn pose.
+	var face_shift_x: float = facing * 4.0 * head_scale
 
 	# 2. Ears / Tufts on top of head
-	var ear_dist: float = 12.0 * head_scale * scale_x
-	var ear_perk: float = -3.0 if current_action_verb == "look" else 0.0
-	var ear_l_pos := h_center + Vector2(-ear_dist, -head_h * 0.78 + ear_perk)
-	var ear_r_pos := h_center + Vector2(ear_dist, -head_h * 0.78 + ear_perk)
-	var ear_twitch: float = sin(_anim_time * 5.0) * 1.5 if is_touching else 0.0
+	var ear_dist: float = 12.0 * head_scale * pose_scale.x
+	# Recoil lowers ears/tufts by 3 px for the duration of _recoil_timer (authoritative recoil cue)
+	# TODO(phase1): Authoritative ear-frond flattening rig for recoil.
+	var ear_perk: float = 3.0 if _recoil_timer > 0.0 else (-3.0 if current_action_verb == "look" else 0.0)
+	var ear_l_pos := h_center + Vector2(face_shift_x - ear_dist, -head_h * 0.78 + ear_perk)
+	var ear_r_pos := h_center + Vector2(face_shift_x + ear_dist, -head_h * 0.78 + ear_perk)
 
 	if ear_shape == "round":
-		_face_layer.draw_circle(ear_l_pos + Vector2(0, ear_twitch), 8.0 * ear_size * scale_x, accent_color)
-		_face_layer.draw_circle(ear_r_pos - Vector2(0, ear_twitch), 8.0 * ear_size * scale_x, accent_color)
+		_face_layer.draw_circle(ear_l_pos, 8.0 * ear_size * pose_scale.x, accent_color)
+		_face_layer.draw_circle(ear_r_pos, 8.0 * ear_size * pose_scale.x, accent_color)
 	elif ear_shape == "floppy":
-		_draw_ellipse_node(_face_layer, ear_l_pos + Vector2(-3, 6 + ear_twitch), 6.0 * ear_size * scale_x, 10.0 * ear_size * scale_y, accent_color)
-		_draw_ellipse_node(_face_layer, ear_r_pos + Vector2(3, 6 - ear_twitch), 6.0 * ear_size * scale_x, 10.0 * ear_size * scale_y, accent_color)
+		_draw_ellipse_node(_face_layer, ear_l_pos + Vector2(-3, 6), 6.0 * ear_size * pose_scale.x, 10.0 * ear_size * pose_scale.y, accent_color)
+		_draw_ellipse_node(_face_layer, ear_r_pos + Vector2(3, 6), 6.0 * ear_size * pose_scale.x, 10.0 * ear_size * pose_scale.y, accent_color)
 	else: # tuft
 		var tuft_l := PackedVector2Array([
-			ear_l_pos + Vector2(-5 * scale_x, 4),
-			ear_l_pos + Vector2(0, (-10.0 * ear_size + ear_twitch) * scale_y),
-			ear_l_pos + Vector2(5 * scale_x, 4),
+			ear_l_pos + Vector2(-5 * pose_scale.x, 4),
+			ear_l_pos + Vector2(0, -10.0 * ear_size * pose_scale.y),
+			ear_l_pos + Vector2(5 * pose_scale.x, 4),
 		])
 		var tuft_r := PackedVector2Array([
-			ear_r_pos + Vector2(-5 * scale_x, 4),
-			ear_r_pos + Vector2(0, (-10.0 * ear_size - ear_twitch) * scale_y),
-			ear_r_pos + Vector2(5 * scale_x, 4),
+			ear_r_pos + Vector2(-5 * pose_scale.x, 4),
+			ear_r_pos + Vector2(0, -10.0 * ear_size * pose_scale.y),
+			ear_r_pos + Vector2(5 * pose_scale.x, 4),
 		])
 		_face_layer.draw_colored_polygon(tuft_l, accent_color)
 		_face_layer.draw_colored_polygon(tuft_r, accent_color)
 
-	# 3. Soft Plush Cheeks
-	var cheek_dist := 13.5 * head_scale * scale_x
-	var cheek_l := h_center + Vector2(-cheek_dist, 4.5 * scale_y)
-	var cheek_r := h_center + Vector2(cheek_dist, 4.5 * scale_y)
-	var blush_pulse := sin(_anim_time * 4.0) * 0.08 if is_touching else 0.0
-	var blush_alpha := (0.55 + blush_pulse) if is_touching else 0.38
-	var cheek_color := Color(accent_color.r, accent_color.g, accent_color.b, clampf(blush_alpha, 0.0, 1.0))
-	_draw_ellipse_node(_face_layer, cheek_l, 6.8 * scale_x, 4.5 * scale_y, cheek_color)
-	_draw_ellipse_node(_face_layer, cheek_r, 6.8 * scale_x, 4.5 * scale_y, cheek_color)
+	# 3. Facial Triangle: eyes set low with continuous fatigue-scaled eyelid
+	# TODO(phase1): Authored eyelid geometry rather than vertical ellipse squashing.
+	var eye_offset_x := 10.5 * head_scale * pose_scale.x
+	var eye_y := h_center.y + 2.5 * head_scale * pose_scale.y
+	var eye_l_pos := Vector2(h_center.x + face_shift_x - eye_offset_x, eye_y)
+	var eye_r_pos := Vector2(h_center.x + face_shift_x + eye_offset_x, eye_y)
+	var eye_rx := 5.2 * eye_scale * pose_scale.x
+	var eye_ry := 6.2 * eye_scale * pose_scale.y
 
-	# 4. The Facial Triangle: Two large, glossy oval eyes set wide apart and low
-	var eye_offset_x := 10.5 * head_scale * scale_x
-	var eye_y := h_center.y + 2.5 * head_scale * scale_y
-	var eye_l_pos := Vector2(h_center.x - eye_offset_x, eye_y)
-	var eye_r_pos := Vector2(h_center.x + eye_offset_x, eye_y)
-	var eye_rx := 5.2 * eye_scale * scale_x
-	var eye_ry := 6.2 * eye_scale * scale_y
+	var lid: float = clampf((fatigue_level - 0.4) / 0.6, 0.0, 1.0) * 0.75
+	var current_eye_ry: float = eye_ry * (1.0 - lid)
 
-	# Calculate smooth blink scale
-	var blink_factor := 1.0
-	if _is_blinking:
-		blink_factor = 1.0 - sin(_blink_progress * PI) * 0.92
-
-	# Sleepy droop on high fatigue
-	if fatigue_level > 0.65:
-		var droop := clampf((fatigue_level - 0.65) / 0.35, 0.0, 1.0)
-		blink_factor = minf(blink_factor, 1.0 - droop * 0.55)
-
-	var current_eye_ry := eye_ry * blink_factor
-
-	if is_nesting or (fatigue_level > 0.88 and not _is_moving):
-		# Serene closed sleeping arcs
-		_face_layer.draw_arc(eye_l_pos, eye_rx, 0.1, PI - 0.1, 12, eye_color, 2.2)
-		_face_layer.draw_arc(eye_r_pos, eye_rx, 0.1, PI - 0.1, 12, eye_color, 2.2)
-	elif _recoil_timer > 0.0:
-		# Failure recoil squint (> <)
-		_face_layer.draw_line(eye_l_pos + Vector2(-3, -2), eye_l_pos + Vector2(3, 0), eye_color, 2.2)
-		_face_layer.draw_line(eye_l_pos + Vector2(-3, 2), eye_l_pos + Vector2(3, 0), eye_color, 2.2)
-		_face_layer.draw_line(eye_r_pos + Vector2(3, -2), eye_r_pos + Vector2(-3, 0), eye_color, 2.2)
-		_face_layer.draw_line(eye_r_pos + Vector2(3, 2), eye_r_pos + Vector2(-3, 0), eye_color, 2.2)
-	elif current_eye_ry < 1.4:
-		# Mid-blink eye slit
+	if current_eye_ry < 1.4:
+		# Slit line when eyelid lowers near shut
 		_face_layer.draw_line(eye_l_pos - Vector2(eye_rx, 0), eye_l_pos + Vector2(eye_rx, 0), eye_color, 2.2)
 		_face_layer.draw_line(eye_r_pos - Vector2(eye_rx, 0), eye_r_pos + Vector2(eye_rx, 0), eye_color, 2.2)
 	else:
-		# Large glossy eyes with pupil gaze steering
 		_draw_ellipse_node(_face_layer, eye_l_pos, eye_rx, current_eye_ry, eye_color)
 		_draw_ellipse_node(_face_layer, eye_r_pos, eye_rx, current_eye_ry, eye_color)
 
@@ -742,44 +857,27 @@ func _on_draw_face() -> void:
 		var p_left := eye_l_pos + _gaze_offset * 0.45
 		var p_right := eye_r_pos + _gaze_offset * 0.45
 
-		# Glossy Specular Glints: Primary bobbing highlight (upper right)
-		var glint_bob := Vector2(sin(_anim_time * 3.2) * 0.35, cos(_anim_time * 2.8) * 0.25)
-		var glint_offset := Vector2(1.6 * scale_x, -1.8 * blink_factor) + glint_bob
-		_draw_ellipse_node(_face_layer, p_left + glint_offset, eye_rx * 0.36, current_eye_ry * 0.36, Color.WHITE)
-		_draw_ellipse_node(_face_layer, p_right + glint_offset, eye_rx * 0.36, current_eye_ry * 0.36, Color.WHITE)
+		# Static primary glint per eye, size eye_rx * 0.25
+		var glint_offset := Vector2(1.6 * pose_scale.x, -1.8)
+		var glint_rx := eye_rx * 0.25
+		var glint_ry := current_eye_ry * 0.25
+		_draw_ellipse_node(_face_layer, p_left + glint_offset, glint_rx, glint_ry, Color.WHITE)
+		_draw_ellipse_node(_face_layer, p_right + glint_offset, glint_rx, glint_ry, Color.WHITE)
 
-		# Secondary glint: tiny sharp glint (lower left)
-		var glint_sec := Vector2(-1.3 * scale_x, 1.4 * blink_factor)
-		_draw_ellipse_node(_face_layer, p_left + glint_sec, eye_rx * 0.18, current_eye_ry * 0.18, Color.WHITE)
-		_draw_ellipse_node(_face_layer, p_right + glint_sec, eye_rx * 0.18, current_eye_ry * 0.18, Color.WHITE)
-
-	# 5. Mouth: Tucked right between the eyes
-	var mouth_pos := h_center + Vector2(0.0, 5.8 * head_scale * scale_y)
+	# 4. Mouth: Tucked right between the eyes
+	var mouth_pos := h_center + Vector2(face_shift_x, 5.8 * head_scale * pose_scale.y)
 	if eat_animation_active:
 		var chew: float = absf(sin(_anim_time * 16.0)) * 2.5 + 1.2
-		_draw_ellipse_node(_face_layer, mouth_pos, 3.2 * scale_x, chew, eye_color)
+		_draw_ellipse_node(_face_layer, mouth_pos, 3.2 * pose_scale.x, chew, eye_color)
 		for p in _munch_particles:
 			var p_col: Color = p["color"]
 			p_col.a = clampf(p["life"] / p["max_life"], 0.0, 1.0)
 			_face_layer.draw_circle(mouth_pos + p["pos"], 2.0, p_col)
-	elif _recoil_timer > 0.0:
-		_face_layer.draw_line(mouth_pos + Vector2(-3, 0), mouth_pos + Vector2(-1, 2), eye_color, 1.8)
-		_face_layer.draw_line(mouth_pos + Vector2(-1, 2), mouth_pos + Vector2(1, -1), eye_color, 1.8)
-		_face_layer.draw_line(mouth_pos + Vector2(1, -1), mouth_pos + Vector2(3, 1), eye_color, 1.8)
 	else:
-		# Tiny cute cat mouth (w shape)
-		_face_layer.draw_line(mouth_pos + Vector2(-2.5, 0), mouth_pos + Vector2(-1.0, 1.2), eye_color, 1.5)
-		_face_layer.draw_line(mouth_pos + Vector2(-1.0, 1.2), mouth_pos, eye_color, 1.5)
-		_face_layer.draw_line(mouth_pos, mouth_pos + Vector2(1.0, 1.2), eye_color, 1.5)
-		_face_layer.draw_line(mouth_pos + Vector2(1.0, 1.2), mouth_pos + Vector2(2.5, 0), eye_color, 1.5)
+		# Single faint straight seam, no smile
+		_face_layer.draw_line(mouth_pos + Vector2(-2.0, 0), mouth_pos + Vector2(2.0, 0), Color(eye_color, 0.35), 1.0)
 
-	# 6. Render Floating Sparkles (tactile touch effect)
-	for spk in _sparkle_particles:
-		var spk_col: Color = spk["color"]
-		spk_col.a = clampf(spk["life"] / spk["max_life"], 0.0, 1.0)
-		_draw_sparkle_node(_face_layer, h_center + spk["pos"], spk["size"], spk_col)
-
-	# 7. Diegetic Feedback (authoritative physical/dialogue state only)
+	# 5. Diegetic Feedback (authoritative physical/dialogue state only)
 	_draw_diegetic_feedback(h_center)
 
 
@@ -788,19 +886,7 @@ func _draw_diegetic_feedback(head_center: Vector2) -> void:
 		"speech":
 			_draw_speech_bubble(last_utterance, head_center)
 		"recoil":
-			var sweat_pos := head_center + Vector2(16.0, -18.0)
-			_face_layer.draw_circle(sweat_pos, 3.5, Color("#48CAE4"))
-			_face_layer.draw_colored_polygon(PackedVector2Array([
-				sweat_pos + Vector2(-3.5, 0),
-				sweat_pos + Vector2(0, -6.0),
-				sweat_pos + Vector2(3.5, 0),
-			]), Color("#48CAE4"))
-		"sleep":
-			var z_time := fmod(_anim_time * 0.8, 1.0)
-			var z_pos := head_center + Vector2(14.0 + sin(_anim_time * 2.0) * 4.0, -26.0 - z_time * 18.0)
-			var z_col := Color(0.7, 0.8, 0.95, 1.0 - z_time)
-			var font: Font = ThemeDB.fallback_font
-			_face_layer.draw_string(font, z_pos, "zZz", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, z_col)
+			pass
 
 
 func _draw_speech_bubble(text: String, head_center: Vector2) -> void:
@@ -851,17 +937,3 @@ func _draw_ellipse_node(node: Node2D, center: Vector2, rx: float, ry: float, col
 		var theta := i * TAU / segs
 		points.append(center + Vector2(cos(theta) * rx, sin(theta) * ry))
 	node.draw_colored_polygon(points, color)
-
-
-func _draw_sparkle_node(node: Node2D, center: Vector2, size: float, color: Color) -> void:
-	var poly := PackedVector2Array([
-		center + Vector2(0, -size),
-		center + Vector2(size * 0.3, -size * 0.3),
-		center + Vector2(size, 0),
-		center + Vector2(size * 0.3, size * 0.3),
-		center + Vector2(0, size),
-		center + Vector2(-size * 0.3, size * 0.3),
-		center + Vector2(-size, 0),
-		center + Vector2(-size * 0.3, -size * 0.3),
-	])
-	node.draw_colored_polygon(poly, color)
