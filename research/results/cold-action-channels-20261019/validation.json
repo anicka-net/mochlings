@@ -1,0 +1,22 @@
+{
+  "generation_session": 67603,
+  "validation_session": 18059,
+  "protocol_commit": "8890c4e",
+  "cpu_threads": 2,
+  "focused_tests": {
+    "passed": 14,
+    "seconds": 3.4
+  },
+  "independent_recount": "PASS",
+  "production_source_changes": false,
+  "raw_sha256": {
+    "runs/cold-action-channels-20261019/attempts.jsonl": "522f2602581ae97c6bf0a95855239a6133581974862686564935aaac50122e7c",
+    "runs/cold-action-channels-20261019/baseline-controls.json": "e961f9b91d7deebba5de7e00009b39a9b753a616a548fff4bd0803bea8936a43",
+    "runs/cold-action-channels-20261019/baseline-mixed.json": "f00e4cd818b0c6be2c16af037594b57402ece1153f58ae6152638adc7c51dea1",
+    "runs/cold-action-channels-20261019/baseline-repeat.json": "275cdbde9266dba489dac17f50d7a5ebd9ce8b9047db826d1d35bd1d801f739f",
+    "runs/cold-action-channels-20261019/execution.json": "b26ee4850d30fdb56c251b3a8111b86588b065d0573611745747f1741fe1e8e0",
+    "runs/cold-action-channels-20261019/novel-controls.json": "e71a155391718d3806264bf805d483a39d9a34bb8703005700ca1f2d10ade8f1",
+    "runs/cold-action-channels-20261019/novel-mixed.json": "d4ec5902bad4e44134ef57ae67590231ed8163b4455272bb52dd8243a9de0a35",
+    "runs/cold-action-channels-20261019/novel-repeat.json": "19d18894db71cc58ce8588414158c85052a775771cdf9dbd508899b4f59f1ede"
+  }
+}
