@@ -1,0 +1,283 @@
+[
+  {
+    "arm": "starting",
+    "flat_turn": 42,
+    "seed": 92008,
+    "kind": "see",
+    "target": "A yellow circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "current_question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "current_question": "What is here?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "current_question": "What is nearby?",
+        "generated": "Why what?",
+        "correct": false
+      }
+    ],
+    "pointed_id": "blue_star",
+    "attended_id": null,
+    "perceived": [
+      {
+        "id": "blue_star",
+        "shape": "circle",
+        "color": "yellow"
+      },
+      {
+        "id": "green_herb",
+        "shape": "triangle",
+        "color": "green"
+      },
+      {
+        "id": "nest",
+        "shape": "circle",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 102,
+    "seed": 92020,
+    "kind": "see",
+    "target": "A red circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "current_question": "Describe the item I have singled out for you.",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "current_question": "What is here?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "current_question": "What is nearby?",
+        "generated": "Why what?",
+        "correct": false
+      }
+    ],
+    "pointed_id": "blue_star",
+    "attended_id": null,
+    "perceived": [
+      {
+        "id": "blue_star",
+        "shape": "circle",
+        "color": "red"
+      },
+      {
+        "id": "green_herb",
+        "shape": "triangle",
+        "color": "green"
+      },
+      {
+        "id": "nest",
+        "shape": "circle",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 192,
+    "seed": 92038,
+    "kind": "see",
+    "target": "A blue circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "current_question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "A blue circle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "current_question": "What is here?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "current_question": "What is nearby?",
+        "generated": "Why what?",
+        "correct": false
+      }
+    ],
+    "pointed_id": "red_berry",
+    "attended_id": null,
+    "perceived": [
+      {
+        "id": "red_berry",
+        "shape": "circle",
+        "color": "blue"
+      },
+      {
+        "id": "blue_star",
+        "shape": "star",
+        "color": "blue"
+      },
+      {
+        "id": "green_herb",
+        "shape": "triangle",
+        "color": "green"
+      },
+      {
+        "id": "nest",
+        "shape": "circle",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 42,
+    "seed": 92008,
+    "kind": "see",
+    "target": "A yellow circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "current_question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "current_question": "What is here?",
+        "generated": "I am hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "current_question": "What is nearby?",
+        "generated": "I am hungry.",
+        "correct": false
+      }
+    ],
+    "pointed_id": "blue_star",
+    "attended_id": null,
+    "perceived": [
+      {
+        "id": "blue_star",
+        "shape": "circle",
+        "color": "yellow"
+      },
+      {
+        "id": "green_herb",
+        "shape": "triangle",
+        "color": "green"
+      },
+      {
+        "id": "nest",
+        "shape": "circle",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 102,
+    "seed": 92020,
+    "kind": "see",
+    "target": "A red circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "current_question": "Describe the item I have singled out for you.",
+        "generated": "A red circle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "current_question": "What is here?",
+        "generated": "I am hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "current_question": "What is nearby?",
+        "generated": "I am hungry.",
+        "correct": false
+      }
+    ],
+    "pointed_id": "blue_star",
+    "attended_id": null,
+    "perceived": [
+      {
+        "id": "blue_star",
+        "shape": "circle",
+        "color": "red"
+      },
+      {
+        "id": "green_herb",
+        "shape": "triangle",
+        "color": "green"
+      },
+      {
+        "id": "nest",
+        "shape": "circle",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 222,
+    "seed": 92044,
+    "kind": "see",
+    "target": "A green circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "current_question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "current_question": "What is here?",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "current_question": "What is nearby?",
+        "generated": "I do not know yet.",
+        "correct": false
+      }
+    ],
+    "pointed_id": "blue_star",
+    "attended_id": null,
+    "perceived": [
+      {
+        "id": "blue_star",
+        "shape": "circle",
+        "color": "green"
+      },
+      {
+        "id": "green_herb",
+        "shape": "triangle",
+        "color": "green"
+      },
+      {
+        "id": "nest",
+        "shape": "circle",
+        "color": "yellow"
+      }
+    ]
+  }
+]

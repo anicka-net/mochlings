@@ -1,0 +1,18 @@
+{
+  "protocol_sha256": "6a22e328528c147a319f4ea63d0d4d7694e3253045c965ca6db755810fea54c8",
+  "frozen_protocol_commit": "6f0eb80",
+  "raw_attempts_sha256": "af107d66dc1d079c7f90d762abcd4db8bab9feb7fa74221bca08d5e9acb581fa",
+  "sha256": {
+    "REPORT.md": "06ec6a9c5d2dac6270df3a2a828489254588db385e4fbff21b7e676991e1b6a8",
+    "additional-recount.json": "5b2850acd1fb88acfd24f95e5de26b62f2ab660e46b5daaf3bb70f0322ae906c",
+    "audit.log": "84e7b11d74457e50f127b099211f5b98dfa2c2007d0cc4a28bcb3fc9581c2b4c",
+    "changes.json": "5a9deab9539b6c062ef4855d8a79feb79a2cb74d8d50f64bb5c356cb847438b0",
+    "execution.json": "b0211b85fd5c03ac8ac1284cdce666838c57e4ee11a29e38970041c166d99043",
+    "final-pytest.log": "78161465fb364171a358527d3072bf6e3decd408fc0be82c398efa3a54ec93f9",
+    "generation.log": "e4db1a99e122d886dd59871358b37af3882054c16ca5c846728d49136c3b7301",
+    "persistent-cases.json": "519fa1fd7f412df20a73b751790eb1fc6fac6bf1023d53caaf7cbb5d139c375e",
+    "summary.json": "aa0320241ac19dcd6df6ff076176ba48a23f44e0bbcc155edda712e176e424d4",
+    "validation.json": "3fc51d883f70d02af525917d76d043dea021e3587105fd1620fe648a8bb77ed6",
+    "verify.py": "0d338bdd9a4626fb19985201d89721434fe535fa3e20f17a20bfb324b698ecaf"
+  }
+}

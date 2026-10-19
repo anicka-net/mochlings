@@ -16,6 +16,7 @@ are integrated with the caretaker dialogue work. See the
 
 Project Mochi maintains an empirical research directory governed by explicit epistemic invariants:
 - **[Research Portal](research/README.md):** Scientific entry point, core questions, and roadmap.
+- **[Project History](docs/PROJECT_HISTORY.md):** Attempts, negative results, corrections, and lessons across the full recorded project.
 - **[Research Methodology & Invariants](research/methodology.md):** Trust boundaries, baseline honesty, and split rules.
 - **[Living Claim Ledger](research/claims.md):** Status, scope, evidence, and falsification criteria for all project claims.
 - **[MVP-0.12 Layered Habitat Report](research/milestones/mvp-0.12-layered-habitat.md):** Architectural design, topology specifications, and empirical validation of multi-elevation habitat.
