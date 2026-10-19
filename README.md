@@ -2,8 +2,8 @@
 
 A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996).
 
-> **Status:** MVP-0 through MVP-0.12 implemented  
-> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic simulation, scientific 7-dimension audit telemetry, episodic memory bank (`EngramMemoryBank`), frozen-ancestor sensorimotor grounding benchmark, and multi-level layered artificial-life habitat (`mochi-terrarium` with scrolling camera and side-view continuous locomotion).
+> **Status:** MVP-0 through MVP-0.13 implemented  
+> Embodied tiny-Transformer controller, grounded non-linguistic perception, autonomous biological physiology, constrained affordance actions, deterministic simulation, scientific 7-dimension audit telemetry, episodic memory bank (`EngramMemoryBank`), frozen-ancestor sensorimotor grounding benchmark, and multi-level layered artificial-life habitat (`mochi-terrarium` with scrolling camera and side-view continuous locomotion), and a deterministic day/night circadian cycle with sleep-gated memory consolidation.
 
 ---
 
