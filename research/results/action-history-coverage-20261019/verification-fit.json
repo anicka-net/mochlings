@@ -1,0 +1,140 @@
+{
+  "stage": "fit",
+  "selection_reconstructed": true,
+  "source_unique_rows": 248,
+  "paired_rows_reconstructed": true,
+  "retention": {
+    "rehearsal": {
+      "correct": 7914,
+      "protected_tokens": 37139
+    },
+    "contrast": {
+      "correct": 8554,
+      "protected_tokens": 38001
+    },
+    "prior": {
+      "correct": 497,
+      "protected_tokens": 2575
+    },
+    "why": {
+      "correct": 506,
+      "protected_tokens": 2524
+    }
+  },
+  "protected_tokens": 80239,
+  "original_mask_subset": true,
+  "outside_max_and_lse_verified": true,
+  "exposure_and_reply_weights_verified": true,
+  "arms": {
+    "control": {
+      "fits": {
+        "rehearsal": {
+          "correct": 7914,
+          "total": 7915
+        },
+        "contrast": {
+          "correct": 8555,
+          "total": 8560
+        },
+        "prior": {
+          "correct": 498,
+          "total": 512
+        },
+        "why": {
+          "correct": 507,
+          "total": 512
+        },
+        "added": {
+          "correct": 512,
+          "total": 512
+        },
+        "common_cold_probe": {
+          "correct": 213,
+          "total": 256
+        }
+      },
+      "lost": {
+        "rehearsal": [],
+        "contrast": [],
+        "prior": [],
+        "why": []
+      },
+      "qualification": true,
+      "first": {
+        "base": 0.005922764283717276,
+        "decision_penalty": 0.00025196325462054965,
+        "total": 0.005925904443173657,
+        "minimum_margin": 0.011548358576600748
+      },
+      "final": {
+        "base": 0.005501040859943285,
+        "decision_penalty": 0.00013780882676895826,
+        "total": 0.005502758339308294,
+        "minimum_margin": 0.013246970377565503
+      },
+      "iterations": 300,
+      "evaluations": 371,
+      "seconds": 121.45396942924708,
+      "candidate_sha256": "e77d7269367d2989deb433ee3ee8dfe601eeb0355414fd043a8a1b5b2dc6d7a5"
+    },
+    "coverage": {
+      "fits": {
+        "rehearsal": {
+          "correct": 7914,
+          "total": 7915
+        },
+        "contrast": {
+          "correct": 8554,
+          "total": 8560
+        },
+        "prior": {
+          "correct": 497,
+          "total": 512
+        },
+        "why": {
+          "correct": 506,
+          "total": 512
+        },
+        "added": {
+          "correct": 511,
+          "total": 512
+        },
+        "cold": {
+          "correct": 255,
+          "total": 256
+        },
+        "warm": {
+          "correct": 256,
+          "total": 256
+        },
+        "common_cold_probe": {
+          "correct": 255,
+          "total": 256
+        }
+      },
+      "lost": {
+        "rehearsal": [],
+        "contrast": [],
+        "prior": [],
+        "why": []
+      },
+      "qualification": true,
+      "first": {
+        "base": 0.012629334639665283,
+        "decision_penalty": 0.00025196325462054965,
+        "total": 0.012632474799121664,
+        "minimum_margin": 0.011548358576600748
+      },
+      "final": {
+        "base": 0.006364500236220958,
+        "decision_penalty": 0.000129463160386364,
+        "total": 0.006366113705486357,
+        "minimum_margin": 0.012066362478392989
+      },
+      "iterations": 300,
+      "evaluations": 396,
+      "seconds": 128.7589501515031,
+      "candidate_sha256": "c520b423b01c7e38fb960096c123b1dd6012550f02de1cb2623a4c878dea98bc"
+    }
+  }
+}
