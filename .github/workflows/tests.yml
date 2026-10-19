@@ -57,7 +57,9 @@ jobs:
           uv run python scripts/fetch_checkpoint.py --checkpoint-id mvp-0.11
 
       - name: Run CPU test suite
-        run: uv run pytest -q --durations=20 2>&1 | tee pytest-python.log
+        run: |
+          set -o pipefail
+          uv run pytest -q --durations=20 2>&1 | tee pytest-python.log
 
       - name: Upload test artifacts on failure
         if: failure()
@@ -173,6 +175,7 @@ jobs:
 
       - name: Run Godot-dependent terrarium tests
         run: |
+          set -o pipefail
           uv run pytest -q --durations=20 \
             tests/terrarium/test_visual_calm_phase0.py \
             tests/terrarium/test_conversation_ui_integration.py \
