@@ -16,6 +16,7 @@ from mochi.brain.selection import (
     SelectionTelemetry,
     apply_target_validity_mask,
     compute_valid_action_mask,
+    preferred_visible_target_id,
 )
 from mochi.core.entities import ColorType, ShapeType
 from mochi.grounding.dataset import GroundingSample
@@ -271,6 +272,7 @@ class SimpleMLPController(nn.Module, BrainInterface):
             contact_threshold=self.action_selector.contact_threshold,
             reach_distance=self.action_selector.reach_distance,
             is_known_harmful=is_known_harmful,
+            preferred_target_id=preferred_visible_target_id(target_logits[0], enc_batch.slot_to_entity_id[0]),
         )
         masked_v = verb_logits[0].detach().cpu().clone()
         masked_v[~verb_mask] = -1e9

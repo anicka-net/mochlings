@@ -337,7 +337,18 @@ class TerrariumHabitat(ToyWorld):
                 max(0.5, min(self.height - 0.5, y)),
             )
 
-        eid = entity_id or f"{kind}_{len(self.entities) + 1}"
+        if entity_id is not None:
+            if entity_id in self.entities:
+                raise ValueError("Spawn identity already exists")
+            eid = entity_id
+        else:
+            # Reuse the saved generation counter: population size can shrink,
+            # while novelty and caretaker aliases track identities over time.
+            while True:
+                self.replenishment_counter += 1
+                eid = f"{kind}_spawn_{self.replenishment_counter}"
+                if eid not in self.entities and eid not in self.seen_entity_ids:
+                    break
         if kind == "food":
             ent = create_food(
                 entity_id=eid,

@@ -1,0 +1,13 @@
+{
+  "protocol_sha256": "c480997cb1dc0d8c0774dfd3a890946a0dd4aabadb922f8ce2d918b36e652b1f",
+  "fixture_sha256": "6b5296be6376e7d7cc44ff218b2a5ba5751cfac9892c3b258d168c812190fc63",
+  "fit_audit_sha256": "b0289f6b1c1ceebf82eb20eaa0d235a2ded14bd3c0eba6406c03a55078112f8d",
+  "recount_source_sha256": "a21a56dfc3a4aa60f3b5c5211253dd95a1a1b135e2f49d1b7b2369cb73cdf02e",
+  "both_arms_qualified": true,
+  "no_fresh_speech_scoring_before_entry": true,
+  "candidates": {
+    "control": "e77d7269367d2989deb433ee3ee8dfe601eeb0355414fd043a8a1b5b2dc6d7a5",
+    "coverage": "c520b423b01c7e38fb960096c123b1dd6012550f02de1cb2623a4c878dea98bc"
+  },
+  "scope": "First exploratory92000score only; no formal confirmation or promotion."
+}

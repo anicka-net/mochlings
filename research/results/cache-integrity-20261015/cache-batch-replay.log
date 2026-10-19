@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11748.75it/s]
+rehearsal {'all_row_fields_exact': True, 'rows': 7915, 'unique_queries': 158, 'selected_rows': 174, 'replayed_original_batches': 63, 'replayed_rows': 756, 'all_replayed_fields_including_hidden_bit_exact': True}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_cache_batch_replay.py", line 76, in <module>
+    main()
+    ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_cache_batch_replay.py", line 64, in main
+    raise AssertionError((name, start, differences))
+AssertionError: ('contrast', 2748, {'hidden': 1.9073486328125e-06, 'labels': 0.0, 'sensory': 0.0, 'utterances': 0.0})

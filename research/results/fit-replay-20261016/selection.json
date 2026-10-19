@@ -1,0 +1,837 @@
+{
+  "rows": [
+    {
+      "subset": "rehearsal",
+      "index": 0,
+      "kind": "hungry",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 1,
+      "kind": "why",
+      "target": "I am not hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 2,
+      "kind": "sleepy",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 3,
+      "kind": "why",
+      "target": "Because I am sleepy.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 4,
+      "kind": "greeting",
+      "target": "Hi!",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 5,
+      "kind": "greeting",
+      "target": "Hi!",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 6,
+      "kind": "state",
+      "target": "I am sleepy.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 7,
+      "kind": "see",
+      "target": "A blue triangle.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 1544,
+      "kind": "why",
+      "target": "I am not sleepy.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 1979,
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "fits": {
+        "baseline": false,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 2639,
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "rehearsal",
+      "index": 2699,
+      "kind": "why",
+      "target": "I am not hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 0,
+      "kind": "greeting",
+      "target": "Hi!",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 1,
+      "kind": "thanks",
+      "target": "You are welcome.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 2,
+      "kind": "state",
+      "target": "I am ready to play.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 3,
+      "kind": "hungry",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 4,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 5,
+      "kind": "need",
+      "target": "I want to play.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 6,
+      "kind": "why",
+      "target": "Why what?",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 7,
+      "kind": "clarify",
+      "target": "Which one?",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "stable_correct_control"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 913,
+      "kind": "hungry",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 1068,
+      "kind": "hungry",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 1402,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 1956,
+      "kind": "state",
+      "target": "I am hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 2018,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 2506,
+      "kind": "sleepy",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 2735,
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 3183,
+      "kind": "hungry",
+      "target": "Yes.",
+      "fits": {
+        "baseline": false,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 3185,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 3464,
+      "kind": "hungry",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 3466,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": false,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 3890,
+      "kind": "hungry",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 4130,
+      "kind": "hungry",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 4202,
+      "kind": "state",
+      "target": "I am hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 4572,
+      "kind": "sleepy",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 5079,
+      "kind": "why",
+      "target": "I am not hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 5484,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 5857,
+      "kind": "hungry",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 5860,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": false,
+        "control_full": false,
+        "novel_full": true,
+        "novel_small": false
+      },
+      "reasons": [
+        "changed_fit",
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 6278,
+      "kind": "hungry",
+      "target": "Yes.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 6307,
+      "kind": "state",
+      "target": "I am hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 6678,
+      "kind": "sleepy",
+      "target": "No.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 7341,
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 7586,
+      "kind": "state",
+      "target": "I am sleepy.",
+      "fits": {
+        "baseline": false,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8088,
+      "kind": "state",
+      "target": "I am sleepy.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8114,
+      "kind": "why",
+      "target": "Because I am curious.",
+      "fits": {
+        "baseline": true,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8158,
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "fits": {
+        "baseline": false,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8310,
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "fits": {
+        "baseline": false,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit",
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8316,
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8347,
+      "kind": "why",
+      "target": "I am not sleepy.",
+      "fits": {
+        "baseline": true,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": true
+      },
+      "reasons": [
+        "changed_fit"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8376,
+      "kind": "why",
+      "target": "Because I am sleepy.",
+      "fits": {
+        "baseline": false,
+        "control_full": true,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "changed_fit",
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8384,
+      "kind": "why",
+      "target": "I am not hungry.",
+      "fits": {
+        "baseline": false,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8390,
+      "kind": "why",
+      "target": "I am not hungry.",
+      "fits": {
+        "baseline": false,
+        "control_full": true,
+        "novel_full": true,
+        "novel_small": false
+      },
+      "reasons": [
+        "changed_fit",
+        "baseline_error"
+      ]
+    },
+    {
+      "subset": "contrast",
+      "index": 8521,
+      "kind": "why",
+      "target": "Because I am sleepy.",
+      "fits": {
+        "baseline": false,
+        "control_full": false,
+        "novel_full": false,
+        "novel_small": false
+      },
+      "reasons": [
+        "baseline_error"
+      ]
+    }
+  ],
+  "counts": {
+    "baseline": {
+      "rehearsal": 7914,
+      "contrast": 8551
+    },
+    "control_full": {
+      "rehearsal": 7914,
+      "contrast": 8549
+    },
+    "novel_full": {
+      "rehearsal": 7911,
+      "contrast": 8530
+    },
+    "novel_small": {
+      "rehearsal": 7914,
+      "contrast": 8550
+    }
+  },
+  "protocol_sha256": "1947562f0c2164cd7c5e2d478ae8ede73d9cedcc23919ad3e586d1d09dad2885"
+}

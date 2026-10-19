@@ -1,0 +1,207 @@
+{
+  "baseline": {
+    "rehearsal": {
+      "all": {
+        "correct": 7905,
+        "total": 7915
+      },
+      "hungry": {
+        "correct": 201,
+        "total": 203
+      },
+      "why": {
+        "correct": 615,
+        "total": 620
+      },
+      "sleepy": {
+        "correct": 105,
+        "total": 105
+      },
+      "greeting": {
+        "correct": 1839,
+        "total": 1839
+      },
+      "state": {
+        "correct": 1340,
+        "total": 1341
+      },
+      "see": {
+        "correct": 1028,
+        "total": 1028
+      },
+      "tried": {
+        "correct": 684,
+        "total": 684
+      },
+      "happened": {
+        "correct": 682,
+        "total": 684
+      },
+      "clarify": {
+        "correct": 85,
+        "total": 85
+      },
+      "thanks": {
+        "correct": 1157,
+        "total": 1157
+      },
+      "need": {
+        "correct": 169,
+        "total": 169
+      }
+    },
+    "contrast": {
+      "all": {
+        "correct": 8267,
+        "total": 8560
+      },
+      "greeting": {
+        "correct": 1203,
+        "total": 1207
+      },
+      "thanks": {
+        "correct": 1143,
+        "total": 1145
+      },
+      "state": {
+        "correct": 1127,
+        "total": 1145
+      },
+      "hungry": {
+        "correct": 983,
+        "total": 1081
+      },
+      "sleepy": {
+        "correct": 1046,
+        "total": 1081
+      },
+      "need": {
+        "correct": 1132,
+        "total": 1145
+      },
+      "why": {
+        "correct": 724,
+        "total": 847
+      },
+      "clarify": {
+        "correct": 393,
+        "total": 393
+      },
+      "see": {
+        "correct": 108,
+        "total": 108
+      },
+      "tried": {
+        "correct": 204,
+        "total": 204
+      },
+      "happened": {
+        "correct": 204,
+        "total": 204
+      }
+    }
+  },
+  "candidate": {
+    "rehearsal": {
+      "all": {
+        "correct": 7914,
+        "total": 7915
+      },
+      "hungry": {
+        "correct": 203,
+        "total": 203
+      },
+      "why": {
+        "correct": 619,
+        "total": 620
+      },
+      "sleepy": {
+        "correct": 105,
+        "total": 105
+      },
+      "greeting": {
+        "correct": 1839,
+        "total": 1839
+      },
+      "state": {
+        "correct": 1341,
+        "total": 1341
+      },
+      "see": {
+        "correct": 1028,
+        "total": 1028
+      },
+      "tried": {
+        "correct": 684,
+        "total": 684
+      },
+      "happened": {
+        "correct": 684,
+        "total": 684
+      },
+      "clarify": {
+        "correct": 85,
+        "total": 85
+      },
+      "thanks": {
+        "correct": 1157,
+        "total": 1157
+      },
+      "need": {
+        "correct": 169,
+        "total": 169
+      }
+    },
+    "contrast": {
+      "all": {
+        "correct": 8551,
+        "total": 8560
+      },
+      "greeting": {
+        "correct": 1207,
+        "total": 1207
+      },
+      "thanks": {
+        "correct": 1145,
+        "total": 1145
+      },
+      "state": {
+        "correct": 1144,
+        "total": 1145
+      },
+      "hungry": {
+        "correct": 1080,
+        "total": 1081
+      },
+      "sleepy": {
+        "correct": 1080,
+        "total": 1081
+      },
+      "need": {
+        "correct": 1145,
+        "total": 1145
+      },
+      "why": {
+        "correct": 841,
+        "total": 847
+      },
+      "clarify": {
+        "correct": 393,
+        "total": 393
+      },
+      "see": {
+        "correct": 108,
+        "total": 108
+      },
+      "tried": {
+        "correct": 204,
+        "total": 204
+      },
+      "happened": {
+        "correct": 204,
+        "total": 204
+      }
+    }
+  },
+  "passed": true
+}

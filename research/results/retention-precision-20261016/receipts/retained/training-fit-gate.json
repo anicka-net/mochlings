@@ -1,0 +1,135 @@
+{
+  "fits": {
+    "rehearsal": {
+      "all": {
+        "correct": 7914,
+        "total": 7915
+      },
+      "hungry": {
+        "correct": 203,
+        "total": 203
+      },
+      "why": {
+        "correct": 619,
+        "total": 620
+      },
+      "sleepy": {
+        "correct": 105,
+        "total": 105
+      },
+      "greeting": {
+        "correct": 1839,
+        "total": 1839
+      },
+      "state": {
+        "correct": 1341,
+        "total": 1341
+      },
+      "see": {
+        "correct": 1028,
+        "total": 1028
+      },
+      "tried": {
+        "correct": 684,
+        "total": 684
+      },
+      "happened": {
+        "correct": 684,
+        "total": 684
+      },
+      "clarify": {
+        "correct": 85,
+        "total": 85
+      },
+      "thanks": {
+        "correct": 1157,
+        "total": 1157
+      },
+      "need": {
+        "correct": 169,
+        "total": 169
+      }
+    },
+    "contrast": {
+      "all": {
+        "correct": 8553,
+        "total": 8560
+      },
+      "greeting": {
+        "correct": 1207,
+        "total": 1207
+      },
+      "thanks": {
+        "correct": 1145,
+        "total": 1145
+      },
+      "state": {
+        "correct": 1144,
+        "total": 1145
+      },
+      "hungry": {
+        "correct": 1080,
+        "total": 1081
+      },
+      "sleepy": {
+        "correct": 1080,
+        "total": 1081
+      },
+      "need": {
+        "correct": 1145,
+        "total": 1145
+      },
+      "why": {
+        "correct": 843,
+        "total": 847
+      },
+      "clarify": {
+        "correct": 393,
+        "total": 393
+      },
+      "see": {
+        "correct": 108,
+        "total": 108
+      },
+      "tried": {
+        "correct": 204,
+        "total": 204
+      },
+      "happened": {
+        "correct": 204,
+        "total": 204
+      }
+    },
+    "added": {
+      "all": {
+        "correct": 434,
+        "total": 512
+      },
+      "hungry": {
+        "correct": 61,
+        "total": 64
+      },
+      "need": {
+        "correct": 53,
+        "total": 64
+      },
+      "sleepy": {
+        "correct": 51,
+        "total": 64
+      },
+      "state": {
+        "correct": 59,
+        "total": 64
+      },
+      "why": {
+        "correct": 210,
+        "total": 256
+      }
+    }
+  },
+  "lost_baseline_correct_rows": {
+    "rehearsal": [],
+    "contrast": []
+  },
+  "passed": false
+}

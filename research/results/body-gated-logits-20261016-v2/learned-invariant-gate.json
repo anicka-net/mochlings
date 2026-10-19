@@ -1,0 +1,35 @@
+{
+  "all_131_old_parameters_exact": true,
+  "raw_language_losses_exact": 28,
+  "motor_cases_exact": 24,
+  "cache_gradient_checks": {
+    "rehearsal": {
+      "first": {
+        "live_loss": 0.004168451763689518,
+        "cached_loss": 0.004168463405221701,
+        "gradient_tensor_count": 2,
+        "loss_and_gradients_match": true
+      },
+      "tail": {
+        "live_loss": 3.306608778075315e-05,
+        "cached_loss": 3.306608778075315e-05,
+        "gradient_tensor_count": 2,
+        "loss_and_gradients_match": true
+      }
+    },
+    "contrast": {
+      "first": {
+        "live_loss": 0.00030647942912764847,
+        "cached_loss": 0.00030647942912764847,
+        "gradient_tensor_count": 2,
+        "loss_and_gradients_match": true
+      },
+      "tail": {
+        "live_loss": 8.27449475764297e-05,
+        "cached_loss": 8.27449475764297e-05,
+        "gradient_tensor_count": 2,
+        "loss_and_gradients_match": true
+      }
+    }
+  }
+}

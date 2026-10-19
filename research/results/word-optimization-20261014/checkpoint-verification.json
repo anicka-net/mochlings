@@ -1,0 +1,308 @@
+{
+  "budget": {
+    "candidate_sha256": "3f3efc814f1a5c06701a7cdc72a42f9eea9559e28b9596b64ed38a42e6e1a390",
+    "serialized_replay_exact": true,
+    "serialized_replay_turns": 15,
+    "preserved_tensor_count": 54,
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "batch_start": 7896,
+        "history_lengths": [
+          29,
+          50,
+          71,
+          91,
+          12,
+          28,
+          49,
+          70,
+          89,
+          14,
+          32,
+          52
+        ],
+        "live_loss": 0.0012673193123191595,
+        "cached_loss": 0.0012673194287344813,
+        "gradient_tensor_count": 1,
+        "loss_and_gradients_match": true
+      },
+      "contrast": {
+        "batch_start": 8076,
+        "history_lengths": [
+          100,
+          94,
+          100,
+          96,
+          101,
+          98,
+          101,
+          112,
+          118,
+          113,
+          118,
+          113
+        ],
+        "live_loss": 0.10536094009876251,
+        "cached_loss": 0.10536091774702072,
+        "gradient_tensor_count": 1,
+        "loss_and_gradients_match": true
+      }
+    },
+    "training_fit": {
+      "rehearsal": {
+        "all": {
+          "correct": 7875,
+          "total": 7915
+        },
+        "hungry": {
+          "correct": 191,
+          "total": 203
+        },
+        "why": {
+          "correct": 602,
+          "total": 620
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "greeting": {
+          "correct": 1839,
+          "total": 1839
+        },
+        "state": {
+          "correct": 1337,
+          "total": 1341
+        },
+        "see": {
+          "correct": 1028,
+          "total": 1028
+        },
+        "tried": {
+          "correct": 684,
+          "total": 684
+        },
+        "happened": {
+          "correct": 678,
+          "total": 684
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 1157,
+          "total": 1157
+        },
+        "need": {
+          "correct": 169,
+          "total": 169
+        }
+      },
+      "contrast": {
+        "all": {
+          "correct": 7470,
+          "total": 8098
+        },
+        "greeting": {
+          "correct": 1167,
+          "total": 1207
+        },
+        "thanks": {
+          "correct": 1139,
+          "total": 1145
+        },
+        "state": {
+          "correct": 1067,
+          "total": 1145
+        },
+        "hungry": {
+          "correct": 863,
+          "total": 1081
+        },
+        "sleepy": {
+          "correct": 936,
+          "total": 1081
+        },
+        "need": {
+          "correct": 1066,
+          "total": 1145
+        },
+        "why": {
+          "correct": 342,
+          "total": 385
+        },
+        "clarify": {
+          "correct": 387,
+          "total": 393
+        },
+        "see": {
+          "correct": 108,
+          "total": 108
+        },
+        "tried": {
+          "correct": 193,
+          "total": 204
+        },
+        "happened": {
+          "correct": 202,
+          "total": 204
+        }
+      }
+    },
+    "training_fit_scope": "Post-hoc complete teacher-forced response+EOS; not free-generation/heldout acceptance or candidate selection."
+  },
+  "rate": {
+    "candidate_sha256": "af85f60bada0928615bdf1d0cddfbab32f53f32861b23bae7d0978be5be307d7",
+    "serialized_replay_exact": true,
+    "serialized_replay_turns": 15,
+    "preserved_tensor_count": 54,
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "batch_start": 7896,
+        "history_lengths": [
+          29,
+          50,
+          71,
+          91,
+          12,
+          28,
+          49,
+          70,
+          89,
+          14,
+          32,
+          52
+        ],
+        "live_loss": 0.0012363111600279808,
+        "cached_loss": 0.0012363092973828316,
+        "gradient_tensor_count": 1,
+        "loss_and_gradients_match": true
+      },
+      "contrast": {
+        "batch_start": 8076,
+        "history_lengths": [
+          100,
+          94,
+          100,
+          96,
+          101,
+          98,
+          101,
+          112,
+          118,
+          113,
+          118,
+          113
+        ],
+        "live_loss": 0.09982698410749435,
+        "cached_loss": 0.09982708841562271,
+        "gradient_tensor_count": 1,
+        "loss_and_gradients_match": true
+      }
+    },
+    "training_fit": {
+      "rehearsal": {
+        "all": {
+          "correct": 7880,
+          "total": 7915
+        },
+        "hungry": {
+          "correct": 192,
+          "total": 203
+        },
+        "why": {
+          "correct": 605,
+          "total": 620
+        },
+        "sleepy": {
+          "correct": 105,
+          "total": 105
+        },
+        "greeting": {
+          "correct": 1839,
+          "total": 1839
+        },
+        "state": {
+          "correct": 1336,
+          "total": 1341
+        },
+        "see": {
+          "correct": 1028,
+          "total": 1028
+        },
+        "tried": {
+          "correct": 684,
+          "total": 684
+        },
+        "happened": {
+          "correct": 680,
+          "total": 684
+        },
+        "clarify": {
+          "correct": 85,
+          "total": 85
+        },
+        "thanks": {
+          "correct": 1157,
+          "total": 1157
+        },
+        "need": {
+          "correct": 169,
+          "total": 169
+        }
+      },
+      "contrast": {
+        "all": {
+          "correct": 7657,
+          "total": 8098
+        },
+        "greeting": {
+          "correct": 1175,
+          "total": 1207
+        },
+        "thanks": {
+          "correct": 1143,
+          "total": 1145
+        },
+        "state": {
+          "correct": 1095,
+          "total": 1145
+        },
+        "hungry": {
+          "correct": 907,
+          "total": 1081
+        },
+        "sleepy": {
+          "correct": 987,
+          "total": 1081
+        },
+        "need": {
+          "correct": 1094,
+          "total": 1145
+        },
+        "why": {
+          "correct": 357,
+          "total": 385
+        },
+        "clarify": {
+          "correct": 391,
+          "total": 393
+        },
+        "see": {
+          "correct": 108,
+          "total": 108
+        },
+        "tried": {
+          "correct": 197,
+          "total": 204
+        },
+        "happened": {
+          "correct": 203,
+          "total": 204
+        }
+      }
+    },
+    "training_fit_scope": "Post-hoc complete teacher-forced response+EOS; not free-generation/heldout acceptance or candidate selection."
+  }
+}

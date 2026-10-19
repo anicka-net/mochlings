@@ -1,0 +1,495 @@
+{
+  "arms": {
+    "native": {
+      "counts": {
+        "why_wrong_after_correct_reply": 9,
+        "why_wrong_after_wrong_reply": 4,
+        "why_correct_after_correct_reply": 18,
+        "why_correct_after_wrong_reply": 1
+      },
+      "wrong_turns": [
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Are you feeling a need for sleep right now?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "No.",
+          "previous_correct": false
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "I am not hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "Because I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "No.",
+          "previous_correct": false
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am curious.",
+          "previous_question": "Describe how your body feels at this moment.",
+          "previous_generated": "I am ready to play.",
+          "previous_target": "I am ready to play.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Tell me your current bodily condition, Mochling.",
+          "previous_generated": "I am hungry.",
+          "previous_target": "I am hungry.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am sleepy.",
+          "target": "Because I am hungry.",
+          "previous_question": "Are you feeling a need for food right now?",
+          "previous_generated": "Yes.",
+          "previous_target": "Yes.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Are you feeling a need for food right now?",
+          "previous_generated": "No.",
+          "previous_target": "Yes.",
+          "previous_correct": false
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Tell me your current bodily condition, Mochling.",
+          "previous_generated": "I am hungry.",
+          "previous_target": "I am hungry.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "I am not hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "Yes.",
+          "previous_correct": false
+        }
+      ]
+    },
+    "calibrated": {
+      "counts": {
+        "why_wrong_after_correct_reply": 10,
+        "why_wrong_after_wrong_reply": 3,
+        "why_correct_after_correct_reply": 18,
+        "why_correct_after_wrong_reply": 1
+      },
+      "wrong_turns": [
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "I am not hungry.",
+          "target": "Because I am hungry.",
+          "previous_question": "Is your hunger high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "Yes.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "No.",
+          "previous_correct": false
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "I am not hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "Because I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "No.",
+          "previous_correct": false
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am curious.",
+          "previous_question": "Describe how your body feels at this moment.",
+          "previous_generated": "I am ready to play.",
+          "previous_target": "I am ready to play.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Tell me your current bodily condition, Mochling.",
+          "previous_generated": "I am hungry.",
+          "previous_target": "I am hungry.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am sleepy.",
+          "target": "Because I am hungry.",
+          "previous_question": "Are you feeling a need for food right now?",
+          "previous_generated": "Yes.",
+          "previous_target": "Yes.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Are you feeling a need for food right now?",
+          "previous_generated": "No.",
+          "previous_target": "Yes.",
+          "previous_correct": false
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Tell me your current bodily condition, Mochling.",
+          "previous_generated": "I am hungry.",
+          "previous_target": "I am hungry.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "Yes.",
+          "previous_correct": true
+        }
+      ]
+    },
+    "raw": {
+      "counts": {
+        "why_wrong_after_correct_reply": 11,
+        "why_wrong_after_wrong_reply": 3,
+        "why_correct_after_correct_reply": 16,
+        "why_correct_after_wrong_reply": 2
+      },
+      "wrong_turns": [
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Are you feeling a need for sleep right now?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "Because I am curious.",
+          "target": "Because I am hungry.",
+          "previous_question": "Which activity would best meet your needs at this moment?",
+          "previous_generated": "I want to play.",
+          "previous_target": "I want to eat.",
+          "previous_correct": false
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "No.",
+          "previous_correct": false
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "I am not hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am curious.",
+          "previous_question": "Describe how your body feels at this moment.",
+          "previous_generated": "I am ready to play.",
+          "previous_target": "I am ready to play.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Tell me your current bodily condition, Mochling.",
+          "previous_generated": "I am hungry.",
+          "previous_target": "I am hungry.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am sleepy.",
+          "target": "Because I am hungry.",
+          "previous_question": "Are you feeling a need for food right now?",
+          "previous_generated": "Yes.",
+          "previous_target": "Yes.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am not sleepy.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "I am not hungry.",
+          "target": "Because I am hungry.",
+          "previous_question": "Is your hunger high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "Yes.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Are you feeling a need for food right now?",
+          "previous_generated": "No.",
+          "previous_target": "Yes.",
+          "previous_correct": false
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Tell me your current bodily condition, Mochling.",
+          "previous_generated": "I am hungry.",
+          "previous_target": "I am hungry.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am not sleepy.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        }
+      ]
+    },
+    "learned": {
+      "counts": {
+        "why_wrong_after_correct_reply": 7,
+        "why_wrong_after_wrong_reply": 3,
+        "why_correct_after_correct_reply": 21,
+        "why_correct_after_wrong_reply": 1
+      },
+      "wrong_turns": [
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "No.",
+          "previous_correct": false
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "I am not hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Why was that your answer to my preceding question?",
+          "generated": "Because I am hungry.",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "Yes.",
+          "previous_target": "No.",
+          "previous_correct": false
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am curious.",
+          "previous_question": "Describe how your body feels at this moment.",
+          "previous_generated": "I am ready to play.",
+          "previous_target": "I am ready to play.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "Because I am hungry.",
+          "previous_question": "Tell me your current bodily condition, Mochling.",
+          "previous_generated": "I am hungry.",
+          "previous_target": "I am hungry.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am sleepy.",
+          "target": "Because I am hungry.",
+          "previous_question": "Are you feeling a need for food right now?",
+          "previous_generated": "Yes.",
+          "previous_target": "Yes.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Why what?",
+          "target": "I am not sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "No.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "Because I am hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Which activity does your body most need now?",
+          "previous_generated": "I want to rest.",
+          "previous_target": "I want to rest.",
+          "previous_correct": true
+        },
+        {
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "generated": "I am not hungry.",
+          "target": "Because I am sleepy.",
+          "previous_question": "Is your fatigue high at this moment?",
+          "previous_generated": "No.",
+          "previous_target": "Yes.",
+          "previous_correct": false
+        }
+      ]
+    }
+  },
+  "scope": "Retrospective descriptive counts on the completed frozen comparison. Preceding actual generated replies, not canonical-prefix interventions; does not isolate model mechanism or judge other language."
+}

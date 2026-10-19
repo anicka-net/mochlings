@@ -1,0 +1,14 @@
+{
+  "passed": 416,
+  "existing_xfail": 4,
+  "seconds": 53.34,
+  "device": "cpu",
+  "threads": 2,
+  "log_sha256": "79dbb705ff21dd816e7ea4e727362dab0730bc2562615a4a9db9225e10a6c3d0",
+  "v1_pre_bug_suite": {
+    "passed": 415,
+    "existing_xfail": 4,
+    "seconds": 50.1,
+    "scope": "Did not cover the unconfigured continuation loader; new regression test added after actual failure."
+  }
+}

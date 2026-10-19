@@ -1,0 +1,16 @@
+{
+  "added_parameters": 141120,
+  "failed_log": "runs/wide-retention-20261014/post-training-audit-failed.log",
+  "protocol": "Training completed all2048 steps and saved endpoint/optimizer before shared payload audit incorrectly rejected the declared bridge_parameter_count increase. No development scoring occurred. Preserve all artifacts; validate exact expected count delta native\u2192serializedexpandedinitializer, unchanged other native\u2192initializer payload fields, then run ORIGINAL unchanged54-tensor payload audit initializer\u2192endpoint. Recheck frozen123/raw28/motor24/livecachegrad8/actualCPUoptimizer2048, write explicitly recovered receipt without invented full loss history, score SAME endpoint under original frozen73000 protocol. No optimizer or model updates.",
+  "claim_boundary": "An audit/harness failure after training, not a model failure. Only architecture metadata invariant is adapted to the already declared width delta; physical/language/retention/dialogue gates unchanged. Original protocol, fixture, failed log, candidate and optimizer byte-identical. Do not rerun training or claim complete per-step loss history survived.",
+  "input_sha256": {
+    "mochi/experiments/terrarium_width_recovery.py": "85eb1391a22fb854ce81c390ba887a547eabcc3fc895c35de1a58d4ae2c97ad3",
+    "research/tasks/wide-retention-plan-20261014.json": "89286c7dfe3951a2290d98e24e1b2d8cb6532a0f00019b87a09febaceae5fc62",
+    "runs/wide-retention-20261014/wide/embedding/candidate.pt": "5ed6ffdcd0cae65fb949a541f96851bc56a5bc5e72d21c7d0f2c655117368952",
+    "runs/wide-retention-20261014/wide/embedding/optimizer-final.pt": "ca69b52ec61cd1eeedad0b802abe28a7201223e51bbd719b0435eea3afee9fd0",
+    "runs/wide-retention-20261014/expanded-initial.pt": "93f7b12cd9a729caa8cf868a0e909440ddf004dd165481a819bf8c55c3eae464",
+    "mochi/experiments/terrarium_speech_adapter.py": "4a7ec033857e6f92d1b94be6a1a6735a612ec14348a14bed0009045250909718",
+    "runs/wide-retention-20261014/post-training-audit-failed.log": "3845a823bb6f6a790ccd1c665078a3ffb0ac10c5f725b317b18511380f6e010d",
+    "tests/test_width_payload_audit.py": "f64fcf4dd6fb69f942e64025a26105ff39c514e094c298406d0fe949cb2573d4"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "candidate_sha256": "6bab7f1e7744e0195f2ae74437dfb477dfb6735eef7b86fb0ca0f4ad43396411",
+  "ordinary_loader_verified": true,
+  "runtime_trainable_scalars": 141632,
+  "all_123_frozen_parameters_exact": true,
+  "protected_payload_tensors": 54,
+  "raw_language_losses_exact": 28,
+  "motor_cases_exact": 24,
+  "actual_cpu_optimizer_steps": 2048,
+  "optimizer_states": 8,
+  "serialized_replies_exact": 15,
+  "all_original_rows_schedules_four_cache_fields_exact": true,
+  "all_augmented_cache_fields_recomputed_exact": true,
+  "independent_full_paired_view_objective_gradient_checks": {
+    "rehearsal": {
+      "live_loss": 0.0036156452260911465,
+      "cached_loss": 0.003615648252889514,
+      "all_eight_gradients_match": true
+    },
+    "contrast": {
+      "live_loss": 0.01361328735947609,
+      "cached_loss": 0.013613280840218067,
+      "all_eight_gradients_match": true
+    }
+  },
+  "genuine_view_training_fit": {
+    "rehearsal": {
+      "all": {
+        "correct": 7907,
+        "total": 7915
+      },
+      "hungry": {
+        "correct": 202,
+        "total": 203
+      },
+      "why": {
+        "correct": 616,
+        "total": 620
+      },
+      "sleepy": {
+        "correct": 105,
+        "total": 105
+      },
+      "greeting": {
+        "correct": 1839,
+        "total": 1839
+      },
+      "state": {
+        "correct": 1340,
+        "total": 1341
+      },
+      "see": {
+        "correct": 1028,
+        "total": 1028
+      },
+      "tried": {
+        "correct": 684,
+        "total": 684
+      },
+      "happened": {
+        "correct": 682,
+        "total": 684
+      },
+      "clarify": {
+        "correct": 85,
+        "total": 85
+      },
+      "thanks": {
+        "correct": 1157,
+        "total": 1157
+      },
+      "need": {
+        "correct": 169,
+        "total": 169
+      }
+    },
+    "contrast": {
+      "all": {
+        "correct": 8389,
+        "total": 8560
+      },
+      "greeting": {
+        "correct": 1206,
+        "total": 1207
+      },
+      "thanks": {
+        "correct": 1144,
+        "total": 1145
+      },
+      "state": {
+        "correct": 1135,
+        "total": 1145
+      },
+      "hungry": {
+        "correct": 1002,
+        "total": 1081
+      },
+      "sleepy": {
+        "correct": 1059,
+        "total": 1081
+      },
+      "need": {
+        "correct": 1140,
+        "total": 1145
+      },
+      "why": {
+        "correct": 794,
+        "total": 847
+      },
+      "clarify": {
+        "correct": 393,
+        "total": 393
+      },
+      "see": {
+        "correct": 108,
+        "total": 108
+      },
+      "tried": {
+        "correct": 204,
+        "total": 204
+      },
+      "happened": {
+        "correct": 204,
+        "total": 204
+      }
+    }
+  }
+}

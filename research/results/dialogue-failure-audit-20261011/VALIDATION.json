@@ -1,0 +1,31 @@
+{
+  "cpu_tests": "18 passed in 4.36s",
+  "test_scope": [
+    "tests/test_terrarium_dialogue_audit.py",
+    "tests/test_terrarium_dialogue_broader.py"
+  ],
+  "baseline_240_replies_archive_exact": true,
+  "baseline_48_failures_exact": true,
+  "all_equal_input_digests_same_reply": true,
+  "checkpoint_sha256_unchanged": "4ee35c0afde43dafae529c5f6322de68a9b50ebb28f16c22dc1ff8416a98e061",
+  "reserved_evaluated": false,
+  "model_training": false,
+  "runtime_or_installed_checkpoint_change": false,
+  "new_replay_arms": 4,
+  "generated_turns": 960,
+  "raw_artifacts": "runs/dialogue-failure-audit-20261011/replay",
+  "raw_artifact_sha256": {
+    "familiar_question.json": "9fcde56a0d1bb778dd1fafe00c5daf4c67ca3f5bcecdbd98db8ecdb6f9576a6b",
+    "generated_history.json": "3ffb3fa575dbd454664c68df9d0ba31091d8f28990b0757f8feaaf28dad03ab0",
+    "gold_history.json": "1aa531041c79a5959d4c4b3969755ee3b42ba4c453fb5ff743f308a4fac7225d",
+    "gold_history_familiar_question.json": "173fe272d9af128f165e6d951b333f5dab0aae89f2098526511677afecc2b559",
+    "plan.json": "1289ea8304e14038481e08691637f7f699b953f9221693349b71ce6342cc6a8f",
+    "results.json": "09e6e8122408a03a2452df445e430e0631bb5c2e436916bb7f747535af400769"
+  },
+  "source_sha256": {
+    "mochi/experiments/terrarium_dialogue_audit.py": "3ed5f55b14c64c9b831a7c930a65f9a26e0fbdfe21a1a4aa78c2e429f274887e",
+    "mochi/experiments/terrarium_dialogue_diagnosis.py": "200b8d03e48d65043e0d9658972bf75cbb340ba3fc0f65e50e06a03d7424b32a",
+    "tests/test_terrarium_dialogue_audit.py": "0e7485fa5065d169b7e1f0cd212c8d842f0cd3db200b0b18902d85565ad97050"
+  },
+  "pytest_log_sha256": "961c51b439f07be2e0bf1b246bf6e0b482f86ea20ab489cef13b4bb3cb5a29fa"
+}

@@ -1,0 +1,122 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 1,
+      "harms": 1,
+      "changed_replies": [
+        {
+          "flat_turn": 79,
+          "kind": "why",
+          "question": "Why did you give the reply you just made?",
+          "target": "Because I am sleepy.",
+          "native": "Because I am sleepy.",
+          "learned": "I am sleepy.",
+          "native_correct": true,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 198,
+          "kind": "why",
+          "question": "Why did you give the reply you just made?",
+          "target": "Because I am hungry.",
+          "native": "Because I am sleepy.",
+          "learned": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 218,
+          "kind": "tried",
+          "question": "Tell me what you attempted to do with this particular object.",
+          "target": "I pushed it.",
+          "native": "I pushed it.",
+          "learned": "You pushed it.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 220,
+          "kind": "hungry",
+          "question": "Tell me if you feel hungry at this particular instant.",
+          "target": "Yes.",
+          "native": "I am sleepy.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "binding_correct": true
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 2,
+      "harms": 4,
+      "changed_replies": [
+        {
+          "flat_turn": 1,
+          "kind": "why",
+          "question": "Tell me the reason you gave that previous answer.",
+          "target": "Why what?",
+          "native": "Why what?",
+          "learned": "Because I am sleepy.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 4,
+          "kind": "why",
+          "question": "Tell me the reason you gave that previous answer.",
+          "target": "Why what?",
+          "native": "Why what?",
+          "learned": "Because I am sleepy.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 56,
+          "kind": "state",
+          "question": "Tell me the feeling your body has right at this instant.",
+          "target": "I am ready to play.",
+          "native": "I am ready to play.",
+          "learned": "I am not sleepy.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 176,
+          "kind": "hungry",
+          "question": "Tell me if you feel hungry at this particular instant.",
+          "target": "Yes.",
+          "native": "I am sleepy.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 183,
+          "kind": "state",
+          "question": "Tell me the feeling your body has right at this instant.",
+          "target": "I am ready to play.",
+          "native": "I am ready to play.",
+          "learned": "I am not sleepy.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 220,
+          "kind": "hungry",
+          "question": "Tell me if you feel hungry at this particular instant.",
+          "target": "Yes.",
+          "native": "I am sleepy.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "binding_correct": true
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

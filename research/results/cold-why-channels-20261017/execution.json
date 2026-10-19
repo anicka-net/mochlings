@@ -1,0 +1,56 @@
+{
+  "protocol_sha256": "a15f1eeb4b265c1337780ef03ecb27b538770ef644d2a03c461831bb9db0d404",
+  "calls": 504,
+  "seconds": 82.49293084349483,
+  "parameter_receipts": [
+    {
+      "phase": "controls",
+      "arm": "baseline",
+      "calls": 96,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "83becd6a12ef5c3842277c99e2a627736cec7dfe0040d46f4c58940932359807"
+    },
+    {
+      "phase": "controls",
+      "arm": "retained",
+      "calls": 96,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "mixed",
+      "arm": "baseline",
+      "calls": 128,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "83becd6a12ef5c3842277c99e2a627736cec7dfe0040d46f4c58940932359807"
+    },
+    {
+      "phase": "mixed",
+      "arm": "retained",
+      "calls": 128,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "repeat",
+      "arm": "baseline",
+      "calls": 28,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "83becd6a12ef5c3842277c99e2a627736cec7dfe0040d46f4c58940932359807"
+    },
+    {
+      "phase": "repeat",
+      "arm": "retained",
+      "calls": 28,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    }
+  ],
+  "all_concordant_controls_exact": true,
+  "actual_question_features_verified": true,
+  "empty_previous_features_zero": true,
+  "clean_loader_repeats_exact": true,
+  "all_input_hashes_unchanged": true,
+  "reserved_hash_unchanged": true,
+  "scope": "Prospective frozen 2x2 wording-channel factorial on all32 already-consumed88000 coldWhy cases and two fixed heads. O=original unfamiliar wording,F=familiar training wording. Cells indexed(TEXT,FEATURE):OO originals,FF joint familiar,FO text-only familiar,OF explicit-current-feature-only familiar. Both previously fixed familiar phrases, no selection by this experiment. 192 concordant controls (64OO+128FF) MUST match prior archived raw/parsed outputs and tokenIDs/digests before256 mixed calls. Clean loaders repeat first4 cases all7 specifications perhead (56calls). Total504 temp0/max16 generations CPU2 cap240s. No adaptive conditions/restarts/fits. Patch only current_question keyword at native generate entry for feature channel; actual speech_utterance_features samples and tensors verified against requested feature wording, prior-question halfzero. Text IDs independently retokenized; record first-step last-position hidden SHA, sensory SHA, utterance SHA to check factorial input invariants. Mixed channels are deliberately inconsistent/OOD probes, not user-facing runtime behavior or a proposed fix. First hidden equality only claims pre-first-token context; generated histories can diverge afterward. Text-path intervention includes word choice,length,token positions; no lexical-only or global locus claim. For OOincorrect/FFcorrect pairs classify mixed-cell transfer as feature-only sufficient,text-only sufficient,both singly sufficient,or joint required; report counts without independent-case/pvalue claims. Existing candidate remainsFAILEDgeneralization; no promotion/newheldout/training/architecture/runtime/default/MCP/visual/export/GPU/paid/dependency/service changes.88000consumed,86000/87000unscored,22000hashonly."
+}

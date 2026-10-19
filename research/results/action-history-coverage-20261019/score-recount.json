@@ -1,0 +1,522 @@
+{
+  "arms": {
+    "baseline": {
+      "fresh": {
+        "correct": 181,
+        "turns": 240,
+        "complete": 9,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 1,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 21,
+            "total": 21
+          },
+          "need": {
+            "correct": 6,
+            "total": 6
+          },
+          "see": {
+            "correct": 4,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 5,
+            "total": 11
+          },
+          "state": {
+            "correct": 34,
+            "total": 42
+          },
+          "thanks": {
+            "correct": 12,
+            "total": 16
+          },
+          "tried": {
+            "correct": 12,
+            "total": 16
+          },
+          "why": {
+            "correct": 26,
+            "total": 32
+          }
+        }
+      },
+      "cold": {
+        "correct": 195,
+        "turns": 240,
+        "complete": 195,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 3,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 21,
+            "total": 21
+          },
+          "need": {
+            "correct": 6,
+            "total": 6
+          },
+          "see": {
+            "correct": 11,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 8,
+            "total": 11
+          },
+          "state": {
+            "correct": 26,
+            "total": 42
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 16,
+            "total": 16
+          },
+          "why": {
+            "correct": 28,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct": 120,
+        "turns": 120,
+        "complete": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "warm_hi_correct": 48,
+      "gate": {
+        "fresh": false,
+        "cold": false,
+        "original": true,
+        "warm_hi": true,
+        "all": false
+      },
+      "cpu_fixed_input_median": 0.6980015086010098,
+      "input_sha256": {
+        "runs/action-history-coverage-20261019/baseline/fresh-transcripts.json": "427e0e519432224af633912c1f3ab6165a19f6bc447244a184c851b3a578ceb7",
+        "runs/action-history-coverage-20261019/baseline/cold-transcripts.json": "207412e73e68487dfb5f4d592748cdcf63bcece6145973e3d8700cbe801adb0a",
+        "runs/action-history-coverage-20261019/baseline/original-transcripts.json": "db1eaf4bd247ec8ed3d2e6d6ebca286eb1f5c962a9184a96b52f13f719ce83b7"
+      }
+    },
+    "control": {
+      "fresh": {
+        "correct": 179,
+        "turns": 240,
+        "complete": 8,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 1,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 11,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 21,
+            "total": 21
+          },
+          "need": {
+            "correct": 6,
+            "total": 6
+          },
+          "see": {
+            "correct": 4,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 5,
+            "total": 11
+          },
+          "state": {
+            "correct": 32,
+            "total": 42
+          },
+          "thanks": {
+            "correct": 13,
+            "total": 16
+          },
+          "tried": {
+            "correct": 12,
+            "total": 16
+          },
+          "why": {
+            "correct": 26,
+            "total": 32
+          }
+        }
+      },
+      "cold": {
+        "correct": 196,
+        "turns": 240,
+        "complete": 196,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 4,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 21,
+            "total": 21
+          },
+          "need": {
+            "correct": 6,
+            "total": 6
+          },
+          "see": {
+            "correct": 11,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 8,
+            "total": 11
+          },
+          "state": {
+            "correct": 26,
+            "total": 42
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 16,
+            "total": 16
+          },
+          "why": {
+            "correct": 28,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct": 120,
+        "turns": 120,
+        "complete": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "warm_hi_correct": 48,
+      "gate": {
+        "fresh": false,
+        "cold": false,
+        "original": true,
+        "warm_hi": true,
+        "all": false
+      },
+      "cpu_fixed_input_median": 0.7174611333757639,
+      "input_sha256": {
+        "runs/action-history-coverage-20261019/control/fresh-transcripts.json": "644ef94021e57f51af5d523d6a9353bdd52849b801bc14ad23bf4108ed0d01ad",
+        "runs/action-history-coverage-20261019/control/cold-transcripts.json": "808871779ceab29d4f31eb016971632158bdcdbf7c0c6b9ff720af2dd820da11",
+        "runs/action-history-coverage-20261019/control/original-transcripts.json": "ae7ba227427956dc3a955cfabd723eca78f13822e155bb31462a05e68b10ea6a"
+      }
+    },
+    "coverage": {
+      "fresh": {
+        "correct": 178,
+        "turns": 240,
+        "complete": 8,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 1,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 21,
+            "total": 21
+          },
+          "need": {
+            "correct": 6,
+            "total": 6
+          },
+          "see": {
+            "correct": 4,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 5,
+            "total": 11
+          },
+          "state": {
+            "correct": 32,
+            "total": 42
+          },
+          "thanks": {
+            "correct": 13,
+            "total": 16
+          },
+          "tried": {
+            "correct": 13,
+            "total": 16
+          },
+          "why": {
+            "correct": 23,
+            "total": 32
+          }
+        }
+      },
+      "cold": {
+        "correct": 193,
+        "turns": 240,
+        "complete": 193,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 4,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 21,
+            "total": 21
+          },
+          "need": {
+            "correct": 6,
+            "total": 6
+          },
+          "see": {
+            "correct": 10,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 8,
+            "total": 11
+          },
+          "state": {
+            "correct": 26,
+            "total": 42
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 14,
+            "total": 16
+          },
+          "why": {
+            "correct": 28,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct": 120,
+        "turns": 120,
+        "complete": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "warm_hi_correct": 48,
+      "gate": {
+        "fresh": false,
+        "cold": false,
+        "original": true,
+        "warm_hi": true,
+        "all": false
+      },
+      "cpu_fixed_input_median": 0.7228550892323256,
+      "input_sha256": {
+        "runs/action-history-coverage-20261019/coverage/fresh-transcripts.json": "9cc0f7e8996cafb96171987d440a148f484b15a19dd1919d825528d75c72674d",
+        "runs/action-history-coverage-20261019/coverage/cold-transcripts.json": "50e0d4ad9dc028f3bec71cc52f5cf2a9ee664f7f57ad9835ccfd7cf2f1aca7f4",
+        "runs/action-history-coverage-20261019/coverage/original-transcripts.json": "baf22b3f76e293b98fd1ee32ab03bf5627d7834aca02ed55b7e2917e7cdc786c"
+      }
+    }
+  },
+  "reserved_scored": false,
+  "scope": "First exploratory92000 fixture now consumed; no formal confirmation/promotion."
+}

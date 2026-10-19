@@ -1,0 +1,71 @@
+{
+  "prospective_commit": "77718ef",
+  "models": {
+    "baseline": {
+      "fresh": {
+        "correct": 196,
+        "total": 240,
+        "complete": 21,
+        "episodes": 48
+      },
+      "original": {
+        "correct": 120,
+        "total": 120,
+        "complete": 24,
+        "episodes": 24
+      },
+      "cold": {
+        "correct": 193,
+        "total": 240,
+        "complete": 193,
+        "episodes": 240
+      },
+      "warm_hi": 47
+    },
+    "neutral": {
+      "fresh": {
+        "correct": 199,
+        "total": 240,
+        "complete": 18,
+        "episodes": 48
+      },
+      "original": {
+        "correct": 111,
+        "total": 120,
+        "complete": 19,
+        "episodes": 24
+      },
+      "cold": {
+        "correct": 201,
+        "total": 240,
+        "complete": 201,
+        "episodes": 240
+      },
+      "warm_hi": 46
+    },
+    "embedding": {
+      "fresh": {
+        "correct": 208,
+        "total": 240,
+        "complete": 24,
+        "episodes": 48
+      },
+      "original": {
+        "correct": 115,
+        "total": 120,
+        "complete": 21,
+        "episodes": 24
+      },
+      "cold": {
+        "correct": 194,
+        "total": 240,
+        "complete": 194,
+        "episodes": 240
+      },
+      "warm_hi": 47
+    }
+  },
+  "accepted": false,
+  "runtime_changed": false,
+  "reserved_evaluated": false
+}

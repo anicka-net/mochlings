@@ -1,0 +1,9 @@
+{
+  "all_optimizer_state_tensors_and_groups_bitexact": true,
+  "actual_steps": [
+    4096
+  ],
+  "v1_sha256": "1203f8acb09d65693a9a7c8c5ae77d007adc542a9b97c943594d7429f430546e",
+  "v2_sha256": "1203f8acb09d65693a9a7c8c5ae77d007adc542a9b97c943594d7429f430546e",
+  "scope": "Post-hoc actual serializedAdamW equality afterthe same2048-step extension. V1modelweight endpoint wasnot saved; no direct V1/V2endpoint weightidentity claim."
+}

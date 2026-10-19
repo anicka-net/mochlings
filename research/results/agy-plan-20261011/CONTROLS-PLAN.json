@@ -1,0 +1,11 @@
+{
+  "development_sha256": "87a164e471415221939f00597bf47dcf44903d22e6602d36b1a67114db0b0a66",
+  "first_episodes": 480,
+  "warm_episodes": 48,
+  "criteria": {
+    "first_turn_rate": 0.9,
+    "first_greeting_rate": 0.95,
+    "warm_greeting_rate": 0.95
+  },
+  "scope": "Development controls; standalone Why has no antecedent and targets existing clarification Why what?; genuine observation and retrieval unchanged. No reserved data loaded."
+}

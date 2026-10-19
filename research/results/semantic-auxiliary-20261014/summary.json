@@ -1,0 +1,910 @@
+{
+  "initial": {
+    "results": {
+      "fresh": {
+        "turn_rate": 0.8458333333333333,
+        "episode_rate": 0.4375,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.625,
+          "hungry": 0.7692307692307693,
+          "need": 0.375,
+          "see": 0.9375,
+          "sleepy": 0.6666666666666666,
+          "state": 0.875,
+          "thanks": 0.9375,
+          "tried": 0.9375,
+          "why": 0.6875
+        },
+        "mean_turn_seconds": 0.24313370030528555
+      },
+      "original": {
+        "turn_rate": 1.0,
+        "episode_rate": 1.0,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.21251075077258672
+      },
+      "cold": {
+        "turn_rate": 0.875,
+        "episode_rate": 0.875,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.75,
+          "hungry": 0.6923076923076923,
+          "need": 0.0,
+          "see": 0.875,
+          "sleepy": 0.5,
+          "state": 0.975,
+          "thanks": 1.0,
+          "tried": 0.75,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.15484396315878257
+      },
+      "warm_hi_correct": 48,
+      "reserved_evaluated": false
+    },
+    "fresh": {
+      "correct": 203,
+      "total": 240,
+      "episodes_correct": 21,
+      "episodes_total": 48,
+      "by_kind": {
+        "need": {
+          "correct": 3,
+          "total": 8
+        },
+        "why": {
+          "correct": 22,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 35,
+          "total": 40
+        },
+        "see": {
+          "correct": 15,
+          "total": 16
+        },
+        "tried": {
+          "correct": 15,
+          "total": 16
+        },
+        "happened": {
+          "correct": 10,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 20,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 15,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 4,
+          "total": 6
+        }
+      }
+    },
+    "original": {
+      "correct": 120,
+      "total": 120,
+      "episodes_correct": 24,
+      "episodes_total": 24,
+      "by_kind": {
+        "need": {
+          "correct": 5,
+          "total": 5
+        },
+        "why": {
+          "correct": 16,
+          "total": 16
+        },
+        "greeting": {
+          "correct": 24,
+          "total": 24
+        },
+        "hungry": {
+          "correct": 10,
+          "total": 10
+        },
+        "state": {
+          "correct": 19,
+          "total": 19
+        },
+        "see": {
+          "correct": 8,
+          "total": 8
+        },
+        "tried": {
+          "correct": 8,
+          "total": 8
+        },
+        "happened": {
+          "correct": 8,
+          "total": 8
+        },
+        "clarify": {
+          "correct": 8,
+          "total": 8
+        },
+        "thanks": {
+          "correct": 8,
+          "total": 8
+        },
+        "sleepy": {
+          "correct": 6,
+          "total": 6
+        }
+      }
+    },
+    "cold": {
+      "correct": 210,
+      "total": 240,
+      "episodes_correct": 210,
+      "episodes_total": 240,
+      "by_kind": {
+        "need": {
+          "correct": 0,
+          "total": 8
+        },
+        "why": {
+          "correct": 32,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 39,
+          "total": 40
+        },
+        "see": {
+          "correct": 14,
+          "total": 16
+        },
+        "tried": {
+          "correct": 12,
+          "total": 16
+        },
+        "happened": {
+          "correct": 12,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 18,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 16,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 3,
+          "total": 6
+        }
+      }
+    },
+    "gates": {
+      "fresh_turns": false,
+      "complete_episodes": false,
+      "fresh_per_kind": false,
+      "original_turns": true,
+      "original_episodes": true,
+      "warm_hi": true,
+      "cold_turns": false,
+      "cold_per_kind": false
+    },
+    "all_dialogue_gates_pass": false
+  },
+  "native": {
+    "results": {
+      "fresh": {
+        "turn_rate": 0.85,
+        "episode_rate": 0.4375,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.625,
+          "hungry": 0.7307692307692307,
+          "need": 0.5,
+          "see": 0.9375,
+          "sleepy": 0.8333333333333334,
+          "state": 0.875,
+          "thanks": 0.9375,
+          "tried": 1.0,
+          "why": 0.65625
+        },
+        "mean_turn_seconds": 0.23486453398363666
+      },
+      "original": {
+        "turn_rate": 1.0,
+        "episode_rate": 1.0,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.20582940645593528
+      },
+      "cold": {
+        "turn_rate": 0.8625,
+        "episode_rate": 0.8625,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.75,
+          "hungry": 0.6153846153846154,
+          "need": 0.125,
+          "see": 0.9375,
+          "sleepy": 0.6666666666666666,
+          "state": 0.975,
+          "thanks": 1.0,
+          "tried": 0.75,
+          "why": 0.875
+        },
+        "mean_turn_seconds": 0.15711885887236957
+      },
+      "warm_hi_correct": 48,
+      "reserved_evaluated": false
+    },
+    "fresh": {
+      "correct": 204,
+      "total": 240,
+      "episodes_correct": 21,
+      "episodes_total": 48,
+      "by_kind": {
+        "need": {
+          "correct": 4,
+          "total": 8
+        },
+        "why": {
+          "correct": 21,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 35,
+          "total": 40
+        },
+        "see": {
+          "correct": 15,
+          "total": 16
+        },
+        "tried": {
+          "correct": 16,
+          "total": 16
+        },
+        "happened": {
+          "correct": 10,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 19,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 15,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 5,
+          "total": 6
+        }
+      }
+    },
+    "original": {
+      "correct": 120,
+      "total": 120,
+      "episodes_correct": 24,
+      "episodes_total": 24,
+      "by_kind": {
+        "need": {
+          "correct": 5,
+          "total": 5
+        },
+        "why": {
+          "correct": 16,
+          "total": 16
+        },
+        "greeting": {
+          "correct": 24,
+          "total": 24
+        },
+        "hungry": {
+          "correct": 10,
+          "total": 10
+        },
+        "state": {
+          "correct": 19,
+          "total": 19
+        },
+        "see": {
+          "correct": 8,
+          "total": 8
+        },
+        "tried": {
+          "correct": 8,
+          "total": 8
+        },
+        "happened": {
+          "correct": 8,
+          "total": 8
+        },
+        "clarify": {
+          "correct": 8,
+          "total": 8
+        },
+        "thanks": {
+          "correct": 8,
+          "total": 8
+        },
+        "sleepy": {
+          "correct": 6,
+          "total": 6
+        }
+      }
+    },
+    "cold": {
+      "correct": 207,
+      "total": 240,
+      "episodes_correct": 207,
+      "episodes_total": 240,
+      "by_kind": {
+        "need": {
+          "correct": 1,
+          "total": 8
+        },
+        "why": {
+          "correct": 28,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 39,
+          "total": 40
+        },
+        "see": {
+          "correct": 15,
+          "total": 16
+        },
+        "tried": {
+          "correct": 12,
+          "total": 16
+        },
+        "happened": {
+          "correct": 12,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 16,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 16,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 4,
+          "total": 6
+        }
+      }
+    },
+    "gates": {
+      "fresh_turns": false,
+      "complete_episodes": false,
+      "fresh_per_kind": false,
+      "original_turns": true,
+      "original_episodes": true,
+      "warm_hi": true,
+      "cold_turns": false,
+      "cold_per_kind": false
+    },
+    "all_dialogue_gates_pass": false
+  },
+  "learned": {
+    "results": {
+      "fresh": {
+        "turn_rate": 0.85,
+        "episode_rate": 0.4375,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.625,
+          "hungry": 0.7692307692307693,
+          "need": 0.5,
+          "see": 0.9375,
+          "sleepy": 0.8333333333333334,
+          "state": 0.875,
+          "thanks": 0.9375,
+          "tried": 0.9375,
+          "why": 0.65625
+        },
+        "mean_turn_seconds": 0.24061446067062206
+      },
+      "original": {
+        "turn_rate": 1.0,
+        "episode_rate": 1.0,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.21037655154553553
+      },
+      "cold": {
+        "turn_rate": 0.8541666666666666,
+        "episode_rate": 0.8541666666666666,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.75,
+          "hungry": 0.6923076923076923,
+          "need": 0.125,
+          "see": 0.9375,
+          "sleepy": 0.6666666666666666,
+          "state": 0.925,
+          "thanks": 1.0,
+          "tried": 0.75,
+          "why": 0.8125
+        },
+        "mean_turn_seconds": 0.1584069090701329
+      },
+      "warm_hi_correct": 48,
+      "reserved_evaluated": false
+    },
+    "fresh": {
+      "correct": 204,
+      "total": 240,
+      "episodes_correct": 21,
+      "episodes_total": 48,
+      "by_kind": {
+        "need": {
+          "correct": 4,
+          "total": 8
+        },
+        "why": {
+          "correct": 21,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 35,
+          "total": 40
+        },
+        "see": {
+          "correct": 15,
+          "total": 16
+        },
+        "tried": {
+          "correct": 15,
+          "total": 16
+        },
+        "happened": {
+          "correct": 10,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 20,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 15,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 5,
+          "total": 6
+        }
+      }
+    },
+    "original": {
+      "correct": 120,
+      "total": 120,
+      "episodes_correct": 24,
+      "episodes_total": 24,
+      "by_kind": {
+        "need": {
+          "correct": 5,
+          "total": 5
+        },
+        "why": {
+          "correct": 16,
+          "total": 16
+        },
+        "greeting": {
+          "correct": 24,
+          "total": 24
+        },
+        "hungry": {
+          "correct": 10,
+          "total": 10
+        },
+        "state": {
+          "correct": 19,
+          "total": 19
+        },
+        "see": {
+          "correct": 8,
+          "total": 8
+        },
+        "tried": {
+          "correct": 8,
+          "total": 8
+        },
+        "happened": {
+          "correct": 8,
+          "total": 8
+        },
+        "clarify": {
+          "correct": 8,
+          "total": 8
+        },
+        "thanks": {
+          "correct": 8,
+          "total": 8
+        },
+        "sleepy": {
+          "correct": 6,
+          "total": 6
+        }
+      }
+    },
+    "cold": {
+      "correct": 205,
+      "total": 240,
+      "episodes_correct": 205,
+      "episodes_total": 240,
+      "by_kind": {
+        "need": {
+          "correct": 1,
+          "total": 8
+        },
+        "why": {
+          "correct": 26,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 37,
+          "total": 40
+        },
+        "see": {
+          "correct": 15,
+          "total": 16
+        },
+        "tried": {
+          "correct": 12,
+          "total": 16
+        },
+        "happened": {
+          "correct": 12,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 18,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 16,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 4,
+          "total": 6
+        }
+      }
+    },
+    "gates": {
+      "fresh_turns": false,
+      "complete_episodes": false,
+      "fresh_per_kind": false,
+      "original_turns": true,
+      "original_episodes": true,
+      "warm_hi": true,
+      "cold_turns": false,
+      "cold_per_kind": false
+    },
+    "all_dialogue_gates_pass": false
+  },
+  "fixed": {
+    "results": {
+      "fresh": {
+        "turn_rate": 0.8541666666666666,
+        "episode_rate": 0.4375,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.625,
+          "hungry": 0.7692307692307693,
+          "need": 0.5,
+          "see": 0.9375,
+          "sleepy": 0.8333333333333334,
+          "state": 0.875,
+          "thanks": 0.9375,
+          "tried": 0.9375,
+          "why": 0.6875
+        },
+        "mean_turn_seconds": 0.34477810682340837
+      },
+      "original": {
+        "turn_rate": 1.0,
+        "episode_rate": 1.0,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 1.0,
+          "hungry": 1.0,
+          "need": 1.0,
+          "see": 1.0,
+          "sleepy": 1.0,
+          "state": 1.0,
+          "thanks": 1.0,
+          "tried": 1.0,
+          "why": 1.0
+        },
+        "mean_turn_seconds": 0.3113599435038244
+      },
+      "cold": {
+        "turn_rate": 0.8416666666666667,
+        "episode_rate": 0.8416666666666667,
+        "by_kind": {
+          "clarify": 1.0,
+          "greeting": 1.0,
+          "happened": 0.75,
+          "hungry": 0.6923076923076923,
+          "need": 0.125,
+          "see": 0.875,
+          "sleepy": 0.6666666666666666,
+          "state": 0.925,
+          "thanks": 1.0,
+          "tried": 0.75,
+          "why": 0.75
+        },
+        "mean_turn_seconds": 0.2322229048644658
+      },
+      "warm_hi_correct": 48,
+      "reserved_evaluated": false
+    },
+    "fresh": {
+      "correct": 205,
+      "total": 240,
+      "episodes_correct": 21,
+      "episodes_total": 48,
+      "by_kind": {
+        "need": {
+          "correct": 4,
+          "total": 8
+        },
+        "why": {
+          "correct": 22,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 35,
+          "total": 40
+        },
+        "see": {
+          "correct": 15,
+          "total": 16
+        },
+        "tried": {
+          "correct": 15,
+          "total": 16
+        },
+        "happened": {
+          "correct": 10,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 20,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 15,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 5,
+          "total": 6
+        }
+      }
+    },
+    "original": {
+      "correct": 120,
+      "total": 120,
+      "episodes_correct": 24,
+      "episodes_total": 24,
+      "by_kind": {
+        "need": {
+          "correct": 5,
+          "total": 5
+        },
+        "why": {
+          "correct": 16,
+          "total": 16
+        },
+        "greeting": {
+          "correct": 24,
+          "total": 24
+        },
+        "hungry": {
+          "correct": 10,
+          "total": 10
+        },
+        "state": {
+          "correct": 19,
+          "total": 19
+        },
+        "see": {
+          "correct": 8,
+          "total": 8
+        },
+        "tried": {
+          "correct": 8,
+          "total": 8
+        },
+        "happened": {
+          "correct": 8,
+          "total": 8
+        },
+        "clarify": {
+          "correct": 8,
+          "total": 8
+        },
+        "thanks": {
+          "correct": 8,
+          "total": 8
+        },
+        "sleepy": {
+          "correct": 6,
+          "total": 6
+        }
+      }
+    },
+    "cold": {
+      "correct": 202,
+      "total": 240,
+      "episodes_correct": 202,
+      "episodes_total": 240,
+      "by_kind": {
+        "need": {
+          "correct": 1,
+          "total": 8
+        },
+        "why": {
+          "correct": 24,
+          "total": 32
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48
+        },
+        "state": {
+          "correct": 37,
+          "total": 40
+        },
+        "see": {
+          "correct": 14,
+          "total": 16
+        },
+        "tried": {
+          "correct": 12,
+          "total": 16
+        },
+        "happened": {
+          "correct": 12,
+          "total": 16
+        },
+        "hungry": {
+          "correct": 18,
+          "total": 26
+        },
+        "clarify": {
+          "correct": 16,
+          "total": 16
+        },
+        "thanks": {
+          "correct": 16,
+          "total": 16
+        },
+        "sleepy": {
+          "correct": 4,
+          "total": 6
+        }
+      }
+    },
+    "gates": {
+      "fresh_turns": false,
+      "complete_episodes": false,
+      "fresh_per_kind": false,
+      "original_turns": true,
+      "original_episodes": true,
+      "warm_hi": true,
+      "cold_turns": false,
+      "cold_per_kind": false
+    },
+    "all_dialogue_gates_pass": false
+  }
+}

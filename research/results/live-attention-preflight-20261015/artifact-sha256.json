@@ -1,0 +1,11 @@
+{
+  "runs/live-attention-preflight-20261015/results.json": "a425a22cb4d11975dec0ee3591c211eb141d0e822234fea0bd5c4e857368081b",
+  "/tmp/mochi-live-attention-preflight.log": "17878af5a7970112ce9ee0126894a2811d4fa97d8c849ed33fd91da2de1a3e5b",
+  "runs/live-attention-threads4-20261015/results.json": "5778a5ba2e869267e4b69146819a8dacf91e4528845e4d78292890e43667c720",
+  "/tmp/mochi-live-attention-threads4.log": "18fe584146e71e47198391325502990d0ba8becaf4963c24104818a44e3a69d4",
+  "runs/live-attention-buckets-20261015/results.json": "8c8b1dd639a9600921c968c09d2cc16355767bcfd24f032768afd483b27f508c",
+  "/tmp/mochi-live-attention-buckets.log": "f5bacda4dd83151ecefe3d600920956780cd8386a14bda3a07d1ea30162bef8c",
+  "runs/live-attention-20261015/failed-executed-source.py": "8c1d607e04d6b1612ab97247bfbe34619fd2f006c2b811c922aeeea00ba163ac",
+  "runs/live-attention-20261015/failed-protocol.json": "efdc426a893e1c48bdd75efc8d9a6a34ca2084db3493a41a7c0be3b5b8e50da1",
+  "runs/live-attention-20261015/failed-prepare.log": "4c6614661ce0c0d2f132531972bb21a245bc42f236e6f6d04b043b357a833965"
+}

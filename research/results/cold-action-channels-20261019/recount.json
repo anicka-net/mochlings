@@ -1,0 +1,605 @@
+{
+  "all_504_attempts_accounted_for": true,
+  "all_192_prior_OO_OF_controls_exact": true,
+  "clean_loader_56_repeats_exact": true,
+  "actual_input_tensor_factorial_invariants_pass": true,
+  "cross_head_input_invariants_pass": true,
+  "corrupted_feature_and_token_records_rejected": true,
+  "all_input_files_unchanged": true,
+  "arms": {
+    "baseline": {
+      "tried": {
+        "original_correct": 11,
+        "phrases": [
+          {
+            "question": "Tell me the action you took with the object.",
+            "cells": {
+              "OF": {
+                "correct": 13,
+                "rescued": [
+                  8,
+                  143,
+                  158
+                ],
+                "harmed": [
+                  188
+                ]
+              },
+              "FO": {
+                "correct": 7,
+                "rescued": [
+                  8,
+                  68,
+                  158
+                ],
+                "harmed": [
+                  23,
+                  38,
+                  53,
+                  83,
+                  113,
+                  173,
+                  203
+                ]
+              },
+              "FF": {
+                "correct": 7,
+                "rescued": [
+                  143,
+                  158
+                ],
+                "harmed": [
+                  23,
+                  83,
+                  113,
+                  128,
+                  173,
+                  188
+                ]
+              }
+            },
+            "OO_failed_FF_passed_transfer": {
+              "feature_only_sufficient": 1,
+              "both_singly_sufficient": 1
+            }
+          },
+          {
+            "question": "What have you tried doing to this object?",
+            "cells": {
+              "OF": {
+                "correct": 11,
+                "rescued": [
+                  143,
+                  158
+                ],
+                "harmed": [
+                  188,
+                  233
+                ]
+              },
+              "FO": {
+                "correct": 14,
+                "rescued": [
+                  8,
+                  143,
+                  218
+                ],
+                "harmed": []
+              },
+              "FF": {
+                "correct": 13,
+                "rescued": [
+                  143,
+                  158,
+                  218
+                ],
+                "harmed": [
+                  188
+                ]
+              }
+            },
+            "OO_failed_FF_passed_transfer": {
+              "both_singly_sufficient": 1,
+              "feature_only_sufficient": 1,
+              "text_only_sufficient": 1
+            }
+          }
+        ]
+      },
+      "happened": {
+        "original_correct": 14,
+        "phrases": [
+          {
+            "question": "Tell me what your interaction caused.",
+            "cells": {
+              "OF": {
+                "correct": 13,
+                "rescued": [
+                  189
+                ],
+                "harmed": [
+                  99,
+                  159
+                ]
+              },
+              "FO": {
+                "correct": 13,
+                "rescued": [
+                  9,
+                  189
+                ],
+                "harmed": [
+                  39,
+                  99,
+                  159
+                ]
+              },
+              "FF": {
+                "correct": 14,
+                "rescued": [
+                  9,
+                  189
+                ],
+                "harmed": [
+                  99,
+                  159
+                ]
+              }
+            },
+            "OO_failed_FF_passed_transfer": {
+              "text_only_sufficient": 1,
+              "both_singly_sufficient": 1
+            }
+          },
+          {
+            "question": "What did you notice after your attempt?",
+            "cells": {
+              "OF": {
+                "correct": 15,
+                "rescued": [
+                  189
+                ],
+                "harmed": []
+              },
+              "FO": {
+                "correct": 11,
+                "rescued": [],
+                "harmed": [
+                  39,
+                  69,
+                  129
+                ]
+              },
+              "FF": {
+                "correct": 13,
+                "rescued": [
+                  189
+                ],
+                "harmed": [
+                  69,
+                  99
+                ]
+              }
+            },
+            "OO_failed_FF_passed_transfer": {
+              "feature_only_sufficient": 1
+            }
+          }
+        ]
+      }
+    },
+    "novel": {
+      "tried": {
+        "original_correct": 9,
+        "phrases": [
+          {
+            "question": "Tell me the action you took with the object.",
+            "cells": {
+              "OF": {
+                "correct": 10,
+                "rescued": [
+                  143
+                ],
+                "harmed": []
+              },
+              "FO": {
+                "correct": 5,
+                "rescued": [
+                  68,
+                  128,
+                  188
+                ],
+                "harmed": [
+                  23,
+                  38,
+                  53,
+                  83,
+                  113,
+                  173,
+                  203
+                ]
+              },
+              "FF": {
+                "correct": 6,
+                "rescued": [
+                  143
+                ],
+                "harmed": [
+                  23,
+                  83,
+                  113,
+                  173
+                ]
+              }
+            },
+            "OO_failed_FF_passed_transfer": {
+              "feature_only_sufficient": 1
+            }
+          },
+          {
+            "question": "What have you tried doing to this object?",
+            "cells": {
+              "OF": {
+                "correct": 9,
+                "rescued": [
+                  143
+                ],
+                "harmed": [
+                  233
+                ]
+              },
+              "FO": {
+                "correct": 10,
+                "rescued": [
+                  143
+                ],
+                "harmed": []
+              },
+              "FF": {
+                "correct": 11,
+                "rescued": [
+                  143,
+                  218
+                ],
+                "harmed": []
+              }
+            },
+            "OO_failed_FF_passed_transfer": {
+              "both_singly_sufficient": 1,
+              "joint_required": 1
+            }
+          }
+        ]
+      },
+      "happened": {
+        "original_correct": 10,
+        "phrases": [
+          {
+            "question": "Tell me what your interaction caused.",
+            "cells": {
+              "OF": {
+                "correct": 10,
+                "rescued": [],
+                "harmed": []
+              },
+              "FO": {
+                "correct": 11,
+                "rescued": [
+                  9,
+                  69
+                ],
+                "harmed": [
+                  39
+                ]
+              },
+              "FF": {
+                "correct": 11,
+                "rescued": [
+                  69
+                ],
+                "harmed": []
+              }
+            },
+            "OO_failed_FF_passed_transfer": {
+              "text_only_sufficient": 1
+            }
+          },
+          {
+            "question": "What did you notice after your attempt?",
+            "cells": {
+              "OF": {
+                "correct": 11,
+                "rescued": [
+                  99
+                ],
+                "harmed": []
+              },
+              "FO": {
+                "correct": 10,
+                "rescued": [
+                  99
+                ],
+                "harmed": [
+                  39
+                ]
+              },
+              "FF": {
+                "correct": 10,
+                "rescued": [],
+                "harmed": []
+              }
+            },
+            "OO_failed_FF_passed_transfer": {}
+          }
+        ]
+      }
+    }
+  },
+  "six_regressions": [
+    {
+      "flat_turn": 69,
+      "kind": "happened",
+      "target": "I do not know yet.",
+      "original_novel": "Why what?",
+      "replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FO",
+          "generated": "I do not know yet.",
+          "correct": true
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FF",
+          "generated": "I do not know yet.",
+          "correct": true
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FO",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 99,
+      "kind": "happened",
+      "target": "It moved.",
+      "original_novel": "I could not eat it.",
+      "replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "OF",
+          "generated": "I could not eat it.",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "OF",
+          "generated": "It moved.",
+          "correct": true
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FO",
+          "generated": "I could not eat it.",
+          "correct": false
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FF",
+          "generated": "I could it eat it.",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FO",
+          "generated": "It moved.",
+          "correct": true
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FF",
+          "generated": "I do not know yet.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 128,
+      "kind": "tried",
+      "target": "Not yet.",
+      "original_novel": "Why what?",
+      "replies": [
+        {
+          "question": "Tell me the action you took with the object.",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "Tell me the action you took with the object.",
+          "cell": "FO",
+          "generated": "Not yet.",
+          "correct": true
+        },
+        {
+          "question": "Tell me the action you took with the object.",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "cell": "FO",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 129,
+      "kind": "happened",
+      "target": "I do not know yet.",
+      "original_novel": "Why what?",
+      "replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FO",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FO",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 159,
+      "kind": "happened",
+      "target": "It moved.",
+      "original_novel": "Why what?",
+      "replies": [
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FO",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "Tell me what your interaction caused.",
+          "cell": "FF",
+          "generated": "I do it.",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FO",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What did you notice after your attempt?",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "flat_turn": 188,
+      "kind": "tried",
+      "target": "Not yet.",
+      "original_novel": "Why what?",
+      "replies": [
+        {
+          "question": "Tell me the action you took with the object.",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "cell": "OF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "Tell me the action you took with the object.",
+          "cell": "FO",
+          "generated": "Not yet.",
+          "correct": true
+        },
+        {
+          "question": "Tell me the action you took with the object.",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "cell": "FO",
+          "generated": "Why what?",
+          "correct": false
+        },
+        {
+          "question": "What have you tried doing to this object?",
+          "cell": "FF",
+          "generated": "Why what?",
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "scope": "Consumed90000 conditional wording-channel replay. No runtime/generalization/global localization/promotion claim."
+}

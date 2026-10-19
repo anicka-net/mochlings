@@ -1,0 +1,8 @@
+{
+  "ordinary_loader_verified": true,
+  "all_nonword_states_exact": true,
+  "previous_word_half_exact": true,
+  "raw28_losses_exact": true,
+  "serialized_reply_replay_exact": 15,
+  "protected_payload_tensors": 54
+}

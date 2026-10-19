@@ -1,0 +1,136 @@
+{
+  "parent": "runs/dialogue-intent-contrast-20261011/training/candidate.pt",
+  "parent_sha256": "ed1c40e60e7f55d24f1686aba441c5451e352a9ce80935fe635790ab1dfed406",
+  "training_data": "runs/dialogue-intent-contrast-20261011/data/train.json",
+  "training_sha256": "a6cf683a1efaed66840e33604d4991db023dba440373d2aa44f15046ade07413",
+  "reserved_path": "runs/dialogue-intent-contrast-20261011/data/reserved.json",
+  "reserved_sha256": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e",
+  "development_seeds": [
+    41000,
+    41001,
+    41002,
+    41003,
+    41004,
+    41005,
+    41006,
+    41007,
+    41008,
+    41009,
+    41010,
+    41011,
+    41012,
+    41013,
+    41014,
+    41015,
+    41016,
+    41017,
+    41018,
+    41019,
+    41020,
+    41021,
+    41022,
+    41023,
+    41024,
+    41025,
+    41026,
+    41027,
+    41028,
+    41029,
+    41030,
+    41031,
+    41032,
+    41033,
+    41034,
+    41035,
+    41036,
+    41037,
+    41038,
+    41039,
+    41040,
+    41041,
+    41042,
+    41043,
+    41044,
+    41045,
+    41046,
+    41047
+  ],
+  "development_phrases": {
+    "greeting": [
+      "Hello, small Mochi!",
+      "Hey, little Mochi!"
+    ],
+    "state": [
+      "Describe your body feeling now.",
+      "Which feeling is present in your body?"
+    ],
+    "hungry": [
+      "Does your body feel hungry?",
+      "Tell me if you are hungry now."
+    ],
+    "sleepy": [
+      "Does your body feel sleepy?",
+      "Tell me if you are sleepy now."
+    ],
+    "need": [
+      "What activity would you prefer now?",
+      "Say what you want to do now."
+    ],
+    "see": [
+      "Describe the color and shape you can see.",
+      "What color and shape are in sight?"
+    ],
+    "tried": [
+      "Say which action you already tried.",
+      "What action did you attempt with this object?"
+    ],
+    "happened": [
+      "Say what resulted from your attempt.",
+      "What effect followed your action?"
+    ],
+    "thanks": [
+      "Thank you for telling me!",
+      "Thanks for your response!"
+    ],
+    "ambiguous": [
+      "Tell me about the other one I mean.",
+      "What can you say about that unspecified object?"
+    ],
+    "why": [
+      "Explain why your previous reply applies.",
+      "Give the reason behind your last answer."
+    ]
+  },
+  "steps": 256,
+  "batch_size": 8,
+  "seed": 20261012,
+  "threads": 2,
+  "device": "cpu",
+  "wall_seconds_per_arm": 1800,
+  "rates": {
+    "speech_readout": 0.0003,
+    "speech_readout_conditioner": 0.003,
+    "speech_body_conditioner": 0.003,
+    "speech_utterance_conditioner": 0.0001,
+    "speech_attention_adapters": 0.0001
+  },
+  "arms": [
+    "readout",
+    "attention"
+  ],
+  "selection": "Final step only, no interim development or reselection",
+  "hypotheses": [
+    "Existing readout needs additional matched optimization",
+    "Speech-context representation adaptation improves held-out wording beyond matched readout continuation"
+  ],
+  "cache_policy": "No detached hidden caches in either arm; existing live hidden_targets/loss forward each batch",
+  "scope": "Bounded 2048-response pilot per arm; same sampled rows/steps and CPU wall ceiling, not equal FLOPs or trainable parameter count. Existing upper-two-layer rank8 QKV adapters only; no new architecture.",
+  "criteria": {
+    "turn_rate": 0.9,
+    "episode_rate": 0.8,
+    "greeting_rate": 0.95,
+    "every_other_kind": 0.8
+  },
+  "retention": "Original120/120; warmHi48/48; cold >=.9 turn and >=.8 each kind; exact frozen ancestor/raw28 losses, motor outputs and non-trained bridge tensors; CPU adapter median speech latency <=1.25x matched readout",
+  "reserved_policy": "Unevaluated throughout this pilot, no promotion. Larger confirmatory run needs separate frozen plan even if pilot passes."
+}

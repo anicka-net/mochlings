@@ -1,0 +1,34 @@
+{
+  "summaries": {
+    "original": {
+      "correct": 36,
+      "total": 72,
+      "rescued_errors": 0,
+      "harmed_controls": 0
+    },
+    "both_familiar": {
+      "correct": 60,
+      "total": 72,
+      "rescued_errors": 28,
+      "harmed_controls": 4
+    },
+    "features_only": {
+      "correct": 55,
+      "total": 72,
+      "rescued_errors": 23,
+      "harmed_controls": 4
+    },
+    "text_only": {
+      "correct": 50,
+      "total": 72,
+      "rescued_errors": 15,
+      "harmed_controls": 1
+    }
+  },
+  "selection": "All36 selected-candidate mechanical development errors plus36 unique correct controls matched on kind, preferring exact current wording. This retrospective case selection is not a natural-frequency estimate; the four new path arms are frozen before running.",
+  "checkpoint_sha256": "ed1c40e60e7f55d24f1686aba441c5451e352a9ce80935fe635790ab1dfed406",
+  "baseline_archive_exact": true,
+  "path_separation_assertions_passed": true,
+  "reserved_evaluated": false,
+  "scope": "conditional researcher-selected error/positive cases; mismatched text/feature controls; no layer localization or deployment claim"
+}

@@ -1,0 +1,16 @@
+{
+  "research/tasks/history-path-plan-20261012.json": "36f8176bdcd71a6f01ec4d5d50d2314d2f24f05e8eb5c0ad45ab01f570da41e1",
+  "mochi/experiments/terrarium_history_path.py": "3e5618c19aca63aeefa5b1d575372ad39062017cf56bf6cb4f354066b7f80a7c",
+  "tests/test_terrarium_history_path.py": "1528b335c4bb9084b9fa4d1d7b0afd1f8897c4a669b373691bd985cba7a39c74",
+  "runs/history-path-20261012/readout/rows.json": "3966b1db4a80bfe4ddc0d8f851fbfce1e3fa9d31a93d1c86340ef9d50d35d816",
+  "runs/history-path-20261012/readout/results.json": "f0f6e822bf2f10729ba38dba9d69953bc9f8f22c2511843d8fe017fa5d315ba3",
+  "runs/history-path-20261012/attention/rows.json": "e4d9c3cfc65ebaad8ab143dd825fe90b602539bc9ed843beafd84df2dd806c4e",
+  "runs/history-path-20261012/attention/results.json": "4fb0942dd0019bf8cd8edf02066a78eefe1e2b9294a9314f3bb7e61882aa91da",
+  "research/tasks/history-position-plan-20261012.json": "9c4e05e0eb689f5f0ac4fcd1ac9cb14e2378a33bee25bee2853061274c3096fe",
+  "mochi/experiments/terrarium_history_positions.py": "04b717576f5aecd32f45177050f52e99688a9929d9444ed024e65bd207ac5344",
+  "tests/test_history_positions.py": "780c3ccede45d249a5635d3a42d17430d3e5efb508ce8d062c2e976946aa9c49",
+  "runs/history-position-20261012/readout/rows.json": "10b361613e00f005b9c8a7ede9862e9d312d0f24ecd854aacabdf3c8a3f6414e",
+  "runs/history-position-20261012/readout/results.json": "498a1603de30abe203c6b9532a5daa561b41a6689ce900ce94e4768ca0478774",
+  "runs/history-position-20261012/attention/rows.json": "07a32c2cb2eb9d1fd7ac64c2a5911a8c30c06445060d7d8ab481c0d9d1ca607a",
+  "runs/history-position-20261012/attention/results.json": "498a1603de30abe203c6b9532a5daa561b41a6689ce900ce94e4768ca0478774"
+}

@@ -1,0 +1,11 @@
+{
+  "model": "gemini-3.8-flash-medium",
+  "conversation_id": "b0400408-f210-41e9-b30a-f723dccf214e",
+  "status": "SUCCESS",
+  "tool_calls": 0,
+  "task_characters": 897,
+  "task_sha256": "6316ef9e18c76354770fafb35671bc32db33f4cac639df73a1e81da42f5fa339",
+  "events_sha256": "1959f3598025732317490f0a886e046faf2cb2328c9f290fd6dd028bced7de5f",
+  "payload_scope": "Generic JSON duplicate/contradiction checker and fake examples only; no private source, corpus or transcripts exported.",
+  "codex_review": "Reviewed helper and synthetic tests; changed import only. Codex implemented active-tensor audit, contrast integration, plan and local experiments."
+}

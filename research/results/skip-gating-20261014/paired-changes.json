@@ -1,0 +1,41 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 0,
+      "harms": 1,
+      "changed_replies": [
+        {
+          "flat_turn": 56,
+          "kind": "need",
+          "question": "Tell me what you need just at this instant.",
+          "target": "I want to play.",
+          "native": "I am not sleepy.",
+          "gated": "I am ready to play.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 137,
+          "kind": "see",
+          "question": "Tell me the appearance of the thing I point to here.",
+          "target": "A blue circle.",
+          "native": "A blue circle.",
+          "gated": "Why what?",
+          "native_correct": true,
+          "binding_correct": false
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

@@ -1,0 +1,254 @@
+{
+  "scores": {
+    "native_mean_wte_true": {
+      "correct": 191,
+      "total": 198,
+      "accuracy": 0.9646464646464646,
+      "macro_accuracy": 0.9646464646464646,
+      "by_kind": {
+        "clarify": {
+          "correct": 18,
+          "total": 18
+        },
+        "greeting": {
+          "correct": 18,
+          "total": 18
+        },
+        "happened": {
+          "correct": 15,
+          "total": 18
+        },
+        "hungry": {
+          "correct": 18,
+          "total": 18
+        },
+        "need": {
+          "correct": 16,
+          "total": 18
+        },
+        "see": {
+          "correct": 16,
+          "total": 18
+        },
+        "sleepy": {
+          "correct": 18,
+          "total": 18
+        },
+        "state": {
+          "correct": 18,
+          "total": 18
+        },
+        "thanks": {
+          "correct": 18,
+          "total": 18
+        },
+        "tried": {
+          "correct": 18,
+          "total": 18
+        },
+        "why": {
+          "correct": 18,
+          "total": 18
+        }
+      }
+    },
+    "native_mean_wte_shuffled": {
+      "correct": 11,
+      "total": 198,
+      "accuracy": 0.05555555555555555,
+      "macro_accuracy": 0.05555555555555555,
+      "by_kind": {
+        "clarify": {
+          "correct": 4,
+          "total": 18
+        },
+        "greeting": {
+          "correct": 3,
+          "total": 18
+        },
+        "happened": {
+          "correct": 0,
+          "total": 18
+        },
+        "hungry": {
+          "correct": 2,
+          "total": 18
+        },
+        "need": {
+          "correct": 0,
+          "total": 18
+        },
+        "see": {
+          "correct": 0,
+          "total": 18
+        },
+        "sleepy": {
+          "correct": 0,
+          "total": 18
+        },
+        "state": {
+          "correct": 0,
+          "total": 18
+        },
+        "thanks": {
+          "correct": 0,
+          "total": 18
+        },
+        "tried": {
+          "correct": 2,
+          "total": 18
+        },
+        "why": {
+          "correct": 0,
+          "total": 18
+        }
+      }
+    },
+    "minilm_true": {
+      "correct": 197,
+      "total": 198,
+      "accuracy": 0.9949494949494949,
+      "macro_accuracy": 0.9949494949494949,
+      "by_kind": {
+        "clarify": {
+          "correct": 18,
+          "total": 18
+        },
+        "greeting": {
+          "correct": 18,
+          "total": 18
+        },
+        "happened": {
+          "correct": 17,
+          "total": 18
+        },
+        "hungry": {
+          "correct": 18,
+          "total": 18
+        },
+        "need": {
+          "correct": 18,
+          "total": 18
+        },
+        "see": {
+          "correct": 18,
+          "total": 18
+        },
+        "sleepy": {
+          "correct": 18,
+          "total": 18
+        },
+        "state": {
+          "correct": 18,
+          "total": 18
+        },
+        "thanks": {
+          "correct": 18,
+          "total": 18
+        },
+        "tried": {
+          "correct": 18,
+          "total": 18
+        },
+        "why": {
+          "correct": 18,
+          "total": 18
+        }
+      }
+    },
+    "minilm_shuffled": {
+      "correct": 6,
+      "total": 198,
+      "accuracy": 0.030303030303030304,
+      "macro_accuracy": 0.030303030303030304,
+      "by_kind": {
+        "clarify": {
+          "correct": 0,
+          "total": 18
+        },
+        "greeting": {
+          "correct": 0,
+          "total": 18
+        },
+        "happened": {
+          "correct": 0,
+          "total": 18
+        },
+        "hungry": {
+          "correct": 0,
+          "total": 18
+        },
+        "need": {
+          "correct": 0,
+          "total": 18
+        },
+        "see": {
+          "correct": 1,
+          "total": 18
+        },
+        "sleepy": {
+          "correct": 0,
+          "total": 18
+        },
+        "state": {
+          "correct": 0,
+          "total": 18
+        },
+        "thanks": {
+          "correct": 0,
+          "total": 18
+        },
+        "tried": {
+          "correct": 5,
+          "total": 18
+        },
+        "why": {
+          "correct": 0,
+          "total": 18
+        }
+      }
+    }
+  },
+  "gates": {
+    "macro_at_least_90pct": true,
+    "gain_at_least_8pp": false,
+    "shuffled_gap_at_least_15pp": true,
+    "pair_latency_at_most_50ms": true,
+    "encoder_tensors_at_most_128MiB": true
+  },
+  "further_controller_feasibility_gate": false,
+  "pair_queries": [
+    "Tell me the color of that other object I have not identified for you.",
+    "Tell me what that other thing looks like when I have not identified it."
+  ],
+  "pair_seconds": [
+    0.016249614767730236,
+    0.017066007014364004,
+    0.020004570949822664,
+    0.016231036745011806,
+    0.01603596657514572,
+    0.01587700378149748,
+    0.017196333967149258,
+    0.01708975387737155,
+    0.016401174012571573,
+    0.01637861505150795,
+    0.016278181225061417,
+    0.016990087926387787,
+    0.016068652737885714,
+    0.0158456452190876,
+    0.01596186263486743,
+    0.016280625015497208,
+    0.0185013459995389,
+    0.0167837031185627,
+    0.015973388217389584,
+    0.016030658967792988
+  ],
+  "pair_median_seconds": 0.016279403120279312,
+  "encoder_tensor_bytes": 90852864,
+  "parameters": 22713216,
+  "all_model_states_exact": true,
+  "train_queries": 306,
+  "test_queries": 198,
+  "protocol_sha256": "5727037f27c163542e0ec7671543a4d57cd177b630b94a8ad3b9fc91263ffbe1",
+  "scope": "Offline isolated sentence-intent representation probe only.306genuine existingtrainingstrings/11mechanicalintentlabels; normalized-disjoint consumeddevelopmentphrases from explicitnineplans only, deduped, no newfresh/reservedquestions read. Compare frozen nativeLNmeanWTE512 and publicfrozenMiniLM384 embeddings withsame classbalancedridgealpha.01+bias; shuffledtraininglabelcontrol samepermutation. No controllertraining/replies/runtimeclassifier ormodelpromotion. Require MiniLMmacro>=90%, >=native+8pp and>=shuffled+15pp, coldpaircurrent+previousencodingmedian<=50ms after7warmups20repeats, <=128MiBtensors beforeconsideringanycontrollerbranch. Allencoder/ancestorstates unchanged, CPU2threads/offline/localonly, no hostedinference/privateexport/paidcalls. Modelcard:https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 ; Transformersmeanpoolattentionmask thenL2normalize, max256wordpieces. Anypositivegate remainsdiagnostic andneeds separatefrozenactualcontrollerexperiment; nogeneralunderstanding/grounding/experienceclaim. Runafterallactivegeneration/verificationjobsfinished forisolatedCPUtiming. CPU pair uses thetwo longestconsumedqueries byWordPiece tokenlength; repeated withoutembeddingmemoization. Testpoolis pastconsumedplanphrasebanks, notclaims thateveryphrasewasdrawnineachfixture."
+}

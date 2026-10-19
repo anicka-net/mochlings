@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "rehearsal": {
+      "correct_rows": 7914,
+      "protected_tokens": 37139
+    },
+    "contrast": {
+      "correct_rows": 8551,
+      "protected_tokens": 37983
+    }
+  },
+  "protected_tokens": 75122,
+  "old_tokens": 75175,
+  "initial_unscaled_penalty": 0.00024683788928115183,
+  "constraints_sha256": "afd5f517025ac7e66129f3345edce31a9905dd87dbe2d25162807ae4c06fb6bd",
+  "outside_rule": "Old gold correction must not decrease from baseline; outside-bank native logits are frozen. Bank rivals must remain at least margin below gold. Finite penalties are not hard guarantees; actual FP32 whole-reply gates remain authoritative."
+}

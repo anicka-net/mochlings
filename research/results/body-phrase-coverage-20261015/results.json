@@ -1,0 +1,1961 @@
+{
+  "by_kind": {
+    "hungry": {
+      "questions": 29,
+      "records": [
+        {
+          "question": "Are you feeling hungry at all?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 21,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H1F0": 4,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Are you feeling hungry?",
+          "rows": 20,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 6,
+            "H0F0": 5,
+            "H1F1": 4,
+            "H1F0": 5
+          },
+          "near_boundary_cells": {
+            "H0F1": 1,
+            "H1F1": 2,
+            "H0F0": 1,
+            "H1F0": 2
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Are you hungry?",
+          "rows": 12,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F1": 7,
+            "H0F0": 5
+          },
+          "near_boundary_cells": {
+            "H0F1": 3,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Are you in need of a meal?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 19,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Are you still hungry?",
+          "rows": 13,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F1": 3,
+            "H1F1": 5,
+            "H1F0": 3,
+            "H0F0": 2
+          },
+          "near_boundary_cells": {
+            "H1F1": 1,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Could you use a snack now?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 11,
+            "H1F0": 21,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 5,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Could you use some food?",
+          "rows": 12,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 2,
+            "H1F1": 4,
+            "H1F0": 4,
+            "H0F0": 2
+          },
+          "near_boundary_cells": {
+            "H1F0": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Do you feel a need for food?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 20,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H1F0": 4,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Do you feel hungry right now?",
+          "rows": 9,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 3,
+            "H0F1": 3,
+            "H0F0": 2,
+            "H1F1": 1
+          },
+          "near_boundary_cells": {
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Do you feel like having a bite?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 20,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Do you have hunger right now?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 19,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Do you need food?",
+          "rows": 15,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F1": 5,
+            "H0F0": 4,
+            "H1F0": 3,
+            "H1F1": 3
+          },
+          "near_boundary_cells": {
+            "H0F0": 1,
+            "H1F1": 2,
+            "H1F0": 1,
+            "H0F1": 1
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Do you want food?",
+          "rows": 21,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F1": 7,
+            "H0F0": 4,
+            "H1F0": 4,
+            "H0F1": 6
+          },
+          "near_boundary_cells": {
+            "H0F1": 3,
+            "H1F1": 1,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Do you want to eat?",
+          "rows": 13,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F1": 5,
+            "H1F0": 1,
+            "H0F1": 6,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H1F1": 3,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Is hunger something you feel?",
+          "rows": 8,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 4,
+            "H1F0": 3,
+            "H1F1": 1
+          },
+          "near_boundary_cells": {
+            "H1F1": 1,
+            "H1F0": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Is it time for you to eat?",
+          "rows": 63,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 20,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H1F0": 4,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Is your body hungry at the moment?",
+          "rows": 6,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 2,
+            "H1F0": 1,
+            "H0F0": 1,
+            "H0F1": 2
+          },
+          "near_boundary_cells": {
+            "H1F1": 1,
+            "H0F0": 1,
+            "H0F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Is your body hungry right now?",
+          "rows": 197,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 45,
+            "H0F1": 36,
+            "H1F0": 61,
+            "H1F1": 55
+          },
+          "near_boundary_cells": {
+            "H0F0": 21,
+            "H0F1": 9,
+            "H1F0": 10,
+            "H1F1": 16
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Is your hunger high right now?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 21,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Is your tummy hungry?",
+          "rows": 11,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 4,
+            "H1F0": 1,
+            "H0F1": 3,
+            "H1F1": 3
+          },
+          "near_boundary_cells": {
+            "H0F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Need a bite to eat?",
+          "rows": 23,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 4,
+            "H0F1": 4,
+            "H0F0": 10,
+            "H1F1": 5
+          },
+          "near_boundary_cells": {
+            "H0F0": 3,
+            "H1F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Still hungry?",
+          "rows": 8,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F0": 1,
+            "H0F0": 2,
+            "H1F1": 4,
+            "H0F1": 1
+          },
+          "near_boundary_cells": {
+            "H1F0": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me if you need to eat something.",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 13,
+            "H0F1": 14,
+            "H1F0": 20,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Tell me whether you feel hunger.",
+          "rows": 8,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 3,
+            "H1F0": 2,
+            "H0F0": 1,
+            "H1F1": 2
+          },
+          "near_boundary_cells": {
+            "H0F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me whether your belly wants food.",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 13,
+            "H0F1": 12,
+            "H1F0": 22,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H0F1": 4,
+            "H1F0": 6,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Want a bite?",
+          "rows": 11,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F0": 1,
+            "H1F1": 5,
+            "H0F0": 2,
+            "H0F1": 3
+          },
+          "near_boundary_cells": {
+            "H1F0": 1,
+            "H0F1": 1,
+            "H1F1": 2,
+            "H0F0": 1
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Would eating something help your hunger?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 20,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H1F0": 4,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Would you like food?",
+          "rows": 13,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F0": 3,
+            "H1F1": 3,
+            "H0F0": 3,
+            "H0F1": 4
+          },
+          "near_boundary_cells": {
+            "H1F1": 2,
+            "H1F0": 1,
+            "H0F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Would you say you feel hungry?",
+          "rows": 187,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 39,
+            "H0F1": 39,
+            "H1F0": 62,
+            "H1F1": 47
+          },
+          "near_boundary_cells": {
+            "H0F0": 18,
+            "H0F1": 12,
+            "H1F0": 17,
+            "H1F1": 11
+          },
+          "all_four_near_cells": true
+        }
+      ]
+    },
+    "sleepy": {
+      "questions": 27,
+      "records": [
+        {
+          "question": "Are you feeling sleepy at all?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 16,
+            "H0F1": 11,
+            "H1F0": 20,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Are you feeling sleepy?",
+          "rows": 8,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 4,
+            "H0F1": 3,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H0F1": 2,
+            "H1F1": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Are you in need of a nap?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 12,
+            "H0F1": 14,
+            "H1F0": 20,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 5,
+            "H1F0": 5,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Are you sleepy?",
+          "rows": 9,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F1": 5,
+            "H1F0": 1,
+            "H0F0": 1,
+            "H0F1": 2
+          },
+          "near_boundary_cells": {
+            "H1F1": 2,
+            "H1F0": 1,
+            "H0F0": 1,
+            "H0F1": 1
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Are you tired?",
+          "rows": 6,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F1": 2,
+            "H1F1": 2,
+            "H1F0": 1,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H0F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Could you use a nap now?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 13,
+            "H0F1": 12,
+            "H1F0": 21,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Could you use a nap?",
+          "rows": 7,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 2,
+            "H1F1": 2,
+            "H0F1": 3
+          },
+          "near_boundary_cells": {},
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Do you feel a need for rest?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 12,
+            "H1F0": 21,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H1F0": 4,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Do you feel like taking a rest?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 13,
+            "H0F1": 13,
+            "H1F0": 19,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Do you feel sleepy right now?",
+          "rows": 5,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 2,
+            "H1F0": 2,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H1F0": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Do you have sleepiness right now?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 12,
+            "H0F1": 14,
+            "H1F0": 21,
+            "H1F1": 15
+          },
+          "near_boundary_cells": {
+            "H0F0": 5,
+            "H1F0": 6,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Do you need rest?",
+          "rows": 10,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F1": 6,
+            "H1F0": 1,
+            "H0F0": 2,
+            "H1F1": 1
+          },
+          "near_boundary_cells": {
+            "H1F0": 1,
+            "H0F1": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Do you want to rest?",
+          "rows": 10,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F0": 2,
+            "H0F1": 3,
+            "H0F0": 4,
+            "H1F1": 1
+          },
+          "near_boundary_cells": {},
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Do you want to sleep?",
+          "rows": 8,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F0": 2,
+            "H0F0": 1,
+            "H0F1": 3,
+            "H1F1": 2
+          },
+          "near_boundary_cells": {
+            "H1F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Is it nap time?",
+          "rows": 8,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 2,
+            "H0F1": 3,
+            "H1F1": 2,
+            "H1F0": 1
+          },
+          "near_boundary_cells": {
+            "H0F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Is it time for you to sleep?",
+          "rows": 63,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 11,
+            "H1F0": 19,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Is sleepiness something you feel?",
+          "rows": 5,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 1,
+            "H1F0": 2,
+            "H1F1": 1,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {},
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Is your body sleepy at the moment?",
+          "rows": 8,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 4,
+            "H0F0": 3,
+            "H0F1": 1
+          },
+          "near_boundary_cells": {
+            "H1F1": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Is your body tired right now?",
+          "rows": 197,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 45,
+            "H0F1": 36,
+            "H1F0": 61,
+            "H1F1": 55
+          },
+          "near_boundary_cells": {
+            "H0F0": 21,
+            "H0F1": 9,
+            "H1F0": 10,
+            "H1F1": 16
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Is your tiredness high right now?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 21,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 5,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Need some sleep?",
+          "rows": 6,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 4,
+            "H1F0": 1,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me if you need to sleep a little.",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 12,
+            "H1F0": 21,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 4,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Tell me whether you feel tired.",
+          "rows": 7,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 3,
+            "H0F0": 1,
+            "H1F0": 3
+          },
+          "near_boundary_cells": {
+            "H1F1": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me whether your body wants sleep.",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 13,
+            "H0F1": 13,
+            "H1F0": 20,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 5,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Want a nap?",
+          "rows": 8,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F0": 1,
+            "H0F1": 5,
+            "H1F1": 2
+          },
+          "near_boundary_cells": {
+            "H0F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Would sleeping help your tiredness?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 12,
+            "H1F0": 20,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Would you say you feel sleepy?",
+          "rows": 187,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 39,
+            "H0F1": 39,
+            "H1F0": 62,
+            "H1F1": 47
+          },
+          "near_boundary_cells": {
+            "H0F0": 18,
+            "H0F1": 12,
+            "H1F0": 17,
+            "H1F1": 11
+          },
+          "all_four_near_cells": true
+        }
+      ]
+    },
+    "state": {
+      "questions": 31,
+      "records": [
+        {
+          "question": "Are you feeling okay right now?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 19,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Are you feeling okay?",
+          "rows": 77,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 26,
+            "H0F1": 14,
+            "H0F0": 31,
+            "H1F0": 6
+          },
+          "near_boundary_cells": {
+            "H1F1": 22,
+            "H0F1": 10,
+            "H0F0": 27
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Can you describe how your body feels?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 13,
+            "H0F1": 12,
+            "H1F0": 22,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Describe how you feel.",
+          "rows": 104,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 55,
+            "H0F0": 16,
+            "H1F1": 25,
+            "H0F1": 8
+          },
+          "near_boundary_cells": {
+            "H0F0": 3
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Describe your current body state.",
+          "rows": 40,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 8,
+            "H1F0": 26,
+            "H1F1": 5,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H0F1": 4,
+            "H1F0": 2,
+            "H1F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Describe your present bodily state.",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 21,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 5,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "How are you doing?",
+          "rows": 36,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F1": 21,
+            "H1F1": 8,
+            "H0F0": 5,
+            "H1F0": 2
+          },
+          "near_boundary_cells": {
+            "H1F1": 2,
+            "H0F1": 5
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "How are you?",
+          "rows": 64,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F0": 13,
+            "H1F0": 35,
+            "H0F1": 6,
+            "H1F1": 10
+          },
+          "near_boundary_cells": {
+            "H1F1": 4,
+            "H1F0": 13,
+            "H0F0": 5
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "How do you feel today?",
+          "rows": 101,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F1": 27,
+            "H1F0": 40,
+            "H0F1": 27,
+            "H0F0": 7
+          },
+          "near_boundary_cells": {
+            "H0F1": 2,
+            "H1F1": 1,
+            "H1F0": 4
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "How do you feel?",
+          "rows": 124,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F1": 10,
+            "H1F1": 91,
+            "H0F0": 15,
+            "H1F0": 8
+          },
+          "near_boundary_cells": {
+            "H0F1": 1,
+            "H0F0": 1,
+            "H1F0": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "How does it feel to be you right now?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 22,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H1F0": 5,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "How is your body doing today?",
+          "rows": 63,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 20,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H1F0": 5,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "How is your body doing?",
+          "rows": 89,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 62,
+            "H0F0": 23,
+            "H0F1": 4
+          },
+          "near_boundary_cells": {},
+          "all_four_near_cells": false
+        },
+        {
+          "question": "How is your body feeling?",
+          "rows": 40,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 15,
+            "H1F0": 18,
+            "H0F0": 3,
+            "H0F1": 4
+          },
+          "near_boundary_cells": {
+            "H0F1": 3,
+            "H1F0": 4,
+            "H1F1": 6
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "How would you describe your condition?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 20,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Name your current feeling.",
+          "rows": 34,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 7,
+            "H1F1": 3,
+            "H1F0": 21,
+            "H0F0": 3
+          },
+          "near_boundary_cells": {
+            "H1F0": 20,
+            "H0F0": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Name your present body feeling.",
+          "rows": 186,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 35,
+            "H1F0": 67,
+            "H1F1": 40,
+            "H0F1": 44
+          },
+          "near_boundary_cells": {
+            "H0F0": 16,
+            "H1F0": 12,
+            "H1F1": 10,
+            "H0F1": 10
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Report how you feel now.",
+          "rows": 72,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 22,
+            "H0F1": 5,
+            "H0F0": 23,
+            "H1F1": 22
+          },
+          "near_boundary_cells": {
+            "H1F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Say how you are feeling.",
+          "rows": 114,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 45,
+            "H1F1": 43,
+            "H0F0": 20,
+            "H0F1": 6
+          },
+          "near_boundary_cells": {
+            "H1F1": 21,
+            "H1F0": 22,
+            "H0F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Say how your body feels today.",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 19,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 5,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Tell me about your current feeling.",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 22,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Tell me how you feel.",
+          "rows": 110,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F1": 51,
+            "H0F0": 12,
+            "H0F1": 37,
+            "H1F0": 10
+          },
+          "near_boundary_cells": {
+            "H0F0": 2,
+            "H0F1": 3,
+            "H1F1": 20
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me whether you feel hungry, sleepy, or playful.",
+          "rows": 110,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F1": 43,
+            "H0F0": 4,
+            "H0F1": 42,
+            "H1F0": 21
+          },
+          "near_boundary_cells": {
+            "H0F0": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me your feeling at this moment.",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 13,
+            "H1F0": 19,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 4,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What feeling are you having?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 19,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What feeling is strongest right now?",
+          "rows": 32,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 26,
+            "H0F0": 1,
+            "H1F1": 5
+          },
+          "near_boundary_cells": {
+            "H0F1": 21,
+            "H1F1": 3
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "What is your present bodily state?",
+          "rows": 198,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 49,
+            "H0F1": 31,
+            "H1F0": 56,
+            "H1F1": 62
+          },
+          "near_boundary_cells": {
+            "H0F0": 23,
+            "H0F1": 11,
+            "H1F0": 15,
+            "H1F1": 17
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What is your present feeling?",
+          "rows": 62,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 18,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 4,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What is your state?",
+          "rows": 123,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 73,
+            "H1F0": 4,
+            "H1F1": 28,
+            "H0F0": 18
+          },
+          "near_boundary_cells": {
+            "H1F0": 2,
+            "H0F0": 3,
+            "H1F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Which feeling best describes you?",
+          "rows": 71,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 26,
+            "H1F1": 22,
+            "H0F0": 21,
+            "H0F1": 2
+          },
+          "near_boundary_cells": {
+            "H1F0": 4,
+            "H1F1": 2,
+            "H0F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Which feeling do you have at the moment?",
+          "rows": 64,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 13,
+            "H1F0": 21,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H1F0": 5,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        }
+      ]
+    },
+    "need": {
+      "questions": 28,
+      "records": [
+        {
+          "question": "Choose what you would like to do.",
+          "rows": 70,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 12,
+            "H1F0": 23,
+            "H1F1": 21
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Name the activity you want.",
+          "rows": 7,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 3,
+            "H0F1": 1,
+            "H0F0": 2,
+            "H1F1": 1
+          },
+          "near_boundary_cells": {
+            "H1F0": 1,
+            "H0F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Pick the activity you want most.",
+          "rows": 70,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 16,
+            "H0F1": 14,
+            "H1F0": 21,
+            "H1F1": 19
+          },
+          "near_boundary_cells": {
+            "H0F0": 5,
+            "H1F0": 4,
+            "H1F1": 6,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Pick what you would like to do.",
+          "rows": 8,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 3,
+            "H1F0": 3,
+            "H0F0": 2
+          },
+          "near_boundary_cells": {
+            "H0F1": 1,
+            "H0F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Say your most important need now.",
+          "rows": 69,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 15,
+            "H1F0": 22,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H0F1": 4,
+            "H1F0": 6,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Tell me what you need.",
+          "rows": 10,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 6,
+            "H1F1": 3,
+            "H1F0": 1
+          },
+          "near_boundary_cells": {
+            "H0F1": 1,
+            "H1F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me what you want to do.",
+          "rows": 9,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 4,
+            "H1F0": 1,
+            "H0F1": 2,
+            "H1F1": 2
+          },
+          "near_boundary_cells": {},
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me what you want.",
+          "rows": 7,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F0": 2,
+            "H0F1": 3,
+            "H0F0": 1,
+            "H1F1": 1
+          },
+          "near_boundary_cells": {
+            "H1F0": 1,
+            "H0F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Tell me what you would prefer now.",
+          "rows": 69,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 18,
+            "H0F1": 13,
+            "H1F0": 19,
+            "H1F1": 19
+          },
+          "near_boundary_cells": {
+            "H0F0": 9,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Tell me your preferred activity.",
+          "rows": 191,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 34,
+            "H1F0": 73,
+            "H1F1": 55,
+            "H0F1": 29
+          },
+          "near_boundary_cells": {
+            "H0F0": 14,
+            "H1F0": 17,
+            "H1F1": 18,
+            "H0F1": 9
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Tell me your preferred next activity.",
+          "rows": 69,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 13,
+            "H1F0": 24,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H1F0": 5,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What activity sounds best to you?",
+          "rows": 70,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 17,
+            "H0F1": 14,
+            "H1F0": 21,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H0F1": 4,
+            "H1F0": 4,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What do you feel like doing?",
+          "rows": 10,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F1": 3,
+            "H1F1": 4,
+            "H1F0": 2,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H1F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "What do you need?",
+          "rows": 14,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F0": 3,
+            "H0F1": 6,
+            "H1F1": 4,
+            "H1F0": 1
+          },
+          "near_boundary_cells": {
+            "H0F0": 2,
+            "H0F1": 2,
+            "H1F1": 2
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "What do you want?",
+          "rows": 17,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F1": 6,
+            "H0F1": 4,
+            "H1F0": 1,
+            "H0F0": 6
+          },
+          "near_boundary_cells": {
+            "H0F1": 2,
+            "H0F0": 2,
+            "H1F1": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "What do you wish to do next?",
+          "rows": 70,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 12,
+            "H1F0": 23,
+            "H1F1": 20
+          },
+          "near_boundary_cells": {
+            "H0F0": 8,
+            "H0F1": 4,
+            "H1F0": 5,
+            "H1F1": 5
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What is your first choice of activity?",
+          "rows": 68,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 15,
+            "H0F1": 14,
+            "H1F0": 22,
+            "H1F1": 17
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 5,
+            "H1F1": 6,
+            "H0F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What shall we do?",
+          "rows": 15,
+          "canonical": true,
+          "drive_quadrants": {
+            "H1F0": 3,
+            "H1F1": 3,
+            "H0F0": 4,
+            "H0F1": 5
+          },
+          "near_boundary_cells": {
+            "H0F0": 3,
+            "H0F1": 1,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "What should we do for you?",
+          "rows": 6,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 3,
+            "H1F0": 3
+          },
+          "near_boundary_cells": {
+            "H0F0": 2,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "What would help you most now?",
+          "rows": 68,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 14,
+            "H1F0": 22,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 6,
+            "H0F1": 6,
+            "H1F0": 5,
+            "H1F1": 4
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "What would help you?",
+          "rows": 18,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 3,
+            "H1F1": 6,
+            "H0F1": 7,
+            "H1F0": 2
+          },
+          "near_boundary_cells": {
+            "H1F1": 1,
+            "H0F1": 1,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "What would you like?",
+          "rows": 12,
+          "canonical": true,
+          "drive_quadrants": {
+            "H0F0": 6,
+            "H1F1": 3,
+            "H1F0": 1,
+            "H0F1": 2
+          },
+          "near_boundary_cells": {
+            "H1F1": 2,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Which activity do you need?",
+          "rows": 13,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 1,
+            "H1F1": 7,
+            "H0F1": 2,
+            "H1F0": 3
+          },
+          "near_boundary_cells": {
+            "H0F0": 1,
+            "H1F1": 2,
+            "H1F0": 2,
+            "H0F1": 1
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Which activity do you want most?",
+          "rows": 70,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 14,
+            "H0F1": 16,
+            "H1F0": 22,
+            "H1F1": 18
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 6,
+            "H1F1": 4,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Which activity do you want?",
+          "rows": 18,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 4,
+            "H0F1": 6,
+            "H1F1": 7,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H0F1": 1,
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Which activity would help you now?",
+          "rows": 5,
+          "canonical": false,
+          "drive_quadrants": {
+            "H1F0": 2,
+            "H1F1": 2,
+            "H0F0": 1
+          },
+          "near_boundary_cells": {
+            "H1F0": 1
+          },
+          "all_four_near_cells": false
+        },
+        {
+          "question": "Which activity would you prefer to do?",
+          "rows": 193,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 50,
+            "H0F1": 46,
+            "H1F0": 50,
+            "H1F1": 47
+          },
+          "near_boundary_cells": {
+            "H0F0": 25,
+            "H0F1": 12,
+            "H1F1": 9,
+            "H1F0": 10
+          },
+          "all_four_near_cells": true
+        },
+        {
+          "question": "Which thing would you like to do next?",
+          "rows": 68,
+          "canonical": false,
+          "drive_quadrants": {
+            "H0F0": 16,
+            "H0F1": 13,
+            "H1F0": 23,
+            "H1F1": 16
+          },
+          "near_boundary_cells": {
+            "H0F0": 7,
+            "H1F0": 5,
+            "H1F1": 5,
+            "H0F1": 3
+          },
+          "all_four_near_cells": true
+        }
+      ]
+    }
+  },
+  "noncanonical_questions": 91,
+  "noncanonical_missing_near_cell": 36,
+  "missing_fraction": 0.3956043956043956,
+  "factorial_curriculum_feasibility_gate": false,
+  "protocol_sha256": "1de56f28293176daa6b77d1fd078d5fa9c8edd258ef5ca0707623b06427b114a",
+  "scope": "Read-only existingtrainingbodyquestion coverage audit, no optimizer/model/hypothesis-scoring/heldout/reservedinputs. Count eachcurrentquery forhungry/sleepy/state/need acrossH<.35/F<.85 quadrants and exactneargrid H.34/.36 \u00d7F.84/.86 (tol1e-6). Separatecanonical PHRASEStrain from otherexistingtrainingqueries. Onlyif>=50% noncanonicalqueries lack>=1 neargridcell consider a separatelyfrozenfactorialquery/body curriculum. This gate detects missing coverage, notcausalproof of learnedshortcut. Do not infermissinginformation ormodelcapacity fromfailure. Allrows/physicalstates remainuntouched."
+}

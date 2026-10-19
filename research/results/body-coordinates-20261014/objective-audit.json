@@ -1,0 +1,36 @@
+{
+  "results": {
+    "native": {
+      "loss_mean": {
+        "ce": 0.004953676550940145,
+        "residual": 0.002253811850096099,
+        "canonical": 0.0010393689153715968
+      },
+      "mean_gradient_norm": {
+        "ce": 0.03743993490934372,
+        "residual": 0.06140526384115219,
+        "canonical": 0.06075859069824219
+      },
+      "ce_retention_cosine": -0.1585325002670288,
+      "total_mean_gradient_norm": 0.09762302041053772,
+      "parameters_exact": true
+    },
+    "centered": {
+      "loss_mean": {
+        "ce": 0.0048840023737284355,
+        "residual": 0.002315951671334915,
+        "canonical": 0.0010382112814113498
+      },
+      "mean_gradient_norm": {
+        "ce": 0.03644397109746933,
+        "residual": 0.05911578610539436,
+        "canonical": 0.06114821881055832
+      },
+      "ce_retention_cosine": -0.17422103881835938,
+      "total_mean_gradient_norm": 0.09536613523960114,
+      "parameters_exact": true
+    }
+  },
+  "protocol_sha256": "e96fe177950f288700439942d9180d64fa0df787bd9f93c0ff5defa2e51067f0",
+  "scope": "Descriptive local gradient competition on16 training batches at saved endpoints, not causation of all failures, a quality ceiling or a license to waive retention. A strongly opposing retention gradient would justify considering a separately frozen regularization-scope experiment; absence shifts attention to coverage/representation. No training, runtime changes, reserved calls or promotion."
+}

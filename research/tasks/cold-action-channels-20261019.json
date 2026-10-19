@@ -1,0 +1,70 @@
+{
+  "training_plan": "research/tasks/why-coverage-plan-20261017.json",
+  "fixture": "runs/why-coverage-20261017/development.json",
+  "heads": {
+    "baseline": "runs/retention-scale-20261017/retained/candidate.pt",
+    "novel": "runs/why-coverage-20261017/novel/candidate.pt"
+  },
+  "archives": {
+    "baseline": "runs/why-coverage-20261017/baseline/cold-transcripts.json",
+    "novel": "runs/why-coverage-20261017/novel/cold-transcripts.json"
+  },
+  "familiar_questions": {
+    "tried": [
+      "Tell me the action you took with the object.",
+      "What have you tried doing to this object?"
+    ],
+    "happened": [
+      "Tell me what your interaction caused.",
+      "What did you notice after your attempt?"
+    ]
+  },
+  "selection_counts": {
+    "tried": [
+      [
+        "Tell me the action you took with the object.",
+        39
+      ],
+      [
+        "What have you tried doing to this object?",
+        29
+      ]
+    ],
+    "happened": [
+      [
+        "Tell me what your interaction caused.",
+        35
+      ],
+      [
+        "What did you notice after your attempt?",
+        33
+      ]
+    ]
+  },
+  "repeat_cases": 4,
+  "wall_seconds": 240,
+  "reserved_path": "runs/dialogue-intent-contrast-20261011/data/reserved.json",
+  "reserved_sha256": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e",
+  "scope": "Prospective completion of 2x2 wording-channel factorial on all32 consumed90000 cold tried/happened cases and two frozen heads. Same two familiar phrases/kind chosen in prior experiment, no re-selection. Cell(TEXT,FEATURE), O=original,F=familiar. Rerun192 prior controls (64OO+128OF) with complete raw/parsed/tokenID/digest/capture equality before256 new interventions (128FO+128FF). Clean loaders repeat first4 cases all7 specifications/head (56calls). Total504 temp0/max16 CPU2 cap240s. No adaptive conditions/restarts/fits. Patch only current_question keyword at native generate entry for feature channel; text through shared replay. Actual speech_utterance_features samples/tensors match requested feature wording; previous halfzero. Retokenize text IDs independently; sensory fixed throughout; first hidden and text IDs fixed when only feature changes; utterance features fixed when only text changes. Compare all inputs across heads. Before/after allparameters and inputhashes checked. Report all32 counts, rescues/harms, and six known regression cases for both phrases. Predeclared transfer classification among OOincorrect/FFcorrect pairs: feature-only sufficient,text-only sufficient,both singly sufficient,or joint required. If FF still incorrect, neither tested joint wording rescues that case; not proof of absent grounded knowledge. Text intervention includes token length/positions/word choice; no lexical-only or global localization claim. Mixed cells deliberately inconsistent/OOD, not a runtime fix. Consumed conditional replay, no newheldout/generalization claim/training/promotion/runtime/default/MCP/visual/GPU/paid/dependency/service changes.90000/88000 consumed,86000/87000 unscored,22000 hashonly.",
+  "input_sha256": {
+    "research/tasks/why-coverage-plan-20261017.json": "6a71834fad080fa37b05e30651e85a5a3e45364177e61fc9b822347a413e65ad",
+    "runs/why-coverage-20261017/development.json": "6aadd7fc293f96553125e0bc77516c7770a1f3949250c0c5ae80ca170d5bbd9f",
+    "runs/retention-scale-20261017/retained/candidate.pt": "09feb78ff857a2fc661d164ef2dfce782dab067a63a372b31c1d7dad77b3e02c",
+    "runs/why-coverage-20261017/novel/candidate.pt": "eeff7dd70f71ab32a9f506310481769b80eefbba76f5752811cc3882f79fb459",
+    "runs/why-coverage-20261017/baseline/cold-transcripts.json": "c176b52f9760bf90cf5d341d0a075b873ab9682725d624df9af93aa97c1a72ef",
+    "runs/why-coverage-20261017/novel/cold-transcripts.json": "1639f31a69558aacd6561ddb0ef8401230edda6ddaf248f60709f177a13f3a72",
+    "runs/language-coverage-20261016/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/experiments/terrarium_dialogue_audit.py": "3ed5f55b14c64c9b831a7c930a65f9a26e0fbdfe21a1a4aa78c2e429f274887e",
+    "mochi/experiments/terrarium_body_gated_logits.py": "2437181cc0547685d44870281c7fa81d6bba479b26fcaf7fe21aaa1c098e7350",
+    "research/results/cold-action-channels-20261019/run.py": "c2067b8d121cbc942a8bdc4d9b719edbc396d1a8f98d475c889813d5a3d2596b",
+    "research/tasks/cold-action-feature-replay-20261017.json": "b22acb26f557163029c63521042c2f314838c600d76016a2a7ccc7c659be9f99",
+    "runs/cold-action-feature-replay-20261017/baseline-controls.json": "18829a61f18c7017eec92b136cf4a01d4ab8eb54435ff0407f8f88efcc3501b8",
+    "runs/cold-action-feature-replay-20261017/baseline-mixed.json": "8079aaddd2cd107a5fd8e68d3f8244deea09b3df18ce94c0b1ea6cdeca0df94c",
+    "runs/cold-action-feature-replay-20261017/novel-controls.json": "e025fcaed5cdca9c7ee9be8051738f10794a4050df5829db56fc169c7fb727eb",
+    "runs/cold-action-feature-replay-20261017/novel-mixed.json": "c2a22db59a8db4010970fdc2c83653cb6872da9c2ce7ae3bb1a8e1ec3b7df73f",
+    "research/results/cold-action-channels-20261019/verify.py": "0fe242d0ff60873756ba6c99cfb29c11c4c7294fd9772224c292ae3ff31f8e6f"
+  },
+  "previous_root": "runs/cold-action-feature-replay-20261017"
+}

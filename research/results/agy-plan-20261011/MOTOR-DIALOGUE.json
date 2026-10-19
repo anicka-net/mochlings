@@ -1,0 +1,20 @@
+{
+  "turn_rate": 0.9833333333333333,
+  "episode_rate": 0.9166666666666666,
+  "by_kind": {
+    "clarify": 1.0,
+    "greeting": 1.0,
+    "happened": 1.0,
+    "hungry": 1.0,
+    "need": 1.0,
+    "see": 1.0,
+    "sleepy": 1.0,
+    "state": 1.0,
+    "thanks": 1.0,
+    "tried": 1.0,
+    "why": 0.875
+  },
+  "mean_turn_seconds": 0.21138699126895516,
+  "checkpoint_sha256": "97c50dd2aac9a879adfdcc45f206ed23c776c382e39c38f1d8cd7bbcc690cdc1",
+  "parent_development_metrics_exact": true
+}

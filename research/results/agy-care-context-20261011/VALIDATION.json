@@ -1,0 +1,41 @@
+{
+  "model": "gemini-3.8-flash-medium",
+  "coding_route": "agy patch-only source bundle; no tools",
+  "base_commit": "eb4c6b2",
+  "fixture_seeds": [
+    11201
+  ],
+  "role": "consumed diagnostic fixture; not held-out acceptance",
+  "hashes": {
+    "baseline_sha256": "fabd48124a18aa1883ea335fbe228a6d0f16c875a47fef297efde20b651dd017",
+    "candidate_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+    "source_hash": "bba7b842584a675af610d590a812ae68d0a4c89c0965721f0904cfb7a018580b",
+    "trial_source_hash": "a4f81e96c794f97c36c0911d62c7aaed755b71bbacfcdba279f63b1ce3fcb9fd"
+  },
+  "metrics": {
+    "baseline": [
+      {
+        "feeding_rate": 1.0,
+        "toy_push_rate": 1.0,
+        "touch_wait_rate": 1.0
+      },
+      []
+    ],
+    "candidate": [
+      {
+        "feeding_rate": 1.0,
+        "toy_push_rate": 0.6666666666666666,
+        "touch_wait_rate": 1.0
+      },
+      [
+        "toy_push_rate"
+      ]
+    ]
+  },
+  "non_speech_payload_tensors_exact": 33,
+  "identical_input_logit_comparisons_exact": 24,
+  "memory_scope": "explicit memory prefix absent",
+  "serialization_fix": "Codex restored finalmaincall from modelresponse because diffhunkcount132 omittedline133",
+  "full_artifact": "runs/agy-plan-20261011/job1/pilot/results.json",
+  "full_artifact_sha256": "67a2ff38a0667805abc91747b25513cabacde218eae6cb2be9d24dd4ea065de0"
+}

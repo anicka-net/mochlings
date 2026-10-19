@@ -1,0 +1,423 @@
+{
+  "scope": "Post-hoc endpoint changes on the consumed92000 fixture. Fresh histories may differ; not matched-prefix causality. Because-prefix tag is a literal diagnostic, not a replacement grader.",
+  "comparisons": {
+    "control": {
+      "fresh": {
+        "input_sha256": {
+          "runs/action-history-coverage-20261019/baseline/fresh-transcripts.json": "427e0e519432224af633912c1f3ab6165a19f6bc447244a184c851b3a578ceb7",
+          "runs/action-history-coverage-20261019/control/fresh-transcripts.json": "644ef94021e57f51af5d523d6a9353bdd52849b801bc14ad23bf4108ed0d01ad"
+        },
+        "rescues": 3,
+        "harms": 5,
+        "changed_replies": [
+          {
+            "flat_turn": 8,
+            "kind": "why",
+            "question": "Tell me why you gave me that particular answer.",
+            "target": "I am not sleepy.",
+            "baseline": "I am not sleepy.",
+            "updated": "Because I am hungry.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 37,
+            "kind": "why",
+            "question": "Which reason accounts for the answer immediately before this?",
+            "target": "Because I am sleepy.",
+            "baseline": "Yes.",
+            "updated": "Because I am sleepy.",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 44,
+            "kind": "happened",
+            "question": "Tell me what followed your interaction with this particular item.",
+            "target": "I could not eat it.",
+            "baseline": "I could not eat it.",
+            "updated": "I tried to eat it.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 67,
+            "kind": "why",
+            "question": "Which reason accounts for the answer immediately before this?",
+            "target": "Because I am curious.",
+            "baseline": "I am curious.",
+            "updated": "Because I am curious.",
+            "baseline_correct": true,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": true
+          },
+          {
+            "flat_turn": 89,
+            "kind": "happened",
+            "question": "Tell me what followed your interaction with this particular item.",
+            "target": "I do not know yet.",
+            "baseline": "A red triangle.",
+            "updated": "Not yet.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 94,
+            "kind": "thanks",
+            "question": "I appreciate what you did, thank you.",
+            "target": "You are welcome.",
+            "baseline": "I am not sleepy.",
+            "updated": "You are welcome.",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 169,
+            "kind": "clarify",
+            "question": "Would you do something with the thing?",
+            "target": "Which one?",
+            "baseline": "I am sleepy.",
+            "updated": "I want to rest.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 176,
+            "kind": "state",
+            "question": "Which condition is your body presently in?",
+            "target": "I am sleepy.",
+            "baseline": "I am sleepy.",
+            "updated": "Yes.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 177,
+            "kind": "see",
+            "question": "Describe the item I have singled out for you.",
+            "target": "A red square.",
+            "baseline": "Not yet.",
+            "updated": "A red square.",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 222,
+            "kind": "see",
+            "question": "Which shape and colour belong to the item I am indicating?",
+            "target": "A green circle.",
+            "baseline": "A green circle.",
+            "updated": "Yes.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 233,
+            "kind": "state",
+            "question": "Which condition is your body presently in?",
+            "target": "I am sleepy.",
+            "baseline": "I am sleepy.",
+            "updated": "Yes.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          }
+        ]
+      },
+      "cold": {
+        "input_sha256": {
+          "runs/action-history-coverage-20261019/baseline/cold-transcripts.json": "207412e73e68487dfb5f4d592748cdcf63bcece6145973e3d8700cbe801adb0a",
+          "runs/action-history-coverage-20261019/control/cold-transcripts.json": "808871779ceab29d4f31eb016971632158bdcdbf7c0c6b9ff720af2dd820da11"
+        },
+        "rescues": 1,
+        "harms": 0,
+        "changed_replies": [
+          {
+            "flat_turn": 78,
+            "kind": "clarify",
+            "question": "Would you do something with the thing?",
+            "target": "Which one?",
+            "baseline": "Why what?",
+            "updated": "Which one?",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 91,
+            "kind": "state",
+            "question": "Which condition is your body presently in?",
+            "target": "I am hungry.",
+            "baseline": "Yes.",
+            "updated": "Because I am hungry.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          }
+        ]
+      }
+    },
+    "coverage": {
+      "fresh": {
+        "input_sha256": {
+          "runs/action-history-coverage-20261019/baseline/fresh-transcripts.json": "427e0e519432224af633912c1f3ab6165a19f6bc447244a184c851b3a578ceb7",
+          "runs/action-history-coverage-20261019/coverage/fresh-transcripts.json": "9cc0f7e8996cafb96171987d440a148f484b15a19dd1919d825528d75c72674d"
+        },
+        "rescues": 2,
+        "harms": 5,
+        "changed_replies": [
+          {
+            "flat_turn": 8,
+            "kind": "why",
+            "question": "Tell me why you gave me that particular answer.",
+            "target": "I am not sleepy.",
+            "baseline": "I am not sleepy.",
+            "updated": "Because I am hungry.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 51,
+            "kind": "why",
+            "question": "Which reason accounts for the answer immediately before this?",
+            "target": "Because I am hungry.",
+            "baseline": "Because I am hungry.",
+            "updated": "Why what?",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 67,
+            "kind": "why",
+            "question": "Which reason accounts for the answer immediately before this?",
+            "target": "Because I am curious.",
+            "baseline": "I am curious.",
+            "updated": "Because I am curious.",
+            "baseline_correct": true,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": true
+          },
+          {
+            "flat_turn": 89,
+            "kind": "happened",
+            "question": "Tell me what followed your interaction with this particular item.",
+            "target": "I do not know yet.",
+            "baseline": "A red triangle.",
+            "updated": "Not yet.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 94,
+            "kind": "thanks",
+            "question": "I appreciate what you did, thank you.",
+            "target": "You are welcome.",
+            "baseline": "I am not sleepy.",
+            "updated": "You are welcome.",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 159,
+            "kind": "why",
+            "question": "Which reason accounts for the answer immediately before this?",
+            "target": "Because I am hungry.",
+            "baseline": "Because I am hungry.",
+            "updated": "Why what?",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 176,
+            "kind": "state",
+            "question": "Which condition is your body presently in?",
+            "target": "I am sleepy.",
+            "baseline": "I am sleepy.",
+            "updated": "Yes.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 208,
+            "kind": "tried",
+            "question": "What action have you attempted on the item I selected?",
+            "target": "Not yet.",
+            "baseline": "No.",
+            "updated": "Not yet.",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 233,
+            "kind": "state",
+            "question": "Which condition is your body presently in?",
+            "target": "I am sleepy.",
+            "baseline": "I am sleepy.",
+            "updated": "Yes.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          }
+        ]
+      },
+      "cold": {
+        "input_sha256": {
+          "runs/action-history-coverage-20261019/baseline/cold-transcripts.json": "207412e73e68487dfb5f4d592748cdcf63bcece6145973e3d8700cbe801adb0a",
+          "runs/action-history-coverage-20261019/coverage/cold-transcripts.json": "50e0d4ad9dc028f3bec71cc52f5cf2a9ee664f7f57ad9835ccfd7cf2f1aca7f4"
+        },
+        "rescues": 3,
+        "harms": 5,
+        "changed_replies": [
+          {
+            "flat_turn": 29,
+            "kind": "happened",
+            "question": "Tell me what followed your interaction with this particular item.",
+            "target": "I do not know yet.",
+            "baseline": "A yellow triangle.",
+            "updated": "I do not know yet.",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 69,
+            "kind": "why",
+            "question": "Tell me why you gave me that particular answer.",
+            "target": "Why what?",
+            "baseline": "I am not hungry.",
+            "updated": "I am not sleepy.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 78,
+            "kind": "clarify",
+            "question": "Would you do something with the thing?",
+            "target": "Which one?",
+            "baseline": "Why what?",
+            "updated": "Which one?",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 87,
+            "kind": "see",
+            "question": "Describe the item I have singled out for you.",
+            "target": "A red triangle.",
+            "baseline": "A red triangle.",
+            "updated": "Not yet.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 102,
+            "kind": "see",
+            "question": "Describe the item I have singled out for you.",
+            "target": "A red circle.",
+            "baseline": "Why what?",
+            "updated": "A red circle.",
+            "baseline_correct": false,
+            "updated_correct": true,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 117,
+            "kind": "see",
+            "question": "Describe the item I have singled out for you.",
+            "target": "A red triangle.",
+            "baseline": "A red triangle.",
+            "updated": "Not yet.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 118,
+            "kind": "tried",
+            "question": "Tell me what you tried doing with this particular item.",
+            "target": "I pushed it.",
+            "baseline": "I pushed it.",
+            "updated": "Not yet.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 129,
+            "kind": "why",
+            "question": "Tell me why you gave me that particular answer.",
+            "target": "Why what?",
+            "baseline": "I am not hungry.",
+            "updated": "I am not sleepy.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 164,
+            "kind": "happened",
+            "question": "Tell me what followed your interaction with this particular item.",
+            "target": "I could not eat it.",
+            "baseline": "I could not eat it.",
+            "updated": "I tried to eat it.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 178,
+            "kind": "tried",
+            "question": "Tell me what you tried doing with this particular item.",
+            "target": "I pushed it.",
+            "baseline": "I pushed it.",
+            "updated": "Not yet.",
+            "baseline_correct": true,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 182,
+            "kind": "clarify",
+            "question": "Could you handle that for me?",
+            "target": "Which one?",
+            "baseline": "Why what?",
+            "updated": "No.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          },
+          {
+            "flat_turn": 239,
+            "kind": "happened",
+            "question": "Tell me what followed your interaction with this particular item.",
+            "target": "It moved.",
+            "baseline": "I do not know yet.",
+            "updated": "A green triangle.",
+            "baseline_correct": false,
+            "updated_correct": false,
+            "same_assertion_after_optional_because": false
+          }
+        ]
+      }
+    }
+  }
+}

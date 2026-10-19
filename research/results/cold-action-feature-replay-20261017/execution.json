@@ -1,0 +1,56 @@
+{
+  "protocol_sha256": "b22acb26f557163029c63521042c2f314838c600d76016a2a7ccc7c659be9f99",
+  "calls": 216,
+  "seconds": 42.32125074509531,
+  "parameter_receipts": [
+    {
+      "phase": "controls",
+      "arm": "baseline",
+      "calls": 32,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "controls",
+      "arm": "novel",
+      "calls": 32,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1"
+    },
+    {
+      "phase": "mixed",
+      "arm": "baseline",
+      "calls": 64,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "mixed",
+      "arm": "novel",
+      "calls": 64,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1"
+    },
+    {
+      "phase": "repeat",
+      "arm": "baseline",
+      "calls": 12,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "repeat",
+      "arm": "novel",
+      "calls": 12,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1"
+    }
+  ],
+  "all_archived_parsed_controls_exact": true,
+  "actual_question_features_verified": true,
+  "empty_previous_features_zero": true,
+  "clean_loader_repeats_exact": true,
+  "all_input_hashes_unchanged": true,
+  "reserved_hash_unchanged": true,
+  "scope": "All32 consumed90000 cold tried/happened inputs, two frozen heads. Original text, observation, memories, seed and empty dialogue fixed. OO64 controls must match archived parsed strings and correctness before128 OF feature-only interventions. Old archives lack raw strings/token IDs: record these prospectively, verify direct retokenization, clean-loader repeat first4 cases all3 specifications/head (24calls). Total216 temp0/max16 CPU2 cap240s. Select2 phrases/kind by descending count in old contrast rows, lexical ties, before generation. Actual utterance feature tensors verified, previous halfzero; sensory and first-token hidden and text IDs must remain fixed across interventions and heads. All parameters and file hashes unchanged. Record six known regression cases separately and all32 cohort outcomes including new harms. Inconsistent text/features are OOD diagnostic only; no global localization, generalization, runtime fix, training, promotion or architecture claim.90000/88000 consumed;86000/87000 unscored;22000 hashonly. No GPU/paid/dependencies/services/runtime/default/MCP/visual changes."
+}

@@ -1,0 +1,16 @@
+{
+  "passed": 405,
+  "existing_xfail": 4,
+  "seconds": 54.17,
+  "device": "cpu",
+  "offline": true,
+  "focused_passed": 15,
+  "local_socket_tests_authorized": true,
+  "log_sha256": "741afc6c065ccfff0bab7aff1bc849bd426f6615c8bff2cd94f85e661aee42fb",
+  "final_step_only": true,
+  "original_gold_retention": true,
+  "original_own_retention": false,
+  "reserved_evaluated": false,
+  "runtime_changed": false,
+  "promoted": false
+}

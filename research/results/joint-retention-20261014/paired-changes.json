@@ -1,0 +1,52 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 1,
+      "harms": 0,
+      "changed_replies": [
+        {
+          "flat_turn": 188,
+          "kind": "hungry",
+          "question": "Are you hungry at this exact moment?",
+          "target": "Yes.",
+          "native": "No.",
+          "joint": "Yes.",
+          "native_correct": false,
+          "joint_correct": true
+        },
+        {
+          "flat_turn": 189,
+          "kind": "why",
+          "question": "Give me the reason for the reply you just made.",
+          "target": "Because I am hungry.",
+          "native": "I am hungry.",
+          "joint": "Because I am hungry.",
+          "native_correct": true,
+          "joint_correct": true
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 1,
+      "harms": 0,
+      "changed_replies": [
+        {
+          "flat_turn": 198,
+          "kind": "clarify",
+          "question": "Tell me the appearance of another object I have not pointed out.",
+          "target": "Which one?",
+          "native": "Why what?",
+          "joint": "Which one?",
+          "native_correct": false,
+          "joint_correct": true
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

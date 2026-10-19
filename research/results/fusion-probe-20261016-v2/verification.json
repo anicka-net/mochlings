@@ -1,0 +1,20 @@
+{
+  "all_training_feature_vectors_exact": 1467,
+  "all_test_feature_vectors_exact": 32,
+  "conditional_why_replies_and_input_prefixes_exact": 32,
+  "representations": 7,
+  "ridge_equations_and_all_predictions_verified": 28,
+  "normal_equation_max_residual": 5.287437154777308e-15,
+  "all_model_tensors_unchanged": true,
+  "test_class_counts": {
+    "priority": 16,
+    "sleepy": 8,
+    "hungry": 8
+  },
+  "gates_recomputed": {
+    "word_at_least_28": false,
+    "word_to_joint_drop_at_least_4": true,
+    "shuffled_at_most_20": true,
+    "world_control_at_most_20": true
+  }
+}

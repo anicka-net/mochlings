@@ -1,0 +1,15 @@
+{
+  "schedule_policy": "Rate arm reuses exact corrected2048 schedule; budget arm uses new2048 covering extension.",
+  "starting_candidate_sha256": "6c2674c2f298edac1925951f17294cd071b3860730111dc3a4b17e3bed0dfdbc",
+  "starting_optimizer_sha256": "969b7f673108dee0219312bc598f95cc2e450670826e2af57ae93a1306d7b0a1",
+  "schedule_sha256": {
+    "budget": {
+      "schedule.json": "c88a8f8ad3d0b9f6d6d3848880a80e30a83b74370497b9946176e09deb1bc7c9",
+      "contrast-schedule.json": "0cf3f4847d3702488fd09d8432de7f6c0642f3337c58c401bd53842a400292a8"
+    },
+    "rate": {
+      "schedule.json": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+      "contrast-schedule.json": "69d4e719844b397dfac3a01b32c19a4a43252a26967912336c070b9a0f570126"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "research/results/binding-retention-20261014/REPORT.md": "7a4e4ab5b40fac0bd82358a583e2f8b39d9d8196f37008b60db37e84162b5939",
+  "research/results/binding-retention-20261014/benchmark.json": "582251efe9728a42dd699f25d77f04334bd79e53000089cdf45500af54b9ec5a",
+  "research/results/binding-retention-20261014/checkpoint-verification.json": "6caf092ddfa005769819dc6449dd291995774961caa8f3d44f211ed882ee0d19",
+  "research/results/binding-retention-20261014/constraint-check.json": "37e93c150b80b3662325b25d44b7d7cbc61da21df5861e3ff5a005257d271520",
+  "research/results/binding-retention-20261014/feature-preflight.json": "8ab7b3f2e800358b388842d37df986f1b22dffad08a7d54dcc992689e7980f16",
+  "research/results/binding-retention-20261014/loader-amendment-preflight.json": "47936a6a8d155530575bde29e955141cb3f290ffb596a4f8d0a637074a8fd859",
+  "research/results/binding-retention-20261014/objective-preflight.json": "fbe2ad1f11c6dc8be156522ac5f1d13698bf6985e6c3a3afab2cbf60a36f6c03",
+  "research/results/binding-retention-20261014/paired-changes.json": "8d59f9aa8ec2773ef415b35ce0963f55e20187c1b37d662c773ec5fb8bd766ca",
+  "research/results/binding-retention-20261014/summarize.py": "6519c3186002b2b048dd0509c273768bca2ee2cb0c3df827eb781c2bd23147ca",
+  "research/results/binding-retention-20261014/summary.json": "f639095418d0550f24305d78e701d9c65e2307edea1ce2915de10b335a28d2bc",
+  "research/results/binding-retention-20261014/training.json": "da06bb25cb99e863c2da0aae9de65c404da3eb82322629ba17eb4a8b28ef81f1",
+  "research/results/binding-retention-20261014/verify_checkpoints.py": "8584222ac9c41582aca4dcd4cfa55e50abf22ee3e7fe15c6d8e7cb3dfae6cdda"
+}

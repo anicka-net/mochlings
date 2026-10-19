@@ -1,0 +1,21 @@
+{
+  "plan_sha256": "1515651782d80d5f7249faf2e200fb18ec3bb69bad6a1e7bc13b15f848d04afd",
+  "development_sha256": "a2fd30f8a139e618ef74e337578ff301bda5feb5ae1ac81a1dcbcfab43959d94",
+  "schedule_sha256": "63e487c37df9ce6d633b4b6a063d594705430c359b4b2f28d408d74dfad09c15",
+  "training_rows": 7915,
+  "groups": {
+    "hungry": 203,
+    "why": 620,
+    "sleepy": 105,
+    "greeting": 1839,
+    "state": 1341,
+    "see": 1028,
+    "tried": 684,
+    "happened": 684,
+    "clarify": 85,
+    "thanks": 1157,
+    "need": 169
+  },
+  "source_sha256": "5565e642fb684bc85841018300ca36bb4e9ad4592f65ecde58d02a8f9a707f1d",
+  "sampler_sha256": "14e3ae9eb1cdc916182b7735bae6554a3f8bb0b4caf9c96481defd4ca747daac"
+}

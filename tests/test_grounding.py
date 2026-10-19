@@ -119,6 +119,29 @@ def test_procedural_dataset_generation_and_statistics(tmp_path: Path):
             assert s.target_slot == 0
 
 
+@pytest.mark.parametrize("verb,status", [
+    ("approach", "success"), ("look", "success"), ("eat", "rejected_out_of_range"),
+])
+def test_teacher_does_not_infer_edibility_from_non_consumption(verb, status):
+    generator = ProceduralDatasetGenerator(seed=42)
+    entity = generator._make_entity("candidate", ShapeType.CIRCLE, ColorType.RED, 0.5, 0.0)
+    observation = Observation(
+        body_state=BodyState(energy=0.4, hunger=0.8, fatigue=0.1),
+        perceived_entities=[entity],
+    )
+    neutral = generator._make_engram(entity, "neutral", "neutral")
+    neutral.content.action_verb = verb
+    neutral.content.outcome_delta["status"] = status
+    neutral.metadata.strength = 1.0
+    useful = generator._make_engram(entity, "useful", "useful")
+    teacher = InformationLimitedTeacher()
+
+    unknown, _ = teacher.decide(observation, [neutral])
+    assert unknown.verb == ActionVerb.APPROACH
+    known, _ = teacher.decide(observation, [neutral, useful])
+    assert known.verb == ActionVerb.EAT
+
+
 def test_ancestor_freezing_and_bitwise_invariance():
     """CRITICAL INVARIANT TEST:
     Verify that 100% of ancestral causal Transformer parameters are frozen,
@@ -194,6 +217,36 @@ def test_simple_mlp_controller_baseline():
 
     action = mlp.decide(samples[0].observation)
     assert isinstance(action.verb, ActionVerb)
+
+
+def test_speech_body_readout_checkpoint_migration_and_atomic_preflight(tmp_path):
+    brain = get_tiny_test_brain()
+    with torch.no_grad():
+        brain.speech_body_query[2].weight.fill_(.1)
+    path = tmp_path / "speech.pt"
+    brain.save_bridge_checkpoint(path)
+    loaded = get_tiny_test_brain()
+    loaded.load_bridge_checkpoint(path)
+    assert torch.equal(loaded.speech_body_query[2].weight, brain.speech_body_query[2].weight)
+    state = torch.load(path, weights_only=True)
+    state["speech_body_query"]["2.weight"] = torch.zeros(2, 2)
+    bad = tmp_path / "bad.pt"
+    torch.save(state, bad)
+    before = {key: value.clone() for key, value in loaded.state_dict().items()}
+    with pytest.raises(ValueError, match="speech_body_query"):
+        loaded.load_bridge_checkpoint(bad)
+    assert all(torch.equal(value, before[key]) for key, value in loaded.state_dict().items())
+    state.pop("speech_body_query")
+    legacy = tmp_path / "legacy.pt"
+    torch.save(state, legacy)
+    loaded.load_bridge_checkpoint(legacy)
+    assert torch.count_nonzero(loaded.speech_body_query[2].weight) == 0
+    matrix = torch.randn(brain.d_model, 4)
+    state["speech_body_query"] = {"weight": matrix}
+    torch.save(state, legacy)
+    loaded.load_bridge_checkpoint(legacy)
+    body = torch.tensor([[.2, .8, .1, .5]])
+    assert torch.allclose(loaded.speech_body_query(body), body @ matrix.T, atol=1e-6)
 
 
 def test_shortcut_and_leakage_invariance():

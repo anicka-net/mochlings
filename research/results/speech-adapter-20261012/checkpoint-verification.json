@@ -1,0 +1,17 @@
+{
+  "readout": {
+    "serialized_replay_turns": 15,
+    "exact_generated_replay": true,
+    "checkpoint_sha256": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4"
+  },
+  "attention": {
+    "serialized_replay_turns": 15,
+    "exact_generated_replay": true,
+    "checkpoint_sha256": "65a855afb974bbebf5af0d2fe86a6ca0823e1285b22b90f55437ca4c3129496e",
+    "trained_adapter_speech_effect": true,
+    "max_hidden_difference": 0.017731010913848877,
+    "raw_logits_exact_when_toggling": true,
+    "motor_logits_exact_when_toggling": true,
+    "hooks_removed": true
+  }
+}

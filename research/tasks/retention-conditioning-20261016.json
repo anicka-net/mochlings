@@ -1,0 +1,16 @@
+{
+  "training_plan": "research/tasks/retention-precision-plan-20261016.json",
+  "support_relative_cutoff": 1e-12,
+  "relative_ridge": 1e-08,
+  "minimum_condition": 1000000.0,
+  "maximum_parity_error": 1e-08,
+  "scope": "Training-only numerical preflight, NOmodel fit/generation/heldoutaccess. Measureweighteduncentered193x193featureGramincludingintercept usingEXACTsameold+.1noveltrainingfeatures/exposureweights. Positive-supportedcondition usesfrozenrelativecutoff1e-12; nullspacenotcalledsupportedillconditioning. Fixedridge1e-8*maxeigen makesINVERTIBLEwhiteningcoordinatechange withsame9457scalars,functionclass. CheckALLold+newtokenwarmstartcorrectionparity andfold-backcoefficients<1e-8. Gatecondition>1e6ANDbothparities requiredbeforeanyproposedwhiteningfit; noadaptivecutoffs/ridge. ThisdoesNOTproveconditioningcausedstallorconstraintfeasibility; ittestsalgebraicnumericalremedywithoutarchitecture/runtimechange. Ongoingfixedbudgetrununtouched.",
+  "input_sha256": {
+    "research/tasks/retention-precision-plan-20261016.json": "da11c0b4ad82ff57a8ec5275791c406913c5e62cbcaa055eb9dc1305abc3e9d1",
+    "research/results/retention-conditioning-20261016/run.py": "a5e76ca2cd531bdf0bcf0d9ef5f202274098e3435104fe32659c68955da92222",
+    "runs/logit-calibration-20261015/fit-inputs.pt": "a78b51e1081c2964a77d340c96e796f8d48d461c4a4952d77fdead046f946c27",
+    "runs/body-gated-logits-20261016-v2/learned-features.pt": "35b352df294b827a9686e27417ed12877480f14ec30f5da81f83913d7349917b",
+    "runs/language-coverage-20261016/novel/added-fit-inputs.pt": "c13ee4b2cd7e72b06e6395a3d6b5598b5a4b1d3a52e0a8c01baf757669c7d67c",
+    "runs/retention-slack-20261016/warmstart/candidate.pt": "94f70f57cb3d98e14bcab2fae91415f510021420f20e6a7877783e1d814d67d0"
+  }
+}

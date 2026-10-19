@@ -89,3 +89,19 @@ Do not jump ahead of the staged milestones:
 - **MVP-5:** Cozy world, Godot graphical client, and interactive lab scanner.
 
 **Do not implement features from future MVPs early.** Keep MVP-0 brutally simple, robustly tested, and clean.
+
+---
+
+## 6. Standing Permission for Private Git Pushes
+
+Anna explicitly authorizes ordinary commits and non-force pushes of requested
+Mochlings work to `anicka-net/mochlings` while that remote repository is private.
+Verify the remote identity and private visibility before pushing, then proceed
+without asking for repeated confirmation. Report commits and relevant validation.
+
+Public publication in Anna's name requires her review and explicit approval of the
+concrete content first. This includes changing repository visibility, public Git
+pushes/releases, public model uploads and public deployments, even while this
+source repository is private. Preserve existing data, experiment, spending and
+service boundaries; private-push permission does not grant force-push or deletion
+permission. Recorded from Anna's instruction on 2026-10-11.

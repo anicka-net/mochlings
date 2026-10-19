@@ -1,0 +1,60 @@
+{
+  "readout": {
+    "ordinary_runtime_loader_preserves_adapter_flag": true,
+    "trainable_tensors": 8,
+    "all_frozen_parameters_exact": true,
+    "frozen_parameter_tensors": 123,
+    "raw_language_losses_exact": 28,
+    "motor_cases_exact": 24,
+    "protected_payload_tensors": 54,
+    "actual_optimizer_steps": 1280,
+    "all_optimizer_states_cpu": true,
+    "serialized_fresh_replies_exact": 15,
+    "training_rows_caches_exact": true,
+    "shared_schedules_all_rows_covered": true,
+    "final_full_vs_accumulated_loss": 0.012896277010440826,
+    "final_accumulated_loss": 0.012896275147795677,
+    "all_trainable_gradient_parity": {
+      "speech_readout.0.weight": 4.7497451305389404e-08,
+      "speech_readout.0.bias": 1.1175870895385742e-08,
+      "speech_readout.2.weight": 2.6775524020195007e-09,
+      "speech_readout.2.bias": 1.367880031466484e-09,
+      "speech_readout_conditioner.weight": 1.257285475730896e-08,
+      "speech_body_conditioner.2.weight": 9.080395102500916e-09,
+      "speech_body_conditioner.2.bias": 1.1175870895385742e-08,
+      "speech_utterance_conditioner.weight": 4.7264620661735535e-08
+    },
+    "candidate_sha256": "cf63ac09d0a54cf6089662c9e40e5b6698d47f1dee86941aefb8a977d2cefec0"
+  },
+  "attention": {
+    "ordinary_runtime_loader_preserves_adapter_flag": true,
+    "trainable_tensors": 12,
+    "all_frozen_parameters_exact": true,
+    "frozen_parameter_tensors": 119,
+    "raw_language_losses_exact": 28,
+    "motor_cases_exact": 24,
+    "protected_payload_tensors": 49,
+    "actual_optimizer_steps": 1280,
+    "all_optimizer_states_cpu": true,
+    "serialized_fresh_replies_exact": 15,
+    "training_rows_caches_exact": true,
+    "shared_schedules_all_rows_covered": true,
+    "final_full_vs_accumulated_loss": 0.013356485404074192,
+    "final_accumulated_loss": 0.013356498442590237,
+    "all_trainable_gradient_parity": {
+      "speech_readout.0.weight": 7.078051567077637e-08,
+      "speech_readout.0.bias": 1.862645149230957e-08,
+      "speech_readout.2.weight": 2.0954757928848267e-09,
+      "speech_readout.2.bias": 1.4988472685217857e-09,
+      "speech_readout_conditioner.weight": 1.955777406692505e-08,
+      "speech_body_conditioner.2.weight": 1.6298145055770874e-08,
+      "speech_body_conditioner.2.bias": 1.862645149230957e-08,
+      "speech_attention_adapters.0.0.weight": 2.153683453798294e-09,
+      "speech_attention_adapters.0.1.weight": 6.402842700481415e-09,
+      "speech_attention_adapters.1.0.weight": 2.35741026699543e-09,
+      "speech_attention_adapters.1.1.weight": 3.3760443329811096e-09,
+      "speech_utterance_conditioner.weight": 4.6566128730773926e-08
+    },
+    "candidate_sha256": "2a60fd7739d8825f178fc66dcc2c2c78c324dbcdbd461f2ea1946db2c56094fa"
+  }
+}

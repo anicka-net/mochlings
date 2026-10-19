@@ -1,0 +1,15 @@
+{
+  "runs/semantic-retention-20261014/baseline/fresh-transcripts.json": "cfbbd58a6586117ff5f07d434ab41ec2843f082e065bacf03d1ffc2ec1fb0c0f",
+  "runs/semantic-retention-20261014/baseline/original-transcripts.json": "430172777cdc36f8bbf43b39043372e63cdf451670404eb445b5d9dd8bd2939d",
+  "runs/semantic-retention-20261014/baseline/cold-transcripts.json": "d66c1331faecc12e6a1be904c2c28bcd7f002497c36393af620adfe5f9125949",
+  "runs/semantic-retention-20261014/control/fresh-transcripts.json": "371e0d65f16cd8a08c920caf544955a97da22ffc0c5115fad0c65af52fe34225",
+  "runs/semantic-retention-20261014/control/original-transcripts.json": "9ad9eb709f4731991cdf4b6803f869be8b8678e1239c59fef490d041903f938e",
+  "runs/semantic-retention-20261014/control/cold-transcripts.json": "9596ebfbecfae58b81829680c9922943983317fcff89f31e97edc32cc05acbe1",
+  "runs/semantic-retention-20261014/plain/embedding/fresh-transcripts.json": "3f360e1e4fc531a12596a4ac15ab2b6012fbbbdffe9cfa7eeb43ba4b8d66797b",
+  "runs/semantic-retention-20261014/plain/embedding/original-transcripts.json": "9c4dee806ff3ad9c7b312f916027c796bb20aafab5ceb18454f1b647eb9046e5",
+  "runs/semantic-retention-20261014/plain/embedding/cold-transcripts.json": "8d39eaedabed6434b922b32fa30e0150cb3053987b8523f6b09be55d4330a2d6",
+  "runs/semantic-retention-20261014/plain/embedding/candidate.pt": "3bd38d59ce41543cbd998d12e9da886a3ea4f231e701bdb4a901081203b4cdad",
+  "runs/semantic-retention-20261014/plain/embedding/optimizer-final.pt": "7274937fb558ee7a11df14d4b8dd3367d44a7ca012b4bb24ceff96b871cf6f4c",
+  "runs/semantic-retention-20261014/plain/embedding/warm-transcripts.json": "f79d7ffcd7bb409d25569eb8dd10711ae817e238d7ebbfe455d48fd3bf6191f4",
+  "runs/semantic-retention-20261014/development.json": "68afbf6e7e198cde70afc31078cb4e26666d60e412feeddc5551a6a956fd4fba"
+}

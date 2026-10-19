@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from contextvars import ContextVar
 from typing import Any, Dict, List, Optional, Tuple
 
 import torch
@@ -17,13 +18,16 @@ from mochi.brain.selection import (
     SelectionTelemetry,
     apply_target_validity_mask,
     compute_valid_action_mask,
+    preferred_visible_target_id,
 )
 from mochi.memory.bank import EngramMemoryBank
-from mochi.memory.engram import Engram, build_retrieval_key
+from mochi.memory.engram import Engram, build_perceptual_features, build_retrieval_key
 from mochi.memory.projector import MemoryPrefixProjector
 from mochi.perception.encoder import EncodedSensoryBatch, SensoryEncoder
 from mochi.perception.observation import Observation
 from mochi.perception.working_state import WorkingInteractionState
+
+_speech_adapter_call = ContextVar("mochi_speech_adapter_call", default=None)
 
 
 class RollingInteractionContext:
@@ -218,6 +222,45 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.target_query_proj = nn.Linear(self.d_model, self.d_model)
         self.target_entity_proj = nn.Linear(self.d_model, self.d_model)
         self.null_target_logit = nn.Parameter(torch.zeros(1))
+        # Optional speech-only readout; zero initialization preserves legacy
+        # checkpoints and never affects the action query.
+        self.speech_body_query = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, self.d_model, bias=False))
+        nn.init.zeros_(self.speech_body_query[2].weight)
+        # Experimental supervised vocal vocabulary. Only the first generated
+        # token receives learned body logits; the frozen LM completes the word.
+        self.speech_start_head = nn.Sequential(nn.Linear(4, 16), nn.ReLU(), nn.Linear(16, 3))
+        self.speech_start_head.register_buffer("token_ids", torch.full((3,), -1, dtype=torch.long))
+        self.speech_start_head.register_buffer("vocabulary_only", torch.tensor(False))
+        nn.init.zeros_(self.speech_start_head[2].weight)
+        nn.init.zeros_(self.speech_start_head[2].bias)
+        # Optional residual decoder, used only for speech. Frozen ancestral
+        # hidden states remain the input; motor inference never calls it.
+        self.speech_readout = nn.Sequential(nn.Linear(self.d_model, 64), nn.Tanh(), nn.Linear(64, self.d_model))
+        self.speech_readout.register_buffer("enabled", torch.tensor(False))
+        self.speech_readout.register_buffer("use_text_query", torch.tensor(False))
+        self.speech_readout.register_buffer("use_care_body_features", torch.tensor(False))
+        self.speech_readout.register_buffer("use_care_body_categories", torch.tensor(False))
+        nn.init.zeros_(self.speech_readout[2].weight)
+        nn.init.zeros_(self.speech_readout[2].bias)
+        # The same numerical observation can condition decoding directly;
+        # frozen language features need not carry every visible cue faithfully.
+        self.speech_readout_conditioner = nn.Linear(4 + max_entities * 12 + 18 + 21, 64, bias=False)
+        nn.init.zeros_(self.speech_readout_conditioner.weight)
+        self.speech_body_conditioner = nn.Sequential(nn.Linear(4, 16), nn.Tanh(), nn.Linear(16, 64))
+        nn.init.zeros_(self.speech_body_conditioner[2].weight)
+        nn.init.zeros_(self.speech_body_conditioner[2].bias)
+        # Low-rank QKV corrections exist outside the frozen ancestor and are
+        # attached only during the speech forward call.
+        layers = getattr(self.model.base_model, "h", [])
+        self.speech_attention_adapters = nn.ModuleList([
+            nn.Sequential(nn.Linear(self.d_model, 8, bias=False), nn.Linear(8, 3 * self.d_model, bias=False))
+            for _ in layers[-2:]
+        ])
+        self.speech_attention_adapters.register_buffer("enabled", torch.tensor(False))
+        for adapter in self.speech_attention_adapters:
+            nn.init.zeros_(adapter[1].weight)
+        self.speech_utterance_conditioner = nn.Linear(2 * self.d_model, 64, bias=False)
+        nn.init.zeros_(self.speech_utterance_conditioner.weight)
 
         if seed is not None:
             self.reset(seed)
@@ -258,12 +301,19 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.verb_head,
             self.target_query_proj,
             self.target_entity_proj,
+            self.speech_body_query,
+            self.speech_start_head,
+            self.speech_readout,
+            self.speech_readout_conditioner,
+            self.speech_body_conditioner,
+            self.speech_attention_adapters,
+            self.speech_utterance_conditioner,
         ]
         count = sum(sum(p.numel() for p in m.parameters()) for m in bridge_modules)
         count += self.action_query_embed.numel() + self.speech_query_embed.numel() + self.null_target_logit.numel()
         return count
 
-    def forward_prefix_and_text(
+    def build_prefix_inputs(
         self,
         batch: EncodedSensoryBatch,
         text_ids: Optional[torch.Tensor] = None,
@@ -272,13 +322,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         memory_mask: Optional[torch.Tensor] = None,
         query_type: str = "action",
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Construct multimodal prefix sequence and perform forward pass.
+        """Construct shared prefix embeddings, attention mask and position IDs.
 
         Sequence layout:
             [BODY] [ENTITY 1 ... N] [CARETAKER] [WORKING_INTERACTION] [MEMORY 1 ... K] [TEXT ...] [ACTION / SPEECH QUERY]
 
-        Returns:
-            Tuple of (verb_logits [B, num_verbs], target_logits [B, 1 + max_entities], last_hidden_states).
         """
         bsz = batch.body_vector.size(0)
 
@@ -355,30 +403,60 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         # 6. Query token at the sequence terminus (action query or speech query)
         if query_type == "speech":
-            query_token = self.speech_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
+            query_token = self.speech_query_embed.expand(bsz, 1, -1) + self.speech_body_query(body_vec).unsqueeze(1)
         else:
             query_token = self.action_query_embed.expand(bsz, 1, -1)   # [B, 1, d_model]
 
         # 7. Concatenate multimodal sequence: [BODY, ENTITIES..., CARETAKER, WORKING, MEMORY..., TEXT..., QUERY]
-        full_inputs_embeds = torch.cat(
-            [body_prefix, entity_prefix, caretaker_prefix, working_prefix, memory_embeds, text_embeds, query_token], dim=1
-        )
-
         # 8. Attention mask: body=1, entity=entity_mask, caretaker=caretaker_mask, working=1, memory=memory_mask, text=text_mask, query=1
         body_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         working_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
         query_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
+        if (query_type == "speech" and bool(self.speech_readout.enabled)
+                and bool(self.speech_readout.use_text_query)
+                and text_mask.size(1) > 0 and bool(text_mask.any(dim=1).all())):
+            # Conversation decoding can read the native final text position.
+            # The action query and legacy speech checkpoints retain their path.
+            query_token = query_token[:, :0]
+            query_mask = query_mask[:, :0]
+        full_inputs_embeds = torch.cat(
+            [body_prefix, entity_prefix, caretaker_prefix, working_prefix, memory_embeds, text_embeds, query_token], dim=1
+        )
         full_mask = torch.cat(
             [body_mask, entity_mask, caretaker_mask, working_mask, memory_mask, text_mask, query_mask], dim=1
         ).long()
+        positions = torch.arange(full_inputs_embeds.size(1), device=self.device).expand(bsz, -1).clone()
+        if text_mask.numel():
+            # Keep the reserved sensory/memory positions. Only text padding is
+            # absent at inference; it must not shift the text/query positions.
+            text_start = full_inputs_embeds.size(1) - text_mask.size(1) - query_mask.size(1)
+            positions[:, text_start:] -= (~text_mask.bool()).sum(dim=1, keepdim=True)
+            positions.clamp_(min=0)
+        return full_inputs_embeds, full_mask, positions
 
-        # 7. Causal LM forward pass
-        out = self.model(
+    def forward_prefix_and_text(
+        self,
+        batch: EncodedSensoryBatch,
+        text_ids: Optional[torch.Tensor] = None,
+        text_mask: Optional[torch.Tensor] = None,
+        memory_embeds: Optional[torch.Tensor] = None,
+        memory_mask: Optional[torch.Tensor] = None,
+        query_type: str = "action",
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Return verb logits, target logits and hidden states for a multimodal prefix."""
+        bsz = batch.body_vector.size(0)
+        entity_mask = batch.entity_mask.to(self.device)
+        full_inputs_embeds, full_mask, positions = self.build_prefix_inputs(
+            batch, text_ids, text_mask, memory_embeds, memory_mask, query_type,
+        )
+
+        # The motor heads need hidden states, not ancestral vocabulary logits.
+        out = self.model.base_model(
             inputs_embeds=full_inputs_embeds,
             attention_mask=full_mask,
-            output_hidden_states=True,
+            position_ids=positions,
         )
-        last_hidden = out.hidden_states[-1]
+        last_hidden = out.last_hidden_state
 
         # 8. Extract action query representation from terminus
         query_state = last_hidden[:, -1, :]                         # [B, d_model]
@@ -400,6 +478,23 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         return verb_logits, target_logits, last_hidden
 
+    def _contact_has_harmful_memory(self, observation: Observation, memories: List[Engram]) -> bool:
+        """Scope the existing contact gate to experienced outcomes of matching visible cues."""
+        entity = min(observation.perceived_entities, key=lambda e: e.distance, default=None)
+        if entity is None or entity.distance > self.action_selector.contact_threshold:
+            return False
+        cue = build_perceptual_features(entity)[:8]
+        for memory in memories:
+            content = getattr(memory, "content", None)
+            if content is None or len(content.perceptual_features) < 8:
+                continue
+            outcome = content.outcome_delta
+            rejected = outcome.get("status") == "rejected_not_edible" or outcome.get("reward", 0.0) < 0
+            if rejected and all(content.perceptual_features[i] > 0.5
+                                for i, value in enumerate(cue) if value > 0.5):
+                return True
+        return False
+
     @torch.no_grad()
     def decide(self, observation: Observation) -> Action:
         """Select action via multimodal causal sequence conditioned on perception and memory."""
@@ -408,6 +503,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         mem_embeds = None
         mem_mask = None
+        mem_list = []
         if self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
             q_key = build_retrieval_key(observation)
             retrieved = self.memory_bank.retrieve(
@@ -447,14 +543,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
         )
 
-        # Check if any retrieved memory indicates known harmful
-        is_known_harmful = False
-        if self.last_memory_state and self.last_memory_state.get("engrams_retrieved"):
-            for m in self.last_memory_state["engrams_retrieved"]:
-                out = m.get("outcome", {})
-                if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
-                    is_known_harmful = True
-                    break
+        is_known_harmful = self._contact_has_harmful_memory(observation, mem_list)
 
         action, telemetry = self.action_selector.select_action(
             verb_logits=verb_logits,
@@ -541,18 +630,18 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 )
                 mems_to_check = [e for e, _ in ret]
             if mems_to_check:
-                for m in mems_to_check:
-                    out = getattr(m.content, "outcome_delta", {}) if hasattr(m, "content") else (m.get("outcome", {}) if isinstance(m, dict) else {})
-                    if out.get("status") == "rejected_not_edible" or out.get("reward", 0.0) < 0:
-                        is_known_harmful = True
-                        break
+                is_known_harmful = self._contact_has_harmful_memory(observation, mems_to_check)
 
+        slots = batch.slot_to_entity_id[0]
+        raw_selected_slot_idx = int(torch.argmax(target_logits[0]).item())
+        raw_selected_target_id = slots[raw_selected_slot_idx - 1] if 0 < raw_selected_slot_idx <= len(slots) else None
         verb_mask = compute_valid_action_mask(
             observation, self.verb_list,
             contact_threshold=self.action_selector.contact_threshold,
             reach_distance=self.action_selector.reach_distance,
             is_known_harmful=is_known_harmful,
             supported_verbs=self.supported_verbs,
+            preferred_target_id=preferred_visible_target_id(target_logits[0], slots),
         )
         masked_v = verb_logits[0].detach().cpu().clone()
         masked_v[~verb_mask] = -1e9
@@ -561,18 +650,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         verb_probs = torch.softmax(verb_logits[0], dim=0).cpu().numpy().tolist()
         target_probs = torch.softmax(target_logits[0], dim=0).cpu().numpy().tolist()
 
-        slots = batch.slot_to_entity_id[0]
         selected_verb_idx = int(torch.argmax(masked_v).item())
         selected_verb = self.verb_list[selected_verb_idx]
 
         # Raw pointer output (neural evidence) reported separately from the
         # VALID motor selection, which applies the same physical target
         # masking as the acting selector - without consuming any RNG.
-        raw_selected_slot_idx = int(torch.argmax(target_logits[0]).item())
-        raw_selected_target_id = None
-        if raw_selected_slot_idx > 0 and (raw_selected_slot_idx - 1) < len(slots):
-            raw_selected_target_id = slots[raw_selected_slot_idx - 1]
-
         selected_slot_idx = 0
         selected_target_id = None
         if selected_verb != ActionVerb.WAIT:
@@ -605,6 +688,75 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "raw_selected_target_id": raw_selected_target_id,
         }
 
+    def speech_features(self, batch: EncodedSensoryBatch) -> torch.Tensor:
+        """Flatten only the shared encoder's unprivileged numerical inputs."""
+        mask = batch.entity_mask.to(self.device)
+        visual = torch.cat([
+            torch.nn.functional.one_hot(batch.shape_ids.to(self.device), 4).float(),
+            torch.nn.functional.one_hot(batch.color_ids.to(self.device), 4).float(),
+            batch.spatial_features.to(self.device),
+        ], dim=-1) * mask.unsqueeze(-1)
+        return torch.cat([batch.body_vector.to(self.device), visual.flatten(1), mask.float(),
+                          batch.caretaker_vector.to(self.device) * batch.caretaker_mask.to(self.device),
+                          batch.working_vector.to(self.device)], dim=-1)
+
+    def speech_utterance_features(self, samples: List[dict]) -> torch.Tensor:
+        """Numerical embeddings of genuine current and previous user words."""
+        wte = self.model.get_input_embeddings()
+        vectors = []
+        for sample in samples:
+            parts = []
+            for name in ("question", "previous_question"):
+                words = sample.get(name) or ""
+                ids = self.tokenizer.encode(words, add_special_tokens=False)[-self.context.max_tokens:] if words else []
+                vector = (wte(torch.tensor(ids, device=self.device)).mean(dim=0) if ids
+                          else torch.zeros(self.d_model, device=self.device, dtype=wte.weight.dtype))
+                parts.append(F.layer_norm(vector, (self.d_model,)))
+            vectors.append(torch.cat(parts))
+        return torch.stack(vectors)
+
+    def speech_body_features(self, bodies: torch.Tensor) -> torch.Tensor:
+        if bool(self.speech_readout.use_care_body_categories):
+            # Brain-owned learned categories, never simulator answer labels.
+            categories = F.one_hot(self.speech_start_head(bodies).argmax(-1), 3).to(bodies.dtype)
+            return F.pad(torch.cat([categories, bodies], dim=-1), (0, 9))
+        if bool(self.speech_readout.use_care_body_features):
+            return self.speech_start_head[1](self.speech_start_head[0](bodies))
+        return self.speech_body_conditioner[1](self.speech_body_conditioner[0](bodies))
+
+    def speech_logits(self, hidden: torch.Tensor, features: torch.Tensor,
+                      utterances: Optional[torch.Tensor] = None) -> torch.Tensor:
+        body_condition = self.speech_body_conditioner[2](self.speech_body_features(features[..., :4]))
+        condition = self.speech_readout_conditioner(features) + body_condition
+        if utterances is not None:
+            condition = condition + self.speech_utterance_conditioner(utterances)
+        if hidden.ndim == 3:
+            condition = condition.unsqueeze(1)
+        delta = self.speech_readout[2](self.speech_readout[1](self.speech_readout[0](hidden) + condition))
+        return self.model.get_output_embeddings()(hidden + delta)
+
+    def forward_speech_hidden(self, **kwargs) -> torch.Tensor:
+        if not (bool(self.speech_readout.enabled) and bool(self.speech_attention_adapters.enabled)):
+            return self.model.base_model(**kwargs).last_hidden_state
+        if not len(self.speech_attention_adapters):
+            raise ValueError("Speech attention adapters require a GPT-2 ancestor")
+        hooks = []
+        marker = object()
+        token = _speech_adapter_call.set(marker)
+        try:
+            layers = self.model.base_model.h[-len(self.speech_attention_adapters):]
+            for layer, adapter in zip(layers, self.speech_attention_adapters):
+                hooks.append(layer.attn.c_attn.register_forward_hook(
+                    lambda module, args, output, adapter=adapter: (
+                        output + adapter(args[0]) if _speech_adapter_call.get() is marker else output
+                    )
+                ))
+            return self.model.base_model(**kwargs).last_hidden_state
+        finally:
+            for hook in hooks:
+                hook.remove()
+            _speech_adapter_call.reset(token)
+
     @torch.no_grad()
     def generate_grounded_speech(
         self,
@@ -613,44 +765,19 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         temperature: float = 0.7,
         top_k: int = 40,
         explicit_memories: Optional[List[Any]] = None,
+        current_question: Optional[str] = None,
+        previous_question: Optional[str] = None,
     ) -> str:
         """Generate experimental speech conditioned on the multimodal prefix.
 
-        The ancestral LM and grounded sensory projectors condition this path, but as of
-        MVP-0.10 there is no supervised next-token speech objective. Do not interpret
-        generated utterances as a separately trained grounded speech policy.
+        Catalog MVP checkpoints have no supervised speech objective. Explicit
+        experimental checkpoints can carry trained speech queries/readouts;
+        their metadata and evaluations determine the supported vocabulary.
         """
         if self.tokenizer is None:
             return ""
 
         batch = self.encoder.encode([observation])
-        bsz = 1
-
-        # 1. Project sensory prefix
-        body_vec = batch.body_vector.to(self.device)
-        shape_ids = batch.shape_ids.to(self.device)
-        color_ids = batch.color_ids.to(self.device)
-        spatial_features = batch.spatial_features.to(self.device)
-        entity_mask = batch.entity_mask.to(self.device)
-
-        body_prefix = self.body_projector(body_vec)
-        entity_prefix = self.entity_projector(shape_ids, color_ids, spatial_features)
-
-        if hasattr(batch, "caretaker_vector") and batch.caretaker_vector is not None:
-            caretaker_vec = batch.caretaker_vector.to(self.device)
-            caretaker_mask = batch.caretaker_mask.to(self.device)
-        else:
-            caretaker_vec = torch.zeros((bsz, 18), dtype=torch.float32, device=self.device)
-            caretaker_mask = torch.zeros((bsz, 1), dtype=torch.bool, device=self.device)
-        caretaker_prefix = self.caretaker_projector(caretaker_vec)
-        if not caretaker_mask.any():
-            caretaker_prefix = torch.zeros_like(caretaker_prefix)
-
-        if hasattr(batch, "working_vector") and batch.working_vector is not None:
-            working_vec = batch.working_vector.to(self.device)
-        else:
-            working_vec = torch.zeros((bsz, 21), dtype=torch.float32, device=self.device)
-        working_prefix = self.working_projector(working_vec)
 
         # 2. Episodic memories
         mem_embeds = None
@@ -670,49 +797,42 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     [mem_list], max_memories=self.max_retrieved_memories, device=self.device
                 )
 
-        if mem_embeds is None:
-            mem_embeds = torch.zeros(
-                (bsz, self.max_retrieved_memories, self.d_model),
-                dtype=body_prefix.dtype,
-                device=self.device,
-            )
-            mem_mask = torch.zeros(
-                (bsz, self.max_retrieved_memories),
-                dtype=torch.bool,
-                device=self.device,
-            )
-
-        # 3. Rolling context text tokens
-        wte = self.model.get_input_embeddings()
-        text_ids = self.context.to_tensor(self.device)
-        if text_ids is not None and text_ids.numel() > 0:
-            text_embeds = wte(text_ids)
-            text_mask = torch.ones((bsz, text_ids.size(1)), dtype=torch.bool, device=self.device)
-        else:
-            text_embeds = torch.empty((bsz, 0, self.d_model), device=self.device)
-            text_mask = torch.empty((bsz, 0), dtype=torch.bool, device=self.device)
-
-        # 4. Speech query token
-        speech_query = self.speech_query_embed.expand(bsz, 1, -1)
-        query_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
-
-        body_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
-        working_mask = torch.ones((bsz, 1), dtype=torch.bool, device=self.device)
-
-        inputs_embeds = torch.cat(
-            [body_prefix, entity_prefix, caretaker_prefix, working_prefix, mem_embeds, text_embeds, speech_query], dim=1
+        inputs_embeds, attn_mask, positions = self.build_prefix_inputs(
+            batch, self.context.to_tensor(self.device),
+            memory_embeds=mem_embeds, memory_mask=mem_mask, query_type="speech",
         )
-        attn_mask = torch.cat(
-            [body_mask, entity_mask, caretaker_mask, working_mask, mem_mask, text_mask, query_mask], dim=1
-        ).long()
+        wte = self.model.get_input_embeddings()
 
         generated_tokens = []
-        for _ in range(max_new_tokens):
-            out = self.model(
-                inputs_embeds=inputs_embeds,
-                attention_mask=attn_mask,
-            )
-            next_token_logits = out.logits[:, -1, :]  # [1, vocab_size]
+        speech_features = self.speech_features(batch) if bool(self.speech_readout.enabled) else None
+        utterance_features = self.speech_utterance_features([
+            {"question": current_question, "previous_question": previous_question}
+        ]) if bool(self.speech_readout.enabled) else None
+        for step in range(max_new_tokens):
+            if bool(self.speech_readout.enabled):
+                hidden = self.forward_speech_hidden(
+                    inputs_embeds=inputs_embeds, attention_mask=attn_mask,
+                    position_ids=positions,
+                )[:, -1, :]
+                next_token_logits = self.speech_logits(hidden, speech_features, utterance_features)
+            else:
+                out = self.model(
+                    inputs_embeds=inputs_embeds,
+                    attention_mask=attn_mask,
+                    position_ids=positions,
+                )
+                next_token_logits = out.logits[:, -1, :]  # [1, vocab_size]
+            starts = self.speech_start_head.token_ids
+            if step == 0 and bool((starts >= 0).all()):
+                body_logits = self.speech_start_head(batch.body_vector.to(self.device))
+                if bool(self.speech_start_head.vocabulary_only):
+                    # Explicit small-vocabulary neural readout. The first word
+                    # is classified from body inputs; the LM completes it.
+                    next_token_logits = torch.full_like(next_token_logits, -float("inf"))
+                    next_token_logits[:, starts] = body_logits
+                else:
+                    next_token_logits = next_token_logits.clone()
+                    next_token_logits[:, starts] += body_logits
             if temperature <= 0.0:
                 next_token = torch.argmax(next_token_logits, dim=-1, keepdim=True)
             else:
@@ -734,6 +854,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             tok_emb = wte(next_token)  # [1, 1, d_model]
             inputs_embeds = torch.cat([inputs_embeds, tok_emb], dim=1)
             attn_mask = torch.cat([attn_mask, torch.ones((1, 1), dtype=torch.long, device=self.device)], dim=1)
+            positions = torch.cat([positions, positions[:, -1:] + 1], dim=1)
 
         result = self.tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
         return result
@@ -813,6 +934,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "target_entity_proj": {k: v.cpu() for k, v in self.target_entity_proj.state_dict().items()},
             "action_query_embed": self.action_query_embed.data.cpu(),
             "speech_query_embed": self.speech_query_embed.data.cpu(),
+            "speech_body_query": {k: v.cpu() for k, v in self.speech_body_query.state_dict().items()},
+            "speech_start_head": {k: v.cpu() for k, v in self.speech_start_head.state_dict().items()},
+            "speech_readout": {k: v.cpu() for k, v in self.speech_readout.state_dict().items()},
+            "speech_readout_conditioner": {k: v.cpu() for k, v in self.speech_readout_conditioner.state_dict().items()},
+            "speech_body_conditioner": {k: v.cpu() for k, v in self.speech_body_conditioner.state_dict().items()},
+            "speech_attention_adapters": {k: v.cpu() for k, v in self.speech_attention_adapters.state_dict().items()},
+            "speech_utterance_conditioner": {k: v.cpu() for k, v in self.speech_utterance_conditioner.state_dict().items()},
             "null_target_logit": self.null_target_logit.data.cpu(),
             "metadata": extra_meta or {},
         }
@@ -841,6 +969,27 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                      for name in modules}
             state.update({k: flat[k] for k in ("action_query_embed", "speech_query_embed", "null_target_logit",
                           "ancestor_model_name", "ancestor_hash", "ancestor_revision", "supported_verbs") if k in flat})
+            body_query = {k[len("speech_body_query."):]: v for k, v in flat.items() if k.startswith("speech_body_query.")}
+            if body_query:
+                state["speech_body_query"] = body_query
+            start_head = {k[len("speech_start_head."):]: v for k, v in flat.items() if k.startswith("speech_start_head.")}
+            if start_head:
+                state["speech_start_head"] = start_head
+            readout = {k[len("speech_readout."):]: v for k, v in flat.items() if k.startswith("speech_readout.")}
+            if readout:
+                state["speech_readout"] = readout
+            conditioner = {k[len("speech_readout_conditioner."):]: v for k, v in flat.items() if k.startswith("speech_readout_conditioner.")}
+            if conditioner:
+                state["speech_readout_conditioner"] = conditioner
+            body_conditioner = {k[len("speech_body_conditioner."):]: v for k, v in flat.items() if k.startswith("speech_body_conditioner.")}
+            if body_conditioner:
+                state["speech_body_conditioner"] = body_conditioner
+            attention = {k[len("speech_attention_adapters."):]: v for k, v in flat.items() if k.startswith("speech_attention_adapters.")}
+            if attention:
+                state["speech_attention_adapters"] = attention
+            utterance = {k[len("speech_utterance_conditioner."):]: v for k, v in flat.items() if k.startswith("speech_utterance_conditioner.")}
+            if utterance:
+                state["speech_utterance_conditioner"] = utterance
         missing = [k for k in (*modules, "action_query_embed", "null_target_logit") if k not in state]
         missing += [name for name in modules if not state.get(name)]
         if missing:
@@ -883,15 +1032,59 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         # Strict keys, dimensions, dtypes, finite numbers: a late failure must not leave
         # earlier modules applied and the rest randomly initialized.
+        if "speech_body_query" in state:
+            payload = state["speech_body_query"]
+            if isinstance(payload, dict) and set(payload) == {"weight"}:
+                old_weight = payload["weight"]
+                reference = self.speech_body_query[2].weight
+                if (not isinstance(old_weight, torch.Tensor) or old_weight.shape != (self.d_model, 4)
+                        or old_weight.dtype != reference.dtype or not torch.isfinite(old_weight).all()):
+                    raise ValueError("Incompatible bridge tensor speech_body_query.weight")
+                # Lossless on the bounded [0,1] BodyState domain: four identity
+                # ReLU units carry the old linear map; spare units start inactive
+                # at the output and retain seeded inputs for future training.
+                converted = {k: v.detach().clone() for k, v in self.speech_body_query.state_dict().items()}
+                converted["0.weight"][:4].zero_()
+                converted["0.weight"][:4, :4] = torch.eye(4, dtype=reference.dtype, device=reference.device)
+                converted["0.bias"][:4].zero_()
+                converted["2.weight"].zero_()
+                converted["2.weight"][:, :4] = old_weight.to(reference.device)
+                state["speech_body_query"] = converted
+            modules += ("speech_body_query",)
+        if "speech_start_head" in state:
+            if isinstance(state["speech_start_head"], dict):
+                state["speech_start_head"] = dict(state["speech_start_head"])
+                state["speech_start_head"].setdefault("vocabulary_only", torch.tensor(False))
+            modules += ("speech_start_head",)
+        if "speech_readout" in state:
+            if isinstance(state["speech_readout"], dict):
+                state["speech_readout"] = dict(state["speech_readout"])
+                state["speech_readout"].setdefault("use_text_query", torch.tensor(False))
+                state["speech_readout"].setdefault("use_care_body_features", torch.tensor(False))
+                state["speech_readout"].setdefault("use_care_body_categories", torch.tensor(False))
+            modules += ("speech_readout",)
+        if "speech_readout_conditioner" in state:
+            modules += ("speech_readout_conditioner",)
+        if "speech_body_conditioner" in state:
+            modules += ("speech_body_conditioner",)
+        if "speech_attention_adapters" in state:
+            modules += ("speech_attention_adapters",)
+        if "speech_utterance_conditioner" in state:
+            modules += ("speech_utterance_conditioner",)
         for name in modules:
             expected = getattr(self, name).state_dict()
             payload = state[name]
-            if set(payload) != set(expected):
+            if not isinstance(payload, dict) or set(payload) != set(expected):
                 raise ValueError(f"Incomplete or incompatible {name} keys")
             for key, tensor in payload.items():
                 reference = expected[key]
                 if not isinstance(tensor, torch.Tensor) or tensor.shape != reference.shape or tensor.dtype != reference.dtype or not torch.isfinite(tensor).all():
                     raise ValueError(f"Incompatible bridge tensor {name}.{key}")
+        if "speech_readout" in state and (bool(state["speech_readout"]["use_care_body_features"])
+                                         or bool(state["speech_readout"]["use_care_body_categories"])):
+            if not all(name in state for name in ("speech_start_head", "speech_body_conditioner")):
+                raise ValueError("Care body features require the body classifier and conditioner")
+        self._validate_speech_start_tokens(state)
         for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
             if name not in state and name == "speech_query_embed":
                 continue
@@ -901,6 +1094,31 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         for name in modules:
             getattr(self, name).load_state_dict(state[name])
         with torch.no_grad():
+            if "speech_body_query" not in state:
+                self.speech_body_query[2].weight.zero_()
+            if "speech_start_head" not in state:
+                self.speech_start_head[2].weight.zero_()
+                self.speech_start_head[2].bias.zero_()
+                self.speech_start_head.token_ids.fill_(-1)
+                self.speech_start_head.vocabulary_only.fill_(False)
+            if "speech_readout" not in state:
+                self.speech_readout.enabled.fill_(False)
+                self.speech_readout.use_text_query.fill_(False)
+                self.speech_readout.use_care_body_features.fill_(False)
+                self.speech_readout.use_care_body_categories.fill_(False)
+                self.speech_readout[2].weight.zero_()
+                self.speech_readout[2].bias.zero_()
+            if "speech_readout_conditioner" not in state:
+                self.speech_readout_conditioner.weight.zero_()
+            if "speech_body_conditioner" not in state:
+                self.speech_body_conditioner[2].weight.zero_()
+                self.speech_body_conditioner[2].bias.zero_()
+            if "speech_attention_adapters" not in state:
+                self.speech_attention_adapters.enabled.fill_(False)
+                for adapter in self.speech_attention_adapters:
+                    adapter[1].weight.zero_()
+            if "speech_utterance_conditioner" not in state:
+                self.speech_utterance_conditioner.weight.zero_()
             for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
                 if name in state:
                     getattr(self, name).copy_(state[name].to(self.device))
@@ -908,6 +1126,17 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.has_speech_query = "speech_query_embed" in state and state.get("has_speech_query", True)
         self.checkpoint_identity = identity
         self.eval()
+
+    def _validate_speech_start_tokens(self, state: dict) -> None:
+        if "speech_start_head" not in state:
+            return
+        ids = state["speech_start_head"]["token_ids"]
+        disabled = bool((ids == -1).all())
+        valid = bool(((ids >= 0) & (ids < self.model.config.vocab_size)).all()) and len(ids.unique()) == 3
+        if not (disabled or valid):
+            raise ValueError("Incompatible speech_start_head.token_ids")
+        if bool(state["speech_start_head"]["vocabulary_only"]) and disabled:
+            raise ValueError("Vocabulary-only speech requires valid start token IDs")
 
     def evaluate(
         self, samples: List[Any], disable_memory: bool = False
@@ -1084,7 +1313,7 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
         "body_projector", "entity_projector", "memory_projector",
         "verb_head", "target_query_proj", "target_entity_proj",
     )
-    later_optional_modules = ("caretaker_projector", "working_projector")
+    later_optional_modules = ("caretaker_projector", "working_projector", "speech_body_query", "speech_start_head", "speech_readout", "speech_readout_conditioner", "speech_body_conditioner", "speech_attention_adapters", "speech_utterance_conditioner")
     era_essential_params = ("action_query_embed", "null_target_logit")
     later_optional_params = ("speech_query_embed",)
 
@@ -1100,6 +1329,14 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
     # to copies; the preflight below validates the migrated tensors.
     migrations_applied: list = []
     payload: dict = {k: v for k, v in state.items()}
+    if isinstance(payload.get("speech_start_head"), dict):
+        payload["speech_start_head"] = dict(payload["speech_start_head"])
+        payload["speech_start_head"].setdefault("vocabulary_only", torch.tensor(False))
+    if isinstance(payload.get("speech_readout"), dict):
+        payload["speech_readout"] = dict(payload["speech_readout"])
+        payload["speech_readout"].setdefault("use_text_query", torch.tensor(False))
+        payload["speech_readout"].setdefault("use_care_body_features", torch.tensor(False))
+        payload["speech_readout"].setdefault("use_care_body_categories", torch.tensor(False))
 
     mp = dict(payload["memory_projector"])
     old_mp = mp.get("proj.weight")
@@ -1150,6 +1387,11 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
             ):
                 raise ValueError(f"Incompatible historical tensor {mod_name}.{key} in {path}")
 
+    if "speech_readout" in payload and (bool(payload["speech_readout"]["use_care_body_features"])
+                                        or bool(payload["speech_readout"]["use_care_body_categories"])):
+        if not all(name in payload for name in ("speech_start_head", "speech_body_conditioner")):
+            raise ValueError("Care body features require the body classifier and conditioner")
+    brain._validate_speech_start_tokens(payload)
     for p_name in era_essential_params + later_optional_params:
         if p_name not in payload:
             continue
@@ -1181,6 +1423,31 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
         getattr(brain, mod_name).load_state_dict(payload[mod_name])
 
     with torch.no_grad():
+        if "speech_body_query" not in payload:
+            brain.speech_body_query[2].weight.zero_()
+        if "speech_start_head" not in payload:
+            brain.speech_start_head[2].weight.zero_()
+            brain.speech_start_head[2].bias.zero_()
+            brain.speech_start_head.token_ids.fill_(-1)
+            brain.speech_start_head.vocabulary_only.fill_(False)
+        if "speech_readout" not in payload:
+            brain.speech_readout.enabled.fill_(False)
+            brain.speech_readout.use_text_query.fill_(False)
+            brain.speech_readout.use_care_body_features.fill_(False)
+            brain.speech_readout.use_care_body_categories.fill_(False)
+            brain.speech_readout[2].weight.zero_()
+            brain.speech_readout[2].bias.zero_()
+        if "speech_readout_conditioner" not in payload:
+            brain.speech_readout_conditioner.weight.zero_()
+        if "speech_body_conditioner" not in payload:
+            brain.speech_body_conditioner[2].weight.zero_()
+            brain.speech_body_conditioner[2].bias.zero_()
+        if "speech_attention_adapters" not in payload:
+            brain.speech_attention_adapters.enabled.fill_(False)
+            for adapter in brain.speech_attention_adapters:
+                adapter[1].weight.zero_()
+        if "speech_utterance_conditioner" not in payload:
+            brain.speech_utterance_conditioner.weight.zero_()
         for p_name in era_essential_params + later_optional_params:
             if p_name in payload:
                 getattr(brain, p_name).copy_(payload[p_name])

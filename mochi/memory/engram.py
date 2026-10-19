@@ -11,7 +11,7 @@ import torch
 
 from mochi.actions import ActionVerb
 from mochi.core.entities import ColorType, ShapeType
-from mochi.perception.observation import Observation, PerceivedEntity
+from mochi.perception.observation import CaretakerGesture, Observation, PerceivedEntity
 
 
 class ConsolidationState(str, Enum):
@@ -230,9 +230,8 @@ def select_memory_cue_entity(
     """Choose the entity used as an episodic retrieval cue.
 
     Explicit callers (for example, post-action memory writes) win. Otherwise
-    prefer the currently attended entity if it is still visible, then fall back
-    to the nearest visible entity. This avoids dependence on simulator insertion
-    order.
+    prefer current visible attention, then visible caretaker pointing, then the
+    nearest visible entity. This avoids dependence on simulator insertion order.
     """
     if target_entity is not None:
         return target_entity
@@ -241,6 +240,15 @@ def select_memory_cue_entity(
         for entity in observation.perceived_entities:
             if entity.id == observation.attended_target_id:
                 return entity
+
+    caretaker = observation.caretaker
+    if caretaker.present and caretaker.gesture_type == CaretakerGesture.POINT:
+        for entity in observation.perceived_entities:
+            if entity.id == caretaker.pointed_entity_id:
+                return entity
+        ordered = sorted(observation.perceived_entities, key=lambda entity: entity.distance)
+        if 0 <= caretaker.pointed_entity_slot < len(ordered):
+            return ordered[caretaker.pointed_entity_slot]
 
     if observation.perceived_entities:
         return min(observation.perceived_entities, key=lambda entity: entity.distance)

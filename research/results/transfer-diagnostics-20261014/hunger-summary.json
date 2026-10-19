@@ -1,0 +1,62 @@
+{
+  "summary": {
+    "0.15": {
+      "native": 16,
+      "prefix_only": 18,
+      "direct_only": 25,
+      "both": 25
+    },
+    "0.34": {
+      "native": 16,
+      "prefix_only": 16,
+      "direct_only": 18,
+      "both": 19
+    },
+    "0.36": {
+      "native": 9,
+      "prefix_only": 9,
+      "direct_only": 9,
+      "both": 13
+    },
+    "0.65": {
+      "native": 9,
+      "prefix_only": 16,
+      "direct_only": 23,
+      "both": 24
+    }
+  },
+  "contexts": 25,
+  "baseline_generation_replays_exact": 25,
+  "native_first_token_replays_exact": 25,
+  "parameters_exact": true,
+  "protocol_sha256": "df21ba77635237ed6a25869c43241cbad28eede2902a924970184538373594a3",
+  "raw_sha256": "98a680d9fb520e334aacc54bb3af35e59b9d683293da1a899886164f77a0287d",
+  "scope": "Conditional consumed/training-support diagnostics, not fresh episode acceptance or layer localization. Factorial mixed pathways are deliberately inconsistent/off-manifold interventions. Old histories held fixed as current hunger changes. No runtime routing, model training, reserved calls, deployment or threshold changes.",
+  "prefix_only": {
+    "higher_margin_036_than_034": 20,
+    "higher_margin_065_than_015": 20,
+    "monotonic_all_four": 16,
+    "boundary_margin_change_range": [
+      -0.4148902893066406,
+      1.6760692596435547
+    ]
+  },
+  "direct_only": {
+    "higher_margin_036_than_034": 25,
+    "higher_margin_065_than_015": 25,
+    "monotonic_all_four": 25,
+    "boundary_margin_change_range": [
+      0.2693042755126953,
+      18.04095458984375
+    ]
+  },
+  "both": {
+    "higher_margin_036_than_034": 24,
+    "higher_margin_065_than_015": 25,
+    "monotonic_all_four": 21,
+    "boundary_margin_change_range": [
+      -0.03684043884277344,
+      18.57172203063965
+    ]
+  }
+}

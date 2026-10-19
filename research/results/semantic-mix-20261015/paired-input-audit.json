@@ -1,0 +1,13 @@
+{
+  "raw": {
+    "rows": 32950,
+    "unique_inputs": 13062,
+    "same_target_duplicates": 19888
+  },
+  "active": {
+    "rows": 32950,
+    "unique_inputs": 26124,
+    "same_target_duplicates": 6826
+  },
+  "scope": "Artificial numerical word-feature interpolation only in augmented training view; genuine prefix/observation/memory/target unchanged. Offline type labels choose equivalent canonical phrase. No inference classifier or lookup."
+}

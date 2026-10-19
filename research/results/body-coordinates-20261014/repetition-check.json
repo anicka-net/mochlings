@@ -1,0 +1,21 @@
+{
+  "native_repeats_prior_omitted_all_tensor_groups_exact": {
+    "body_projector": true,
+    "entity_projector": true,
+    "caretaker_projector": true,
+    "working_projector": true,
+    "memory_projector": true,
+    "verb_head": true,
+    "target_query_proj": true,
+    "target_entity_proj": true,
+    "speech_body_query": true,
+    "speech_start_head": true,
+    "speech_readout": true,
+    "speech_readout_conditioner": true,
+    "speech_body_conditioner": true,
+    "speech_attention_adapters": true,
+    "speech_utterance_conditioner": true
+  },
+  "prior_omitted_checkpoint": "runs/why-coverage-20261014/omitted/embedding/candidate.pt",
+  "native_centered_fresh_outputs_identical": 240
+}

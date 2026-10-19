@@ -1,0 +1,21 @@
+{
+  "metrics": {
+    "turn_rate": 1.0,
+    "episode_rate": 1.0,
+    "by_kind": {
+      "clarify": 1.0,
+      "greeting": 1.0,
+      "happened": 1.0,
+      "hungry": 1.0,
+      "need": 1.0,
+      "see": 1.0,
+      "sleepy": 1.0,
+      "state": 1.0,
+      "thanks": 1.0,
+      "tried": 1.0,
+      "why": 1.0
+    },
+    "mean_turn_seconds": 0.20633368713315575
+  },
+  "passed": true
+}

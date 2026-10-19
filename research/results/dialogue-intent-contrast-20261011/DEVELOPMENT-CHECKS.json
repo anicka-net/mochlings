@@ -1,0 +1,38 @@
+{
+  "2000": {
+    "turn_rate": 0.8125,
+    "episode_rate": 0.375,
+    "by_kind": {
+      "clarify": 0.875,
+      "greeting": 0.9791666666666666,
+      "happened": 0.625,
+      "hungry": 0.6666666666666666,
+      "need": 1.0,
+      "see": 0.75,
+      "sleepy": 0.75,
+      "state": 0.8536585365853658,
+      "thanks": 0.9375,
+      "tried": 0.4375,
+      "why": 0.8125
+    },
+    "mean_turn_seconds": 0.2348767780601823
+  },
+  "4000": {
+    "turn_rate": 0.85,
+    "episode_rate": 0.5208333333333334,
+    "by_kind": {
+      "clarify": 0.9375,
+      "greeting": 1.0,
+      "happened": 0.625,
+      "hungry": 0.8333333333333334,
+      "need": 1.0,
+      "see": 0.75,
+      "sleepy": 0.75,
+      "state": 0.8536585365853658,
+      "thanks": 1.0,
+      "tried": 0.6875,
+      "why": 0.75
+    },
+    "mean_turn_seconds": 0.22389990746548089
+  }
+}

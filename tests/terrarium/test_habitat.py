@@ -1,5 +1,7 @@
 """Unit tests for the TerrariumHabitat simulation environment."""
 
+import pytest
+
 from mochi.actions.schema import Action, ActionVerb
 from mochi.core.entities import ColorType, ShapeType
 from mochi.core.geometry import Vec2D
@@ -88,3 +90,19 @@ def test_habitat_spawning():
     assert eid == "custom_toy"
     assert "custom_toy" in hab.entities
     assert hab.entities["custom_toy"].position == Vec2D(7.0, 8.0)
+
+
+def test_consumed_supply_identity_is_not_reused_or_overwritten():
+    hab = TerrariumHabitat(seed=42)
+    args = dict(kind="food", shape="circle", color="red", x=3.6, y=3.5)
+    first = hab.spawn_entity(**args)
+    hab.count_novel_stimuli()
+    outcome, _ = hab.apply_cognitive_action(Action(ActionVerb.EAT, first))
+    assert outcome.nutrition_gained > 0
+    second = hab.spawn_entity(**args)
+    assert second != first
+    assert hab.count_novel_stimuli() > 0
+    original = hab.entities[second]
+    with pytest.raises(ValueError):
+        hab.spawn_entity(**args, entity_id=second)
+    assert hab.entities[second] is original

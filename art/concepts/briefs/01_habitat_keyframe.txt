@@ -1,0 +1,9 @@
+Concept painting for a 2D side-view game, 1280x772, strict orthographic side cut-away (no perspective vanishing, camera level with the floor). The attached grey guide image is the exact layout: red lines are walkable floor tops, orange lines are walkable slopes, light-grey bands mark where solid floor mass must be. Keep every red/orange line at exactly the same pixel position and angle. The cyan bar at left is the height of the small resident animal (95 px).
+
+Subject: a living cross-section of a small enclosed burrow-greenhouse habitat, like a terrarium sliced open. Lower level: a packed-earth hall floor with flagstones and a shallow water seep; at the far left a low burrow nook in dark earth with roots overhead and a woven straw hollow sunk into the floor. Upper ledge: a thick wooden planting shelf carved into the wall. The slopes are earth ramps and root-stairs with real mass beneath them, never bare planks. Every floor continues down as solid soil, stone or timber until the level below. No empty void anywhere: behind everything is a back wall of earth and old stone with niches, moss and lichen, fading into soft haze in the deepest openings.
+
+Light: one warm high key light from upper right (an old grow-lamp, partly visible), cool ambient fill, deep occlusion in crevices, mild atmospheric haze toward the back. Four depth layers: hazy deep back, darker back-mid silhouettes, the detailed action plane, and a few dark foreground plant/root silhouettes only at the extreme left and bottom frame edges.
+
+Style: painterly, tactile, slightly damp and overgrown, dense detail near the walk surfaces, quieter mid-wall. Mid-value greens, browns, slate blue; full value range; saturation kept low. Quiet, biological, a little strange.
+
+Do not include: any creature or character, any text or labels, UI, glossy vector shapes, neon, sparkles, floating platforms, thin beams, spike brackets, perspective distortion.

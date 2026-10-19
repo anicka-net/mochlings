@@ -1,0 +1,8 @@
+{
+  "initial_token_logits_exact": 1024,
+  "initial_original_replies_exact": 15,
+  "all_original_payload_tensors_exact": true,
+  "protected_payload_tensors": 54,
+  "ordinary_loader_rejected": true,
+  "state_roundtrip_exact": true
+}

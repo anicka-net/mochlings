@@ -1,0 +1,18 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 12157.87it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11106.87it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_live_attention.py", line 165, in <module>
+    main()
+    ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_live_attention.py", line 152, in main
+    prepare(p)
+    ~~~~~~~^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_live_attention.py", line 42, in prepare
+    schedule = original.covering_schedule(history.groups(rows), plan['steps'], 16,
+                                         plan['schedule_seed'] + (name == 'contrast'))
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_question_encoding.py", line 43, in covering_schedule
+    assert set(i for b in schedule for i in b) == set(owner), 'Budget insufficient for full coverage'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Budget insufficient for full coverage

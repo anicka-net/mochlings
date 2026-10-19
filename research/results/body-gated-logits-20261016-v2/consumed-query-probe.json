@@ -1,0 +1,251 @@
+{
+  "correct": 21,
+  "total": 22,
+  "rows": [
+    {
+      "question": "Hi, Mochling, hello there!",
+      "kind": "greeting",
+      "predicted": "greeting",
+      "correct": true,
+      "top_scores": {
+        "greeting": 1.013203356584743,
+        "thanks": 0.09093457898967314,
+        "see": 0.06470597647694484
+      }
+    },
+    {
+      "question": "Greetings, tiny terrarium friend!",
+      "kind": "greeting",
+      "predicted": "greeting",
+      "correct": true,
+      "top_scores": {
+        "greeting": 0.9109255166365855,
+        "hungry": 0.14687084326113106,
+        "see": 0.14564241149779988
+      }
+    },
+    {
+      "question": "Is your hunger high at this moment?",
+      "kind": "hungry",
+      "predicted": "hungry",
+      "correct": true,
+      "top_scores": {
+        "hungry": 0.6900148235420708,
+        "see": 0.20068397620077788,
+        "sleepy": 0.17014610779020162
+      }
+    },
+    {
+      "question": "Are you feeling a need for food right now?",
+      "kind": "hungry",
+      "predicted": "hungry",
+      "correct": true,
+      "top_scores": {
+        "hungry": 0.6677373573761592,
+        "state": 0.2951490278834663,
+        "sleepy": 0.13302472426850626
+      }
+    },
+    {
+      "question": "Is your fatigue high at this moment?",
+      "kind": "sleepy",
+      "predicted": "hungry",
+      "correct": false,
+      "top_scores": {
+        "hungry": 0.3730335418077615,
+        "sleepy": 0.2991130614574448,
+        "thanks": 0.13286197362758878
+      }
+    },
+    {
+      "question": "Are you feeling a need for sleep right now?",
+      "kind": "sleepy",
+      "predicted": "sleepy",
+      "correct": true,
+      "top_scores": {
+        "sleepy": 0.6752640049758456,
+        "state": 0.24888867523543673,
+        "hungry": 0.22209825725279403
+      }
+    },
+    {
+      "question": "Tell me your current bodily condition, Mochling.",
+      "kind": "state",
+      "predicted": "state",
+      "correct": true,
+      "top_scores": {
+        "state": 0.5370481508017211,
+        "greeting": 0.3295132897818639,
+        "why": 0.07141548831850683
+      }
+    },
+    {
+      "question": "Describe how your body feels at this moment.",
+      "kind": "state",
+      "predicted": "state",
+      "correct": true,
+      "top_scores": {
+        "state": 0.7401834674851447,
+        "see": 0.1965295177815376,
+        "sleepy": 0.16926285426496096
+      }
+    },
+    {
+      "question": "Which activity does your body most need now?",
+      "kind": "need",
+      "predicted": "need",
+      "correct": true,
+      "top_scores": {
+        "need": 0.809249743048655,
+        "state": 0.15392756310691333,
+        "sleepy": 0.11526409978049028
+      }
+    },
+    {
+      "question": "Which activity would best meet your needs at this moment?",
+      "kind": "need",
+      "predicted": "need",
+      "correct": true,
+      "top_scores": {
+        "need": 0.8185612983636038,
+        "state": 0.20979064233028955,
+        "sleepy": 0.18672385413099862
+      }
+    },
+    {
+      "question": "Describe the color and shape of the object I am indicating.",
+      "kind": "see",
+      "predicted": "see",
+      "correct": true,
+      "top_scores": {
+        "see": 0.5636863216052234,
+        "clarify": 0.2697085143404714,
+        "why": 0.11969970456097889
+      }
+    },
+    {
+      "question": "What shape and color does this particular object have?",
+      "kind": "see",
+      "predicted": "see",
+      "correct": true,
+      "top_scores": {
+        "see": 0.8548810689693916,
+        "tried": 0.1629918703105167,
+        "need": 0.11330858750402165
+      }
+    },
+    {
+      "question": "Explain the reason for the reply you gave immediately before this.",
+      "kind": "why",
+      "predicted": "why",
+      "correct": true,
+      "top_scores": {
+        "why": 0.8048449536219777,
+        "tried": 0.20873075737150862,
+        "hungry": 0.08113818271454638
+      }
+    },
+    {
+      "question": "Why was that your answer to my preceding question?",
+      "kind": "why",
+      "predicted": "why",
+      "correct": true,
+      "top_scores": {
+        "why": 0.7225271890577086,
+        "happened": 0.17079903489744558,
+        "state": 0.16459758304677577
+      }
+    },
+    {
+      "question": "What result did your attempt with this indicated object have?",
+      "kind": "happened",
+      "predicted": "happened",
+      "correct": true,
+      "top_scores": {
+        "happened": 0.747217856003334,
+        "tried": 0.4400205008256554,
+        "thanks": 0.09461918205152342
+      }
+    },
+    {
+      "question": "Tell me the outcome of trying this specific thing.",
+      "kind": "happened",
+      "predicted": "happened",
+      "correct": true,
+      "top_scores": {
+        "happened": 0.6409834022467331,
+        "clarify": 0.11942558317489985,
+        "tried": 0.11761620573861686
+      }
+    },
+    {
+      "question": "Which action have you most recently tried on this indicated object?",
+      "kind": "tried",
+      "predicted": "tried",
+      "correct": true,
+      "top_scores": {
+        "tried": 0.8994108540791483,
+        "happened": 0.10951087128900655,
+        "clarify": 0.07587378999596521
+      }
+    },
+    {
+      "question": "Tell me what you tried doing with this specific thing.",
+      "kind": "tried",
+      "predicted": "tried",
+      "correct": true,
+      "top_scores": {
+        "tried": 0.7523732777780137,
+        "need": 0.13890292947844105,
+        "state": 0.07489849088082826
+      }
+    },
+    {
+      "question": "Thank you for describing that to me.",
+      "kind": "thanks",
+      "predicted": "thanks",
+      "correct": true,
+      "top_scores": {
+        "thanks": 0.5540035395591009,
+        "state": 0.2027010344812016,
+        "see": 0.19010609067368756
+      }
+    },
+    {
+      "question": "Thanks, little Mochling, for explaining.",
+      "kind": "thanks",
+      "predicted": "thanks",
+      "correct": true,
+      "top_scores": {
+        "thanks": 0.6978299402280361,
+        "greeting": 0.19470880671513063,
+        "state": 0.11255487186389274
+      }
+    },
+    {
+      "question": "Describe the shape of the other thing, which I have not pointed out.",
+      "kind": "clarify",
+      "predicted": "clarify",
+      "correct": true,
+      "top_scores": {
+        "clarify": 0.5690620360633141,
+        "see": 0.24331827265789022,
+        "happened": 0.17595200845591313
+      }
+    },
+    {
+      "question": "Tell me the color of that other object, though I have not identified it.",
+      "kind": "clarify",
+      "predicted": "clarify",
+      "correct": true,
+      "top_scores": {
+        "clarify": 0.5892901826878946,
+        "see": 0.17254500644181042,
+        "why": 0.1506785968723793
+      }
+    }
+  ],
+  "probe_sha256": "50ee70fae8558d56d0ae0cc6170535e432dea073f3279a66149bf72649be0db1",
+  "plan_sha256": "3e5b3091cc521dd3e584dbf0699c77a204c51feb59592b8b20646701621323cd",
+  "scope": "Retrospective diagnostic on already consumed 85000 fixture wording. Reuse the frozen 306-training-query ridge probe without fitting or changing any controller. These uncalibrated linear scores measure annotated-type recoverability, not controller behavior, probabilities, language understanding or a new feasibility gate. No runtime classifier."
+}

@@ -1,0 +1,64 @@
+{
+  "all_504_attempts_accounted_for": true,
+  "actual_input_tensor_factorial_invariants_pass": true,
+  "all_192_concordant_controls_match_previous": true,
+  "identical_first_inputs_across_heads": true,
+  "both_channels_actually_vary": true,
+  "corrupted_feature_record_rejected": true,
+  "all_input_files_unchanged": true,
+  "arms": {
+    "baseline": {
+      "Explain the basis of your last answer.": {
+        "correct": {
+          "OO": 24,
+          "FF": 32,
+          "FO": 21,
+          "OF": 32
+        },
+        "OO_failed_FF_passed_transfer": {
+          "features_only_sufficient": 6,
+          "both_singly_sufficient": 2
+        }
+      },
+      "What explains the reply you just gave?": {
+        "correct": {
+          "OO": 24,
+          "FF": 32,
+          "FO": 16,
+          "OF": 32
+        },
+        "OO_failed_FF_passed_transfer": {
+          "features_only_sufficient": 5,
+          "both_singly_sufficient": 3
+        }
+      }
+    },
+    "retained": {
+      "Explain the basis of your last answer.": {
+        "correct": {
+          "OO": 8,
+          "FF": 32,
+          "FO": 14,
+          "OF": 32
+        },
+        "OO_failed_FF_passed_transfer": {
+          "features_only_sufficient": 13,
+          "both_singly_sufficient": 11
+        }
+      },
+      "What explains the reply you just gave?": {
+        "correct": {
+          "OO": 8,
+          "FF": 32,
+          "FO": 8,
+          "OF": 32
+        },
+        "OO_failed_FF_passed_transfer": {
+          "features_only_sufficient": 17,
+          "both_singly_sufficient": 7
+        }
+      }
+    }
+  },
+  "scope": "Consumed cold Why input-channel interventions; mixed inputs are OOD. No global locus, model fix or generalization claim."
+}

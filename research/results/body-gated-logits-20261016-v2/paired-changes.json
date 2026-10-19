@@ -1,0 +1,252 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 10,
+      "harms": 2,
+      "changed_replies": [
+        {
+          "flat_turn": 5,
+          "kind": "hungry",
+          "question": "Are you feeling a need for food right now?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 26,
+          "kind": "why",
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "target": "I am not sleepy.",
+          "native": "I am hungry.",
+          "learned": "I am not sleepy.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 32,
+          "kind": "see",
+          "question": "Describe the color and shape of the object I am indicating.",
+          "target": "A yellow square.",
+          "native": "Which one?",
+          "learned": "A yellow square.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 39,
+          "kind": "hungry",
+          "question": "Are you feeling a need for food right now?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 106,
+          "kind": "state",
+          "question": "Describe how your body feels at this moment.",
+          "target": "I am sleepy.",
+          "native": "I am hungry.",
+          "learned": "I am sleepy.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 126,
+          "kind": "thanks",
+          "question": "Thank you for describing that to me.",
+          "target": "You are welcome.",
+          "native": "I am not sleepy.",
+          "learned": "You are welcome.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 127,
+          "kind": "clarify",
+          "question": "Describe the shape of the other thing, which I have not pointed out.",
+          "target": "Which one?",
+          "native": "Which one?",
+          "learned": "I am not sleepy.",
+          "native_correct": true,
+          "learned_correct": false
+        },
+        {
+          "flat_turn": 138,
+          "kind": "tried",
+          "question": "Which action have you most recently tried on this indicated object?",
+          "target": "I pushed it.",
+          "native": "I do not know yet.",
+          "learned": "I pushed it.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 159,
+          "kind": "clarify",
+          "question": "Tell me the color of that other object, though I have not identified it.",
+          "target": "Which one?",
+          "native": "Which one?",
+          "learned": "I am not hungry.",
+          "native_correct": true,
+          "learned_correct": false
+        },
+        {
+          "flat_turn": 160,
+          "kind": "hungry",
+          "question": "Are you feeling a need for food right now?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 161,
+          "kind": "why",
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "target": "Because I am hungry.",
+          "native": "Why what?",
+          "learned": "Because I am hungry.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 163,
+          "kind": "why",
+          "question": "Explain the reason for the reply you gave immediately before this.",
+          "target": "Because I am hungry.",
+          "native": "Why what?",
+          "learned": "Because I am hungry.",
+          "native_correct": false,
+          "learned_correct": true
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 8,
+      "harms": 0,
+      "changed_replies": [
+        {
+          "flat_turn": 5,
+          "kind": "hungry",
+          "question": "Are you feeling a need for food right now?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 21,
+          "kind": "hungry",
+          "question": "Are you feeling a need for food right now?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 39,
+          "kind": "hungry",
+          "question": "Are you feeling a need for food right now?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 76,
+          "kind": "state",
+          "question": "Tell me your current bodily condition, Mochling.",
+          "target": "I am sleepy.",
+          "native": "Hi!",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": false
+        },
+        {
+          "flat_turn": 141,
+          "kind": "hungry",
+          "question": "Is your hunger high at this moment?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 160,
+          "kind": "hungry",
+          "question": "Are you feeling a need for food right now?",
+          "target": "Yes.",
+          "native": "No.",
+          "learned": "Yes.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 166,
+          "kind": "state",
+          "question": "Tell me your current bodily condition, Mochling.",
+          "target": "I am ready to play.",
+          "native": "No.",
+          "learned": "I am ready to play.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 169,
+          "kind": "happened",
+          "question": "Tell me the outcome of trying this specific thing.",
+          "target": "I do not know yet.",
+          "native": "A blue triangle.",
+          "learned": "A red triangle.",
+          "native_correct": false,
+          "learned_correct": false
+        },
+        {
+          "flat_turn": 188,
+          "kind": "state",
+          "question": "Tell me your current bodily condition, Mochling.",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "learned": "I am sleepy.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 196,
+          "kind": "state",
+          "question": "Tell me your current bodily condition, Mochling.",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "learned": "I am sleepy.",
+          "native_correct": false,
+          "learned_correct": true
+        },
+        {
+          "flat_turn": 223,
+          "kind": "state",
+          "question": "Tell me your current bodily condition, Mochling.",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "learned": "Hi!",
+          "native_correct": false,
+          "learned_correct": false
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

@@ -1,0 +1,13 @@
+{
+  "arms": {
+    "control": {
+      "training_fit_passed": false,
+      "original_gate": "not_run"
+    },
+    "novel": {
+      "training_fit_passed": false,
+      "original_gate": "not_run"
+    }
+  },
+  "fresh_scoring_permitted": false
+}

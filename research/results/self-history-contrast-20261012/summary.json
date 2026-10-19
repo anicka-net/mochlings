@@ -1,0 +1,715 @@
+{
+  "prospective_v1_commit": "7c16aca",
+  "preoptimization_v2_commit": "edb55ec",
+  "plan_sha256": "ed6295d671bd07198d62f0714957467d28c393fbe977abe2e8d8b90ddc15b9af",
+  "data": {
+    "plan_sha256": "ed6295d671bd07198d62f0714957467d28c393fbe977abe2e8d8b90ddc15b9af",
+    "data_sha256": {
+      "native-train.json": "3d9a8d760a6825ece633aa6553969b97de9352641c60dfe7c847446b5ae9cd40",
+      "development.json": "145057f528ba7fb3273961ff461168cd6a0290e2cfea58fec7529d1ae48560e2",
+      "parent-training-transcripts.json": "9c88469854bb6984ef5b2d5628a9ab57e482d4b2b38061a81915cfc6dd8551f4",
+      "gold-rows.json": "bce81052eb66632e06ce6bb5214a879f52b17da3bb32a6e248d9defdd5999370",
+      "own-rows.json": "dff430f2c88b1834a0671642a099a649a2fed5e876f4631800163ecc447710d0",
+      "rehearsal-rows.json": "b40be910aef8b6d60f97107c36b78acba8154885dbac57a5006e1005f5f4814e",
+      "rehearsal-indices.json": "d91690177b86d9463d2aa6d0a30716d37aa2ead7dcadd4b79b4e580a1c3c463e",
+      "schedule.json": "ba9cc655b68d435be7f7465cd67fab628ff090437062e4a7aa3b22c6539a8157",
+      "contrast-schedule.json": "8d0f9d6ae10e43cda9fdf775a8a764c89aeb6aff0a5a6f52ad91debe244608d3"
+    },
+    "source_sha256": "98252bdb6500efb0d4e4455ed5c5ee4107b51ad26ea8f988c9f707478559af75",
+    "gold_audit": {
+      "rows": 2737,
+      "unique_inputs": 2633,
+      "same_target_duplicates": 104
+    },
+    "own_audit": {
+      "rows": 2737,
+      "unique_inputs": 2633,
+      "same_target_duplicates": 104
+    },
+    "rehearsal_audit": {
+      "rows": 1342,
+      "unique_inputs": 1240,
+      "same_target_duplicates": 102
+    },
+    "combined_audits": {
+      "gold": {
+        "rows": 4079,
+        "unique_inputs": 3873,
+        "same_target_duplicates": 206
+      },
+      "own": {
+        "rows": 4079,
+        "unique_inputs": 3873,
+        "same_target_duplicates": 206
+      }
+    },
+    "active_input_audits": {
+      "gold": {
+        "rows": 4079,
+        "unique_inputs": 3873,
+        "same_target_duplicates": 206
+      },
+      "own": {
+        "rows": 4079,
+        "unique_inputs": 3873,
+        "same_target_duplicates": 206
+      }
+    },
+    "paired_rows": 2737,
+    "prefixes": 384,
+    "skipped_ambiguous_reasons": 42,
+    "rehearsal_rows": 1342,
+    "differing_history_rows": 1214
+  },
+  "arms": {
+    "parent": {
+      "fresh": {
+        "correct_turns": 186,
+        "turns": 240,
+        "complete_episodes": 11,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 45,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 11,
+            "total": 24
+          },
+          "need": {
+            "correct": 6,
+            "total": 11
+          },
+          "see": {
+            "correct": 15,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 4,
+            "total": 7
+          },
+          "state": {
+            "correct": 37,
+            "total": 38
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 6,
+            "total": 16
+          },
+          "why": {
+            "correct": 25,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct_turns": 120,
+        "turns": 120,
+        "complete_episodes": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct_turns": 184,
+        "turns": 240,
+        "complete_episodes": 184,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 6,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 9,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 11,
+            "total": 24
+          },
+          "need": {
+            "correct": 6,
+            "total": 11
+          },
+          "see": {
+            "correct": 15,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 5,
+            "total": 7
+          },
+          "state": {
+            "correct": 38,
+            "total": 38
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 5,
+            "total": 16
+          },
+          "why": {
+            "correct": 25,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi_correct": 47,
+      "warm_hi_total": 48,
+      "cpu_benchmark": {
+        "fixed_input_forward_seconds": [
+          0.7458240450359881,
+          0.7379055609926581,
+          0.7373759443871677,
+          0.7368744038976729,
+          0.7358922059647739,
+          0.7380851972848177,
+          0.7416697330772877
+        ],
+        "fixed_input_forward_median": 0.7379055609926581,
+        "training_fixture_generated_turn_seconds": [
+          0.15346463164314628,
+          0.18556670425459743,
+          0.13012048276141286,
+          0.2944590621627867,
+          0.16175020905211568,
+          0.08644820190966129,
+          0.1745712999254465,
+          0.2057225350290537,
+          0.18904507998377085,
+          0.37676363717764616,
+          0.11747071566060185,
+          0.1819147001951933,
+          0.20974917523562908,
+          0.1416112808510661,
+          0.15689635323360562
+        ],
+        "threads": 2,
+        "device": "cpu",
+        "scope": "Local CPU baseline; no other experiment arms active. Generated lengths differ after training; fixed-input forward is matched."
+      },
+      "gates": {
+        "fresh_turns": false,
+        "fresh_exchanges": false,
+        "fresh_kinds": false,
+        "original": true,
+        "warm_hi": false,
+        "cold_turns": false,
+        "cold_kinds": false
+      }
+    },
+    "gold": {
+      "fresh": {
+        "correct_turns": 194,
+        "turns": 240,
+        "complete_episodes": 19,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 7,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 46,
+            "total": 48
+          },
+          "happened": {
+            "correct": 14,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 24
+          },
+          "need": {
+            "correct": 6,
+            "total": 11
+          },
+          "see": {
+            "correct": 15,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 4,
+            "total": 7
+          },
+          "state": {
+            "correct": 37,
+            "total": 38
+          },
+          "thanks": {
+            "correct": 15,
+            "total": 16
+          },
+          "tried": {
+            "correct": 13,
+            "total": 16
+          },
+          "why": {
+            "correct": 25,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct_turns": 120,
+        "turns": 120,
+        "complete_episodes": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct_turns": 185,
+        "turns": 240,
+        "complete_episodes": 185,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 5,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 9,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 7,
+            "total": 24
+          },
+          "need": {
+            "correct": 6,
+            "total": 11
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 7
+          },
+          "state": {
+            "correct": 36,
+            "total": 38
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 5,
+            "total": 16
+          },
+          "why": {
+            "correct": 31,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi_correct": 48,
+      "warm_hi_total": 48,
+      "cpu_benchmark": {
+        "fixed_input_forward_seconds": [
+          0.7204566230066121,
+          0.7182952724397182,
+          0.7183226509951055,
+          0.7130398890003562,
+          0.715630145277828,
+          0.7155434009619057,
+          0.7164982901886106
+        ],
+        "fixed_input_forward_median": 0.7164982901886106,
+        "training_fixture_generated_turn_seconds": [
+          0.0916898949071765,
+          0.22433512099087238,
+          0.12720608664676547,
+          0.2900937548838556,
+          0.1623655930161476,
+          0.08743312396109104,
+          0.17413562210276723,
+          0.2073039128445089,
+          0.18783198203891516,
+          0.37607694417238235,
+          0.11781182698905468,
+          0.18090400705114007,
+          0.20770103903487325,
+          0.13928600819781423,
+          0.15472997212782502
+        ],
+        "threads": 2,
+        "device": "cpu",
+        "scope": "Local CPU baseline; no other experiment arms active. Generated lengths differ after training; fixed-input forward is matched."
+      },
+      "training_seconds": 118.86690707877278,
+      "candidate_sha256": "6d3c6d8f2b2a574391c804e95cf0c6956144078bfa5d781635e499e6314253cb",
+      "preserved_tensor_count": 54,
+      "cache_gradient_rechecks": {
+        "rehearsal": {
+          "live_loss": 0.0036044807638972998,
+          "cached_loss": 0.003604480531066656,
+          "gradient_tensor_count": 8,
+          "loss_and_gradients_match": true
+        },
+        "gold": {
+          "live_loss": 0.0005205841735005379,
+          "cached_loss": 0.0005205864435993135,
+          "gradient_tensor_count": 8,
+          "loss_and_gradients_match": true
+        }
+      },
+      "gates": {
+        "fresh_turns": false,
+        "fresh_exchanges": false,
+        "fresh_kinds": false,
+        "original": true,
+        "warm_hi": true,
+        "cold_turns": false,
+        "cold_kinds": false,
+        "all_frozen_parameters_exact": true
+      }
+    },
+    "own": {
+      "fresh": {
+        "correct_turns": 200,
+        "turns": 240,
+        "complete_episodes": 20,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 7,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 14,
+            "total": 24
+          },
+          "need": {
+            "correct": 7,
+            "total": 11
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 4,
+            "total": 7
+          },
+          "state": {
+            "correct": 37,
+            "total": 38
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 12,
+            "total": 16
+          },
+          "why": {
+            "correct": 27,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct_turns": 115,
+        "turns": 120,
+        "complete_episodes": 21,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 8,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 13,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct_turns": 190,
+        "turns": 240,
+        "complete_episodes": 190,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 6,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 7,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 11,
+            "total": 24
+          },
+          "need": {
+            "correct": 6,
+            "total": 11
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 5,
+            "total": 7
+          },
+          "state": {
+            "correct": 37,
+            "total": 38
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 7,
+            "total": 16
+          },
+          "why": {
+            "correct": 31,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi_correct": 48,
+      "warm_hi_total": 48,
+      "cpu_benchmark": {
+        "fixed_input_forward_seconds": [
+          0.7116776099428535,
+          0.7103659636341035,
+          0.7096006968058646,
+          0.7109145089052618,
+          0.709114592988044,
+          0.7097211768850684,
+          0.7062759059481323
+        ],
+        "fixed_input_forward_median": 0.7097211768850684,
+        "training_fixture_generated_turn_seconds": [
+          0.09147366276010871,
+          0.22400881722569466,
+          0.12725686421617866,
+          0.2897721300832927,
+          0.16143026063218713,
+          0.08737773820757866,
+          0.17468423722311854,
+          0.20693835709244013,
+          0.18766554724425077,
+          0.3757272423245013,
+          0.1176645290106535,
+          0.18133738078176975,
+          0.20903824688866735,
+          0.13971728831529617,
+          0.1542001450434327
+        ],
+        "threads": 2,
+        "device": "cpu",
+        "scope": "Local CPU baseline; no other experiment arms active. Generated lengths differ after training; fixed-input forward is matched."
+      },
+      "training_seconds": 115.90605258336291,
+      "candidate_sha256": "62387f881271ddf45d7cf3c2284d95d1a18e48bbb0fb3513a0e9655d81d461d4",
+      "preserved_tensor_count": 54,
+      "cache_gradient_rechecks": {
+        "rehearsal": {
+          "live_loss": 0.006000169552862644,
+          "cached_loss": 0.006000170484185219,
+          "gradient_tensor_count": 8,
+          "loss_and_gradients_match": true
+        },
+        "own": {
+          "live_loss": 0.0008021579124033451,
+          "cached_loss": 0.0008021557005122304,
+          "gradient_tensor_count": 8,
+          "loss_and_gradients_match": true
+        }
+      },
+      "gates": {
+        "fresh_turns": false,
+        "fresh_exchanges": false,
+        "fresh_kinds": false,
+        "original": false,
+        "warm_hi": true,
+        "cold_turns": false,
+        "cold_kinds": false,
+        "all_frozen_parameters_exact": true
+      }
+    }
+  },
+  "reserved_evaluated": false,
+  "promoted": false,
+  "response_presentations_per_arm": 65536,
+  "distinct_contrast_rows_sampled": 2737,
+  "distinct_rehearsal_rows_sampled": 1342,
+  "own_vs_gold_turn_differences": {
+    "rescues": 11,
+    "harms": 5
+  },
+  "attribution": "Both arms add current-question contrast data. Their difference tests frozen-parent reply source; it changes content, length and derived token positions. Gains common to both are not uniquely attributable to generated history. One optimizer seed and correlated48worlds."
+}

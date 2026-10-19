@@ -1,0 +1,33 @@
+{
+  "arms": {
+    "control_full": {
+      "selected": 54,
+      "semantic_harms": 5,
+      "semantic_rescues": 2,
+      "lost_exact_fits": 5,
+      "gained_exact_fits": 3,
+      "lost_fit_semantic_harms": 5,
+      "lost_fit_still_semantically_correct": 0
+    },
+    "novel_full": {
+      "selected": 54,
+      "semantic_harms": 26,
+      "semantic_rescues": 2,
+      "lost_exact_fits": 27,
+      "gained_exact_fits": 3,
+      "lost_fit_semantic_harms": 26,
+      "lost_fit_still_semantically_correct": 1
+    },
+    "novel_small": {
+      "selected": 54,
+      "semantic_harms": 2,
+      "semantic_rescues": 0,
+      "lost_exact_fits": 2,
+      "gained_exact_fits": 1,
+      "lost_fit_semantic_harms": 2,
+      "lost_fit_still_semantically_correct": 0
+    }
+  },
+  "scope": "Training-only retrospective conditional-prefix diagnosis, prospectively frozen selection rule and generation method. Select all old rows whose whole gold+EOS fit status differs across declared models, all baseline exact-fit errors, and first8 all-model-correct rows per subset. Save full-vocabulary teacher-forced argmax predictions and freeze selected indices BEFORE ANY generation. On every selected prefix replay all4 models temperature0/max16 with exact stored context IDs/observation/explicit memories/questions. Preserve raw generated string and existing strip_first_line output; grade unchanged equivalent aliases. Repeat first6 from clean serialized loaders; frozen parameter digests before/after. No training, word edits, new aliases or gate changes. Summary counts harms/rescues only in selected training rows, not all-data or held-out rates; rows may share seed/question/targets and are not independent trials. Original86000 and backtracking87000 remain unscored; reserved22000 hashonly. Cannot retroactively pass failed retention gates or promote a candidate. PR8 draft/unmerged, visuals untouched; offline CPU2 only, no paid API/GPU/deps/runtime/default/export/service changes.",
+  "reserved_hash_unchanged": true
+}

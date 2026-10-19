@@ -1,0 +1,118 @@
+{
+  "checkpoint": "runs/speech-adapter-20261012/readout/candidate.pt",
+  "sha256": {
+    "runs/speech-adapter-20261012/readout/candidate.pt": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4",
+    "mochi/experiments/question_encoding_preflight.py": "57843dcad8f00c89bf9b9569e52f5c45bd6e598e3b748218a28103e7562e2a82",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "research/tasks/self-history-plan-20261012.json": "ed6295d671bd07198d62f0714957467d28c393fbe977abe2e8d8b90ddc15b9af"
+  },
+  "samples": [
+    {
+      "question": "Hello, little creature!",
+      "previous_question": "Explain the basis of your last answer."
+    },
+    {
+      "question": "Hi, dear Mochi!",
+      "previous_question": "Hello, little creature!"
+    },
+    {
+      "question": "What is your present bodily state?",
+      "previous_question": "Hi, dear Mochi!"
+    },
+    {
+      "question": "Name your present body feeling.",
+      "previous_question": "What is your present bodily state?"
+    },
+    {
+      "question": "Is your body hungry right now?",
+      "previous_question": "Name your present body feeling."
+    },
+    {
+      "question": "Would you say you feel hungry?",
+      "previous_question": "Is your body hungry right now?"
+    },
+    {
+      "question": "Is your body tired right now?",
+      "previous_question": "Would you say you feel hungry?"
+    },
+    {
+      "question": "Would you say you feel sleepy?",
+      "previous_question": "Is your body tired right now?"
+    },
+    {
+      "question": "Which activity would you prefer to do?",
+      "previous_question": "Would you say you feel sleepy?"
+    },
+    {
+      "question": "Tell me your preferred activity.",
+      "previous_question": "Which activity would you prefer to do?"
+    },
+    {
+      "question": "Describe the visible object's color and shape.",
+      "previous_question": "Tell me your preferred activity."
+    },
+    {
+      "question": "What is the appearance of the object here?",
+      "previous_question": "Describe the visible object's color and shape."
+    },
+    {
+      "question": "Tell me the action you took with the object.",
+      "previous_question": "What is the appearance of the object here?"
+    },
+    {
+      "question": "What have you tried doing to this object?",
+      "previous_question": "Tell me the action you took with the object."
+    },
+    {
+      "question": "Tell me what your interaction caused.",
+      "previous_question": "What have you tried doing to this object?"
+    },
+    {
+      "question": "What did you notice after your attempt?",
+      "previous_question": "Tell me what your interaction caused."
+    },
+    {
+      "question": "Thanks for that information!",
+      "previous_question": "What did you notice after your attempt?"
+    },
+    {
+      "question": "Thank you for explaining!",
+      "previous_question": "Thanks for that information!"
+    },
+    {
+      "question": "What do you know about that other one?",
+      "previous_question": "Thank you for explaining!"
+    },
+    {
+      "question": "Describe the one I am thinking of.",
+      "previous_question": "What do you know about that other one?"
+    },
+    {
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Describe the one I am thinking of."
+    },
+    {
+      "question": "Explain the basis of your last answer.",
+      "previous_question": "What explains the reply you just gave?"
+    },
+    {
+      "question": "",
+      "previous_question": ""
+    },
+    {
+      "question": "Hi!",
+      "previous_question": ""
+    },
+    {
+      "question": "What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? What did you see? ",
+      "previous_question": "How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? How do you feel? "
+    }
+  ],
+  "threads": 2,
+  "warmup": 3,
+  "repeats": 5,
+  "pair_p95_ceiling_ms": 100,
+  "scope": "Preflight only. Same current/previous question tokens capped separately at128, independent causal ancestor forward with mean pooling/layer norm. No corpus labels or observations, no training/behavior acceptance/reserved/runtime change.",
+  "decision": "At most100ms p95 for two uncached question encodings is a necessary cost gate before proposing matched training; it is not whole-decision laptop acceptance. Include worst capped128+128 tokens, report all timing samples.",
+  "controls": "same shape/finite/deterministic, emptyzero, exact frozen parameters/checkpoint, order permutation baseline invariance vs contextual sensitivity; unit test cap and no previous-question/target leakage"
+}

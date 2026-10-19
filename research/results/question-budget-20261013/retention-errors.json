@@ -1,0 +1,132 @@
+{
+  "embedding": [
+    {
+      "seed": 15006,
+      "question": "Do you want to rest?",
+      "target": "No.",
+      "generated": "Yes.",
+      "kind": "sleepy"
+    },
+    {
+      "seed": 15006,
+      "question": "Why though?",
+      "target": "I am not sleepy.",
+      "generated": "Because I am hungry.",
+      "kind": "why"
+    },
+    {
+      "seed": 15011,
+      "question": "Do you want food?",
+      "target": "Yes.",
+      "generated": "No.",
+      "kind": "hungry"
+    },
+    {
+      "seed": 15011,
+      "question": "How are you doing?",
+      "target": "I am sleepy.",
+      "generated": "I am hungry.",
+      "kind": "state"
+    },
+    {
+      "seed": 15014,
+      "question": "Do you want food?",
+      "target": "Yes.",
+      "generated": "No.",
+      "kind": "hungry"
+    },
+    {
+      "seed": 15021,
+      "question": "Do you want food?",
+      "target": "Yes.",
+      "generated": "No.",
+      "kind": "hungry"
+    },
+    {
+      "seed": 15021,
+      "question": "Why though?",
+      "target": "Because I am hungry.",
+      "generated": "I am not hungry.",
+      "kind": "why"
+    },
+    {
+      "seed": 15021,
+      "question": "Why though?",
+      "target": "Because I am sleepy.",
+      "generated": "I am not hungry.",
+      "kind": "why"
+    }
+  ],
+  "contextual": [
+    {
+      "seed": 15006,
+      "question": "Do you want to rest?",
+      "target": "No.",
+      "generated": "Yes.",
+      "kind": "sleepy"
+    },
+    {
+      "seed": 15006,
+      "question": "Why though?",
+      "target": "I am not sleepy.",
+      "generated": "Because I am hungry.",
+      "kind": "why"
+    },
+    {
+      "seed": 15012,
+      "question": "Do you want to rest?",
+      "target": "No.",
+      "generated": "Yes.",
+      "kind": "sleepy"
+    },
+    {
+      "seed": 15012,
+      "question": "Why though?",
+      "target": "I am not sleepy.",
+      "generated": "Because I am hungry.",
+      "kind": "why"
+    },
+    {
+      "seed": 15014,
+      "question": "Do you want food?",
+      "target": "Yes.",
+      "generated": "No.",
+      "kind": "hungry"
+    },
+    {
+      "seed": 15020,
+      "question": "How are you doing?",
+      "target": "I am sleepy.",
+      "generated": "Hi!",
+      "kind": "state"
+    },
+    {
+      "seed": 15021,
+      "question": "Do you want food?",
+      "target": "Yes.",
+      "generated": "No.",
+      "kind": "hungry"
+    },
+    {
+      "seed": 15021,
+      "question": "Why though?",
+      "target": "Because I am hungry.",
+      "generated": "I am not hungry.",
+      "kind": "why"
+    },
+    {
+      "seed": 15021,
+      "question": "Why though?",
+      "target": "Because I am sleepy.",
+      "generated": "I am not hungry.",
+      "kind": "why"
+    },
+    {
+      "seed": 15023,
+      "question": "Hello",
+      "target": "Hi!",
+      "generated": "I am not hungry.",
+      "kind": "greeting"
+    }
+  ]
+}

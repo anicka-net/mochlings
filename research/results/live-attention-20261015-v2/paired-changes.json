@@ -1,0 +1,20 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

@@ -1,0 +1,1485 @@
+[
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 11,
+    "seed": 88002,
+    "cell": "OO",
+    "familiar_question": null,
+    "text_question": "Give a reason for your most recent reply.",
+    "feature_question": "Give a reason for your most recent reply.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "a901405b973264f98bc7f6f3550d72b4cf8de4843d0c8c7953e3fd3c35df076a"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "1e01d543a764c56c7bb11600fa83c15c1f4e9b1ae20f1bc1035d3c20ab180821"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      3840,
+      185,
+      2144,
+      283,
+      344,
+      1114,
+      8056,
+      6942,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14114026818424463,
+    "current_question": "Give a reason for your most recent reply.",
+    "previous_question": "",
+    "digest": "46c0b84875bf339df5f9c61cc52350bf54907f1c6e4e5aac3e37dac35674ce88",
+    "correct": true,
+    "channel_digest": "a5f213765f14d7d86b8b4da49bc2887f144554af4dbbadc5f0dce9910ea5b627"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 11,
+    "seed": 88002,
+    "cell": "FF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "a969df4f4aff3c9b5c13217ad2caedf76cbb62edf75553e002a3bc4d6c973abe"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1453127395361662,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "52338b271f03dcaeb5c5f61493411a963b123a60b043f36b34156e500afb4c0f",
+    "correct": true,
+    "channel_digest": "383d88abbc150bdf38aa40ead1e0bdee005a64e8dbe7c6a10bd6a199709ba5c1"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 11,
+    "seed": 88002,
+    "cell": "FO",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Give a reason for your most recent reply.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am ready to play."
+      ],
+      "words": [
+        "a901405b973264f98bc7f6f3550d72b4cf8de4843d0c8c7953e3fd3c35df076a"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "a969df4f4aff3c9b5c13217ad2caedf76cbb62edf75553e002a3bc4d6c973abe"
+      ]
+    },
+    "generated": "I am ready to play.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.25445695500820875,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "52338b271f03dcaeb5c5f61493411a963b123a60b043f36b34156e500afb4c0f",
+    "correct": false,
+    "channel_digest": "d25e9e3eb86972ac517005fe62eb94124c2574e1d644c33c03f5d853c5b593ac"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 11,
+    "seed": 88002,
+    "cell": "OF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Give a reason for your most recent reply.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "1e01d543a764c56c7bb11600fa83c15c1f4e9b1ae20f1bc1035d3c20ab180821"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      3840,
+      185,
+      2144,
+      283,
+      344,
+      1114,
+      8056,
+      6942,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1441491600126028,
+    "current_question": "Give a reason for your most recent reply.",
+    "previous_question": "",
+    "digest": "46c0b84875bf339df5f9c61cc52350bf54907f1c6e4e5aac3e37dac35674ce88",
+    "correct": true,
+    "channel_digest": "b7daeac75f049e8233fb3fb023ed56076d9291fc802335fd26c838ee8dbcae64"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 11,
+    "seed": 88002,
+    "cell": "FF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "866f188ca69d2e7c3e3bf7cf727d72138875b4263f0c446c163e4617f7479ee3"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14022749289870262,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "77b0bb28578ff01b7139ed54df08a0e26bcb3e67266a6729a95e57e708d64ddd",
+    "correct": true,
+    "channel_digest": "090ee6a120d20b6663101d439748854bedfa8c6a4fcc6f61e823a053ef286d3f"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 11,
+    "seed": 88002,
+    "cell": "FO",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "Give a reason for your most recent reply.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "a901405b973264f98bc7f6f3550d72b4cf8de4843d0c8c7953e3fd3c35df076a"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "866f188ca69d2e7c3e3bf7cf727d72138875b4263f0c446c163e4617f7479ee3"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14336182363331318,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "77b0bb28578ff01b7139ed54df08a0e26bcb3e67266a6729a95e57e708d64ddd",
+    "correct": true,
+    "channel_digest": "467817c4c949023bdd86a02696e618b99be8b603d6bf0c7c40eefb41e633591d"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 11,
+    "seed": 88002,
+    "cell": "OF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "Give a reason for your most recent reply.",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "1e01d543a764c56c7bb11600fa83c15c1f4e9b1ae20f1bc1035d3c20ab180821"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      3840,
+      185,
+      2144,
+      283,
+      344,
+      1114,
+      8056,
+      6942,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1424269787967205,
+    "current_question": "Give a reason for your most recent reply.",
+    "previous_question": "",
+    "digest": "46c0b84875bf339df5f9c61cc52350bf54907f1c6e4e5aac3e37dac35674ce88",
+    "correct": true,
+    "channel_digest": "4a365a36b88b1f8dee04a213e7b4f261fba2dc8200345537997b310b0bd3a371"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 14,
+    "seed": 88002,
+    "cell": "OO",
+    "familiar_question": null,
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am not sleepy."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "ec4a63c28c7920faaaa730ba9f973b7e8937873c43777836cb98b31743bcc20e"
+      ]
+    },
+    "generated": "I am not sleepy.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.21979144494980574,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "b41667ebdfbc7a6646d72f637923baac83f6f17408f9165e3a006dc93ea4a5c8",
+    "correct": false,
+    "channel_digest": "16b0ae450f9c114c04d881bab434d256c54452577b3adf474df7752d94f1a911"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 14,
+    "seed": 88002,
+    "cell": "FF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "a969df4f4aff3c9b5c13217ad2caedf76cbb62edf75553e002a3bc4d6c973abe"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1446256274357438,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "52338b271f03dcaeb5c5f61493411a963b123a60b043f36b34156e500afb4c0f",
+    "correct": true,
+    "channel_digest": "383d88abbc150bdf38aa40ead1e0bdee005a64e8dbe7c6a10bd6a199709ba5c1"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 14,
+    "seed": 88002,
+    "cell": "FO",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am ready to play."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "a969df4f4aff3c9b5c13217ad2caedf76cbb62edf75553e002a3bc4d6c973abe"
+      ]
+    },
+    "generated": "I am ready to play.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.25402232352644205,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "52338b271f03dcaeb5c5f61493411a963b123a60b043f36b34156e500afb4c0f",
+    "correct": false,
+    "channel_digest": "99df25a1a21474bc2545d6711bdd5dfebb491b969508b3addb10964c62df8666"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 14,
+    "seed": 88002,
+    "cell": "OF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "ec4a63c28c7920faaaa730ba9f973b7e8937873c43777836cb98b31743bcc20e"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14658192079514265,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "b41667ebdfbc7a6646d72f637923baac83f6f17408f9165e3a006dc93ea4a5c8",
+    "correct": true,
+    "channel_digest": "35420c8ab95f05c99fa14cc8df10a7e4d8c3bfff59eb4c8386ba2a8bcd22c1f1"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 14,
+    "seed": 88002,
+    "cell": "FF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "866f188ca69d2e7c3e3bf7cf727d72138875b4263f0c446c163e4617f7479ee3"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1394954714924097,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "77b0bb28578ff01b7139ed54df08a0e26bcb3e67266a6729a95e57e708d64ddd",
+    "correct": true,
+    "channel_digest": "090ee6a120d20b6663101d439748854bedfa8c6a4fcc6f61e823a053ef286d3f"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 14,
+    "seed": 88002,
+    "cell": "FO",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am ready to play."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "866f188ca69d2e7c3e3bf7cf727d72138875b4263f0c446c163e4617f7479ee3"
+      ]
+    },
+    "generated": "I am ready to play.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.24775918014347553,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "77b0bb28578ff01b7139ed54df08a0e26bcb3e67266a6729a95e57e708d64ddd",
+    "correct": false,
+    "channel_digest": "7022c90a02699446e4763174ce1d4544ad8b4e79623958c38bcf48f064d67544"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 14,
+    "seed": 88002,
+    "cell": "OF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "616a74100c4144fb410651c9941f62e4c2641017e1560a7a09dc20f5af391b64"
+      ],
+      "first_hidden": [
+        "ec4a63c28c7920faaaa730ba9f973b7e8937873c43777836cb98b31743bcc20e"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14438913855701685,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "b41667ebdfbc7a6646d72f637923baac83f6f17408f9165e3a006dc93ea4a5c8",
+    "correct": true,
+    "channel_digest": "c91fd81270bcfe9ff5c5ecf67fc4b251ba803711554cbbc0e0f432007497d62a"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 26,
+    "seed": 88005,
+    "cell": "OO",
+    "familiar_question": null,
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am not hungry."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "b153b83e1923eb3bbdc0b79bd0ed9ae471ce00ecc876885262d53bf14ec3daae"
+      ]
+    },
+    "generated": "I am not hungry.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.22150761913508177,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "7dd66a8ba18be98c074f20595a66d0ede1f8c6138cdbb47dfbbf1672229832d1",
+    "correct": false,
+    "channel_digest": "a38303e06fec761b3d73982168cf5d750ff037353f58792e49e5c4e1ac8d687f"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 26,
+    "seed": 88005,
+    "cell": "FF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "4326ee7b23377085141b3e1dd976e687098fff9e8b43896347aef4c4819b394e"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1451717270538211,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "04837f0bfd8a45d56b93fba74a02344303367b4fccbd04b5c65245677b152f38",
+    "correct": true,
+    "channel_digest": "07d4bf1b3541ba661c93952bf81ec18d0e588af8b1774277aab253ab8dfd698e"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 26,
+    "seed": 88005,
+    "cell": "FO",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am ready to play."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "4326ee7b23377085141b3e1dd976e687098fff9e8b43896347aef4c4819b394e"
+      ]
+    },
+    "generated": "I am ready to play.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.2526611601933837,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "04837f0bfd8a45d56b93fba74a02344303367b4fccbd04b5c65245677b152f38",
+    "correct": false,
+    "channel_digest": "721ab50577fb55674bcfba5cbc85fba8eada28f2fcc24b995ed74302a718de3a"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 26,
+    "seed": 88005,
+    "cell": "OF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "b153b83e1923eb3bbdc0b79bd0ed9ae471ce00ecc876885262d53bf14ec3daae"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1465716538950801,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "7dd66a8ba18be98c074f20595a66d0ede1f8c6138cdbb47dfbbf1672229832d1",
+    "correct": true,
+    "channel_digest": "ad75dd0d49731df0e8345ac96a8bfe5ef167b003265a5b5070687e8cf27c25fc"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 26,
+    "seed": 88005,
+    "cell": "FF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "39ca3595ef7b2ebc6b6970d2e4eaa972e9d5002370181d4723829dc690efee89"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1432629255577922,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "b9b341f5332ca1657f76873bacc32aee30abebdb2583acb9f825cd1b67947db1",
+    "correct": true,
+    "channel_digest": "f8925433832684463dfa712f20a6fbae0b2fb78f829e551beb15fcc5c6290e73"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 26,
+    "seed": 88005,
+    "cell": "FO",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am ready to play."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "39ca3595ef7b2ebc6b6970d2e4eaa972e9d5002370181d4723829dc690efee89"
+      ]
+    },
+    "generated": "I am ready to play.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.24887652229517698,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "b9b341f5332ca1657f76873bacc32aee30abebdb2583acb9f825cd1b67947db1",
+    "correct": false,
+    "channel_digest": "4073fee8d30057ecf1b9336a37fa0b9ba74128ed3ed584cf62cc2f3da87bbeda"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 26,
+    "seed": 88005,
+    "cell": "OF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "b153b83e1923eb3bbdc0b79bd0ed9ae471ce00ecc876885262d53bf14ec3daae"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.1611909857019782,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "7dd66a8ba18be98c074f20595a66d0ede1f8c6138cdbb47dfbbf1672229832d1",
+    "correct": true,
+    "channel_digest": "4f6d244ff582698458f62c98ce40967f1ca1cfd9696c14eaa43cedcc22fc2126"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 28,
+    "seed": 88005,
+    "cell": "OO",
+    "familiar_question": null,
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am not hungry."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "b153b83e1923eb3bbdc0b79bd0ed9ae471ce00ecc876885262d53bf14ec3daae"
+      ]
+    },
+    "generated": "I am not hungry.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.22557651437819004,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "7dd66a8ba18be98c074f20595a66d0ede1f8c6138cdbb47dfbbf1672229832d1",
+    "correct": false,
+    "channel_digest": "a38303e06fec761b3d73982168cf5d750ff037353f58792e49e5c4e1ac8d687f"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 28,
+    "seed": 88005,
+    "cell": "FF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "4326ee7b23377085141b3e1dd976e687098fff9e8b43896347aef4c4819b394e"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.16022303607314825,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "04837f0bfd8a45d56b93fba74a02344303367b4fccbd04b5c65245677b152f38",
+    "correct": true,
+    "channel_digest": "07d4bf1b3541ba661c93952bf81ec18d0e588af8b1774277aab253ab8dfd698e"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 28,
+    "seed": 88005,
+    "cell": "FO",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain the basis of your last answer.",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am ready to play."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "4326ee7b23377085141b3e1dd976e687098fff9e8b43896347aef4c4819b394e"
+      ]
+    },
+    "generated": "I am ready to play.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      190,
+      7096,
+      230,
+      344,
+      910,
+      2366,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.25501262303441763,
+    "current_question": "Explain the basis of your last answer.",
+    "previous_question": "",
+    "digest": "04837f0bfd8a45d56b93fba74a02344303367b4fccbd04b5c65245677b152f38",
+    "correct": false,
+    "channel_digest": "721ab50577fb55674bcfba5cbc85fba8eada28f2fcc24b995ed74302a718de3a"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 28,
+    "seed": 88005,
+    "cell": "OF",
+    "familiar_question": "Explain the basis of your last answer.",
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "Explain the basis of your last answer.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "0ad64babaaf39706c290619d3ce92b72ede220e14f76f694c4dfad28e849a006"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "b153b83e1923eb3bbdc0b79bd0ed9ae471ce00ecc876885262d53bf14ec3daae"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14764248207211494,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "7dd66a8ba18be98c074f20595a66d0ede1f8c6138cdbb47dfbbf1672229832d1",
+    "correct": true,
+    "channel_digest": "ad75dd0d49731df0e8345ac96a8bfe5ef167b003265a5b5070687e8cf27c25fc"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 28,
+    "seed": 88005,
+    "cell": "FF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "39ca3595ef7b2ebc6b6970d2e4eaa972e9d5002370181d4723829dc690efee89"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14382173772901297,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "b9b341f5332ca1657f76873bacc32aee30abebdb2583acb9f825cd1b67947db1",
+    "correct": true,
+    "channel_digest": "f8925433832684463dfa712f20a6fbae0b2fb78f829e551beb15fcc5c6290e73"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 28,
+    "seed": 88005,
+    "cell": "FO",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "What explains the reply you just gave?",
+    "feature_question": "Explain what led you to give your last response.",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "I am ready to play."
+      ],
+      "words": [
+        "4cc48263865db69dc8940a5872c97d3c572a6badde1d24bc67f0572bd76f9b0b"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "39ca3595ef7b2ebc6b6970d2e4eaa972e9d5002370181d4723829dc690efee89"
+      ]
+    },
+    "generated": "I am ready to play.",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      584,
+      9377,
+      190,
+      6942,
+      209,
+      423,
+      1582,
+      34,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.2556535694748163,
+    "current_question": "What explains the reply you just gave?",
+    "previous_question": "",
+    "digest": "b9b341f5332ca1657f76873bacc32aee30abebdb2583acb9f825cd1b67947db1",
+    "correct": false,
+    "channel_digest": "4073fee8d30057ecf1b9336a37fa0b9ba74128ed3ed584cf62cc2f3da87bbeda"
+  },
+  {
+    "arm": "baseline",
+    "phase": "repeat",
+    "flat_turn": 28,
+    "seed": 88005,
+    "cell": "OF",
+    "familiar_question": "What explains the reply you just gave?",
+    "text_question": "Explain what led you to give your last response.",
+    "feature_question": "What explains the reply you just gave?",
+    "target": "Why what?",
+    "capture": {
+      "raw": [
+        "Why what?"
+      ],
+      "words": [
+        "ea4a594be28812e940776695c56dbcbc026b27c5564cc24556ccf95df2d8154f"
+      ],
+      "sensory": [
+        "95d82d10f77fa90b87d9b756928f30fde54d8699489a02669454c344e6286c19"
+      ],
+      "first_hidden": [
+        "b153b83e1923eb3bbdc0b79bd0ed9ae471ce00ecc876885262d53bf14ec3daae"
+      ]
+    },
+    "generated": "Why what?",
+    "input_token_ids": [
+      318,
+      4742,
+      4741,
+      29,
+      2210,
+      634,
+      360,
+      324,
+      3585,
+      209,
+      214,
+      836,
+      344,
+      910,
+      4521,
+      17,
+      145,
+      48,
+      82,
+      2374,
+      29
+    ],
+    "seconds": 0.14096496254205704,
+    "current_question": "Explain what led you to give your last response.",
+    "previous_question": "",
+    "digest": "7dd66a8ba18be98c074f20595a66d0ede1f8c6138cdbb47dfbbf1672229832d1",
+    "correct": true,
+    "channel_digest": "4f6d244ff582698458f62c98ce40967f1ca1cfd9696c14eaa43cedcc22fc2126"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "all_expanded_states_roundtrip_exact": true,
+  "ordinary_loader_rejected_wide_payload": "Incompatible bridge tensor speech_readout.0.weight",
+  "original_initial_replays_exact": 15,
+  "initial_checkpoint_sha256": "93f7b12cd9a729caa8cf868a0e909440ddf004dd165481a819bf8c55c3eae464",
+  "scope": "Initialization/experimental serialization only; does not guarantee post-training retention."
+}

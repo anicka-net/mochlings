@@ -1,0 +1,20 @@
+{
+  "passed": 390,
+  "existing_xfail": 4,
+  "seconds": 46.39,
+  "device": "cpu",
+  "offline": true,
+  "focused_main_passed": 16,
+  "focused_followup_passed": 5,
+  "local_socket_tests_authorized": true,
+  "log_sha256": "85087b01f27fb11b9c1ca0c704385efcf4be61aff49963da93ab781c10d8e990",
+  "generation_count": 2400,
+  "training": false,
+  "runtime_changed": false,
+  "reserved_evaluated": false,
+  "new_external_model_calls": false,
+  "plans_frozen_before_respective_calls": [
+    "9ed7fad",
+    "fef2a9a"
+  ]
+}

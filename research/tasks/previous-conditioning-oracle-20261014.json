@@ -1,0 +1,24 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 3e-05,
+    "speech_readout_conditioner": 0.0003,
+    "speech_body_conditioner": 0.0003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "fixture": "runs/joint-retention-20261014/development.json",
+  "archive": "runs/joint-retention-20261014/initial/fresh-transcripts.json",
+  "scope": "Explicit privileged OFFLINE type oracle on consumed74000native contexts. Factorial current/previous conditioning features, all actual text/physicalinputs/nativeprioranswers unchanged. New1200draws: native replay, correctpreviousonly, correctcurrent+previous, cyclicwrongpreviousonly, correctcurrent+wrongprevious. Reuse archived240current-only results (217correct); assert same nativecontexts and first-turn outputs. Gate previousonly>=native+8 and>=wrongprevious+8 OR both>=currentonly+8 and>=wrongboth+8. Type labels are not deployed and results are conditional, not fresh whole episodes. No updates or newmodelparameter. This isolates previous-word-conditioning availability/use, unlike earlier historytext truncation.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "runs/joint-retention-20261014/development.json": "5e77556482eec3be0666b68f364b67c10ea3d626fe53204855da1a5d91dbf6a6",
+    "runs/joint-retention-20261014/initial/fresh-transcripts.json": "f32bfa56e4e0f18106dc89640ba9b4b755695149dc71da27f22b81aa20938904",
+    "mochi/experiments/terrarium_conditioning_oracle.py": "139ba711a0a8f6c4a59ec36f664c1375321f050843fe47d2b05f47abf4d0e6c0",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/experiments/terrarium_dialogue_audit.py": "3ed5f55b14c64c9b831a7c930a65f9a26e0fbdfe21a1a4aa78c2e429f274887e",
+    "runs/conditioning-oracle-20261014/rows.jsonl": "d5c2cf0de9c779f57c7bffd3275ab61781e7eb7568d8539c2cdcb044d7bd7475",
+    "mochi/experiments/terrarium_previous_conditioning.py": "b13f750f126c2604e742c735c0e25d7cd8024e28d82820f04fa6c79ff0b1fb07",
+    "research/tasks/conditioning-oracle-20261014.json": "1c4730a6bdc23a12e2d596fee13c0983cf73bef59747e11ade6b0f1562e16104"
+  },
+  "current_oracle_rows": "runs/conditioning-oracle-20261014/rows.jsonl"
+}

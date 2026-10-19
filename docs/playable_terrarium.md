@@ -13,8 +13,8 @@ A human caretaker can launch the terrarium, look into a cozy enclosed multi-leve
 ```
        +---------------------------------------------------------+
        |                   Godot 4 Client                        |
-       |  - 60 FPS vector rendering (chibi phenotype)            |
-       |  - Horizontal scrolling camera across 36m wide habitat  |
+       |  - Painted habitat and grounded profile creature rig            |
+       |  - Follow / overview camera across 36m wide habitat  |
        |  - Multi-tier architectural side-view rendering         |
        |  - Diegetic Caretaker Hand (drag, touch, point)          |
        |  - F1 Science Overlay & F2 Episodic Memory Viewer       |
@@ -132,11 +132,11 @@ godot --headless --path terrarium --quit
 ```
 
 ### In-Engine Pointer Playtest Validation
-To execute automated end-to-end playtest validation of real Godot pointer interactions (verifying cursor following, dragging red circle A->B with backend position confirmation, click-and-hold touch state, right-click pointing highlight / clearing, continuous 20 Hz locomotion, speech protocol, and horizontal camera scrolling) via Xvfb:
+To execute automated end-to-end playtest validation of real Godot pointer interactions (verifying cursor following, dragging red circle A->B with backend position confirmation, click-and-hold touch state, right-click pointing highlight / clearing, continuous 20 Hz locomotion, speech protocol, and follow/overview camera behavior) via Xvfb:
 ```bash
 ./scripts/run_playtest_validation.sh
 ```
-This script runs `terrarium/scripts/playtest_validator.gd`, verifies assertions against the live backend protocol, and records visual screenshots in `terrarium/saves/playtest_*.png`.
+This script runs `terrarium/scripts/playtest_validator.gd`, verifies assertions against the live backend protocol, and records screenshots under the isolated temporary workspace printed as `Artifacts:`. It allocates its own TCP port and Xvfb display.
 
 ### Strict Checkpoint Requirement
 The launcher defaults to the named `mvp-0.11` bridge. It first checks `checkpoints/grounding/childes_mvp011_bridge.pt`; if absent, it fetches exactly `childes_mvp011_bridge.pt` from the configured Hugging Face checkpoint repository and records local SHA-256 provenance. If the requested artifact cannot be resolved, startup fails loudly. It never silently falls back to older checkpoints or random weights.
@@ -171,7 +171,7 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
   Pick up and relocate movable objects (berries, rocks, toys). The Mochling will perceive the updated coordinates on its next sensory tick without privileged notifications.
 - **Left-Click on Mochling:**
   Pet the Mochling. Touching the creature while within reach exerts an embodied tactile physiological reflex (gentle reduction in fatigue and boost in curiosity).  
-  *Note on caretaker interaction semantics:* This is a built-in tactile reflex mechanism, NOT a learned cognitive attachment or emotional love bond. Diegetic visual feedback is a gentle warm touch glow on the creature (`#FFEAA7`), NOT a romantic or affection heart.
+  *Note on caretaker interaction semantics:* This is a built-in tactile reflex mechanism, NOT a learned cognitive attachment or emotional love bond. Touch feedback reflects physical contact; it adds no affection icons or inferred emotional state.
 - **Right-Click on Entity:**
   Point at an entity. Emits a caretaker pointing beam. Caretaker pointing does NOT directly move Mochling's eyes or force attention; the Mochling attends to objects only if its authoritative neural policy selects that target.
 - **Right-Click on Empty Ground:**
@@ -187,6 +187,8 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
 - **Ctrl+L:** Load terrarium state from `saves/terrarium_manual.json`.
 - **Ctrl+R:** Deterministically reset the terrarium with the current seed.
 - **H:** Toggle Help & Controls legend.
+- **T / Talk (T):** Open experimental prefix dialogue; Escape closes it. Submissions wait for a matching acknowledgement, with timeout and reconnect recovery.
+- **Z:** Switch between the default follow camera and the overview.
 
 ---
 
@@ -223,7 +225,7 @@ The normal player view must remain strictly suitable for blind behavioural evalu
 1. **Gaze Tracking Integrity:**
    - The Mochling's eye gaze steers strictly toward the authoritative neural action/attention target (`attended_target_id`).
    - Caretaker pointing never directly steers the Mochling's eyes or head unless the neural policy itself independently selects that target.
-   - When no neural target exists, gaze follows physical movement direction or neutral ambient drift.
+   - When no neural target exists, gaze follows physical movement direction or rests neutrally.
 
 2. **Science Overlay Isolation:**
    - Neural gaze arcs (bezier projection arcs between creature and target) are strictly gated behind Science Mode (`F1`).
@@ -236,12 +238,12 @@ The normal player view must remain strictly suitable for blind behavioural evalu
 
 4. **Outcome-Gated Physical Animations:**
    - Action animations must reflect authoritative physical execution status, not neural proposals.
-   - Chewing bounce, mouth chewing deformation, and munch crumbs appear only when an `EAT` action returns `action_status == "success"`. If the backend rejects or clamps the action (e.g., `rejected_out_of_range`, `rejected_not_edible`), no chewing occurs.
+   - Mouth chewing deformation and munch crumbs appear only when an `EAT` action returns `action_status == "success"`. If the backend rejects or clamps the action (e.g., `rejected_out_of_range`, `rejected_not_edible`), no chewing occurs.
    - Push exertion movement offsets occur only when `PUSH` returns `action_status == "success"`.
    - Execution rejections trigger a physical recoil/squint animation representing failed motor dispatch, not subjective displeasure.
 
 5. **Elimination of Fabricated Emotion and Thoughts:**
-   - Caretaker touch causes physical squash compression, ear twitches, tactile ripple particles, and neutral surface highlights, but never affection or heart icons.
+   - Caretaker touch supplies authoritative contact feedback, without blush, sparkles, affection or heart icons.
    - Physiological states (hunger, curiosity) are continuous scalar drives displayed on liquid gauges and telemetry; they never fabricate object-specific thoughts (e.g. red berry icons) or authored thought symbols (e.g. question marks).
    - No visual feature is described as or linked to "social drive satisfaction" or "inner weather".
 

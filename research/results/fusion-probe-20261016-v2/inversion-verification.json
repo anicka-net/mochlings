@@ -1,0 +1,11 @@
+{
+  "train": {
+    "all_four_prediction_vectors_recomputed": true,
+    "inverse_and_clipped_pre_predictions_identical": false
+  },
+  "test": {
+    "all_four_prediction_vectors_recomputed": true,
+    "inverse_and_clipped_pre_predictions_identical": true
+  },
+  "superseded_pilot_all28_prediction_vectors_match_corrected_run": true
+}

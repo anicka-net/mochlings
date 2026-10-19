@@ -1,0 +1,11 @@
+{
+  "features": "runs/fusion-probe-20261016-v2/features.pt",
+  "weights": "runs/fusion-probe-20261016-v2/probe-weights.pt",
+  "source_sha256": "d3a9944212316a954bef0e8ab81ef151af21b0dfec71764c94faa397978177dc",
+  "input_sha256": {
+    "runs/fusion-probe-20261016-v2/features.pt": "bf075e9c6e6259b5c492dea9649b5881c6a523b6f58b460af59550c9da9de39a",
+    "runs/fusion-probe-20261016-v2/probe-weights.pt": "359065f7f0e4d29e3107bbd4080e29a126762a741125236aaeb87c61b28575c5",
+    "runs/fusion-probe-20261016-v2/results.json": "e5aee3dd3985ef96823d6b575899ef30061a24264926c09b3cd9ac82e419a89a"
+  },
+  "scope": "Post-hoc numerical diagnostic proposed after seeing preTanh27/32 vsTanh19/32 profile and FAILED prospective followup gate27<28; frozen before evaluating inverse scores. NO controller/model optimization/newfixture/causalpatch/architecture change or gate relaxation. Reuse ONE already fitted joint_pre_tanh true-label ridge head; no refit or hyperparameter sweep. Apply SAME rowL2normalization and head to nativepre, inverseTanh(zFP32clipped to nextafter1toward0 before doubleatanh), originalpreclippedtoinverseboundary, andnativez. Count predictionagreement/labelcorrectness train1467/test32; report coordinate saturation and inverse error onunsaturated coordinates. Clipping cannot recover saturated coordinates; a restored classification score supports only task-specific readable information onthissmallconsumedbatch, not invertibility ofquantizedrepresentation/informationpreservation globally orcausalclaim aboutreplyerrors. No newautomaticfollowupgate; originalfusionprobegate remainsFAILED evenifinverseimproves. Purpose distinguish geometriclinear-probe degradation from establishedinformationerasure; no runtime nonlinear classifier ordecoder modification."
+}

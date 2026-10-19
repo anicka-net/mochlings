@@ -1,0 +1,28 @@
+{
+  "checkpoint": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "selected": "runs/canonical-teacher-preflight-20261014/selected-indices.json",
+  "episodes": "runs/readout-retention-20261014/development.json",
+  "contexts": "runs/recent-history-20261014/rows.json",
+  "hunger_values": [
+    0.15,
+    0.34,
+    0.36,
+    0.65
+  ],
+  "protocol": "No optimization. Canonical arm: free-generate BOTH actual and canonical inputs for ALL639 previously frozen selected training examples; existing equivalent scorer unchanged. Earlier exact-fit feasibility gate remains failed regardless semantic results. Hunger arm: all25 consumed70000 hungry contexts, reproduce full archived response, then sweep four external observation hunger values with identical text/positions/memories and four factorial decoder pathways: native, prefix-only, direct-only, both. Report common Yes-minus-No first-token logits and unrestricted argmax. No outcome selection. Verify native first-token control and all frozen parameters.",
+  "prediction": "Canonical exact-fit losses may be valid surface aliases; if not, teacher normalization loses useful distinctions. Hunger errors may arise from weak independent numerical sensitivity near .35 or from context-dependent decision offsets despite useful sensitivity.",
+  "claim_boundary": "Conditional consumed/training-support diagnostics, not fresh episode acceptance or layer localization. Factorial mixed pathways are deliberately inconsistent/off-manifold interventions. Old histories held fixed as current hunger changes. No runtime routing, model training, reserved calls, deployment or threshold changes.",
+  "input_sha256": {
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "runs/canonical-teacher-preflight-20261014/selected-indices.json": "948ea6530c50aebd874a16a474b3837bba26ec1c2dfef5be83ba9de8cc69c46c",
+    "runs/readout-retention-20261014/development.json": "5b1ae18d9b247a2e78e7bf4908f8ce8277c603b3a6233975fa81506db118646e",
+    "runs/recent-history-20261014/rows.json": "6d790d7208983d985208038c462c308b7d1c58387889f755f203a2ab4e592ac4",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "mochi/experiments/terrarium_transfer_diagnostics.py": "061351e201a1ea6fd86e327cbd4c0f4282559b8f6876e1c3de3b85126aea4ec5",
+    "mochi/experiments/terrarium_canonical_teacher.py": "a307fa69d849fd01d679e446f6cc25a0e9c62b5566d4b6e7ed583a79c953454d",
+    "mochi/experiments/terrarium_speech_query.py": "95700c5b3ce9f385c0bdb14721c60e8eb112a4b5dc02f33e89cdfb77fadf09dc",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135"
+  }
+}

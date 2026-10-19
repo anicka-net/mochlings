@@ -7,6 +7,7 @@ signal overlay_toggled(is_active: bool)
 
 var is_visible_overlay: bool = false
 var _anim_time: float = 0.0
+var _last_state: Dictionary = {}
 
 @onready var lbl_model: Label = $VBox/ModelInfoLabel
 @onready var lbl_latency: Label = $VBox/LatencyLabel
@@ -128,9 +129,12 @@ func toggle_overlay() -> void:
 	is_visible_overlay = not is_visible_overlay
 	visible = is_visible_overlay
 	overlay_toggled.emit(is_visible_overlay)
+	if visible and not _last_state.is_empty():
+		update_telemetry(_last_state)
 
 
 func update_telemetry(state: Dictionary) -> void:
+	_last_state = state
 	if not visible:
 		return
 
@@ -165,9 +169,11 @@ func update_telemetry(state: Dictionary) -> void:
 	# Debug telemetry
 	if dbg and dbg is Dictionary:
 		if lbl_model:
+			var raw_params = dbg.get("trainable_parameters", "852k")
+			var params_str := "%d" % int(raw_params) if (raw_params is float or raw_params is int) else str(raw_params)
 			lbl_model.text = "Model: %s\nParams: %s (Frozen: 27M, Bridge: 3.25 MB)" % [
 				str(dbg.get("model_name", "MochiCausalBrain")),
-				str(dbg.get("trainable_parameters", "852k"))
+				params_str
 			]
 		if lbl_latency:
 			var expl_str := "YES" if dbg.get("exploration_fired", false) else "NO"
@@ -193,7 +199,7 @@ func update_telemetry(state: Dictionary) -> void:
 				var m: bool = bool(mask.get(verb, true))
 				var col := "#90E0EF" if m else "#6C757D"
 				text += "[color=%s]%s[/color]: %.2f -> [b]%.2f[/b] %s\n" % [
-					col, str(verb).to_upper(), r, p, ("" if m else "[dim](masked)[/dim]")
+					col, str(verb).to_upper(), r, p, ("" if m else "(masked)")
 				]
 
 			if dbg.has("last_caretaker_utterance") and dbg["last_caretaker_utterance"] != null:

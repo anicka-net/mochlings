@@ -1,0 +1,538 @@
+{
+  "source_plan_commit": "d0b6129",
+  "plan_sha256": "1515651782d80d5f7249faf2e200fb18ec3bb69bad6a1e7bc13b15f848d04afd",
+  "arms": {
+    "parent": {
+      "fresh": {
+        "correct_turns": 178,
+        "turns": 240,
+        "complete_episodes": 9,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 7,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 14,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 13,
+            "total": 27
+          },
+          "need": {
+            "correct": 8,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 3,
+            "total": 5
+          },
+          "state": {
+            "correct": 27,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 7,
+            "total": 16
+          },
+          "why": {
+            "correct": 19,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct_turns": 120,
+        "turns": 120,
+        "complete_episodes": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct_turns": 161,
+        "turns": 240,
+        "complete_episodes": 161,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 7,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 7,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 15,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 4,
+            "total": 16
+          },
+          "why": {
+            "correct": 21,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi_correct": 46,
+      "warm_hi_total": 48,
+      "fixed_input_forward_median": 0.3438802561722696,
+      "generated_training_turn_median": 0.18979368871077895,
+      "gates": {
+        "fresh_turns": false,
+        "fresh_episodes": false,
+        "fresh_kinds": false,
+        "original": true,
+        "cold_turns": false,
+        "cold_kinds": false,
+        "warm_hi": false
+      }
+    },
+    "readout": {
+      "fresh": {
+        "correct_turns": 174,
+        "turns": 240,
+        "complete_episodes": 11,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 13,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 47,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 8,
+            "total": 8
+          },
+          "see": {
+            "correct": 15,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 22,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 7,
+            "total": 16
+          },
+          "why": {
+            "correct": 19,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct_turns": 120,
+        "turns": 120,
+        "complete_episodes": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct_turns": 167,
+        "turns": 240,
+        "complete_episodes": 167,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 10,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 7,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 16,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 4,
+            "total": 16
+          },
+          "why": {
+            "correct": 23,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi_correct": 46,
+      "warm_hi_total": 48,
+      "fixed_input_forward_median": 0.3460026332177222,
+      "generated_training_turn_median": 0.2017800840549171,
+      "training_seconds": 97.67970122303814,
+      "candidate_sha256": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4",
+      "preserved_tensor_count": 54,
+      "frozen_digest": "f9f794de96e8e197f900ba4125cf30f915a8129ace1623abcbb6888907ecf9f7",
+      "gates": {
+        "fresh_turns": false,
+        "fresh_episodes": false,
+        "fresh_kinds": false,
+        "original": true,
+        "cold_turns": false,
+        "cold_kinds": false,
+        "warm_hi": false,
+        "ancestor_and_motor_exact": true
+      }
+    },
+    "attention": {
+      "fresh": {
+        "correct_turns": 174,
+        "turns": 240,
+        "complete_episodes": 10,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 13,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 47,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 8,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 23,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 6,
+            "total": 16
+          },
+          "why": {
+            "correct": 18,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct_turns": 120,
+        "turns": 120,
+        "complete_episodes": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct_turns": 166,
+        "turns": 240,
+        "complete_episodes": 166,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 10,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 27
+          },
+          "need": {
+            "correct": 7,
+            "total": 8
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 2,
+            "total": 5
+          },
+          "state": {
+            "correct": 16,
+            "total": 40
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 4,
+            "total": 16
+          },
+          "why": {
+            "correct": 22,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi_correct": 46,
+      "warm_hi_total": 48,
+      "fixed_input_forward_median": 0.3343803626485169,
+      "generated_training_turn_median": 0.19722936721518636,
+      "training_seconds": 126.95515522360802,
+      "candidate_sha256": "65a855afb974bbebf5af0d2fe86a6ca0823e1285b22b90f55437ca4c3129496e",
+      "preserved_tensor_count": 49,
+      "frozen_digest": "91819c33273273f1da0efe7fefd4ce49b3ba26bba8872cda1300c8b7bc15ba70",
+      "gates": {
+        "fresh_turns": false,
+        "fresh_episodes": false,
+        "fresh_kinds": false,
+        "original": true,
+        "cold_turns": false,
+        "cold_kinds": false,
+        "warm_hi": false,
+        "ancestor_and_motor_exact": true,
+        "cpu_overhead": true
+      }
+    }
+  },
+  "reserved_evaluated": false,
+  "attention_vs_readout_forward_ratio": 0.9664098782684929,
+  "paired_turn_correctness": {
+    "attention_rescues": 2,
+    "attention_harms": 2
+  },
+  "scope": "Paired worlds/questions, with arm-specific generated histories after first turn. Correlated exchanges; single optimizer seed and bounded pilot, not a necessity/capacity claim.",
+  "promoted": false
+}

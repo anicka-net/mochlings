@@ -1,0 +1,82 @@
+{
+  "parent": "runs/readout-retention-20261014/readout/embedding/candidate.pt",
+  "rates": {
+    "speech_readout": 0.0003,
+    "speech_readout_conditioner": 0.003,
+    "speech_body_conditioner": 0.003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "training_rows": [
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json"
+  ],
+  "consumed_test_questions": {
+    "greeting": [
+      "Hello once more, little Mochling friend!",
+      "Hi again to you, my tiny companion!"
+    ],
+    "state": [
+      "How does your body feel at this very instant?",
+      "Tell me your bodily feeling at the present moment."
+    ],
+    "hungry": [
+      "Are you hungry at this exact moment?",
+      "Do you feel hungry here and now?"
+    ],
+    "sleepy": [
+      "Are you sleepy at this exact moment?",
+      "Do you feel sleepy here and now?"
+    ],
+    "need": [
+      "What is the thing you need at this instant?",
+      "Tell me what you need at this particular moment."
+    ],
+    "see": [
+      "Describe the shape and color of the object I am indicating.",
+      "Tell me how the object I am pointing to looks."
+    ],
+    "tried": [
+      "Which action did you attempt with the object I am indicating?",
+      "Tell me your attempted action with the object I am pointing to."
+    ],
+    "happened": [
+      "What was the result of your attempt with the indicated object?",
+      "Tell me what happened after you tried the object I am pointing to."
+    ],
+    "why": [
+      "Give me the reason for the reply you just made.",
+      "Tell me why you gave your immediately preceding reply."
+    ],
+    "ambiguous": [
+      "Describe that other thing whose identity I have not shown you.",
+      "Tell me the appearance of another object I have not pointed out."
+    ],
+    "thanks": [
+      "Thanks for giving me your answer, little Mochling!",
+      "Thank you for that explanation, tiny companion!"
+    ]
+  },
+  "alpha": 1.0,
+  "shuffle_seeds": [
+    20261014,
+    20261015,
+    20261016,
+    20261017,
+    20261018,
+    20261019,
+    20261020,
+    20261021,
+    20261022,
+    20261023
+  ],
+  "protocol": "Fixed prior diagnostic: one string per training query,11 types, train-only normalized/centered dual ridge alpha1; compare embedding/contextual means;10 fixed label shuffles. No tuning.",
+  "claim_boundary": "Offline availability on22 already consumed74000 queries, not a new dialogue acceptance test, runtime classifier, causal localization or proof of decoder use.",
+  "input_sha256": {
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/readout-retention-20261014/readout/embedding/candidate.pt": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+    "research/results/body-coordinates-20261014/intent_probe.py": "11fc76aed911520242c413a2bcf458f1127cff2c16d363dcd8f1227986447e79",
+    "research/tasks/body-coordinates-plan-20261014.json": "b26838ae97122cc887e17595b6231eefd5df7004e77625d38740bec6056c293b",
+    "research/tasks/joint-retention-plan-20261014.json": "70fd513a99000023409f6320a0addf208abd5d2179de9dcf607a67da80d8588f"
+  }
+}

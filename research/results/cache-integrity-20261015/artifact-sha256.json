@@ -1,0 +1,14 @@
+{
+  "runs/cache-integrity-audit-20261014/rehearsal-field-parity.json": "530a1b52f890570f80885106cd6082a5e8d848e35070192a3c66bebd665be404",
+  "runs/cache-integrity-audit-20261014/rehearsal-selected.json": "8412d32d4100c29950d970439e064b300a008d9da7435d7a51404580b5c3e1a8",
+  "runs/cache-batch-replay-20261015/rehearsal-fields.json": "027ef008c7c471872bfb8eaa230a26f474326f6a20f4085072ee2bcff8926f30",
+  "runs/cache-batch-replay-20261015/rehearsal-selection.json": "2ab27252884d3ac874694d86fc46ea53d01b19b6d08a3f25f1d70df8251b66b9",
+  "runs/cache-batch-replay-20261015/contrast-fields.json": "4698420e2557e429b751eec75e3894db9bafc8418f0862b5113314a756527da1",
+  "runs/cache-batch-replay-20261015/contrast-selection.json": "f74aee0df27381dd5193f9d533fe0b45807739f78664fc42c5c034eb63f4750c",
+  "runs/cache-batch-replay-20261015/contrast-mismatch-2748.json": "4a9c891d2b3ca0e089298691384da424464e174bc6012bfa3e6ba3a7dee88149",
+  "runs/cache-provenance-replay-20261015/creation-batches.json": "4ca32f822cf414cd1e5b731c9c5b65a15e50862b9f6a09a4f03a0af943a64675",
+  "runs/cache-provenance-replay-20261015/results.json": "91e814c2d29eb47a984800d497f56024a97d2fe187d4472b8913728085dc5455",
+  "/tmp/mochi-cache-integrity.log": "4525f4019ebb08488a97b063d8afd9a7020a97864e2b55db7d95b369d4c7ed20",
+  "/tmp/mochi-cache-batch-replay.log": "e60f5956288f3cdf314c03712536e834eadf7091a77e05399bf138b6302abaf4",
+  "/tmp/mochi-cache-provenance-replay.log": "f12935da4d79d27c7642b1c92c049be77f66dd882cca506087b55bb0129c10d5"
+}

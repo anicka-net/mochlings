@@ -1,0 +1,12 @@
+{
+  "research/results/projection-recovery-20261014/REPORT.md": "7a6a16dbdfa4dccec0a248a541b83cd83011e5db2175615e78fa1bb331ce6ad0",
+  "research/results/projection-recovery-20261014/benchmark.json": "d0f3aab530bb11223383824221cae5c650b82f5dce2b3c2ce904f67899e3e7a2",
+  "research/results/projection-recovery-20261014/checkpoint-verification.json": "4149ecbb34fb56db96e1576cd12aef4610d994139f1e92f40e31138700334cb3",
+  "research/results/projection-recovery-20261014/constraint-check.json": "b4036f70276dae20073e6fa6b230c26451748fb8ac9fba6847ed3735578dcd1d",
+  "research/results/projection-recovery-20261014/objective-preflight.json": "37ffddd0511f00c6c0729378dc2721aa0da87a41ad66caee8920ca995d3c91d8",
+  "research/results/projection-recovery-20261014/paired-changes.json": "a1eed05ae0cb2e28d1d053ffbf159eec8de3b31c2318ab70856c5a621936404a",
+  "research/results/projection-recovery-20261014/summarize.py": "22016eacacd37a806e454806564005b12c244904029c57c7a25caced6b88080d",
+  "research/results/projection-recovery-20261014/summary.json": "91219113a87f0e5b51ca0659ff612c8b93674797ae050c0b225599c8e4d3b3b8",
+  "research/results/projection-recovery-20261014/training.json": "0bb8abac025bd4f123367479ecdd15ed1b91fe18a7b981417d5c5308aa89a8bd",
+  "research/results/projection-recovery-20261014/verify_checkpoints.py": "40e6c461055d81c9936beeba751b65fff217a4371a0928dec0b551be8577d3c1"
+}

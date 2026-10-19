@@ -357,13 +357,16 @@ class TerrariumSession:
         if not clean_text:
             return ""
 
+        previous_question = self.last_caretaker_utterance
         self.last_caretaker_utterance = clean_text
         formatted_prompt = f"Caretaker: {clean_text}\nMochi:"
         self.brain.context.append_text(formatted_prompt, self.brain.tokenizer)
 
-        # Generate experimental ancestral continuation conditioned on the sensory prefix.
+        # Greedy decoding keeps body reports repeatable. An optional neural
+        # body head chooses the first token; the LM completes the response.
         current_obs = self.habitat.get_observation()
-        raw_response = self.brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0.7)
+        raw_response = self.brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0,
+            current_question=clean_text, previous_question=previous_question)
         mochi_text = raw_response.split("\n")[0].strip()
         if not mochi_text:
             mochi_text = "..."
@@ -711,6 +714,15 @@ class TerrariumSession:
                 "retrieval_count": eng.metadata.retrieval_count,
             })
 
+        checkpoint_ident = None
+        raw_ident = getattr(self.brain, "checkpoint_identity", None)
+        if isinstance(raw_ident, dict):
+            checkpoint_ident = {
+                k: str(raw_ident[k])
+                for k in ("checkpoint_id", "sha256")
+                if k in raw_ident and isinstance(raw_ident[k], (str, int, float))
+            }
+
         return WorldState(
             tick=self.habitat.tick,
             sim_time=round(self.simulation_time, 2),
@@ -727,6 +739,7 @@ class TerrariumSession:
             recent_engrams=recent_engrams,
             habitat_profile=getattr(self.habitat, "profile", "flat_debug"),
             topology=self.habitat.topology.to_dict() if getattr(self.habitat, "topology", None) else None,
+            checkpoint_identity=checkpoint_ident,
             timeline_epoch=self.timeline_epoch,
             presentation_sync=sync_flag,
         )
