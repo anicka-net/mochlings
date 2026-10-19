@@ -95,6 +95,20 @@ class SensorimotorTrainer:
         # Keep the experimental speech query fixed instead of counting it as trained.
         if hasattr(self.brain, "speech_query_embed"):
             self.brain.speech_query_embed.requires_grad = False
+        if hasattr(self.brain, "speech_body_query"):
+            self.brain.speech_body_query.requires_grad_(False)
+        if hasattr(self.brain, "speech_start_head"):
+            self.brain.speech_start_head.requires_grad_(False)
+        if hasattr(self.brain, "speech_readout"):
+            self.brain.speech_readout.requires_grad_(False)
+        if hasattr(self.brain, "speech_readout_conditioner"):
+            self.brain.speech_readout_conditioner.requires_grad_(False)
+        if hasattr(self.brain, "speech_body_conditioner"):
+            self.brain.speech_body_conditioner.requires_grad_(False)
+        if hasattr(self.brain, "speech_attention_adapters"):
+            self.brain.speech_attention_adapters.requires_grad_(False)
+        if hasattr(self.brain, "speech_utterance_conditioner"):
+            self.brain.speech_utterance_conditioner.requires_grad_(False)
 
         self.brain.null_target_logit.requires_grad = True
         params.append(self.brain.null_target_logit)
@@ -103,11 +117,45 @@ class SensorimotorTrainer:
 
     def trainable_parameter_count(self) -> int:
         """Total trainable parameters in the sensorimotor bridge."""
-        return sum(p.numel() for p in self.trainable_params)
+        return sum(p.numel() for p in self.trainable_params if p.requires_grad)
 
     def total_parameter_count(self) -> int:
         """Total parameters including frozen ancestor."""
         return sum(p.numel() for p in self.brain.parameters())
+
+    def _extract_token_ids(self, sample: GroundingSample) -> List[int]:
+        token_ids = getattr(sample, "dialogue_token_ids", None)
+        if token_ids is not None:
+            if isinstance(token_ids, bool) or not isinstance(token_ids, list):
+                raise ValueError(f"dialogue_token_ids must be a list, got {type(token_ids)}")
+            vocab_size = None
+            if hasattr(self.brain, "model") and hasattr(self.brain.model, "config") and getattr(self.brain.model.config, "vocab_size", None) is not None:
+                vocab_size = self.brain.model.config.vocab_size
+            elif self.brain.tokenizer is not None and getattr(self.brain.tokenizer, "vocab_size", None) is not None:
+                vocab_size = self.brain.tokenizer.vocab_size
+            elif hasattr(self.brain, "config") and getattr(self.brain.config, "vocab_size", None) is not None:
+                vocab_size = self.brain.config.vocab_size
+
+            for tok in token_ids:
+                if isinstance(tok, bool) or not isinstance(tok, int):
+                    raise ValueError(f"Invalid token ID {tok!r}: must be an integer, not bool")
+                if tok < 0:
+                    raise ValueError(f"Negative token ID {tok}")
+                if vocab_size is not None and tok >= vocab_size:
+                    raise ValueError(f"Token ID {tok} out of vocabulary range [0, {vocab_size})")
+            ids = list(token_ids)
+        elif getattr(sample, "dialogue_text", None):
+            if self.brain.tokenizer is not None:
+                ids = self.brain.tokenizer.encode(sample.dialogue_text, add_special_tokens=False)
+            else:
+                ids = []
+        else:
+            ids = []
+
+        max_tokens = getattr(getattr(self.brain, "context", None), "max_tokens", None)
+        if max_tokens is not None and max_tokens > 0 and len(ids) > max_tokens:
+            ids = ids[-max_tokens:]
+        return ids
 
     def train_step(self, batch: List[GroundingSample]) -> Dict[str, float]:
         """Execute a single gradient update on a batch of grounding samples."""
@@ -126,28 +174,26 @@ class SensorimotorTrainer:
             device=self.device,
         )
 
-        # 3. Tokenize dialogue texts if present in batch
-        has_dialogue = any(getattr(s, "dialogue_text", None) for s in batch)
+        # 3. Extract dialogue tokens if present in batch
+        tokenized_list = [self._extract_token_ids(s) for s in batch]
+        max_len = max((len(t) for t in tokenized_list), default=0)
         text_ids_tensor = None
         text_mask_tensor = None
-        if has_dialogue and self.brain.tokenizer is not None:
-            tokenized_list = [
-                self.brain.tokenizer.encode(s.dialogue_text, add_special_tokens=False)
-                if getattr(s, "dialogue_text", None) else []
-                for s in batch
-            ]
-            max_len = max(len(t) for t in tokenized_list)
-            if max_len > 0:
-                pad_id = self.brain.tokenizer.pad_token_id if self.brain.tokenizer.pad_token_id is not None else 0
-                padded_ids = []
-                mask_list = []
-                for t in tokenized_list:
-                    pad_len = max_len - len(t)
-                    # Left padding ensures text tokens immediately precede the query token
-                    padded_ids.append([pad_id] * pad_len + t)
-                    mask_list.append([0] * pad_len + [1] * len(t))
-                text_ids_tensor = torch.tensor(padded_ids, dtype=torch.long, device=self.device)
-                text_mask_tensor = torch.tensor(mask_list, dtype=torch.bool, device=self.device)
+        if max_len > 0:
+            pad_id = 0
+            if self.brain.tokenizer is not None and getattr(self.brain.tokenizer, "pad_token_id", None) is not None:
+                pad_id = self.brain.tokenizer.pad_token_id
+            elif hasattr(self.brain, "model") and hasattr(self.brain.model, "config") and getattr(self.brain.model.config, "pad_token_id", None) is not None:
+                pad_id = self.brain.model.config.pad_token_id
+            padded_ids = []
+            mask_list = []
+            for t in tokenized_list:
+                pad_len = max_len - len(t)
+                # Left padding ensures text tokens immediately precede the query token
+                padded_ids.append([pad_id] * pad_len + t)
+                mask_list.append([0] * pad_len + [1] * len(t))
+            text_ids_tensor = torch.tensor(padded_ids, dtype=torch.long, device=self.device)
+            text_mask_tensor = torch.tensor(mask_list, dtype=torch.bool, device=self.device)
 
         # 4. Forward pass through multimodal sequence
         verb_logits, target_logits, _ = self.brain.forward_prefix_and_text(
@@ -215,8 +261,13 @@ class SensorimotorTrainer:
 
         for ep in range(epochs):
             # Partition samples into dialogue and non-dialogue to avoid cross-polluting sequence layouts
-            dialogue_samples = [s for s in train_samples if getattr(s, "dialogue_text", None)]
-            non_dialogue_samples = [s for s in train_samples if not getattr(s, "dialogue_text", None)]
+            dialogue_samples = []
+            non_dialogue_samples = []
+            for s in train_samples:
+                if self._extract_token_ids(s):
+                    dialogue_samples.append(s)
+                else:
+                    non_dialogue_samples.append(s)
 
             generator = None
             if shuffle_seed is not None:

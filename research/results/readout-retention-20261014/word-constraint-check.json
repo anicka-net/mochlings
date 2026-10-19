@@ -1,0 +1,13 @@
+{
+  "variant": "word",
+  "trained_parameters": 65536,
+  "trainable_parameter_tensors": [
+    "speech_utterance_conditioner.weight"
+  ],
+  "all_frozen_parameters_exact": true,
+  "frozen_parameter_tensors": 130,
+  "new_optimizer_steps": 2048,
+  "initialization_sha256": "68562fa85a77d968674c531f2053424e18691a601812d4de030cb73f104aa854",
+  "optimizer_final_sha256": "bf19e27d371e837a014b478678cf295aa7b4d48b178a21cd901bdc45ca10ab68",
+  "scope": "Two-stage initialization, fresh AdamW in this stage; not continuation of the prior AdamW state. Same inference architecture."
+}

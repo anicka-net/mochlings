@@ -1,0 +1,8 @@
+{
+  "runs/coverage-backtrack-20261016/control/alpha-0.5-head.pt": "5850b8ed595ced2f42c21b687e4dea222ec857c45fc49328b3bd93cbbf035fe3",
+  "runs/coverage-backtrack-20261016/control/candidate.pt": "ce964cf4061427074c0a1050fe51a1e2ec03f2b9d515b12bfa6197db87d0dfcd",
+  "runs/coverage-backtrack-20261016/novel/alpha-0.0625-head.pt": "61a08fe370d876ec6c2d805a614000d9e9d0d8e4649bad0ea371697aaa9ec625",
+  "runs/coverage-backtrack-20261016/novel/alpha-0.125-head.pt": "6c4d313f65880a8f6ce40bcc4809e9ab5ae14c940ec2ecb93ca96fd55f8b3cb9",
+  "runs/coverage-backtrack-20261016/novel/alpha-0.25-head.pt": "43414d45fad98fc77d64a698dad3772a163baaeeb2207fb7aff108181d794605",
+  "runs/coverage-backtrack-20261016/novel/alpha-0.5-head.pt": "ad52da2c0f99af072fc7fa83c3df51bbcb0c157aa83da1958f464f34c61e1f3a"
+}

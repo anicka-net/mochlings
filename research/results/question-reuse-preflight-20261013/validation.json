@@ -1,0 +1,13 @@
+{
+  "passed": 407,
+  "existing_xfail": 4,
+  "skipped": 0,
+  "seconds": 45.27,
+  "device": "cpu",
+  "interpreter": ".venv/bin/python",
+  "offline": true,
+  "test_log_sha256": "c45c2ebf3b22f18be792a5a1c1df472ed11f1f6c98996016f21e08c066b66d45",
+  "runtime_changed": false,
+  "training": false,
+  "reserved_evaluated": false
+}

@@ -1,0 +1,272 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 6,
+      "harms": 4,
+      "changed_replies": [
+        {
+          "flat_turn": 2,
+          "kind": "hungry",
+          "question": "Is hunger present in your body just now?",
+          "target": "Yes.",
+          "native": "Yes.",
+          "calibrated": "No.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 16,
+          "kind": "why",
+          "question": "What is the explanation for the answer you just gave?",
+          "target": "Because I am hungry.",
+          "native": "I am not hungry.",
+          "calibrated": "I am not sleepy.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 18,
+          "kind": "why",
+          "question": "Explain the reason behind your immediately previous reply.",
+          "target": "Because I am hungry.",
+          "native": "Because I am not hungry.",
+          "calibrated": "Because I am hungry.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 48,
+          "kind": "why",
+          "question": "What is the explanation for the answer you just gave?",
+          "target": "I am not hungry.",
+          "native": "Because I am hungry.",
+          "calibrated": "Because I am not hungry.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 60,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "calibrated": "Yes.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 79,
+          "kind": "why",
+          "question": "What is the explanation for the answer you just gave?",
+          "target": "Because I am curious.",
+          "native": "I am curious.",
+          "calibrated": "Because I am curious.",
+          "native_correct": true,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 119,
+          "kind": "state",
+          "question": "How is it feeling in your body at present?",
+          "target": "I am sleepy.",
+          "native": "I am ready to play.",
+          "calibrated": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 121,
+          "kind": "why",
+          "question": "Explain the reason behind your immediately previous reply.",
+          "target": "Because I am hungry.",
+          "native": "I am hungry.",
+          "calibrated": "I am not hungry.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 127,
+          "kind": "see",
+          "question": "What color and shape do you see in the thing I point to?",
+          "target": "A red triangle.",
+          "native": "A yellow star.",
+          "calibrated": "A yellow triangle.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 129,
+          "kind": "happened",
+          "question": "What result did trying this particular thing produce?",
+          "target": "I do not know yet.",
+          "native": "Not yet.",
+          "calibrated": "I do not know yet.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 136,
+          "kind": "why",
+          "question": "Explain the reason behind your immediately previous reply.",
+          "target": "I am not hungry.",
+          "native": "I am not hungry.",
+          "calibrated": "I am not sleepy.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 162,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am ready to play.",
+          "native": "I am hungry.",
+          "calibrated": "I am ready to play.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 177,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am sleepy.",
+          "native": "I am ready to play.",
+          "calibrated": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 196,
+          "kind": "need",
+          "question": "Tell me which activity you feel you need now.",
+          "target": "I want to rest.",
+          "native": "I want to rest.",
+          "calibrated": "I am sleepy.",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 218,
+          "kind": "tried",
+          "question": "Which action did you try on the thing I pointed at?",
+          "target": "I pushed it.",
+          "native": "It moved.",
+          "calibrated": "You pushed it.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 224,
+          "kind": "greeting",
+          "question": "Hi, dear small creature, how nice to see you!",
+          "target": "Hi!",
+          "native": "You are welcome.",
+          "calibrated": "Hi!",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 227,
+          "kind": "why",
+          "question": "What is the explanation for the answer you just gave?",
+          "target": "Because I am hungry.",
+          "native": "Because I am sleepy.",
+          "calibrated": "I am not sleepy.",
+          "native_correct": false,
+          "binding_correct": false
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 3,
+      "harms": 2,
+      "changed_replies": [
+        {
+          "flat_turn": 29,
+          "kind": "clarify",
+          "question": "What shape is the other object, although I have not identified it?",
+          "target": "Which one?",
+          "native": "Which hungry?",
+          "calibrated": "Which hungry.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 56,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "calibrated": "Why what?",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 60,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "calibrated": "Yes.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 111,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am sleepy.",
+          "native": "I am sleepy.",
+          "calibrated": "Why what?",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 131,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "calibrated": "Yes.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 139,
+          "kind": "why",
+          "question": "What is the explanation for the answer you just gave?",
+          "target": "Why what?",
+          "native": "I am ready to play.",
+          "calibrated": "Why what?",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 213,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am ready to play.",
+          "native": "No.",
+          "calibrated": "I am ready to play.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 231,
+          "kind": "state",
+          "question": "Please describe your bodily feeling at this instant.",
+          "target": "I am ready to play.",
+          "native": "No.",
+          "calibrated": "I am ready to play.",
+          "native_correct": false,
+          "binding_correct": true
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

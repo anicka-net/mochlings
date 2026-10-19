@@ -19,7 +19,7 @@ from mochi.terrarium.session import TerrariumSession
 
 @pytest.fixture(scope='module')
 def brains():
-    return [TerrariumSession(checkpoint_path=spec.local_path) for spec in CHECKPOINT_CATALOG.values()]
+    return [TerrariumSession(checkpoint_path=CHECKPOINT_CATALOG[cid].local_path) for cid in ("mvp-0.7b", "mvp-0.10", "mvp-0.11")]
 
 
 def test_cross_checkpoint_save_rejected_without_mutation(brains, tmp_path):

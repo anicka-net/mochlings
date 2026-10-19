@@ -1,0 +1,8 @@
+{
+  "passed": 414,
+  "existing_xfail": 4,
+  "seconds": 55.85,
+  "device": "cpu",
+  "threads": 2,
+  "log_sha256": "279e3c39b899447e2b7b51cb78e5455031c86e0b04f97d86e378d1c936a7f7b8"
+}

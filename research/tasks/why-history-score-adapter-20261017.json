@@ -1,0 +1,7 @@
+{
+  "source": "runs/language-coverage-20261016/schedule.json",
+  "source_sha256": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+  "protocol_sha256": "6a71834fad080fa37b05e30651e85a5a3e45364177e61fc9b822347a413e65ad",
+  "failed_entry_sha256": "31c6b2b0262e8e2e0285d19a7536248dff2449c92888ec346729831e2f11c132",
+  "change": "Only link existing benchmark schedule; no model,data,fixture,threshold,score,generation or fit change. No90000 dialogue generated in failed attempt."
+}

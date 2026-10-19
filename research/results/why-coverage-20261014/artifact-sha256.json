@@ -1,0 +1,14 @@
+{
+  "runs/why-coverage-20261014/eligible/embedding/candidate.pt": "c4a3501e3b6d4f4aba105031c95def6ae272315866698645e0f22ef3ab79ddf6",
+  "runs/why-coverage-20261014/eligible/embedding/optimizer-final.pt": "7ff29deef9e9808d0d698ebe5512f86c3beabf6b28493517feb419ef7704b51a",
+  "runs/why-coverage-20261014/eligible/embedding/fresh-transcripts.json": "fc7069d298ccd32e1757593578e80ac3cc4c2e12ba292c189bad4176790d7e1a",
+  "runs/why-coverage-20261014/eligible/embedding/cold-transcripts.json": "f7d90fd0122fbe110495c688d801724e6a0968dfed12186aed2a9da0d246f662",
+  "runs/why-coverage-20261014/eligible/embedding/original-transcripts.json": "df5fb5f5753a1d10d3a4c667f37c0a77880ea1e25571f69513f70b2050ea7ab1",
+  "runs/why-coverage-20261014/eligible/embedding/warm-transcripts.json": "b8a4dc6568148b1410a36c70d3278174f895b10701d55e55dd0a5148a860d400",
+  "runs/why-coverage-20261014/omitted/embedding/candidate.pt": "d4998c311dcdd1f5fc8ea61a524a9acb1c6b0df7eab01b8de81e54c66f2b3e32",
+  "runs/why-coverage-20261014/omitted/embedding/optimizer-final.pt": "696393d6eea80c25c4a746701ca25c6ccda01a2a98ccae7fc2e1a9bf7e428e22",
+  "runs/why-coverage-20261014/omitted/embedding/fresh-transcripts.json": "f519d72468dd55ea8bd2d6134f940f57bb9f70bd83bbe2a43dafd69213b25ebd",
+  "runs/why-coverage-20261014/omitted/embedding/cold-transcripts.json": "b224a576fc5c90faa779398efe27d58cb3fcf94eeb845bb58426d5d8b21f77c0",
+  "runs/why-coverage-20261014/omitted/embedding/original-transcripts.json": "6fac0526c708889818723d6c6aac9b1562b542f1688b82324ffd63637e322ee6",
+  "runs/why-coverage-20261014/omitted/embedding/warm-transcripts.json": "d0ec9af02b780745c4c5fee5a06a06280a32c8547e9deed560da7b5fcacfe2f6"
+}

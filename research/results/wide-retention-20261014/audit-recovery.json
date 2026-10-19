@@ -1,0 +1,9 @@
+{
+  "failure": "Fixed-width payload audit reused for wider architecture; bridge_parameter_count assertion after completed2048-step training and before scoring. This was an experiment-wiring oversight, not a model failure.",
+  "recovery_protocol_sha256": "dee97fb9c9cfad6adc5a2501c56e04058f34aa2c42785f7ef7fdcc82d5ca772c",
+  "failed_log_sha256": "3845a823bb6f6a790ccd1c665078a3ffb0ac10c5f725b317b18511380f6e010d",
+  "candidate_optimizer_unchanged_after_recovery": true,
+  "per_step_loss_history_available": false,
+  "loss_history_scope": "Original256-step progress lines preserved;2048 individual Python loss values not saved before exception. Final elapsed/loss recovered from exact2048 progress line, not invented.",
+  "tests": "426passed4xfail51.12s; focused3coordinate/width/count corruption tests pass."
+}

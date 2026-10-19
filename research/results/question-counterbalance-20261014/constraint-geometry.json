@@ -1,0 +1,282 @@
+{
+  "scope": "Consumed 67000 current questions only plus canonical Hi; no previous question or speech generation; geometry is not causal attribution.",
+  "protection_sha256": "23b222795eb3e8af63c0d48f1f223f1b82c114d7dc3632aa2c0f90c0fa2dcd6b",
+  "rows": [
+    {
+      "kind": "greeting",
+      "question": "Hello again, my tiny friend!",
+      "previous_question": "",
+      "feature_norm": 22.370769483387292,
+      "free_norm": 12.967203451330816,
+      "free_fraction": 0.5796494153212013,
+      "conditioning_delta_norm": {
+        "control": 5.889561762402742,
+        "counterbalanced": 5.237085581620691
+      }
+    },
+    {
+      "kind": "greeting",
+      "question": "Hey, little friend, good to see you!",
+      "previous_question": "",
+      "feature_norm": 22.398670557390947,
+      "free_norm": 10.948249476071913,
+      "free_fraction": 0.48879014707680013,
+      "conditioning_delta_norm": {
+        "control": 4.941128293057324,
+        "counterbalanced": 4.371759916713536
+      }
+    },
+    {
+      "kind": "state",
+      "question": "Tell me how you feel just now.",
+      "previous_question": "",
+      "feature_norm": 22.39357907581832,
+      "free_norm": 6.259804162183584,
+      "free_fraction": 0.2795356714078468,
+      "conditioning_delta_norm": {
+        "control": 2.2622044936489525,
+        "counterbalanced": 2.385046608220057
+      }
+    },
+    {
+      "kind": "state",
+      "question": "What bodily feeling would you report at this moment?",
+      "previous_question": "",
+      "feature_norm": 22.186035807637662,
+      "free_norm": 15.677279647185541,
+      "free_fraction": 0.7066282495491399,
+      "conditioning_delta_norm": {
+        "control": 11.875553653024426,
+        "counterbalanced": 12.008055104720379
+      }
+    },
+    {
+      "kind": "hungry",
+      "question": "Do you feel hungry at this instant?",
+      "previous_question": "",
+      "feature_norm": 22.31960410119956,
+      "free_norm": 9.58253843891153,
+      "free_fraction": 0.4293328141244459,
+      "conditioning_delta_norm": {
+        "control": 2.85097886796518,
+        "counterbalanced": 2.9450958309571185
+      }
+    },
+    {
+      "kind": "hungry",
+      "question": "Would you like a meal now?",
+      "previous_question": "",
+      "feature_norm": 22.368072526595455,
+      "free_norm": 9.23001193494782,
+      "free_fraction": 0.41264225712668856,
+      "conditioning_delta_norm": {
+        "control": 5.104449583848377,
+        "counterbalanced": 4.532306129170387
+      }
+    },
+    {
+      "kind": "sleepy",
+      "question": "Do you feel sleepy at this instant?",
+      "previous_question": "",
+      "feature_norm": 22.307181599980197,
+      "free_norm": 9.772604857806508,
+      "free_fraction": 0.4380923163244963,
+      "conditioning_delta_norm": {
+        "control": 2.9075271365898545,
+        "counterbalanced": 3.003510878187478
+      }
+    },
+    {
+      "kind": "sleepy",
+      "question": "Would you like a nap now?",
+      "previous_question": "",
+      "feature_norm": 22.37365941985596,
+      "free_norm": 6.901953570033516,
+      "free_fraction": 0.30848568133240806,
+      "conditioning_delta_norm": {
+        "control": 2.8404403580573114,
+        "counterbalanced": 3.0434252971189526
+      }
+    },
+    {
+      "kind": "need",
+      "question": "What do you want to do most now?",
+      "previous_question": "",
+      "feature_norm": 22.414796303146577,
+      "free_norm": 6.253971718961276,
+      "free_fraction": 0.2790108656077034,
+      "conditioning_delta_norm": {
+        "control": 3.7274892805953987,
+        "counterbalanced": 3.403137783527896
+      }
+    },
+    {
+      "kind": "need",
+      "question": "What is your preferred activity right now?",
+      "previous_question": "",
+      "feature_norm": 22.31690465465148,
+      "free_norm": 13.705515084823084,
+      "free_fraction": 0.6141315427436064,
+      "conditioning_delta_norm": {
+        "control": 15.62753617209197,
+        "counterbalanced": 15.97215558420775
+      }
+    },
+    {
+      "kind": "see",
+      "question": "Describe the color and shape of what is nearby.",
+      "previous_question": "",
+      "feature_norm": 22.2058751494019,
+      "free_norm": 14.190630981416223,
+      "free_fraction": 0.6390484899127444,
+      "conditioning_delta_norm": {
+        "control": 9.049105846366214,
+        "counterbalanced": 9.291571763292547
+      }
+    },
+    {
+      "kind": "see",
+      "question": "What color and outline does the thing here have?",
+      "previous_question": "",
+      "feature_norm": 22.299006648613602,
+      "free_norm": 10.960049424082161,
+      "free_fraction": 0.49150393095037626,
+      "conditioning_delta_norm": {
+        "control": 5.93768162387881,
+        "counterbalanced": 5.8787858554577666
+      }
+    },
+    {
+      "kind": "tried",
+      "question": "Which action did you actually try on that object?",
+      "previous_question": "",
+      "feature_norm": 22.298931710502945,
+      "free_norm": 11.72725795962427,
+      "free_fraction": 0.525911201122727,
+      "conditioning_delta_norm": {
+        "control": 6.725546960599551,
+        "counterbalanced": 6.124577393805234
+      }
+    },
+    {
+      "kind": "tried",
+      "question": "What action have you already taken here?",
+      "previous_question": "",
+      "feature_norm": 22.338595274609016,
+      "free_norm": 11.900880331036472,
+      "free_fraction": 0.5327497179092326,
+      "conditioning_delta_norm": {
+        "control": 5.479207053114083,
+        "counterbalanced": 5.243348910738428
+      }
+    },
+    {
+      "kind": "happened",
+      "question": "What was the outcome of trying the thing here?",
+      "previous_question": "",
+      "feature_norm": 22.330630418318623,
+      "free_norm": 10.700002370756511,
+      "free_fraction": 0.47916257491677944,
+      "conditioning_delta_norm": {
+        "control": 5.256544859186111,
+        "counterbalanced": 4.815755027756886
+      }
+    },
+    {
+      "kind": "happened",
+      "question": "What result followed your attempt with this object?",
+      "previous_question": "",
+      "feature_norm": 22.237582181569447,
+      "free_norm": 14.218882892335328,
+      "free_fraction": 0.6394077726723352,
+      "conditioning_delta_norm": {
+        "control": 6.754739455208541,
+        "counterbalanced": 6.7897692952740885
+      }
+    },
+    {
+      "kind": "why",
+      "question": "Tell me the reason for your previous reply.",
+      "previous_question": "",
+      "feature_norm": 22.331986340390138,
+      "free_norm": 13.269247712795634,
+      "free_fraction": 0.594181256899507,
+      "conditioning_delta_norm": {
+        "control": 9.381869505647995,
+        "counterbalanced": 8.975747710519112
+      }
+    },
+    {
+      "kind": "why",
+      "question": "What caused you to give the answer you just gave?",
+      "previous_question": "",
+      "feature_norm": 22.358888435687582,
+      "free_norm": 11.740585044272061,
+      "free_fraction": 0.5250969912051897,
+      "conditioning_delta_norm": {
+        "control": 7.973878347711508,
+        "counterbalanced": 7.836188839905978
+      }
+    },
+    {
+      "kind": "ambiguous",
+      "question": "What does that other one I have not identified look like?",
+      "previous_question": "",
+      "feature_norm": 22.33274573052018,
+      "free_norm": 9.620114301235896,
+      "free_fraction": 0.43076272023681084,
+      "conditioning_delta_norm": {
+        "control": 6.5906426426454505,
+        "counterbalanced": 7.091841324703873
+      }
+    },
+    {
+      "kind": "ambiguous",
+      "question": "Tell me about the thing I did not point out.",
+      "previous_question": "",
+      "feature_norm": 22.351579644913613,
+      "free_norm": 8.825797183773057,
+      "free_fraction": 0.39486234637476636,
+      "conditioning_delta_norm": {
+        "control": 5.375834058236085,
+        "counterbalanced": 5.5182634687187
+      }
+    },
+    {
+      "kind": "thanks",
+      "question": "Thanks for the answers you just gave.",
+      "previous_question": "",
+      "feature_norm": 22.359280314396354,
+      "free_norm": 11.77723269872818,
+      "free_fraction": 0.5267268236332828,
+      "conditioning_delta_norm": {
+        "control": 7.44110038966211,
+        "counterbalanced": 7.460692166519856
+      }
+    },
+    {
+      "kind": "thanks",
+      "question": "Thank you for explaining the answers to me!",
+      "previous_question": "",
+      "feature_norm": 22.354676216396207,
+      "free_norm": 10.089676137219746,
+      "free_fraction": 0.45134521473495537,
+      "conditioning_delta_norm": {
+        "control": 4.552499105012151,
+        "counterbalanced": 4.3214948107393445
+      }
+    },
+    {
+      "kind": "canonical_hi",
+      "question": "Hi!",
+      "previous_question": "",
+      "feature_norm": 22.519960212191787,
+      "free_norm": 3.6500775172548e-14,
+      "free_fraction": 1.6208188126721166e-15,
+      "conditioning_delta_norm": {
+        "control": 2.355762266889017e-07,
+        "counterbalanced": 2.5388184384144005e-07
+      }
+    }
+  ]
+}

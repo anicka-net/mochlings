@@ -1,0 +1,547 @@
+{
+  "checkpoint_sha256": "3739c64bad410c8dd6921b991da48990acef94b524030365790a0eca5cf51418",
+  "source_sha256": "e0cb58f4f5b722b393c89597683a483e625c27a82390ddd993e111be535263f4",
+  "input_sha256": {
+    "runs/self-history-contrast-20261012/native-train.json": "3d9a8d760a6825ece633aa6553969b97de9352641c60dfe7c847446b5ae9cd40",
+    "runs/readout-retention-20261014/development.json": "5b1ae18d9b247a2e78e7bf4908f8ce8277c603b3a6233975fa81506db118646e"
+  },
+  "category_calibration": {
+    "native_training": {
+      "unique_body_states": 59,
+      "correct": 57,
+      "confusion_true_rows_pred_cols_hungry_sleepy_play": [
+        [
+          17,
+          0,
+          0
+        ],
+        [
+          0,
+          31,
+          0
+        ],
+        [
+          2,
+          0,
+          9
+        ]
+      ]
+    },
+    "consumed_70000": {
+      "unique_body_states": 50,
+      "correct": 49,
+      "confusion_true_rows_pred_cols_hungry_sleepy_play": [
+        [
+          15,
+          0,
+          0
+        ],
+        [
+          0,
+          24,
+          0
+        ],
+        [
+          1,
+          0,
+          10
+        ]
+      ]
+    }
+  },
+  "combined_direct_raw_body_column_norms": [
+    6.486495018005371,
+    48.30682373046875,
+    15.59432315826416,
+    3.8571364879608154
+  ],
+  "body_conditioner_column_norms": [
+    6.830634593963623,
+    4.6397385597229,
+    10.196919441223145,
+    5.810074806213379,
+    46.47578811645508,
+    14.62345027923584,
+    3.019835948944092,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "boundary_contrasts": [
+    {
+      "energy": 0.45,
+      "fatigue": 0.15,
+      "curiosity": 0.25,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22502560913562775
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.15,
+      "curiosity": 0.5,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22502559423446655
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.15,
+      "curiosity": 0.75,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22502554953098297
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.84,
+      "curiosity": 0.25,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22532890737056732
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.84,
+      "curiosity": 0.5,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.2248522937297821
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.84,
+      "curiosity": 0.75,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.06302547454834,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22348563373088837
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.86,
+      "curiosity": 0.25,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661370515823364,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295161366462708,
+      "hidden_trunk_delta_norm": 0.20285733044147491
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.86,
+      "curiosity": 0.5,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.966137170791626,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295163750648499,
+      "hidden_trunk_delta_norm": 0.20197372138500214
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.86,
+      "curiosity": 0.75,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.966137170791626,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295162558555603,
+      "hidden_trunk_delta_norm": 0.20111578702926636
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.9,
+      "curiosity": 0.25,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661369919776917,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295161366462708,
+      "hidden_trunk_delta_norm": 0.16473205387592316
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.9,
+      "curiosity": 0.5,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661372303962708,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295163154602051,
+      "hidden_trunk_delta_norm": 0.1639142781496048
+    },
+    {
+      "energy": 0.45,
+      "fatigue": 0.9,
+      "curiosity": 0.75,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661369919776917,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295162558555603,
+      "hidden_trunk_delta_norm": 0.1631285697221756
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.15,
+      "curiosity": 0.25,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22502559423446655
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.15,
+      "curiosity": 0.5,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.06302547454834,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22502556443214417
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.15,
+      "curiosity": 0.75,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22502560913562775
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.84,
+      "curiosity": 0.25,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22532901167869568
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.84,
+      "curiosity": 0.5,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22506240010261536
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.84,
+      "curiosity": 0.75,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22369393706321716
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.86,
+      "curiosity": 0.25,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661368131637573,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295161366462708,
+      "hidden_trunk_delta_norm": 0.20306211709976196
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.86,
+      "curiosity": 0.5,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661369919776917,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295163154602051,
+      "hidden_trunk_delta_norm": 0.2021757811307907
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.86,
+      "curiosity": 0.75,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661369323730469,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295162558555603,
+      "hidden_trunk_delta_norm": 0.2013150453567505
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.9,
+      "curiosity": 0.25,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661369323730469,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295161962509155,
+      "hidden_trunk_delta_norm": 0.16488830745220184
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.9,
+      "curiosity": 0.5,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661370515823364,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295163154602051,
+      "hidden_trunk_delta_norm": 0.16406682133674622
+    },
+    {
+      "energy": 0.65,
+      "fatigue": 0.9,
+      "curiosity": 0.75,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.966137170791626,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295162558555603,
+      "hidden_trunk_delta_norm": 0.1632777750492096
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.15,
+      "curiosity": 0.25,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22502560913562775
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.15,
+      "curiosity": 0.5,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22502556443214417
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.15,
+      "curiosity": 0.75,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22502562403678894
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.84,
+      "curiosity": 0.25,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22532908618450165
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.84,
+      "curiosity": 0.5,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031389236450195,
+      "hidden_trunk_delta_norm": 0.22527308762073517
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.84,
+      "curiosity": 0.75,
+      "categories": [
+        2,
+        0
+      ],
+      "combined_direct_delta_norm": 9.063024520874023,
+      "feature_delta_norm": 1.4143550395965576,
+      "conditioning_delta_norm": 9.031388282775879,
+      "hidden_trunk_delta_norm": 0.22390253841876984
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.86,
+      "curiosity": 0.25,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661368131637573,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295161962509155,
+      "hidden_trunk_delta_norm": 0.20326733589172363
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.86,
+      "curiosity": 0.5,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661371111869812,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295163154602051,
+      "hidden_trunk_delta_norm": 0.2023782879114151
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.86,
+      "curiosity": 0.75,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.966137170791626,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295163154602051,
+      "hidden_trunk_delta_norm": 0.2015150636434555
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.9,
+      "curiosity": 0.25,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661372900009155,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295163154602051,
+      "hidden_trunk_delta_norm": 0.16504502296447754
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.9,
+      "curiosity": 0.5,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661368131637573,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.929516077041626,
+      "hidden_trunk_delta_norm": 0.16422013938426971
+    },
+    {
+      "energy": 0.85,
+      "fatigue": 0.9,
+      "curiosity": 0.75,
+      "categories": [
+        1,
+        1
+      ],
+      "combined_direct_delta_norm": 0.9661371111869812,
+      "feature_delta_norm": 0.02000001072883606,
+      "conditioning_delta_norm": 0.9295164346694946,
+      "hidden_trunk_delta_norm": 0.16342715919017792
+    }
+  ],
+  "scope": "Explicit frozen body-module computation, not layer localization or information-absence claim. Raw numerical body channels remain present. Counterfactual tensor inputs only; no simulator mutation, training, new heldout fixture or runtime change."
+}

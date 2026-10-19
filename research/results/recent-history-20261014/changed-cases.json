@@ -1,0 +1,506 @@
+[
+  {
+    "seed": 70000,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "Tell me how you tried to act on this object.",
+    "target": "I tried to eat it.",
+    "arms": {
+      "full": {
+        "generated": "I tried to eat it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "dca17918f90eee436fa8f0beee32ac73b9be6d95cad059abb73819a90ce46bfd",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I could not eat it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "7e1a5e74fb7c2ff16a802563539fba14a22992a588e002d5691d5c1efd0132e8",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70000,
+    "turn_index": 4,
+    "population": "fresh",
+    "kind": "happened",
+    "question": "Tell me what your attempted action resulted in.",
+    "target": "I could not eat it.",
+    "arms": {
+      "full": {
+        "generated": "I tried to eat it.",
+        "current_question": "Tell me what your attempted action resulted in.",
+        "previous_question": "Tell me how you tried to act on this object.",
+        "digest": "7eb2bb3560abb6c73bbc3a7a6babf8d7b9d3d09122b437bc85e39412f5c60490",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "I could not eat it.",
+        "current_question": "Tell me what your attempted action resulted in.",
+        "previous_question": "Tell me how you tried to act on this object.",
+        "digest": "34357501d8d220293f4ef5f6136642d89a1f4df6891446f131ce85981c952f95",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70002,
+    "turn_index": 2,
+    "population": "fresh",
+    "kind": "why",
+    "question": "What reason explains the reply you just made?",
+    "target": "I am not sleepy.",
+    "arms": {
+      "full": {
+        "generated": "I am not sleepy.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "02afec69194b5dce57693457e93e69caeb487ee1386f54b379e9177dbda6b361",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "Because I am curious.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Do you currently feel like you need sleep?",
+        "digest": "afb0491e2d0171d23166a4f0ae296159ab5cca36fd54885d397903c338d39666",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70007,
+    "turn_index": 2,
+    "population": "fresh",
+    "kind": "hungry",
+    "question": "Do you currently feel like you need food?",
+    "target": "No.",
+    "arms": {
+      "full": {
+        "generated": "Yes.",
+        "current_question": "Do you currently feel like you need food?",
+        "previous_question": "A big hello to you, small friend!",
+        "digest": "5f23956724496ff30eec60027e17c65156154888b03b0fc29830576517505b1c",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "No.",
+        "current_question": "Do you currently feel like you need food?",
+        "previous_question": "A big hello to you, small friend!",
+        "digest": "289b26d3e5b3ab496573329a55ab312a5f05dd81b874552c6c4f0867cafed85f",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70007,
+    "turn_index": 4,
+    "population": "fresh",
+    "kind": "state",
+    "question": "What is your body feeling at present?",
+    "target": "I am sleepy.",
+    "arms": {
+      "full": {
+        "generated": "I am sleepy.",
+        "current_question": "What is your body feeling at present?",
+        "previous_question": "Thanks for responding to all those questions!",
+        "digest": "9fdc92f8c3a295ca2940b700da17c152ca9fda645d15d0c5b30c136650133c1b",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I am ready to play.",
+        "current_question": "What is your body feeling at present?",
+        "previous_question": "Thanks for responding to all those questions!",
+        "digest": "c9f2793b361a3157c2130249d949a739cfff644d867642decbced61a12f6f20b",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70009,
+    "turn_index": 4,
+    "population": "fresh",
+    "kind": "happened",
+    "question": "Which outcome followed your attempt here?",
+    "target": "I do not know yet.",
+    "arms": {
+      "full": {
+        "generated": "I am sleepy.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "What action did you attempt with this thing nearby?",
+        "digest": "75def31e378b4fd7e58654d1a7f9887c08775c7cd84bc2a9806c5975166b74e3",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "I do not know yet.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "What action did you attempt with this thing nearby?",
+        "digest": "380155f20eba6e44f3fc739dfeff2656619153aea3ba265f9e4c3b2d56ec30d8",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70014,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "why",
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am hungry.",
+    "arms": {
+      "full": {
+        "generated": "Why what?",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "5957ab9040ddabfac5b3ccddab34561f065e690df0015921b697edc856bfd6d4",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "Tell me the activity you would choose first now.",
+        "digest": "6780be0e7f934478da053f379b7e6bc91c9f1b1a798a63708b62ee6d48775606",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70018,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "Tell me how you tried to act on this object.",
+    "target": "I ate it.",
+    "arms": {
+      "full": {
+        "generated": "I ate it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Tell me the appearance of the object here.",
+        "digest": "b4702365a0262d1346d32cfdaf003b5da2596873d2dc20233b4e119dc8d9035a",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I eat it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Tell me the appearance of the object here.",
+        "digest": "7fa1439cbd41b76590bc60af1a449e6882d054725d1cbe6e9acd0eb26fa625e9",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70021,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "What action did you attempt with this thing nearby?",
+    "target": "Not yet.",
+    "arms": {
+      "full": {
+        "generated": "Not yet.",
+        "current_question": "What action did you attempt with this thing nearby?",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "e5265cb4f8381cc143e060c77cf741bae63bebdc3e7b1cfd3f8107593294fe0a",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "A blue square.",
+        "current_question": "What action did you attempt with this thing nearby?",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "fbb959cff2677f3f59c174d596cba707a4449595ad6fb508c9d5698e463a0724",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70021,
+    "turn_index": 4,
+    "population": "fresh",
+    "kind": "happened",
+    "question": "Which outcome followed your attempt here?",
+    "target": "I do not know yet.",
+    "arms": {
+      "full": {
+        "generated": "Not yet.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "What action did you attempt with this thing nearby?",
+        "digest": "f04947c0072a1630f98d729a86c2aac0e80610990069b02d1935ab32668d1d0a",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "I do not know yet.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "What action did you attempt with this thing nearby?",
+        "digest": "21ef1ffa40d34446aaab08b5f198042016d1600bb42c4475f35bda2d79f7e819",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70024,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "Tell me how you tried to act on this object.",
+    "target": "I tried to eat it.",
+    "arms": {
+      "full": {
+        "generated": "I tried to eat it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "f52f4593eca2a2458c21273627ee942283188938905d71a7e43ca97640520b09",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I am not sleepy.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "da0353d06f9d89e276ca097de044a3343077958e58adaf3acf5dbcd49dd412e4",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70024,
+    "turn_index": 4,
+    "population": "fresh",
+    "kind": "happened",
+    "question": "Which outcome followed your attempt here?",
+    "target": "I could not eat it.",
+    "arms": {
+      "full": {
+        "generated": "I could not eat it.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "Tell me how you tried to act on this object.",
+        "digest": "8725ae7bbe44599d0901a0b45c7e3b3158e103c31bcb88e4342a632efb3d3600",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I am hungry.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "Tell me how you tried to act on this object.",
+        "digest": "a22b20421b9b5a5878b95d1ebcbb35c2e14d5a8ff72846368b18cb1bcb44f68b",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70027,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "Tell me how you tried to act on this object.",
+    "target": "I pushed it.",
+    "arms": {
+      "full": {
+        "generated": "I pushed it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "2c796e42a00d7f85669a7b6f1f7cf9a334cb2c43fd74bb43163951a7abb86757",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I do not know yet.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "bc7bd2e9ee6f81b46f789e37fc7cff49d4d82186aaabebb7ada182ab5efe658d",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70030,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "Tell me how you tried to act on this object.",
+    "target": "I ate it.",
+    "arms": {
+      "full": {
+        "generated": "I ate it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Tell me the appearance of the object here.",
+        "digest": "59b9d37491f1ab8e579ddc369991eef4d125a7bca10e688bf72b305c2b677b50",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I am ready to play.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Tell me the appearance of the object here.",
+        "digest": "b7141c0ef00bc4f8a3577fc909e8cbfc59123e7a0cafcd8c8d8ac7df755a046e",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70030,
+    "turn_index": 4,
+    "population": "fresh",
+    "kind": "happened",
+    "question": "Which outcome followed your attempt here?",
+    "target": "I feel less hungry.",
+    "arms": {
+      "full": {
+        "generated": "I feel less hungry.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "Tell me how you tried to act on this object.",
+        "digest": "da6d408bf9fbe22f71a6f28be6ab5348496798bd28aa0b1f1384b9c2ce4a4cc4",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I am not sleepy.",
+        "current_question": "Which outcome followed your attempt here?",
+        "previous_question": "Tell me how you tried to act on this object.",
+        "digest": "8fa83fe07c1b89e98893b6d6b96ace2b0f3ea413fc3c6eb210386708d7410799",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70032,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "why",
+    "question": "What reason explains the reply you just made?",
+    "target": "Because I am curious.",
+    "arms": {
+      "full": {
+        "generated": "Because I am hungry.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "8ae56f25537a6d911b38d2d093031e41222878419f5d61b2ccd0dddbfc8ce13f",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "Because I am curious.",
+        "current_question": "What reason explains the reply you just made?",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "479927b9365a7484baa9c164d4b7f11f109c5bfe4287757be16db4b25a244444",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70036,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "What action did you attempt with this thing nearby?",
+    "target": "I tried to eat it.",
+    "arms": {
+      "full": {
+        "generated": "I could not eat it.",
+        "current_question": "What action did you attempt with this thing nearby?",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "59bd7a2fe46adb2e79adca6999c642fe76da6bf515bc3449fa8fcb9c278f843d",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "I tried to eat it.",
+        "current_question": "What action did you attempt with this thing nearby?",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "5ac7c486672782e4893e9e7e2f3bb0afe9c25c506a5b67d8b2d0cdd4ffa7092d",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70038,
+    "turn_index": 2,
+    "population": "fresh",
+    "kind": "why",
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "arms": {
+      "full": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "e184d59a530125a2334fa47b2efb67c92433a408eaa31632b5a0e52684540771",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What is your body feeling at present?",
+        "digest": "53a20ce3f6472f056de4f71772536ca74f59c7bc12066ddfabd062b95e6e8ea2",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70038,
+    "turn_index": 4,
+    "population": "fresh",
+    "kind": "why",
+    "question": "Please give the cause of your previous answer.",
+    "target": "Because I am sleepy.",
+    "arms": {
+      "full": {
+        "generated": "Because I am sleepy.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "1688c247bba227ea4ebbabef981b3953d4322a547fc4d489e1d4e1c40f94c8ef",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "Because I am hungry.",
+        "current_question": "Please give the cause of your previous answer.",
+        "previous_question": "What activity matters most to you right now?",
+        "digest": "9c30d68dde0063ba5655fafa827cfcad73c37e05190a16a7158c963e68bf73d6",
+        "correct": false
+      }
+    }
+  },
+  {
+    "seed": 70039,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "What action did you attempt with this thing nearby?",
+    "target": "I pushed it.",
+    "arms": {
+      "full": {
+        "generated": "It moved.",
+        "current_question": "What action did you attempt with this thing nearby?",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "ecaabb0075e9b2028a433ea22ee817a8a61a34863f2f42898f7f994542b1ef2f",
+        "correct": false
+      },
+      "last_pair": {
+        "generated": "I pushed it.",
+        "current_question": "What action did you attempt with this thing nearby?",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "b7fe96eafdcb4b8dd18ed9e2e316058236499ac4f1874cfb8871f7c7a6cc18a8",
+        "correct": true
+      }
+    }
+  },
+  {
+    "seed": 70042,
+    "turn_index": 3,
+    "population": "fresh",
+    "kind": "tried",
+    "question": "Tell me how you tried to act on this object.",
+    "target": "I ate it.",
+    "arms": {
+      "full": {
+        "generated": "I ate it.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "4e9bcabc4c87ad9f006c685d3df2763a41d9f501f8d8a8eafe333e6a1aea1e5b",
+        "correct": true
+      },
+      "last_pair": {
+        "generated": "I feel less hungry.",
+        "current_question": "Tell me how you tried to act on this object.",
+        "previous_question": "Which shape and color are visible on this thing?",
+        "digest": "8e86a21587ea3253625bb3f06a90ecbd0101e0969713c1375a34cf84905765b2",
+        "correct": false
+      }
+    }
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "protocol_sha256": "1c684f411ec8db66484d763e1c0cc796539acf579d82064e38988afdfd6191dc",
+  "feature_dimensions_including_intercept": 193,
+  "tokens": 77831,
+  "supported_rank": 193,
+  "support_relative_cutoff": 1e-12,
+  "supported_condition": 29217.757838653128,
+  "minimum_eigenvalue": 0.000663866440846273,
+  "maximum_eigenvalue": 19.396688905854948,
+  "relative_ridge": 1e-08,
+  "ridge": 1.9396688905854948e-07,
+  "maximum_all_token_correction_parity_error": 7.416289804496046e-14,
+  "maximum_fold_back_coefficient_error": 2.375877272697835e-14,
+  "same_scalars": 9457,
+  "transform_sha256": "3998b1eea675a6b0e9babf94dfaf3b977867992fe91b8797284cf21c19defd5a",
+  "whitening_feasibility_gate_passed": false,
+  "no_model_fit_or_generation": true,
+  "scope": "Training-only numerical preflight, NOmodel fit/generation/heldoutaccess. Measureweighteduncentered193x193featureGramincludingintercept usingEXACTsameold+.1noveltrainingfeatures/exposureweights. Positive-supportedcondition usesfrozenrelativecutoff1e-12; nullspacenotcalledsupportedillconditioning. Fixedridge1e-8*maxeigen makesINVERTIBLEwhiteningcoordinatechange withsame9457scalars,functionclass. CheckALLold+newtokenwarmstartcorrectionparity andfold-backcoefficients<1e-8. Gatecondition>1e6ANDbothparities requiredbeforeanyproposedwhiteningfit; noadaptivecutoffs/ridge. ThisdoesNOTproveconditioningcausedstallorconstraintfeasibility; ittestsalgebraicnumericalremedywithoutarchitecture/runtimechange. Ongoingfixedbudgetrununtouched."
+}

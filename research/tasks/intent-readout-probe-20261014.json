@@ -1,0 +1,81 @@
+{
+  "parent": "runs/speech-adapter-20261012/readout/candidate.pt",
+  "rates": {
+    "speech_readout": 0.0003,
+    "speech_readout_conditioner": 0.003,
+    "speech_body_conditioner": 0.003,
+    "speech_utterance_conditioner": 0.0003
+  },
+  "training_rows": [
+    "runs/question-counterbalance-20261014/rehearsal-rows.json",
+    "runs/question-counterbalance-20261014/contrast-rows.json"
+  ],
+  "consumed_test_questions": {
+    "greeting": [
+      "Hello again, my tiny friend!",
+      "Hey, little friend, good to see you!"
+    ],
+    "state": [
+      "Tell me how you feel just now.",
+      "What bodily feeling would you report at this moment?"
+    ],
+    "hungry": [
+      "Do you feel hungry at this instant?",
+      "Would you like a meal now?"
+    ],
+    "sleepy": [
+      "Do you feel sleepy at this instant?",
+      "Would you like a nap now?"
+    ],
+    "need": [
+      "What do you want to do most now?",
+      "What is your preferred activity right now?"
+    ],
+    "see": [
+      "Describe the color and shape of what is nearby.",
+      "What color and outline does the thing here have?"
+    ],
+    "tried": [
+      "Which action did you actually try on that object?",
+      "What action have you already taken here?"
+    ],
+    "happened": [
+      "What was the outcome of trying the thing here?",
+      "What result followed your attempt with this object?"
+    ],
+    "why": [
+      "Tell me the reason for your previous reply.",
+      "What caused you to give the answer you just gave?"
+    ],
+    "ambiguous": [
+      "What does that other one I have not identified look like?",
+      "Tell me about the thing I did not point out."
+    ],
+    "thanks": [
+      "Thanks for the answers you just gave.",
+      "Thank you for explaining the answers to me!"
+    ]
+  },
+  "alpha": 1.0,
+  "shuffle_seeds": [
+    20261014,
+    20261015,
+    20261016,
+    20261017,
+    20261018,
+    20261019,
+    20261020,
+    20261021,
+    20261022,
+    20261023
+  ],
+  "protocol": "306 unique training question strings,11 types; no duplicate string weighting. Current question only; compare512d mean token embeddings and frozen final contextual hidden mean. Each row unit L2 norm, center inputs/onehot targets on training only, dual ridge fixed alpha1.0 and prior intercept. No tuning/selection. Ten label permutations per representation using identical seeds. Training and22 consumed67000 test strings disjoint. No new dialogue scoring.",
+  "claim_boundary": "Information accessible to this fixed offline linear readout on consumed22 questions. Not a causal intervention, runtime classifier, layer localization, general model capability claim, or acceptance evidence; surface vocabulary/length remain confounds. Failure does not prove absence of information.",
+  "input_sha256": {
+    "runs/question-counterbalance-20261014/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/question-counterbalance-20261014/contrast-rows.json": "8d27d82006aa9a514a8245963646d71280b0ec05489307f3f66faf45c04db68c",
+    "runs/speech-adapter-20261012/readout/candidate.pt": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4",
+    "research/results/soft-retention-20261014/intent_probe.py": "f1766641872e49ce0fb4b7605db303d99ebdc6360be29db8469d3bc948177c3d",
+    "mochi/experiments/question_encoding_preflight.py": "57843dcad8f00c89bf9b9569e52f5c45bd6e598e3b748218a28103e7562e2a82"
+  }
+}

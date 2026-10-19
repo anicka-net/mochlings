@@ -205,6 +205,7 @@ class TerrariumServer:
             self._disconnect_client(sock)
 
     def _handle_client_message(self, sock, line):
+        command = None
         try:
             command = json.loads(line)
             if not isinstance(command, dict):
@@ -217,9 +218,18 @@ class TerrariumServer:
                     self._claim_owner(sock)
                 if self._owner is not sock:
                     result = {'type':'player_ack', 'status':'error', 'message':'Read-only spectator; caretaker connection owns commands'}
+                    if isinstance(command.get('command'), str):
+                        result['command'] = command['command']
+                    seq_val = command.get('player_seq')
+                    if isinstance(seq_val, int) and not isinstance(seq_val, bool) and seq_val > 0:
+                        result['player_seq'] = seq_val
                     state = None
                 else:
                     result = self.session.dispatch_command(command)
+                    if isinstance(result, dict):
+                        seq_val = command.get('player_seq')
+                        if isinstance(seq_val, int) and not isinstance(seq_val, bool) and seq_val > 0:
+                            result['player_seq'] = seq_val
                     cmd_name = command.get('command')
                     structural = cmd_name in {
                         'pause','resume','step','reset_world','load_world','spawn_object','spawn_entity','move_object','say'
@@ -235,7 +245,14 @@ class TerrariumServer:
             if result is not None:
                 self._send_to_client(sock, json.dumps(result)+'\n')
         except Exception as err:
-            self._send_to_client(sock, json.dumps({'type':'player_ack','status':'error','message':str(err)})+'\n')
+            err_ack = {'type':'player_ack','status':'error','message':str(err)}
+            if isinstance(command, dict):
+                if isinstance(command.get('command'), str):
+                    err_ack['command'] = command['command']
+                seq_val = command.get('player_seq')
+                if isinstance(seq_val, int) and not isinstance(seq_val, bool) and seq_val > 0:
+                    err_ack['player_seq'] = seq_val
+            self._send_to_client(sock, json.dumps(err_ack)+'\n')
 
     def _simulation_loop(self):
         period = 1./self.base_tick_rate

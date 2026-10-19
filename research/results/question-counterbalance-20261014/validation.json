@@ -1,0 +1,8 @@
+{
+  "passed": 417,
+  "existing_xfail": 4,
+  "seconds": 68.12,
+  "device": "cpu",
+  "threads": 2,
+  "scope": "Full suite at prospective ec4e0e9; loopback allowed."
+}

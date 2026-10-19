@@ -1,0 +1,5 @@
+{
+  "preparation_commit": "7184297",
+  "preparation_protocol_sha256": "dbfcc48234f7d688e5938beb8d0f19008edcc5573d5ddb2087432715b3c3d18f",
+  "reason": "Existing20261014 module/test filename collision caught at commit review. Original source/test restored byte-exact; new driver/test moved to distinct why_history_coverage names. Prepared data kept; driver bytes and data recipe unchanged. No fitting or scoring before correction."
+}

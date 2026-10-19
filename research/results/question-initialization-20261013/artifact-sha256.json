@@ -1,0 +1,11 @@
+{
+  "research/results/question-initialization-20261013/verify_checkpoints.py": "e4931456e9edbb4394b723d19009368909d5d10a806fa6863dbeac295b32db9a",
+  "research/results/question-initialization-20261013/checkpoint-verification.json": "73ecc081851b15b49ea65e58f75127d78e689c46e4945becb5bff65eecd640bc",
+  "research/results/question-initialization-20261013/summary.json": "dfaf87edf0a669a577621e49265b989038668054e251c9f9857add8cbd667a3d",
+  "research/results/question-initialization-20261013/initialization-check.json": "4efbdf50c6993f217660881fcfa4119b2e90f9739c4dad15b8cb8274d16cff54",
+  "research/results/question-initialization-20261013/validation.json": "4982eb9e8a141721096c4e8c85572200cdc9c159ef7107487dfe8aed910699e5",
+  "research/results/question-initialization-20261013/REPORT.md": "8a96a0bdd8ac179744fa86098f11d798e6bc7b9dc63fb4ef9436dc5cecdf2946",
+  "research/tasks/question-initialization-plan-20261013.json": "de88713af39de300bed9c3c57d4ab217ec548df0ca1b309f421d7c431b80567f",
+  "mochi/experiments/terrarium_question_initialization.py": "e3b30db77fcbaa42e57331683c3dbb5e46c2a523f53d0aaa63a676a9215e0047",
+  "runs/question-initialization-20261013/embedding/candidate.pt": "bf3f88b9ed37f59779be3e5e8de61281996ea599e560230c8fed9d5e8d19bf17"
+}

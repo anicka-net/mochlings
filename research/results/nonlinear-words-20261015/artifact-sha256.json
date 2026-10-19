@@ -1,0 +1,13 @@
+{
+  "runs/nonlinear-words-20261015/nonlinear/embedding/training.json": "9c8d50248502b24c18b7921c7fcf82db8d09f16b4b05c848c50f15a837349457",
+  "runs/nonlinear-words-20261015/nonlinear/embedding/benchmark.json": "b11b5bb644e00feb03285ebcb618b70c7863917b635ebeafa2727cbe7139fc31",
+  "runs/nonlinear-words-20261015/feature-preflight.json": "dadee31e2c6290382b3606ced93185167d71c64501b7509c3808f63e07941f37",
+  "runs/nonlinear-words-20261015/cpu-preflight.json": "25ce154ad09abc2fa17aaf0f2ced90bd22ce88fd92b6a0e0fdad1125cc979296",
+  "mochi/experiments/terrarium_nonlinear_words.py": "38123c1d7e30b263d35c4161426d900d63fb3895d62bb28ba8b58da105bf1641",
+  "runs/nonlinear-words-20261015/nonlinear/embedding/benchmark-transcripts.json": "bee53dba68550aec58908286eaf74d9d64b1c3d368c5d71132822f9342fe8c6a",
+  "runs/nonlinear-words-20261015/nonlinear/embedding/fresh-transcripts.json": "2df5ffb3ac09754611578fb6b1fb7bb8ffd3b07061ff7ed3721964e0acb34c5a",
+  "runs/nonlinear-words-20261015/nonlinear/embedding/original-transcripts.json": "e0abeb726a265111894afe652d5ddfff0e97d5012f1656ae6d73deb0fef9cf89",
+  "runs/nonlinear-words-20261015/nonlinear/embedding/cold-transcripts.json": "cec730acd04627e789275e4b0a34284ee457dd8dba7c2e6037979062e34c638d",
+  "runs/nonlinear-words-20261015/nonlinear/embedding/warm-transcripts.json": "52ae159cfd7a2fbca1b1fedf3ef16b9f9d6ea156024915171b4ab8979039b90c",
+  "runs/nonlinear-words-20261015/nonlinear/embedding/candidate.pt": "b2161aeb82675ef7c42f8d6e6b56e9ee99987b741df4c0e12f7f39c50281e83e"
+}

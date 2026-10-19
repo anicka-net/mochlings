@@ -1,0 +1,9 @@
+# Uniform immediate-history replay — 2026-10-14
+
+Keeping only the immediate prior question/reply pair is worse on the consumed fixture:203/240 correct versus208/240 with full history, eight rescues and thirteen harms. Warm greetings remain48/48. This does not justify a runtime context-policy change.
+
+Prospective6bef6cf. Fixed readout-stage checkpoint, all240 consumed70000 turns plus48 warm-Hi cases, no outcome selection. Both conditions use the archived full-history model replies, same current/previous question fields, observation and memories. The intervention retains the immediate actual question/reply pair and current question; it removes older text and shifts absolute positions. No question-kind-specific routing. All288 full-history generated outputs reproduce exactly; warm token streams reproduce exactly. Recent token streams are suffixes of full streams. The first two turns of every episode have identical inputs and outputs in both conditions.
+
+Conditional per-kind full→recent: happened9→10/16, hunger14→15/25, state41→40/41, tried14→9/16, why21→20/32; other kinds unchanged. The sample contains no new training or fresh episode confirmation. Later prior replies remain the original archived values even if an earlier intervention changes an answer, so these are conditional turn outcomes, not closed-loop episode success. Older-text removal and position changes are bundled; no visibility-only or layer-localization claim follows.
+
+All parameters remain exact. Two CPU threads, no optimizer, reserved evaluation, runtime change or promotion. [Summary](summary.json) retains every per-kind count and raw-artifact hash; [changed cases](changed-cases.json) retains all rescues/harms. Full token-level outputs remain local. The structural prefix-retention/mutation/error-path unit check passes. Benchmarking of any future inference policy would require a fresh prospective protocol; this negative result provides no reason to launch one.

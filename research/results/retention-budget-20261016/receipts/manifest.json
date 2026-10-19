@@ -1,0 +1,10 @@
+{
+  "plan_sha256": "ff7bb7c1f947bda7503513350cde826e50af354f0007bdb2e6deed0ca5c35ba0",
+  "outside_max_sha256": "7a2809464050bad3325f3eb7253090d8448a583f075865b67b2e85ce8eb70d15",
+  "constraints_sha256": "afd5f517025ac7e66129f3345edce31a9905dd87dbe2d25162807ae4c06fb6bd",
+  "fixture_sha256": "aceeb53df1964de2e004770700f6ea696196e269b44f3376ce817147500ae516",
+  "same_saved_warmstart_sha256": "94f70f57cb3d98e14bcab2fae91415f510021420f20e6a7877783e1d814d67d0",
+  "reused_previous_measurements_and_control": true,
+  "optimizer_change_tolerance": 1e-14,
+  "line_search_change_tolerance": 1e-14
+}

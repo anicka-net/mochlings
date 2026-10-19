@@ -1,0 +1,17 @@
+{
+  "native_residual_and_teacher_exact": true,
+  "augmented_live_cache": {
+    "rehearsal": {
+      "live_loss": 0.0400426872074604,
+      "cached_loss": 0.040042683482170105,
+      "gradient_tensor_count": 1,
+      "loss_and_gradients_match": true
+    },
+    "contrast": {
+      "live_loss": 0.003216435667127371,
+      "cached_loss": 0.0032164272852241993,
+      "gradient_tensor_count": 1,
+      "loss_and_gradients_match": true
+    }
+  }
+}

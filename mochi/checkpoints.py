@@ -47,6 +47,20 @@ class CheckpointSpec:
 
 
 CHECKPOINT_CATALOG: Dict[str, CheckpointSpec] = {
+    "dialogue-20261011": CheckpointSpec(
+        checkpoint_id="dialogue-20261011",
+        hf_repo="anicka/mochlings",
+        hf_commit="8487ac245c3893b7a2d7a27410b5559134e629a2",
+        filename="childes_dialogue_20261011_bridge.pt",
+        expected_sha256="45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+        expected_ancestor_repo=DEFAULT_ANCESTOR_REPO,
+        expected_ancestor_revision=DEFAULT_ANCESTOR_REVISION,
+        expected_ancestor_hash=DEFAULT_ANCESTOR_HASH,
+        schema_version="experimental-dialogue-20261011",
+        action_vocabulary=("look", "approach", "retreat", "eat", "push", "wait"),
+        local_path="checkpoints/experimental/childes_dialogue_20261011_bridge.pt",
+        description="Experimental grounded dialogue; unfamiliar-conversation and care gates failed; opt-in only",
+    ),
     "mvp-0.7b": CheckpointSpec(
         checkpoint_id="mvp-0.7b",
         hf_repo="anicka/mochlings",

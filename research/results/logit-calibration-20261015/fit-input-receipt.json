@@ -1,0 +1,8 @@
+{
+  "sha256": "a78b51e1081c2964a77d340c96e796f8d48d461c4a4952d77fdead046f946c27",
+  "tokens": 75175,
+  "weighted_schedule_steps": 2048,
+  "weights_sum": 1.0,
+  "all_rows_covered": true,
+  "all_token_normalizer_max_error": 7.105427357601002e-15
+}

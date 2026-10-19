@@ -1,0 +1,371 @@
+{
+  "checkpoint": "/var/tmp/mochlings-dialogue-20261010/motor-replay-smoke-20261011/candidate.pt",
+  "checkpoint_sha256": "97c50dd2aac9a879adfdcc45f206ed23c776c382e39c38f1d8cd7bbcc690cdc1",
+  "ancestor_hash": "a46ef8a6c119f733",
+  "ancestor_tensors_unchanged": true,
+  "language_loss_before": [
+    [
+      4.24503231048584,
+      1
+    ],
+    [
+      3.470454692840576,
+      2
+    ],
+    [
+      6.722247123718262,
+      1
+    ],
+    [
+      5.423007011413574,
+      1
+    ],
+    [
+      5.8061113357543945,
+      1
+    ],
+    [
+      5.157519817352295,
+      1
+    ],
+    [
+      6.292300224304199,
+      1
+    ],
+    [
+      1.5327696800231934,
+      1
+    ],
+    [
+      5.5955491065979,
+      1
+    ],
+    [
+      5.524721145629883,
+      1
+    ],
+    [
+      4.425906181335449,
+      1
+    ],
+    [
+      6.055871963500977,
+      1
+    ],
+    [
+      5.433993816375732,
+      1
+    ],
+    [
+      4.107024192810059,
+      1
+    ],
+    [
+      6.037041664123535,
+      1
+    ],
+    [
+      3.777693748474121,
+      1
+    ],
+    [
+      4.494367599487305,
+      1
+    ],
+    [
+      3.9036073684692383,
+      1
+    ],
+    [
+      4.900149345397949,
+      2
+    ],
+    [
+      2.1959574222564697,
+      2
+    ],
+    [
+      4.272782802581787,
+      1
+    ],
+    [
+      4.388942718505859,
+      1
+    ],
+    [
+      3.720792531967163,
+      1
+    ],
+    [
+      4.848326683044434,
+      1
+    ],
+    [
+      2.079280376434326,
+      1
+    ],
+    [
+      3.0936789512634277,
+      1
+    ],
+    [
+      4.549211025238037,
+      1
+    ],
+    [
+      4.8956522941589355,
+      1
+    ]
+  ],
+  "language_loss_after": [
+    [
+      4.24503231048584,
+      1
+    ],
+    [
+      3.470454692840576,
+      2
+    ],
+    [
+      6.722247123718262,
+      1
+    ],
+    [
+      5.423007011413574,
+      1
+    ],
+    [
+      5.8061113357543945,
+      1
+    ],
+    [
+      5.157519817352295,
+      1
+    ],
+    [
+      6.292300224304199,
+      1
+    ],
+    [
+      1.5327696800231934,
+      1
+    ],
+    [
+      5.5955491065979,
+      1
+    ],
+    [
+      5.524721145629883,
+      1
+    ],
+    [
+      4.425906181335449,
+      1
+    ],
+    [
+      6.055871963500977,
+      1
+    ],
+    [
+      5.433993816375732,
+      1
+    ],
+    [
+      4.107024192810059,
+      1
+    ],
+    [
+      6.037041664123535,
+      1
+    ],
+    [
+      3.777693748474121,
+      1
+    ],
+    [
+      4.494367599487305,
+      1
+    ],
+    [
+      3.9036073684692383,
+      1
+    ],
+    [
+      4.900149345397949,
+      2
+    ],
+    [
+      2.1959574222564697,
+      2
+    ],
+    [
+      4.272782802581787,
+      1
+    ],
+    [
+      4.388942718505859,
+      1
+    ],
+    [
+      3.720792531967163,
+      1
+    ],
+    [
+      4.848326683044434,
+      1
+    ],
+    [
+      2.079280376434326,
+      1
+    ],
+    [
+      3.0936789512634277,
+      1
+    ],
+    [
+      4.549211025238037,
+      1
+    ],
+    [
+      4.8956522941589355,
+      1
+    ]
+  ],
+  "baseline_rates": {
+    "False": 0.9166666666666666,
+    "True": 1.0
+  },
+  "candidate_rates": {
+    "False": 1.0,
+    "True": 0.9583333333333334
+  },
+  "rehearsal_limit": 256,
+  "original_rehearsal_count": 1690,
+  "rehearsal_count": 256,
+  "rehearsal_digest": "a47a9d76462d66f489dcfdd6b0c7e6d0eef27ff72eb392208f0b1a5aec630e1d",
+  "sampled_rehearsal_count": 256,
+  "sampled_rehearsal_sha256": "a47a9d76462d66f489dcfdd6b0c7e6d0eef27ff72eb392208f0b1a5aec630e1d",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.4125,
+      "train_action_acc": 0.8767
+    }
+  ],
+  "holdouts": {
+    "val": {
+      "verb_acc": 0.9733,
+      "target_acc": 1.0,
+      "action_acc": 0.9733,
+      "total_samples": 150
+    },
+    "test": {
+      "verb_acc": 0.9867,
+      "target_acc": 1.0,
+      "action_acc": 0.9867,
+      "total_samples": 150
+    },
+    "compositional_test": {
+      "verb_acc": 0.9867,
+      "target_acc": 0.9733,
+      "action_acc": 0.9667,
+      "total_samples": 150
+    },
+    "counterfactual_test": {
+      "verb_acc": 0.9933,
+      "target_acc": 1.0,
+      "action_acc": 0.9933,
+      "total_samples": 150
+    }
+  },
+  "shortcuts": {
+    "tested_samples": 25,
+    "entity_shuffle_consistency": 1.0,
+    "id_scrambling_consistency": 1.0,
+    "hidden_affordance_invariance": 1.0
+  },
+  "caretaker": {
+    "evaluation_split": "fresh_seed_synthetic; no reserved compositional holdout",
+    "leakage_test_scope": "tensor invariance to entity type/edible/movable/inspectable",
+    "num_trials": 40,
+    "mean_pointing_prob_delta": 0.9999,
+    "pointing_responsiveness_rate": 1.0,
+    "counterpoint_shift_rate": 1.0,
+    "counterpoint_control_rate": 1.0,
+    "touch_soothe_rate": 1.0,
+    "zero_semantic_leakage": true,
+    "prompt_token_lengths": {
+      "red": 10,
+      "green": 10,
+      "xxx": 10,
+      "zzz": 10
+    },
+    "mean_absolute_nonsense_delta_p_red": 0.3566,
+    "mean_delta_p_red": 0.9699,
+    "mean_delta_p_green": 0.9699,
+    "red_shift_rate": 1.0,
+    "green_shift_rate": 1.0,
+    "red_target_accuracy": 1.0,
+    "green_target_accuracy": 1.0,
+    "overall_language_causal_rate": 1.0,
+    "ancestor_hash": "a46ef8a6c119f733",
+    "bridge_parameters": 1018986,
+    "verb_list": [
+      "look",
+      "approach",
+      "retreat",
+      "eat",
+      "push",
+      "wait"
+    ],
+    "evaluation_state": {
+      "memory_bank": "empty_cold_start",
+      "dialogue_context": "cleared_during_evaluation",
+      "caller_state_restored": "memory_bank_and_dialogue_context_including_absent_bank",
+      "note": "checkpoint-only retention; independent of preceding experiments"
+    },
+    "regression_thresholds_passed": true,
+    "regression_failures": []
+  },
+  "acceptance": {
+    "gate_passed": true,
+    "criteria": {
+      "samples_unknown_object": true,
+      "experiences_physical_consequence": true,
+      "writes_self_generated_engram": true,
+      "retrieves_memory_later": true,
+      "causal_direction_confirmed": true,
+      "achieves_positive_homeostatic_outcome": true
+    },
+    "metadata": {
+      "controller_type": "MochiCausalBrain",
+      "ancestor_model_name": "qyxu1994/instanton-childes-heavy",
+      "ancestor_hash": "a46ef8a6c119f733",
+      "trainable_parameters": 1018986,
+      "initial_memory_count": 0,
+      "seed": 42,
+      "world_dynamics": "mvp-0.11"
+    },
+    "total_nutrition_gained": 0.9,
+    "total_engrams_written": 4,
+    "events": {
+      "scope": "Detailed synthetic trace retained in full local results",
+      "sha256": "04c6a6a0e09835c539122454578505960dfb389d6e3e5da3e9247fbcf0a320cf"
+    },
+    "causal_replays": {
+      "scope": "Detailed synthetic trace retained in full local results",
+      "sha256": "38b0eda12da723c6de7482dc658ab9adc32cac010aa0190047030e9caed42022"
+    }
+  },
+  "promotion_failures": [],
+  "all_non_motor_parameters_exact": true,
+  "speech_tensors_exact": true,
+  "trainable_parameter_count": 528390,
+  "interactions": {
+    "feeding_rate": 1.0,
+    "toy_push_rate": 1.0,
+    "touch_wait_rate": 1.0
+  },
+  "full_results_sha256": "57f6fe27fd5a3f9d9160138105f56c35664ed040e0d525dcf49381f2153334cb",
+  "full_results_local_path": "/var/tmp/mochlings-dialogue-20261010/motor-replay-smoke-20261011/results.json"
+}

@@ -112,13 +112,20 @@ class InformationLimitedTeacher:
         unknown_entities: List[PerceivedEntity] = []
 
         for ent in entities:
-            matching_mems = [m for m in mem_list if self._entity_matches_engram(ent, m)]
+            # Only an attempted consumption can establish nutritional usefulness.
+            # Neutral LOOK/APPROACH outcomes and out-of-range failures provide no
+            # evidence of edibility, even when they are the strongest memory.
+            matching_mems = [
+                m for m in mem_list
+                if self._entity_matches_engram(ent, m)
+                and m.content.action_verb.lower() == "eat"
+                and m.content.outcome_delta.get("status") in (None, "success", "rejected_not_edible")
+            ]
             if not matching_mems:
                 unknown_entities.append(ent)
                 continue
 
-            # Check outcome of past eat / approach actions
-            best_mem = max(matching_mems, key=lambda m: m.metadata.strength)
+            best_mem = max(matching_mems, key=lambda m: (m.metadata.strength, m.metadata.timestamp))
             delta_hunger = best_mem.content.outcome_delta.get("delta_hunger", 0.0)
             reward = best_mem.content.outcome_delta.get("reward", 0.0)
 

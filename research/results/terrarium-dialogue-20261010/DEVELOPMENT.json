@@ -1,0 +1,1193 @@
+{
+  "status": "complete; reserved conversation and care FAIL; no dialogue checkpoint promoted",
+  "runs": [
+    {
+      "run": "terrarium-dialogue-baseline-20261010",
+      "turn_rate": 0.0,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.0,
+        "greeting": 0.0,
+        "happened": 0.0,
+        "hungry": 0.0,
+        "need": 0.0,
+        "see": 0.0,
+        "sleepy": 0.0,
+        "state": 0.0,
+        "thanks": 0.0,
+        "tried": 0.0
+      },
+      "checkpoint_sha256": null,
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-query-20261010",
+      "turn_rate": 0.13333333333333333,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.0,
+        "greeting": 0.0,
+        "happened": 0.0,
+        "hungry": 0.0625,
+        "need": 0.0,
+        "see": 0.0,
+        "sleepy": 0.0,
+        "state": 0.625,
+        "thanks": 0.0,
+        "tried": 0.0
+      },
+      "checkpoint_sha256": "5956748435ae4c7f0e17482be649bcd22006a177bbe9341a57a8d2311e69ac04",
+      "note": "Original query scorer predates greeting alias correction; see handoff."
+    },
+    {
+      "run": "terrarium-dialogue-readout-20261010",
+      "turn_rate": 0.7583333333333333,
+      "episode_rate": 0.3333333333333333,
+      "by_kind": {
+        "clarify": 0.25,
+        "greeting": 1.0,
+        "happened": 0.375,
+        "hungry": 0.875,
+        "need": 1.0,
+        "see": 0.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 0.0,
+        "tried": 1.0
+      },
+      "checkpoint_sha256": "70cbfc39b30fbd04ee70431459bcdfe821ff9a2c72c30923000a7195e1877fa8",
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v2-20261010",
+      "turn_rate": 0.7666666666666667,
+      "episode_rate": 0.20833333333333334,
+      "by_kind": {
+        "clarify": 0.875,
+        "greeting": 1.0,
+        "happened": 0.75,
+        "hungry": 0.4375,
+        "need": 1.0,
+        "see": 0.0,
+        "sleepy": 0.5,
+        "state": 1.0,
+        "thanks": 0.625,
+        "tried": 0.875
+      },
+      "checkpoint_sha256": "4ed1ce16b354f27664fce5309eb6a6653da118e3141864dcbb74b17402b33547",
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v3-20261010",
+      "turn_rate": 0.4583333333333333,
+      "episode_rate": 0.08333333333333333,
+      "by_kind": {
+        "clarify": 0.5,
+        "greeting": 0.3333333333333333,
+        "happened": 0.75,
+        "hungry": 0.375,
+        "need": 0.625,
+        "see": 0.375,
+        "sleepy": 0.375,
+        "state": 0.4166666666666667,
+        "thanks": 0.375,
+        "tried": 0.875
+      },
+      "checkpoint_sha256": "c60d7828b121d951fd4ccd502f7a412e73787d15559b9c8b0853780cedeb2bda",
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v4-20261010",
+      "turn_rate": 0.5166666666666667,
+      "episode_rate": 0.16666666666666666,
+      "by_kind": {
+        "clarify": 0.25,
+        "greeting": 0.625,
+        "happened": 0.875,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.3333333333333333,
+        "state": 0.47368421052631576,
+        "thanks": 0.375,
+        "tried": 0.75,
+        "why": 0.375
+      },
+      "checkpoint_sha256": "644868ad701939c3b2d2975a4cf0bf42f42239b4a51d6c5c0b58d180aa5cbf4e",
+      "note": ""
+    },
+    {
+      "run": "terrarium-dialogue-readout-v5b-20261010",
+      "turn_rate": 0.6333333333333333,
+      "episode_rate": 0.20833333333333334,
+      "by_kind": {
+        "clarify": 0.5,
+        "greeting": 0.9166666666666666,
+        "happened": 1.0,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.16666666666666666,
+        "state": 0.631578947368421,
+        "thanks": 0.375,
+        "tried": 1.0,
+        "why": 0.375
+      },
+      "mean_turn_seconds": 0.2140871192018191,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "checkpoint_sha256": "192883e364250c9020fe507c86ee53428dc296bee1b54880a2f0fc5dad0b2eda"
+    },
+    {
+      "run": "terrarium-dialogue-readout-v6-20261010",
+      "turn_rate": 0.4166666666666667,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.125,
+        "greeting": 1.0,
+        "happened": 0.375,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 0.125,
+        "sleepy": 0.3333333333333333,
+        "state": 0.42105263157894735,
+        "thanks": 0.0,
+        "tried": 0.625,
+        "why": 0.125
+      },
+      "mean_turn_seconds": 0.1789034862886183,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "checkpoint_sha256": "062d3c3d24b832401c5d756773a96b517adc05abf6c6a490ec0e30a1a37e09de"
+    },
+    {
+      "run": "terrarium-dialogue-readout-v7-20261010",
+      "turn_rate": 0.7333333333333333,
+      "episode_rate": 0.375,
+      "by_kind": {
+        "clarify": 0.875,
+        "greeting": 0.8333333333333334,
+        "happened": 1.0,
+        "hungry": 0.7,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.3333333333333333,
+        "state": 0.7894736842105263,
+        "thanks": 0.5,
+        "tried": 1.0,
+        "why": 0.5
+      },
+      "mean_turn_seconds": 0.21438328546549504,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "checkpoint_sha256": "53cbe5c7651b1b7146bd0446449398d67d96351d45052796d4649011bcc87c5e"
+    },
+    {
+      "run": "terrarium-dialogue-attention-20261010",
+      "turn_rate": 0.7416666666666667,
+      "episode_rate": 0.4166666666666667,
+      "by_kind": {
+        "clarify": 0.875,
+        "greeting": 0.8333333333333334,
+        "happened": 1.0,
+        "hungry": 0.6,
+        "need": 0.4,
+        "see": 1.0,
+        "sleepy": 0.16666666666666666,
+        "state": 0.7894736842105263,
+        "thanks": 0.75,
+        "tried": 1.0,
+        "why": 0.5
+      },
+      "mean_turn_seconds": 0.21471501100653162,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "selected_step": "step-1600.pt",
+      "checkpoint_sha256": "90901348d6b26be21a8c71b06ddf7ae60894508ad6e9d81ce6d97216f37ef833"
+    },
+    {
+      "run": "terrarium-dialogue-context-20261010",
+      "turn_rate": 0.75,
+      "episode_rate": 0.4166666666666667,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 0.875,
+        "happened": 0.875,
+        "hungry": 0.5,
+        "need": 0.4,
+        "see": 1.0,
+        "sleepy": 0.16666666666666666,
+        "state": 0.8421052631578947,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.375
+      },
+      "mean_turn_seconds": 0.21226839383598417,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "selected_step": "step-1600.pt",
+      "checkpoint_sha256": "b82bdd8107b524931229557014e0f58587b4e46d11c33f89f1286755375aaa19"
+    },
+    {
+      "run": "terrarium-dialogue-utterance-20261010",
+      "turn_rate": 0.8833333333333333,
+      "episode_rate": 0.6666666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 0.9583333333333334,
+        "happened": 1.0,
+        "hungry": 0.9,
+        "need": 0.6,
+        "see": 1.0,
+        "sleepy": 0.6666666666666666,
+        "state": 0.8421052631578947,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.6875
+      },
+      "mean_turn_seconds": 0.21251640601161245,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "selected_step": "step-8000.pt",
+      "checkpoint_sha256": "2ad4b2e98dd06911ed328db7a8d3b079034b70f1916a6ce6257da3a036c770d2"
+    },
+    {
+      "run": "terrarium-dialogue-body-fit-20261010",
+      "turn_rate": 0.8833333333333333,
+      "episode_rate": 0.6666666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 0.9583333333333334,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 0.6,
+        "see": 1.0,
+        "sleepy": 0.6666666666666666,
+        "state": 0.7894736842105263,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.6875
+      },
+      "mean_turn_seconds": 0.26341221981371443,
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "2a913bbbc8bd8ed7043eeda21fc7d9c5ec03309638de6a01e5e145ee626ba32b"
+    },
+    {
+      "run": "terrarium-dialogue-paired-body-20261010",
+      "turn_rate": 0.9,
+      "episode_rate": 0.625,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 0.8333333333333334,
+        "state": 0.6842105263157895,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.6875
+      },
+      "mean_turn_seconds": 0.795481275425603,
+      "selected_step": "step-6000.pt",
+      "checkpoint_sha256": "9b184bf51d277966af315fba8245e20a9e7b39f8ec36e4430d91d5cdfe9a0c0f",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true
+    },
+    {
+      "run": "terrarium-dialogue-paired-focus-20261010",
+      "turn_rate": 0.8416666666666667,
+      "episode_rate": 0.4583333333333333,
+      "by_kind": {
+        "clarify": 0.875,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 0.8,
+        "see": 1.0,
+        "sleepy": 0.8333333333333334,
+        "state": 0.5789473684210527,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.5
+      },
+      "mean_turn_seconds": 0.21997078585360821,
+      "selected_step": "step-2000.pt",
+      "checkpoint_sha256": "9db212f06386c95ea92105d3dae1d7959dbe483f4b99a5e408749e3e2dd87008",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true
+    },
+    {
+      "run": "terrarium-dialogue-paired-factorial-20261010",
+      "turn_rate": 0.9166666666666666,
+      "episode_rate": 0.75,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 0.8,
+        "see": 1.0,
+        "sleepy": 0.8333333333333334,
+        "state": 0.7894736842105263,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.75
+      },
+      "mean_turn_seconds": 0.22957781300647184,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "15c290e7c049b75083347ad2e94a50592ba5a373a26161f9643ad40f67a8e867",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true
+    },
+    {
+      "run": "terrarium-dialogue-own-history-20261011",
+      "turn_rate": 0.9416666666666667,
+      "episode_rate": 0.7083333333333334,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 0.7894736842105263,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.8125
+      },
+      "mean_turn_seconds": 0.4473458776754948,
+      "selected_step": "step-2000.pt",
+      "checkpoint_sha256": "852645a784d356652889908e9dac478836b9b36dbe7d75f6e374126d140f767b",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true
+    },
+    {
+      "turn_rate": 0.95,
+      "episode_rate": 0.75,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 0.8421052631578947,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.8125
+      },
+      "mean_turn_seconds": 0.38920870795845985,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "6933a3393a7453f6d4b4ae2e14582cdca1e7cedbdae6cedf94d6af1c1d73b561",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "run": "terrarium-dialogue-care-features-20261011"
+    },
+    {
+      "turn_rate": 0.9833333333333333,
+      "episode_rate": 0.9166666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 0.875
+      },
+      "mean_turn_seconds": 0.2771036230066481,
+      "selected_step": "step-4000.pt",
+      "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+      "all_non_speech_parameters_exact": true,
+      "plain_language_exact": true,
+      "run": "terrarium-dialogue-care-categories-20261011"
+    }
+  ],
+  "reserved_seeds": [
+    16000,
+    16047
+  ],
+  "reserved_evaluated": false,
+  "tests": {
+    "passed": 343,
+    "xfailed": 4,
+    "seconds": 90.63
+  },
+  "stage_a_frozen_files_verified": 45,
+  "v5b-first-question": {
+    "overall": {
+      "turn_rate": 0.9291666666666667,
+      "episode_rate": 0.9291666666666667,
+      "by_kind": {
+        "clarify": 0.75,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 0.7,
+        "need": 0.4,
+        "see": 1.0,
+        "sleepy": 0.3333333333333333,
+        "state": 0.7368421052631579,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 1.0
+      },
+      "mean_turn_seconds": 0.1752071270699768
+    },
+    "counts": {
+      "clarify": {
+        "correct": 6,
+        "total": 8
+      },
+      "greeting": {
+        "correct": 144,
+        "total": 144
+      },
+      "happened": {
+        "correct": 8,
+        "total": 8
+      },
+      "hungry": {
+        "correct": 7,
+        "total": 10
+      },
+      "need": {
+        "correct": 2,
+        "total": 5
+      },
+      "see": {
+        "correct": 8,
+        "total": 8
+      },
+      "sleepy": {
+        "correct": 2,
+        "total": 6
+      },
+      "state": {
+        "correct": 14,
+        "total": 19
+      },
+      "thanks": {
+        "correct": 8,
+        "total": 8
+      },
+      "tried": {
+        "correct": 8,
+        "total": 8
+      },
+      "why": {
+        "correct": 16,
+        "total": 16
+      }
+    }
+  },
+  "v5b-warm-greeting": {
+    "overall": {
+      "turn_rate": 0.6319444444444444,
+      "episode_rate": 0.0,
+      "by_kind": {
+        "clarify": 0.5,
+        "greeting": 0.9166666666666666,
+        "happened": 1.0,
+        "hungry": 0.3,
+        "need": 0.2,
+        "see": 1.0,
+        "sleepy": 0.16666666666666666,
+        "state": 0.631578947368421,
+        "thanks": 0.375,
+        "tried": 1.0,
+        "warm_greeting": 0.625,
+        "why": 0.375
+      },
+      "mean_turn_seconds": 0.3196899455474017
+    },
+    "counts": {
+      "clarify": {
+        "correct": 4,
+        "total": 8
+      },
+      "greeting": {
+        "correct": 22,
+        "total": 24
+      },
+      "happened": {
+        "correct": 8,
+        "total": 8
+      },
+      "hungry": {
+        "correct": 3,
+        "total": 10
+      },
+      "need": {
+        "correct": 1,
+        "total": 5
+      },
+      "see": {
+        "correct": 8,
+        "total": 8
+      },
+      "sleepy": {
+        "correct": 1,
+        "total": 6
+      },
+      "state": {
+        "correct": 12,
+        "total": 19
+      },
+      "thanks": {
+        "correct": 3,
+        "total": 8
+      },
+      "tried": {
+        "correct": 8,
+        "total": 8
+      },
+      "warm_greeting": {
+        "correct": 15,
+        "total": 24
+      },
+      "why": {
+        "correct": 6,
+        "total": 16
+      }
+    }
+  },
+  "v5b_training_fit": {
+    "whole_teacher_forced_response": {
+      "all": {
+        "correct": 10437,
+        "total": 11854
+      },
+      "other": {
+        "correct": 4247,
+        "total": 4409
+      },
+      "greeting": {
+        "correct": 1428,
+        "total": 1431
+      },
+      "body": {
+        "correct": 1867,
+        "total": 2485
+      },
+      "binary_body": {
+        "correct": 1772,
+        "total": 2315
+      },
+      "why": {
+        "correct": 1123,
+        "total": 1214
+      }
+    },
+    "token_accuracy": 0.973292350769043,
+    "note": "Teacher-forced positions; not free-running exchanges or generalization."
+  },
+  "utterance_training_fit": {
+    "whole_teacher_forced_response": {
+      "all": {
+        "correct": 11213,
+        "total": 11854
+      },
+      "other": {
+        "correct": 4409,
+        "total": 4409
+      },
+      "greeting": {
+        "correct": 1431,
+        "total": 1431
+      },
+      "body": {
+        "correct": 2124,
+        "total": 2485
+      },
+      "binary_body": {
+        "correct": 2036,
+        "total": 2315
+      },
+      "why": {
+        "correct": 1213,
+        "total": 1214
+      }
+    },
+    "token_accuracy": 0.9881278872489929,
+    "note": "Teacher-forced positions; not free-running exchanges or generalization."
+  },
+  "utterance_warm_greeting": {
+    "turn_rate": 0.8958333333333334,
+    "episode_rate": 0.6666666666666666,
+    "by_kind": {
+      "clarify": 1.0,
+      "greeting": 0.9583333333333334,
+      "happened": 1.0,
+      "hungry": 0.9,
+      "need": 0.6,
+      "see": 1.0,
+      "sleepy": 0.6666666666666666,
+      "state": 0.8421052631578947,
+      "thanks": 1.0,
+      "tried": 1.0,
+      "warm_greeting": 0.9583333333333334,
+      "why": 0.6875
+    },
+    "mean_turn_seconds": 0.21861210962136587
+  },
+  "utterance_first_question": {
+    "turn_rate": 0.9666666666666667,
+    "episode_rate": 0.9666666666666667,
+    "by_kind": {
+      "clarify": 1.0,
+      "greeting": 1.0,
+      "happened": 1.0,
+      "hungry": 0.9,
+      "need": 0.6,
+      "see": 1.0,
+      "sleepy": 0.6666666666666666,
+      "state": 0.8421052631578947,
+      "thanks": 1.0,
+      "tried": 1.0,
+      "why": 1.0
+    },
+    "mean_turn_seconds": 0.1573912820002685
+  },
+  "paired_body_fit": {
+    "before": {
+      "all": {
+        "correct": 11882,
+        "total": 12878
+      },
+      "hungry": {
+        "correct": 1335,
+        "total": 1507
+      },
+      "sleepy": {
+        "correct": 1044,
+        "total": 1320
+      },
+      "state": {
+        "correct": 1360,
+        "total": 1683
+      },
+      "need": {
+        "correct": 1090,
+        "total": 1314
+      },
+      "thanks": {
+        "correct": 217,
+        "total": 217
+      },
+      "greeting": {
+        "correct": 1431,
+        "total": 1431
+      },
+      "see": {
+        "correct": 1938,
+        "total": 1938
+      },
+      "why": {
+        "correct": 1213,
+        "total": 1214
+      },
+      "clarify": {
+        "correct": 220,
+        "total": 220
+      },
+      "tried": {
+        "correct": 1020,
+        "total": 1020
+      },
+      "happened": {
+        "correct": 1014,
+        "total": 1014
+      }
+    },
+    "after": {
+      "all": {
+        "correct": 12452,
+        "total": 12878
+      },
+      "hungry": {
+        "correct": 1463,
+        "total": 1507
+      },
+      "sleepy": {
+        "correct": 1168,
+        "total": 1320
+      },
+      "state": {
+        "correct": 1538,
+        "total": 1683
+      },
+      "need": {
+        "correct": 1234,
+        "total": 1314
+      },
+      "thanks": {
+        "correct": 217,
+        "total": 217
+      },
+      "greeting": {
+        "correct": 1431,
+        "total": 1431
+      },
+      "see": {
+        "correct": 1938,
+        "total": 1938
+      },
+      "why": {
+        "correct": 1209,
+        "total": 1214
+      },
+      "clarify": {
+        "correct": 220,
+        "total": 220
+      },
+      "tried": {
+        "correct": 1020,
+        "total": 1020
+      },
+      "happened": {
+        "correct": 1014,
+        "total": 1014
+      }
+    }
+  },
+  "paired_focus_fit": {
+    "all": {
+      "correct": 12248,
+      "total": 12878
+    },
+    "hungry": {
+      "correct": 1469,
+      "total": 1507
+    },
+    "sleepy": {
+      "correct": 1114,
+      "total": 1320
+    },
+    "state": {
+      "correct": 1452,
+      "total": 1683
+    },
+    "need": {
+      "correct": 1169,
+      "total": 1314
+    },
+    "thanks": {
+      "correct": 217,
+      "total": 217
+    },
+    "greeting": {
+      "correct": 1431,
+      "total": 1431
+    },
+    "see": {
+      "correct": 1938,
+      "total": 1938
+    },
+    "why": {
+      "correct": 1205,
+      "total": 1214
+    },
+    "clarify": {
+      "correct": 220,
+      "total": 220
+    },
+    "tried": {
+      "correct": 1019,
+      "total": 1020
+    },
+    "happened": {
+      "correct": 1014,
+      "total": 1014
+    }
+  },
+  "paired_factorial_fit": {
+    "all": {
+      "correct": 14089,
+      "total": 14414
+    },
+    "hungry": {
+      "correct": 1740,
+      "total": 1763
+    },
+    "sleepy": {
+      "correct": 1453,
+      "total": 1576
+    },
+    "state": {
+      "correct": 2091,
+      "total": 2195
+    },
+    "need": {
+      "correct": 1754,
+      "total": 1826
+    },
+    "thanks": {
+      "correct": 217,
+      "total": 217
+    },
+    "greeting": {
+      "correct": 1431,
+      "total": 1431
+    },
+    "see": {
+      "correct": 1938,
+      "total": 1938
+    },
+    "why": {
+      "correct": 1211,
+      "total": 1214
+    },
+    "clarify": {
+      "correct": 220,
+      "total": 220
+    },
+    "tried": {
+      "correct": 1020,
+      "total": 1020
+    },
+    "happened": {
+      "correct": 1014,
+      "total": 1014
+    }
+  },
+  "factorial_first_question": {
+    "turn_rate": 0.9958333333333333,
+    "episode_rate": 0.9958333333333333,
+    "by_kind": {
+      "clarify": 1.0,
+      "greeting": 1.0,
+      "happened": 1.0,
+      "hungry": 1.0,
+      "need": 1.0,
+      "see": 1.0,
+      "sleepy": 0.8333333333333334,
+      "state": 1.0,
+      "thanks": 1.0,
+      "tried": 1.0,
+      "why": 1.0
+    },
+    "mean_turn_seconds": 0.16846091026091017
+  },
+  "care_body_classifier_diagnostic": {
+    "source": "installed care classifier; numerical-only, no generated dialogue",
+    "correct": 19,
+    "total": 19,
+    "predictions": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      2,
+      2
+    ],
+    "targets": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      2,
+      2
+    ]
+  },
+  "own_history_fit": {
+    "all": {
+      "correct": 14363,
+      "total": 14734
+    },
+    "hungry": {
+      "correct": 1769,
+      "total": 1797
+    },
+    "sleepy": {
+      "correct": 1481,
+      "total": 1590
+    },
+    "state": {
+      "correct": 2126,
+      "total": 2247
+    },
+    "need": {
+      "correct": 1739,
+      "total": 1834
+    },
+    "thanks": {
+      "correct": 239,
+      "total": 239
+    },
+    "greeting": {
+      "correct": 1495,
+      "total": 1495
+    },
+    "see": {
+      "correct": 1957,
+      "total": 1958
+    },
+    "why": {
+      "correct": 1241,
+      "total": 1258
+    },
+    "clarify": {
+      "correct": 242,
+      "total": 242
+    },
+    "tried": {
+      "correct": 1040,
+      "total": 1040
+    },
+    "happened": {
+      "correct": 1034,
+      "total": 1034
+    }
+  },
+  "categorical_controls": {
+    "categories-first-question": {
+      "turn_rate": 1.0,
+      "episode_rate": 1.0,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "why": 1.0
+      },
+      "mean_turn_seconds": 0.12409890120616182,
+      "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84"
+    },
+    "categories-warm-greeting": {
+      "turn_rate": 0.9861111111111112,
+      "episode_rate": 0.9166666666666666,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 1.0,
+        "hungry": 1.0,
+        "need": 1.0,
+        "see": 1.0,
+        "sleepy": 1.0,
+        "state": 1.0,
+        "thanks": 1.0,
+        "tried": 1.0,
+        "warm_greeting": 1.0,
+        "why": 0.875
+      },
+      "mean_turn_seconds": 0.3114995050677357,
+      "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84"
+    }
+  },
+  "cpu_suite": {
+    "passed": 344,
+    "xfailed": 4,
+    "seconds": 59.08
+  },
+  "reserved_validation": {
+    "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+    "results": {
+      "turn_rate": 0.8083333333333333,
+      "episode_rate": 0.375,
+      "by_kind": {
+        "clarify": 1.0,
+        "greeting": 1.0,
+        "happened": 0.6875,
+        "hungry": 0.7777777777777778,
+        "need": 0.8333333333333334,
+        "see": 0.75,
+        "sleepy": 0.7142857142857143,
+        "state": 0.8,
+        "thanks": 1.0,
+        "tried": 0.9375,
+        "why": 0.40625
+      },
+      "mean_turn_seconds": 0.44543589416037627
+    },
+    "counts": {
+      "clarify": {
+        "correct": 16,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 11,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 21,
+        "total": 27
+      },
+      "need": {
+        "correct": 5,
+        "total": 6
+      },
+      "see": {
+        "correct": 12,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 5,
+        "total": 7
+      },
+      "state": {
+        "correct": 32,
+        "total": 40
+      },
+      "thanks": {
+        "correct": 16,
+        "total": 16
+      },
+      "tried": {
+        "correct": 15,
+        "total": 16
+      },
+      "why": {
+        "correct": 13,
+        "total": 32
+      }
+    },
+    "turns_correct": 194,
+    "turns_total": 240,
+    "episodes_correct": 18,
+    "episodes_total": 48,
+    "verdict": "FAIL; no promotion; this reserved set must not be retuned or used to select another checkpoint"
+  },
+  "care_baseline_control": {
+    "checkpoint_sha256": "fabd48124a18aa1883ea335fbe228a6d0f16c875a47fef297efde20b651dd017",
+    "habitat_profile": "layered_habitat",
+    "metrics": {
+      "feeding_rate": 1.0,
+      "toy_push_rate": 0.9444444444444444,
+      "touch_wait_rate": 1.0
+    },
+    "failures": []
+  },
+  "invalid_control": "categories-care-baseline-interactions.json used flat_debug; excluded from comparisons",
+  "care_validation": {
+    "checkpoint_sha256": "45574dd8746715d7fe7777e902076a70be74cde4c0d0491c90844c1469e13e84",
+    "failures": [
+      "toy_push_rate",
+      "continuous care seed 11403"
+    ],
+    "core_rates": {
+      "False": 1.0,
+      "True": 1.0
+    },
+    "care_only": true,
+    "interaction_metrics": {
+      "feeding_rate": 1.0,
+      "toy_push_rate": 0.6666666666666666,
+      "touch_wait_rate": 1.0
+    },
+    "speech_rates": {},
+    "continuous": [
+      {
+        "seed": 11401,
+        "offered": 11,
+        "meals": 11,
+        "pending": null,
+        "minimum_energy": 0.397,
+        "maximum_hunger": 0.772,
+        "actions": {
+          "approach": 20,
+          "look": 541,
+          "eat": 11,
+          "push": 14,
+          "wait": 14
+        }
+      },
+      {
+        "seed": 11402,
+        "offered": 11,
+        "meals": 11,
+        "pending": null,
+        "minimum_energy": 0.397,
+        "maximum_hunger": 0.772,
+        "actions": {
+          "approach": 20,
+          "look": 541,
+          "eat": 11,
+          "push": 14,
+          "wait": 14
+        }
+      },
+      {
+        "seed": 11403,
+        "offered": 9,
+        "meals": 8,
+        "pending": "food_spawn_9",
+        "minimum_energy": 0.0,
+        "maximum_hunger": 1.0,
+        "actions": {
+          "approach": 20,
+          "look": 501,
+          "eat": 54,
+          "push": 11,
+          "wait": 14
+        }
+      },
+      {
+        "seed": 11404,
+        "offered": 11,
+        "meals": 11,
+        "pending": null,
+        "minimum_energy": 0.397,
+        "maximum_hunger": 0.772,
+        "actions": {
+          "approach": 20,
+          "look": 541,
+          "eat": 11,
+          "push": 14,
+          "wait": 14
+        }
+      }
+    ]
+  },
+  "godot_validation": {
+    "passed": true,
+    "in_engine_cases": 10,
+    "framing_passed": true,
+    "speech_scope": "nonempty reply only"
+  }
+}

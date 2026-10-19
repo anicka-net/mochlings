@@ -1,0 +1,30 @@
+{
+  "stage": "prepare",
+  "selection_reconstructed": true,
+  "source_unique_rows": 248,
+  "paired_rows_reconstructed": true,
+  "retention": {
+    "rehearsal": {
+      "correct": 7914,
+      "protected_tokens": 37139
+    },
+    "contrast": {
+      "correct": 8554,
+      "protected_tokens": 38001
+    },
+    "prior": {
+      "correct": 497,
+      "protected_tokens": 2575
+    },
+    "why": {
+      "correct": 506,
+      "protected_tokens": 2524
+    }
+  },
+  "protected_tokens": 80239,
+  "original_mask_subset": true,
+  "outside_max_and_lse_verified": true,
+  "exposure_and_reply_weights_verified": true,
+  "arms": {},
+  "all_added_cache_tensors_replayed_exact": true
+}

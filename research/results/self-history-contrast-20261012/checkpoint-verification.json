@@ -1,0 +1,102 @@
+{
+  "gold": {
+    "checkpoint_sha256": "6d3c6d8f2b2a574391c804e95cf0c6956144078bfa5d781635e499e6314253cb",
+    "serialized_replay_exact": true,
+    "serialized_replay_turns": 15,
+    "preserved_tensor_count": 54,
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "batch_start": 1320,
+        "history_token_lengths": [
+          50,
+          67,
+          52,
+          69,
+          30,
+          49,
+          48,
+          67,
+          85,
+          65,
+          48,
+          48
+        ],
+        "live_loss": 0.0010993507457897067,
+        "cached_loss": 0.0010993540054187179,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "gold": {
+        "batch_start": 2724,
+        "history_token_lengths": [
+          94,
+          94,
+          93,
+          97,
+          96,
+          108,
+          111,
+          115,
+          113,
+          113,
+          114,
+          114
+        ],
+        "live_loss": 0.00033544664620421827,
+        "cached_loss": 0.00033544664620421827,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    }
+  },
+  "own": {
+    "checkpoint_sha256": "62387f881271ddf45d7cf3c2284d95d1a18e48bbb0fb3513a0e9655d81d461d4",
+    "serialized_replay_exact": true,
+    "serialized_replay_turns": 15,
+    "preserved_tensor_count": 54,
+    "nonempty_cache_gradient_checks": {
+      "rehearsal": {
+        "batch_start": 1320,
+        "history_token_lengths": [
+          50,
+          67,
+          52,
+          69,
+          30,
+          49,
+          48,
+          67,
+          85,
+          65,
+          48,
+          48
+        ],
+        "live_loss": 0.001255048788152635,
+        "cached_loss": 0.0012550486717373133,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      },
+      "own": {
+        "batch_start": 2724,
+        "history_token_lengths": [
+          94,
+          94,
+          93,
+          97,
+          96,
+          108,
+          111,
+          115,
+          113,
+          113,
+          114,
+          114
+        ],
+        "live_loss": 0.00025896498118527234,
+        "cached_loss": 0.00025896274019032717,
+        "gradient_tensor_count": 8,
+        "loss_and_gradients_match": true
+      }
+    }
+  }
+}

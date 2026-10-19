@@ -1,0 +1,50 @@
+{
+  "all": {
+    "correct": 22589,
+    "total": 22649
+  },
+  "hungry": {
+    "correct": 1990,
+    "total": 2000
+  },
+  "sleepy": {
+    "correct": 1695,
+    "total": 1695
+  },
+  "state": {
+    "correct": 3574,
+    "total": 3588
+  },
+  "need": {
+    "correct": 1999,
+    "total": 2003
+  },
+  "thanks": {
+    "correct": 1395,
+    "total": 1396
+  },
+  "greeting": {
+    "correct": 3334,
+    "total": 3334
+  },
+  "see": {
+    "correct": 2986,
+    "total": 2986
+  },
+  "why": {
+    "correct": 1857,
+    "total": 1878
+  },
+  "clarify": {
+    "correct": 327,
+    "total": 327
+  },
+  "tried": {
+    "correct": 1722,
+    "total": 1724
+  },
+  "happened": {
+    "correct": 1710,
+    "total": 1718
+  }
+}

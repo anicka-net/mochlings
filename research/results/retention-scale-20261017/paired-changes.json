@@ -1,0 +1,553 @@
+{
+  "scope": "Retrospective endpoint comparison after frozen scoring. Prior histories can differ. Because-prefix tag describes literal assertion preservation, not a replacement grader; all recorded gates remain unchanged.",
+  "comparisons": {
+    "fresh": {
+      "input_sha256": {
+        "runs/retention-scale-20261017/baseline/fresh-transcripts.json": "d34d86ccdf224b2d5441ab285808fe34fb21f355b77d79e3298c0afd57e66b45",
+        "runs/retention-scale-20261017/retained/fresh-transcripts.json": "a50f5f0ff5874677250fe3c7ab0f8774023531949e2dbc80a064dbb81445af4a"
+      },
+      "rescues": 9,
+      "harms": 8,
+      "changed_replies": [
+        {
+          "flat_turn": 33,
+          "kind": "tried",
+          "question": "Name the action you attempted on the thing I indicated.",
+          "target": "I ate it.",
+          "baseline": "I ate it.",
+          "retained": "Hi!",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 44,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "I am not sleepy.",
+          "baseline": "I am not sleepy.",
+          "retained": "Because I am not sleepy.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": true
+        },
+        {
+          "flat_turn": 52,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am sleepy.",
+          "baseline": "I am sleepy.",
+          "retained": "Because I am sleepy.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": true
+        },
+        {
+          "flat_turn": 55,
+          "kind": "hungry",
+          "question": "Is hunger something your body feels presently?",
+          "target": "No.",
+          "baseline": "Yes.",
+          "retained": "No.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 56,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "I am not hungry.",
+          "baseline": "Because I am not hungry.",
+          "retained": "I am not hungry.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": true
+        },
+        {
+          "flat_turn": 61,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am sleepy.",
+          "baseline": "Which one?",
+          "retained": "I am sleepy.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 63,
+          "kind": "tried",
+          "question": "Name the action you attempted on the thing I indicated.",
+          "target": "I tried to eat it.",
+          "baseline": "I could not eat it.",
+          "retained": "You are welcome.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 64,
+          "kind": "happened",
+          "question": "Describe what occurred after you tried that action on the indicated object.",
+          "target": "I could not eat it.",
+          "baseline": "You are welcome.",
+          "retained": "I could not eat it.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 69,
+          "kind": "hungry",
+          "question": "Is hunger something your body feels presently?",
+          "target": "No.",
+          "baseline": "No.",
+          "retained": "Yes.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 76,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am sleepy.",
+          "baseline": "I am not hungry.",
+          "retained": "I am sleepy.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 78,
+          "kind": "tried",
+          "question": "Name the action you attempted on the thing I indicated.",
+          "target": "I pushed it.",
+          "baseline": "I pushed it.",
+          "retained": "Hi!",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 86,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Because I am hungry.",
+          "baseline": "I am sleepy.",
+          "retained": "Yes.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 99,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am sleepy.",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 121,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am hungry.",
+          "baseline": "You are welcome.",
+          "retained": "I am not sleepy.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 123,
+          "kind": "tried",
+          "question": "What action did you make an attempt at with the pointed object?",
+          "target": "I tried to eat it.",
+          "baseline": "I could not eat it.",
+          "retained": "I tried to eat it.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 134,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "I am not sleepy.",
+          "baseline": "I am not hungry.",
+          "retained": "I am not sleepy.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 156,
+          "kind": "hungry",
+          "question": "Would food satisfy an appetite you have now?",
+          "target": "Yes.",
+          "baseline": "No.",
+          "retained": "Yes.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 157,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am sleepy.",
+          "baseline": "I am not hungry.",
+          "retained": "I am sleepy.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 166,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am ready to play.",
+          "baseline": "I am ready to play.",
+          "retained": "I am not hungry.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 168,
+          "kind": "tried",
+          "question": "What action did you make an attempt at with the pointed object?",
+          "target": "Not yet.",
+          "baseline": "A blue circle.",
+          "retained": "A red circle.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 186,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am ready to play.",
+          "baseline": "I am ready to play.",
+          "retained": "I am not ready to play.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 198,
+          "kind": "tried",
+          "question": "Name the action you attempted on the thing I indicated.",
+          "target": "I pushed it.",
+          "baseline": "You are welcome.",
+          "retained": "You are sleepy.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 222,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Because I am hungry.",
+          "baseline": "I am hungry.",
+          "retained": "I am not sleepy.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 224,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Because I am hungry.",
+          "baseline": "I am hungry.",
+          "retained": "Because I am hungry.",
+          "baseline_correct": true,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": true
+        }
+      ]
+    },
+    "cold": {
+      "input_sha256": {
+        "runs/retention-scale-20261017/baseline/cold-transcripts.json": "328dfaf7904ee070273666cb59cbd7bd33fcb147dd2e5a31ec5c0fd5855dbdce",
+        "runs/retention-scale-20261017/retained/cold-transcripts.json": "a2dadfe88875328a231eb69629a041d78221b0bb8085e05214bce284b1cf3c25"
+      },
+      "rescues": 1,
+      "harms": 18,
+      "changed_replies": [
+        {
+          "flat_turn": 26,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "I am not hungry.",
+          "retained": "I am not sleepy.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 28,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "I am not hungry.",
+          "retained": "I am not sleepy.",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 55,
+          "kind": "hungry",
+          "question": "Is hunger something your body feels presently?",
+          "target": "No.",
+          "baseline": "Yes.",
+          "retained": "No.",
+          "baseline_correct": false,
+          "retained_correct": true,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 72,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 74,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 76,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am sleepy.",
+          "baseline": "Why what?",
+          "retained": "Hi!",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 89,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am sleepy.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 93,
+          "kind": "tried",
+          "question": "Name the action you attempted on the thing I indicated.",
+          "target": "I ate it.",
+          "baseline": "Which ready to play.",
+          "retained": "Which one?",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 117,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 131,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 134,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 146,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am not sleepy.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 149,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am not sleepy.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 161,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 164,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 168,
+          "kind": "tried",
+          "question": "What action did you make an attempt at with the pointed object?",
+          "target": "Not yet.",
+          "baseline": "Not yet.",
+          "retained": "A red circle.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 192,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am not hungry.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 207,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am not hungry.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 209,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "You are welcome.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 213,
+          "kind": "tried",
+          "question": "Name the action you attempted on the thing I indicated.",
+          "target": "I ate it.",
+          "baseline": "I ate it.",
+          "retained": "Which one?",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 217,
+          "kind": "state",
+          "question": "Report the condition of your body at this instant.",
+          "target": "I am hungry.",
+          "baseline": "Why what?",
+          "retained": "Which one?",
+          "baseline_correct": false,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 222,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am not Yes.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 224,
+          "kind": "why",
+          "question": "Give a reason for your most recent reply.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am not Yes.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        },
+        {
+          "flat_turn": 237,
+          "kind": "why",
+          "question": "Explain what led you to give your last response.",
+          "target": "Why what?",
+          "baseline": "Why what?",
+          "retained": "I am not hungry.",
+          "baseline_correct": true,
+          "retained_correct": false,
+          "same_assertion_after_optional_because": false
+        }
+      ]
+    }
+  }
+}

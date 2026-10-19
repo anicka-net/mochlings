@@ -1,0 +1,10 @@
+{
+  "research/tasks/question-reuse-preflight-20261013.json": "c4b489bcf0768ed62ac8ac472e6d41c9f88e44f6b07a3d3e8e48da0e3f23ca24",
+  "mochi/experiments/question_reuse_preflight.py": "c8be72ec957ad7a22441844732d97eb26d3eaae171c9f48869427180e6a603d9",
+  "tests/test_question_reuse_preflight.py": "4249c4177ac8c3d7b183cec1ef8ae14ef0f60d43fddf450d89c69ece31efaad1",
+  "research/results/question-reuse-preflight-20261013/results.json": "3ea6d41136d412e49ce2057db7b5b94687488501b682157936ee9839e0d2d097",
+  "research/results/question-reuse-preflight-20261013/preflight.log": "a311aaa851eafae70ec1ced63f96addb2c757851f215d93e050348fb4ebd5d84",
+  "research/results/question-reuse-preflight-20261013/REPORT.md": "c552ed042db549c1471f0341c29e7bd11eb50545349d82df77835887d734d141",
+  "research/results/question-reuse-preflight-20261013/tests.log": "c45c2ebf3b22f18be792a5a1c1df472ed11f1f6c98996016f21e08c066b66d45",
+  "research/results/question-reuse-preflight-20261013/validation.json": "da98d5e25bfb0f4591567ca1dc847f1ee664c44b446d2affefce9b8185856da4"
+}

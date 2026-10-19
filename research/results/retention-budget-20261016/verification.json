@@ -1,0 +1,386 @@
+{
+  "protected_mask_and_baseline_gold_exact": true,
+  "protected_tokens": 75122,
+  "data_reuse_sha_exact": true,
+  "slack_followup": false,
+  "exact_margin_followup": true,
+  "optimizer_precision_followup": true,
+  "larger_budget_followup": true,
+  "all_outside_maxima_and_normalizers_recomputed": false,
+  "outside_max_reused_from_verified_sha256": true,
+  "warmstart_uniform_bias_and_original_anchor_verified": true,
+  "arms": {
+    "unconstrained": {
+      "candidate_sha256": "15ddfe9841d871b3772bccf9fce70057c4f35f60589332556c92c0a8c0674a5e",
+      "frozen_131_tensors_exact": true,
+      "protected_payload_tensors": 54,
+      "raw_language_losses_exact": 28,
+      "motor_cases_exact": 24,
+      "serialized_FP64_to_FP32_head_exact": true,
+      "iterations": 300,
+      "closure_calls": 324,
+      "initial_objective": {
+        "base": 0.020731895861419405,
+        "decision_penalty": 0.0002468392939627499,
+        "total": 0.020731895861419405,
+        "bank_penalty": 0.0002468392939627499,
+        "outside_penalty": 0.0,
+        "minimum_protected_bank_gap": 0.004288879926537703,
+        "minimum_protected_full_gap": 0.004288879926537703,
+        "gold_correction_decrease_tokens": 0
+      },
+      "final_objective": {
+        "base": 0.004008455276560856,
+        "decision_penalty": 110.51059978485344,
+        "total": 0.004008455276560856,
+        "bank_penalty": 110.51059978485344,
+        "outside_penalty": 0.0,
+        "minimum_protected_bank_gap": -5.640147590694365,
+        "minimum_protected_full_gap": -5.640147590694365,
+        "gold_correction_decrease_tokens": 24445
+      },
+      "gradient_diagnostic": {
+        "final_objective_gradient_inf_norm": 1.8131504395475271e-06,
+        "optimizer_gradient_tolerance": 1e-07,
+        "optimizer_change_tolerance": 1e-10
+      },
+      "budget_trace_prefix_check": null,
+      "independently_recounted_fits": {
+        "rehearsal": {
+          "all": {
+            "correct": 7911,
+            "total": 7915
+          },
+          "hungry": {
+            "correct": 203,
+            "total": 203
+          },
+          "why": {
+            "correct": 616,
+            "total": 620
+          },
+          "sleepy": {
+            "correct": 105,
+            "total": 105
+          },
+          "greeting": {
+            "correct": 1839,
+            "total": 1839
+          },
+          "state": {
+            "correct": 1341,
+            "total": 1341
+          },
+          "see": {
+            "correct": 1028,
+            "total": 1028
+          },
+          "tried": {
+            "correct": 684,
+            "total": 684
+          },
+          "happened": {
+            "correct": 684,
+            "total": 684
+          },
+          "clarify": {
+            "correct": 85,
+            "total": 85
+          },
+          "thanks": {
+            "correct": 1157,
+            "total": 1157
+          },
+          "need": {
+            "correct": 169,
+            "total": 169
+          }
+        },
+        "contrast": {
+          "all": {
+            "correct": 8530,
+            "total": 8560
+          },
+          "greeting": {
+            "correct": 1207,
+            "total": 1207
+          },
+          "thanks": {
+            "correct": 1145,
+            "total": 1145
+          },
+          "state": {
+            "correct": 1140,
+            "total": 1145
+          },
+          "hungry": {
+            "correct": 1073,
+            "total": 1081
+          },
+          "sleepy": {
+            "correct": 1074,
+            "total": 1081
+          },
+          "need": {
+            "correct": 1145,
+            "total": 1145
+          },
+          "why": {
+            "correct": 837,
+            "total": 847
+          },
+          "clarify": {
+            "correct": 393,
+            "total": 393
+          },
+          "see": {
+            "correct": 108,
+            "total": 108
+          },
+          "tried": {
+            "correct": 204,
+            "total": 204
+          },
+          "happened": {
+            "correct": 204,
+            "total": 204
+          }
+        },
+        "added": {
+          "all": {
+            "correct": 507,
+            "total": 512
+          },
+          "hungry": {
+            "correct": 64,
+            "total": 64
+          },
+          "need": {
+            "correct": 64,
+            "total": 64
+          },
+          "sleepy": {
+            "correct": 63,
+            "total": 64
+          },
+          "state": {
+            "correct": 64,
+            "total": 64
+          },
+          "why": {
+            "correct": 252,
+            "total": 256
+          }
+        }
+      },
+      "lost_baseline_correct_rows": {
+        "rehearsal": [
+          1544,
+          2639,
+          2699
+        ],
+        "contrast": [
+          913,
+          1068,
+          1402,
+          1956,
+          2018,
+          2506,
+          2735,
+          3185,
+          3464,
+          3890,
+          4130,
+          4202,
+          4572,
+          5079,
+          5484,
+          5857,
+          6278,
+          6307,
+          6678,
+          7341,
+          8088,
+          8114,
+          8316,
+          8347
+        ]
+      },
+      "training_gate_recomputed": false
+    },
+    "retained": {
+      "candidate_sha256": "da4aac6a5318155bc4cdc3a8ac4c924e3ef81288c173683f1f163c022e95d4d1",
+      "frozen_131_tensors_exact": true,
+      "protected_payload_tensors": 54,
+      "raw_language_losses_exact": 28,
+      "motor_cases_exact": 24,
+      "serialized_FP64_to_FP32_head_exact": true,
+      "iterations": 300,
+      "closure_calls": 1600,
+      "initial_objective": {
+        "base": 0.020731895861419405,
+        "decision_penalty": 0.0002468392939627499,
+        "total": 0.26757118982416933,
+        "bank_penalty": 0.0002468392939627499,
+        "outside_penalty": 0.0,
+        "minimum_protected_bank_gap": 0.004288879926537703,
+        "minimum_protected_full_gap": 0.004288879926537703,
+        "gold_correction_decrease_tokens": 0
+      },
+      "final_objective": {
+        "base": 0.01484631491250626,
+        "decision_penalty": 5.438175049981001e-12,
+        "total": 0.014846320350681308,
+        "bank_penalty": 5.438175049981001e-12,
+        "outside_penalty": 0.0,
+        "minimum_protected_bank_gap": 0.01999767952571574,
+        "minimum_protected_full_gap": 0.01999767952571574,
+        "gold_correction_decrease_tokens": 895
+      },
+      "gradient_diagnostic": {
+        "final_objective_gradient_inf_norm": 0.005048537727685368,
+        "optimizer_gradient_tolerance": 1e-07,
+        "optimizer_change_tolerance": 1e-14
+      },
+      "budget_trace_prefix_check": {
+        "first_500_closure_losses_bit_exact": true,
+        "max_abs_difference": 0.0
+      },
+      "independently_recounted_fits": {
+        "rehearsal": {
+          "all": {
+            "correct": 7914,
+            "total": 7915
+          },
+          "hungry": {
+            "correct": 203,
+            "total": 203
+          },
+          "why": {
+            "correct": 619,
+            "total": 620
+          },
+          "sleepy": {
+            "correct": 105,
+            "total": 105
+          },
+          "greeting": {
+            "correct": 1839,
+            "total": 1839
+          },
+          "state": {
+            "correct": 1341,
+            "total": 1341
+          },
+          "see": {
+            "correct": 1028,
+            "total": 1028
+          },
+          "tried": {
+            "correct": 684,
+            "total": 684
+          },
+          "happened": {
+            "correct": 684,
+            "total": 684
+          },
+          "clarify": {
+            "correct": 85,
+            "total": 85
+          },
+          "thanks": {
+            "correct": 1157,
+            "total": 1157
+          },
+          "need": {
+            "correct": 169,
+            "total": 169
+          }
+        },
+        "contrast": {
+          "all": {
+            "correct": 8553,
+            "total": 8560
+          },
+          "greeting": {
+            "correct": 1207,
+            "total": 1207
+          },
+          "thanks": {
+            "correct": 1145,
+            "total": 1145
+          },
+          "state": {
+            "correct": 1144,
+            "total": 1145
+          },
+          "hungry": {
+            "correct": 1080,
+            "total": 1081
+          },
+          "sleepy": {
+            "correct": 1080,
+            "total": 1081
+          },
+          "need": {
+            "correct": 1145,
+            "total": 1145
+          },
+          "why": {
+            "correct": 843,
+            "total": 847
+          },
+          "clarify": {
+            "correct": 393,
+            "total": 393
+          },
+          "see": {
+            "correct": 108,
+            "total": 108
+          },
+          "tried": {
+            "correct": 204,
+            "total": 204
+          },
+          "happened": {
+            "correct": 204,
+            "total": 204
+          }
+        },
+        "added": {
+          "all": {
+            "correct": 434,
+            "total": 512
+          },
+          "hungry": {
+            "correct": 61,
+            "total": 64
+          },
+          "need": {
+            "correct": 53,
+            "total": 64
+          },
+          "sleepy": {
+            "correct": 51,
+            "total": 64
+          },
+          "state": {
+            "correct": 59,
+            "total": 64
+          },
+          "why": {
+            "correct": 210,
+            "total": 256
+          }
+        }
+      },
+      "lost_baseline_correct_rows": {
+        "rehearsal": [],
+        "contrast": []
+      },
+      "training_gate_recomputed": false
+    }
+  },
+  "reserved_hash_unchanged": true,
+  "old86000_and87000_unscored": true
+}

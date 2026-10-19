@@ -1,0 +1,7 @@
+{
+  "passed": 420,
+  "existing_xfail": 4,
+  "seconds": 64.66,
+  "device": "cpu",
+  "threads": 2
+}

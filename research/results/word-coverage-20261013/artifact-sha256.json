@@ -1,0 +1,16 @@
+{
+  "research/results/word-coverage-20261013/verify_checkpoints.py": "dad41eff8a733068916d343869ccb5a1a7861d9800742930c11b505776061915",
+  "research/results/word-coverage-20261013/validation.json": "5d11e095d4b0eedec1bc3c9bb7ddf0277abbfa510a29eea7c811baab29649603",
+  "research/results/word-coverage-20261013/preparation.json": "3e14f6d8a21a7809c7fdbf290f14c95c8575bda8c6fb5e0f8ca172fa6eef2ad2",
+  "research/results/word-coverage-20261013/wording-audit.json": "dc56d77af024dc38f8814c8749b4a2e2d18fc34be41dde4aaafededc8707cd31",
+  "research/results/word-coverage-20261013/checkpoint-verification.json": "4c38af7396a4c1bd6e2c054b3bacb65b867c7ff5f559fe397f26c5353a2552b0",
+  "research/results/word-coverage-20261013/summary.json": "2f5dcf47c591e9ae37b094498660483024b0cabe7730d48305d7493764f0a8e3",
+  "research/results/word-coverage-20261013/REPORT.md": "44b1ba0495953f4e899df79b289f29a592f68a9eb710149e21e34f6535014f4e",
+  "research/tasks/word-coverage-plan-20261013.json": "327d5ca2d8a5ba21819e6f626e0e4cb0c972940dc859d1b6f89f728d7a9c93b4",
+  "mochi/experiments/terrarium_word_coverage.py": "1ebf0bf9f6ff6baf356162e2e1fc6656dacc30c5c9b8cb877f986f9e9a18142e",
+  "runs/word-coverage-20261013/anchored/embedding/candidate.pt": "08e61420b34f483f1648dc90eac9a47b4af033b81145692d18a64c04491e1c19",
+  "runs/word-coverage-20261013/anchored/embedding/training.json": "4788009194397b1235978a4298a120a7feecedae92c046bb2b84e3bb2651a33a",
+  "runs/word-coverage-20261013/anchored/embedding/results.json": "194ffac9d6d019b6fe060879d5fa41adf0ea278f716a8594980f1583948dd33d",
+  "runs/word-coverage-20261013/anchored/embedding/optimizer-final.pt": "51e4ec7f1e389d94dc5407660474a5bdc17fb707d17fe8ea3db66f6fd37dba96",
+  "runs/word-coverage-20261013/anchored/constraint-check.json": "a7ec3f6f72ac478d469822fb2e398f15ee54ee4ee42b5f67adb52b20301ad39b"
+}

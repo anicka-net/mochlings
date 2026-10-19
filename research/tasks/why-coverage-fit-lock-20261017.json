@@ -1,0 +1,26 @@
+{
+  "protocol_sha256": "6a71834fad080fa37b05e30651e85a5a3e45364177e61fc9b822347a413e65ad",
+  "manifest_sha256": "684ff7a97b9f3bdc42d5b7e9d3e2d8bb55b1c106f6c072f5bfce6e3d802d0643",
+  "preparation_protocol_sha256": "dbfcc48234f7d688e5938beb8d0f19008edcc5573d5ddb2087432715b3c3d18f",
+  "preparation_source_commit": "7184297",
+  "driver_renamed_without_byte_change": true,
+  "rows_per_arm": 512,
+  "paired_source_records": 256,
+  "unique_source_rows": 32,
+  "protected_tokens": 77709,
+  "retention": {
+    "rehearsal": {
+      "correct_rows": 7914,
+      "protected_tokens": 37139
+    },
+    "contrast": {
+      "correct_rows": 8554,
+      "protected_tokens": 38001
+    },
+    "prior": {
+      "correct_rows": 496,
+      "protected_tokens": 2569
+    }
+  },
+  "no_fit_or_new_scoring_yet": true
+}

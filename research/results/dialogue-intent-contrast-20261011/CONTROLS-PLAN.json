@@ -1,0 +1,8 @@
+{
+  "first_controls_sha256": "59c85c480a99d847d5d7153d95cf9808460aa064990de2bf9e850fe03117a068",
+  "warm_controls_sha256": "206cc3d8b8e9400a99829baa4aa0701e1b1412c440b5ce251f79bb445db634a4",
+  "plan_sha256": "cacb66d8517c6d7ddfeeaa4eb486bf4dfe30b63d7384555547be1b161840220e",
+  "control_semantics": "240 one-turn fresh development questions with Why targets replaced by Why what? for absent antecedent; 48 warm Hi after five original generated turns; separate segments and stored explicit memories",
+  "scoring": "existing equivalent matcher unchanged; first all >=90% everykind>=80%; warmHi48/48",
+  "prepared_before_optimizer_results": true
+}

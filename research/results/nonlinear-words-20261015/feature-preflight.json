@@ -1,0 +1,9 @@
+{
+  "initial_token_logits_exact": 1024,
+  "initial_replies_exact": 15,
+  "all_state_roundtrip_exact": true,
+  "protected_payload_tensors": 54,
+  "trainable_parameters": 211328,
+  "added_parameters": 69696,
+  "ordinary_loader_rejection": "Incomplete or incompatible speech_utterance_conditioner keys"
+}

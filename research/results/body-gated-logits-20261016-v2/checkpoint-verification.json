@@ -1,0 +1,36 @@
+{
+  "arms": {
+    "raw": {
+      "candidate_sha256": "b85971ac272344feaa4a6cd04f448a10e779e67d00852ed97bb0afd48d193a0d",
+      "all_131_old_parameter_tensors_exact": true,
+      "added_parameters": 9457,
+      "protected_payload_tensors": 54,
+      "all_75175_feature_vectors_independently_recomputed_exact": true,
+      "head_FP64_to_FP32_exact": true,
+      "optimizer_cpu_only": true,
+      "iterations": 100,
+      "closure_calls": 110,
+      "complete_objective_recomputed": 0.003908004608009256,
+      "raw_language_losses_exact": 28,
+      "motor_cases_exact": 24,
+      "serialized_fresh_replies_exact": 15
+    },
+    "learned": {
+      "candidate_sha256": "561432dfd7b54faaea772a54c995e8c117bad153a7cef8eef14ebfe3e658e872",
+      "all_131_old_parameter_tensors_exact": true,
+      "added_parameters": 9457,
+      "protected_payload_tensors": 54,
+      "all_75175_feature_vectors_independently_recomputed_exact": true,
+      "head_FP64_to_FP32_exact": true,
+      "optimizer_cpu_only": true,
+      "iterations": 100,
+      "closure_calls": 115,
+      "complete_objective_recomputed": 0.0017059227707610749,
+      "raw_language_losses_exact": 28,
+      "motor_cases_exact": 24,
+      "serialized_fresh_replies_exact": 15
+    }
+  },
+  "all_old_rows_caches_schedules_exact": true,
+  "reserved_hash_unchanged": true
+}

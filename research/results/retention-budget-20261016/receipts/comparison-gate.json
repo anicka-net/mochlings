@@ -1,0 +1,7 @@
+{
+  "retained_qualified": false,
+  "fresh_scoring_permitted": false,
+  "reason": "retained added fit434<487; zero newlylostoldrows; larger budget gives no added-fit gain",
+  "unconstrained_qualified": false,
+  "fresh88000_scoring_skipped": true
+}

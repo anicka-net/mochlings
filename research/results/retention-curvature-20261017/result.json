@@ -1,0 +1,165 @@
+{
+  "protocol_sha256": "67e97c08b1a148fa54f5b9fcfe3e57eeef191e870005a57de7aa053ad8ae077a",
+  "base": 0.014846320372712916,
+  "weighted_penalty": 5.450994248236184e-09,
+  "active_old_token_indices": [
+    53963,
+    69134
+  ],
+  "active_margin_slack": [
+    -2.3232349062145274e-06,
+    -2.31460188331728e-07
+  ],
+  "active_rival_ids": [
+    5,
+    46
+  ],
+  "penalty_nonzero_eigenvalues": [
+    699773.642825199,
+    718614.6999166001
+  ],
+  "minimum_inactive_protected_slack": 8.887251180269076e-05,
+  "base_gradient_norm": 0.008159769745093607,
+  "penalty_gradient_norm": 0.0885003413390601,
+  "total_gradient_norm": 0.08961140700816611,
+  "directions": {
+    "stiff": {
+      "base_curvature": 0.02320677113390729,
+      "penalty_curvature": 718614.699916601,
+      "base_slope": -0.0008070608819808608,
+      "total_slope": -0.08888277447245421,
+      "maximum_active_margin_derivative": 18.95540424149008,
+      "probes": [
+        {
+          "step": -1e-06,
+          "base": 0.01484632117978539,
+          "weighted_penalty": 4.5283405788553505e-07,
+          "total": 0.014846774013843276
+        },
+        {
+          "step": 1e-06,
+          "base": 0.014846319565663624,
+          "weighted_penalty": 5.357381878255899e-11,
+          "total": 0.014846319619237443
+        },
+        {
+          "step": -0.0001,
+          "base": 0.014846401194840242,
+          "weighted_penalty": 0.0036018865219302415,
+          "total": 0.018448287716770484
+        },
+        {
+          "step": 0.0001,
+          "base": 0.014846239782653297,
+          "weighted_penalty": 1.1822536150787549e-05,
+          "total": 0.014858062318804084
+        },
+        {
+          "step": -0.01,
+          "base": 0.014855556653567954,
+          "weighted_penalty": 35.93161575841569,
+          "total": 35.94647131506925
+        },
+        {
+          "step": 0.01,
+          "base": 0.014839404898071508,
+          "weighted_penalty": 2.4132545986235523,
+          "total": 2.4280940035216236
+        }
+      ]
+    },
+    "negative_total_gradient": {
+      "base_curvature": 0.023968063505422403,
+      "penalty_curvature": 712598.4138093496,
+      "base_slope": -0.001475680942728108,
+      "total_slope": -0.08961140700816612,
+      "maximum_active_margin_derivative": 18.801277387342342,
+      "probes": [
+        {
+          "step": -1e-06,
+          "base": 0.014846321848405813,
+          "weighted_penalty": 4.498859271147099e-07,
+          "total": 0.014846771734332928
+        },
+        {
+          "step": 1e-06,
+          "base": 0.014846318897043985,
+          "weighted_penalty": 0.0,
+          "total": 0.014846318897043985
+        },
+        {
+          "step": -0.0001,
+          "base": 0.014846468060652743,
+          "weighted_penalty": 0.0035718110926156836,
+          "total": 0.01841827915326843
+        },
+        {
+          "step": 0.0001,
+          "base": 0.014846172924453694,
+          "weighted_penalty": 1.2792599307507113e-05,
+          "total": 0.014858965523761201
+        },
+        {
+          "step": -0.01,
+          "base": 0.01486228089570524,
+          "weighted_penalty": 35.63157918770172,
+          "total": 35.64644146859742
+        },
+        {
+          "step": 0.01,
+          "base": 0.014832756784405734,
+          "weighted_penalty": 3.284030424062673,
+          "total": 3.2988631808470785
+        }
+      ]
+    },
+    "negative_base_tangent": {
+      "base_curvature": 0.02626820867997763,
+      "penalty_curvature": 2.4233807008389483e-27,
+      "base_slope": -0.008095539883108557,
+      "total_slope": -0.00809553988310855,
+      "maximum_active_margin_derivative": 1.4988010832439613e-15,
+      "probes": [
+        {
+          "step": -1e-06,
+          "base": 0.014846328468265908,
+          "weighted_penalty": 5.45099426474376e-09,
+          "total": 0.014846333919260173
+        },
+        {
+          "step": 1e-06,
+          "base": 0.01484631227718616,
+          "weighted_penalty": 5.45099424659156e-09,
+          "total": 0.014846317728180406
+        },
+        {
+          "step": -0.0001,
+          "base": 0.014847130058030277,
+          "weighted_penalty": 5.45099424659156e-09,
+          "total": 0.014847135509024523
+        },
+        {
+          "step": 0.0001,
+          "base": 0.014845510950077643,
+          "weighted_penalty": 0.0005865303000941495,
+          "total": 0.015432041250171792
+        },
+        {
+          "step": -0.01,
+          "base": 0.01492857738870526,
+          "weighted_penalty": 5.450994248236184e-09,
+          "total": 0.014928582839699509
+        },
+        {
+          "step": 0.01,
+          "base": 0.014766690576643213,
+          "weighted_penalty": 29.654837130044154,
+          "total": 29.669603820620797
+        }
+      ]
+    }
+  },
+  "analytic_gradient_and_hvp_checks_passed": true,
+  "no_fit_generation_or_candidate_written": true,
+  "scope": "Read-only local curvature diagnostic at the saved short precision 434 head. Competing explanations: penalty-induced stiffness versus insufficient useful tangent descent. Measure analytic active-margin Hessian through its small Gram matrix; check against autograd HVPs; measure base curvature and fixed both-sign directional probes. No fits, candidate writes, generation, data changes or held-out access. Local curvature does not prove optimizer causation or global capacity. No launch threshold or acceptance gate is changed."
+}

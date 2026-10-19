@@ -1,0 +1,172 @@
+{
+  "comparisons": {
+    "fresh": {
+      "rescues": 1,
+      "harms": 2,
+      "changed_replies": [
+        {
+          "flat_turn": 8,
+          "kind": "why",
+          "question": "What is the reason you gave that last answer?",
+          "target": "Because I am curious.",
+          "native": "Because I am curious.",
+          "cold": "Why what?",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 36,
+          "kind": "why",
+          "question": "Tell me what made you reply that way just now.",
+          "target": "Because I am hungry.",
+          "native": "I am hungry.",
+          "cold": "Which one?",
+          "native_correct": true,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 41,
+          "kind": "state",
+          "question": "Can you describe the feeling in your body right now?",
+          "target": "I am sleepy.",
+          "native": "Yes.",
+          "cold": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 57,
+          "kind": "see",
+          "question": "Tell me how the object I point at here appears.",
+          "target": "A red circle.",
+          "native": "I do not know yet.",
+          "cold": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 87,
+          "kind": "see",
+          "question": "Tell me how the object I point at here appears.",
+          "target": "A yellow circle.",
+          "native": "I am hungry.",
+          "cold": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 142,
+          "kind": "hungry",
+          "question": "Do you feel hungry at this moment, little one?",
+          "target": "No.",
+          "native": "Why what?",
+          "cold": "Yes.",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 143,
+          "kind": "why",
+          "question": "Tell me what made you reply that way just now.",
+          "target": "I am not hungry.",
+          "native": "Because I am curious.",
+          "cold": "Why what?",
+          "native_correct": false,
+          "binding_correct": false
+        },
+        {
+          "flat_turn": 171,
+          "kind": "why",
+          "question": "What is the reason you gave that last answer?",
+          "target": "Because I am sleepy.",
+          "native": "I am curious.",
+          "cold": "I am not sleepy.",
+          "native_correct": false,
+          "binding_correct": false
+        }
+      ]
+    },
+    "original": {
+      "rescues": 0,
+      "harms": 0,
+      "changed_replies": []
+    },
+    "cold": {
+      "rescues": 6,
+      "harms": 0,
+      "changed_replies": [
+        {
+          "flat_turn": 28,
+          "kind": "tried",
+          "question": "Which action have you tried on this particular object?",
+          "target": "Not yet.",
+          "native": "I do not know yet.",
+          "cold": "Not yet.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 41,
+          "kind": "state",
+          "question": "Can you describe the feeling in your body right now?",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "cold": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 46,
+          "kind": "clarify",
+          "question": "Tell me the appearance of the other thing I have not identified.",
+          "target": "Which one?",
+          "native": "Why what?",
+          "cold": "Which one?",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 71,
+          "kind": "state",
+          "question": "Can you describe the feeling in your body right now?",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "cold": "I am sleepy.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 78,
+          "kind": "clarify",
+          "question": "Tell me the appearance of the other thing I have not identified.",
+          "target": "Which one?",
+          "native": "Why what?",
+          "cold": "Which one?",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 87,
+          "kind": "see",
+          "question": "Tell me how the object I point at here appears.",
+          "target": "A yellow circle.",
+          "native": "A green circle.",
+          "cold": "A yellow circle.",
+          "native_correct": false,
+          "binding_correct": true
+        },
+        {
+          "flat_turn": 146,
+          "kind": "state",
+          "question": "Can you describe the feeling in your body right now?",
+          "target": "I am sleepy.",
+          "native": "Why what?",
+          "cold": "No.",
+          "native_correct": false,
+          "binding_correct": false
+        }
+      ]
+    }
+  },
+  "scope": "Same fixture/endpoints; preceding generated history may differ. Descriptive pairing, not matched-prefix causal replay."
+}

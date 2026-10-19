@@ -1,0 +1,237 @@
+{
+  "protected_mask_reconstructed_exact": true,
+  "protected_tokens": 77709,
+  "all_original_baseline_correct_tokens_still_protected": true,
+  "prior_body_outside_max_and_normalizers_replayed_exact": true,
+  "paired_supervision_reconstructed_exact": true,
+  "arms": {
+    "control": {
+      "fits": {
+        "rehearsal": {
+          "correct": 7914,
+          "total": 7915
+        },
+        "contrast": {
+          "correct": 8554,
+          "total": 8560
+        },
+        "prior": {
+          "correct": 499,
+          "total": 512
+        },
+        "why": {
+          "correct": 512,
+          "total": 512
+        },
+        "cold": {
+          "correct": 256,
+          "total": 256
+        },
+        "warm": {
+          "correct": 256,
+          "total": 256
+        }
+      },
+      "lost_starting_correct_rows": {
+        "rehearsal": [],
+        "contrast": [],
+        "prior": []
+      },
+      "training_gate_passed": true,
+      "candidate_sha256": "f5166f618c51071081a6652e99f3653b308750000c2be085dfb19e8ff441fe62",
+      "initial_objective": {
+        "base": 0.00915093693906122,
+        "decision_penalty": 0.00019302446210665603,
+        "total": 0.009153420878657748,
+        "minimum_protected_margin": 0.010325102707387401
+      },
+      "final_objective": {
+        "base": 0.0047712650891967015,
+        "decision_penalty": 2.459734931113188e-05,
+        "total": 0.004771581620735019,
+        "minimum_protected_margin": 0.01701599131323306
+      },
+      "iterations": 300,
+      "closure_calls": 427,
+      "seconds": 137.9800888840109,
+      "all_512_added_rows_replayed_exact": true,
+      "full_131_frozen_and_54_payload_exact": true,
+      "head_serialization_exact": true,
+      "raw_language_cases_exact": 28,
+      "motor_cases_exact": 24,
+      "cache_gradient_checks": {
+        "rehearsal": {
+          "first": {
+            "live_loss": 0.007967142388224602,
+            "cached_loss": 0.007967168465256691,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 5.289585533319041e-05,
+            "cached_loss": 5.2895851695211604e-05,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        },
+        "contrast": {
+          "first": {
+            "live_loss": 0.00031725401640869677,
+            "cached_loss": 0.00031725401640869677,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 0.00018026823818217963,
+            "cached_loss": 0.0001802665792638436,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        },
+        "prior": {
+          "first": {
+            "live_loss": 5.2486291679088026e-05,
+            "cached_loss": 5.2486291679088026e-05,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 0.0025583046954125166,
+            "cached_loss": 0.002558313077315688,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        },
+        "why": {
+          "first": {
+            "live_loss": 0.001102156238630414,
+            "cached_loss": 0.001102156238630414,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 0.0008394409087486565,
+            "cached_loss": 0.0008394408505409956,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        }
+      }
+    },
+    "novel": {
+      "fits": {
+        "rehearsal": {
+          "correct": 7914,
+          "total": 7915
+        },
+        "contrast": {
+          "correct": 8554,
+          "total": 8560
+        },
+        "prior": {
+          "correct": 497,
+          "total": 512
+        },
+        "why": {
+          "correct": 506,
+          "total": 512
+        },
+        "cold": {
+          "correct": 256,
+          "total": 256
+        },
+        "warm": {
+          "correct": 250,
+          "total": 256
+        }
+      },
+      "lost_starting_correct_rows": {
+        "rehearsal": [],
+        "contrast": [],
+        "prior": []
+      },
+      "training_gate_passed": true,
+      "candidate_sha256": "eeff7dd70f71ab32a9f506310481769b80eefbba76f5752811cc3882f79fb459",
+      "initial_objective": {
+        "base": 0.019017243752612302,
+        "decision_penalty": 0.00019302446210665603,
+        "total": 0.019019727692208832,
+        "minimum_protected_margin": 0.010325102707387401
+      },
+      "final_objective": {
+        "base": 0.006335549532459413,
+        "decision_penalty": 0.0002519671105316871,
+        "total": 0.006338791976842067,
+        "minimum_protected_margin": 0.011548799402927301
+      },
+      "iterations": 300,
+      "closure_calls": 412,
+      "seconds": 139.6797264367342,
+      "all_512_added_rows_replayed_exact": true,
+      "full_131_frozen_and_54_payload_exact": true,
+      "head_serialization_exact": true,
+      "raw_language_cases_exact": 28,
+      "motor_cases_exact": 24,
+      "cache_gradient_checks": {
+        "rehearsal": {
+          "first": {
+            "live_loss": 0.004333720542490482,
+            "cached_loss": 0.0043337284587323666,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 9.867000335361809e-05,
+            "cached_loss": 9.86700106295757e-05,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        },
+        "contrast": {
+          "first": {
+            "live_loss": 0.00035228379420004785,
+            "cached_loss": 0.0003522838233038783,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 0.0004167295410297811,
+            "cached_loss": 0.0004167295410297811,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        },
+        "prior": {
+          "first": {
+            "live_loss": 2.7228970793657936e-05,
+            "cached_loss": 2.7228970793657936e-05,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 0.002758863614872098,
+            "cached_loss": 0.0027588747907429934,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        },
+        "why": {
+          "first": {
+            "live_loss": 0.00938420556485653,
+            "cached_loss": 0.009384212084114552,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          },
+          "tail": {
+            "live_loss": 0.0022972484584897757,
+            "cached_loss": 0.002297255676239729,
+            "gradient_tensor_count": 2,
+            "loss_and_gradients_match": true
+          }
+        }
+      }
+    }
+  },
+  "new90000_unscored_at_audit": true,
+  "reserved_hash_unchanged": true
+}

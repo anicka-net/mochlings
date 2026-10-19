@@ -1,0 +1,12 @@
+{
+  "session": 52934,
+  "exit_code": 1,
+  "scorer_commit": "fe6b17e",
+  "exception": "FileNotFoundError",
+  "missing_path": "runs/why-coverage-20261017/schedule.json",
+  "stage": "shared evaluator fixed-input benchmark setup, before any dialogue generation",
+  "baseline_directory_empty": true,
+  "all90000_fresh_transcripts_absent": true,
+  "model_or_fixture_changed": false,
+  "correction": "Supply unchanged old training benchmark schedule via separately frozen scoring adapter."
+}

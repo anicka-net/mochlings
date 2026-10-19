@@ -1,0 +1,12 @@
+{
+  "rehearsal": {
+    "hidden_sensory_labels_bit_exact": true,
+    "word_features_differ": true,
+    "response_tokens": 37145
+  },
+  "contrast": {
+    "hidden_sensory_labels_bit_exact": true,
+    "word_features_differ": true,
+    "response_tokens": 11885
+  }
+}

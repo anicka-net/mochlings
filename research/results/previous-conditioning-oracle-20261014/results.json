@@ -1,0 +1,270 @@
+{
+  "counts": {
+    "native": {
+      "correct": 201,
+      "rescues": 0,
+      "harms": 0
+    },
+    "previous": {
+      "correct": 218,
+      "rescues": 25,
+      "harms": 8
+    },
+    "both": {
+      "correct": 218,
+      "rescues": 32,
+      "harms": 15
+    },
+    "wrong_previous": {
+      "correct": 178,
+      "rescues": 14,
+      "harms": 37
+    },
+    "wrong_both": {
+      "correct": 201,
+      "rescues": 30,
+      "harms": 30
+    }
+  },
+  "by_kind": {
+    "native": {
+      "clarify": {
+        "correct": 14,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 4,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 21,
+        "total": 26
+      },
+      "need": {
+        "correct": 6,
+        "total": 9
+      },
+      "see": {
+        "correct": 13,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 7,
+        "total": 8
+      },
+      "state": {
+        "correct": 34,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 15,
+        "total": 16
+      },
+      "tried": {
+        "correct": 14,
+        "total": 16
+      },
+      "why": {
+        "correct": 25,
+        "total": 32
+      }
+    },
+    "previous": {
+      "clarify": {
+        "correct": 13,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 14,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 22,
+        "total": 26
+      },
+      "need": {
+        "correct": 6,
+        "total": 9
+      },
+      "see": {
+        "correct": 15,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 6,
+        "total": 8
+      },
+      "state": {
+        "correct": 37,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 16,
+        "total": 16
+      },
+      "tried": {
+        "correct": 14,
+        "total": 16
+      },
+      "why": {
+        "correct": 27,
+        "total": 32
+      }
+    },
+    "both": {
+      "clarify": {
+        "correct": 16,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 15,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 22,
+        "total": 26
+      },
+      "need": {
+        "correct": 9,
+        "total": 9
+      },
+      "see": {
+        "correct": 15,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 7,
+        "total": 8
+      },
+      "state": {
+        "correct": 35,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 16,
+        "total": 16
+      },
+      "tried": {
+        "correct": 12,
+        "total": 16
+      },
+      "why": {
+        "correct": 23,
+        "total": 32
+      }
+    },
+    "wrong_previous": {
+      "clarify": {
+        "correct": 12,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 5,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 19,
+        "total": 26
+      },
+      "need": {
+        "correct": 8,
+        "total": 9
+      },
+      "see": {
+        "correct": 9,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 6,
+        "total": 8
+      },
+      "state": {
+        "correct": 35,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 16,
+        "total": 16
+      },
+      "tried": {
+        "correct": 8,
+        "total": 16
+      },
+      "why": {
+        "correct": 12,
+        "total": 32
+      }
+    },
+    "wrong_both": {
+      "clarify": {
+        "correct": 16,
+        "total": 16
+      },
+      "greeting": {
+        "correct": 48,
+        "total": 48
+      },
+      "happened": {
+        "correct": 15,
+        "total": 16
+      },
+      "hungry": {
+        "correct": 21,
+        "total": 26
+      },
+      "need": {
+        "correct": 8,
+        "total": 9
+      },
+      "see": {
+        "correct": 13,
+        "total": 16
+      },
+      "sleepy": {
+        "correct": 7,
+        "total": 8
+      },
+      "state": {
+        "correct": 31,
+        "total": 37
+      },
+      "thanks": {
+        "correct": 16,
+        "total": 16
+      },
+      "tried": {
+        "correct": 7,
+        "total": 16
+      },
+      "why": {
+        "correct": 19,
+        "total": 32
+      }
+    }
+  },
+  "all_native_replies_exact": true,
+  "initial_token_contexts_exact": true,
+  "all_model_state_exact": true,
+  "further_feasibility_gate": true,
+  "previous_only_gate": true,
+  "both_incremental_gate": false,
+  "reused_current_only_correct": 217,
+  "protocol_sha256": "9bfbf397834b2f7eeaa6de7548d99bcdd6c72feb774144829be733dc1861d767",
+  "scope": "Explicit privileged OFFLINE type oracle on consumed74000native contexts. Factorial current/previous conditioning features, all actual text/physicalinputs/nativeprioranswers unchanged. New1200draws: native replay, correctpreviousonly, correctcurrent+previous, cyclicwrongpreviousonly, correctcurrent+wrongprevious. Reuse archived240current-only results (217correct); assert same nativecontexts and first-turn outputs. Gate previousonly>=native+8 and>=wrongprevious+8 OR both>=currentonly+8 and>=wrongboth+8. Type labels are not deployed and results are conditional, not fresh whole episodes. No updates or newmodelparameter. This isolates previous-word-conditioning availability/use, unlike earlier historytext truncation."
+}

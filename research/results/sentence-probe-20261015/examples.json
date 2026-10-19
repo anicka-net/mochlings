@@ -1,0 +1,2617 @@
+{
+  "train": [
+    {
+      "question": "A friendly hello to you!",
+      "kind": "greeting"
+    },
+    {
+      "question": "And that one?",
+      "kind": "clarify"
+    },
+    {
+      "question": "And that thing?",
+      "kind": "clarify"
+    },
+    {
+      "question": "And that?",
+      "kind": "clarify"
+    },
+    {
+      "question": "And what happened?",
+      "kind": "happened"
+    },
+    {
+      "question": "Are you feeling hungry at all?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Are you feeling hungry?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Are you feeling okay right now?",
+      "kind": "state"
+    },
+    {
+      "question": "Are you feeling okay?",
+      "kind": "state"
+    },
+    {
+      "question": "Are you feeling sleepy at all?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Are you feeling sleepy?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Are you hungry?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Are you in need of a meal?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Are you in need of a nap?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Are you sleepy?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Are you still hungry?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Are you tired?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Can you describe another thing I mean without pointing?",
+      "kind": "clarify"
+    },
+    {
+      "question": "Can you describe how your body feels?",
+      "kind": "state"
+    },
+    {
+      "question": "Can you explain your previous answer?",
+      "kind": "why"
+    },
+    {
+      "question": "Can you say what you see on this thing?",
+      "kind": "see"
+    },
+    {
+      "question": "Choose what you would like to do.",
+      "kind": "need"
+    },
+    {
+      "question": "Could you use a nap now?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Could you use a nap?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Could you use a snack now?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Could you use some food?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Describe how you feel.",
+      "kind": "state"
+    },
+    {
+      "question": "Describe that other one I have not selected.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Describe the color and outline of this thing.",
+      "kind": "see"
+    },
+    {
+      "question": "Describe the one I am thinking of.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Describe the other object I have not identified.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Describe the outcome after you tried this.",
+      "kind": "happened"
+    },
+    {
+      "question": "Describe the visible object in front.",
+      "kind": "see"
+    },
+    {
+      "question": "Describe the visible object's color and shape.",
+      "kind": "see"
+    },
+    {
+      "question": "Describe this thing by its shape and color.",
+      "kind": "see"
+    },
+    {
+      "question": "Describe what you see.",
+      "kind": "see"
+    },
+    {
+      "question": "Describe what your attempt caused.",
+      "kind": "happened"
+    },
+    {
+      "question": "Describe your attempt on the nearby thing.",
+      "kind": "tried"
+    },
+    {
+      "question": "Describe your current body state.",
+      "kind": "state"
+    },
+    {
+      "question": "Describe your present bodily state.",
+      "kind": "state"
+    },
+    {
+      "question": "Did it work?",
+      "kind": "happened"
+    },
+    {
+      "question": "Did you already act on this object?",
+      "kind": "tried"
+    },
+    {
+      "question": "Did you take an action on this object?",
+      "kind": "tried"
+    },
+    {
+      "question": "Did you try it?",
+      "kind": "tried"
+    },
+    {
+      "question": "Did you try that?",
+      "kind": "tried"
+    },
+    {
+      "question": "Did you try this one?",
+      "kind": "tried"
+    },
+    {
+      "question": "Did your attempt succeed or fail here?",
+      "kind": "happened"
+    },
+    {
+      "question": "Do you feel a need for food?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Do you feel a need for rest?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Do you feel hungry right now?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Do you feel like having a bite?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Do you feel like taking a rest?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Do you feel sleepy right now?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Do you have hunger right now?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Do you have sleepiness right now?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Do you know that one?",
+      "kind": "clarify"
+    },
+    {
+      "question": "Do you need food?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Do you need rest?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Do you recognize that?",
+      "kind": "clarify"
+    },
+    {
+      "question": "Do you want food?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Do you want to eat?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Do you want to rest?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Do you want to sleep?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Explain the basis of your last answer.",
+      "kind": "why"
+    },
+    {
+      "question": "Explain the reason for that reply.",
+      "kind": "why"
+    },
+    {
+      "question": "Explain why you just said that.",
+      "kind": "why"
+    },
+    {
+      "question": "Explain why.",
+      "kind": "why"
+    },
+    {
+      "question": "Give an explanation for your last reply.",
+      "kind": "why"
+    },
+    {
+      "question": "Give me the color and the shape you observe.",
+      "kind": "see"
+    },
+    {
+      "question": "Give the reason for your reply.",
+      "kind": "why"
+    },
+    {
+      "question": "Greetings!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Greetings, small friend!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Have you done anything to this thing?",
+      "kind": "tried"
+    },
+    {
+      "question": "Have you tried it?",
+      "kind": "tried"
+    },
+    {
+      "question": "Have you tried that?",
+      "kind": "tried"
+    },
+    {
+      "question": "Have you tried this?",
+      "kind": "tried"
+    },
+    {
+      "question": "Hello",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hello again!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hello hello, small one!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hello to you, little fellow!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hello!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hello, Mochi!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hello, dear little creature!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hello, little creature!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hey!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hey, I am here!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hey, Mochi!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Heya, little one!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hi",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hi there!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hi there, Mochling buddy!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hi!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hi, dear Mochi!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hi, it is me again!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hi, little one!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Hiya!",
+      "kind": "greeting"
+    },
+    {
+      "question": "How are you doing?",
+      "kind": "state"
+    },
+    {
+      "question": "How are you?",
+      "kind": "state"
+    },
+    {
+      "question": "How come you gave that reply?",
+      "kind": "why"
+    },
+    {
+      "question": "How come?",
+      "kind": "why"
+    },
+    {
+      "question": "How did it go?",
+      "kind": "happened"
+    },
+    {
+      "question": "How did it turn out?",
+      "kind": "happened"
+    },
+    {
+      "question": "How did the action turn out for you?",
+      "kind": "happened"
+    },
+    {
+      "question": "How did this object respond to your attempt?",
+      "kind": "happened"
+    },
+    {
+      "question": "How did you interact with it?",
+      "kind": "tried"
+    },
+    {
+      "question": "How did you try interacting with this?",
+      "kind": "tried"
+    },
+    {
+      "question": "How do you feel today?",
+      "kind": "state"
+    },
+    {
+      "question": "How do you feel?",
+      "kind": "state"
+    },
+    {
+      "question": "How does it feel to be you right now?",
+      "kind": "state"
+    },
+    {
+      "question": "How does the other unspecified object look?",
+      "kind": "clarify"
+    },
+    {
+      "question": "How is your body doing today?",
+      "kind": "state"
+    },
+    {
+      "question": "How is your body doing?",
+      "kind": "state"
+    },
+    {
+      "question": "How is your body feeling?",
+      "kind": "state"
+    },
+    {
+      "question": "How would you describe your condition?",
+      "kind": "state"
+    },
+    {
+      "question": "Howdy there, Mochling!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Howdy!",
+      "kind": "greeting"
+    },
+    {
+      "question": "I appreciate that!",
+      "kind": "thanks"
+    },
+    {
+      "question": "I appreciate your reply, thanks!",
+      "kind": "thanks"
+    },
+    {
+      "question": "I thank you for sharing that!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Is hunger something you feel?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Is it nap time?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Is it time for you to eat?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Is it time for you to sleep?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Is sleepiness something you feel?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Is your body hungry at the moment?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Is your body hungry right now?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Is your body sleepy at the moment?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Is your body tired right now?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Is your hunger high right now?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Is your tiredness high right now?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Is your tummy hungry?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Many thanks for telling me that!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Many thanks!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Morning to you, Mochi!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Morning!",
+      "kind": "greeting"
+    },
+    {
+      "question": "Much appreciated, little creature!",
+      "kind": "thanks"
+    },
+    {
+      "question": "My thanks to you for explaining!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Name the action you tried.",
+      "kind": "tried"
+    },
+    {
+      "question": "Name the activity you want.",
+      "kind": "need"
+    },
+    {
+      "question": "Name your current feeling.",
+      "kind": "state"
+    },
+    {
+      "question": "Name your present body feeling.",
+      "kind": "state"
+    },
+    {
+      "question": "Need a bite to eat?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Need some sleep?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Pick the activity you want most.",
+      "kind": "need"
+    },
+    {
+      "question": "Pick what you would like to do.",
+      "kind": "need"
+    },
+    {
+      "question": "Please explain the reason for your last answer.",
+      "kind": "why"
+    },
+    {
+      "question": "Please tell me why you answered so.",
+      "kind": "why"
+    },
+    {
+      "question": "Report how you feel now.",
+      "kind": "state"
+    },
+    {
+      "question": "Report the result of trying it.",
+      "kind": "happened"
+    },
+    {
+      "question": "Report what you attempted with it.",
+      "kind": "tried"
+    },
+    {
+      "question": "Say how you are feeling.",
+      "kind": "state"
+    },
+    {
+      "question": "Say how your body feels today.",
+      "kind": "state"
+    },
+    {
+      "question": "Say the color of an object I have not identified.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Say the reason for that reply.",
+      "kind": "why"
+    },
+    {
+      "question": "Say what came after your attempt.",
+      "kind": "happened"
+    },
+    {
+      "question": "Say what the unnamed other thing looks like.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Say what you did with the thing here.",
+      "kind": "tried"
+    },
+    {
+      "question": "Say your most important need now.",
+      "kind": "need"
+    },
+    {
+      "question": "Still hungry?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Tell me about that one.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Tell me about that unspecified thing elsewhere.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Tell me about the object I mean but have not shown.",
+      "kind": "clarify"
+    },
+    {
+      "question": "Tell me about the object here.",
+      "kind": "see"
+    },
+    {
+      "question": "Tell me about your current feeling.",
+      "kind": "state"
+    },
+    {
+      "question": "Tell me how this visible object looks.",
+      "kind": "see"
+    },
+    {
+      "question": "Tell me how you feel.",
+      "kind": "state"
+    },
+    {
+      "question": "Tell me if you need to eat something.",
+      "kind": "hungry"
+    },
+    {
+      "question": "Tell me if you need to sleep a little.",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Tell me the action you attempted on this object.",
+      "kind": "tried"
+    },
+    {
+      "question": "Tell me the action you took with the object.",
+      "kind": "tried"
+    },
+    {
+      "question": "Tell me the outcome of your attempt on this object.",
+      "kind": "happened"
+    },
+    {
+      "question": "Tell me the outcome.",
+      "kind": "happened"
+    },
+    {
+      "question": "Tell me the result of trying this thing.",
+      "kind": "happened"
+    },
+    {
+      "question": "Tell me the shape and color of this object.",
+      "kind": "see"
+    },
+    {
+      "question": "Tell me what actually happened.",
+      "kind": "happened"
+    },
+    {
+      "question": "Tell me what caused you to answer that way.",
+      "kind": "why"
+    },
+    {
+      "question": "Tell me what you need.",
+      "kind": "need"
+    },
+    {
+      "question": "Tell me what you tried with this object.",
+      "kind": "tried"
+    },
+    {
+      "question": "Tell me what you tried.",
+      "kind": "tried"
+    },
+    {
+      "question": "Tell me what you want to do.",
+      "kind": "need"
+    },
+    {
+      "question": "Tell me what you want.",
+      "kind": "need"
+    },
+    {
+      "question": "Tell me what you would prefer now.",
+      "kind": "need"
+    },
+    {
+      "question": "Tell me what your interaction caused.",
+      "kind": "happened"
+    },
+    {
+      "question": "Tell me whether you feel hunger.",
+      "kind": "hungry"
+    },
+    {
+      "question": "Tell me whether you feel hungry, sleepy, or playful.",
+      "kind": "state"
+    },
+    {
+      "question": "Tell me whether you feel tired.",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Tell me whether your belly wants food.",
+      "kind": "hungry"
+    },
+    {
+      "question": "Tell me whether your body wants sleep.",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Tell me why you said it.",
+      "kind": "why"
+    },
+    {
+      "question": "Tell me your attempted action.",
+      "kind": "tried"
+    },
+    {
+      "question": "Tell me your feeling at this moment.",
+      "kind": "state"
+    },
+    {
+      "question": "Tell me your preferred activity.",
+      "kind": "need"
+    },
+    {
+      "question": "Tell me your preferred next activity.",
+      "kind": "need"
+    },
+    {
+      "question": "Thank you for explaining!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thank you for that!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thank you for the useful answer!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thank you for your reply, little one!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thank you kindly for your answer!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thank you!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thank you, I appreciate the explanation!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks a lot!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks for answering me, Mochling!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks for answering!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks for explaining things to me!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks for that information!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks, Mochi!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks, little one!",
+      "kind": "thanks"
+    },
+    {
+      "question": "Thanks, that was helpful to hear!",
+      "kind": "thanks"
+    },
+    {
+      "question": "That helps, thanks!",
+      "kind": "thanks"
+    },
+    {
+      "question": "That one?",
+      "kind": "clarify"
+    },
+    {
+      "question": "This one?",
+      "kind": "clarify"
+    },
+    {
+      "question": "Want a bite?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Want a nap?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "What about it?",
+      "kind": "clarify"
+    },
+    {
+      "question": "What about some different thing I have not pointed out?",
+      "kind": "clarify"
+    },
+    {
+      "question": "What about that one?",
+      "kind": "clarify"
+    },
+    {
+      "question": "What about the different one I did not indicate?",
+      "kind": "clarify"
+    },
+    {
+      "question": "What about the other one?",
+      "kind": "clarify"
+    },
+    {
+      "question": "What action did you attempt here?",
+      "kind": "tried"
+    },
+    {
+      "question": "What activity sounds best to you?",
+      "kind": "need"
+    },
+    {
+      "question": "What came of your action on this thing?",
+      "kind": "happened"
+    },
+    {
+      "question": "What can you see here?",
+      "kind": "see"
+    },
+    {
+      "question": "What can you see?",
+      "kind": "see"
+    },
+    {
+      "question": "What can you spot?",
+      "kind": "see"
+    },
+    {
+      "question": "What causes you to say that?",
+      "kind": "why"
+    },
+    {
+      "question": "What changed after you tried?",
+      "kind": "happened"
+    },
+    {
+      "question": "What color and shape is the thing here?",
+      "kind": "see"
+    },
+    {
+      "question": "What did you notice after your attempt?",
+      "kind": "happened"
+    },
+    {
+      "question": "What did you try doing?",
+      "kind": "tried"
+    },
+    {
+      "question": "What did your action do?",
+      "kind": "happened"
+    },
+    {
+      "question": "What did your attempt cause to happen?",
+      "kind": "happened"
+    },
+    {
+      "question": "What do you feel like doing?",
+      "kind": "need"
+    },
+    {
+      "question": "What do you know about that other one?",
+      "kind": "clarify"
+    },
+    {
+      "question": "What do you need?",
+      "kind": "need"
+    },
+    {
+      "question": "What do you notice nearby?",
+      "kind": "see"
+    },
+    {
+      "question": "What do you see here?",
+      "kind": "see"
+    },
+    {
+      "question": "What do you see in front?",
+      "kind": "see"
+    },
+    {
+      "question": "What do you want?",
+      "kind": "need"
+    },
+    {
+      "question": "What do you wish to do next?",
+      "kind": "need"
+    },
+    {
+      "question": "What do your eyes see on this object?",
+      "kind": "see"
+    },
+    {
+      "question": "What does this nearby object look like?",
+      "kind": "see"
+    },
+    {
+      "question": "What explains the reply you just gave?",
+      "kind": "why"
+    },
+    {
+      "question": "What feeling are you having?",
+      "kind": "state"
+    },
+    {
+      "question": "What feeling is strongest right now?",
+      "kind": "state"
+    },
+    {
+      "question": "What happened as a result of your action?",
+      "kind": "happened"
+    },
+    {
+      "question": "What happened then?",
+      "kind": "happened"
+    },
+    {
+      "question": "What happened to the object?",
+      "kind": "happened"
+    },
+    {
+      "question": "What happened?",
+      "kind": "happened"
+    },
+    {
+      "question": "What have you already done to it?",
+      "kind": "tried"
+    },
+    {
+      "question": "What have you attempted to do with it?",
+      "kind": "tried"
+    },
+    {
+      "question": "What have you tried doing to this object?",
+      "kind": "tried"
+    },
+    {
+      "question": "What is here?",
+      "kind": "see"
+    },
+    {
+      "question": "What is nearby?",
+      "kind": "see"
+    },
+    {
+      "question": "What is that thing somewhere else I mean?",
+      "kind": "clarify"
+    },
+    {
+      "question": "What is that?",
+      "kind": "see"
+    },
+    {
+      "question": "What is the appearance of the object here?",
+      "kind": "see"
+    },
+    {
+      "question": "What is the reason behind what you said?",
+      "kind": "why"
+    },
+    {
+      "question": "What is this?",
+      "kind": "see"
+    },
+    {
+      "question": "What is your first choice of activity?",
+      "kind": "need"
+    },
+    {
+      "question": "What is your present bodily state?",
+      "kind": "state"
+    },
+    {
+      "question": "What is your present feeling?",
+      "kind": "state"
+    },
+    {
+      "question": "What is your reason for the thing you said?",
+      "kind": "why"
+    },
+    {
+      "question": "What is your reason?",
+      "kind": "why"
+    },
+    {
+      "question": "What is your state?",
+      "kind": "state"
+    },
+    {
+      "question": "What makes that answer true?",
+      "kind": "why"
+    },
+    {
+      "question": "What makes you say that?",
+      "kind": "why"
+    },
+    {
+      "question": "What outcome did you experience from trying it?",
+      "kind": "happened"
+    },
+    {
+      "question": "What outcome did you observe?",
+      "kind": "happened"
+    },
+    {
+      "question": "What reason do you have for saying that?",
+      "kind": "why"
+    },
+    {
+      "question": "What result did your action have?",
+      "kind": "happened"
+    },
+    {
+      "question": "What result did your interaction produce?",
+      "kind": "happened"
+    },
+    {
+      "question": "What shall we do?",
+      "kind": "need"
+    },
+    {
+      "question": "What should we do for you?",
+      "kind": "need"
+    },
+    {
+      "question": "What was the outcome of that?",
+      "kind": "happened"
+    },
+    {
+      "question": "What was the result?",
+      "kind": "happened"
+    },
+    {
+      "question": "What was your attempted action?",
+      "kind": "tried"
+    },
+    {
+      "question": "What would help you most now?",
+      "kind": "need"
+    },
+    {
+      "question": "What would help you?",
+      "kind": "need"
+    },
+    {
+      "question": "What would you like?",
+      "kind": "need"
+    },
+    {
+      "question": "Which action did you attempt on it?",
+      "kind": "tried"
+    },
+    {
+      "question": "Which action did you choose for this thing?",
+      "kind": "tried"
+    },
+    {
+      "question": "Which action did you try?",
+      "kind": "tried"
+    },
+    {
+      "question": "Which activity do you need?",
+      "kind": "need"
+    },
+    {
+      "question": "Which activity do you want most?",
+      "kind": "need"
+    },
+    {
+      "question": "Which activity do you want?",
+      "kind": "need"
+    },
+    {
+      "question": "Which activity would help you now?",
+      "kind": "need"
+    },
+    {
+      "question": "Which activity would you prefer to do?",
+      "kind": "need"
+    },
+    {
+      "question": "Which color and shape can you observe?",
+      "kind": "see"
+    },
+    {
+      "question": "Which feeling best describes you?",
+      "kind": "state"
+    },
+    {
+      "question": "Which feeling do you have at the moment?",
+      "kind": "state"
+    },
+    {
+      "question": "Which shape is that unidentified other thing?",
+      "kind": "clarify"
+    },
+    {
+      "question": "Which thing did you do to this object?",
+      "kind": "tried"
+    },
+    {
+      "question": "Which thing would you like to do next?",
+      "kind": "need"
+    },
+    {
+      "question": "Why did you answer that way?",
+      "kind": "why"
+    },
+    {
+      "question": "Why do you say that?",
+      "kind": "why"
+    },
+    {
+      "question": "Why is that?",
+      "kind": "why"
+    },
+    {
+      "question": "Why though?",
+      "kind": "why"
+    },
+    {
+      "question": "Why was that your answer?",
+      "kind": "why"
+    },
+    {
+      "question": "Why was that your last reply?",
+      "kind": "why"
+    },
+    {
+      "question": "Why?",
+      "kind": "why"
+    },
+    {
+      "question": "Would eating something help your hunger?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Would sleeping help your tiredness?",
+      "kind": "sleepy"
+    },
+    {
+      "question": "Would you like food?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Would you say you feel hungry?",
+      "kind": "hungry"
+    },
+    {
+      "question": "Would you say you feel sleepy?",
+      "kind": "sleepy"
+    }
+  ],
+  "test": [
+    {
+      "question": "Are you feeling hunger here at present?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you feeling hungry right now, Mochling?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you feeling sleepiness here at present?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you feeling sleepy right now, Mochling?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you hungry at the moment, little creature?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you hungry at this exact moment?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you hungry at this instant, little one?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you hungry at this moment, my little friend?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Are you hungry here at the present moment?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you sleepy at the moment, little creature?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you sleepy at this exact moment?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you sleepy at this instant, little one?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Are you sleepy at this moment, my little friend?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Are you sleepy here at the present moment?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Can you describe the feeling in your body right now?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe how that other thing looks although I have not identified it.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe how the thing I am pointing at appears.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe how your body is feeling at this instant.",
+      "kind": "state",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe that other object although I have not identified which one.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe that other object whose identity I have not pointed out.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe that other thing whose identity I have not indicated to you.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe that other thing whose identity I have not shown you.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe that other thing, without my specifying which.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Describe the action you tried on the object I point to here.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the appearance of that other object whose identity I have not shown.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the appearance of this object that I am pointing at.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the color and shape of the object I am pointing at.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Describe the color and shape of the object I am pointing at here.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the color and shape of the object I point at here.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the feeling that your body has right now.",
+      "kind": "state",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the other object whose identity I have not shown you.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the other object without me saying which.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Describe the result of trying the object I point to here.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the shape and color of the object I am indicating.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the shape and color of the object I point to here.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe the shape and color of the thing I point at now.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe what happened from your action on this object.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe what this pointed object looks like.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Describe what you attempted to do with the thing I point to.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe what you tried doing to the object I indicate here.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Describe your present body feeling to me.",
+      "kind": "state",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel hunger at this very moment?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel hungry at the present moment?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel hungry at this moment, little one?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel hungry here and now?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel sleepiness at this very moment?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel sleepy at the present moment?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel sleepy at this moment, little one?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Do you feel sleepy here and now?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Explain the reason for the answer you just gave me.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Explain what led to your most recent reply.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Explain why you gave the answer immediately before this.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Explain your reason for the reply you made just before this.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Give me the reason for the reply you just made.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Give me your reason for making that last reply.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Hello again to you, dear small creature!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Hello again, dear small Mochling friend!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Hello once again to you, little creature friend!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Hello once more, little Mochling friend!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Hello there once again, my tiny creature friend!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Hello there, little Mochling friend!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Hello to you once again, my small creature friend!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Hello to you, dear little Mochling!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Hello, my little creature friend, I am here!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Hey there, my little creature friend!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Hi again to you, my tiny companion!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Hi there again, dear tiny Mochling!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Hi there, my tiny Mochling companion!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Hi there, tiny companion, I have returned!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Hi to you, my tiny creature companion!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Hi, dear little Mochling companion, I am here!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Hi, my little Mochling companion!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Hi, tiny Mochling, it is nice to see you!",
+      "kind": "greeting",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "How did you try interacting with this thing?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "How did your interaction with this object end?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "How does the object I have pointed to look?",
+      "kind": "see",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "How does your body feel at the present instant?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "How does your body feel at this instant, little one?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "How does your body feel at this very instant?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "How is your body doing at the moment?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "How is your body feeling at this particular instant?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "How would you say your body feels right now?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Is hunger what your body feels at the moment?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Is sleepiness what your body feels at the moment?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Is your body feeling hunger just now?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Is your body feeling sleepiness just now?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Many thanks for giving me that answer, Mochling!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Say what it is that you need right now.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Say what you need at the present instant.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me about that other object without my identifying which it is.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me about that thing, though I have not picked one.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Tell me about the other object I have left unspecified.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Tell me how the object I am pointing to looks.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me how the object I point at here appears.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me how your attempt with this object turned out.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me how your body feels at this particular instant.",
+      "kind": "state",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me how your body is feeling at this moment.",
+      "kind": "state",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me if you feel hungry at this particular instant.",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me if you feel sleepy at this particular instant.",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me if you have hunger at this instant.",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me if you have sleepiness at this instant.",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the action you attempted on the thing I point at.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the appearance of another object I have not pointed out.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the appearance of that other thing without my identifying it.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the appearance of the object I point at here.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the appearance of the other thing I have not identified.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the appearance of the thing I point to here.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the color and shape of this object that I am pointing at.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the color of that other object I have not identified for you.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the feeling your body has right at this instant.",
+      "kind": "state",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the need you have at this moment.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the outcome of your attempt with this object.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Tell me the reason you gave that previous answer.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the result that followed your attempt with this object.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me the thing that you need at this moment.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what happened after you tried the object I am pointing to.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what happened after your action with the thing I point to.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what happened as the outcome of trying this object.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what made you reply that way just now.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what resulted from the action you took on this object.",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what that other object looks like without my identifying it.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what that other thing looks like when I have not identified it.",
+      "kind": "clarify",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what the object I am pointing at looks like.",
+      "kind": "see",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what you attempted to do with this particular object.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what you need at the current moment.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what you need at this particular moment.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what you need just at this instant.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what you tried doing with this particular object.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me what you would like to do right now.",
+      "kind": "need",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Tell me whether you are hungry at this exact instant.",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me whether you are sleepy at this exact instant.",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me whether you feel hunger at this instant.",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me whether you feel sleepiness at this instant.",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me which action you attempted with the object I point to.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me which action you attempted with this object.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Tell me which action you tried on the thing I point to.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me why you gave your immediately preceding reply.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me why you made that last reply to me.",
+      "kind": "why",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me your attempted action with the object I am pointing to.",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Tell me your bodily feeling at the present moment.",
+      "kind": "state",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thank you for answering my question, little creature!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thank you for explaining things, dear little creature!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thank you for letting me know, little Mochling!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Thank you for that answer, dear little creature!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "Thank you for that explanation, tiny companion!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thank you for that useful response, Mochling!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Thank you for the reply, my small friend!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Thank you, little creature, for explaining your answer!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Thank you, little Mochling, for the answer!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Thank you, that explanation helped me!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thanks for answering me, dear tiny companion!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "Thanks for explaining that to me, little creature!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Thanks for giving me your answer, little Mochling!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thanks for that reply, tiny Mochling friend!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thanks for your answer, dear small creature!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thanks, small Mochling, for giving me that answer!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Thanks, tiny companion, for your explanation!",
+      "kind": "thanks",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "What action did you attempt on the object I point at here?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What color and shape does the object I point to have?",
+      "kind": "see",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "What did you attempt to do with the indicated object here?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "What do you currently need, small creature?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "What do you feel you need right now?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "What do you need at this moment, little creature?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "What do you need right now, little creature?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What feeling does your body have just now?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What feeling does your body have right now?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "What happened as the result of your attempt on this object?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "What happened when you tried using this particular thing?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "What have you tried doing with the thing I pointed to?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "What is it that you need at this moment?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "What is the feeling in your body at the moment?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "What is the feeling in your body at this moment?",
+      "kind": "state",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "What is the outcome of your attempt here with this object?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What is the reason you gave that last answer?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What is the thing you need at this instant?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What led you to give your last reply?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "What made you give the answer you gave just now?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "What made you give the answer you just gave me?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What result followed when you tried the thing I point at?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What resulted when you attempted that action on this object?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/projection-recovery-20261014.json"
+      ]
+    },
+    {
+      "question": "What shape and color does this object have?",
+      "kind": "see",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "What was the result of trying that object?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "What was the result of trying the object I am pointing at here?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What was the result of your attempt with the indicated object?",
+      "kind": "happened",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "What was your reason for the answer you just gave?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/projection-validation-20261014.json"
+      ]
+    },
+    {
+      "question": "What would you like to do at this moment?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Which action did you attempt with the object I am indicating?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/joint-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Which action did you try on the object I am pointing at here?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Which action did you try with the pointed object?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Which action have you tried on this particular object?",
+      "kind": "tried",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Which need would you like met at this moment?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/semantic-mix-plan-20261015.json"
+      ]
+    },
+    {
+      "question": "Which thing do you need at the present moment?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/skip-gating-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Which thing do you need most at this instant?",
+      "kind": "need",
+      "sources": [
+        "research/tasks/cold-history-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Why did you give the reply you just made?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/semantic-auxiliary-20261014.json"
+      ]
+    },
+    {
+      "question": "Why did you make that immediately preceding reply?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/binding-retention-plan-20261014.json"
+      ]
+    },
+    {
+      "question": "Why did you make the reply you just gave?",
+      "kind": "why",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Would you say you are hungry right now?",
+      "kind": "hungry",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    },
+    {
+      "question": "Would you say you are sleepy right now?",
+      "kind": "sleepy",
+      "sources": [
+        "research/tasks/live-attention-plan-20261015-v2.json"
+      ]
+    }
+  ],
+  "label_origin": "Mechanical existing training/consumed-plan intent annotations, not human-reviewed judgments."
+}

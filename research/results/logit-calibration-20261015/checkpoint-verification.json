@@ -1,0 +1,17 @@
+{
+  "candidate_sha256": "c848339d7292264a88b9b6cecae42d8c1325d1ed32182868d19bf395d602fd1c",
+  "all_131_original_parameter_tensors_exact": true,
+  "added_parameters": 3185,
+  "protected_payload_tensors": 54,
+  "all_parameters_frozen_after_load": true,
+  "serialized_head_matches_float64_fit_cast": true,
+  "optimizer_cpu_only": true,
+  "lbfgs_iterations": 100,
+  "closure_calls": 108,
+  "independent_complete_weighted_objective": 0.005515958585333143,
+  "old_rows_caches_schedules_exact": true,
+  "raw_language_losses_exact": 28,
+  "motor_cases_exact": 24,
+  "serialized_fresh_replies_exact": 15,
+  "reserved_hash_unchanged": true
+}

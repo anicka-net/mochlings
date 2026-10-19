@@ -7,6 +7,11 @@ A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996)
 
 ---
 
+The painted habitat, profile creature rig, follow camera, and opt-in science panels
+are integrated with the caretaker dialogue work. See the
+[consolidation record](docs/INTEGRATION-20261019.md) and
+[terrarium controls](docs/playable_terrarium.md).
+
 ## Scientific Research Portal
 
 Project Mochi maintains an empirical research directory governed by explicit epistemic invariants:
@@ -51,6 +56,15 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+### Experimental dialogue checkpoint
+
+The opt-in `dialogue-20261011` release adds greetings and short grounded replies.
+It still fails unfamiliar-conversation and care gates. See
+[experimental dialogue installation](docs/experimental_dialogue.md) for matching
+code, checkpoint download, hash and launch instructions. Select it with
+`mochi-terrarium --checkpoint-id dialogue-20261011`. The normal
+default remains MVP-0.11.
+
 ### Published bridge checkpoints
 
 Large bridge checkpoints are intentionally not stored in Git. The launcher resolves a named checkpoint from the local `checkpoints/` directory and, if it is absent, downloads the exact file from Hugging Face. It never silently substitutes an older bridge.
@@ -85,7 +99,7 @@ or via `uv`:
 ```bash
 uv run pytest
 ```
-All 158 automated unit and integration tests execute in ~30 seconds on CPU.
+The unit and integration suite runs on CPU. Godot/Xvfb presentation checks run when those tools are installed; they require a usable local display/socket environment.
 
 ### Running the CPU Inference & Memory Benchmarks
 Measure CPU forward-pass latencies, parameter counts, cognitive tick throughput, and memory bank retrieval:

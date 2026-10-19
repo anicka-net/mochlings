@@ -1,0 +1,34 @@
+{
+  "summaries": {
+    "original": {
+      "correct": 11,
+      "total": 19,
+      "rescued_errors": 0,
+      "harmed_controls": 0
+    },
+    "features_only": {
+      "correct": 15,
+      "total": 19,
+      "rescued_errors": 5,
+      "harmed_controls": 1
+    },
+    "text_only": {
+      "correct": 15,
+      "total": 19,
+      "rescued_errors": 4,
+      "harmed_controls": 0
+    },
+    "both_familiar": {
+      "correct": 16,
+      "total": 19,
+      "rescued_errors": 6,
+      "harmed_controls": 1
+    }
+  },
+  "selection": "Prospective deterministic first error and first correct turn perkind byseed/index fromconsumed65000 fixture. Conditionaldiagnosis only; no newheldout/generalization/acceptance claim. All19cases/all4arms retained. Baseline must reproducearchivedoutput exactly before pathassertions. No optimizer, no runtimefix, no reserved calls.",
+  "checkpoint_sha256": "6c2674c2f298edac1925951f17294cd071b3860730111dc3a4b17e3bed0dfdbc",
+  "baseline_archive_exact": true,
+  "path_separation_assertions_passed": true,
+  "reserved_evaluated": false,
+  "scope": "conditional researcher-selected error/positive cases; mismatched text/feature controls; no layer localization or deployment claim"
+}

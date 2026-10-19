@@ -1,0 +1,267 @@
+{
+  "protocol_sha256": "f9a4511da3f82f51298a6dde5b23ce3646e3118e8a9b657aac7105880d7726a5",
+  "results": {
+    "embedding_mean": {
+      "train_correct": 304,
+      "train_total": 306,
+      "test_correct": 22,
+      "test_total": 22,
+      "label_shuffle_correct": [
+        1,
+        2,
+        2,
+        2,
+        1,
+        3,
+        3,
+        4,
+        1,
+        3
+      ],
+      "predictions": [
+        {
+          "question": "Hello again, my tiny friend!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Hey, little friend, good to see you!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Tell me how you feel just now.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "What bodily feeling would you report at this moment?",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Do you feel hungry at this instant?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Would you like a meal now?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Do you feel sleepy at this instant?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Would you like a nap now?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "What do you want to do most now?",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "What is your preferred activity right now?",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Describe the color and shape of what is nearby.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "What color and outline does the thing here have?",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Which action did you actually try on that object?",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "What action have you already taken here?",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "What was the outcome of trying the thing here?",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "What result followed your attempt with this object?",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Tell me the reason for your previous reply.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "What caused you to give the answer you just gave?",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "What does that other one I have not identified look like?",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Tell me about the thing I did not point out.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Thanks for the answers you just gave.",
+          "kind": "thanks",
+          "predicted": "thanks"
+        },
+        {
+          "question": "Thank you for explaining the answers to me!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        }
+      ]
+    },
+    "contextual_mean": {
+      "train_correct": 300,
+      "train_total": 306,
+      "test_correct": 21,
+      "test_total": 22,
+      "label_shuffle_correct": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        1,
+        1,
+        7,
+        0,
+        3
+      ],
+      "predictions": [
+        {
+          "question": "Hello again, my tiny friend!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Hey, little friend, good to see you!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Tell me how you feel just now.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "What bodily feeling would you report at this moment?",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Do you feel hungry at this instant?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Would you like a meal now?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Do you feel sleepy at this instant?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Would you like a nap now?",
+          "kind": "sleepy",
+          "predicted": "hungry"
+        },
+        {
+          "question": "What do you want to do most now?",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "What is your preferred activity right now?",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Describe the color and shape of what is nearby.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "What color and outline does the thing here have?",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Which action did you actually try on that object?",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "What action have you already taken here?",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "What was the outcome of trying the thing here?",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "What result followed your attempt with this object?",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Tell me the reason for your previous reply.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "What caused you to give the answer you just gave?",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "What does that other one I have not identified look like?",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Tell me about the thing I did not point out.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Thanks for the answers you just gave.",
+          "kind": "thanks",
+          "predicted": "thanks"
+        },
+        {
+          "question": "Thank you for explaining the answers to me!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        }
+      ]
+    }
+  },
+  "all_model_states_exact": true,
+  "scope": "Information accessible to this fixed offline linear readout on consumed22 questions. Not a causal intervention, runtime classifier, layer localization, general model capability claim, or acceptance evidence; surface vocabulary/length remain confounds. Failure does not prove absence of information."
+}

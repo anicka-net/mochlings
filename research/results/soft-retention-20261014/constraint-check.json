@@ -1,0 +1,9 @@
+{
+  "all_nonword_state_tensors_exact": true,
+  "nonword_tensor_count": 138,
+  "effective_free_parameters": 65536,
+  "variant": "plain",
+  "protected_condition_max_change": 0.7809625154126951,
+  "trained_parameters": 65536,
+  "optimizer_final_sha256": "e8137c1874511a472371b3f672cd809239d531464ad75177795f8de15041ec00"
+}

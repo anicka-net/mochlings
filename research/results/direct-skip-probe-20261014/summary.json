@@ -1,0 +1,536 @@
+{
+  "scores": {
+    "fresh": {
+      "1.0": {
+        "correct": 220,
+        "total": 240,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "hungry": {
+            "correct": 14,
+            "total": 25,
+            "rescues": 0,
+            "harms": 0
+          },
+          "need": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "see": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "sleepy": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "state": {
+            "correct": 41,
+            "total": 41,
+            "rescues": 0,
+            "harms": 0
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "tried": {
+            "correct": 15,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "why": {
+            "correct": 27,
+            "total": 32,
+            "rescues": 0,
+            "harms": 0
+          }
+        }
+      },
+      "0.75": {
+        "correct": 219,
+        "total": 240,
+        "rescues": 1,
+        "harms": 2,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16,
+            "rescues": 0,
+            "harms": 1
+          },
+          "hungry": {
+            "correct": 15,
+            "total": 25,
+            "rescues": 1,
+            "harms": 0
+          },
+          "need": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "see": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "sleepy": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "state": {
+            "correct": 41,
+            "total": 41,
+            "rescues": 0,
+            "harms": 0
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "tried": {
+            "correct": 15,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "why": {
+            "correct": 26,
+            "total": 32,
+            "rescues": 0,
+            "harms": 1
+          }
+        }
+      },
+      "0.5": {
+        "correct": 215,
+        "total": 240,
+        "rescues": 1,
+        "harms": 6,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          },
+          "happened": {
+            "correct": 11,
+            "total": 16,
+            "rescues": 0,
+            "harms": 2
+          },
+          "hungry": {
+            "correct": 15,
+            "total": 25,
+            "rescues": 1,
+            "harms": 0
+          },
+          "need": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "see": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "sleepy": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "state": {
+            "correct": 40,
+            "total": 41,
+            "rescues": 0,
+            "harms": 1
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "tried": {
+            "correct": 14,
+            "total": 16,
+            "rescues": 0,
+            "harms": 1
+          },
+          "why": {
+            "correct": 25,
+            "total": 32,
+            "rescues": 0,
+            "harms": 2
+          }
+        }
+      },
+      "0.0": {
+        "correct": 206,
+        "total": 240,
+        "rescues": 4,
+        "harms": 18,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16,
+            "rescues": 0,
+            "harms": 0
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          },
+          "happened": {
+            "correct": 10,
+            "total": 16,
+            "rescues": 0,
+            "harms": 3
+          },
+          "hungry": {
+            "correct": 16,
+            "total": 25,
+            "rescues": 3,
+            "harms": 1
+          },
+          "need": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "see": {
+            "correct": 13,
+            "total": 16,
+            "rescues": 0,
+            "harms": 3
+          },
+          "sleepy": {
+            "correct": 7,
+            "total": 7,
+            "rescues": 0,
+            "harms": 0
+          },
+          "state": {
+            "correct": 36,
+            "total": 41,
+            "rescues": 0,
+            "harms": 5
+          },
+          "thanks": {
+            "correct": 15,
+            "total": 16,
+            "rescues": 0,
+            "harms": 1
+          },
+          "tried": {
+            "correct": 12,
+            "total": 16,
+            "rescues": 0,
+            "harms": 3
+          },
+          "why": {
+            "correct": 26,
+            "total": 32,
+            "rescues": 1,
+            "harms": 2
+          }
+        }
+      }
+    },
+    "warm": {
+      "1.0": {
+        "correct": 48,
+        "total": 48,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          }
+        }
+      },
+      "0.75": {
+        "correct": 48,
+        "total": 48,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          }
+        }
+      },
+      "0.5": {
+        "correct": 48,
+        "total": 48,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          }
+        }
+      },
+      "0.0": {
+        "correct": 48,
+        "total": 48,
+        "rescues": 0,
+        "harms": 0,
+        "by_kind": {
+          "greeting": {
+            "correct": 48,
+            "total": 48,
+            "rescues": 0,
+            "harms": 0
+          }
+        }
+      }
+    }
+  },
+  "independent_raw_count_checks": {
+    "fresh": {
+      "1.0": {
+        "all": {
+          "correct": 220,
+          "total": 240,
+          "rescues": 0,
+          "harms": 0
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "hungry": {
+          "correct": 14,
+          "total": 25,
+          "rescues": 0,
+          "harms": 0
+        },
+        "sleepy": {
+          "correct": 7,
+          "total": 7,
+          "rescues": 0,
+          "harms": 0
+        }
+      },
+      "0.75": {
+        "all": {
+          "correct": 219,
+          "total": 240,
+          "rescues": 1,
+          "harms": 2
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "hungry": {
+          "correct": 15,
+          "total": 25,
+          "rescues": 1,
+          "harms": 0
+        },
+        "sleepy": {
+          "correct": 7,
+          "total": 7,
+          "rescues": 0,
+          "harms": 0
+        }
+      },
+      "0.5": {
+        "all": {
+          "correct": 215,
+          "total": 240,
+          "rescues": 1,
+          "harms": 6
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "hungry": {
+          "correct": 15,
+          "total": 25,
+          "rescues": 1,
+          "harms": 0
+        },
+        "sleepy": {
+          "correct": 7,
+          "total": 7,
+          "rescues": 0,
+          "harms": 0
+        }
+      },
+      "0.0": {
+        "all": {
+          "correct": 206,
+          "total": 240,
+          "rescues": 4,
+          "harms": 18
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "hungry": {
+          "correct": 16,
+          "total": 25,
+          "rescues": 3,
+          "harms": 1
+        },
+        "sleepy": {
+          "correct": 7,
+          "total": 7,
+          "rescues": 0,
+          "harms": 0
+        }
+      }
+    },
+    "warm": {
+      "1.0": {
+        "all": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        }
+      },
+      "0.75": {
+        "all": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        }
+      },
+      "0.5": {
+        "all": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        }
+      },
+      "0.0": {
+        "all": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        },
+        "greeting": {
+          "correct": 48,
+          "total": 48,
+          "rescues": 0,
+          "harms": 0
+        }
+      }
+    }
+  },
+  "baseline_semantic_correct": {
+    "fresh": 208,
+    "warm": 48
+  },
+  "baseline_reply_replays_exact": 288,
+  "native_first_logits_exact": 288,
+  "parameters_and_buffers_exact": true,
+  "raw_sha256": "db795c751094e3b7ac5607f50a0837eda544ab9fdd877da5ead213d4e2a48c10",
+  "protocol_sha256": "8d1922733798623db6da61516c078d9e3ae980c6e49635dc0fb72b7099b85a27",
+  "scope": "Conditional consumed-prefix first-token path ablation, not complete-response or whole-episode acceptance, a whole-LM/history ablation, or feature localization. Native complete replies replayed; altered-alpha full responses not generated here. Exact gold first-token score is stricter than some accepted complete-reply aliases (e.g. Because/I am). Binary unrestricted first-token decisions reported separately. No runtime change, optimizer, new heldout fixture, reserved calls, deployment, model capacity ceiling or provider spending."
+}

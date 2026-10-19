@@ -1,0 +1,10 @@
+{
+  "source_root": "runs/why-coverage-20261014/omitted",
+  "input_sha256": {
+    "mochi/experiments/terrarium_body_phrase_coverage.py": "ad41ebe8e6a9352602ca95064317edc7684cc9fcafa865a739fba9e1991147c1",
+    "runs/why-coverage-20261014/omitted/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/why-coverage-20261014/omitted/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135"
+  },
+  "scope": "Read-only existingtrainingbodyquestion coverage audit, no optimizer/model/hypothesis-scoring/heldout/reservedinputs. Count eachcurrentquery forhungry/sleepy/state/need acrossH<.35/F<.85 quadrants and exactneargrid H.34/.36 \u00d7F.84/.86 (tol1e-6). Separatecanonical PHRASEStrain from otherexistingtrainingqueries. Onlyif>=50% noncanonicalqueries lack>=1 neargridcell consider a separatelyfrozenfactorialquery/body curriculum. This gate detects missing coverage, notcausalproof of learnedshortcut. Do not infermissinginformation ormodelcapacity fromfailure. Allrows/physicalstates remainuntouched."
+}

@@ -1,0 +1,7 @@
+{
+  "amendment_sha256": "17a3a864f8515d0d44bcc3ed3ce7f5cc23544c817df30e1e4e520262a46d15b3",
+  "adapter_sha256": "fe8ace07af79a05ec52e2158010c5f6016f280e89e1a5b90e48905726ad382d7",
+  "original_entry_preserved": true,
+  "unchanged_benchmark_schedule_linked": true,
+  "no_fresh_transcripts_before_adapter": true
+}

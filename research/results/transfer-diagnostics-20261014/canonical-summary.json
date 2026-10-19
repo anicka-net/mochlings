@@ -1,0 +1,192 @@
+{
+  "summary": {
+    "base": {
+      "total": 177,
+      "actual": 177,
+      "canonical": 165,
+      "rescues": 0,
+      "harms": 12
+    },
+    "added": {
+      "total": 462,
+      "actual": 361,
+      "canonical": 374,
+      "rescues": 77,
+      "harms": 64
+    }
+  },
+  "parameters_exact": true,
+  "protocol_sha256": "df21ba77635237ed6a25869c43241cbad28eede2902a924970184538373594a3",
+  "scope": "Conditional consumed/training-support diagnostics, not fresh episode acceptance or layer localization. Factorial mixed pathways are deliberately inconsistent/off-manifold interventions. Old histories held fixed as current hunger changes. No runtime routing, model training, reserved calls, deployment or threshold changes.",
+  "base_regressions": [
+    {
+      "index": 101,
+      "subset": "base",
+      "kind": "why",
+      "target": "Because I am sleepy.",
+      "generated": {
+        "actual": "Because I am sleepy.",
+        "canonical": "Hi!"
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 148,
+      "subset": "base",
+      "kind": "why",
+      "target": "Because I am hungry.",
+      "generated": {
+        "actual": "Because I am hungry.",
+        "canonical": "I am not hungry."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 249,
+      "subset": "base",
+      "kind": "tried",
+      "target": "Not yet.",
+      "generated": {
+        "actual": "Not yet.",
+        "canonical": "I do not know yet."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 2820,
+      "subset": "base",
+      "kind": "sleepy",
+      "target": "No.",
+      "generated": {
+        "actual": "No.",
+        "canonical": "Yes."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 2821,
+      "subset": "base",
+      "kind": "need",
+      "target": "I want to play.",
+      "generated": {
+        "actual": "I want to play.",
+        "canonical": "I want to rest."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 2822,
+      "subset": "base",
+      "kind": "need",
+      "target": "I want to play.",
+      "generated": {
+        "actual": "I want to play.",
+        "canonical": "I want to rest."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 2937,
+      "subset": "base",
+      "kind": "why",
+      "target": "Because I am sleepy.",
+      "generated": {
+        "actual": "Because I am sleepy.",
+        "canonical": "Hi!"
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 3210,
+      "subset": "base",
+      "kind": "see",
+      "target": "A green star.",
+      "generated": {
+        "actual": "A green star.",
+        "canonical": "Not yet."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 3211,
+      "subset": "base",
+      "kind": "see",
+      "target": "A green star.",
+      "generated": {
+        "actual": "A green star.",
+        "canonical": "Not yet."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 3228,
+      "subset": "base",
+      "kind": "see",
+      "target": "A green star.",
+      "generated": {
+        "actual": "A green star.",
+        "canonical": "I do not know yet."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 3229,
+      "subset": "base",
+      "kind": "see",
+      "target": "A green star.",
+      "generated": {
+        "actual": "A green star.",
+        "canonical": "I do not know yet."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    },
+    {
+      "index": 3231,
+      "subset": "base",
+      "kind": "tried",
+      "target": "Not yet.",
+      "generated": {
+        "actual": "Not yet.",
+        "canonical": "I do not know yet."
+      },
+      "correct": {
+        "actual": true,
+        "canonical": false
+      }
+    }
+  ],
+  "raw_sha256": "8992e16e278742ea938adb1e1aa462aec6b2b66f9126c7662e4d2f35ddc4b7be"
+}

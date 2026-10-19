@@ -1,0 +1,17 @@
+{
+  "model": "gemini-3.8-flash-medium",
+  "conversation_id": "20b65347-ae15-47d3-813b-68b1dc2090ef",
+  "status": "SUCCESS",
+  "tool_calls": 0,
+  "generic_task_chars": 2747,
+  "generic_task_sha256": "7e08082433809b7fdd7aecd82632e2b1b9b4323f33725614a6941eda124bfc5f",
+  "events_sha256": "864563922dce6a66d06f673a98b1aaba2c97aa09f753cf28e9311a22df884245",
+  "scope": "Generic helper code/synthetic tests only; no source/transcripts/checkpoint paths or data exported",
+  "codex_corrections": [
+    "Add per-turn kind fields for existing flatten/sampler integration.",
+    "Independent per-turn deepcopy; original draft shared snapshots inside one episode.",
+    "Integrate opt-in sampler with dynamically sized batches; preserve defaults.",
+    "Add targeted action/outcome data from legitimate working-state-labelled outcomes.",
+    "Add64 no-antecedent/contextual Why contrasts before optimization;V1 preserved."
+  ]
+}

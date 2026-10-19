@@ -1,0 +1,668 @@
+{
+  "prospective_commit": "e56442b",
+  "manifest": {
+    "plan_sha256": "e818984bc6e34c0159730ea7e8a15dd21f26cd1b899c91c87d1d3686a3b79f95",
+    "sha256": {
+      "development.json": "5c45431a061092746427dc834368a157ca85ec21226147697a7082732e3c5c1f",
+      "rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+      "contrast-rows.json": "bce81052eb66632e06ce6bb5214a879f52b17da3bb32a6e248d9defdd5999370",
+      "schedule.json": "d7eea70775f7d2b8e48736187102ef88fae78d6e37a18a051ee831894df513cb",
+      "contrast-schedule.json": "6a36d8a68e6b149d9be131e728a98ca337c4437df63892aa6506bed1d761c918"
+    },
+    "rehearsal_rows": 7915,
+    "contrast_rows": 2737,
+    "raw_input_audit": {
+      "rows": 10652,
+      "unique_inputs": 7311,
+      "same_target_duplicates": 3341
+    },
+    "active_input_audits": {
+      "embedding": {
+        "rows": 10652,
+        "unique_inputs": 7311,
+        "same_target_duplicates": 3341
+      },
+      "contextual": {
+        "rows": 10652,
+        "unique_inputs": 7311,
+        "same_target_duplicates": 3341
+      }
+    },
+    "full_training_coverage": true
+  },
+  "arms": {
+    "parent": {
+      "fresh": {
+        "correct": 164,
+        "total": 240,
+        "complete": 4,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 37,
+            "total": 48
+          },
+          "happened": {
+            "correct": 15,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 12,
+            "total": 23
+          },
+          "need": {
+            "correct": 9,
+            "total": 9
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 9
+          },
+          "state": {
+            "correct": 26,
+            "total": 39
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 3,
+            "total": 16
+          },
+          "why": {
+            "correct": 16,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct": 120,
+        "total": 120,
+        "complete": 24,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 10,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 6,
+            "total": 6
+          },
+          "state": {
+            "correct": 19,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 16,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct": 173,
+        "total": 240,
+        "complete": 173,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 13,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 41,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 13,
+            "total": 23
+          },
+          "need": {
+            "correct": 9,
+            "total": 9
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 5,
+            "total": 9
+          },
+          "state": {
+            "correct": 13,
+            "total": 39
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 5,
+            "total": 16
+          },
+          "why": {
+            "correct": 30,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi": {
+        "correct": 46,
+        "total": 48
+      },
+      "gates": {
+        "fresh_turns": false,
+        "fresh_exchanges": false,
+        "fresh_kinds": false,
+        "original": true,
+        "warm_hi": false,
+        "cold_turns": false,
+        "cold_kinds": false
+      },
+      "benchmark": {
+        "fixed_input_forward_seconds": [
+          0.7313681999221444,
+          0.7264324869029224,
+          0.7339474209584296,
+          0.7252230909653008,
+          0.7410751469433308,
+          0.7125720661133528,
+          0.719734154175967
+        ],
+        "fixed_input_forward_median": 0.7264324869029224,
+        "training_fixture_generated_turn_seconds": [
+          0.16769900312647223,
+          0.1937256008386612,
+          0.1354932109825313,
+          0.3189566871151328,
+          0.17094326624646783,
+          0.09094907995313406,
+          0.18244949914515018,
+          0.23358894512057304,
+          0.2006049659103155,
+          0.463702657725662,
+          0.11866517411544919,
+          0.1824012380093336,
+          0.21761347679421306,
+          0.1437597218900919,
+          0.15872002579271793
+        ],
+        "threads": 2,
+        "device": "cpu",
+        "scope": "Local CPU baseline; no other experiment arms active. Generated lengths differ after training; fixed-input forward is matched."
+      }
+    },
+    "embedding": {
+      "fresh": {
+        "correct": 202,
+        "total": 240,
+        "complete": 23,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 15,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 44,
+            "total": 48
+          },
+          "happened": {
+            "correct": 13,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 17,
+            "total": 23
+          },
+          "need": {
+            "correct": 9,
+            "total": 9
+          },
+          "see": {
+            "correct": 10,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 8,
+            "total": 9
+          },
+          "state": {
+            "correct": 37,
+            "total": 39
+          },
+          "thanks": {
+            "correct": 15,
+            "total": 16
+          },
+          "tried": {
+            "correct": 12,
+            "total": 16
+          },
+          "why": {
+            "correct": 22,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct": 111,
+        "total": 120,
+        "complete": 19,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 24,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 7,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 4,
+            "total": 6
+          },
+          "state": {
+            "correct": 18,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 13,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct": 221,
+        "total": 240,
+        "complete": 221,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 12,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 18,
+            "total": 23
+          },
+          "need": {
+            "correct": 9,
+            "total": 9
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 7,
+            "total": 9
+          },
+          "state": {
+            "correct": 36,
+            "total": 39
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 11,
+            "total": 16
+          },
+          "why": {
+            "correct": 32,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi": {
+        "correct": 47,
+        "total": 48
+      },
+      "gates": {
+        "fresh_turns": false,
+        "fresh_exchanges": false,
+        "fresh_kinds": false,
+        "original": false,
+        "warm_hi": false,
+        "cold_turns": true,
+        "cold_kinds": false,
+        "preservation": true
+      },
+      "benchmark": {
+        "fixed_input_forward_seconds": [
+          0.772533061914146,
+          0.7681187950074673,
+          0.7833409388549626,
+          0.7728975713253021,
+          0.7833226402290165,
+          0.7684285468421876,
+          0.7878812723793089
+        ],
+        "fixed_input_forward_median": 0.7728975713253021,
+        "training_fixture_generated_turn_seconds": [
+          0.10465026088058949,
+          0.23655495420098305,
+          0.13654776709154248,
+          0.3017075681127608,
+          0.1948312111198902,
+          0.1020543472841382,
+          0.20404073782265186,
+          0.2486706357449293,
+          0.21272923797369003,
+          0.4342091381549835,
+          0.13692135410383344,
+          0.22236410807818174,
+          0.23277248395606875,
+          0.16987313563004136,
+          0.17343853507190943
+        ],
+        "threads": 2,
+        "device": "cpu",
+        "scope": "Local CPU baseline; no other experiment arms active. Generated lengths differ after training; fixed-input forward is matched."
+      },
+      "candidate_sha256": "d6f6c72dca53b4cad4ee4203bd44d700e3e2393e088eada5194c3a32701a58b0",
+      "training_seconds": 130.0991220441647
+    },
+    "contextual": {
+      "fresh": {
+        "correct": 178,
+        "total": 240,
+        "complete": 14,
+        "episodes": 48,
+        "by_kind": {
+          "clarify": {
+            "correct": 15,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 43,
+            "total": 48
+          },
+          "happened": {
+            "correct": 14,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 18,
+            "total": 23
+          },
+          "need": {
+            "correct": 9,
+            "total": 9
+          },
+          "see": {
+            "correct": 8,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 5,
+            "total": 9
+          },
+          "state": {
+            "correct": 26,
+            "total": 39
+          },
+          "thanks": {
+            "correct": 15,
+            "total": 16
+          },
+          "tried": {
+            "correct": 10,
+            "total": 16
+          },
+          "why": {
+            "correct": 15,
+            "total": 32
+          }
+        }
+      },
+      "original": {
+        "correct": 105,
+        "total": 120,
+        "complete": 17,
+        "episodes": 24,
+        "by_kind": {
+          "clarify": {
+            "correct": 8,
+            "total": 8
+          },
+          "greeting": {
+            "correct": 23,
+            "total": 24
+          },
+          "happened": {
+            "correct": 8,
+            "total": 8
+          },
+          "hungry": {
+            "correct": 6,
+            "total": 10
+          },
+          "need": {
+            "correct": 5,
+            "total": 5
+          },
+          "see": {
+            "correct": 8,
+            "total": 8
+          },
+          "sleepy": {
+            "correct": 3,
+            "total": 6
+          },
+          "state": {
+            "correct": 16,
+            "total": 19
+          },
+          "thanks": {
+            "correct": 8,
+            "total": 8
+          },
+          "tried": {
+            "correct": 8,
+            "total": 8
+          },
+          "why": {
+            "correct": 12,
+            "total": 16
+          }
+        }
+      },
+      "cold": {
+        "correct": 207,
+        "total": 240,
+        "complete": 207,
+        "episodes": 240,
+        "by_kind": {
+          "clarify": {
+            "correct": 16,
+            "total": 16
+          },
+          "greeting": {
+            "correct": 48,
+            "total": 48
+          },
+          "happened": {
+            "correct": 11,
+            "total": 16
+          },
+          "hungry": {
+            "correct": 16,
+            "total": 23
+          },
+          "need": {
+            "correct": 9,
+            "total": 9
+          },
+          "see": {
+            "correct": 16,
+            "total": 16
+          },
+          "sleepy": {
+            "correct": 4,
+            "total": 9
+          },
+          "state": {
+            "correct": 29,
+            "total": 39
+          },
+          "thanks": {
+            "correct": 16,
+            "total": 16
+          },
+          "tried": {
+            "correct": 10,
+            "total": 16
+          },
+          "why": {
+            "correct": 32,
+            "total": 32
+          }
+        }
+      },
+      "warm_hi": {
+        "correct": 46,
+        "total": 48
+      },
+      "gates": {
+        "fresh_turns": false,
+        "fresh_exchanges": false,
+        "fresh_kinds": false,
+        "original": false,
+        "warm_hi": false,
+        "cold_turns": false,
+        "cold_kinds": false,
+        "preservation": true
+      },
+      "benchmark": {
+        "fixed_input_forward_seconds": [
+          0.760049173142761,
+          0.7682170709595084,
+          0.764764045830816,
+          0.7557979156263173,
+          0.7560726767405868,
+          0.7569478061050177,
+          0.7511259270831943
+        ],
+        "fixed_input_forward_median": 0.7569478061050177,
+        "training_fixture_generated_turn_seconds": [
+          0.11973474128171802,
+          0.2569770300760865,
+          0.15149509441107512,
+          0.3376038237474859,
+          0.1805336051620543,
+          0.10786804277449846,
+          0.20383753906935453,
+          0.23756124079227448,
+          0.23376898979768157,
+          0.4181865477003157,
+          0.1394526707008481,
+          0.21375199407339096,
+          0.23732565995305777,
+          0.16639275709167123,
+          0.17564964294433594
+        ],
+        "threads": 2,
+        "device": "cpu",
+        "scope": "Local CPU baseline; no other experiment arms active. Generated lengths differ after training; fixed-input forward is matched."
+      },
+      "candidate_sha256": "ea84cc733aa702b4a044c7f2b44b6642520f700a2a87814ec27c320a409835e6",
+      "training_seconds": 124.70031677605584
+    }
+  },
+  "reserved_evaluated": false,
+  "promoted": false,
+  "rehearsal_presentations": {
+    "total": 32768,
+    "distinct": 7915,
+    "minimum_per_row": 1
+  },
+  "contrast_presentations": {
+    "total": 32768,
+    "distinct": 2737,
+    "minimum_per_row": 7
+  },
+  "presentations_per_arm": 65536,
+  "paired_world_changes": {
+    "rescues": 9,
+    "harms": 33,
+    "scope": "Matched worlds; generated earlier replies may diverge, not identical-prefix interventions."
+  }
+}

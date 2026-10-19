@@ -1,0 +1,72 @@
+{
+  "rehearsal": {
+    "rows": 7915,
+    "distinct_presented": 7915,
+    "total_presentations": 32768,
+    "minimum_per_row": 1,
+    "maximum_per_row": 36,
+    "kind_rows": {
+      "hungry": 203,
+      "why": 620,
+      "sleepy": 105,
+      "greeting": 1839,
+      "state": 1341,
+      "see": 1028,
+      "tried": 684,
+      "happened": 684,
+      "clarify": 85,
+      "thanks": 1157,
+      "need": 169
+    },
+    "kind_presentations": {
+      "why": 2980,
+      "state": 2943,
+      "sleepy": 2931,
+      "need": 3006,
+      "tried": 2987,
+      "hungry": 2989,
+      "clarify": 3008,
+      "see": 2929,
+      "greeting": 2970,
+      "happened": 3022,
+      "thanks": 3003
+    },
+    "question_strings": 159,
+    "no_original_retention_seed_overlap": true
+  },
+  "contrast": {
+    "rows": 2737,
+    "distinct_presented": 2737,
+    "total_presentations": 32768,
+    "minimum_per_row": 7,
+    "maximum_per_row": 83,
+    "kind_rows": {
+      "greeting": 384,
+      "thanks": 384,
+      "state": 384,
+      "hungry": 384,
+      "sleepy": 384,
+      "need": 384,
+      "why": 129,
+      "clarify": 132,
+      "see": 36,
+      "tried": 68,
+      "happened": 68
+    },
+    "kind_presentations": {
+      "greeting": 3015,
+      "hungry": 2951,
+      "thanks": 2994,
+      "need": 3041,
+      "happened": 2974,
+      "why": 2952,
+      "sleepy": 2973,
+      "clarify": 2983,
+      "tried": 2955,
+      "state": 2942,
+      "see": 2988
+    },
+    "question_strings": 24,
+    "no_original_retention_seed_overlap": true
+  }
+}

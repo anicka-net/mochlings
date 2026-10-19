@@ -1,0 +1,25 @@
+{
+  "agent_id": "97e819ff-edb0-47e0-9a24-e53f741eaf14",
+  "provider": "antigravity",
+  "model_from_active_harness": "gemini-3.8-flash-high",
+  "status": "completed",
+  "logged_tool_activity": "none",
+  "initial_turn_reported_usage": {
+    "InputTokens": 14613,
+    "OutputTokens": 6869,
+    "CachedTokens": 0,
+    "CostUsd": 0
+  },
+  "scope": "Generic conceptual prompt only, no project identifiers/source/data/transcripts/checkpoints/exact measurements. One advisor, not committee consensus.",
+  "raw_local_artifacts_sha256": {
+    "runs/generic-transfer-advice-20261014/prompt.txt": "af8977df428ea704264e893e306b65c4c05109213db6c57c2fe723067be7ee61",
+    "runs/generic-transfer-advice-20261014/followup.txt": "e08e6920b91a7ac36ac111b32c4d3d051c366e595c373403d1fd83895eb73cdc",
+    "runs/generic-transfer-advice-20261014/gemini-result.json": "9b06c70332106b8a67ebd568a76ee62dad8d608d2d205ee16fbd18d2d35cfa68",
+    "runs/generic-transfer-advice-20261014/gemini-inspect.json": "6d6ecc8af9d49b2987f68ade0e039e6f0e4082b4a9b66c044781c6eb3d5ba038",
+    "runs/generic-transfer-advice-20261014/gemini-timeline.json": "f82e0ba9531e1612241dd1fe0a646878de8701be1586f8564083be181832428f",
+    "runs/generic-transfer-advice-20261014/gemini-followup-result.json": "5cdce0505374da671bb6e3e29f6fe79962e215db38e83767fd9a156b707db877",
+    "runs/generic-transfer-advice-20261014/gemini-followup-text.txt": "13dfd0ce5ddc0b0edd0157e085ab1b0e145ee85df2754af3c0b0b1da414263a5",
+    "runs/generic-transfer-advice-20261014/gemini-tools.txt": "0cf784aa0c9078ed2bab0953ef62b85ca71a2df7ceed0835211f2a6906d3bd7e"
+  },
+  "additional_codex_review": "Automatic approval rejected before launch: may consume provider credits; existing evidence explicitly authorizes Gemini but not additional Codex/spending. Not run or retried."
+}

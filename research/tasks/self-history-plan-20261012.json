@@ -1,0 +1,322 @@
+{
+  "parent": "runs/speech-adapter-20261012/readout/candidate.pt",
+  "parent_sha256": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4",
+  "training_data": "runs/dialogue-intent-contrast-20261011/data/train.json",
+  "input_sha256": {
+    "runs/speech-adapter-20261012/readout/candidate.pt": "e3b0390a9fc6c22638f7a2bf970ec21262ed3c6190d9dc206a06000e2d38cbd4",
+    "runs/dialogue-intent-contrast-20261011/data/train.json": "a6cf683a1efaed66840e33604d4991db023dba440373d2aa44f15046ade07413",
+    "runs/dialogue-intent-contrast-20261011/data/reserved.json": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e",
+    "research/tasks/dialogue-intent-contrast-plan-20261011.json": "cacb66d8517c6d7ddfeeaa4eb486bf4dfe30b63d7384555547be1b161840220e",
+    "research/tasks/speech-adapter-plan-20261012.json": "1515651782d80d5f7249faf2e200fb18ec3bb69bad6a1e7bc13b15f848d04afd",
+    "/var/tmp/mochlings-dialogue-20261010/broader-data-20261011/plan.json": "c145fa6fdfb74716bd784896592fb6aef8150e8b069a4f8de0581039dae39ece",
+    "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
+    "mochi/experiments/terrarium_speech_adapter.py": "4a7ec033857e6f92d1b94be6a1a6735a612ec14348a14bed0009045250909718",
+    "mochi/experiments/terrarium_speech_query.py": "95700c5b3ce9f385c0bdb14721c60e8eb112a4b5dc02f33e89cdfb77fadf09dc",
+    "mochi/experiments/terrarium_body_contrasts.py": "bb76cce726718ff9894fcf398eef20fda819ce1e1f1a4a4066221fa1da00040a",
+    "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
+    "mochi/experiments/dialogue_schedule.py": "14e3ae9eb1cdc916182b7735bae6554a3f8bb0b4caf9c96481defd4ca747daac",
+    "mochi/experiments/input_audit.py": "c0f43aec464135591b2f081c3e87c0c718e75076a87da0b436bcedebd3067261",
+    "runs/self-history-contrast-20261012-v1-before-action-pairing/native-train.json": "3d9a8d760a6825ece633aa6553969b97de9352641c60dfe7c847446b5ae9cd40",
+    "runs/self-history-contrast-20261012-v1-before-action-pairing/parent-training-transcripts.json": "9c88469854bb6984ef5b2d5628a9ab57e482d4b2b38061a81915cfc6dd8551f4"
+  },
+  "source_sha256": "98252bdb6500efb0d4e4455ed5c5ee4107b51ad26ea8f988c9f707478559af75",
+  "train_seeds": [
+    50000,
+    50001,
+    50002,
+    50003,
+    50004,
+    50005,
+    50006,
+    50007,
+    50008,
+    50009,
+    50010,
+    50011,
+    50012,
+    50013,
+    50014,
+    50015,
+    50016,
+    50017,
+    50018,
+    50019,
+    50020,
+    50021,
+    50022,
+    50023,
+    50024,
+    50025,
+    50026,
+    50027,
+    50028,
+    50029,
+    50030,
+    50031,
+    50032,
+    50033,
+    50034,
+    50035,
+    50036,
+    50037,
+    50038,
+    50039,
+    50040,
+    50041,
+    50042,
+    50043,
+    50044,
+    50045,
+    50046,
+    50047,
+    50048,
+    50049,
+    50050,
+    50051,
+    50052,
+    50053,
+    50054,
+    50055,
+    50056,
+    50057,
+    50058,
+    50059,
+    50060,
+    50061,
+    50062,
+    50063
+  ],
+  "development_seeds": [
+    51000,
+    51001,
+    51002,
+    51003,
+    51004,
+    51005,
+    51006,
+    51007,
+    51008,
+    51009,
+    51010,
+    51011,
+    51012,
+    51013,
+    51014,
+    51015,
+    51016,
+    51017,
+    51018,
+    51019,
+    51020,
+    51021,
+    51022,
+    51023,
+    51024,
+    51025,
+    51026,
+    51027,
+    51028,
+    51029,
+    51030,
+    51031,
+    51032,
+    51033,
+    51034,
+    51035,
+    51036,
+    51037,
+    51038,
+    51039,
+    51040,
+    51041,
+    51042,
+    51043,
+    51044,
+    51045,
+    51046,
+    51047
+  ],
+  "native_train_phrases": {
+    "greeting": [
+      "Hello, little creature!",
+      "Hi, dear Mochi!"
+    ],
+    "state": [
+      "What is your present bodily state?",
+      "Name your present body feeling."
+    ],
+    "hungry": [
+      "Is your body hungry right now?",
+      "Would you say you feel hungry?"
+    ],
+    "sleepy": [
+      "Is your body tired right now?",
+      "Would you say you feel sleepy?"
+    ],
+    "need": [
+      "Which activity would you prefer to do?",
+      "Tell me your preferred activity."
+    ],
+    "see": [
+      "Describe the visible object's color and shape.",
+      "What is the appearance of the object here?"
+    ],
+    "tried": [
+      "Tell me the action you took with the object.",
+      "What have you tried doing to this object?"
+    ],
+    "happened": [
+      "Tell me what your interaction caused.",
+      "What did you notice after your attempt?"
+    ],
+    "thanks": [
+      "Thanks for that information!",
+      "Thank you for explaining!"
+    ],
+    "ambiguous": [
+      "What do you know about that other one?",
+      "Describe the one I am thinking of."
+    ],
+    "why": [
+      "What explains the reply you just gave?",
+      "Explain the basis of your last answer."
+    ]
+  },
+  "train_phrases": {
+    "greeting": [
+      "Hello, little creature!",
+      "Hi, dear Mochi!",
+      "Hi!"
+    ],
+    "state": [
+      "What is your present bodily state?",
+      "Name your present body feeling."
+    ],
+    "hungry": [
+      "Is your body hungry right now?",
+      "Would you say you feel hungry?"
+    ],
+    "sleepy": [
+      "Is your body tired right now?",
+      "Would you say you feel sleepy?"
+    ],
+    "need": [
+      "Which activity would you prefer to do?",
+      "Tell me your preferred activity."
+    ],
+    "see": [
+      "Describe the visible object's color and shape.",
+      "What is the appearance of the object here?"
+    ],
+    "tried": [
+      "Tell me the action you took with the object.",
+      "What have you tried doing to this object?"
+    ],
+    "happened": [
+      "Tell me what your interaction caused.",
+      "What did you notice after your attempt?"
+    ],
+    "thanks": [
+      "Thanks for that information!",
+      "Thank you for explaining!"
+    ],
+    "ambiguous": [
+      "What do you know about that other one?",
+      "Describe the one I am thinking of."
+    ],
+    "why": [
+      "What explains the reply you just gave?",
+      "Explain the basis of your last answer."
+    ]
+  },
+  "development_phrases": {
+    "greeting": [
+      "Greetings, small Mochi!",
+      "Hi to you, Mochi!"
+    ],
+    "state": [
+      "What are you feeling at this moment?",
+      "Describe how you are feeling now."
+    ],
+    "hungry": [
+      "Are you hungry at this moment?",
+      "Tell me if your body feels hunger."
+    ],
+    "sleepy": [
+      "Are you sleepy at this moment?",
+      "Tell me if you feel sleepy."
+    ],
+    "need": [
+      "What do you want to do at this moment?",
+      "Which activity sounds good to you now?"
+    ],
+    "see": [
+      "What color and shape do you notice?",
+      "Describe the nearby object's appearance."
+    ],
+    "tried": [
+      "What have you attempted on the object?",
+      "Describe what action you took with it."
+    ],
+    "happened": [
+      "What did you observe after acting?",
+      "Describe how the object responded."
+    ],
+    "thanks": [
+      "Thanks for letting me know!",
+      "Thank you for your answer!"
+    ],
+    "ambiguous": [
+      "Which fact can you tell me about that other one?",
+      "What is the other object like?"
+    ],
+    "why": [
+      "Why did you give that reply?",
+      "What is the explanation for your answer?"
+    ]
+  },
+  "steps": 2048,
+  "batch_rehearsal": 16,
+  "batch_contrast": 16,
+  "rehearsal_per_kind": 128,
+  "seed": 20261012,
+  "threads": 2,
+  "device": "cpu",
+  "wall_seconds_per_arm": 900,
+  "rates": {
+    "speech_readout": 0.0003,
+    "speech_readout_conditioner": 0.003,
+    "speech_body_conditioner": 0.003,
+    "speech_utterance_conditioner": 0.0001
+  },
+  "arms": [
+    "gold",
+    "own"
+  ],
+  "selection": "Final step only, no interim development selection or candidate reselection. Both arms compared; no reserved evaluation in this exploratory comparison even if gates pass.",
+  "scope": "Same numerical snapshots/memories/current questions/previous questions/targets and schedules; only gold vs frozen-parent-generated preceding replies differ. Both arms add current-question contrast supervision, so common gains are not uniquely attributable to generated histories. No training on consumed dev or reserved worlds/questions.",
+  "reason_policy": "Only add contextual Why contrasts when preceding body/need answer generated by parent is equivalent to authored target. Same selection/targets for both arms. Keep full original kind-balanced rehearsal including antecedent reasons and cold no-antecedent Why clarification.",
+  "cache_policy": "Both arms only train four existing speech readout sections, first body layer and all hidden/word-prefix modules frozen, adapters disabled. Cache loss AND gradients checked versus live forward before and after optimization. Input audits include raw and actual active prefix/conditioner tensors.",
+  "criteria": {
+    "turn_rate": 0.9,
+    "episode_rate": 0.8,
+    "greeting_rate": 0.95,
+    "every_other_kind": 0.8
+  },
+  "retention": "Original120/120 and24/24; warmHi48/48; cold >=.9 andeachkind>=.8; all frozen/non-speech parameters,28rawlosses,motorcases exact; checkpoint replay exact; CPU measured before any architecture change",
+  "reserved_path": "runs/dialogue-intent-contrast-20261011/data/reserved.json",
+  "reserved_sha256": "bd8ed3e498e2b66332b12e9032d4a6bb471c09cf191d9f72647e84d12e39b30e",
+  "reserved_policy": "Hash-only, keep unevaluated during exploratory two-arm comparison; no model promotion or runtime change",
+  "no_signal_policy": "If both arms have identical history token inputs throughout, stop before optimization and report no treatment signal",
+  "hypotheses": [
+    "Current-question contrasts at gold histories can teach intent selection despite earlier transcript content",
+    "Matching self-generated prefixes adds robustness beyond matched gold-prefix supervision",
+    "The present feature representation may still fail on new wording; failure does not prove need for a larger model"
+  ],
+  "version": 2,
+  "preoptimization_amendment": "Before baseline development evaluation or any optimizer step: pair every available native see/tried/happened/clarification answer at identical observation/memories/history, removing native turn-index correlation. V1 dataset/plan/source/caches preserved. Amendment from structural training audit, not development scores.",
+  "reuse_parent_generation": {
+    "native": "runs/self-history-contrast-20261012-v1-before-action-pairing/native-train.json",
+    "transcripts": "runs/self-history-contrast-20261012-v1-before-action-pairing/parent-training-transcripts.json"
+  }
+}

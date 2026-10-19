@@ -99,7 +99,7 @@ def test_memory_ablation_modes_neural_vs_gating(brain: MochiCausalBrain):
 
     # Valid mask in gating_only must match full_res (both have is_known_harmful=True)
     assert gating_res["valid_verb_mask"] == full_res["valid_verb_mask"]
-    # Valid mask in neural_res must match none_res (both have is_known_harmful=False)
+    # Neural-only memory does not activate the external rejection gate.
     assert neural_res["valid_verb_mask"] == none_res["valid_verb_mask"]
     assert full_res["valid_verb_mask"]["approach"] is True
     assert none_res["valid_verb_mask"]["approach"] is False
@@ -127,3 +127,27 @@ def test_propose_action_respects_memory_enabled_flag(brain: MochiCausalBrain):
     assert len(brain.last_memory_state["engrams_retrieved"]) > 0
     # Harmful memory suppresses exploration probability
     assert telemetry_enabled["exploration_probability"] < telemetry_disabled["exploration_probability"]
+
+
+def test_unrelated_rejection_does_not_disable_contact_exploration(brain: MochiCausalBrain):
+    """A remembered rejection of another cue must not make a new contact 'known harmful'."""
+    from mochi.memory.bank import EngramMemoryBank
+    from mochi.memory.engram import build_perceptual_features
+    obs, mem = _create_contact_rejection_scene()
+    mem.content.perceptual_features = build_perceptual_features(obs.perceived_entities[1])
+    replay = brain.get_action_probabilities(obs, explicit_memories=[mem], memory_mode="full")
+    assert replay["is_known_harmful"] is False
+
+    bank = EngramMemoryBank(capacity=10)
+    bank.insert(mem)
+    brain.attach_memory_bank(bank)
+    brain.decide(obs)
+    assert brain.last_memory_state["engrams_retrieved"]
+    assert brain.get_last_selection_telemetry()["exploration_probability"] > 0
+
+    # A nearby known rejection must not override a closer, different contact.
+    obs, mem = _create_contact_rejection_scene()
+    from dataclasses import replace
+    obs.perceived_entities[1] = replace(obs.perceived_entities[1], distance=0.05, rel_x=0.05)
+    replay = brain.get_action_probabilities(obs, explicit_memories=[mem])
+    assert replay["is_known_harmful"] is False

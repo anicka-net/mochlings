@@ -1,0 +1,8 @@
+{
+  "cpu_model": "AMD Ryzen 7 PRO 4750G with Radeon Graphics",
+  "logical_cpus_visible": 16,
+  "torch_threads": 2,
+  "python": "3.13.13",
+  "device": "cpu",
+  "measurement_scope": "Current host, no extrapolation to a four-core laptop; experiment arms and benchmarks run sequentially."
+}

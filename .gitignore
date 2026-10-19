@@ -34,12 +34,18 @@ hf_cache/
 logs/
 runs/
 saves/
+artifacts/
 *.log
 *.jsonl
 !tests/**/*.jsonl
+!art/**
+# Asset provenance must ship with the art it describes (see docs/licensing_third_party.md).
+!terrarium/art/**/*.jsonl
 data/
 *_comparison.json
 !research/results/**
+research/results/**/__pycache__/
+research/results/**/*.py[cod]
 
 # Editor and OS
 .DS_Store

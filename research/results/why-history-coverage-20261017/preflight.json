@@ -1,0 +1,101 @@
+{
+  "arms": {
+    "control": {
+      "live_cache_checks": {
+        "first": {
+          "live_loss": 0.004914242308586836,
+          "cached_loss": 0.004914242308586836,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        "tail": {
+          "live_loss": 0.0019277799874544144,
+          "cached_loss": 0.0019277797546237707,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      },
+      "raw_input_audit": {
+        "rows": 17499,
+        "unique_inputs": 13580,
+        "same_target_duplicates": 3919
+      },
+      "active_input_audit": {
+        "rows": 512,
+        "unique_inputs": 64,
+        "same_target_duplicates": 448
+      },
+      "full_denominator_max_error": 7.105427357601002e-15,
+      "reply_balanced_weight_sum": 0.9999999999999998
+    },
+    "novel": {
+      "live_cache_checks": {
+        "first": {
+          "live_loss": 0.0833694264292717,
+          "cached_loss": 0.08336950838565826,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        "tail": {
+          "live_loss": 0.022189151495695114,
+          "cached_loss": 0.022189142182469368,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      },
+      "raw_input_audit": {
+        "rows": 17499,
+        "unique_inputs": 13922,
+        "same_target_duplicates": 3577
+      },
+      "active_input_audit": {
+        "rows": 512,
+        "unique_inputs": 368,
+        "same_target_duplicates": 144
+      },
+      "full_denominator_max_error": 7.105427357601002e-15,
+      "reply_balanced_weight_sum": 0.9999999999999998
+    }
+  },
+  "source_unique_rows": 32,
+  "groups": {
+    "('state', False, False)": 108,
+    "('hungry', False, False)": 12,
+    "('state', False, True)": 34,
+    "('hungry', True, False)": 41,
+    "('state', True, False)": 102,
+    "('sleepy', False, False)": 14,
+    "('sleepy', True, True)": 6,
+    "('need', True, True)": 3,
+    "('sleepy', True, False)": 39,
+    "('hungry', True, True)": 56,
+    "('hungry', False, True)": 42,
+    "('need', True, False)": 3,
+    "('state', True, True)": 119,
+    "('sleepy', False, True)": 23,
+    "('need', False, True)": 28,
+    "('need', False, False)": 25
+  },
+  "retention": {
+    "rehearsal": {
+      "correct_rows": 7914,
+      "protected_tokens": 37139
+    },
+    "contrast": {
+      "correct_rows": 8554,
+      "protected_tokens": 38001
+    },
+    "prior": {
+      "correct_rows": 496,
+      "protected_tokens": 2569
+    }
+  },
+  "protected_tokens": 77709,
+  "always_clarify_fit": {
+    "cold": 256,
+    "warm": 0,
+    "all": 256
+  },
+  "plan_sha256": "dbfcc48234f7d688e5938beb8d0f19008edcc5573d5ddb2087432715b3c3d18f",
+  "same_physical_fields_history_and_targets_between_arms": true
+}

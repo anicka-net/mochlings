@@ -1,0 +1,15 @@
+{
+  "scorer_commit": "fe6b17e",
+  "protocol_sha256": "6a71834fad080fa37b05e30651e85a5a3e45364177e61fc9b822347a413e65ad",
+  "fixture_sha256": "6aadd7fc293f96553125e0bc77516c7770a1f3949250c0c5ae80ca170d5bbd9f",
+  "prior90000_development_seed_overlap": false,
+  "all90000_fresh_transcripts_absent_before_entry": true,
+  "both_fitted_arms_independently_qualified": true,
+  "both_original_120_turns_24_episodes_passed": true,
+  "baseline_candidate_sha256": "09feb78ff857a2fc661d164ef2dfce782dab067a63a372b31c1d7dad77b3e02c",
+  "fit_candidate_sha256": {
+    "control": "f5166f618c51071081a6652e99f3653b308750000c2be085dfb19e8ff441fe62",
+    "novel": "eeff7dd70f71ab32a9f506310481769b80eefbba76f5752811cc3882f79fb459"
+  },
+  "formal_confirmation": false
+}

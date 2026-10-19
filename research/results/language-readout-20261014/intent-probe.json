@@ -1,0 +1,267 @@
+{
+  "protocol_sha256": "d9b85bc3fb08ccf95f62584606ccfee2c3f3e8c8437ceb771d2e1578ca5cc9e6",
+  "results": {
+    "embedding_mean": {
+      "train_correct": 304,
+      "train_total": 306,
+      "test_correct": 21,
+      "test_total": 22,
+      "label_shuffle_correct": [
+        1,
+        1,
+        5,
+        1,
+        2,
+        1,
+        1,
+        2,
+        0,
+        5
+      ],
+      "predictions": [
+        {
+          "question": "Hello once more, little Mochling friend!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Hi again to you, my tiny companion!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "How does your body feel at this very instant?",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Tell me your bodily feeling at the present moment.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Are you hungry at this exact moment?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Do you feel hungry here and now?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Are you sleepy at this exact moment?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Do you feel sleepy here and now?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "What is the thing you need at this instant?",
+          "kind": "need",
+          "predicted": "tried"
+        },
+        {
+          "question": "Tell me what you need at this particular moment.",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Describe the shape and color of the object I am indicating.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Tell me how the object I am pointing to looks.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Which action did you attempt with the object I am indicating?",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "Tell me your attempted action with the object I am pointing to.",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "What was the result of your attempt with the indicated object?",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Tell me what happened after you tried the object I am pointing to.",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Give me the reason for the reply you just made.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Tell me why you gave your immediately preceding reply.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Describe that other thing whose identity I have not shown you.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Tell me the appearance of another object I have not pointed out.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Thanks for giving me your answer, little Mochling!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        },
+        {
+          "question": "Thank you for that explanation, tiny companion!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        }
+      ]
+    },
+    "contextual_mean": {
+      "train_correct": 300,
+      "train_total": 306,
+      "test_correct": 20,
+      "test_total": 22,
+      "label_shuffle_correct": [
+        0,
+        3,
+        1,
+        1,
+        3,
+        1,
+        0,
+        4,
+        0,
+        3
+      ],
+      "predictions": [
+        {
+          "question": "Hello once more, little Mochling friend!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "Hi again to you, my tiny companion!",
+          "kind": "greeting",
+          "predicted": "greeting"
+        },
+        {
+          "question": "How does your body feel at this very instant?",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Tell me your bodily feeling at the present moment.",
+          "kind": "state",
+          "predicted": "state"
+        },
+        {
+          "question": "Are you hungry at this exact moment?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Do you feel hungry here and now?",
+          "kind": "hungry",
+          "predicted": "hungry"
+        },
+        {
+          "question": "Are you sleepy at this exact moment?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "Do you feel sleepy here and now?",
+          "kind": "sleepy",
+          "predicted": "sleepy"
+        },
+        {
+          "question": "What is the thing you need at this instant?",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Tell me what you need at this particular moment.",
+          "kind": "need",
+          "predicted": "need"
+        },
+        {
+          "question": "Describe the shape and color of the object I am indicating.",
+          "kind": "see",
+          "predicted": "see"
+        },
+        {
+          "question": "Tell me how the object I am pointing to looks.",
+          "kind": "see",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Which action did you attempt with the object I am indicating?",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "Tell me your attempted action with the object I am pointing to.",
+          "kind": "tried",
+          "predicted": "tried"
+        },
+        {
+          "question": "What was the result of your attempt with the indicated object?",
+          "kind": "happened",
+          "predicted": "happened"
+        },
+        {
+          "question": "Tell me what happened after you tried the object I am pointing to.",
+          "kind": "happened",
+          "predicted": "tried"
+        },
+        {
+          "question": "Give me the reason for the reply you just made.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Tell me why you gave your immediately preceding reply.",
+          "kind": "why",
+          "predicted": "why"
+        },
+        {
+          "question": "Describe that other thing whose identity I have not shown you.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Tell me the appearance of another object I have not pointed out.",
+          "kind": "clarify",
+          "predicted": "clarify"
+        },
+        {
+          "question": "Thanks for giving me your answer, little Mochling!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        },
+        {
+          "question": "Thank you for that explanation, tiny companion!",
+          "kind": "thanks",
+          "predicted": "thanks"
+        }
+      ]
+    }
+  },
+  "all_model_states_exact": true,
+  "scope": "Offline availability on22 already consumed74000 queries, not a new dialogue acceptance test, runtime classifier, causal localization or proof of decoder use."
+}

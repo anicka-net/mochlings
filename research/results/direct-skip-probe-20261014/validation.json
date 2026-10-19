@@ -1,0 +1,13 @@
+{
+  "baseline_semantic_correct": {
+    "fresh": 208,
+    "warm": 48
+  },
+  "baseline_reply_replays_exact": 288,
+  "native_first_logits_exact": 288,
+  "parameters_and_buffers_exact": true,
+  "seconds": 111.78887928836048,
+  "protocol_sha256": "8d1922733798623db6da61516c078d9e3ae980c6e49635dc0fb72b7099b85a27",
+  "raw_sha256": "db795c751094e3b7ac5607f50a0837eda544ab9fdd877da5ead213d4e2a48c10",
+  "scope": "Conditional consumed-prefix first-token path ablation, not complete-response or whole-episode acceptance, a whole-LM/history ablation, or feature localization. Native complete replies replayed; altered-alpha full responses not generated here. Exact gold first-token score is stricter than some accepted complete-reply aliases (e.g. Because/I am). Binary unrestricted first-token decisions reported separately. No runtime change, optimizer, new heldout fixture, reserved calls, deployment, model capacity ceiling or provider spending."
+}

@@ -1,0 +1,12 @@
+{
+  "rehearsal": {
+    "rows": 7915,
+    "all_four_original_cache_fields_exact": true,
+    "changed_word_token_vectors": 37145
+  },
+  "contrast": {
+    "rows": 8560,
+    "all_four_original_cache_fields_exact": true,
+    "changed_word_token_vectors": 38030
+  }
+}
