@@ -1,0 +1,76 @@
+FFF..F                                                                   [100%]
+=================================== FAILURES ===================================
+__________ test_duplicate_say_replays_original_ack_without_generating __________
+
+    def test_duplicate_say_replays_original_ack_without_generating():
+        session = SpeechSession()
+        original = session.dispatch_command(say("Hello Mochi", 1))
+        repeated = session.dispatch_command(say("Hello Mochi", 1))
+    
+>       assert original == repeated
+E       AssertionError: assert {'type': 'pla...': 'say', ...} == {'type': 'pla...': 'say', ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Differing items:
+E         {'mochi_response': 'generated-1'} != {'mochi_response': 'generated-2'}
+E         Use -v to get more diff
+
+test_say_command_idempotency.py:35: AssertionError
+______ test_old_say_replay_after_other_commands_is_still_side_effect_free ______
+
+    def test_old_say_replay_after_other_commands_is_still_side_effect_free():
+        session = SpeechSession()
+        original = session.dispatch_command(say("Hello", 1))
+        assert session.dispatch_command({
+            "command": "move_pointer", "x": 3.0, "y": 2.0, "player_seq": 2,
+        })["status"] == "ok"
+    
+>       assert session.dispatch_command(say("Hello", 1)) == original
+E       AssertionError: assert {'type': 'pla...layer_seq': 2} == {'type': 'pla...': 'say', ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'status': 'stale'} != {'status': 'ok'}
+E         {'last_applied_player_seq': 2} != {'last_applied_player_seq': 1}
+E         Right contains 2 more items:
+E         {'mochi_response': 'generated-1', 'text': 'Hello'}
+E         Use -v to get more diff
+
+test_say_command_idempotency.py:49: AssertionError
+__________ test_sequence_reuse_with_different_speech_is_not_accepted ___________
+
+    def test_sequence_reuse_with_different_speech_is_not_accepted():
+        session = SpeechSession()
+        session.dispatch_command(say("First", 7))
+        wrong_payload = session.dispatch_command(say("Different", 7))
+>       assert wrong_payload["status"] == "stale"
+E       AssertionError: assert 'ok' == 'stale'
+E         
+E         - stale
+E         + ok
+
+test_say_command_idempotency.py:60: AssertionError
+__________________ test_pointer_ack_reports_failed_hand_move ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4988846190>
+
+    def test_pointer_ack_reports_failed_hand_move(monkeypatch):
+        session = SpeechSession()
+        before = session.habitat.caretaker_pos
+        monkeypatch.setattr(session.habitat, "move_hand", lambda *args, **kwargs: False)
+        result = session.dispatch_command({
+            "command": "move_pointer", "x": 8.0, "y": 6.0, "player_seq": 1,
+        })
+>       assert result["status"] == "error"
+E       AssertionError: assert 'ok' == 'error'
+E         
+E         - error
+E         + ok
+
+test_say_command_idempotency.py:97: AssertionError
+=========================== short test summary info ============================
+FAILED test_say_command_idempotency.py::test_duplicate_say_replays_original_ack_without_generating
+FAILED test_say_command_idempotency.py::test_old_say_replay_after_other_commands_is_still_side_effect_free
+FAILED test_say_command_idempotency.py::test_sequence_reuse_with_different_speech_is_not_accepted
+FAILED test_say_command_idempotency.py::test_pointer_ack_reports_failed_hand_move
+4 failed, 2 passed in 4.54s

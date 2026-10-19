@@ -421,6 +421,20 @@ correct decisions. The evidence does not presently establish a need for a larger
 ancestor, a successful universal wording normalizer, or an accepted new dialogue
 controller. Those remain hypotheses or proposals requiring their own controls.
 
+## Subsequent integration checks on 19 October
+
+PR 10 was already merged remotely as `5f245b7` when Anna requested its review.
+It repairs sequenced speech retries and truthful pointer acknowledgements.
+The new tests detect four failures in pre-fix code; all 16 focused tests pass
+on the combined PR 9/10 tree. Real-session persistence checks confirm cache
+clearing after reset/successful load and preservation after a missing-file load.
+The combined CPU suite passes 501 tests with four existing expected failures,
+including the real Godot screenshot harness. These are engineering checks;
+no research candidate was promoted. See the
+[executed PR 10 review](../research/reviews/pr10-validation-20261019.md) for
+commands, receipts and the bounded cache's scope. The experimental cutoff and
+80-report inventory above remain the historical research snapshot.
+
 ## 8. Keeping this history useful
 
 Add an entry when an attempt reaches an informative result or stops at a declared

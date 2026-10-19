@@ -1,0 +1,153 @@
+Artifacts: /tmp/mochi-final-playtest-21l_9lbq
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+
+PASS: split UTF-8, reconnect framing, frame bound, local drag cleanup
+
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.2, 256 bits)
+
+====================================================================
+ 🌸 MOCHI TERRARIUM — IN-ENGINE POINTER PLAYTEST VALIDATOR 🌸
+====================================================================
+[*] Waiting for connection to Python backend (127.0.0.1:37081)...
+[+] Connected to backend! Resetting world to seed 42 and pausing for deterministic playtest...
+[+] Initial WorldState received. Entities count: 8
+    [Screenshot] Saved saves/playtest_0_initial.png
+[*] Pointer tests run under overview camera (follow camera validated in TEST 14)
+
+--- TEST 1: Caretaker Cursor Follows Mouse Motion ---
+    Moving mouse to screen (465.0, 362.0) (sim: (8.5, 6.2))...
+    Resulting terr.caretaker_cursor: (8.5, 6.2) (diff: 0.0000)
+    [PASS] Caretaker cursor follows mouse motion accurately.
+    [Screenshot] Saved saves/playtest_1_cursor_motion.png
+
+--- TEST 2: Drag Red Circle From A to B ---
+    Position A: (20.0, 3.5) (screen: (1040.0, 227.0))
+    [+] Successfully picked up red_berry (is_dragging=true, held_id=red_berry)
+    Dragging to Position B: (10.0, 8.0) (screen: (540.0, 452.0))...
+    [Screenshot] Saved saves/playtest_2a_dragging_red_circle.png
+    [+] Mouse released at Position B. Waiting for backend confirmation...
+    Updated backend red_berry position: (10.0, 8.0)
+    [PASS] Red circle dragged from A to B; backend coordinates visibly updated.
+    [Screenshot] Saved saves/playtest_2b_drag_completed.png
+
+--- TEST 3: Click-and-Hold Visible Mochling Sets Touch State ---
+    Visible Mochling screen pos: (265.0, 662.0) (sim: (4.5, 12.2))
+    [+] Touch active! is_caretaker_touching=true, moch.is_touching=true
+    [+] Backend confirmed player.is_touching=true.
+    [Screenshot] Saved saves/playtest_3a_touch_active.png
+    [PASS] Click-and-hold visible Mochling sets touch state; release clears touch state.
+    [Screenshot] Saved saves/playtest_3b_touch_released.png
+
+--- TEST 4: Right-Click Green Herb Sets Pointed State/Highlight ---
+    Green herb (green_herb) at (10.0, 12.5) (screen: (540.0, 677.0))
+    [+] Local terr.pointed_entity_id = green_herb
+    [PASS] Right-click green herb sets pointed state and highlight.
+    [Screenshot] Saved saves/playtest_4_pointed_green_herb.png
+
+--- TEST 5: Right-Click Empty Ground Clears Pointed State ---
+    Right-clicking empty ground at (1.5, 1.5) (screen: (115.0, 127.0))...
+    [PASS] Right-click empty ground clears pointed state.
+    [Screenshot] Saved saves/playtest_5_cleared_point.png
+
+--- TEST 6: Sequence Tracking & Stale Snapshot Reconciliation ---
+    Current sequence state: sent=16, acked=16
+    [PASS] Stale snapshot safely rejected: entity position was preserved without snap-back.
+
+--- TEST 7: Caretaker Supplies Shelf Drag-Drop Spawning ---
+    Current habitat entity count: 8
+    Clicking shelf slot 0 at (1240.0, 68.0)...
+    [+] Successfully picked up Sweet Berry from shelf (is_dragging_shelf_item=true)
+    Dragging into habitat floor at sim (8.0, 8.0) (screen (440.0, 452.0))...
+    [+] Released over habitat. Waiting for backend spawn confirmation...
+    [PASS] Caretaker shelf item dragged and dropped into habitat; entity spawned successfully (total: 9).
+    [Screenshot] Saved saves/playtest_7_shelf_spawned.png
+
+--- TEST 8: Continuous Locomotion & Living Terrarium Movement ---
+    Resuming simulation to observe continuous physical locomotion...
+    Max observed single-step displacement: 0.0800 m
+    [PASS] Mochling movement is consistent with the 20 Hz authoritative physics path.
+    [Screenshot] Saved saves/playtest_8_continuous_locomotion.png
+
+--- TEST 9: Caretaker Dialogue Protocol & Prefix-Conditioned Generation ('say' command) ---
+    Sending 'say' command: 'look at the sweet red berry'...
+    [+] Mochling responded: "ohohohohohohohohohohohohohohohoh"
+    [PASS] Caretaker dialogue input and prefix-conditioned Mochling response verified.
+    [Screenshot] Saved saves/playtest_9_dialogue_protocol.png
+
+--- TEST 10: Layered Habitat Topology, Scrolling Camera, & Reconnection ---
+    [+] Authoritative 36x14 layered habitat bounds confirmed.
+    Camera scroll before: 0.0 px, after: 769.7 px
+    [+] Camera scroll tracked creature across horizontal habitat.
+    [+] Coordinate transform is exact under camera scroll.
+    [Screenshot] Saved saves/playtest_10_layered_camera_scrolled.png
+    Yellow square (yellow_rock) under scrolled camera: sim (31.0, 12.2) -> screen (818.9916, 662.0)
+    [+] Right-click yellow_rock verified under scrolled camera.
+    [+] Ethereal wandering mote stimulus verified.
+    Testing socket reconnect...
+    [+] Clean reconnection confirmed.
+
+--- TEST 11: Science Mode Scanner Overlay & Liquid Meters ---
+    [Screenshot] Saved saves/playtest_11_science_mode_overlay.png
+    [PASS] Science Mode CRT frosted-glass overlay active with liquid pill meters.
+
+--- TEST 12: Presentation Epistemic Integrity Invariants ---
+    [1/11] Checking pointing alone does not steer Mochling eyes...
+    [Screenshot] Saved saves/playtest_epistemic_pointing_no_gaze.png
+    [PASS] Pointing alone does not steer Mochling eyes.
+    [2/11] Checking pointing alone does not create science gaze arc...
+    [PASS] Pointing alone does not create neural gaze arc.
+    [3/11] Checking gaze arc is strictly absent outside Science mode...
+    [Screenshot] Saved saves/playtest_epistemic_science_gaze.png
+    [PASS] Gaze arc is strictly gated behind Science mode.
+    [4/11] Checking memory retrieval alone creates no normal-play sparkles...
+    [PASS] Memory retrieval creates zero particles or visual cues in normal play.
+    [5/11] Checking failed EAT produces no chewing or munch particles...
+    [Screenshot] Saved saves/playtest_epistemic_eat_failed.png
+    [PASS] Failed EAT produces zero chewing bounce or munch crumbs.
+    [6/11] Checking successful EAT enables chew bounce and munch particles...
+    [Screenshot] Saved saves/playtest_epistemic_eat_success.png
+    [PASS] Successful EAT correctly drives chewing and munch particles.
+    [7/11] Checking rejected PUSH does not show exertion offset...
+    [PASS] Push exertion bound strictly to successful physical outcome.
+    [8/11] Checking touch creates no heart icon or affection signal...
+    [Screenshot] Saved saves/playtest_epistemic_touch_no_heart.png
+    [PASS] Caretaker touch produces no heart icon or affection signal.
+    [9/11] Checking hunger creates no berry thought bubble...
+    [PASS] Hunger does not fabricate an object-specific thought bubble.
+    [10/11] Checking curiosity creates no question mark thought symbol...
+    [PASS] Curiosity does not fabricate an authored question mark thought bubble.
+    [11/12] Checking speech bubble presentation TTL and sequence event identity...
+           Checking action failure recoil keys off action_event_seq identity...
+    [Screenshot] Saved saves/playtest_epistemic_speech_expired.png
+    [PASS] Speech and recoil presentation TTL strictly keyed to authoritative event sequence identities.
+    [12/12] Checking presentation synchronization across load, reset, and reconnect...
+           [Sub-check] Initial connection/reconnect sync adopts cursors without replay.
+           [Sub-check] Genuinely new events after initial sync render normally.
+           [Sub-check] Load older save synchronizes state without replaying historical events.
+           [Sub-check] Genuinely new events after load render normally.
+           [Sub-check] World reset clears local one-shot presentation state.
+           [Sub-check] TerrariumView reconnect sync adopts cursors without replay.
+    [PASS] All presentation synchronization invariants across load, reset, and reconnect verified.
+    [13/13] Checking successful EAT and PUSH event-driven presentation semantics...
+           [Sub-check 13A] Historical successful EAT on initial sync does not replay chewing or crumbs.
+           [Sub-check 13B] New successful EAT after sync activates chewing and cleanly expires.
+           [Sub-check 13C] Repeated snapshot of same EAT event does not restart timer.
+           [Sub-check 13D] Loading older save with historical EAT success produces no chewing or crumbs.
+           [Sub-check 13E] Historical successful PUSH on sync does not replay push exertion.
+           [Sub-check 13F] New successful PUSH after sync activates exertion exactly once.
+           [Sub-check 13G] Repeated PUSH snapshot does not restart animation timer.
+    [PASS] All EAT and PUSH event-driven presentation semantics verified.
+    [Screenshot] Saved saves/playtest_epistemic_idle.png
+    [PASS] All 13 Presentation Epistemic Integrity Invariants verified!
+
+--- TEST 14: Follow Camera ---
+    [Screenshot] Saved saves/playtest_14_follow_camera.png
+    [PASS] TEST 14: Follow camera verified successfully.
+
+====================================================================
+ ✅ ALL IN-ENGINE POINTER PLAYTEST VALIDATIONS PASSED SUCCESSFULLY
+====================================================================
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+
