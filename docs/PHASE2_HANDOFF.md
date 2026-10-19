@@ -89,3 +89,84 @@ obj_circle/triangle/square/star. Props use a magenta (#FF00FF) background that m
   - The ear plume is pale and close to white under pink coats; consider multiplying it by the accent colour.
   - Variation between Mochlings is limited to the existing appearance fields. Designing genome-to-phenotype is MVP-1,
     so not now.
+
+## Update 2026-10-19 (rig rough edges, science panels, harness determinism)
+Scope: reviewer pass that closed the three creature rough edges, reskinned the F2 memory panel, and made the
+harness deterministic again. No backend, model, protocol, action or topology semantics changed.
+
+### Creature rough edges closed
+- **Leg seam / rump lumps.** `part_bodyhead.png` and `part_leg.png` were re-post-processed deterministically
+  (`artifacts/phase2_wip/creature_gen/raw/` -> shipped PNG):
+  - `part_bodyhead.png`: a single smooth convex belly curve plus a rounded rump replaces the amputated
+    limb stumps and tail nub that previously hung below the torso; stump creases and the eye-socket hollow are
+    softened so the flank and face read as clean fur.
+  - `part_leg.png`: the painted dark contour around the upper hip is removed by propagating interior fur outward,
+    and the top of the leg is alpha-feathered, so a near leg blends into the flank instead of sitting on it like a
+    pasted doll joint.
+  - Anchors are now measured off the processed image rather than guessed. Opaque bbox is `x[0.043..1.0]`,
+    `y[0..0.829]`; the crown sits at `xf≈0.775, yf=0`; the widest row is `yf=0.398`.
+    `RIG_BODY_BOTTOM_FRAC=0.84`, `RIG_CLEARANCE=11`, `RIG_FORE_ANCHOR=(0.51,0.62)`, `RIG_HIND_ANCHOR=(0.20,0.62)`,
+    `RIG_LEG_SWING=0.28`, `pivot_y=0.18`. The leg is now laid out so its paw lands exactly on the rig ground line.
+- **Ear tint.** `part_ear.png` root stem de-outlined and bottom 18 % alpha-feathered; highlights pulled back so the
+  plume no longer blows out to chalk under pink coats.
+  `coat_rig.gdshader` now selects a part role from `modulate.a` (torso/tail `>=0.95`, legs `0.75..0.95`, ears `<0.75`):
+  - ears: no body blotches; warm `accent_color` root/rachis grading to soft `base_color` tips;
+  - legs: hip blends with the torso pattern, lower ankle/paw grades toward accent;
+  - torso: dorsal coat pattern with a cleaner underbelly and snout tip.
+  The painted texture alpha is preserved (`COLOR.a = paint.a`); `modulate.a` is only a role marker.
+  `_rig_ear_params` fans the narrow plume (`width_mul` 1.0 -> 1.75, round 2.1) and `RIG_EAR_ANCHOR=(0.72,0.05)` puts
+  the base on the crown surface, so the plume is no longer buried inside the skull.
+- **Turn.** A second authored 3/4 body pose was generated, trialled and **rejected**: that concept-sheet view is
+  painted close-up, so swapping it in at body scale changed the creature's proportions and flashed a different
+  creature for ~0.3 s on every direction reversal. `part_bodyhead_turn.png` and its provenance record were deleted.
+  The accepted behaviour is a plain mirror of one painted body with a gentle width ease
+  (`lerpf(0.90, 1.0, absf(facing))`) and a slower facing rate (`delta*5.0`). `TODO(phase3)` records the need for
+  authored 3/4 frames drawn at body scale.
+
+### F2 episodic memory panel (restyle)
+- Same panel language as F1 (dark translucent, phosphor border) but laid out top-left, and no longer a transparent
+  slab of clipped text over the world.
+- One card per engram: cue icon drawn from the observable shape/colour words of the decoded cue (object atlas),
+  verb + cue, humanised outcome ("rejected: not edible"), signed delta meters for hunger/energy, and a right column
+  with engram number, salience and recall count. Actively retrieved engrams get an accent border.
+- Horizontal scrolling is disabled and labels clip, so rows cannot widen the panel. Cards are rebuilt only when the
+  content signature changes, which keeps the scroll position and avoids per-frame node churn.
+
+### F1 science overlay fixes
+- `ActionProbsText` had `size_flags_vertical = EXPAND_FILL` with no minimum, so the Verb Probabilities table
+  collapsed and the probabilities were invisible. It now has `fit_content = true` and a minimum height.
+- `Params:` printed a raw float (`836103.0`); it is now formatted as an integer.
+- `[dim]` is not a Godot 4 BBCode tag, so `(masked)` was printed literally. Now plain text.
+
+### Harness determinism (fixed again)
+- Root cause of the lingering frame diffs: `ForegroundLayer` is re-queued only from `TerrariumView._process`.
+  `place_camera_at()` disables that processing, so the foreground kept geometry drawn for the *previous* camera
+  scroll, leaving a 1 px offset in the fern band whose magnitude depended on history.
+  `place_camera_at()` now also re-queues the foreground layer.
+- `_freeze_presentation_clocks()` now pins `presented_sim_pos` to `target_sim_pos` (authoritative position) instead
+  of leaving the wall-clock easing in place. Do not set `moch.position` there: it must be recomputed after the
+  camera scroll is snapped, or the creature is drawn offset.
+- The F2 captures frame from the authoritative sim position via `place_camera_at`, because the follow camera's
+  deadzone carries easing history.
+- New frames: `creature_turn_0..3` (facing `1.0, 0.45, -0.45, -1.0`) and `memories_open` / `memories_filled`.
+  Harness is now 21 frames, byte-identical across runs except `science_overlay` (live latency text).
+
+### Guards added
+- `tests/terrarium/test_creature_rig.py`: anchors normalised inside the part image; no second body pose is swapped
+  in (mirror only, and the width ease may not collapse the rig); the shader selects a part role without touching
+  texture alpha and ears receive no body blotches.
+- `tests/terrarium/test_science_panels.py`: no BBCode tags outside the Godot 4 set (detects literals only, so
+  GDScript array literals are not false positives); memory rows cannot overflow the panel; cards rebuild only on
+  content change; both panels are opt-in.
+
+### Verification
+- `HF_HUB_OFFLINE=1 .venv/bin/python -m pytest -q` -> 339 passed, 5 skipped, 4 xfailed.
+- `bash scripts/run_playtest_validation.sh` -> all in-engine pointer playtest validations passed.
+- Harness run twice: all frames byte-identical except `science_overlay`.
+
+### Open items
+- `terrarium/art/provenance.jsonl` is matched by the generic `*.jsonl` rule in `.gitignore`, so the asset
+  provenance record does not ship with the repo. Licensing status still lives in `docs/licensing_third_party.md`.
+  Decide whether to force-add it or add a narrow ignore exception.
+- Ear plumes still read slightly pale on very light coats.
+- Mochling visual variation remains MVP-1 (genome -> phenotype); not started by design.
