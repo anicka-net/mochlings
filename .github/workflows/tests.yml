@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+  pull-requests: write
+
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
@@ -72,16 +76,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           summary="$(grep -E '[0-9]+ (passed|failed|skipped|xfailed)' pytest-python.log | tail -n 1 || true)"
+          failures="$(grep -E '^(FAILED|ERROR)' pytest-python.log | head -n 40 || true)"
           if [ "${{ job.status }}" = "success" ]; then icon="✅"; else icon="❌"; fi
           {
             echo "$icon **Python CPU tests** — ${{ github.sha }}"
             echo
             echo '```'
             echo "${summary:-no pytest summary captured; see the full run log}"
+            if [ -n "$failures" ]; then
+              echo
+              echo "$failures"
+            elif [ "${{ job.status }}" != "success" ] && [ -f pytest-python.log ]; then
+              echo
+              echo "Last log lines:"
+              tail -n 60 pytest-python.log || true
+            fi
             echo '```'
             echo "Full log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           } > comment.md
-          gh pr comment "${{ github.event.number }}" --repo "${{ github.repository }}" --body-file comment.md || true
+          gh pr comment "${{ github.event.number }}" --repo "${{ github.repository }}" --body-file comment.md || echo "PR comment failed"
 
   godot-tests:
     name: Godot terrarium tests
@@ -101,6 +114,7 @@ jobs:
             libxkbcommon-x11-0 libxcursor1 libxinerama1 libxrandr2 \
             libxi6 libxext6 libxfixes3 libxrender1 \
             libasound2t64 libdbus-1-3 libfontconfig1
+          echo "apt OK" >> ci_steps.log
 
       - name: Install pinned Godot (${{ env.GODOT_VERSION }})
         run: |
@@ -115,6 +129,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/godot" --version
           "$HOME/.local/bin/godot" --version | grep -q "^4\.6\.3\."
+          echo "godot install OK" >> ci_steps.log
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -123,7 +138,9 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies (frozen lockfile)
-        run: uv sync --frozen --extra dev
+        run: |
+          uv sync --frozen --extra dev
+          echo "uv sync OK" >> ci_steps.log
 
       - name: Cache Hugging Face model + bridge checkpoints
         uses: actions/cache@v4
@@ -136,7 +153,9 @@ jobs:
             mochlings-checkpoints-${{ runner.os }}-
 
       - name: Fetch default bridge checkpoint (pinned SHA-256)
-        run: uv run python scripts/fetch_checkpoint.py --checkpoint-id mvp-0.11
+        run: |
+          uv run python scripts/fetch_checkpoint.py --checkpoint-id mvp-0.11
+          echo "checkpoint OK" >> ci_steps.log
 
       - name: Run Godot-dependent terrarium tests
         run: |
@@ -156,6 +175,7 @@ jobs:
             logs/
             .pytest_cache/
             pytest-godot.log
+            ci_steps.log
           if-no-files-found: ignore
           retention-days: 7
 
@@ -165,13 +185,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           summary="$(grep -E '[0-9]+ (passed|failed|skipped|xfailed)' pytest-godot.log | tail -n 1 || true)"
+          failures="$(grep -E '^(FAILED|ERROR)' pytest-godot.log | head -n 40 || true)"
           if [ "${{ job.status }}" = "success" ]; then icon="✅"; else icon="❌"; fi
           {
             echo "$icon **Godot terrarium tests** (${{ env.GODOT_VERSION }}) — ${{ github.sha }}"
             echo
             echo '```'
-            echo "${summary:-no pytest summary captured; see the full run log}"
+            if [ ! -f pytest-godot.log ]; then
+              echo "Job failed before pytest ran. Completed setup steps:"
+              cat ci_steps.log 2>/dev/null || echo "(no step markers recorded)"
+            else
+              echo "${summary:-no pytest summary captured; see the full run log}"
+              if [ -n "$failures" ]; then
+                echo
+                echo "$failures"
+              fi
+              if [ "${{ job.status }}" != "success" ]; then
+                echo
+                echo "Last log lines:"
+                tail -n 80 pytest-godot.log || true
+              fi
+            fi
             echo '```'
             echo "Full log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           } > comment.md
-          gh pr comment "${{ github.event.number }}" --repo "${{ github.repository }}" --body-file comment.md || true
+          gh pr comment "${{ github.event.number }}" --repo "${{ github.repository }}" --body-file comment.md || echo "PR comment failed"
