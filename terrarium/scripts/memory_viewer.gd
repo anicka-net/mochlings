@@ -1,5 +1,7 @@
 extends PanelContainer
 
+signal viewer_toggled(is_active: bool)
+
 # Episodic engram memory bank visualizer (F2).
 # Science register: shown only on request, same panel language as the science overlay.
 # Content comes verbatim from the backend's recent_engrams; the cue icon is drawn from the
@@ -56,6 +58,7 @@ func toggle_viewer() -> void:
 	is_visible_viewer = not is_visible_viewer
 	visible = is_visible_viewer
 	_last_signature = ""
+	viewer_toggled.emit(is_visible_viewer)
 
 
 func update_memories(state: Dictionary) -> void:

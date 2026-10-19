@@ -127,11 +127,13 @@ layout_mode = 2
 
 [node name="BtnDebug" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 12
 text = "Science (F1)"
 
 [node name="BtnMemory" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 12
 text = "Memories (F2)"
 
@@ -158,10 +160,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -180.0
-offset_right = 260.0
-offset_bottom = 180.0
+offset_left = -310.0
+offset_top = -200.0
+offset_right = 310.0
+offset_bottom = 200.0
 grow_horizontal = 2
 grow_vertical = 2
 

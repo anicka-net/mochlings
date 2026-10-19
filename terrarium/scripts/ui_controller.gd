@@ -44,6 +44,8 @@ func _ready() -> void:
 	btn_memory.pressed.connect(func(): toggle_memory_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
 
+	_style_toolbar()
+	_style_help_panel()
 	_style_talk_bar()
 	if btn_talk_toggle:
 		_style_talk_toggle()
@@ -53,6 +55,100 @@ func _ready() -> void:
 	if line_dialogue:
 		line_dialogue.text_submitted.connect(_on_say_submitted)
 		line_dialogue.gui_input.connect(_on_dialogue_gui_input)
+
+
+# Player-facing help shares the strip's material language; it is the only place affordance claims
+# (e.g. what a toy or a fruit looks like) are allowed to be spelled out.
+func _style_help_panel() -> void:
+	if not panel_help:
+		return
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.055, 0.078, 0.090, 0.97)
+	box.border_color = Color("#414E43")
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(8)
+	box.shadow_color = Color(0, 0, 0, 0.45)
+	box.shadow_size = 14
+	box.content_margin_left = 18
+	box.content_margin_right = 18
+	box.content_margin_top = 14
+	box.content_margin_bottom = 14
+	panel_help.add_theme_stylebox_override("panel", box)
+
+	var title := panel_help.get_node_or_null("VBox/HelpTitle") as Label
+	if title:
+		title.add_theme_font_size_override("font_size", 15)
+		title.add_theme_color_override("font_color", Color("#E6ECE8"))
+	var body := panel_help.get_node_or_null("VBox/HelpText") as RichTextLabel
+	if body:
+		body.add_theme_font_size_override("normal_font_size", 12)
+		body.add_theme_color_override("default_color", Color("#C3CDC7"))
+
+
+# One material language for the player chrome: a matte instrument strip with flat controls.
+# Nothing here carries meaning beyond affordance; active Lab-scanner modes are shown only when the
+# panel is genuinely open (see set_mode_states).
+func _style_toolbar() -> void:
+	var bar := $TopBar as PanelContainer
+	if bar:
+		var strip := StyleBoxFlat.new()
+		strip.bg_color = Color(0.055, 0.070, 0.075, 0.97)
+		strip.border_color = Color("#2E3A33")
+		strip.border_width_bottom = 1
+		strip.content_margin_left = 8
+		strip.content_margin_right = 8
+		strip.content_margin_top = 3
+		strip.content_margin_bottom = 3
+		bar.add_theme_stylebox_override("panel", strip)
+
+	for btn in [btn_play_pause, btn_step, btn_speed_1x, btn_speed_2x, btn_speed_4x,
+			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_help]:
+		if btn:
+			_style_strip_button(btn)
+
+	if lbl_status:
+		lbl_status.add_theme_color_override("font_color", Color("#8A968E"))
+		lbl_status.add_theme_font_size_override("font_size", 12)
+
+	var box := bar.get_node_or_null("HBox") as HBoxContainer if bar else null
+	if box:
+		for child in box.get_children():
+			if child is VSeparator:
+				child.modulate = Color(1, 1, 1, 0.18)
+
+
+func _style_strip_button(btn: Button) -> void:
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color("#C3CDC7"))
+	btn.add_theme_color_override("font_hover_color", Color("#EDF2EF"))
+	btn.add_theme_color_override("font_pressed_color", Color("#E9C46A"))
+	btn.add_theme_color_override("font_disabled_color", Color("#5C6862"))
+	btn.add_theme_stylebox_override("normal", _strip_box(Color(0, 0, 0, 0), Color(0, 0, 0, 0)))
+	btn.add_theme_stylebox_override("hover", _strip_box(Color("#2A3330"), Color("#414E43")))
+	btn.add_theme_stylebox_override("pressed", _strip_box(Color("#1B211E"), Color("#E9C46A")))
+	btn.add_theme_stylebox_override("disabled", _strip_box(Color(0, 0, 0, 0), Color(0, 0, 0, 0)))
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+
+func _strip_box(bg: Color, border: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(3)
+	box.content_margin_left = 7
+	box.content_margin_right = 7
+	box.content_margin_top = 1
+	box.content_margin_bottom = 1
+	return box
+
+
+# Toggled buttons must reflect the real panel state, including when a mode is switched by key.
+func set_mode_states(science_active: bool, memory_active: bool) -> void:
+	if btn_debug:
+		btn_debug.set_pressed_no_signal(science_active)
+	if btn_memory:
+		btn_memory.set_pressed_no_signal(memory_active)
 
 
 # The talk bar is collapsed to a single control in player mode. It must read as a control, not as
