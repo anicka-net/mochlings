@@ -1,0 +1,35 @@
+{
+  "fits": {
+    "rehearsal": {
+      "correct": 7914,
+      "total": 7915
+    },
+    "contrast": {
+      "correct": 8555,
+      "total": 8560
+    },
+    "prior": {
+      "correct": 498,
+      "total": 512
+    },
+    "why": {
+      "correct": 507,
+      "total": 512
+    },
+    "added": {
+      "correct": 512,
+      "total": 512
+    },
+    "common_cold_probe": {
+      "correct": 213,
+      "total": 256
+    }
+  },
+  "lost_starting_correct_rows": {
+    "rehearsal": [],
+    "contrast": [],
+    "prior": [],
+    "why": []
+  },
+  "passed": true
+}
