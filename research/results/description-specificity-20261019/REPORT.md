@@ -95,3 +95,14 @@ Only consumed 92000 snapshots were scored here. 86000/87000 remain unscored and
 services, MCP changes, exports or publication. Default MVP-0.11 and optional
 dialogue-20261011 unchanged. All earlier failed acceptance gates remain failed.
 Two focused selection/copy tests passed before generation (3.37 seconds).
+
+## Combined regression validation
+
+After all four studies and the versioned memory-capture repair: **504 passed,
+4 existing xfailed, 1 unchanged visual-harness test deselected in 63.13 s**.
+Command: `OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 HF_HUB_OFFLINE=1
+TRANSFORMERS_OFFLINE=1 .venv/bin/python -m pytest -q -k
+'not test_visual_harness'`. No heavy generation ran concurrently.
+Actual output: `research/results/why-local-history-20261019/final-pytest.log`.
+The unchanged real Godot screenshot and pointer/framing checks passed on
+canonical main during the preceding integration; no visual/runtime files changed.
