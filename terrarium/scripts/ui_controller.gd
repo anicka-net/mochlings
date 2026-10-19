@@ -44,13 +44,86 @@ func _ready() -> void:
 	btn_memory.pressed.connect(func(): toggle_memory_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
 
+	_style_talk_bar()
 	if btn_talk_toggle:
+		_style_talk_toggle()
 		btn_talk_toggle.pressed.connect(_toggle_talk)
 	if btn_say:
 		btn_say.pressed.connect(_on_say_pressed)
 	if line_dialogue:
 		line_dialogue.text_submitted.connect(_on_say_submitted)
 		line_dialogue.gui_input.connect(_on_dialogue_gui_input)
+
+
+# The talk bar is collapsed to a single control in player mode. It must read as a control, not as
+# inert chrome in the HUD band, and it stays marked experimental in its tooltip.
+func _style_talk_toggle() -> void:
+	if not btn_talk_toggle:
+		return
+	btn_talk_toggle.text = "Talk (T)"
+	btn_talk_toggle.tooltip_text = "Experimental prefix dialogue. Show or hide the Talk bar (T)."
+	btn_talk_toggle.add_theme_font_size_override("font_size", 12)
+	btn_talk_toggle.add_theme_color_override("font_color", Color("#CED4DA"))
+	btn_talk_toggle.add_theme_color_override("font_hover_color", Color("#E6ECE8"))
+	btn_talk_toggle.add_theme_color_override("font_pressed_color", Color("#E9C46A"))
+	btn_talk_toggle.add_theme_stylebox_override("normal", _talk_box(Color("#262D27"), Color("#414E43")))
+	btn_talk_toggle.add_theme_stylebox_override("hover", _talk_box(Color("#353F36"), Color("#EE9B00")))
+	btn_talk_toggle.add_theme_stylebox_override("pressed", _talk_box(Color("#1E2320"), Color("#E9C46A")))
+	btn_talk_toggle.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+
+func _talk_box(bg: Color, border: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(4)
+	box.content_margin_left = 8
+	box.content_margin_right = 8
+	box.content_margin_top = 4
+	box.content_margin_bottom = 4
+	return box
+
+
+# The talk bar docks as a solid instrument strip. Without a panel style it drew nothing, so the
+# dialogue text bled straight over the world (and the creature) and was unreadable.
+func _style_talk_bar() -> void:
+	if not bar_conversation:
+		return
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.06, 0.09, 0.11, 0.94)
+	box.border_color = Color("#414E43")
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(6)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 6
+	box.content_margin_bottom = 6
+	bar_conversation.add_theme_stylebox_override("panel", box)
+
+	# Inner fields share the strip's material language and must stay opaque over the world.
+	if line_dialogue:
+		var field := StyleBoxFlat.new()
+		field.bg_color = Color("#1E2320")
+		field.border_color = Color("#414E43")
+		field.set_border_width_all(1)
+		field.set_corner_radius_all(4)
+		field.content_margin_left = 8
+		field.content_margin_right = 8
+		line_dialogue.add_theme_stylebox_override("normal", field)
+		var focus := field.duplicate() as StyleBoxFlat
+		focus.border_color = Color("#2A9D8F")
+		line_dialogue.add_theme_stylebox_override("focus", focus)
+		line_dialogue.add_theme_color_override("font_color", Color("#E6ECE8"))
+		line_dialogue.add_theme_color_override("font_placeholder_color", Color("#6C7A72"))
+	if btn_say:
+		btn_say.add_theme_font_size_override("font_size", 12)
+		btn_say.add_theme_color_override("font_color", Color("#CED4DA"))
+		btn_say.add_theme_color_override("font_hover_color", Color("#E6ECE8"))
+		btn_say.add_theme_stylebox_override("normal", _talk_box(Color("#262D27"), Color("#414E43")))
+		btn_say.add_theme_stylebox_override("hover", _talk_box(Color("#353F36"), Color("#EE9B00")))
+		btn_say.add_theme_stylebox_override("pressed", _talk_box(Color("#1E2320"), Color("#E9C46A")))
+		btn_say.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
 func _unhandled_input(event: InputEvent) -> void:

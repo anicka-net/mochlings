@@ -54,6 +54,7 @@ theme_override_font_sizes/font_size = 12
 text = "🎯 Pointer: (8.00, 6.00)m | Dragging: none | Touch: OFF | Pointed: none"
 
 [node name="UIController" type="Control" parent="."]
+z_index = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -201,10 +202,10 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = -68.0
-offset_right = -300.0
-offset_bottom = -28.0
+offset_left = 8.0
+offset_top = -78.0
+offset_right = -8.0
+offset_bottom = -42.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -212,24 +213,23 @@ grow_vertical = 0
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Label" type="Label" parent="UIController/ConversationBar/HBox"]
-layout_mode = 2
-text = "Talk (experimental):"
-
 [node name="DialogueInput" type="LineEdit" parent="UIController/ConversationBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Prompt Mochi (experimental prefix dialogue)..."
+placeholder_text = "Say something to Mochi..."
 
 [node name="BtnSay" type="Button" parent="UIController/ConversationBar/HBox"]
 layout_mode = 2
-text = "Talk"
+text = "Say"
 
 [node name="VSep" type="VSeparator" parent="UIController/ConversationBar/HBox"]
 layout_mode = 2
 
 [node name="DialogueHistory" type="Label" parent="UIController/ConversationBar/HBox"]
+custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
 text = "Ready to talk"
 
@@ -239,14 +239,16 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = -36.0
-offset_right = 72.0
+offset_top = -38.0
+offset_right = 84.0
 offset_bottom = -8.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 12
-text = "Talk"
+text = "Talk (T)"
+tooltip_text = "Experimental prefix dialogue. Show or hide the Talk bar (T)."
 
 [node name="DebugOverlay" type="PanelContainer" parent="."]
+z_index = 2
 visible = false
 anchors_preset = 1
 anchor_left = 1.0
@@ -343,6 +345,7 @@ text = "✓ Zero Privileged Label Leakage (is_edible & nutrition hidden)"
 horizontal_alignment = 1
 
 [node name="MemoryViewer" type="PanelContainer" parent="."]
+z_index = 2
 visible = false
 offset_left = 16.0
 offset_top = 36.0

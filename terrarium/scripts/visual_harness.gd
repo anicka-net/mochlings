@@ -363,6 +363,25 @@ func _run_harness() -> void:
 	for _i in range(5):
 		await process_frame
 
+	# 6b. TALK BAR FRAME: the collapsed Talk control must actually reveal the chat window.
+	print("\n--- Capturing Talk Bar Frame ---")
+	var ui_node = main_node.get_node_or_null("UIController")
+	var talk_btn = ui_node.get_node_or_null("BtnTalkToggle") if ui_node != null else null
+	var talk_bar = ui_node.get_node_or_null("ConversationBar") if ui_node != null else null
+	if talk_btn == null or talk_bar == null:
+		_fail("Talk control or ConversationBar not found in main scene")
+		return
+	talk_btn.pressed.emit()
+	for _i in range(10):
+		await process_frame
+	if not talk_bar.visible:
+		_fail("Pressing the Talk control did not reveal the ConversationBar")
+		return
+	await capture("talk_bar_open", "Talk control pressed: experimental prefix dialogue bar revealed")
+	talk_btn.pressed.emit()
+	for _i in range(5):
+		await process_frame
+
 	# 7. WRITE FRAMES MANIFEST & FINISH
 	var json_str := JSON.stringify(frames, "\t")
 	var frames_file := out_dir.path_join("frames.json")
