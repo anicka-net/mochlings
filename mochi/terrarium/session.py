@@ -485,12 +485,17 @@ class TerrariumSession:
 
         # 4b. Deterministic circadian rest dynamics (day/night sleep rhythm)
         self.habitat.sim_clock += self.cognition_interval
+        # A due flag raised by a previous standalone habitat tick (where no
+        # session consumer exists) must still be consumed here.
+        # apply_circadian_rest() describes only THIS tick's transition, so
+        # capture any pending flag before recomputing it.
+        pending_consolidation = self.habitat.sleep_consolidation_due
         self.habitat.apply_circadian_rest(
             action_verb=outcome.executed_action.verb.value,
             deltas=deltas,
             sim_time=self.habitat.sim_clock,
         )
-        if self.habitat.sleep_consolidation_due:
+        if pending_consolidation or self.habitat.sleep_consolidation_due:
             self.habitat.sleep_consolidation_due = False
             self.sleep_consolidation_count += 1
             self.last_sleep_consolidation_audit = self.memory_bank.sleep_consolidate()
