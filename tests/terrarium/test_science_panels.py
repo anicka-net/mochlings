@@ -54,3 +54,29 @@ def test_both_panels_are_opt_in_science_register():
         assert "visible = false" in block, f"{node} must start hidden"
     assert "KEY_F2" in MEMORY
     assert "KEY_F1" in OVERLAY
+
+
+def test_talk_window_is_findable_and_legible():
+    """The collapsed talk bar must read as a control, and the open bar must be a solid panel.
+
+    Guards two observed regressions: the toggle rendered as unstyled chrome in the dead HUD band,
+    and the open bar drew no background at all, so dialogue text bled over the world.
+    """
+    ui = (ROOT / "terrarium/scripts/ui_controller.gd").read_text(encoding="utf-8")
+    assert "tooltip_text" in ui and "Experimental prefix dialogue" in ui
+    assert "_style_talk_bar" in ui, "the talk bar needs a panel style or it draws nothing"
+    # Key hint keeps the control discoverable without opening the help panel.
+    bar_block = SCENE.split('[node name="BtnTalkToggle"', 1)[1].split("[node name=", 1)[0]
+    assert "(T)" in bar_block, "the collapsed talk control should advertise its key"
+
+
+def test_ui_draws_above_the_foreground_fern_layer():
+    """ForegroundLayer sits at z_index 1, so UI at z_index 0 renders underneath it."""
+    fg_z = re.search(r"fg\.z_index = (\d+)", (ROOT / "terrarium/scripts/terrarium_view.gd").read_text(encoding="utf-8"))
+    assert fg_z, "foreground layer z_index not found"
+    fg = int(fg_z.group(1))
+    for node in ("UIController", "DebugOverlay", "MemoryViewer"):
+        block = SCENE.split(f'[node name="{node}"', 1)[1].split("[node name=", 1)[0]
+        z = re.search(r"^z_index = (\d+)$", block, re.M)
+        assert z, f"{node} has no explicit z_index"
+        assert int(z.group(1)) > fg, f"{node} (z={z.group(1)}) would be hidden behind the foreground layer (z={fg})"
