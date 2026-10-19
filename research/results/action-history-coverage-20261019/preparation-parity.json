@@ -1,0 +1,31 @@
+{
+  "all_completed_training_preparation_files_byte_exact_after_schema_correction": true,
+  "files": [
+    "rehearsal-rows.json",
+    "contrast-rows.json",
+    "embedding-rehearsal-cache.pt",
+    "embedding-contrast-cache.pt",
+    "schedule.json",
+    "prior-rows.json",
+    "prior-cache.pt",
+    "prior-fit-inputs.pt",
+    "why-rows.json",
+    "why-cache.pt",
+    "why-fit-inputs.pt",
+    "reference-rehearsal-predictions.pt",
+    "reference-contrast-predictions.pt",
+    "reference-prior-predictions.pt",
+    "reference-why-predictions.pt",
+    "decision-constraints.pt",
+    "outside-max.pt",
+    "control/added-rows.json",
+    "control/added-cache.pt",
+    "control/added-fit-inputs.pt",
+    "control/starting-predictions.pt",
+    "coverage/added-rows.json",
+    "coverage/added-cache.pt",
+    "coverage/added-fit-inputs.pt",
+    "coverage/starting-predictions.pt"
+  ],
+  "scope": "Existing completed artifacts only; failed preparation never produced the evaluation fixture or fits."
+}
