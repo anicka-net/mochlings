@@ -57,7 +57,7 @@ guards, not CI deselection; installing the extra would enable them.
 
 A pinned Godot 4.6.3-stable Linux build (SHA-256 verified against the
 official GitHub release asset) is installed on PATH, together with Xvfb and
-the Mesa/GL X11 runtime. The job runs the existing Godot-dependent validation
+the Mesa GL/X11/Wayland runtime libraries the editor binary links against. The job runs the existing Godot-dependent validation
 infrastructure — no parallel or competing test system:
 
 | Test file | What it validates |
@@ -77,6 +77,9 @@ default) is fetched with the same SHA-256 verification and caching as in Job 1.
 - Both jobs `tee` the pytest output and, on pull requests, post the pytest
   summary line (pass/fail/skip/xfail counts) back to the PR, so outcomes and
   exclusions are visible without opening the Actions log.
+- On failure, the PR comment also lists the failing tests and appends a tail
+  of the failing step's log (via `gh run view --log-failed`), so setup-stage
+  failures are diagnosable from the PR alone.
 - On failure, pytest logs, session logs, and the harness outputs are uploaded
   as workflow artifacts (7-day retention).
 
