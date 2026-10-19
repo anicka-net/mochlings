@@ -18,6 +18,21 @@ Game development and scientific research overlap in Project Mochi, but they have
 
 ## 2. Current Scientific State
 
+Current repository consolidation (2026-10-19): PR 8 and the painted visual history
+are merged into canonical main; see the
+[consolidation record](../docs/INTEGRATION-20261019.md).
+
+Recent caretaker-language research:
+
+- [Matched cold action/history coverage](results/action-history-coverage-20261019/REPORT.md):
+  added cold training fit improves, fresh/cold acceptance still fails; no promotion.
+- [Full-cohort cold wording replay](results/cold-wording-replay-20261019/REPORT.md):
+  controlled conditional diagnosis on consumed snapshots; see the report for status.
+
+The milestone findings below describe their original scope; they do not establish
+current unfamiliar-dialogue acceptance. Default runtime remains MVP-0.11.
+
+
 As of milestone **MVP-0.7b**, the project has established the following empirical baseline:
 1. **CPU Deployment Target:** The ~27M causal Transformer runs at interactive inference rates (~25–45 ms/tick) on standard commodity CPUs without GPU acceleration ([`docs/causal_ancestral_models.md`](../docs/causal_ancestral_models.md)).
 2. **Provisional Ancestor Selection:** `qyxu1994/instanton-childes-heavy` serves as the primary ancestral checkpoint, achieving 98.00% offline action accuracy with structured multimodal prefixes.
@@ -28,6 +43,8 @@ As of milestone **MVP-0.7b**, the project has established the following empirica
 ---
 
 ## 3. Research Directory Index
+
+- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 80 experiment reports, early milestones, integrity repairs, and visual integration.
 
 - **Methodology & Invariants:** [`methodology.md`](methodology.md) — Trust boundaries, baseline discipline, split rules, and claim categories.
 - **Living Claim Ledger:** [`claims.md`](claims.md) — Current empirical claims, evidence status, and falsification criteria.

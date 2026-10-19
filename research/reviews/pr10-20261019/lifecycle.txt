@@ -1,0 +1,4 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 8267.85it/s]
+PASS: failed load preserves original replay ACK and generation count
+PASS: successful load clears replay cache and permits fresh speech
+PASS: reset clears replay cache and permits fresh speech
