@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  actions: read
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -86,10 +87,11 @@ jobs:
             if [ -n "$failures" ]; then
               echo
               echo "$failures"
-            elif [ "${{ job.status }}" != "success" ] && [ -f pytest-python.log ]; then
+            fi
+            if [ "${{ job.status }}" != "success" ]; then
               echo
-              echo "Last log lines:"
-              tail -n 60 pytest-python.log || true
+              echo "Failing step log (tail):"
+              gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed 2>/dev/null | tail -n 60 || echo "(failed-step log unavailable)"
             fi
             echo '```'
             echo "Full log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
@@ -105,31 +107,43 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Xvfb and GL/X11 runtime for Godot
+      - name: Install Xvfb and GL/X11/Wayland runtime for Godot
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            unzip zip \
             xvfb \
             libgl1 libglx-mesa0 libgl1-mesa-dri \
-            libxkbcommon-x11-0 libxcursor1 libxinerama1 libxrandr2 \
-            libxi6 libxext6 libxfixes3 libxrender1 \
+            libxkbcommon0 libxkbcommon-x11-0 libxcursor1 libxinerama1 libxrandr2 \
+            libxi6 libxext6 libxfixes3 libxrender1 libx11-xcb1 \
+            libxcb1 libxcb-render0 libxcb-shape0 libxcb-xkb1 \
+            libwayland-client0 libwayland-cursor0 libwayland-egl1 \
             libasound2t64 libdbus-1-3 libfontconfig1
           echo "apt OK" >> ci_steps.log
 
       - name: Install pinned Godot (${{ env.GODOT_VERSION }})
         run: |
           set -euo pipefail
-          curl -fsSL -o godot.zip \
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL --retry 3 --retry-delay 5 -o godot.zip \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          echo "download OK" >> ci_steps.log
           echo "${GODOT_SHA256}  godot.zip" | sha256sum -c -
-          unzip -o godot.zip -d "$HOME/.local/bin"
-          mv "$HOME/.local/bin/Godot_v${GODOT_VERSION}_linux.x86_64" "$HOME/.local/bin/godot"
+          echo "sha256 OK" >> ci_steps.log
+          unzip -o godot.zip -d godot_extract
+          echo "extract OK" >> ci_steps.log
+          GODOT_BIN="godot_extract/Godot_v${GODOT_VERSION}_linux.x86_64"
+          ldd "$GODOT_BIN" | grep "not found" > ldd_missing.txt || true
+          if [ -s ldd_missing.txt ]; then
+            echo "Missing shared libraries:"
+            cat ldd_missing.txt
+          fi
+          mv "$GODOT_BIN" "$HOME/.local/bin/godot"
           chmod +x "$HOME/.local/bin/godot"
           rm godot.zip
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/godot" --version
-          "$HOME/.local/bin/godot" --version | grep -q "^4\.6\.3\."
-          echo "godot install OK" >> ci_steps.log
+          "$HOME/.local/bin/godot" --version | tee godot_version.txt
+          echo "install OK" >> ci_steps.log
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -176,6 +190,8 @@ jobs:
             .pytest_cache/
             pytest-godot.log
             ci_steps.log
+            godot_version.txt
+            ldd_missing.txt
           if-no-files-found: ignore
           retention-days: 7
 
@@ -194,6 +210,13 @@ jobs:
             if [ ! -f pytest-godot.log ]; then
               echo "Job failed before pytest ran. Completed setup steps:"
               cat ci_steps.log 2>/dev/null || echo "(no step markers recorded)"
+              echo
+              echo "Godot version check output:"
+              cat godot_version.txt 2>/dev/null || echo "(godot --version never succeeded)"
+              cat ldd_missing.txt 2>/dev/null || true
+              echo
+              echo "Failing step log (tail):"
+              gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed 2>/dev/null | tail -n 80 || echo "(failed-step log unavailable)"
             else
               echo "${summary:-no pytest summary captured; see the full run log}"
               if [ -n "$failures" ]; then
@@ -202,8 +225,8 @@ jobs:
               fi
               if [ "${{ job.status }}" != "success" ]; then
                 echo
-                echo "Last log lines:"
-                tail -n 80 pytest-godot.log || true
+                echo "Failing step log (tail):"
+                gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed 2>/dev/null | tail -n 80 || echo "(failed-step log unavailable)"
               fi
             fi
             echo '```'
