@@ -39,6 +39,10 @@ Recent caretaker-language research:
 - [Supporting Why training rows](results/why-supporting-rows-20261019/REPORT.md):
   both heads generate all 40 matching source rows correctly; remaining new-case
   failures require transfer diagnosis rather than a missing-row or poor-fit claim.
+- [Why observation/transcript factorial](results/why-input-factorial-20261019/REPORT.md):
+  matched source context rescues three of four supported errors with observation
+  fixed; observation replacement has mixed effects and harms. Conditional input
+  effects and a negative-explanation alias limitation, without a runtime change.
 - [Matched cold action/history coverage](results/action-history-coverage-20261019/REPORT.md):
   added cold training fit improves, fresh/cold acceptance still fails; no promotion.
 - [Full-cohort cold wording replay](results/cold-wording-replay-20261019/REPORT.md):

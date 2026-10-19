@@ -1,0 +1,56 @@
+{
+  "starting": {
+    "total": 23,
+    "correct": {
+      "SS": 23,
+      "NN": 19,
+      "SN": 20,
+      "NS": 22
+    },
+    "paired_to_NN": {
+      "SS": {
+        "rescues": 4,
+        "harms": 0
+      },
+      "NN": {
+        "rescues": 0,
+        "harms": 0
+      },
+      "SN": {
+        "rescues": 2,
+        "harms": 1
+      },
+      "NS": {
+        "rescues": 3,
+        "harms": 0
+      }
+    }
+  },
+  "coverage": {
+    "total": 23,
+    "correct": {
+      "SS": 23,
+      "NN": 19,
+      "SN": 19,
+      "NS": 22
+    },
+    "paired_to_NN": {
+      "SS": {
+        "rescues": 4,
+        "harms": 0
+      },
+      "NN": {
+        "rescues": 0,
+        "harms": 0
+      },
+      "SN": {
+        "rescues": 2,
+        "harms": 2
+      },
+      "NS": {
+        "rescues": 3,
+        "harms": 0
+      }
+    }
+  }
+}
