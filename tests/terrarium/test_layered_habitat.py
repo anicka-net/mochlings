@@ -605,5 +605,3 @@ def test_visualizer_ledge_and_ramp_parity_with_topology():
         for x, y in ((surf["x_start"], surf["y_start"]), (surf["x_end"], surf["y_end"])):
             lit = re.compile(rf"Vector2\(\s*{re.escape(repr(float(x)))}\s*,\s*{re.escape(repr(float(y)))}\s*\)")
             assert not lit.search(content), f"hardcoded topology point ({x}, {y}) found in terrarium_view.gd"
-
-

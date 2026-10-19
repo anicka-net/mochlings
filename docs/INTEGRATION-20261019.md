@@ -15,7 +15,9 @@ handoffs retain their original measurements and decisions.
   PR 8. All local and remote committed branch tips were covered by these sources
   at inventory time. No independent committed work needed another merge.
 
-The histories are combined with a merge, preserving their commits. The only
+Integration is delivered through [PR 8](https://github.com/anicka-net/mochlings/pull/8)
+to canonical `main`; source branches are retained. The histories are combined
+with a merge, preserving their commits. The only
 source conflict was `ui_controller.gd`: visual styling, Talk toggle and keyboard
 handling are combined with PR 8's pending-submit guard, correlated acknowledgements,
 10-second timeout, reconnect recovery and shared gesture/speech sequencing.
@@ -33,7 +35,35 @@ relative to PR 8 during consolidation. Default remains `mvp-0.11`;
 
 ## Verification
 
-Verification results will be recorded here before the integration is pushed.
+Code integration merge: `6621743` (parents `29fda72`, `372361a`).
+
+- Initial complete CPU suite: 493 passed, 4 existing xfailed (169.24 s),
+  including the real screenshot harness.
+- After the paused-memory fix and new UI regression check: 493 passed,
+  4 existing xfailed, 1 screenshot test deselected (90.86 s). The screenshot
+  harness is rerun separately below to avoid overlapping graphical work.
+- Standalone dialogue/panel regression and science contracts: 10 passed.
+- Real Godot pointer validator: all checks passed, including network framing,
+  13 presentation-integrity invariants and follow-camera test 14. No script errors.
+  Isolated evidence: `/tmp/mochi-final-playtest-ylxv6vnq`; summary log copied under
+  `artifacts/integration-20261019/`.
+- Godot 4.6.2 used GL Compatibility with Mesa llvmpipe (software rendering).
+  Xvfb emits an unsupported V-Sync warning; no discrete GPU or CUDA was used.
+- Final visual rerun: first standalone attempt ended with SIGTERM (exit 143)
+  after 20 PNGs, without a completed manifest or assertion output. No child
+  processes remained; cause was not established. The unchanged retry completed
+  successfully with all 23 frames and no script errors. Reviewed overview, follow,
+  science, empty/populated memory, Talk and Help views. Of 23 frames, 21 match
+  the initial capture byte-for-byte; only the repaired paused F2 panel and live
+  CPU latency text differ. Evidence: `artifacts/integration-20261019/`, including
+  `visual-comparison.json` and `final-visual-retry/manifest.json`.
+
+Commands used CPU-only `OMP_NUM_THREADS=2 MKL_NUM_THREADS=2`,
+`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`, existing `.venv/bin/python`:
+`-m pytest -q`, then `-m pytest -q -k 'not test_visual_harness'`,
+`scripts/run_playtest_validation.py`, and
+`scripts/visual_harness.py --out artifacts/integration-20261019/final-visual-retry --seed 42`.
+No checkpoint downloads or paid calls were needed.
 
 ## Preserved boundaries and remaining limitations
 
