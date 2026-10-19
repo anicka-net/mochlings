@@ -5,6 +5,7 @@ import socket
 import time
 import pytest
 
+from mochi.terrarium.protocol import PROTOCOL_VERSION
 from mochi.terrarium.server import TerrariumServer
 from mochi.terrarium.session import TerrariumSession
 
@@ -38,7 +39,9 @@ def test_server_tcp_communication():
 
         line, buffer = buffer.split("\n", 1)
         initial_state = json.loads(line)
-        assert initial_state["protocol_version"] == "1.2"
+        # The broadcast advertises exactly the protocol version the backend
+        # implements (pinned by mochi.terrarium.protocol.PROTOCOL_VERSION).
+        assert initial_state["protocol_version"] == PROTOCOL_VERSION
         assert initial_state["tick"] == 0
         assert initial_state["is_paused"] is True
 

@@ -356,7 +356,9 @@ class TerrariumSaveManager:
             if not isinstance(configuration, dict):
                 raise ValueError("Missing or invalid 'habitat_configuration' in save data")
 
-            if version == "1.3":
+            # Format 1.4 is a strict superset of 1.3: the route and profile
+            # requirements introduced in 1.3 remain mandatory.
+            if version in ("1.3", "1.4"):
                 if "habitat_profile" not in configuration:
                     raise ValueError("Format 1.3 save requires 'habitat_profile' in habitat_configuration")
                 habitat.profile = str(configuration["habitat_profile"])
@@ -470,7 +472,8 @@ class TerrariumSaveManager:
                 habitat.motor_velocity = Vec2D(vx, vy)
 
             # Route restoration: version-gated and strictly validated
-            if version == "1.3":
+            # (1.4, like 1.3, always carries explicit route state).
+            if version in ("1.3", "1.4"):
                 if "current_waypoints" not in c_data:
                     raise ValueError("Format 1.3 save requires 'current_waypoints' in creature")
                 if "current_waypoint_idx" not in c_data:

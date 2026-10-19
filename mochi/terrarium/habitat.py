@@ -962,6 +962,11 @@ class TerrariumHabitat(ToyWorld):
 
         This is world/physiology logic only; it adds no neural inputs.
         """
+        # The due flag describes THIS tick's transition only; the session
+        # consumes it within the same cognitive tick. Clearing it first keeps
+        # the signal from going stale in standalone step_simulation usage
+        # (where no session exists to consume it).
+        self.sleep_consolidation_due = False
         sleeping = (
             is_night(sim_time, self.day_length)
             and self.is_in_nest()
