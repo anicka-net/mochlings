@@ -141,7 +141,7 @@
       "I appreciate what you did, thank you.",
       "Thanks for your help with that."
     ],
-    "clarify": [
+    "ambiguous": [
       "Could you handle that for me?",
       "Would you do something with the thing?"
     ]
@@ -255,7 +255,7 @@
   "experiment_input_sha256": {
     ".venv/lib/python3.13/site-packages/torch/optim/lbfgs.py": "9feb016749bd7b7a6c0233745a6811c6867e27a932313faa62aae107c746eaba",
     "mochi/brain/causal.py": "82f110023bc9d1875bc99723d30c00ae626ef45b91577c1132898250eeef04d0",
-    "mochi/experiments/terrarium_action_history_coverage.py": "2a49f1c4d65df390846b2aaa3e15e374fce25ae4a8e74f82389b7bbdf0acd977",
+    "mochi/experiments/terrarium_action_history_coverage.py": "ffe1c9c3e0b4ba36e0e624cb61887eef460ebdb3bf991cab7ee88b21f00f97cc",
     "mochi/experiments/terrarium_body_gated_logits.py": "2437181cc0547685d44870281c7fa81d6bba479b26fcaf7fe21aaa1c098e7350",
     "mochi/experiments/terrarium_decision_retention.py": "c375ce9f4802ff91b325ede5205be037db8a321abf1ccbc92878d842fc146602",
     "mochi/experiments/terrarium_dialogue.py": "0942800904e99ea26a9dae2bd65c3785b539530905bde11ae5132db70d2dc135",
@@ -380,5 +380,10 @@
     "runs/why-coverage-20261017/novel/why-predictions.pt": "89875139b56c019238849919f7155dc28d8f2b319fbad707db07d804205cd9b8",
     "runs/why-coverage-20261017/outside-max.pt": "3dfb9f90e4ed094a1d4b0dfee2cf18d51c5d8ceefd4ffa9ec558948c63664a52",
     "tests/test_action_history_coverage.py": "70ea332aec1fce4460143dc3b5cd038bfac694edeeac2a890c6755a4ac49de36"
+  },
+  "preparation_correction": {
+    "commit": "cdbccde",
+    "original_protocol_sha256": "df59093686661381c4c74e4e525fe9ea09b687067b02df7a5bc6509ca4419691",
+    "reason": "Fixture schema key clarify renamed ambiguous; same22strings,48seeds, training data recipe, head, objective and fit caps. Preserved failed preparation; zero fits/speech evaluations before correction. Early schema assertion added."
   }
 }

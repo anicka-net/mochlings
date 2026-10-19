@@ -47,6 +47,7 @@ def cache(name,arm=None):
 
 
 def prepare(p):
+    assert set(p['development_phrases'])==set(PHRASES['development']), 'Fixture phrase-schema mismatch'
     ROOT.mkdir(exist_ok=False)
     for dest,source in p['links'].items():(ROOT/dest).symlink_to(Path(source).resolve())
     brain=study.gated.load_gated(p,Path(p['starting_candidate']))

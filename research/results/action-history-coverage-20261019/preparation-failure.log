@@ -1,0 +1,22 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 13976.11it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11686.72it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10847.58it/s]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_action_history_coverage.py", line 192, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_action_history_coverage.py", line 175, in main
+    if a.operation=='prepare':prepare(p);return
+                              ~~~~~~~^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_action_history_coverage.py", line 119, in prepare
+    with scoped_phrases(phrases):fixture=make_episodes(session,p['development_seeds'],'development')
+                                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_dialogue.py", line 135, in make_episodes
+    turn.append(capture_turn(session, phrase('ambiguous'), 'Which one?', 'clarify'))
+                                      ~~~~~~^^^^^^^^^^^^^
+  File "/home/anicka/playground/mochlings/mochi/experiments/terrarium_dialogue.py", line 115, in <lambda>
+    phrase = lambda key: rng.choice(PHRASES[split][key])
+                                    ~~~~~~~~~~~~~~^^^^^
+KeyError: 'ambiguous'
