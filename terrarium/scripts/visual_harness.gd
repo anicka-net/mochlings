@@ -382,6 +382,24 @@ func _run_harness() -> void:
 	for _i in range(5):
 		await process_frame
 
+	# 6c. HELP FRAME: player chrome shares one material language, and help carries affordance text.
+	print("\n--- Capturing Help Panel Frame ---")
+	var help_btn = ui_node.get_node_or_null("TopBar/HBox/BtnHelp") if ui_node != null else null
+	var help_panel = ui_node.get_node_or_null("HelpPanel") if ui_node != null else null
+	if help_btn == null or help_panel == null:
+		_fail("Help button or HelpPanel not found in main scene")
+		return
+	help_btn.pressed.emit()
+	for _i in range(10):
+		await process_frame
+	if not help_panel.visible:
+		_fail("Pressing Help did not reveal the HelpPanel")
+		return
+	await capture("help_panel_open", "Help panel: controls and affordance guidance")
+	help_btn.pressed.emit()
+	for _i in range(5):
+		await process_frame
+
 	# 7. WRITE FRAMES MANIFEST & FINISH
 	var json_str := JSON.stringify(frames, "\t")
 	var frames_file := out_dir.path_join("frames.json")

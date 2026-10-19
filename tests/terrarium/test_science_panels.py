@@ -80,3 +80,37 @@ def test_ui_draws_above_the_foreground_fern_layer():
         z = re.search(r"^z_index = (\d+)$", block, re.M)
         assert z, f"{node} has no explicit z_index"
         assert int(z.group(1)) > fg, f"{node} (z={z.group(1)}) would be hidden behind the foreground layer (z={fg})"
+
+
+def test_player_chrome_shares_one_material_language():
+    """The toolbar, help panel and talk bar must be styled, not left on the engine default theme."""
+    ui = (ROOT / "terrarium/scripts/ui_controller.gd").read_text(encoding="utf-8")
+    for fn in ("_style_toolbar", "_style_help_panel", "_style_talk_bar", "_style_strip_button"):
+        assert f"func {fn}(" in ui, f"missing chrome style {fn}"
+    # Every top-strip button must be restyled, so no default bevel survives.
+    strip = ui.split("func _style_toolbar", 1)[1].split("func _style_strip_button", 1)[0]
+    for btn in ("btn_play_pause", "btn_step", "btn_speed_1x", "btn_speed_2x", "btn_speed_4x",
+                "btn_save", "btn_load", "btn_reset", "btn_debug", "btn_memory", "btn_help"):
+        assert btn in strip, f"{btn} is not restyled by _style_toolbar"
+
+
+def test_help_panel_fits_its_content():
+    """The help text is 15 lines and clips (behind a scrollbar) if the frame is too small."""
+    block = SCENE.split('[node name="HelpPanel"', 1)[1].split("[node name=", 1)[0]
+    top = float(re.search(r"offset_top = (-?[\d.]+)", block).group(1))
+    bottom = float(re.search(r"offset_bottom = (-?[\d.]+)", block).group(1))
+    assert (bottom - top) >= 400.0, f"help panel is too short for its content: {bottom - top}px"
+
+
+def test_mode_buttons_reflect_real_panel_state():
+    """A pressed-looking mode button must mean the panel is actually open, by key or by click."""
+    ui = (ROOT / "terrarium/scripts/ui_controller.gd").read_text(encoding="utf-8")
+    main = (ROOT / "terrarium/scripts/main.gd").read_text(encoding="utf-8")
+    memory = (ROOT / "terrarium/scripts/memory_viewer.gd").read_text(encoding="utf-8")
+    assert "func set_mode_states(" in ui
+    # Both toggle paths must report: the node signals, so F1/F2 outside the toolbar still sync.
+    assert "signal viewer_toggled" in memory
+    assert "overlay_toggled.connect" in main and "viewer_toggled.connect" in main
+    for node in ("BtnDebug", "BtnMemory"):
+        block = SCENE.split(f'[node name="{node}"', 1)[1].split("[node name=", 1)[0]
+        assert "toggle_mode = true" in block, f"{node} must be a toggle button"

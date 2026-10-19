@@ -20,6 +20,11 @@ func _ready() -> void:
 	ui_controller.command_requested.connect(_send_command)
 	ui_controller.toggle_debug_requested.connect(_on_toggle_debug)
 	ui_controller.toggle_memory_requested.connect(_on_toggle_memory)
+	# Panels can also be toggled by their own F1/F2 handling; follow their real visibility.
+	if debug_overlay and debug_overlay.has_signal("overlay_toggled"):
+		debug_overlay.overlay_toggled.connect(func(_active: bool) -> void: _sync_mode_buttons())
+	if memory_viewer and memory_viewer.has_signal("viewer_toggled"):
+		memory_viewer.viewer_toggled.connect(func(_active: bool) -> void: _sync_mode_buttons())
 
 	if debug_overlay and debug_overlay.has_signal("overlay_toggled"):
 		debug_overlay.overlay_toggled.connect(func(active: bool):
@@ -54,6 +59,8 @@ func _on_world_state_updated(state: Dictionary) -> void:
 		debug_overlay.update_telemetry(state)
 	if memory_viewer:
 		memory_viewer.update_memories(state)
+	# Panels can also be toggled by F1/F2 inside the panel nodes, so state is re-read each push.
+	_sync_mode_buttons()
 
 
 func _on_player_ack_received(ack: Dictionary) -> void:
@@ -64,8 +71,18 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 func _on_toggle_debug() -> void:
 	if debug_overlay:
 		debug_overlay.toggle_overlay()
+	_sync_mode_buttons()
 
 
 func _on_toggle_memory() -> void:
 	if memory_viewer:
 		memory_viewer.toggle_viewer()
+	_sync_mode_buttons()
+
+
+func _sync_mode_buttons() -> void:
+	if ui_controller == null:
+		return
+	var science: bool = debug_overlay != null and debug_overlay.is_visible_overlay
+	var memory: bool = memory_viewer != null and memory_viewer.is_visible_viewer
+	ui_controller.set_mode_states(science, memory)
