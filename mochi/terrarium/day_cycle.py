@@ -1,0 +1,86 @@
+"""Deterministic circadian day/night cycle for the terrarium habitat.
+
+This module contains pure world-level functions only. The day cycle
+describes an external environmental phenomenon (ambient illumination
+over simulation time) plus a functional rest label for the organism.
+
+Epistemic invariant (AGENTS.md, organism-first): illumination is NOT a
+neural input. The frozen causal brain's input format is unchanged; the
+Mochling does not observe the clock. ``is_sleeping`` is a functional
+rest-state label (night + in nest + waiting), not a sentience claim.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any, Dict
+
+# One full day (noon-to-noon) lasts 240 simulated seconds by default.
+DAY_LENGTH_SECONDS: float = 240.0
+
+# Ambient illumination never drops below this floor (deep dusk, not void).
+NIGHT_ILLUMINATION_FLOOR: float = 0.05
+
+# Illumination below this threshold defines "night".
+NIGHT_ILLUMINATION_THRESHOLD: float = 0.35
+
+# Consecutive sleeping ticks after which one sleep consolidation fires
+# (exactly once per sleep episode, via equality check).
+SLEEP_CONSOLIDATION_TICKS: int = 25
+
+# Extra fatigue recovery multiplier applied while sleeping at night,
+# on top of the ordinary in-nest WAIT recovery.
+SLEEP_RECOVERY_NIGHT_BONUS: float = 3.0
+
+
+def day_phase(sim_time: float, day_length: float = DAY_LENGTH_SECONDS) -> float:
+    """Return normalized day phase in [0.0, 1.0). Phase 0.0 corresponds to noon.
+
+    Deterministic and seed-independent: depends only on simulated time.
+    """
+    if not math.isfinite(sim_time):
+        raise ValueError(f"sim_time must be finite, got {sim_time!r}")
+    if not math.isfinite(day_length) or day_length <= 0.0:
+        raise ValueError(f"day_length must be a positive finite number, got {day_length!r}")
+    phase = math.fmod(sim_time / day_length, 1.0)
+    if phase < 0.0:
+        phase += 1.0
+    return phase
+
+
+def illumination(sim_time: float, day_length: float = DAY_LENGTH_SECONDS) -> float:
+    """Return ambient illumination in [NIGHT_ILLUMINATION_FLOOR, 1.0].
+
+    Cosine curve: 1.0 at noon (phase 0), minimum at midnight (phase 0.5),
+    clamped to the night floor. Purely a world/visual phenomenon.
+    """
+    phase = day_phase(sim_time, day_length)
+    value = 0.5 * (1.0 + math.cos(2.0 * math.pi * phase))
+    return max(NIGHT_ILLUMINATION_FLOOR, value)
+
+
+def is_night(sim_time: float, day_length: float = DAY_LENGTH_SECONDS) -> bool:
+    """Return True when ambient illumination is below the night threshold."""
+    return illumination(sim_time, day_length) < NIGHT_ILLUMINATION_THRESHOLD
+
+
+def day_cycle_dict(
+    sim_time: float,
+    day_length: float = DAY_LENGTH_SECONDS,
+    sleep_ticks: int = 0,
+    is_sleeping: bool = False,
+    sleep_episodes: int = 0,
+    consolidations: int = 0,
+) -> Dict[str, Any]:
+    """Return a JSON-serializable snapshot of observable day-cycle state."""
+    return {
+        "sim_time": round(sim_time, 2),
+        "day_length": day_length,
+        "phase": round(day_phase(sim_time, day_length), 4),
+        "illumination": round(illumination(sim_time, day_length), 4),
+        "is_night": is_night(sim_time, day_length),
+        "sleep_ticks": int(sleep_ticks),
+        "is_sleeping": bool(is_sleeping),
+        "sleep_episodes": int(sleep_episodes),
+        "consolidations": int(consolidations),
+    }

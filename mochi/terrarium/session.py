@@ -19,11 +19,19 @@ from mochi.memory.experience import process_experience
 from mochi.perception.observation import Observation
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
+from mochi.terrarium.day_cycle import (
+    DAY_LENGTH_SECONDS,
+    day_cycle_dict,
+    day_phase,
+    illumination,
+    is_night,
+)
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.persistence import TerrariumSaveManager
 from mochi.terrarium.protocol import (
     BeginGrabCommand,
     CaretakerView,
+    DayCycleView,
     DebugTelemetryView,
     EndGrabCommand,
     EntityView,
@@ -65,6 +73,7 @@ class TerrariumSession:
         log_session: bool = False,
         log_dir: str | Path = "logs/sessions",
         habitat_profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
+        day_length: float = DAY_LENGTH_SECONDS,
     ) -> None:
         self.seed = seed
         self.device = device
@@ -77,7 +86,7 @@ class TerrariumSession:
             self.checkpoint_path = resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False)
 
         # 1. Physics & Terrarium Environment
-        self.habitat = TerrariumHabitat(seed=seed, profile=habitat_profile)
+        self.habitat = TerrariumHabitat(seed=seed, profile=habitat_profile, day_length=day_length)
 
         # 2. Episodic Memory Bank
         self.memory_bank = EngramMemoryBank(capacity=memory_capacity)
@@ -114,6 +123,8 @@ class TerrariumSession:
         self.timeline_epoch: int = 1
         self._pending_presentation_sync: bool = False
         self.last_paired_prob_deltas: Optional[Dict[str, float]] = None
+        self.sleep_consolidation_count: int = 0
+        self.last_sleep_consolidation_audit: Optional[Dict[str, Any]] = None
 
         # 7. Session Telemetry Logging
         self.log_session = log_session
@@ -151,6 +162,8 @@ class TerrariumSession:
         self.timeline_epoch += 1
         self._pending_presentation_sync = True
         self.last_paired_prob_deltas = None
+        self.sleep_consolidation_count = 0
+        self.last_sleep_consolidation_audit = None
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
         """Dispatch and execute an incoming player command safely."""
@@ -310,6 +323,7 @@ class TerrariumSession:
                 last_mochi_utterance_seq=self.last_mochi_utterance_seq,
                 action_event_seq=self.action_event_seq,
                 last_applied_player_seq=self.last_applied_player_seq,
+                sleep_consolidation_count=self.sleep_consolidation_count,
             )
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
 
@@ -331,6 +345,8 @@ class TerrariumSession:
                 self.time_since_last_cognition = float(load_meta["time_since_last_cognition"])
             if "last_applied_player_seq" in load_meta:
                 self.last_applied_player_seq = int(load_meta["last_applied_player_seq"])
+            if "sleep_consolidation_count" in load_meta:
+                self.sleep_consolidation_count = int(load_meta["sleep_consolidation_count"])
             if "last_caretaker_utterance" in load_meta:
                 self.last_caretaker_utterance = load_meta["last_caretaker_utterance"]
             if "last_mochi_utterance" in load_meta:
@@ -437,6 +453,7 @@ class TerrariumSession:
                 last_mochi_utterance_seq=self.last_mochi_utterance_seq,
                 action_event_seq=self.action_event_seq,
                 last_applied_player_seq=self.last_applied_player_seq,
+                sleep_consolidation_count=self.sleep_consolidation_count,
             )
             encoded = self.brain.encoder.encode([current_obs])
             input_tensors = {
@@ -465,6 +482,18 @@ class TerrariumSession:
             in_nest=in_nest,
         )
         deltas = {**action_deltas, **phys_deltas}
+
+        # 4b. Deterministic circadian rest dynamics (day/night sleep rhythm)
+        self.habitat.sim_clock += self.cognition_interval
+        self.habitat.apply_circadian_rest(
+            action_verb=outcome.executed_action.verb.value,
+            deltas=deltas,
+            sim_time=self.habitat.sim_clock,
+        )
+        if self.habitat.sleep_consolidation_due:
+            self.habitat.sleep_consolidation_due = False
+            self.sleep_consolidation_count += 1
+            self.last_sleep_consolidation_audit = self.memory_bank.sleep_consolidate()
 
         self.habitat.tick += 1
         new_obs = self.habitat.get_observation(attended_target_id=outcome.executed_action.target_id)
@@ -569,6 +598,14 @@ class TerrariumSession:
                 "motor_route": self.habitat.get_current_motor_route() if hasattr(self.habitat, "get_current_motor_route") else [],
                 "caretaker_touching": self.habitat.is_caretaker_touching,
                 "decision_latency_ms": round(self.last_decision_latency_ms, 2),
+                "day_cycle": day_cycle_dict(
+                    sim_time=self.habitat.sim_clock,
+                    day_length=self.habitat.day_length,
+                    sleep_ticks=self.habitat.sleep_ticks,
+                    is_sleeping=self.habitat.is_sleeping,
+                    sleep_episodes=self.habitat.sleep_episode_count,
+                    consolidations=self.sleep_consolidation_count,
+                ),
             }
             with open(self.log_file, "a", encoding="utf-8") as f:
                 f.write(json.dumps(log_entry) + "\n")
@@ -672,6 +709,7 @@ class TerrariumSession:
             action_event_seq=self.action_event_seq,
             timeline_epoch=self.timeline_epoch,
             presentation_sync=sync_flag,
+            is_sleeping=self.habitat.is_sleeping,
         )
 
         # Caretaker view
@@ -762,4 +800,15 @@ class TerrariumSession:
             checkpoint_identity=checkpoint_ident,
             timeline_epoch=self.timeline_epoch,
             presentation_sync=sync_flag,
+            day_cycle=DayCycleView(
+                sim_time=round(self.habitat.sim_clock, 2),
+                day_length=self.habitat.day_length,
+                phase=round(day_phase(self.habitat.sim_clock, self.habitat.day_length), 4),
+                illumination=round(illumination(self.habitat.sim_clock, self.habitat.day_length), 4),
+                is_night=is_night(self.habitat.sim_clock, self.habitat.day_length),
+                sleep_ticks=self.habitat.sleep_ticks,
+                is_sleeping=self.habitat.is_sleeping,
+                sleep_episodes=self.habitat.sleep_episode_count,
+                consolidations=self.sleep_consolidation_count,
+            ),
         )

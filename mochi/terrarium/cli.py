@@ -113,6 +113,12 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Habitat world profile (layered_habitat or flat_debug)",
     )
     parser.add_argument(
+        "--day-length",
+        type=float,
+        default=240.0,
+        help="Simulated seconds per full day/night cycle (phase 0 = noon)",
+    )
+    parser.add_argument(
         "--load",
         type=str,
         default=None,
@@ -165,6 +171,7 @@ def main(args=None) -> int:
             appearance=appearance,
             log_session=parsed.log_session,
             habitat_profile=parsed.profile,
+            day_length=parsed.day_length,
         )
     except FileNotFoundError as err:
         print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")
