@@ -192,5 +192,3 @@ def test_d5_visual_calm_checks():
     cursor_next = content.find("\nfunc ", cursor_start + 1)
     cursor_text = content[cursor_start:cursor_next] if cursor_next != -1 else content[cursor_start:]
     assert "glow" not in cursor_text, "Forbidden 'glow' found inside _draw_caretaker_cursor"
-
-
