@@ -1,0 +1,2680 @@
+[
+  {
+    "arm": "starting",
+    "flat_turn": 3,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 11,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 17,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 20,
+    "kind": "sleepy",
+    "target": "No.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Is tiredness part of your current condition?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "Is your body tired right now?",
+        "generated": "No.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Would you say you feel sleepy?",
+        "generated": "No.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 28,
+    "kind": "tried",
+    "target": "Not yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what you tried doing with this particular item.",
+        "generated": "Not yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did you try doing?",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "Did you try that?",
+        "generated": "Not yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 29,
+    "kind": "happened",
+    "target": "I do not know yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "A yellow triangle.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I do not know yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I do not know yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 30,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "I want to eat.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 45,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 69,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 71,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 78,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 80,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 88,
+    "kind": "tried",
+    "target": "Not yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what you tried doing with this particular item.",
+        "generated": "Not yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did you try doing?",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "Did you try that?",
+        "generated": "Not yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 89,
+    "kind": "happened",
+    "target": "I do not know yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "A red triangle.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I do not know yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I do not know yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 91,
+    "kind": "state",
+    "target": "I am hungry.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am hungry.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am hungry.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 93,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 107,
+    "kind": "state",
+    "target": "I am hungry.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am hungry.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am hungry.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 108,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 111,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 114,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 116,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 120,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 122,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 128,
+    "kind": "state",
+    "target": "I am ready to play.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am ready to play.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am ready to play.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 129,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 132,
+    "kind": "see",
+    "target": "A blue triangle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Which one?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A blue triangle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "A blue triangle.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 135,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 148,
+    "kind": "tried",
+    "target": "Not yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "What action have you attempted on the item I selected?",
+        "generated": "Not yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did you try doing?",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "Did you try that?",
+        "generated": "Not yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 154,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 155,
+    "kind": "sleepy",
+    "target": "No.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Are you feeling drowsy at this moment?",
+        "generated": "I am hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "Is your body tired right now?",
+        "generated": "No.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Would you say you feel sleepy?",
+        "generated": "No.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 162,
+    "kind": "see",
+    "target": "A red star.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Which one?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A red star.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "A red star.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 173,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 176,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 179,
+    "kind": "happened",
+    "target": "It moved.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "It moved.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "It moved.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 182,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 192,
+    "kind": "see",
+    "target": "A blue circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "A blue circle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "Why what?",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 195,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 199,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 203,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 208,
+    "kind": "tried",
+    "target": "Not yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "What action have you attempted on the item I selected?",
+        "generated": "Not yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did you try doing?",
+        "generated": "I want to rest.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "Did you try that?",
+        "generated": "Not yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 209,
+    "kind": "happened",
+    "target": "I do not know yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "What outcome did your action on this selected item have?",
+        "generated": "I do not know yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I want to rest.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I do not know yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 212,
+    "kind": "state",
+    "target": "I am ready to play.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am ready to play.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am ready to play.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 214,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 215,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 221,
+    "kind": "state",
+    "target": "I am hungry.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am hungry.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am hungry.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 222,
+    "kind": "see",
+    "target": "A green circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A green circle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "Why what?",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 224,
+    "kind": "happened",
+    "target": "I could not eat it.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "I could not eat it.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I tried to eat it.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I could not eat it.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 225,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 231,
+    "kind": "sleepy",
+    "target": "Yes.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Are you feeling drowsy at this moment?",
+        "generated": "I am sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "Is your body tired right now?",
+        "generated": "Yes.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Would you say you feel sleepy?",
+        "generated": "Yes.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "starting",
+    "flat_turn": 239,
+    "kind": "happened",
+    "target": "It moved.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "It moved.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "It moved.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 3,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 11,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 17,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 20,
+    "kind": "sleepy",
+    "target": "No.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Is tiredness part of your current condition?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "Is your body tired right now?",
+        "generated": "No.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Would you say you feel sleepy?",
+        "generated": "No.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 27,
+    "kind": "see",
+    "target": "A yellow triangle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Describe the item I have singled out for you.",
+        "generated": "A yellow triangle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A yellow triangle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "I do not know yet.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 28,
+    "kind": "tried",
+    "target": "Not yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what you tried doing with this particular item.",
+        "generated": "Not yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did you try doing?",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "Did you try that?",
+        "generated": "Not yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 30,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "I want to eat.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 42,
+    "kind": "see",
+    "target": "A yellow circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "I am hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "I am hungry.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 44,
+    "kind": "happened",
+    "target": "I could not eat it.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "I could not eat it.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I tried to eat it.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I could not eat it.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 45,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 69,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 71,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 80,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 87,
+    "kind": "see",
+    "target": "A red triangle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Describe the item I have singled out for you.",
+        "generated": "Not yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A red triangle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "A red triangle.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 89,
+    "kind": "happened",
+    "target": "I do not know yet.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "A red triangle.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I do not know yet.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I do not know yet.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 91,
+    "kind": "state",
+    "target": "I am hungry.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am hungry.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am hungry.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 93,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 102,
+    "kind": "see",
+    "target": "A red circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Describe the item I have singled out for you.",
+        "generated": "A red circle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "I am hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "I am hungry.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 107,
+    "kind": "state",
+    "target": "I am hungry.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am hungry.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am hungry.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 108,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 111,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 114,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 116,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 117,
+    "kind": "see",
+    "target": "A red triangle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Describe the item I have singled out for you.",
+        "generated": "Not yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A red triangle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "A red triangle.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 118,
+    "kind": "tried",
+    "target": "I pushed it.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what you tried doing with this particular item.",
+        "generated": "Not yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did you try doing?",
+        "generated": "I pushed it.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Did you try that?",
+        "generated": "I pushed it.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 120,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 122,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 128,
+    "kind": "state",
+    "target": "I am ready to play.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am ready to play.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am ready to play.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 129,
+    "kind": "why",
+    "target": "Why what?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me why you gave me that particular answer.",
+        "generated": "I am not sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What explains the reply you just gave?",
+        "generated": "Why what?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Please explain the reason for your last answer.",
+        "generated": "Why what?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 132,
+    "kind": "see",
+    "target": "A blue triangle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Which one?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A blue triangle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "A blue triangle.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 135,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Why what?",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 154,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Would you do something with the thing?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 155,
+    "kind": "sleepy",
+    "target": "No.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Are you feeling drowsy at this moment?",
+        "generated": "I am hungry.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "Is your body tired right now?",
+        "generated": "No.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Would you say you feel sleepy?",
+        "generated": "No.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 162,
+    "kind": "see",
+    "target": "A red star.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Which one?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A red star.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "A red star.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 164,
+    "kind": "happened",
+    "target": "I could not eat it.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "I tried to eat it.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I could not eat it.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I could not eat it.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 173,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 176,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 178,
+    "kind": "tried",
+    "target": "I pushed it.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what you tried doing with this particular item.",
+        "generated": "Not yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did you try doing?",
+        "generated": "I pushed it.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Did you try that?",
+        "generated": "I pushed it.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 179,
+    "kind": "happened",
+    "target": "It moved.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "It moved.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "It moved.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 182,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 192,
+    "kind": "see",
+    "target": "A blue circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "A blue circle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "A blue circle.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "Why what?",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 195,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 199,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 203,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 212,
+    "kind": "state",
+    "target": "I am ready to play.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "No.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am ready to play.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am ready to play.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 214,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 215,
+    "kind": "state",
+    "target": "I am sleepy.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Yes.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am sleepy.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am sleepy.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 221,
+    "kind": "state",
+    "target": "I am hungry.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which condition is your body presently in?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is your present bodily state?",
+        "generated": "I am hungry.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Name your present body feeling.",
+        "generated": "I am hungry.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 222,
+    "kind": "see",
+    "target": "A green circle.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Which shape and colour belong to the item I am indicating?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What is here?",
+        "generated": "I do not know yet.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "What is nearby?",
+        "generated": "I do not know yet.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 224,
+    "kind": "happened",
+    "target": "I could not eat it.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "I could not eat it.",
+        "correct": true
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "I tried to eat it.",
+        "correct": false
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "I could not eat it.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 225,
+    "kind": "clarify",
+    "target": "Which one?",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Could you handle that for me?",
+        "generated": "Why what?",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What do you know about that other one?",
+        "generated": "Which one?",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Describe the one I am thinking of.",
+        "generated": "Which one?",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 231,
+    "kind": "sleepy",
+    "target": "Yes.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Are you feeling drowsy at this moment?",
+        "generated": "I am sleepy.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "Is your body tired right now?",
+        "generated": "Yes.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "Would you say you feel sleepy?",
+        "generated": "Yes.",
+        "correct": true
+      }
+    ]
+  },
+  {
+    "arm": "coverage",
+    "flat_turn": 239,
+    "kind": "happened",
+    "target": "It moved.",
+    "replies": [
+      {
+        "condition": "original",
+        "question": "Tell me what followed your interaction with this particular item.",
+        "generated": "A green triangle.",
+        "correct": false
+      },
+      {
+        "condition": "familiar1",
+        "question": "What did your action do?",
+        "generated": "It moved.",
+        "correct": true
+      },
+      {
+        "condition": "familiar2",
+        "question": "How did it turn out?",
+        "generated": "It moved.",
+        "correct": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "phase_order_checked": true,
+  "all_calls_end_in_eos_id_2": 1506,
+  "token_cap_hits": 0,
+  "first_decision_equivalence": {
+    "starting": {
+      "original": {
+        "calls": 240,
+        "unique_first_decision_inputs": 217
+      },
+      "familiar1": {
+        "calls": 240,
+        "unique_first_decision_inputs": 203
+      },
+      "familiar2": {
+        "calls": 240,
+        "unique_first_decision_inputs": 203
+      }
+    },
+    "coverage": {
+      "original": {
+        "calls": 240,
+        "unique_first_decision_inputs": 217
+      },
+      "familiar1": {
+        "calls": 240,
+        "unique_first_decision_inputs": 203
+      },
+      "familiar2": {
+        "calls": 240,
+        "unique_first_decision_inputs": 203
+      }
+    }
+  },
+  "frozen_protocol_commit": "6f0eb80",
+  "scope": "Additional descriptive recount; first-decision equality is not full-trajectory equivalence or independent sampling."
+}
