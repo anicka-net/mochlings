@@ -71,9 +71,9 @@ func _send_button(screen_pos: Vector2, btn: MouseButton, pressed: bool) -> void:
 	Input.parse_input_event(ev)
 
 
-func place_camera_at(sim_point: Vector2) -> void:
+func place_camera_at(sim_point: Vector2, zoom: float = 85.0) -> void:
 	terr.camera_mode = "follow"
-	terr.meter_to_pixels = 85.0
+	terr.meter_to_pixels = zoom
 	terr.terrarium_origin = Vector2(0.0, 28.0)
 
 	var vp_size: Vector2 = terr.get_viewport_rect().size
@@ -95,6 +95,11 @@ func place_camera_at(sim_point: Vector2) -> void:
 	terr.target_camera_scroll_x = scroll_x
 	terr.target_camera_scroll_y = scroll_y
 	terr.queue_redraw()
+	# ForegroundLayer is normally re-queued from TerrariumView._process, which is disabled here;
+	# without this it keeps geometry drawn for the previous scroll (a stale 1 px offset).
+	var fg: Node2D = terr.get_node_or_null("ForegroundLayer") as Node2D
+	if fg:
+		fg.queue_redraw()
 
 
 func _freeze_presentation_clocks() -> void:
@@ -104,6 +109,8 @@ func _freeze_presentation_clocks() -> void:
 	if "_anim_time" in moch:
 		moch._anim_time = 0.0
 	# Wall-clock-eased presentation values: snap to their targets so captures do not depend on frame timing.
+	if "presented_sim_pos" in moch and "target_sim_pos" in moch:
+		moch.presented_sim_pos = moch.target_sim_pos
 	if "_facing_target" in moch:
 		moch.facing = moch._facing_target
 	if "target_heading" in moch:
@@ -227,6 +234,29 @@ func _run_harness() -> void:
 		await process_frame
 	await capture("idle_follow", "Follow camera settled on creature (paused sim)")
 
+	# 3b. CREATURE TURN FRAMES: pinned facing values, including the mid-turn ease between both profiles.
+	print("\n--- Capturing Creature Turn Frames ---")
+	var turn_facings := [1.0, 0.45, -0.45, -1.0]
+	var turn_idx := 0
+	for f in turn_facings:
+		place_camera_at(moch.presented_sim_pos + Vector2(0.0, -0.35), 165.0)
+		moch.facing = f
+		moch._facing_target = f
+		moch._redraw_all()
+		for _i in range(6):
+			await process_frame
+		await capture("creature_turn_%d" % turn_idx, "Pinned facing %.2f (mirror direction and turn ease)" % f)
+		turn_idx += 1
+	moch.facing = 1.0
+	moch._facing_target = 1.0
+	moch._redraw_all()
+	terr.meter_to_pixels = 85.0
+	terr.camera_mode = "follow"
+	terr._snap_camera = true
+	terr.set_process(true)
+	for _i in range(10):
+		await process_frame
+
 	# 4. WALK_0 .. WALK_3 FRAMES (deterministic single steps)
 	print("\n--- Capturing Walk Steps (walk_0 .. walk_3) ---")
 	# Deterministic: never run the sim on wall-clock; only explicit paused single steps.
@@ -302,6 +332,34 @@ func _run_harness() -> void:
 		await process_frame
 	await capture("science_overlay", "Science mode telemetry debug overlay active")
 	dbg_node.toggle_overlay()
+	for _i in range(5):
+		await process_frame
+
+	# 7. MEMORY VIEWER FRAMES (empty bank, then a bank filled by real paused steps)
+	print("\n--- Capturing Memory Viewer Frames ---")
+	var mem_node = main_node.get_node_or_null("MemoryViewer")
+	if mem_node == null:
+		_fail("MemoryViewer node not found in main scene")
+		return
+	mem_node.toggle_viewer()
+	# Frame from the authoritative position: the follow camera's deadzone carries easing history.
+	place_camera_at(moch.target_sim_pos + Vector2(0.0, -0.35))
+	for _i in range(20):
+		await process_frame
+	await capture("memories_open", "Memories panel (F2) after the walk steps")
+	var mem_steps := 0
+	while mem_steps < 120:
+		net.send_command({"command": "step"})
+		mem_steps += 1
+		for _i in range(8):
+			await process_frame
+		if mem_node.has_method("engram_count") and mem_node.engram_count() >= 3:
+			break
+	for _i in range(30):
+		await process_frame
+	place_camera_at(moch.target_sim_pos + Vector2(0.0, -0.35))
+	await capture("memories_filled", "Memories panel after %d further paused steps" % mem_steps)
+	mem_node.toggle_viewer()
 	for _i in range(5):
 		await process_frame
 

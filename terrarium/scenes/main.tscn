@@ -282,9 +282,11 @@ text = "Target: none | Contact: 0"
 layout_mode = 2
 
 [node name="ActionProbsText" type="RichTextLabel" parent="DebugOverlay/VBox"]
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
+fit_content = true
 text = "Verb Probabilities:"
 
 [node name="HSep2" type="HSeparator" parent="DebugOverlay/VBox"]
@@ -342,14 +344,10 @@ horizontal_alignment = 1
 
 [node name="MemoryViewer" type="PanelContainer" parent="."]
 visible = false
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -280.0
-offset_right = 500.0
-offset_bottom = -16.0
-grow_vertical = 0
+offset_top = 36.0
+offset_right = 428.0
+offset_bottom = 320.0
 script = ExtResource("7_mem")
 
 [node name="VBox" type="VBoxContainer" parent="MemoryViewer"]
@@ -357,8 +355,8 @@ layout_mode = 2
 
 [node name="HeaderLabel" type="Label" parent="MemoryViewer/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Episodic Engram Memory Bank"
+theme_override_font_sizes/font_size = 14
+text = "Episodic memory"
 
 [node name="Scroll" type="ScrollContainer" parent="MemoryViewer/VBox"]
 layout_mode = 2

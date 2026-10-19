@@ -98,18 +98,16 @@ var _rig_material: ShaderMaterial = null
 var _rig_ready: bool = false
 # Rig-space layout, in local px (x forward, y down, ground contact at y = 0).
 const RIG_BODY_W := 84.0
-# Anchors as fractions of the bodyhead image (measured on terrarium/art/creature/part_bodyhead.png).
-const RIG_BODY_BOTTOM_FRAC := 0.97
-const RIG_CLEARANCE := 9.0
-const RIG_HIND_ANCHOR := Vector2(0.27, 0.81)
-const RIG_FORE_ANCHOR := Vector2(0.63, 0.80)
-const RIG_TAIL_ANCHOR := Vector2(0.06, 0.55)
-const RIG_EAR_ANCHOR := Vector2(0.70, 0.08)
-const RIG_EYE_ANCHOR := Vector2(0.855, 0.30)
+const RIG_BODY_BOTTOM_FRAC := 0.84
+const RIG_CLEARANCE := 11.0
+const RIG_HIND_ANCHOR := Vector2(0.20, 0.62)
+const RIG_FORE_ANCHOR := Vector2(0.51, 0.62)
+const RIG_TAIL_ANCHOR := Vector2(0.07, 0.52)
+const RIG_EAR_ANCHOR := Vector2(0.72, 0.05)
+const RIG_EYE_ANCHOR := Vector2(0.845, 0.32)
 const RIG_MOUTH_ANCHOR := Vector2(0.955, 0.455)
-const RIG_HEAD_ANCHOR := Vector2(0.80, 0.25)
-# Leg swing amplitude (rad) per unit gait phase; legs only swing while authoritative travel advances the phase.
-const RIG_LEG_SWING := 0.32
+const RIG_HEAD_ANCHOR := Vector2(0.78, 0.08)
+const RIG_LEG_SWING := 0.28
 
 
 func _ready() -> void:
@@ -260,7 +258,7 @@ func _process(delta: float) -> void:
 		_facing_target = signf(current_velocity.x)
 	elif absf(target_sim_pos.x - presented_sim_pos.x) > 0.03:
 		_facing_target = signf(target_sim_pos.x - presented_sim_pos.x)
-	facing = move_toward(facing, _facing_target, delta * 10.0)
+	facing = move_toward(facing, _facing_target, delta * 5.0)
 
 	# --- Single Pose Computation (deduplicated) ---
 	# Touch compression: ease toward Vector2(1.03, 0.95), back to Vector2.ONE when not touching.
@@ -589,9 +587,10 @@ func _rig_point(frac: Vector2) -> Vector2:
 # Rig space -> MochlingView local space.
 func _rig_xf() -> Transform2D:
 	var turn_sign := 1.0 if facing >= 0.0 else -1.0
-	# Turn approximation: the rig narrows while facing passes through zero.
-	# TODO(phase2): authored three-quarter turn frame.
-	var sx := turn_sign * lerpf(0.55, 1.0, absf(facing)) * body_scale * pose_scale.x * (1.0 - pose_breath * 0.5)
+	# The rig mirrors on facing; a brief width ease is the only turn cue.
+	# TODO(phase3): authored three-quarter turn frames. The concept-sheet 3/4 pose is painted
+	# close-up, so it cannot be swapped in at body scale without changing the creature's proportions.
+	var sx := turn_sign * lerpf(0.90, 1.0, absf(facing)) * body_scale * pose_scale.x * (1.0 - pose_breath * 0.5)
 	var sy := body_scale * pose_scale.y * (1.0 + pose_breath)
 	var ground := Vector2(0.0, 18.0) + pose_root_offset
 	return Transform2D(Vector2(sx, 0.0), Vector2(0.0, sy), ground)
@@ -607,18 +606,20 @@ func _rig_part(node: Node2D, xf: Transform2D, tex: Texture2D, at: Vector2, pivot
 func _rig_leg_size() -> Vector2:
 	var tex: Texture2D = _rig["leg"]
 	var anchor_y := _rig_point(RIG_FORE_ANCHOR).y
-	var pivot_y := 0.08
+	var pivot_y := 0.18
 	var length := -anchor_y / (1.0 - pivot_y)
 	return Vector2(length * float(tex.get_width()) / float(tex.get_height()), length)
 
 
 func _rig_ear_params() -> Dictionary:
+	# The approved reference shows a broad feathery fan, not a spike: the plume image is narrow
+	# (aspect 0.41), so it is fanned out and the far/near pair are splayed apart.
 	var length := 26.0 * ear_size
-	var width_mul := 1.0
-	var rot := -0.35
+	var width_mul := 1.75
+	var rot := -0.30
 	if ear_shape == "round":
 		length *= 0.7
-		width_mul = 1.4
+		width_mul = 2.1
 	elif ear_shape == "floppy":
 		rot = -1.35
 	if _recoil_timer > 0.0:
@@ -663,27 +664,31 @@ func _draw_rig_shadow() -> void:
 
 func _draw_rig_body() -> void:
 	var xf := _rig_xf()
-	var far := Color(0.72, 0.72, 0.72)
+	var leg_near := Color(1.0, 1.0, 1.0, 0.85)
+	var leg_far := Color(0.74, 0.71, 0.75, 0.85)
+	var ear_near := Color(1.0, 1.0, 1.0, 0.50)
+	var ear_far := Color(0.80, 0.76, 0.80, 0.50)
 	var leg_tex: Texture2D = _rig["leg"]
 	var leg_sz := _rig_leg_size()
-	var leg_pivot := Vector2(0.45, 0.08)
+	var leg_pivot := Vector2(0.48, 0.18)
 	var hind := _rig_point(RIG_HIND_ANCHOR)
 	var fore := _rig_point(RIG_FORE_ANCHOR)
 	var ear := _rig_ear_params()
 	var tail := _rig_tail_params()
+	var ear_at := _rig_point(RIG_EAR_ANCHOR)
 
-	# Far side (behind the body, darker): legs in diagonal gait opposite to the near side, far ear.
-	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.0, -1.0), leg_pivot, leg_sz, _rig_leg_rot(PI), far)
-	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(-3.0, -1.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), far)
-	_rig_part(_body_layer, xf, _rig["ear"], _rig_point(RIG_EAR_ANCHOR) + Vector2(-3.0, 1.0), Vector2(0.5, 0.98), ear["size"], float(ear["rot"]) - 0.12, far)
-	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.96, 0.5), tail["size"], tail["rot"], Color.WHITE)
+	# Far side (behind the body, darker): legs in diagonal gait opposite to the near side, far ear, tail.
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_far)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_far)
+	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(4.0, 1.0), Vector2(0.5, 0.92), ear["size"], float(ear["rot"]) - 0.32, ear_far)
+	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.94, 0.5), tail["size"], tail["rot"], Color.WHITE)
 
 	_rig_part(_body_layer, xf, _rig["bodyhead"], _rig_body_top_left(), Vector2.ZERO, _rig_body_size(), 0.0, Color.WHITE)
 
 	# Near side.
-	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(2.0, 0.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), Color.WHITE)
-	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(2.0, 0.0), leg_pivot, leg_sz, _rig_leg_rot(PI), Color.WHITE)
-	_rig_part(_body_layer, xf, _rig["ear"], _rig_point(RIG_EAR_ANCHOR), Vector2(0.5, 0.98), ear["size"], ear["rot"], Color.WHITE)
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_near)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_near)
+	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(-1.0, 2.0), Vector2(0.5, 0.92), ear["size"], ear["rot"], ear_near)
 	_body_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
