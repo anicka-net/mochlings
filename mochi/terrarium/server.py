@@ -133,6 +133,8 @@ class TerrariumServer:
         self._owner = sock
         self.session.last_applied_player_seq = 0
         self.session.habitat.last_applied_player_seq = 0
+        # A new caretaker owns a fresh sequence namespace.
+        self.session._last_say_ack = None
 
     def _accept_loop(self):
         while self._running:

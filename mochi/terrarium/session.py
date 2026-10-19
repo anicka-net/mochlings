@@ -106,6 +106,7 @@ class TerrariumSession:
         self.latest_written_engram_id: Optional[str] = None
         self.last_decision_latency_ms: float = 0.0
         self.last_applied_player_seq: int = 0
+        self._last_say_ack: Optional[Dict[str, Any]] = None
         self.last_caretaker_utterance: Optional[str] = None
         self.last_mochi_utterance: Optional[str] = None
         self.last_mochi_utterance_seq: int = 0
@@ -142,6 +143,7 @@ class TerrariumSession:
         self.latest_written_engram_id = None
         self.last_decision_latency_ms = 0.0
         self.last_applied_player_seq = 0
+        self._last_say_ack = None
         self.last_caretaker_utterance = None
         self.last_mochi_utterance = None
         self.last_mochi_utterance_seq = 0
@@ -158,7 +160,19 @@ class TerrariumSession:
             cmd = cmd_input
 
         seq = getattr(cmd, "player_seq", 0)
-        is_stale = (seq > 0 and seq < self.last_applied_player_seq)
+        # A sequenced SAY must have exactly-once side effects. Replaying an ACK
+        # does not append a second dialogue turn or run another inference.
+        cached_say = getattr(self, "_last_say_ack", None)
+        if (isinstance(cmd, SayCommand) and seq > 0 and cached_say is not None
+                and seq == cached_say["player_seq"]
+                and seq <= self.last_applied_player_seq):
+            if cmd.text == cached_say["text"]:
+                return dict(cached_say)
+            return {"type": "player_ack", "status": "stale", "command": "say",
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        is_stale = (seq > 0 and
+                    (seq < self.last_applied_player_seq or
+                     (isinstance(cmd, SayCommand) and seq == self.last_applied_player_seq)))
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
@@ -236,10 +250,10 @@ class TerrariumSession:
             }
 
         elif isinstance(cmd, MovePointerCommand):
-            self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
+            ok = self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
             return {
                 "type": "player_ack",
-                "status": "ok",
+                "status": "ok" if ok else "error",
                 "last_applied_player_seq": self.last_applied_player_seq,
                 "command": "move_pointer",
             }
@@ -307,6 +321,8 @@ class TerrariumSession:
                 memory_bank=self.memory_bank,
                 brain=self.brain,
             )
+            # A restored sequence belongs to a different saved timeline.
+            self._last_say_ack = None
             if "appearance" in load_meta and load_meta["appearance"] is not None:
                 self.appearance = load_meta["appearance"]
             if "simulation_time" in load_meta:
@@ -336,7 +352,7 @@ class TerrariumSession:
 
         elif isinstance(cmd, SayCommand):
             response = self.handle_say(cmd.text)
-            return {
+            ack = {
                 "type": "player_ack",
                 "status": "ok",
                 "last_applied_player_seq": self.last_applied_player_seq,
@@ -344,6 +360,10 @@ class TerrariumSession:
                 "text": cmd.text,
                 "mochi_response": response,
             }
+            if seq > 0:
+                ack["player_seq"] = seq
+                self._last_say_ack = dict(ack)
+            return ack
 
         elif isinstance(cmd, ResetWorldCommand):
             self.reset_world(seed=cmd.seed)
