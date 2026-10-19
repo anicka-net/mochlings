@@ -1,0 +1,245 @@
+{
+  "status": "Post-hoc census after the frozen margin experiment; no generations/fits.",
+  "cold_definition": "Both history_tokens and previous_question empty, matching the replay inputs.",
+  "sources": {
+    "rehearsal": {
+      "path": "runs/language-coverage-20261016/rehearsal-rows.json",
+      "sha256": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+      "rows": 7915,
+      "kinds": {
+        "clarify": {
+          "total": 85,
+          "cold": 19,
+          "cold_target_counts": {
+            "Which one?": 19
+          }
+        },
+        "greeting": {
+          "total": 1839,
+          "cold": 1395,
+          "cold_target_counts": {
+            "Hi!": 1395
+          }
+        },
+        "happened": {
+          "total": 684,
+          "cold": 0,
+          "cold_target_counts": {}
+        },
+        "hungry": {
+          "total": 203,
+          "cold": 36,
+          "cold_target_counts": {
+            "No.": 18,
+            "Yes.": 18
+          }
+        },
+        "need": {
+          "total": 169,
+          "cold": 11,
+          "cold_target_counts": {
+            "I want to play.": 3,
+            "I want to rest.": 7,
+            "I want to eat.": 1
+          }
+        },
+        "see": {
+          "total": 1028,
+          "cold": 0,
+          "cold_target_counts": {}
+        },
+        "sleepy": {
+          "total": 105,
+          "cold": 13,
+          "cold_target_counts": {
+            "No.": 5,
+            "Yes.": 8
+          }
+        },
+        "state": {
+          "total": 1341,
+          "cold": 31,
+          "cold_target_counts": {
+            "I am sleepy.": 19,
+            "I am ready to play.": 6,
+            "I am hungry.": 6
+          }
+        },
+        "thanks": {
+          "total": 1157,
+          "cold": 14,
+          "cold_target_counts": {
+            "You are welcome.": 14
+          }
+        },
+        "tried": {
+          "total": 684,
+          "cold": 0,
+          "cold_target_counts": {}
+        },
+        "why": {
+          "total": 620,
+          "cold": 64,
+          "cold_target_counts": {
+            "Why what?": 64
+          }
+        }
+      }
+    },
+    "contrast": {
+      "path": "runs/language-coverage-20261016/contrast-rows.json",
+      "sha256": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+      "rows": 8560,
+      "kinds": {
+        "clarify": {
+          "total": 393,
+          "cold": 66,
+          "cold_target_counts": {
+            "Which one?": 66
+          }
+        },
+        "greeting": {
+          "total": 1207,
+          "cold": 192,
+          "cold_target_counts": {
+            "Hi!": 192
+          }
+        },
+        "happened": {
+          "total": 204,
+          "cold": 0,
+          "cold_target_counts": {}
+        },
+        "hungry": {
+          "total": 1081,
+          "cold": 192,
+          "cold_target_counts": {
+            "No.": 75,
+            "Yes.": 117
+          }
+        },
+        "need": {
+          "total": 1145,
+          "cold": 192,
+          "cold_target_counts": {
+            "I want to play.": 39,
+            "I want to rest.": 87,
+            "I want to eat.": 66
+          }
+        },
+        "see": {
+          "total": 108,
+          "cold": 0,
+          "cold_target_counts": {}
+        },
+        "sleepy": {
+          "total": 1081,
+          "cold": 192,
+          "cold_target_counts": {
+            "No.": 105,
+            "Yes.": 87
+          }
+        },
+        "state": {
+          "total": 1145,
+          "cold": 192,
+          "cold_target_counts": {
+            "I am ready to play.": 39,
+            "I am sleepy.": 87,
+            "I am hungry.": 66
+          }
+        },
+        "thanks": {
+          "total": 1145,
+          "cold": 192,
+          "cold_target_counts": {
+            "You are welcome.": 192
+          }
+        },
+        "tried": {
+          "total": 204,
+          "cold": 0,
+          "cold_target_counts": {}
+        },
+        "why": {
+          "total": 847,
+          "cold": 192,
+          "cold_target_counts": {
+            "Why what?": 192
+          }
+        }
+      }
+    },
+    "prior_body": {
+      "path": "runs/language-coverage-20261016/novel/added-rows.json",
+      "sha256": "6353a11a31cddc37d1c63318bfae574567e16d7254dbebe23315d1dd6a80c778",
+      "rows": 512,
+      "kinds": {
+        "hungry": {
+          "total": 64,
+          "cold": 10,
+          "cold_target_counts": {
+            "No.": 7,
+            "Yes.": 3
+          }
+        },
+        "need": {
+          "total": 64,
+          "cold": 11,
+          "cold_target_counts": {
+            "I want to play.": 4,
+            "I want to rest.": 4,
+            "I want to eat.": 3
+          }
+        },
+        "sleepy": {
+          "total": 64,
+          "cold": 13,
+          "cold_target_counts": {
+            "No.": 8,
+            "Yes.": 5
+          }
+        },
+        "state": {
+          "total": 64,
+          "cold": 14,
+          "cold_target_counts": {
+            "I am ready to play.": 3,
+            "I am sleepy.": 6,
+            "I am hungry.": 5
+          }
+        },
+        "why": {
+          "total": 256,
+          "cold": 0,
+          "cold_target_counts": {}
+        }
+      }
+    },
+    "new_why": {
+      "path": "runs/why-coverage-20261017/novel/added-rows.json",
+      "sha256": "bcc3d16d8d34240c94ee7bd0512b3e4d90a6f0e4bb928513ebef8adb6b293968",
+      "rows": 512,
+      "kinds": {
+        "why": {
+          "total": 512,
+          "cold": 256,
+          "cold_target_counts": {
+            "Why what?": 256
+          }
+        }
+      }
+    }
+  },
+  "action_outcome_totals": {
+    "tried": {
+      "total": 888,
+      "cold": 0
+    },
+    "happened": {
+      "total": 888,
+      "cold": 0
+    }
+  },
+  "hypothesis": "History-distribution coverage gap: matched cold non-Why action/outcome supervision is a training hypothesis, not an established repair."
+}

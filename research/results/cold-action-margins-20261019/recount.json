@@ -1,0 +1,2541 @@
+{
+  "all72_calls_accounted_for": true,
+  "all64_original_controls_exact": true,
+  "all8_clean_repeats_exact": true,
+  "cached_readout_reconstruction_exact": true,
+  "all_common_prefix_inputs_exact": true,
+  "corrupted_score_rejected": true,
+  "all32_target_recipes_match_working_state": true,
+  "eating_delta_unavailable_indices": [
+    113,
+    114,
+    173,
+    174
+  ],
+  "push_eat_working_vector_alias_indices": [
+    38,
+    39,
+    98,
+    99,
+    158,
+    159,
+    218,
+    219
+  ],
+  "memory_vectors_disambiguate_push_indices": [
+    38,
+    39,
+    98,
+    99,
+    158,
+    159,
+    218,
+    219
+  ],
+  "first_token_why_winner_counts": {
+    "native": 1,
+    "baseline": 4,
+    "novel": 11,
+    "bias_only": 4,
+    "weight_only": 11
+  },
+  "six_regressions": [
+    {
+      "flat_turn": 69,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.6030750274658203,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.7573509216308594,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 1.007598876953125,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.4920005798339844,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.6462783813476562,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -3.220250129699707,
+        "margins": {
+          "baseline": -0.6030750274658203,
+          "novel": 2.7573509216308594
+        },
+        "change": 3.3604259490966797,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 2.6273517825130366,
+          "hunger_gated_z": 1.6031056717841061,
+          "fatigue_gated_z": -0.9811041570608604
+        },
+        "float32_residual": -7.8249247748019e-07
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -3.220250129699707,
+        "margins": {
+          "baseline": -0.6030750274658203,
+          "novel": 2.7573509216308594
+        },
+        "change": 3.3604259490966797,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 2.6273517825130366,
+          "hunger_gated_z": 1.6031056717841061,
+          "fatigue_gated_z": -0.9811041570608604
+        },
+        "float32_residual": -7.8249247748019e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -3.220250129699707,
+        "baseline": -0.6030750274658203,
+        "novel": 2.7573509216308594
+      }
+    },
+    {
+      "flat_turn": 99,
+      "step": 0,
+      "baseline": {
+        "id": 464,
+        "text": " It",
+        "gap": 0.3619842529296875,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.9328441619873047,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 3.2010116577148438,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 0.4047718048095703,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.9756355285644531,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 218,
+        "positive_text": " I",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -3.2010116577148438,
+        "margins": {
+          "baseline": -0.3619842529296875,
+          "novel": 0.9328441619873047
+        },
+        "change": 1.2948284149169922,
+        "change_parts": {
+          "bias": -0.04279106855392456,
+          "z": 0.3813401327069942,
+          "hunger_gated_z": 0.8357346545133901,
+          "fatigue_gated_z": 0.12054199229627824
+        },
+        "float32_residual": 2.7039542542794948e-06
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -4.733121871948242,
+        "margins": {
+          "baseline": -3.8654232025146484,
+          "novel": -4.946352005004883
+        },
+        "change": -1.0809288024902344,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 1.276707637059865,
+          "hunger_gated_z": -2.014710988723252,
+          "fatigue_gated_z": -0.41120841035896716
+        },
+        "float32_residual": 5.937331697403181e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -4.733121871948242,
+        "baseline": -3.8654232025146484,
+        "novel": -5.8791961669921875
+      }
+    },
+    {
+      "flat_turn": 128,
+      "step": 0,
+      "baseline": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 0.7523956298828125,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.7165355682373047,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 0.30499839782714844,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 0.7920055389404297,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.6450691223144531,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.594620704650879,
+        "margins": {
+          "baseline": -3.269439697265625,
+          "novel": 1.7165355682373047
+        },
+        "change": 4.98597526550293,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.482779523744407,
+          "hunger_gated_z": 1.0648314103490373,
+          "fatigue_gated_z": 1.3668992385813867
+        },
+        "float32_residual": 1.7812077146572847e-08
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.594620704650879,
+        "margins": {
+          "baseline": -3.269439697265625,
+          "novel": 1.7165355682373047
+        },
+        "change": 4.98597526550293,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.482779523744407,
+          "hunger_gated_z": 1.0648314103490373,
+          "fatigue_gated_z": 1.3668992385813867
+        },
+        "float32_residual": 1.7812077146572847e-08
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.8996191024780273,
+        "baseline": -3.269439697265625,
+        "novel": 1.7165355682373047
+      }
+    },
+    {
+      "flat_turn": 129,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.3752689361572266,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 5.4602508544921875,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.3981456756591797,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.2641944885253906,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 5.349178314208984,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -2.3981456756591797,
+        "margins": {
+          "baseline": -2.3752689361572266,
+          "novel": 5.4602508544921875
+        },
+        "change": 7.835519790649414,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 3.404537526889627,
+          "hunger_gated_z": 2.4928905795392553,
+          "fatigue_gated_z": 1.827019689452107
+        },
+        "float32_residual": -1.4395844498693577e-06
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -2.3981456756591797,
+        "margins": {
+          "baseline": -2.3752689361572266,
+          "novel": 5.4602508544921875
+        },
+        "change": 7.835519790649414,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 3.404537526889627,
+          "hunger_gated_z": 2.4928905795392553,
+          "fatigue_gated_z": 1.827019689452107
+        },
+        "float32_residual": -1.4395844498693577e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.3981456756591797,
+        "baseline": -2.3752689361572266,
+        "novel": 5.4602508544921875
+      }
+    },
+    {
+      "flat_turn": 159,
+      "step": 0,
+      "baseline": {
+        "id": 464,
+        "text": " It",
+        "gap": 5.1771392822265625,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.4345169067382812,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 3.9269886016845703,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 5.108856201171875,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.3662338256835938,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -6.428947448730469,
+        "margins": {
+          "baseline": -5.1771392822265625,
+          "novel": 1.4345169067382812
+        },
+        "change": 6.611656188964844,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 3.4011142829392877,
+          "hunger_gated_z": 1.7387490586648533,
+          "fatigue_gated_z": 1.4035108341864144
+        },
+        "float32_residual": -3.526246619145468e-07
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -6.428947448730469,
+        "margins": {
+          "baseline": -5.1771392822265625,
+          "novel": 1.4345169067382812
+        },
+        "change": 6.611656188964844,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 3.4011142829392877,
+          "hunger_gated_z": 1.7387490586648533,
+          "fatigue_gated_z": 1.4035108341864144
+        },
+        "float32_residual": -3.526246619145468e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -6.428947448730469,
+        "baseline": -5.1771392822265625,
+        "novel": 1.4345169067382812
+      }
+    },
+    {
+      "flat_turn": 188,
+      "step": 0,
+      "baseline": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 1.4674625396728516,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.0486888885498047,
+        "stable": true
+      },
+      "native": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 1.8254165649414062,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 1.4726066589355469,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.977224349975586,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.77227783203125,
+        "margins": {
+          "baseline": -3.151294708251953,
+          "novel": 2.0486888885498047
+        },
+        "change": 5.199983596801758,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.2868314544394757,
+          "hunger_gated_z": 1.2365069370890185,
+          "fatigue_gated_z": 1.6051801965465082
+        },
+        "float32_residual": -6.6289266520414e-08
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.77227783203125,
+        "margins": {
+          "baseline": -3.151294708251953,
+          "novel": 2.0486888885498047
+        },
+        "change": 5.199983596801758,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.2868314544394757,
+          "hunger_gated_z": 1.2365069370890185,
+          "fatigue_gated_z": 1.6051801965465082
+        },
+        "float32_residual": -6.6289266520414e-08
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.77227783203125,
+        "baseline": -3.151294708251953,
+        "novel": 2.0486888885498047
+      }
+    }
+  ],
+  "all_probes": [
+    {
+      "flat_turn": 8,
+      "step": 0,
+      "baseline": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 0.6458606719970703,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.2692813873291016,
+        "stable": true
+      },
+      "native": {
+        "id": 476,
+        "text": " You",
+        "gap": 1.1388912200927734,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 0.7355976104736328,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.2076492309570312,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 476,
+        "negative_text": " You",
+        "native_margin": -1.8166961669921875,
+        "margins": {
+          "baseline": 0.6458606719970703,
+          "novel": 3.479887008666992
+        },
+        "change": 2.834026336669922,
+        "change_parts": {
+          "bias": 0.08973556756973267,
+          "z": 3.3163760208360293,
+          "hunger_gated_z": 0.9929221922718764,
+          "fatigue_gated_z": -1.56500957128769
+        },
+        "float32_residual": 2.1272799735072567e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -1.8166961669921875,
+        "baseline": 0.6458606719970703,
+        "novel": 2.2692813873291016
+      }
+    },
+    {
+      "flat_turn": 9,
+      "step": 0,
+      "baseline": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.6759014129638672,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 4.98655891418457,
+        "stable": true
+      },
+      "native": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 0.08313369750976562,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.752511978149414,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 4.909950256347656,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 260,
+        "negative_text": " A",
+        "native_margin": 0.08313369750976562,
+        "margins": {
+          "baseline": 1.6759014129638672,
+          "novel": 4.98655891418457
+        },
+        "change": 3.310657501220703,
+        "change_parts": {
+          "bias": 0.07660871744155884,
+          "z": 2.940310455242436,
+          "hunger_gated_z": 2.021546119946001,
+          "fatigue_gated_z": -1.7278071417886043
+        },
+        "float32_residual": -6.496206883532807e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": 0.08313369750976562,
+        "baseline": 1.6759014129638672,
+        "novel": 4.98655891418457
+      }
+    },
+    {
+      "flat_turn": 23,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 14.34402084350586,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 15.37586784362793,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 10.105783462524414,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 14.322681427001953,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 15.405113220214844,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -15.01022720336914,
+        "margins": {
+          "baseline": -19.949962615966797,
+          "novel": -16.378387451171875
+        },
+        "change": 3.571575164794922,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 1.6677539280349927,
+          "hunger_gated_z": -1.0333379084247665,
+          "fatigue_gated_z": 2.8260865978592467
+        },
+        "float32_residual": -8.870274257333222e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -15.01022720336914,
+        "baseline": -19.949962615966797,
+        "novel": -16.378387451171875
+      }
+    },
+    {
+      "flat_turn": 24,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 8.973014831542969,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 6.744550704956055,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.791566848754883,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 8.861942291259766,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 6.855625152587891,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -3.791566848754883,
+        "margins": {
+          "baseline": -8.973014831542969,
+          "novel": -6.744550704956055
+        },
+        "change": 2.228464126586914,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 0.232594034488937,
+          "hunger_gated_z": 0.04027664083525939,
+          "fatigue_gated_z": 1.8445239692675317
+        },
+        "float32_residual": -3.952357688685737e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -3.791566848754883,
+        "baseline": -8.973014831542969,
+        "novel": -6.744550704956055
+      }
+    },
+    {
+      "flat_turn": 38,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.0961856842041016,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.4630794525146484,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 1.1266365051269531,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.0565757751464844,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.502687454223633,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -4.439706802368164,
+        "margins": {
+          "baseline": -4.507633209228516,
+          "novel": -6.276275634765625
+        },
+        "change": -1.7686424255371094,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 0.8216395292202884,
+          "hunger_gated_z": -1.5879288868051167,
+          "fatigue_gated_z": -1.1134258842947782
+        },
+        "float32_residual": -6.180103775399459e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -4.439706802368164,
+        "baseline": -4.507633209228516,
+        "novel": -6.276275634765625
+      }
+    },
+    {
+      "flat_turn": 39,
+      "step": 0,
+      "baseline": {
+        "id": 464,
+        "text": " It",
+        "gap": 6.614341735839844,
+        "stable": true
+      },
+      "novel": {
+        "id": 464,
+        "text": " It",
+        "gap": 6.590263366699219,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 5.5403289794921875,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 6.601600646972656,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 6.581634521484375,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -5.5403289794921875,
+        "margins": {
+          "baseline": -6.669885635375977,
+          "novel": -7.199579238891602
+        },
+        "change": -0.529693603515625,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 1.5795280149014574,
+          "hunger_gated_z": -1.4743670919430425,
+          "fatigue_gated_z": -0.703139377136941
+        },
+        "float32_residual": 2.4848639508245896e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -5.5403289794921875,
+        "baseline": -6.669885635375977,
+        "novel": -7.199579238891602
+      }
+    },
+    {
+      "flat_turn": 53,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 10.953786849975586,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 11.715469360351562,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 10.340572357177734,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 10.93244743347168,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 11.752567291259766,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -13.59511661529541,
+        "margins": {
+          "baseline": -12.86473274230957,
+          "novel": -13.422220230102539
+        },
+        "change": -0.5574874877929688,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": -0.1664522975013636,
+          "hunger_gated_z": -0.11802091263242037,
+          "fatigue_gated_z": -0.3840888058644746
+        },
+        "float32_residual": 1.0938524150905238e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -13.59511661529541,
+        "baseline": -12.86473274230957,
+        "novel": -13.422220230102539
+      }
+    },
+    {
+      "flat_turn": 54,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 12.528791427612305,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 12.348310470581055,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 12.346385955810547,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 12.491693496704102,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 12.385408401489258,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -15.069771766662598,
+        "margins": {
+          "baseline": -14.581192016601562,
+          "novel": -14.11430549621582
+        },
+        "change": 0.4668865203857422,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 1.0041394259667593,
+          "hunger_gated_z": -0.5432505809540853,
+          "fatigue_gated_z": -0.1050773966370809
+        },
+        "float32_residual": 1.6376572743448392e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -15.069771766662598,
+        "baseline": -14.581192016601562,
+        "novel": -14.11430549621582
+      }
+    },
+    {
+      "flat_turn": 68,
+      "step": 0,
+      "baseline": {
+        "id": 476,
+        "text": " You",
+        "gap": 0.2726936340332031,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.5638504028320312,
+        "stable": true
+      },
+      "native": {
+        "id": 476,
+        "text": " You",
+        "gap": 1.3066034317016602,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 476,
+        "text": " You",
+        "gap": 0.18295860290527344,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.4741153717041016,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 476,
+        "negative_text": " You",
+        "native_margin": -2.7689313888549805,
+        "margins": {
+          "baseline": -0.2726936340332031,
+          "novel": 2.5638504028320312
+        },
+        "change": 2.8365440368652344,
+        "change_parts": {
+          "bias": 0.08973556756973267,
+          "z": 3.345833280879229,
+          "hunger_gated_z": 1.1723805311747955,
+          "fatigue_gated_z": -1.7714050792659086
+        },
+        "float32_residual": -2.6349261439406746e-07
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 476,
+        "negative_text": " You",
+        "native_margin": -2.7689313888549805,
+        "margins": {
+          "baseline": -0.2726936340332031,
+          "novel": 2.5638504028320312
+        },
+        "change": 2.8365440368652344,
+        "change_parts": {
+          "bias": 0.08973556756973267,
+          "z": 3.345833280879229,
+          "hunger_gated_z": 1.1723805311747955,
+          "fatigue_gated_z": -1.7714050792659086
+        },
+        "float32_residual": -2.6349261439406746e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.7689313888549805,
+        "baseline": -0.2726936340332031,
+        "novel": 2.5638504028320312
+      }
+    },
+    {
+      "flat_turn": 69,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.6030750274658203,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.7573509216308594,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 1.007598876953125,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.4920005798339844,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.6462783813476562,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -3.220250129699707,
+        "margins": {
+          "baseline": -0.6030750274658203,
+          "novel": 2.7573509216308594
+        },
+        "change": 3.3604259490966797,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 2.6273517825130366,
+          "hunger_gated_z": 1.6031056717841061,
+          "fatigue_gated_z": -0.9811041570608604
+        },
+        "float32_residual": -7.8249247748019e-07
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -3.220250129699707,
+        "margins": {
+          "baseline": -0.6030750274658203,
+          "novel": 2.7573509216308594
+        },
+        "change": 3.3604259490966797,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 2.6273517825130366,
+          "hunger_gated_z": 1.6031056717841061,
+          "fatigue_gated_z": -0.9811041570608604
+        },
+        "float32_residual": -7.8249247748019e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -3.220250129699707,
+        "baseline": -0.6030750274658203,
+        "novel": 2.7573509216308594
+      }
+    },
+    {
+      "flat_turn": 83,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.803916931152344,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.572187423706055,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 5.834522247314453,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.78257942199707,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.683259963989258,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -11.330987930297852,
+        "margins": {
+          "baseline": -15.5050630569458,
+          "novel": -7.572187423706055
+        },
+        "change": 7.932875633239746,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 3.5187648051683595,
+          "hunger_gated_z": 1.5958416519598575,
+          "fatigue_gated_z": 2.707196960076028
+        },
+        "float32_residual": -1.2183173740965003e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -11.330987930297852,
+        "baseline": -15.5050630569458,
+        "novel": -7.572187423706055
+      }
+    },
+    {
+      "flat_turn": 84,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 6.371248245239258,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 4.228466033935547,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 4.23736572265625,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 6.349910736083984,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 4.33953857421875,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -8.302927017211914,
+        "margins": {
+          "baseline": -11.758581161499023,
+          "novel": -4.228466033935547
+        },
+        "change": 7.530115127563477,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 3.6967424827268753,
+          "hunger_gated_z": 1.6639913633389574,
+          "fatigue_gated_z": 2.058307212467487
+        },
+        "float32_residual": 6.346772822851676e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -8.302927017211914,
+        "baseline": -11.758581161499023,
+        "novel": -4.228466033935547
+      }
+    },
+    {
+      "flat_turn": 98,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 9.03874397277832,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.400794982910156,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 6.873910903930664,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 8.934301376342773,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.511869430541992,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -8.838607788085938,
+        "margins": {
+          "baseline": -9.045373916625977,
+          "novel": -7.400794982910156
+        },
+        "change": 1.6445789337158203,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 2.773288382397305,
+          "hunger_gated_z": -2.7980884982230307,
+          "fatigue_gated_z": 1.55830610630584
+        },
+        "float32_residual": -4.911171687105309e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -8.838607788085938,
+        "baseline": -9.045373916625977,
+        "novel": -7.400794982910156
+      }
+    },
+    {
+      "flat_turn": 99,
+      "step": 0,
+      "baseline": {
+        "id": 464,
+        "text": " It",
+        "gap": 0.3619842529296875,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.9328441619873047,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 3.2010116577148438,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 0.4047718048095703,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 0.9756355285644531,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 218,
+        "positive_text": " I",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -3.2010116577148438,
+        "margins": {
+          "baseline": -0.3619842529296875,
+          "novel": 0.9328441619873047
+        },
+        "change": 1.2948284149169922,
+        "change_parts": {
+          "bias": -0.04279106855392456,
+          "z": 0.3813401327069942,
+          "hunger_gated_z": 0.8357346545133901,
+          "fatigue_gated_z": 0.12054199229627824
+        },
+        "float32_residual": 2.7039542542794948e-06
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -4.733121871948242,
+        "margins": {
+          "baseline": -3.8654232025146484,
+          "novel": -4.946352005004883
+        },
+        "change": -1.0809288024902344,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 1.276707637059865,
+          "hunger_gated_z": -2.014710988723252,
+          "fatigue_gated_z": -0.41120841035896716
+        },
+        "float32_residual": 5.937331697403181e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -4.733121871948242,
+        "baseline": -3.8654232025146484,
+        "novel": -5.8791961669921875
+      }
+    },
+    {
+      "flat_turn": 113,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.699726104736328,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.7896728515625,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.6578903198242188,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.6502857208251953,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.839113235473633,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -6.350620269775391,
+        "margins": {
+          "baseline": -6.979885101318359,
+          "novel": -6.115926742553711
+        },
+        "change": 0.8639583587646484,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 1.0042171382070326,
+          "hunger_gated_z": -0.9708153426784896,
+          "fatigue_gated_z": 0.7194835309375545
+        },
+        "float32_residual": -4.0205432383366713e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -6.350620269775391,
+        "baseline": -6.979885101318359,
+        "novel": -6.115926742553711
+      }
+    },
+    {
+      "flat_turn": 114,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.419748306274414,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 1.9645519256591797,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.802064895629883,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.3703060150146484,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.075624465942383,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -3.802064895629883,
+        "margins": {
+          "baseline": -3.3469505310058594,
+          "novel": -1.9645519256591797
+        },
+        "change": 1.3823986053466797,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 1.5630014118355258,
+          "hunger_gated_z": -0.6946499822710844,
+          "fatigue_gated_z": 0.4029752961747591
+        },
+        "float32_residual": -1.5547453955377932e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -3.802064895629883,
+        "baseline": -3.3469505310058594,
+        "novel": -1.9645519256591797
+      }
+    },
+    {
+      "flat_turn": 128,
+      "step": 0,
+      "baseline": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 0.7523956298828125,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.7165355682373047,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 0.30499839782714844,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 0.7920055389404297,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.6450691223144531,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.594620704650879,
+        "margins": {
+          "baseline": -3.269439697265625,
+          "novel": 1.7165355682373047
+        },
+        "change": 4.98597526550293,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.482779523744407,
+          "hunger_gated_z": 1.0648314103490373,
+          "fatigue_gated_z": 1.3668992385813867
+        },
+        "float32_residual": 1.7812077146572847e-08
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.594620704650879,
+        "margins": {
+          "baseline": -3.269439697265625,
+          "novel": 1.7165355682373047
+        },
+        "change": 4.98597526550293,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.482779523744407,
+          "hunger_gated_z": 1.0648314103490373,
+          "fatigue_gated_z": 1.3668992385813867
+        },
+        "float32_residual": 1.7812077146572847e-08
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.8996191024780273,
+        "baseline": -3.269439697265625,
+        "novel": 1.7165355682373047
+      }
+    },
+    {
+      "flat_turn": 129,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.3752689361572266,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 5.4602508544921875,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.3981456756591797,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.2641944885253906,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 5.349178314208984,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -2.3981456756591797,
+        "margins": {
+          "baseline": -2.3752689361572266,
+          "novel": 5.4602508544921875
+        },
+        "change": 7.835519790649414,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 3.404537526889627,
+          "hunger_gated_z": 2.4928905795392553,
+          "fatigue_gated_z": 1.827019689452107
+        },
+        "float32_residual": -1.4395844498693577e-06
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -2.3981456756591797,
+        "margins": {
+          "baseline": -2.3752689361572266,
+          "novel": 5.4602508544921875
+        },
+        "change": 7.835519790649414,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 3.404537526889627,
+          "hunger_gated_z": 2.4928905795392553,
+          "fatigue_gated_z": 1.827019689452107
+        },
+        "float32_residual": -1.4395844498693577e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.3981456756591797,
+        "baseline": -2.3752689361572266,
+        "novel": 5.4602508544921875
+      }
+    },
+    {
+      "flat_turn": 143,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.0689868927001953,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.7565269470214844,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.8787155151367188,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.0476512908935547,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.777864456176758,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -9.292606353759766,
+        "margins": {
+          "baseline": -10.340028762817383,
+          "novel": -8.961462020874023
+        },
+        "change": 1.3785667419433594,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 2.0662304298716316,
+          "hunger_gated_z": -2.4221731812635205,
+          "fatigue_gated_z": 1.6234370573427503
+        },
+        "float32_residual": -9.983603768137783e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -9.292606353759766,
+        "baseline": -10.340028762817383,
+        "novel": -8.961462020874023
+      }
+    },
+    {
+      "flat_turn": 144,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.632083892822266,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.107463836669922,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 4.71562385559082,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.52100944519043,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 7.218536376953125,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -5.006803512573242,
+        "margins": {
+          "baseline": -7.632083892822266,
+          "novel": -7.107463836669922
+        },
+        "change": 0.5246200561523438,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 0.40910942420419816,
+          "hunger_gated_z": -1.4134605381562824,
+          "fatigue_gated_z": 1.4178990669714011
+        },
+        "float32_residual": -1.3312198479109583e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -5.006803512573242,
+        "baseline": -7.632083892822266,
+        "novel": -7.107463836669922
+      }
+    },
+    {
+      "flat_turn": 158,
+      "step": 0,
+      "baseline": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 0.8764991760253906,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 6.41204833984375,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 1.548248291015625,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 0.9447803497314453,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 6.3437652587890625,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -1.9043140411376953,
+        "margins": {
+          "baseline": 0.8764991760253906,
+          "novel": 6.41204833984375
+        },
+        "change": 5.535549163818359,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 2.4786182315719203,
+          "hunger_gated_z": 1.9737759229543927,
+          "fatigue_gated_z": 1.0148714583538263
+        },
+        "float32_residual": 1.1851392702766361e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -1.9043140411376953,
+        "baseline": 0.8764991760253906,
+        "novel": 6.41204833984375
+      }
+    },
+    {
+      "flat_turn": 159,
+      "step": 0,
+      "baseline": {
+        "id": 464,
+        "text": " It",
+        "gap": 5.1771392822265625,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.4345169067382812,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 3.9269886016845703,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 5.108856201171875,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.3662338256835938,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -6.428947448730469,
+        "margins": {
+          "baseline": -5.1771392822265625,
+          "novel": 1.4345169067382812
+        },
+        "change": 6.611656188964844,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 3.4011142829392877,
+          "hunger_gated_z": 1.7387490586648533,
+          "fatigue_gated_z": 1.4035108341864144
+        },
+        "float32_residual": -3.526246619145468e-07
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -6.428947448730469,
+        "margins": {
+          "baseline": -5.1771392822265625,
+          "novel": 1.4345169067382812
+        },
+        "change": 6.611656188964844,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 3.4011142829392877,
+          "hunger_gated_z": 1.7387490586648533,
+          "fatigue_gated_z": 1.4035108341864144
+        },
+        "float32_residual": -3.526246619145468e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -6.428947448730469,
+        "baseline": -5.1771392822265625,
+        "novel": 1.4345169067382812
+      }
+    },
+    {
+      "flat_turn": 173,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 10.462118148803711,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 8.556673049926758,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 9.322900772094727,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 10.427654266357422,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 8.612882614135742,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -11.812564849853516,
+        "margins": {
+          "baseline": -11.200654983520508,
+          "novel": -10.004825592041016
+        },
+        "change": 1.1958293914794922,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 0.907996615504562,
+          "hunger_gated_z": -0.6223605025454548,
+          "fatigue_gated_z": 0.7991200341619094
+        },
+        "float32_residual": -1.899943991023889e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -11.812564849853516,
+        "baseline": -11.200654983520508,
+        "novel": -10.004825592041016
+      }
+    },
+    {
+      "flat_turn": 174,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.484149932861328,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.259828567504883,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 3.2059974670410156,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.4347057342529297,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 2.3092689514160156,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -3.380847930908203,
+        "margins": {
+          "baseline": -4.117578506469727,
+          "novel": -2.613628387451172
+        },
+        "change": 1.5039501190185547,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 1.0910977892485052,
+          "hunger_gated_z": -0.46168197859533994,
+          "fatigue_gated_z": 0.7634610955427904
+        },
+        "float32_residual": -2.215302756791715e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -3.380847930908203,
+        "baseline": -4.117578506469727,
+        "novel": -2.613628387451172
+      }
+    },
+    {
+      "flat_turn": 188,
+      "step": 0,
+      "baseline": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 1.4674625396728516,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 2.0486888885498047,
+        "stable": true
+      },
+      "native": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 1.8254165649414062,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1615,
+        "text": " Not",
+        "gap": 1.4726066589355469,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.977224349975586,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.77227783203125,
+        "margins": {
+          "baseline": -3.151294708251953,
+          "novel": 2.0486888885498047
+        },
+        "change": 5.199983596801758,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.2868314544394757,
+          "hunger_gated_z": 1.2365069370890185,
+          "fatigue_gated_z": 1.6051801965465082
+        },
+        "float32_residual": -6.6289266520414e-08
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 1615,
+        "negative_text": " Not",
+        "native_margin": -2.77227783203125,
+        "margins": {
+          "baseline": -3.151294708251953,
+          "novel": 2.0486888885498047
+        },
+        "change": 5.199983596801758,
+        "change_parts": {
+          "bias": 0.07146507501602173,
+          "z": 2.2868314544394757,
+          "hunger_gated_z": 1.2365069370890185,
+          "fatigue_gated_z": 1.6051801965465082
+        },
+        "float32_residual": -6.6289266520414e-08
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.77227783203125,
+        "baseline": -3.151294708251953,
+        "novel": 2.0486888885498047
+      }
+    },
+    {
+      "flat_turn": 189,
+      "step": 0,
+      "baseline": {
+        "id": 260,
+        "text": " A",
+        "gap": 4.57182502746582,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.1857032775878906,
+        "stable": true
+      },
+      "native": {
+        "id": 260,
+        "text": " A",
+        "gap": 3.6425952911376953,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 260,
+        "text": " A",
+        "gap": 4.495214462280273,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 1.1090965270996094,
+        "stable": true
+      },
+      "winner_pair": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 260,
+        "negative_text": " A",
+        "native_margin": -3.6425952911376953,
+        "margins": {
+          "baseline": -4.57182502746582,
+          "novel": 1.1857032775878906
+        },
+        "change": 5.757528305053711,
+        "change_parts": {
+          "bias": 0.07660871744155884,
+          "z": 2.2354258114303427,
+          "hunger_gated_z": 2.076161266316625,
+          "fatigue_gated_z": 1.369331522050035
+        },
+        "float32_residual": 9.878151487896503e-07
+      },
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 260,
+        "negative_text": " A",
+        "native_margin": -3.6425952911376953,
+        "margins": {
+          "baseline": -4.57182502746582,
+          "novel": 1.1857032775878906
+        },
+        "change": 5.757528305053711,
+        "change_parts": {
+          "bias": 0.07660871744155884,
+          "z": 2.2354258114303427,
+          "hunger_gated_z": 2.076161266316625,
+          "fatigue_gated_z": 1.369331522050035
+        },
+        "float32_residual": 9.878151487896503e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -3.6425952911376953,
+        "baseline": -4.57182502746582,
+        "novel": 1.1857032775878906
+      }
+    },
+    {
+      "flat_turn": 203,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 13.906179428100586,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 9.42340087890625,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 10.352500915527344,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 13.863149642944336,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 9.534473419189453,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -11.621259689331055,
+        "margins": {
+          "baseline": -13.974222183227539,
+          "novel": -9.42340087890625
+        },
+        "change": 4.550821304321289,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 1.7966215168762747,
+          "hunger_gated_z": 0.6688532229475581,
+          "fatigue_gated_z": 1.9742742420916686
+        },
+        "float32_residual": -1.1119470872955617e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -11.621259689331055,
+        "baseline": -13.974222183227539,
+        "novel": -9.42340087890625
+      }
+    },
+    {
+      "flat_turn": 204,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 16.648073196411133,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 15.373933792114258,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 12.92385482788086,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 16.642704010009766,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 15.485008239746094,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -12.92385482788086,
+        "margins": {
+          "baseline": -17.756999969482422,
+          "novel": -15.373933792114258
+        },
+        "change": 2.383066177368164,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 1.0879340235234896,
+          "hunger_gated_z": -0.5214338603847273,
+          "fatigue_gated_z": 1.7054955080790413
+        },
+        "float32_residual": -2.928202514240752e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -12.92385482788086,
+        "baseline": -17.756999969482422,
+        "novel": -15.373933792114258
+      }
+    },
+    {
+      "flat_turn": 218,
+      "step": 0,
+      "baseline": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 0.3008384704589844,
+        "stable": true
+      },
+      "novel": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 3.0845203399658203,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 2.6088809967041016,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 0.3691215515136719,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 1190,
+        "text": " Why",
+        "gap": 3.0228919982910156,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -2.934253692626953,
+        "margins": {
+          "baseline": 0.3008384704589844,
+          "novel": 3.4776859283447266
+        },
+        "change": 3.176847457885742,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 2.5618091662860745,
+          "hunger_gated_z": 1.6019902792313192,
+          "fatigue_gated_z": -1.0552348625329335
+        },
+        "float32_residual": 5.091023318470889e-07
+      },
+      "why_margin_vs_best_other": {
+        "native": -2.934253692626953,
+        "baseline": 0.3008384704589844,
+        "novel": 3.0845203399658203
+      }
+    },
+    {
+      "flat_turn": 219,
+      "step": 0,
+      "baseline": {
+        "id": 464,
+        "text": " It",
+        "gap": 14.162359237670898,
+        "stable": true
+      },
+      "novel": {
+        "id": 464,
+        "text": " It",
+        "gap": 10.522422790527344,
+        "stable": true
+      },
+      "native": {
+        "id": 464,
+        "text": " It",
+        "gap": 9.726045608520508,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 14.094078063964844,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 464,
+        "text": " It",
+        "gap": 10.590705871582031,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 464,
+        "negative_text": " It",
+        "native_margin": -9.990728378295898,
+        "margins": {
+          "baseline": -14.162359237670898,
+          "novel": -10.522422790527344
+        },
+        "change": 3.6399364471435547,
+        "change_parts": {
+          "bias": 0.0682823657989502,
+          "z": 2.926277414711091,
+          "hunger_gated_z": 1.430831804350594,
+          "fatigue_gated_z": -0.7854565159027818
+        },
+        "float32_residual": 1.3781857011174736e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -9.990728378295898,
+        "baseline": -14.162359237670898,
+        "novel": -10.522422790527344
+      }
+    },
+    {
+      "flat_turn": 233,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 6.0411834716796875,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 5.26611328125,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 4.204065322875977,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 6.0358123779296875,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 5.271482467651367,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -7.060497283935547,
+        "margins": {
+          "baseline": -7.926454544067383,
+          "novel": -7.888753890991211
+        },
+        "change": 0.037700653076171875,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 0.397691619638759,
+          "hunger_gated_z": -0.8884873458329693,
+          "fatigue_gated_z": 0.41742175860128433
+        },
+        "float32_residual": 1.186316223089623e-06
+      },
+      "why_margin_vs_best_other": {
+        "native": -7.060497283935547,
+        "baseline": -7.926454544067383,
+        "novel": -7.888753890991211
+      }
+    },
+    {
+      "flat_turn": 234,
+      "step": 0,
+      "baseline": {
+        "id": 218,
+        "text": " I",
+        "gap": 14.355514526367188,
+        "stable": true
+      },
+      "novel": {
+        "id": 218,
+        "text": " I",
+        "gap": 13.900215148925781,
+        "stable": true
+      },
+      "native": {
+        "id": 218,
+        "text": " I",
+        "gap": 11.182069778442383,
+        "stable": true
+      },
+      "bias_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 14.244441986083984,
+        "stable": true
+      },
+      "weight_only": {
+        "id": 218,
+        "text": " I",
+        "gap": 14.011289596557617,
+        "stable": true
+      },
+      "winner_pair": null,
+      "why_vs_fixed_baseline_nonwhy": {
+        "positive_id": 1190,
+        "positive_text": " Why",
+        "negative_id": 218,
+        "negative_text": " I",
+        "native_margin": -12.331586837768555,
+        "margins": {
+          "baseline": -14.355514526367188,
+          "novel": -13.900215148925781
+        },
+        "change": 0.45529937744140625,
+        "change_parts": {
+          "bias": 0.11107343435287476,
+          "z": 0.6484463856120266,
+          "hunger_gated_z": -0.6104607996164644,
+          "fatigue_gated_z": 0.30624026521501624
+        },
+        "float32_residual": 9.187795302345592e-08
+      },
+      "why_margin_vs_best_other": {
+        "native": -12.331586837768555,
+        "baseline": -14.355514526367188,
+        "novel": -13.900215148925781
+      }
+    }
+  ],
+  "scope": "Consumed32 cold OO cases; cached common-prefix single-token scores/counterfactuals. No decoded counterfactual replies, newheldout, global feature localization, runtime fix or promotion."
+}
