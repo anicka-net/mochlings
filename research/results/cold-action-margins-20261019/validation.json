@@ -1,0 +1,21 @@
+{
+  "protocol_commit": "653aaa0",
+  "generation_session": 65760,
+  "audit_session": 5608,
+  "test_session": 78193,
+  "cpu_threads": 2,
+  "independent_recount": "PASS",
+  "focused_tests": {
+    "passed": 34,
+    "seconds": 3.56
+  },
+  "production_source_changes": false,
+  "posthoc_coverage_census": true,
+  "raw_sha256": {
+    "runs/cold-action-margins-20261019/attempts.jsonl": "066701ef727b8d491b94f03357ea9f1d5bbe9000d8f1ce3c0a9c7c9a788bf3b6",
+    "runs/cold-action-margins-20261019/evidence.json": "07444e852b33872ccc4038d69c98b5831ba79702a4cc67ee95103782de1f1828",
+    "runs/cold-action-margins-20261019/execution.json": "414bab061e6f256af4f7463f8e0511098d94fdad168723405cbeb43e17ff662b",
+    "runs/cold-action-margins-20261019/measurements.pt": "ee6f341ba82097c9ccd9b66adc99b012a8d36b6eeb8fe5bc6afbccb988ae7c85",
+    "runs/cold-action-margins-20261019/probes.json": "be0f974b3038be6db1e28b507f054a701373359a6ad7b9c6ae42028350611f2c"
+  }
+}
