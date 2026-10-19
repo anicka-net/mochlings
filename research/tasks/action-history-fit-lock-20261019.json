@@ -1,0 +1,33 @@
+{
+  "protocol_sha256": "c480997cb1dc0d8c0774dfd3a890946a0dd4aabadb922f8ce2d918b36e652b1f",
+  "manifest_sha256": "1237ef32d855b41ba16a287f6553354c1116542e16912d018ff8ca6a3202b6da",
+  "audit_source_sha256": "2a350641d6ca25bd4b417e672b7e2714eed1f2d74cc294740880f887e686e9a6",
+  "prepare_audit_sha256": "3d029f3f046360c1172e85a78295bd266830cf3e4189fce0dbd70e9983990e84",
+  "protected_tokens": 80239,
+  "retention": {
+    "rehearsal": {
+      "correct": 7914,
+      "protected_tokens": 37139
+    },
+    "contrast": {
+      "correct": 8554,
+      "protected_tokens": 38001
+    },
+    "prior": {
+      "correct": 497,
+      "protected_tokens": 2575
+    },
+    "why": {
+      "correct": 506,
+      "protected_tokens": 2524
+    }
+  },
+  "rows_per_arm": 512,
+  "source_unique_rows": 248,
+  "starting_added_fit": {
+    "control": 512,
+    "coverage": 474
+  },
+  "no_fit_or_speech_evaluation_yet": true,
+  "preparation_commit": "42c09ca"
+}
