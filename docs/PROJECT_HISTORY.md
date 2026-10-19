@@ -1,7 +1,8 @@
 # Project Mochi: attempts, results and lessons
 
 Retrospective history compiled on **19 October 2026**, through the cold-wording
-replay at `dd2a64d`. This document covers **all 80 tracked experiment reports**
+replay at `dd2a64d`, with subsequent research recorded below. The original
+retrospective covers **all 80 tracked experiment reports**
 available at that revision, the earlier milestones, major integrity repairs,
 and the visual/repository integration. It is a reading map and synthesis;
 the linked reports, frozen protocols and machine-readable receipts remain the
@@ -434,6 +435,26 @@ no research candidate was promoted. See the
 [executed PR 10 review](../research/reviews/pr10-validation-20261019.md) for
 commands, receipts and the bounded cache's scope. The experimental cutoff and
 80-report inventory above remain the historical research snapshot.
+
+## Research continued after integration
+
+| Study / source | What was tried | What happened | What we learned / decision |
+| --- | --- | --- | --- |
+| [81. description-specificity-20261019](../research/results/description-specificity-20261019/REPORT.md) | Replay all 16 consumed description cases and both research heads with two source-frequency-selected shape/colour questions, preserving physical evidence and empty history. | Specific 1 gives 13/16 for both heads; Specific 2 gives 16/16 for both, versus original 11/16 and 10/16. All 96 prior raw/token controls and 160 clean repeats exact; 320 calls, 55.91 s. | Both heads can emit every accepted description under one fixed tested phrase on this cohort. The other explicit phrase retains three errors, so generic explicitness, universal wording robustness and a grounding-capacity limit are not established. Next test both ranks in full generated exchanges on fresh physical seeds. |
+| [82. familiar-exchanges-20261019](../research/results/familiar-exchanges-20261019/REPORT.md) | Test original and two fixed familiar phrase sets in complete generated exchanges on 24 new physical seeds, preserving actual reply history. | Starting original 88/120 turns and 1/24 exchanges; coverage 92/120 and 4/24. Familiar sets give 116/120 and 20/24, then 117/120 and 21/24 for both heads. All 480 archived parsed controls and 90 clean repeats exact. Initial audit catches omitted projection hashes; a separately frozen 134-call exact-replay repair supplies every missing memory capture and corrected audit passes. | The wording effect transfers to new physical worlds and complete exchanges under known questions. It does not establish unfamiliar language or autonomous-care acceptance. Preserve failed instrumentation evidence and repair it explicitly; do not silently backfill captures. Remaining errors involve Why and unattempted actions/outcomes. |
+| [83. description-channels-20261019](../research/results/description-channels-20261019/REPORT.md) | Factor transcript text and numerical question features independently, retaining all 16 description cases, both phrases and both heads. | Feature-only gives 16/16 in all four head/phrase conditions; text-only 15/16 except coverage phrase 2 at 16/16. Joint phrase 1 remains 13/16. All 96 prior controls and 224 repeats exact; 448 calls, 79.30 s. | Familiar numerical question conditioning alone suffices for these accepted descriptions. A helpful feature change can interact adversely with changed transcript states. Improve learned joint wording invariance; this is no authorization for a privileged runtime router. |
+| [84. why-local-history-20261019](../research/results/why-local-history-20261019/REPORT.md) | Keep all 16 now-consumed new-world Why cases, three wording conditions and both heads; remove only dialogue older than the preceding actual question/reply. | Familiar Why 14→15/16 for either phrase/head, one rescue and zero harms. Original starting 9→12, coverage 10→12, but each introduces one harm. All 96 prior controls and 192 repeats exact; 384 calls, 126.31 s. | Earlier history contributes to some errors; local context neither fixes all cases nor justifies a blanket history filter. Familiar remaining errors follow correct previous replies. Next audit joint wording/history/body-label coverage before proposing a balanced training intervention. |
+
+| [85. why-supporting-rows-20261019](../research/results/why-supporting-rows-20261019/REPORT.md) | Replay every source row matching any new-case Why question pair, target and hunger/fatigue threshold stratum, using exact stored tokens. | All 40 selected rows are generated correctly by both heads; all 40 serialized inputs distinct, all 80 clean repeats exact. 160 calls, 49.94 s. Across 118 matched source/new-case pairs, numerical question features match throughout; sensory matches twice and first-hidden hashes never match. | The represented supporting rows are actually learned. Residual errors involve transfer across other physical/context inputs; neither missing query-pair exposure nor failure to fit these source rows explains them. Hash differences are not causal localization. Next isolate observable physical/body variation from transcript context under a prospectively fixed matched comparison. |
+
+The later studies above add five reports to the original 80-report cutoff.
+They retain the existing research heads and model/default selection. The 94000
+physical-seed bank is now consumed; 86000/87000 remain unscored and 22000 hash-only.
+No new language-normalization or history-filter runtime is accepted. The strongest
+new evidence is complete-exchange transfer to new physical seeds under fixed
+familiar questions, with residual errors and existing unfamiliar-language gates
+still intact. The fifth study narrows the next question from training fit to
+transfer across physical/context inputs under represented numerical queries.
 
 ## 8. Keeping this history useful
 

@@ -1,0 +1,21 @@
+{
+  "calls": 134,
+  "memory_bearing_calls": 120,
+  "empty_controls": 14,
+  "seconds": 44.44163231365383,
+  "receipts": [
+    {
+      "arm": "starting",
+      "calls": 67,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1",
+      "unchanged": true
+    },
+    {
+      "arm": "coverage",
+      "calls": 67,
+      "parameter_sha256": "f4ceb3e47936e943ecaeda0689dcb5dc72b0d74968046149421ea8938aaf4878",
+      "unchanged": true
+    }
+  ],
+  "protocol_sha256": "3596052506239d4d78a3a6ca187105364e120a77787c61b01c55e3deb705eeef"
+}

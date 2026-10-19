@@ -1,0 +1,9 @@
+{
+  "calls": 160,
+  "clean_repeats": 80,
+  "tamper_rejections": 5,
+  "source_and_reserved_hashes_match": true,
+  "raw_sha256": "3b878dbf68bcc493fe3376f49854043567a888ec7c48e01319b1b6b2ba6f1b2d",
+  "protocol_sha256": "c78986a3265515e169f69cd5831cf24bcef3703fb237d9a9f32d6a206d99bf94",
+  "non_eos_calls": 0
+}

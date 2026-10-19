@@ -24,6 +24,21 @@ are merged into canonical main; see the
 
 Recent caretaker-language research:
 
+- [Description specificity](results/description-specificity-20261019/REPORT.md):
+  one fixed source question recovers all 16 consumed descriptions for both heads.
+- [Familiar-question full exchanges](results/familiar-exchanges-20261019/REPORT.md):
+  on 24 new physical seeds, 21/24 complete exchanges for both heads under the
+  second familiar phrase set, versus original 1/24 and 4/24. Initial memory-capture
+  audit failure and exact-replay repair are preserved; no promotion.
+- [Description wording channels](results/description-channels-20261019/REPORT.md):
+  familiar numerical question features alone recover all consumed descriptions;
+  joint transcript changes can introduce harms.
+- [Local Why history](results/why-local-history-20261019/REPORT.md):
+  removing older dialogue helps familiar cases 14→15/16; original wording adds a
+  harm. Conditional diagnosis, with no runtime history filter installed.
+- [Supporting Why training rows](results/why-supporting-rows-20261019/REPORT.md):
+  both heads generate all 40 matching source rows correctly; remaining new-case
+  failures require transfer diagnosis rather than a missing-row or poor-fit claim.
 - [Matched cold action/history coverage](results/action-history-coverage-20261019/REPORT.md):
   added cold training fit improves, fresh/cold acceptance still fails; no promotion.
 - [Full-cohort cold wording replay](results/cold-wording-replay-20261019/REPORT.md):

@@ -1,0 +1,13 @@
+{
+  "calls": 1290,
+  "parsed_prior_controls": 480,
+  "clean_repeats": 90,
+  "tamper_rejections": 5,
+  "raw_sha256": "6e85eee3609f370f34352f93a264838db08cb9650f7bcfd7636d11c3e43bba8c",
+  "protocol_sha256": "c90f71babf110c0445ab972ce0681a2d56deb197583a0f27d9746d4da284968a",
+  "non_eos_calls": 0,
+  "source_and_reserved_hashes_match": true,
+  "original_audit_failed_missing_memory_capture": true,
+  "supplemental_exact_replays": 134,
+  "memory_bearing_replays": 120
+}
