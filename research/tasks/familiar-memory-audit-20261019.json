@@ -1,0 +1,19 @@
+{
+  "original_plan": "research/tasks/familiar-exchanges-20261019.json",
+  "original_attempts": "runs/familiar-exchanges-20261019/attempts.jsonl",
+  "wall_seconds": 120,
+  "schedule": {
+    "all_memory_bearing_calls": 120,
+    "first_empty_per_phase_arm_condition": 14,
+    "total": 134
+  },
+  "scope": "Post-hoc instrumentation repair, NOT a new language intervention or silent rerun. Original1290 records and failed audit preserved byte-for-byte. Original runner patched native project instead of projected wrapper, so all memory-capture lists empty even though explicit memory arguments were checked and native generation consumed them. Select every120 memory-bearing original/control/fresh/repeat call plus first empty call per14phase/arm/condition groups, independent of success. Reconstruct full rolling prefix from actual archived generated replies, same seed/observation/memories/current+previous questions. Correctly intercept projector, require actual Engram lists, capture actual embedding/mask hashes. Every raw/token/first-hidden/sensory/words/digest output must equal original; only missing memory evidence supplied. CPU2 greedy16/context128,120s no retry/adaptive selection; two frozen heads unchanged. Corrected auditv2 checks all1290 original calls plus all134supplemental records, all120nonempty projection hashes and matching physical conditions/heads/repeats, and5corruption rejections. Original frozen protocol/verifier/source remain unchanged; new versioned audit supplies explicit evidence amendment. No new seeds, fit, model/runtime/default/service/GPU/paid/promotion/publication changes;reservedhashonly.",
+  "input_sha256": {
+    "research/results/familiar-exchanges-20261019/initial-audit-failed.log": "a933b2068b5760258879716c9c86a67df1f14720ac9b71783be0575ea260c071",
+    "research/results/familiar-memory-audit-20261019/run.py": "13379a21483223c638390ac958fb546668c0fab8a554baf1e17965fe0f555de3",
+    "research/results/familiar-memory-audit-20261019/verify.py": "a61c85acb6462f9a045aef82020abd536f744bffeb2124cb76d14bd98b39614b",
+    "research/tasks/familiar-exchanges-20261019.json": "c90f71babf110c0445ab972ce0681a2d56deb197583a0f27d9746d4da284968a",
+    "runs/familiar-exchanges-20261019/attempts.jsonl": "6e85eee3609f370f34352f93a264838db08cb9650f7bcfd7636d11c3e43bba8c",
+    "runs/familiar-exchanges-20261019/execution.json": "01de43e98f42f7c1a2f757f12692747186d4c956478d30b38bcbf0a70eab2843"
+  }
+}
