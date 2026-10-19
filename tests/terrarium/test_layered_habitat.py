@@ -576,41 +576,34 @@ def test_save_preflight_rejects_corrupt_routes_and_aborts_atomically(tmp_path):
 
 
 def test_visualizer_ledge_and_ramp_parity_with_topology():
-    """Verify that terrarium_view.gd rendered surfaces and transition ramps match topology.py exactly."""
+    """The layered visualizer must derive all geometry from the topology sent by the backend.
+
+    Phase 2 replaced the hardcoded, duplicated platform draw calls (which this test used to
+    regex-compare against topology.py) with rendering that iterates ``topology_data``. Parity is
+    now guaranteed structurally, so this test checks the contract instead:
+      1. the layered habitat carries the canonical topology (forwarded verbatim in world_state);
+      2. every surface field the renderer reads exists in the backend surface dict;
+      3. no surface/ramp coordinate literals remain in the layered draw path.
+    """
     import re
     gd_path = Path(__file__).resolve().parent.parent.parent / "terrarium" / "scripts" / "terrarium_view.gd"
-    assert gd_path.exists(), f"Could not find {gd_path}"
     content = gd_path.read_text(encoding="utf-8")
 
-    topo = create_default_layered_topology()
+    hab = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    sent = hab.topology.to_dict()  # session.get_world_state() forwards exactly this dict
+    assert sent == create_default_layered_topology().to_dict()
 
-    # Verify ledges
-    ledge_matches = re.findall(
-        r'_draw_surface_ledge\(Vector2\(([\d.]+),\s*([\d.]+)\),\s*Vector2\(([\d.]+),\s*([\d.]+)\),\s*Color\("[^"]+"\),\s*"([^"]+)"\)',
-        content,
-    )
-    drawn_ledges = {
-        sid: (float(x1), float(y1), float(x2), float(y2))
-        for x1, y1, x2, y2, sid in ledge_matches
-    }
+    start = content.index("func _draw_layered_habitat")
+    nxt = content.find("\nfunc ", start + 1)
+    body = content[start:nxt]
+    read_keys = set(re.findall(r'(?:surf|other)\.get\("([a-z_]+)"', body))
+    assert {"x_start", "x_end", "y_start", "y_end", "level", "zone_id", "is_ramp"} <= read_keys
+    backend_keys = set(sent["surfaces"][0].keys())
+    assert read_keys <= backend_keys, f"renderer reads unknown surface fields: {read_keys - backend_keys}"
 
-    for sid, (x1, y1, x2, y2) in drawn_ledges.items():
-        assert sid in topo.surfaces, f"Visualizer draws unknown surface {sid}"
-        surf = topo.surfaces[sid]
-        assert (surf.x_start, surf.y_start, surf.x_end, surf.y_end) == (x1, y1, x2, y2), (
-            f"Ledge {sid} geometry mismatch: visualizer=({x1}, {y1}, {x2}, {y2}), topology=({surf.x_start}, {surf.y_start}, {surf.x_end}, {surf.y_end})"
-        )
+    for surf in sent["surfaces"]:
+        for x, y in ((surf["x_start"], surf["y_start"]), (surf["x_end"], surf["y_end"])):
+            lit = re.compile(rf"Vector2\(\s*{re.escape(repr(float(x)))}\s*,\s*{re.escape(repr(float(y)))}\s*\)")
+            assert not lit.search(content), f"hardcoded topology point ({x}, {y}) found in terrarium_view.gd"
 
-    # Verify transition ramps
-    ramp_matches = re.findall(
-        r'_draw_transition_ramp\(Vector2\(([\d.]+),\s*([\d.]+)\),\s*Vector2\(([\d.]+),\s*([\d.]+)\),\s*Color\("[^"]+"\)\)',
-        content,
-    )
-    drawn_ramps = [(float(x1), float(y1), float(x2), float(y2)) for x1, y1, x2, y2 in ramp_matches]
-    expected_transition_ramps = [
-        (6.0, 12.2, 7.0, 12.5),  # ramp_nest_main
-        (25.0, 12.5, 26.0, 12.2),  # ramp_main_alcove
-        (12.0, 8.0, 13.0, 7.6),  # ramp_nursery_bridge
-    ]
-    assert drawn_ramps == expected_transition_ramps, f"Transition ramps mismatch: {drawn_ramps} != {expected_transition_ramps}"
 
