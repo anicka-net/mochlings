@@ -361,7 +361,8 @@ class TerrariumSession:
                 "mochi_response": response,
             }
             if seq > 0:
-                self._last_say_ack = {**ack, "player_seq": seq}
+                ack["player_seq"] = seq
+                self._last_say_ack = dict(ack)
             return ack
 
         elif isinstance(cmd, ResetWorldCommand):
