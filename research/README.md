@@ -44,6 +44,8 @@ As of milestone **MVP-0.7b**, the project has established the following empirica
 
 ## 3. Research Directory Index
 
+- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 80 experiment reports, early milestones, integrity repairs, and visual integration.
+
 - **Methodology & Invariants:** [`methodology.md`](methodology.md) — Trust boundaries, baseline discipline, split rules, and claim categories.
 - **Living Claim Ledger:** [`claims.md`](claims.md) — Current empirical claims, evidence status, and falsification criteria.
 - **Experiment Reports:**
