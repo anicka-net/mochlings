@@ -447,7 +447,9 @@ commands, receipts and the bounded cache's scope. The experimental cutoff and
 
 | [85. why-supporting-rows-20261019](../research/results/why-supporting-rows-20261019/REPORT.md) | Replay every source row matching any new-case Why question pair, target and hunger/fatigue threshold stratum, using exact stored tokens. | All 40 selected rows are generated correctly by both heads; all 40 serialized inputs distinct, all 80 clean repeats exact. 160 calls, 49.94 s. Across 118 matched source/new-case pairs, numerical question features match throughout; sensory matches twice and first-hidden hashes never match. | The represented supporting rows are actually learned. Residual errors involve transfer across other physical/context inputs; neither missing query-pair exposure nor failure to fit these source rows explains them. Hash differences are not causal localization. Next isolate observable physical/body variation from transcript context under a prospectively fixed matched comparison. |
 
-The later studies above add five reports to the original 80-report cutoff.
+| [86. why-input-factorial-20261019](../research/results/why-input-factorial-20261019/REPORT.md) | Cross source/new structured observations with source/new transcript tokens for every supported new Why pair; source selection ignores model outcomes. | Source/source 23/23, new/new 19/23 for both heads. Source transcript with new observation gives 22/23 and three rescues/zero harms for both; source observation with new transcript gives 20/23 starting, 19/23 coverage with harms. All 92 prior controls and 184 repeats exact; 368 calls, 116.94 s. | Both observation and transcript contribute under this matching; no single context window or scalar cause is established. One rejected negative explanation is a plausible alias absent from the fixed rubric. Next isolate body versus other observed cues and prospectively calibrate semantic aliases, without retroactively changing gates. |
+
+The later studies above add six reports to the original 80-report cutoff.
 They retain the existing research heads and model/default selection. The 94000
 physical-seed bank is now consumed; 86000/87000 remain unscored and 22000 hash-only.
 No new language-normalization or history-filter runtime is accepted. The strongest
@@ -455,6 +457,8 @@ new evidence is complete-exchange transfer to new physical seeds under fixed
 familiar questions, with residual errors and existing unfamiliar-language gates
 still intact. The fifth study narrows the next question from training fit to
 transfer across physical/context inputs under represented numerical queries.
+The sixth isolates effects from replacing those two input groups and records a
+negative-explanation rubric limitation without altering the primary score.
 
 ## 8. Keeping this history useful
 
