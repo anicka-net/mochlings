@@ -1,0 +1,56 @@
+{
+  "protocol_sha256": "3979168980358aea675233da0287a92f0430e1dc44953b66178e5be9a99f32aa",
+  "calls": 504,
+  "seconds": 97.09398569073528,
+  "parameter_receipts": [
+    {
+      "phase": "controls",
+      "arm": "baseline",
+      "calls": 96,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "controls",
+      "arm": "novel",
+      "calls": 96,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1"
+    },
+    {
+      "phase": "mixed",
+      "arm": "baseline",
+      "calls": 128,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "mixed",
+      "arm": "novel",
+      "calls": 128,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1"
+    },
+    {
+      "phase": "repeat",
+      "arm": "baseline",
+      "calls": 28,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "d8ca9e1e23fb75ff9eb7d9de912dd621c7952793085ead1c567a10f33e50833b"
+    },
+    {
+      "phase": "repeat",
+      "arm": "novel",
+      "calls": 28,
+      "all_parameters_unchanged": true,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1"
+    }
+  ],
+  "all_prior_OO_OF_controls_exact": true,
+  "actual_question_features_verified": true,
+  "empty_previous_features_zero": true,
+  "clean_loader_repeats_exact": true,
+  "all_input_hashes_unchanged": true,
+  "reserved_hash_unchanged": true,
+  "scope": "Prospective completion of 2x2 wording-channel factorial on all32 consumed90000 cold tried/happened cases and two frozen heads. Same two familiar phrases/kind chosen in prior experiment, no re-selection. Cell(TEXT,FEATURE), O=original,F=familiar. Rerun192 prior controls (64OO+128OF) with complete raw/parsed/tokenID/digest/capture equality before256 new interventions (128FO+128FF). Clean loaders repeat first4 cases all7 specifications/head (56calls). Total504 temp0/max16 CPU2 cap240s. No adaptive conditions/restarts/fits. Patch only current_question keyword at native generate entry for feature channel; text through shared replay. Actual speech_utterance_features samples/tensors match requested feature wording; previous halfzero. Retokenize text IDs independently; sensory fixed throughout; first hidden and text IDs fixed when only feature changes; utterance features fixed when only text changes. Compare all inputs across heads. Before/after allparameters and inputhashes checked. Report all32 counts, rescues/harms, and six known regression cases for both phrases. Predeclared transfer classification among OOincorrect/FFcorrect pairs: feature-only sufficient,text-only sufficient,both singly sufficient,or joint required. If FF still incorrect, neither tested joint wording rescues that case; not proof of absent grounded knowledge. Text intervention includes token length/positions/word choice; no lexical-only or global localization claim. Mixed cells deliberately inconsistent/OOD, not a runtime fix. Consumed conditional replay, no newheldout/generalization claim/training/promotion/runtime/default/MCP/visual/GPU/paid/dependency/service changes.90000/88000 consumed,86000/87000 unscored,22000 hashonly."
+}
