@@ -11,6 +11,11 @@ var nest_radius := 1.8
 var habitat_profile: String = "flat_debug"
 var topology_data: Dictionary = {}
 
+# Day/night cycle presentation state (world-level visual phenomenon)
+var day_illumination: float = 1.0
+var is_night_state: bool = false
+var nest_glow: float = 0.0
+
 # Camera scrolling for side-view layered habitat
 var camera_mode: String = "follow" # "follow" (default, player view) or "overview"
 var camera_scroll_x: float = 0.0
@@ -153,6 +158,10 @@ func set_science_mode(active: bool) -> void:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
+
+	# Smooth the warm nest glow toward its night-time target (presentation-only easing)
+	var glow_target: float = clampf((1.0 - day_illumination) * 1.25, 0.0, 1.0) if is_night_state else 0.0
+	nest_glow = lerpf(nest_glow, glow_target, 1.0 - exp(-3.0 * delta))
 
 	if habitat_profile == "layered_habitat":
 		if _prev_habitat_profile != "layered_habitat" or camera_mode != _prev_camera_mode:
@@ -539,6 +548,11 @@ func update_world_state(state: Dictionary) -> void:
 		nest_center = Vector2(float(state["nest"].get("x", 2.5)), float(state["nest"].get("y", 2.5)))
 		nest_radius = float(state["nest"].get("radius", 1.8))
 
+	if state.has("day_cycle") and state["day_cycle"] != null:
+		var day_cycle: Dictionary = state["day_cycle"]
+		day_illumination = float(day_cycle.get("illumination", 1.0))
+		is_night_state = bool(day_cycle.get("is_night", false))
+
 	var incoming_seq: int = int(state.get("last_applied_player_seq", 0))
 	if incoming_seq > backend_last_applied_seq:
 		backend_last_applied_seq = incoming_seq
@@ -767,6 +781,9 @@ func _draw() -> void:
 	else:
 		_draw_flat_habitat()
 
+	# Day/night dusk tint + warm nest glow (world-level visual phenomenon)
+	_draw_day_night()
+
 	# Science Mode Gaze Bezier Arc
 	_draw_science_gaze_arcs()
 
@@ -782,6 +799,28 @@ func _draw() -> void:
 	if _pointer_seen or is_dragging or is_caretaker_touching:
 		var cursor_screen := _sim_to_screen(caretaker_cursor)
 		_draw_caretaker_cursor(cursor_screen)
+
+
+# Day/night presentation: dusk tint over the habitat plus a warm nest glow.
+# Purely visual; the authoritative cycle lives in the backend simulation.
+func _draw_day_night() -> void:
+	if day_illumination >= 0.999 and nest_glow < 0.01:
+		return
+
+	var dusk_alpha: float = clampf(1.0 - day_illumination, 0.0, 1.0) * 0.45
+	var dusk_tint := Color(0.09, 0.07, 0.22, dusk_alpha)
+	var origin_screen := sim_to_screen(Vector2.ZERO)
+	var size_px := world_bounds * meter_to_pixels
+	draw_rect(Rect2(origin_screen, size_px), dusk_tint)
+
+	if nest_glow > 0.01:
+		var nest_screen := sim_to_screen(nest_center)
+		var base_r := nest_radius * meter_to_pixels
+		for i in range(3):
+			var t: float = float(i) / 3.0
+			var r: float = base_r * (1.0 + t * 1.1)
+			var col := Color(1.0, 0.78, 0.45, nest_glow * 0.16 * (1.0 - t))
+			draw_circle(nest_screen, r, col)
 
 
 func _draw_flat_habitat() -> void:
