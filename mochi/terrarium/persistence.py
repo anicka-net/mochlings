@@ -571,8 +571,10 @@ class TerrariumSaveManager:
             if "caretaker_gesture" in data:
                 habitat.caretaker_gesture = CaretakerGesture(data["caretaker_gesture"])
 
-            # Day/night circadian rhythm restoration (format 1.4; earlier formats
-            # keep the freshly constructed habitat defaults).
+            # Old saves start at noon even when loaded into an existing world.
+            # Current saves must carry their exact continuation state.
+            if version == "1.4" and "day_cycle" not in data:
+                raise ValueError("Format 1.4 save requires 'day_cycle'")
             if "day_cycle" in data:
                 dc = data["day_cycle"]
                 if not isinstance(dc, dict):
@@ -596,6 +598,14 @@ class TerrariumSaveManager:
                 habitat.sleep_ticks = sleep_ticks
                 habitat.sleep_episode_count = sleep_episode_count
                 habitat.sleep_consolidation_due = sleep_due
+                # The streak is positive exactly while circadian rest is active.
+                habitat.is_sleeping = sleep_ticks > 0
+            else:
+                habitat.sim_clock = 0.0
+                habitat.sleep_ticks = 0
+                habitat.sleep_episode_count = 0
+                habitat.sleep_consolidation_due = False
+                habitat.is_sleeping = False
 
             # Restore entities with exact affordances (no lossy defaults)
             habitat.entities.clear()
