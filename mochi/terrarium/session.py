@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 import time
@@ -879,9 +880,12 @@ class TerrariumSession:
                 sleep_episodes=self.habitat.sleep_episode_count,
                 consolidations=self.sleep_consolidation_count,
             ),
+            # Deep copies: a returned snapshot shares no mutable state with
+            # the session buffers, so in-process consumers cannot corrupt
+            # recorded telemetry.
             learning_plane=LearningPlaneView(
-                decision_history=[dict(d) for d in self.decision_history],
-                last_engram_write=dict(self.last_engram_write) if self.last_engram_write else None,
-                consolidation_events=[dict(e) for e in self.consolidation_events],
+                decision_history=[copy.deepcopy(d) for d in self.decision_history],
+                last_engram_write=copy.deepcopy(self.last_engram_write) if self.last_engram_write else None,
+                consolidation_events=[copy.deepcopy(e) for e in self.consolidation_events],
             ),
         )

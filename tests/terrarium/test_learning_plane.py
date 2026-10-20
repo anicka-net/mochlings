@@ -143,6 +143,37 @@ def test_learning_plane_json_roundtrip_and_legacy_tolerance(session):
     assert legacy_state.learning_plane is None
 
 
+def test_world_state_snapshot_is_deep_copied(session):
+    """Mutating a returned snapshot never corrupts session telemetry buffers."""
+    session.habitat.sleep_consolidation_due = True
+    state = session.step()
+
+    plane = state.learning_plane
+    assert plane is not None
+    entry = plane.decision_history[0]
+    orig_probs = dict(entry["raw_verb_probs"])
+    orig_retrieved = list(entry["retrieved_memories"])
+    orig_written = entry["memory_written"]
+    orig_merged = plane.consolidation_events[0]["merged_count"]
+
+    # Mutate every mutable level of the snapshot.
+    entry["raw_verb_probs"]["eat"] = 0.999
+    entry["retrieved_memories"].append({"id": "fake", "similarity": 1.0})
+    entry["memory_written"] = "tampered"
+    plane.consolidation_events[0]["merged_count"] = 999
+    if plane.last_engram_write is not None:
+        plane.last_engram_write["cue"] = "tampered"
+
+    fresh = session.get_world_state().learning_plane
+    fresh_entry = fresh.decision_history[0]
+    assert fresh_entry["raw_verb_probs"] == orig_probs
+    assert fresh_entry["retrieved_memories"] == orig_retrieved
+    assert fresh_entry["memory_written"] == orig_written
+    assert fresh.consolidation_events[0]["merged_count"] == orig_merged
+    if session.last_engram_write is not None:
+        assert fresh.last_engram_write["cue"] == session.last_engram_write["cue"]
+
+
 def test_reset_and_load_clear_learning_plane(session, tmp_path):
     """Reset and load both start a fresh presentation history."""
     session.step()

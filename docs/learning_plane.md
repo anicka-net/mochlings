@@ -38,6 +38,9 @@ game shows that without turning the creature into a prompted chatbot.
   MVP-0.13 game, so subjective evaluation stays uncompromised.
 - **Fresh history per timeline.** Buffers clear on `reset_world` and
   `load_world`: the plane describes one timeline, never a splice of two.
+- **Snapshot isolation.** WorldState construction deep-copies the plane
+  buffers, so a consumer mutating a returned snapshot never corrupts the
+  session history.
 
 ## Protocol v1.4 field spec
 
