@@ -1,0 +1,176 @@
+{
+  "status": "passed",
+  "protocol_sha256": "3f4e9d24d243b6cf5c227dc8b43d8f46705d7e4a9978393f026af13b8b9aa3cf",
+  "load_seconds": 0.35352499410510063,
+  "repeat_load_seconds": 0.28617219254374504,
+  "arms": {
+    "control": {
+      "rows": 112,
+      "tokens": 512,
+      "cache_seconds": 6.349647434428334,
+      "all_row_parity_seconds": 6.9219200210645795,
+      "parity_batches": [
+        {
+          "live_loss": 0.0021854571532458067,
+          "cached_loss": 0.0021854513324797153,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.003671357873827219,
+          "cached_loss": 0.003671361831948161,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.005874928552657366,
+          "cached_loss": 0.00587492948397994,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.004382541868835688,
+          "cached_loss": 0.004382551647722721,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.0038389996625483036,
+          "cached_loss": 0.0038389977999031544,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.0017999355914071202,
+          "cached_loss": 0.001799939782358706,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.0024639915209263563,
+          "cached_loss": 0.002463995711877942,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.004435413051396608,
+          "cached_loss": 0.004435411188751459,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.001943756826221943,
+          "cached_loss": 0.001943756826221943,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.0005128178163431585,
+          "cached_loss": 0.0005128178163431585,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      ],
+      "corrupt_hidden_cache_rejected": true,
+      "compression_and_gradient_seconds": 0.47309666220098734,
+      "normalizer_max_error": 7.105427357601002e-15,
+      "compressed_gradient_batches": 4,
+      "tensor_bytes": 3434496,
+      "compressed_tensor_bytes": 602112,
+      "cache_file_bytes": 3436953,
+      "cache_sha256": "a9d83811c7e85888fadbd968ce943236eaa78ac9dc0f1f9d5c80d52e43781335",
+      "memory_rows": 0,
+      "clean_load_cache_bitwise_equal": true,
+      "repeat_cache_seconds": 6.388594443909824
+    },
+    "candidate": {
+      "rows": 112,
+      "tokens": 512,
+      "cache_seconds": 5.605186836794019,
+      "all_row_parity_seconds": 6.3548887791112065,
+      "parity_batches": [
+        {
+          "live_loss": 1.5945099592208862,
+          "cached_loss": 1.5945099592208862,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 1.6141941547393799,
+          "cached_loss": 1.6141945123672485,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 1.3151899576187134,
+          "cached_loss": 1.3151897192001343,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 1.3521891832351685,
+          "cached_loss": 1.3521894216537476,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 1.9557453393936157,
+          "cached_loss": 1.9557453393936157,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 1.8922672271728516,
+          "cached_loss": 1.892267107963562,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 1.1248779296875,
+          "cached_loss": 1.1248779296875,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 1.7925498485565186,
+          "cached_loss": 1.792549967765808,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.0007954997126944363,
+          "cached_loss": 0.0007954997126944363,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "live_loss": 0.00021192050189711154,
+          "cached_loss": 0.00021192050189711154,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      ],
+      "corrupt_hidden_cache_rejected": true,
+      "compression_and_gradient_seconds": 0.47197910863906145,
+      "normalizer_max_error": 7.105427357601002e-15,
+      "compressed_gradient_batches": 4,
+      "tensor_bytes": 3434496,
+      "compressed_tensor_bytes": 602112,
+      "cache_file_bytes": 3436973,
+      "cache_sha256": "7d485f495f7090f403d9c8c0dcefc538b4d5c15efec7d683e50cbdd7502a5b3a",
+      "memory_rows": 0,
+      "clean_load_cache_bitwise_equal": true,
+      "repeat_cache_seconds": 6.007622946985066
+    }
+  },
+  "model_parameter_digest": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1",
+  "all_weights_unchanged": true,
+  "training_steps": 0,
+  "free_generation_calls": 0,
+  "cpu_threads": 2,
+  "peak_rss_kib": 1289680,
+  "total_seconds": 41.60270596574992,
+  "linear_full_two_arm_cache_seconds": 1338.9414383769035,
+  "proposed_full_cache_ceiling_seconds": 2678,
+  "scope": "Teacher-forced cache construction/parity only; no free generation, held-out evaluation or fitting."
+}
