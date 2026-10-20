@@ -1,0 +1,88 @@
+# Learning Plane (MVP-0.14)
+
+The learning plane is a read-only visualization layer that shows what the
+Mochling's brain and memory actually did: which action verbs it considered,
+what it chose, which memories were retrieved, what episodic memory it wrote,
+and what happened during night sleep consolidation. Project Mochi's identity
+is mechanistic interpretability as a game; the learning plane is how the
+game shows that without turning the creature into a prompted chatbot.
+
+## Scope: three slices
+
+1. **Slice 1 (this change): backend foundation.** Protocol v1.4 adds an
+   optional `learning_plane` view to every `WorldState`. The
+   session accumulates bounded ring buffers of real telemetry. No frontend
+   changes yet.
+2. **Slice 2: Godot F3 panel.** A developer-facing overlay renders the
+   timeline: per-tick probability bars, the latest engram write, and a
+   night consolidation view. Gated behind F3 so that normal play remains
+   blind-evaluation suitable.
+3. **Slice 3: "Why?" inspector.** Read-only counterfactual queries about
+   the current situation: what if a retrieved memory were absent (memory
+   ablation through the existing `memory_mode` API), what if a drive
+   were perturbed. The paired-probability pattern already used by
+   `handle_say` extends naturally to this.
+
+## Invariants
+
+- **Strict read side.** Learning-plane buffers are presentation only. They
+  are never fed back into cognition, physiology, or RNG. Trajectories are
+  bit-identical to MVP-0.13: the plane changes what is observed, not what
+  happens.
+- **No privileged labels.** The plane reuses only observables and science
+  telemetry that already cross the IPC boundary: verb probabilities, engram
+  cues decoded from perceptual features, and consolidation audit counters.
+  It must not leak simulator answer keys (food, edible, nutrition).
+- **Presentation integrity.** The panel is developer tooling gated in the
+  frontend. A blind evaluator playing without the panel sees exactly the
+  MVP-0.13 game, so subjective evaluation stays uncompromised.
+- **Fresh history per timeline.** Buffers clear on `reset_world` and
+  `load_world`: the plane describes one timeline, never a splice of two.
+
+## Protocol v1.4 field spec
+
+`WorldState.learning_plane` is an optional `LearningPlaneView`:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `decision_history` | list, cap 32, newest last | one entry per cognitive tick |
+| `last_engram_write` | object or null | latest episodic memory write |
+| `consolidation_events` | list, cap 8, newest last | sleep consolidation audits |
+
+A `decision_history` entry carries `tick`,
+`selected_verb`, `target_id`, `action_status`,
+`raw_verb_probs` and `post_mask_verb_probs` (rounded to 4),
+`exploration_fired`, `retrieved_memories` (id, similarity),
+and `memory_written` (engram id or null).
+
+A `last_engram_write` object carries `tick`, `id`,
+`cue`, `action_verb`, `target_id`,
+`outcome_status`, `delta_hunger`, `delta_energy`,
+`reward`, and `salience` - the same fields the memory viewer
+already shows, plus the tick they belong to.
+
+A `consolidation_events` entry carries `tick`,
+`sim_time`, `consolidation_index`, `merged_count`,
+`consolidated_count`, `pruned_count`, and
+`remaining_count` - the exact audit dictionary the sleep
+consolidation already returns.
+
+Older clients that ignore unknown JSON fields are unaffected, and a v1.3
+payload without `learning_plane` still decodes (the field defaults
+to null). Protocol versioning and the save format are separate streams;
+the save format is unchanged.
+
+## Honest negative results
+
+The plane must be able to show boring. A learning game that only ever
+displays successes teaches cargo-cult interpretation. When probes fail
+their permutation nulls (see CLAIM-004 in the research claims register),
+the slice 2 timeline should show the flat, uninformative probability trace
+next to an honest caption, not manufacture a story.
+
+## Non-goals
+
+- No new write paths into memory or cognition; slice 3 counterfactuals are
+  queries, never interventions in the live trajectory.
+- No save format change (saves remain format 1.4 from MVP-0.13).
+- No second creature; that is MVP-0.15 and stays research-first.
