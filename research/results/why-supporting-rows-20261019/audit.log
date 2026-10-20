@@ -1,0 +1,14 @@
+{
+  "starting": {
+    "correct": 40,
+    "total": 40,
+    "unique_serialized_inputs": 40,
+    "incorrect": []
+  },
+  "coverage": {
+    "correct": 40,
+    "total": 40,
+    "unique_serialized_inputs": 40,
+    "incorrect": []
+  }
+}

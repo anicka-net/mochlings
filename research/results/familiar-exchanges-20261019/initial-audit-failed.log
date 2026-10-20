@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/anicka/playground/mochlings/research/results/familiar-exchanges-20261019/verify.py", line 140, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/home/anicka/playground/mochlings/research/results/familiar-exchanges-20261019/verify.py", line 89, in main
+    for r in records:check(r)
+                     ~~~~~^^^
+  File "/home/anicka/playground/mochlings/research/results/familiar-exchanges-20261019/verify.py", line 75, in check
+    assert len(r['capture']['memory'])==bool(t['memories'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
