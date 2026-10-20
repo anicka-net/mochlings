@@ -29,6 +29,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # PR-supplied code runs as tests; do not leave write-scoped tokens on disk.
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -108,6 +111,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # PR-supplied code runs as tests; do not leave write-scoped tokens on disk.
+          persist-credentials: false
 
       - name: Install Xvfb and GL/X11/Wayland runtime for Godot
         run: |
