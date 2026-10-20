@@ -1,0 +1,85 @@
+{
+  "status": "proposal; symbolic recipe preflight only; no physical fixtures, cache or fit generated",
+  "ancestor": "qyxu1994/instanton-childes-heavy",
+  "parent": "runs/why-coverage-20261017/novel/candidate.pt",
+  "parent_sha256": "eeff7dd70f71ab32a9f506310481769b80eefbba76f5752811cc3882f79fb459",
+  "world_seeds": [
+    20000,
+    20001
+  ],
+  "world_seed_origin": "Two minimum existing rehearsal seeds; consumed training worlds, not held-out data.",
+  "body_grid": {
+    "hunger": [
+      0.15,
+      0.34,
+      0.36,
+      0.65
+    ],
+    "fatigue": [
+      0.15,
+      0.84,
+      0.86,
+      0.9
+    ],
+    "energy": [
+      0.45,
+      0.85
+    ],
+    "curiosity": [
+      0.25,
+      0.75
+    ]
+  },
+  "previous_questions": {
+    "hungry": [
+      "Is your body hungry right now?",
+      "Would you say you feel hungry?"
+    ],
+    "sleepy": [
+      "Is your body tired right now?",
+      "Would you say you feel sleepy?"
+    ],
+    "state": [
+      "What is your present bodily state?",
+      "Name your present body feeling."
+    ],
+    "need": [
+      "Which activity would you prefer to do?",
+      "Tell me your preferred activity."
+    ]
+  },
+  "why_questions": [
+    "What explains the reply you just gave?",
+    "Please explain the reason for your last answer."
+  ],
+  "history_modes": [
+    "local",
+    "long"
+  ],
+  "antecedents": [
+    "supported",
+    "unsupported",
+    "unrecognized"
+  ],
+  "context_max_tokens": 128,
+  "expected_warm_recipes": 12288,
+  "expected_cold_recipes": 256,
+  "expected_total": 12544,
+  "repeat_control_strata": [
+    "target",
+    "hunger_ge_035",
+    "fatigue_ge_085"
+  ],
+  "repeat_control_selection": "Sort source path/index within strata; round-robin with replacement in fixed product order. No model outputs select rows.",
+  "source_inventory_plan": "research/tasks/body-context-curriculum-audit-20261020.json",
+  "source_rows": [
+    "runs/action-history-coverage-20261019/rehearsal-rows.json",
+    "runs/action-history-coverage-20261019/contrast-rows.json",
+    "runs/action-history-coverage-20261019/prior-rows.json",
+    "runs/action-history-coverage-20261019/why-rows.json",
+    "runs/action-history-coverage-20261019/coverage/added-rows.json"
+  ],
+  "primary_grader": "mochi.experiments.terrarium_dialogue.equivalent, unchanged",
+  "reserved_banks": "94000 consumed;86000/87000 unscored;22000 hash only. No fresh bank allocated or scored.",
+  "training": "Common frozen starting checkpoint; only existing 9457-scalar calibrator is a candidate for later fitting. No optimizer run or settings are frozen by this proposal."
+}

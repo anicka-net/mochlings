@@ -1,0 +1,13 @@
+{
+  "protocol_sha256": "4642a3c74112c1eacb5ae7ff9460a10b2f0c4a940117dff3c8d64695d9081af9",
+  "inventory_sha256": "e89c3e36ec0fccfbbd283ff3cc9e5b854dfac5adb610d5566715cbccc00d4c8e",
+  "why_records_sha256": "103145b2be3853057e05795d163070874d221034d816f6dbd051796115b8d07c",
+  "target_differences_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "controls": {
+    "authored_policy_controls": 7,
+    "input_tamper_controls": 2
+  },
+  "source_hashes_match": true,
+  "model_calls": 0,
+  "training_steps": 0
+}

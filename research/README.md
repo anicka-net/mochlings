@@ -24,6 +24,10 @@ including research, CPU/Godot CI and day/night rest; see the
 
 Recent caretaker-language research:
 
+- [Body/context curriculum specification and source audit](results/body-context-curriculum-audit-20261020/REPORT.md):
+  18,011 consumed rows audited; no inconsistent/unrecognized-reply Why training
+  examples. Fixed stale prefix-length metadata and checked a 12,544-recipe symbolic
+  design, with all 2,235 old Why labels retained and no model calls or fitting.
 - [Why physiological drive groups and transcript](results/why-drive-factorial-20261020/REPORT.md):
   energy/curiosity replacement rescues two errors without harms, while hunger/fatigue
   replacement alone introduces harms. Source hunger/fatigue plus source transcript
@@ -71,7 +75,7 @@ As of milestone **MVP-0.7b**, the project has established the following empirica
 
 ## 3. Research Directory Index
 
-- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 88 experiment reports, early milestones, integrity repairs, and visual integration.
+- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 89 experiment reports and preparation audits, early milestones, integrity repairs, and visual integration.
 
 - **Methodology & Invariants:** [`methodology.md`](methodology.md) — Trust boundaries, baseline discipline, split rules, and claim categories.
 - **Living Claim Ledger:** [`claims.md`](claims.md) — Current empirical claims, evidence status, and falsification criteria.

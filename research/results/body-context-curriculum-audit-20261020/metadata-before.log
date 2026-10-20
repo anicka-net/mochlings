@@ -1,0 +1,46 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_prefix_history_annotation_counts_retained_tokens[40] ___________
+
+max_tokens = 40
+
+    @pytest.mark.parametrize('max_tokens', [40, 128])
+    def test_prefix_history_annotation_counts_retained_tokens(max_tokens):
+        tokenizer=Tokenizer()
+        brain=SimpleNamespace(tokenizer=tokenizer,context=SimpleNamespace(max_tokens=max_tokens))
+        ep={'seed':9,'family':'body','turns':[turn()]}
+        current={**turn(),'question':'Hi!','target':'Hi!','kind':'greeting'}
+        row=at_prefix(brain,ep,1,['Wrong.'],current)
+        expected=tokenizer.encode('Caretaker: How are you?\nMochi: Wrong.\nCaretaker: Hi!\nMochi:')[-max_tokens:]
+        prompt=tokenizer.encode('Caretaker: Hi!\nMochi:')
+        assert row['text_ids']==expected
+>       assert row['history_tokens']==len(expected)-len(prompt)>0
+E       assert 0 == (40 - 21)
+E        +  where 40 = len([121, 111, 117, 63, 10, 77, ...])
+E        +  and   21 = len([67, 97, 114, 101, 116, 97, ...])
+
+tests/test_self_history_contrasts.py:42: AssertionError
+__________ test_prefix_history_annotation_counts_retained_tokens[128] __________
+
+max_tokens = 128
+
+    @pytest.mark.parametrize('max_tokens', [40, 128])
+    def test_prefix_history_annotation_counts_retained_tokens(max_tokens):
+        tokenizer=Tokenizer()
+        brain=SimpleNamespace(tokenizer=tokenizer,context=SimpleNamespace(max_tokens=max_tokens))
+        ep={'seed':9,'family':'body','turns':[turn()]}
+        current={**turn(),'question':'Hi!','target':'Hi!','kind':'greeting'}
+        row=at_prefix(brain,ep,1,['Wrong.'],current)
+        expected=tokenizer.encode('Caretaker: How are you?\nMochi: Wrong.\nCaretaker: Hi!\nMochi:')[-max_tokens:]
+        prompt=tokenizer.encode('Caretaker: Hi!\nMochi:')
+        assert row['text_ids']==expected
+>       assert row['history_tokens']==len(expected)-len(prompt)>0
+E       assert 0 == (59 - 21)
+E        +  where 59 = len([67, 97, 114, 101, 116, 97, ...])
+E        +  and   21 = len([67, 97, 114, 101, 116, 97, ...])
+
+tests/test_self_history_contrasts.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_self_history_contrasts.py::test_prefix_history_annotation_counts_retained_tokens[40]
+FAILED tests/test_self_history_contrasts.py::test_prefix_history_annotation_counts_retained_tokens[128]
+2 failed, 3 deselected in 3.45s
