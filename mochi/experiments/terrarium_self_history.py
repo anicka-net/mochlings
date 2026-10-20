@@ -42,7 +42,9 @@ def at_prefix(brain,episode,index,replies,turn):
         prefix=(prefix+brain.tokenizer.encode(f' {reply}\n',add_special_tokens=False))[-brain.context.max_tokens:]
     row={**episode,'turns':[turn]}
     sample=flatten(brain,[row])[0]
-    sample['text_ids']=(prefix+brain.tokenizer.encode(f"Caretaker: {turn['question']}\nMochi:",add_special_tokens=False))[-brain.context.max_tokens:]
+    question_ids=brain.tokenizer.encode(f"Caretaker: {turn['question']}\nMochi:",add_special_tokens=False)
+    sample['text_ids']=(prefix+question_ids)[-brain.context.max_tokens:]
+    sample['history_tokens']=max(0,len(sample['text_ids'])-len(question_ids))
     sample['text']=brain.tokenizer.decode(sample['text_ids'],clean_up_tokenization_spaces=False)
     sample['previous_question']=episode['turns'][index-1]['question'] if index else ''
     return sample
