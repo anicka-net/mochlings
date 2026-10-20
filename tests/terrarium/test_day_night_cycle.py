@@ -342,3 +342,49 @@ def test_session_reports_day_cycle_and_consumes_consolidation(tmp_path):
     last_entry = json.loads(log_file.read_text(encoding="utf-8").strip().splitlines()[-1])
     assert "day_cycle" in last_entry
     assert last_entry["day_cycle"]["day_length"] == pytest.approx(DAY_LENGTH_SECONDS)
+
+
+def test_restore_preserves_active_sleep_snapshot():
+    hab = _nest_rest_habitat(DAY_LENGTH_SECONDS / 2)
+    hab.step_simulation(Action(verb=ActionVerb.WAIT))
+    bundle = TerrariumSaveManager.save_to_dict(
+        hab, EngramMemoryBank(), MochlingAppearance(), "mvp-0.11"
+    )
+    restored = TerrariumHabitat(seed=13)
+    restored.reset()
+    TerrariumSaveManager.restore_from_dict(bundle, habitat=restored)
+    assert restored.is_sleeping is True
+    assert restored.sleep_ticks == hab.sleep_ticks
+    assert restored.sim_clock == hab.sim_clock
+
+
+@pytest.mark.parametrize("version", ["1.2", "1.3"])
+def test_legacy_load_clears_sleep_state_of_previous_world(version):
+    source = TerrariumHabitat(seed=13)
+    source.reset()
+    bundle = TerrariumSaveManager.save_to_dict(
+        source, EngramMemoryBank(), MochlingAppearance(), "mvp-0.11"
+    )
+    bundle["format_version"] = version
+    del bundle["day_cycle"]
+    restored = _nest_rest_habitat(DAY_LENGTH_SECONDS / 2)
+    restored.step_simulation(Action(verb=ActionVerb.WAIT))
+    restored.sleep_episode_count = 2
+    restored.sleep_consolidation_due = True
+    TerrariumSaveManager.restore_from_dict(bundle, habitat=restored)
+    assert restored.sim_clock == 0.0
+    assert restored.sleep_ticks == 0
+    assert restored.sleep_episode_count == 0
+    assert restored.sleep_consolidation_due is False
+    assert restored.is_sleeping is False
+
+
+def test_current_save_requires_day_cycle_state():
+    hab = TerrariumHabitat(seed=13)
+    hab.reset()
+    bundle = TerrariumSaveManager.save_to_dict(
+        hab, EngramMemoryBank(), MochlingAppearance(), "mvp-0.11"
+    )
+    del bundle["day_cycle"]
+    with pytest.raises(ValueError, match="day_cycle"):
+        TerrariumSaveManager.restore_from_dict(bundle, habitat=hab)
