@@ -123,6 +123,9 @@ def self_check(tokenizer):
 
 def main():
     p = json.loads(PLAN.read_text())
+    assert not (OUT/'inventory.json').exists() and not Path(p['raw_root']).exists(), 'Preserve previous audit outputs'
+    reserved = p['protected_reserved']
+    assert sha(reserved['path']) == reserved['sha256']
     for name, digest in p['input_sha256'].items():
         assert sha(name) == digest, name
     tokenizer = AutoTokenizer.from_pretrained(p['ancestor'], local_files_only=True)
@@ -188,6 +191,7 @@ def main():
     (root/'target-differences.json').write_text(json.dumps(changes, indent=2)+'\n')
     for name, digest in p['input_sha256'].items():
         assert sha(name) == digest, name
+    assert sha(reserved['path']) == reserved['sha256']
     (OUT/'validation.json').write_text(json.dumps({'protocol_sha256':sha(PLAN),
         'inventory_sha256':sha(OUT/'inventory.json'),
         'why_records_sha256':sha(root/'why-records.json'),

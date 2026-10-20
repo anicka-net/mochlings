@@ -179,13 +179,14 @@
     "mochi/terrarium/server.py": "50c358ee3e3a19e4ae7817bd735e71924f5eccaeeeb683a84e0075a1691f2bd6",
     "mochi/terrarium/session.py": "fd0b255e331f84969a8798d70fc2ce5fbaa2a3b94959d9d01a89a1da4b635693",
     "mochi/terrarium/topology.py": "6ca85e562fd0d3e6a1df60e2c63325b5284e8c7569a4224c837fcb94fe0bcdae",
-    "research/results/body-context-curriculum-audit-20261020/audit.py": "9a266b3837542962e073f9e40143589318dddd7b0a9b34458d434a0773b52c43",
+    "research/results/body-context-curriculum-audit-20261020/audit.py": "261bd8c9f31ae525cd5372d7a09ca5258d35a3e9effdfccc575d7aefbc79c69d",
     "research/tasks/familiar-exchanges-20261019.json": "c90f71babf110c0445ab972ce0681a2d56deb197583a0f27d9746d4da284968a",
     "research/tasks/why-drive-factorial-20261020.json": "6b3771122560c423ae9657c06371c40a100256d22208ab0878246dd0aa51bdd8",
     "runs/action-history-coverage-20261019/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
     "runs/action-history-coverage-20261019/coverage/added-rows.json": "41e7673cee17877abffda5da756f087ab476e8dfe6f07208bb9af9f8032db85e",
     "runs/action-history-coverage-20261019/prior-rows.json": "6353a11a31cddc37d1c63318bfae574567e16d7254dbebe23315d1dd6a80c778",
     "runs/action-history-coverage-20261019/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
-    "runs/action-history-coverage-20261019/why-rows.json": "bcc3d16d8d34240c94ee7bd0512b3e4d90a6f0e4bb928513ebef8adb6b293968"
+    "runs/action-history-coverage-20261019/why-rows.json": "bcc3d16d8d34240c94ee7bd0512b3e4d90a6f0e4bb928513ebef8adb6b293968",
+    "research/results/body-context-curriculum-audit-20261020/verify.py": "c268fadcfd34959a1e6356656caba390ffb408e390497e862e7745ed595a5ac9"
   }
 }
