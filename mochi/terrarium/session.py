@@ -514,8 +514,10 @@ class TerrariumSession:
             self.sleep_consolidation_count += 1
             self.last_sleep_consolidation_audit = self.memory_bank.sleep_consolidate()
             audit = self.last_sleep_consolidation_audit or {}
+            # Presentation tick matches the decision record for this step
+            # (habitat.tick increments later in the same cognitive step).
             self.consolidation_events.append({
-                "tick": self.habitat.tick,
+                "tick": self.habitat.tick + 1,
                 "sim_time": round(self.habitat.sim_clock, 2),
                 "consolidation_index": self.sleep_consolidation_count,
                 "merged_count": audit.get("merged_count", 0),
@@ -575,7 +577,7 @@ class TerrariumSession:
             self.latest_written_engram_id = engram.id
             out_delta = dict(engram.content.outcome_delta or {})
             self.last_engram_write = {
-                "tick": self.habitat.tick - 1,
+                "tick": self.habitat.tick,
                 "id": engram.id,
                 "cue": decode_perceptual_features(engram.content.perceptual_features),
                 "action_verb": engram.content.action_verb,
@@ -588,10 +590,14 @@ class TerrariumSession:
             }
 
         # MVP-0.14 learning plane: record this decision (tick already advanced).
+        # The entry keeps the proposed brain selection even when validation
+        # clamps execution (e.g. EAT on a rock); the clamp surfaces through
+        # action_status. All learning-plane records for one cognitive step
+        # share this tick; internal engram timestamps stay pre-increment.
         self.decision_history.append({
             "tick": self.habitat.tick,
-            "selected_verb": outcome.executed_action.verb.value,
-            "target_id": outcome.executed_action.target_id,
+            "selected_verb": action.verb.value,
+            "target_id": action.target_id,
             "action_status": outcome.status.value,
             "raw_verb_probs": {k: round(v, 4) for k, v in (telemetry or {}).get("raw_verb_probs", {}).items()},
             "post_mask_verb_probs": {k: round(v, 4) for k, v in (telemetry or {}).get("post_mask_verb_probs", {}).items()},

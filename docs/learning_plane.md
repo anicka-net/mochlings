@@ -55,6 +55,14 @@ A `decision_history` entry carries `tick`,
 `exploration_fired`, `retrieved_memories` (id, similarity),
 and `memory_written` (engram id or null).
 
+`selected_verb` and `target_id` record the brain's proposed selection,
+not the validator-clamped executed action: a rejected EAT on a rock
+still shows `selected_verb` `eat` with `action_status`
+`rejected_not_edible`. All learning-plane records for one cognitive
+step share the decision record's tick (the post-increment world tick),
+so a timeline can join them without off-by-one handling; internal
+engram timestamps stay on the pre-increment tick and are unchanged.
+
 A `last_engram_write` object carries `tick`, `id`,
 `cue`, `action_verb`, `target_id`,
 `outcome_status`, `delta_hunger`, `delta_energy`,

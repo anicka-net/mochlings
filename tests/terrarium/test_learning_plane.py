@@ -38,6 +38,7 @@ def test_learning_plane_decision_entry(session):
 
     entry = state.learning_plane.decision_history[0]
     assert entry["tick"] == 1
+    assert entry["tick"] == state.tick
     assert entry["selected_verb"] in ["look", "approach", "retreat", "eat", "wait"]
     assert isinstance(entry["action_status"], str) and entry["action_status"] != ""
     assert EXPECTED_VERBS <= set(entry["post_mask_verb_probs"])
@@ -72,6 +73,7 @@ def test_consolidation_event_recorded_once(session):
     assert len(plane.consolidation_events) == 1
 
     event = plane.consolidation_events[0]
+    assert event["tick"] == plane.decision_history[-1]["tick"]
     assert event["consolidation_index"] == 1
     assert event["remaining_count"] == len(session.memory_bank)
     assert session.last_sleep_consolidation_audit is not None
@@ -94,12 +96,31 @@ def test_last_engram_write_tracks_memory_formation(session):
     write = state.learning_plane.last_engram_write
     assert write is not None
     assert write["id"] == session.latest_written_engram_id
+    assert write["tick"] == state.learning_plane.decision_history[-1]["tick"] == state.tick
     assert write["action_verb"] == "eat"
     assert write["target_id"] == "red_berry"
     assert write["outcome_status"] == "success"
     assert write["delta_hunger"] < 0.0
     assert write["cue"] == "red circle"
     assert write["salience"] >= 0.0
+
+
+def test_rejected_eat_keeps_proposed_selection(session):
+    """A validator-clamped EAT still records the brain selection."""
+    from mochi.actions.schema import Action, ActionVerb
+    from mochi.core.geometry import Vec2D
+
+    session.habitat.creature_pos = Vec2D(6.5, 4.5)  # at the inedible yellow_rock
+    session.brain.decide = lambda obs: Action(verb=ActionVerb.EAT, target_id="yellow_rock")
+    state = session.step_cognition()
+
+    entry = state.learning_plane.decision_history[-1]
+    assert entry["selected_verb"] == "eat"
+    assert entry["target_id"] == "yellow_rock"
+    assert entry["action_status"] == "rejected_not_edible"
+    assert entry["tick"] == 1
+    # Validation clamps execution; it never consumes the inedible target.
+    assert "yellow_rock" in session.habitat.entities
 
 
 def test_learning_plane_json_roundtrip_and_legacy_tolerance(session):
