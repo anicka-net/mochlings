@@ -450,7 +450,9 @@ commands, receipts and the bounded cache's scope. The experimental cutoff and
 | [88. why-drive-factorial-20261020](../research/results/why-drive-factorial-20261020/REPORT.md) | Separate hunger/fatigue, energy/curiosity and transcript with new non-body observations fixed; retain all 23 pairs and both heads. | HF only: 19/23 starting, 18/23 coverage with harms; EC only: 21/23 both with two rescues and zero harms. Source HF plus source transcript: 23/23 both while EC stays new. All 184 old controls and 368 clean repeats exact; 736 calls, 218.72 s, eight tamper rejections; 17 focused tests pass. | Neither subgroup alone explains every earlier body effect; EC changes have no reply effect under source transcript, while HF plus that transcript suffices for the conditional rescue. No scalar/neural localization or new physical conversations. Move to a prospective balanced body/query/history curriculum specification with target-policy, retention and fresh whole-exchange gates; alias calibration stays separate. |
 | [89. body-context-curriculum-audit-20261020](../research/results/body-context-curriculum-audit-20261020/REPORT.md) | Audit all five consumed training sources and specify a balanced body/query/history curriculum before another fit. | 18,011 rows/2,235 Why rows; no conflicting recorded-input labels, 1,723 aligned and 512 missing-context Why rows, none with inconsistent/unrecognized body replies. Fixed 655 stale history-length annotations at their shared helper; two before-fail cases, 25 after-pass tests. A proposed actual-supported-claim rule preserves all 2,235 Why labels. Independently checked 12,544 symbolic recipes and matched controls, max 87/128 tokens; zero model calls or training. | The omission after incorrect prior replies is a coverage gap, not a full explanation of existing Why failures. Separate truthful non-priority claims from unsupported claims. Next build real physical observations and a 112-row cache/CPU pilot; symbolic recipes are not training-ready data, no fit or acceptance claim. Preserve historical rows/inputs/hashes and all old gates. |
 
-The later studies and preparation audit above add nine reports to the original 80-report cutoff.
+| [90. body-context-fixtures-20261020](../research/results/body-context-fixtures-20261020/REPORT.md) | Instantiate the balanced recipes as physical observations and test cache fidelity/cost before a fit. | 128 deterministic initial conditions; 12,544 distinct numerical/context curriculum inputs plus matched source repeats; all frames/rows reconstructed and recounted. A 112-row pilot per arm passes all live/cache loss and calibrator-gradient checks, exact full-vocabulary compression and bitwise clean-load replay. 41.60 s total, zero weight updates/free generation. | Plain seed resets were sensory-identical; explicitly seed-randomized observable appearances before construction. Full two-arm cache cost extrapolates to 22.32 min, proposed ceiling 44.63 min. Preparation only; authored mistakes, two appearances and empty pilot memories limit scope. Next freeze a bounded full-cache protocol before a separately reviewed matched fit; all behavioral gates remain. |
+
+The later studies and preparation audits above add ten reports to the original 80-report cutoff.
 They retain the existing research heads and model/default selection. The 94000
 physical-seed bank is now consumed; 86000/87000 remain unscored and 22000 hash-only.
 No new language-normalization or history-filter runtime is accepted. The strongest
@@ -469,6 +471,9 @@ one group is irrelevant or replace it from an oracle at runtime. The ninth
 records a concrete curriculum/data-preflight specification, a source coverage
 gap and a metadata-only helper repair; it runs no new model or fit. Its numerical
 recipe checks do not establish physical dataset readiness or behavioral progress.
+The tenth instantiates and verifies physical fixtures and passes a small CPU cache
+pilot. It establishes preparation fidelity/cost for the selected rows; no full
+cache, fit or new generated behavior was measured.
 
 ## 8. Keeping this history useful
 
