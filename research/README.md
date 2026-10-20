@@ -24,6 +24,10 @@ including research, CPU/Godot CI and day/night rest; see the
 
 Recent caretaker-language research:
 
+- [Why physiological drive groups and transcript](results/why-drive-factorial-20261020/REPORT.md):
+  energy/curiosity replacement rescues two errors without harms, while hunger/fatigue
+  replacement alone introduces harms. Source hunger/fatigue plus source transcript
+  gives 23/23 both heads with new energy/curiosity retained; 736 audited calls, no promotion.
 - [Why body / other-observation / transcript factorial](results/why-body-factorial-20261020/REPORT.md):
   body-only replacement reproduces prior whole-observation reply effects, including
   harms; source body plus source transcript gives 23/23 for both heads. Conditional
@@ -67,7 +71,7 @@ As of milestone **MVP-0.7b**, the project has established the following empirica
 
 ## 3. Research Directory Index
 
-- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 87 experiment reports, early milestones, integrity repairs, and visual integration.
+- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 88 experiment reports, early milestones, integrity repairs, and visual integration.
 
 - **Methodology & Invariants:** [`methodology.md`](methodology.md) — Trust boundaries, baseline discipline, split rules, and claim categories.
 - **Living Claim Ledger:** [`claims.md`](claims.md) — Current empirical claims, evidence status, and falsification criteria.
