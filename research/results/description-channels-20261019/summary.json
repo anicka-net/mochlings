@@ -1,0 +1,120 @@
+{
+  "starting": {
+    "total": 16,
+    "correct": {
+      "original": 11,
+      "joint1": 13,
+      "joint2": 16,
+      "text1": 15,
+      "features1": 16,
+      "text2": 15,
+      "features2": 16
+    },
+    "unique_digests": {
+      "original": 16,
+      "joint1": 16,
+      "joint2": 16,
+      "text1": 16,
+      "features1": 16,
+      "text2": 16,
+      "features2": 16
+    },
+    "paired": {
+      "joint1": {
+        "original": {
+          "rescues": 4,
+          "harms": 2
+        }
+      },
+      "joint2": {
+        "original": {
+          "rescues": 5,
+          "harms": 0
+        }
+      },
+      "text1": {
+        "original": {
+          "rescues": 4,
+          "harms": 0
+        }
+      },
+      "features1": {
+        "original": {
+          "rescues": 5,
+          "harms": 0
+        }
+      },
+      "text2": {
+        "original": {
+          "rescues": 4,
+          "harms": 0
+        }
+      },
+      "features2": {
+        "original": {
+          "rescues": 5,
+          "harms": 0
+        }
+      }
+    }
+  },
+  "coverage": {
+    "total": 16,
+    "correct": {
+      "original": 10,
+      "joint1": 13,
+      "joint2": 16,
+      "text1": 15,
+      "features1": 16,
+      "text2": 16,
+      "features2": 16
+    },
+    "unique_digests": {
+      "original": 16,
+      "joint1": 16,
+      "joint2": 16,
+      "text1": 16,
+      "features1": 16,
+      "text2": 16,
+      "features2": 16
+    },
+    "paired": {
+      "joint1": {
+        "original": {
+          "rescues": 5,
+          "harms": 2
+        }
+      },
+      "joint2": {
+        "original": {
+          "rescues": 6,
+          "harms": 0
+        }
+      },
+      "text1": {
+        "original": {
+          "rescues": 5,
+          "harms": 0
+        }
+      },
+      "features1": {
+        "original": {
+          "rescues": 6,
+          "harms": 0
+        }
+      },
+      "text2": {
+        "original": {
+          "rescues": 6,
+          "harms": 0
+        }
+      },
+      "features2": {
+        "original": {
+          "rescues": 6,
+          "harms": 0
+        }
+      }
+    }
+  }
+}

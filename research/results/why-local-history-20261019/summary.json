@@ -1,0 +1,66 @@
+{
+  "starting": {
+    "original": {
+      "total": 16,
+      "full_correct": 9,
+      "local_correct": 12,
+      "rescues": 4,
+      "harms": 1,
+      "prior_correct_total": 12,
+      "prior_correct_full": 6,
+      "prior_correct_local": 9
+    },
+    "familiar1": {
+      "total": 16,
+      "full_correct": 14,
+      "local_correct": 15,
+      "rescues": 1,
+      "harms": 0,
+      "prior_correct_total": 16,
+      "prior_correct_full": 14,
+      "prior_correct_local": 15
+    },
+    "familiar2": {
+      "total": 16,
+      "full_correct": 14,
+      "local_correct": 15,
+      "rescues": 1,
+      "harms": 0,
+      "prior_correct_total": 16,
+      "prior_correct_full": 14,
+      "prior_correct_local": 15
+    }
+  },
+  "coverage": {
+    "original": {
+      "total": 16,
+      "full_correct": 10,
+      "local_correct": 12,
+      "rescues": 3,
+      "harms": 1,
+      "prior_correct_total": 11,
+      "prior_correct_full": 7,
+      "prior_correct_local": 8
+    },
+    "familiar1": {
+      "total": 16,
+      "full_correct": 14,
+      "local_correct": 15,
+      "rescues": 1,
+      "harms": 0,
+      "prior_correct_total": 16,
+      "prior_correct_full": 14,
+      "prior_correct_local": 15
+    },
+    "familiar2": {
+      "total": 16,
+      "full_correct": 14,
+      "local_correct": 15,
+      "rescues": 1,
+      "harms": 0,
+      "prior_correct_total": 16,
+      "prior_correct_full": 14,
+      "prior_correct_local": 15
+    }
+  }
+}

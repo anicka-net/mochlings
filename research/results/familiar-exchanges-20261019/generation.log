@@ -1,0 +1,20 @@
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 12913.92it/s]
+controls starting original turns 181 / 240 exchanges 9 / 48
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10881.28it/s]
+controls coverage original turns 178 / 240 exchanges 8 / 48
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10786.29it/s]
+fresh starting original turns 88 / 120 exchanges 1 / 24
+fresh starting familiar1 turns 116 / 120 exchanges 20 / 24
+fresh starting familiar2 turns 117 / 120 exchanges 21 / 24
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11325.49it/s]
+fresh coverage original turns 92 / 120 exchanges 4 / 24
+fresh coverage familiar1 turns 116 / 120 exchanges 20 / 24
+fresh coverage familiar2 turns 117 / 120 exchanges 21 / 24
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10965.88it/s]
+repeat starting original turns 9 / 15 exchanges 0 / 3
+repeat starting familiar1 turns 15 / 15 exchanges 3 / 3
+repeat starting familiar2 turns 15 / 15 exchanges 3 / 3
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10003.68it/s]
+repeat coverage original turns 9 / 15 exchanges 0 / 3
+repeat coverage familiar1 turns 15 / 15 exchanges 3 / 3
+repeat coverage familiar2 turns 15 / 15 exchanges 3 / 3

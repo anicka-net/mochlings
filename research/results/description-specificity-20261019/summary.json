@@ -1,0 +1,96 @@
+{
+  "starting": {
+    "total": 16,
+    "correct": {
+      "original": 11,
+      "familiar1": 13,
+      "familiar2": 12,
+      "specific1": 13,
+      "specific2": 16
+    },
+    "unique_digests": {
+      "original": 16,
+      "familiar1": 16,
+      "familiar2": 16,
+      "specific1": 16,
+      "specific2": 16
+    },
+    "paired": {
+      "specific1": {
+        "original": {
+          "rescues": 4,
+          "harms": 2
+        },
+        "familiar1": {
+          "rescues": 3,
+          "harms": 3
+        },
+        "familiar2": {
+          "rescues": 3,
+          "harms": 2
+        }
+      },
+      "specific2": {
+        "original": {
+          "rescues": 5,
+          "harms": 0
+        },
+        "familiar1": {
+          "rescues": 3,
+          "harms": 0
+        },
+        "familiar2": {
+          "rescues": 4,
+          "harms": 0
+        }
+      }
+    }
+  },
+  "coverage": {
+    "total": 16,
+    "correct": {
+      "original": 10,
+      "familiar1": 13,
+      "familiar2": 11,
+      "specific1": 13,
+      "specific2": 16
+    },
+    "unique_digests": {
+      "original": 16,
+      "familiar1": 16,
+      "familiar2": 16,
+      "specific1": 16,
+      "specific2": 16
+    },
+    "paired": {
+      "specific1": {
+        "original": {
+          "rescues": 5,
+          "harms": 2
+        },
+        "familiar1": {
+          "rescues": 2,
+          "harms": 2
+        },
+        "familiar2": {
+          "rescues": 4,
+          "harms": 2
+        }
+      },
+      "specific2": {
+        "original": {
+          "rescues": 6,
+          "harms": 0
+        },
+        "familiar1": {
+          "rescues": 3,
+          "harms": 0
+        },
+        "familiar2": {
+          "rescues": 5,
+          "harms": 0
+        }
+      }
+    }
+  }
+}

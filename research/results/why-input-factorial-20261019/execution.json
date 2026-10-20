@@ -1,0 +1,51 @@
+{
+  "calls": 368,
+  "exact_prior_controls": 92,
+  "clean_repeats": 184,
+  "seconds": 116.94466844946146,
+  "receipts": [
+    {
+      "phase": "controls",
+      "arm": "starting",
+      "calls": 46,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1",
+      "unchanged": true
+    },
+    {
+      "phase": "controls",
+      "arm": "coverage",
+      "calls": 46,
+      "parameter_sha256": "f4ceb3e47936e943ecaeda0689dcb5dc72b0d74968046149421ea8938aaf4878",
+      "unchanged": true
+    },
+    {
+      "phase": "mixed",
+      "arm": "starting",
+      "calls": 46,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1",
+      "unchanged": true
+    },
+    {
+      "phase": "mixed",
+      "arm": "coverage",
+      "calls": 46,
+      "parameter_sha256": "f4ceb3e47936e943ecaeda0689dcb5dc72b0d74968046149421ea8938aaf4878",
+      "unchanged": true
+    },
+    {
+      "phase": "repeat",
+      "arm": "starting",
+      "calls": 92,
+      "parameter_sha256": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1",
+      "unchanged": true
+    },
+    {
+      "phase": "repeat",
+      "arm": "coverage",
+      "calls": 92,
+      "parameter_sha256": "f4ceb3e47936e943ecaeda0689dcb5dc72b0d74968046149421ea8938aaf4878",
+      "unchanged": true
+    }
+  ],
+  "protocol_sha256": "212b832574ed1f1f242e5f2f27c442b9239eda2bb41baa68599466e1e84665c6"
+}

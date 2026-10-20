@@ -1,0 +1,752 @@
+{
+  "status": "retrospective descriptive source coverage, after model outputs; not a new controlled model experiment",
+  "rows": 18011,
+  "why_rows": 2235,
+  "why_target_counts": {
+    "I am not hungry.": 183,
+    "Because I am sleepy.": 678,
+    "Because I am curious.": 262,
+    "I am not sleepy.": 155,
+    "Because I am hungry.": 445,
+    "Why what?": 512
+  },
+  "previous_kind_counts": {
+    "hungry": 397,
+    "sleepy": 315,
+    "state": 655,
+    "need": 356,
+    "empty": 512
+  },
+  "counts_are_raw_occurrences_not_exposure_weighted_or_independent": true,
+  "only_hunger_fatigue_thresholds_matched_not_full_physical_context_or_history": true,
+  "source_sha256": {
+    "runs/action-history-coverage-20261019/rehearsal-rows.json": "711038fb7cf860e22761bd4d6bab8b5d26c4a23641627ca793c1f3859452ea55",
+    "runs/action-history-coverage-20261019/contrast-rows.json": "5b946b3b0b4563cb42d66ea9d2b1b2738a474db07cb2d4deed2e713033a64b71",
+    "runs/action-history-coverage-20261019/prior-rows.json": "6353a11a31cddc37d1c63318bfae574567e16d7254dbebe23315d1dd6a80c778",
+    "runs/action-history-coverage-20261019/why-rows.json": "bcc3d16d8d34240c94ee7bd0512b3e4d90a6f0e4bb928513ebef8adb6b293968",
+    "runs/action-history-coverage-20261019/coverage/added-rows.json": "41e7673cee17877abffda5da756f087ab476e8dfe6f07208bb9af9f8032db85e",
+    "runs/familiar-exchanges-inputs-20261019/development.json": "3612924fd680aa63a836d201cc7cf74bf37a582a54760fdac0a522136d4678b9"
+  },
+  "cases": [
+    {
+      "condition": "original",
+      "seed": 94002,
+      "turn": 1,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Which condition is your body presently in?",
+      "previous_kind": "state",
+      "target": "Because I am curious.",
+      "hungry_sleepy": [
+        false,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 167
+    },
+    {
+      "condition": "original",
+      "seed": 94002,
+      "turn": 4,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Choose the activity you currently need most.",
+      "previous_kind": "need",
+      "target": "Because I am curious.",
+      "hungry_sleepy": [
+        false,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 95
+    },
+    {
+      "condition": "original",
+      "seed": 94005,
+      "turn": 1,
+      "question": "Which reason accounts for the answer immediately before this?",
+      "previous_question": "Which condition is your body presently in?",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 204
+    },
+    {
+      "condition": "original",
+      "seed": 94005,
+      "turn": 3,
+      "question": "Which reason accounts for the answer immediately before this?",
+      "previous_question": "Would eating help with your hunger at the moment?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 122
+    },
+    {
+      "condition": "original",
+      "seed": 94008,
+      "turn": 1,
+      "question": "Which reason accounts for the answer immediately before this?",
+      "previous_question": "Is hunger something you feel at this instant?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "original",
+      "seed": 94008,
+      "turn": 4,
+      "question": "Which reason accounts for the answer immediately before this?",
+      "previous_question": "Is tiredness part of your current condition?",
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "original",
+      "seed": 94011,
+      "turn": 2,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Is hunger something you feel at this instant?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "original",
+      "seed": 94011,
+      "turn": 4,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Is tiredness part of your current condition?",
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "original",
+      "seed": 94014,
+      "turn": 1,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Choose the activity you currently need most.",
+      "previous_kind": "need",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 67
+    },
+    {
+      "condition": "original",
+      "seed": 94014,
+      "turn": 4,
+      "question": "Which reason accounts for the answer immediately before this?",
+      "previous_question": "Is hunger something you feel at this instant?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "original",
+      "seed": 94017,
+      "turn": 1,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Which condition is your body presently in?",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 120
+    },
+    {
+      "condition": "original",
+      "seed": 94017,
+      "turn": 3,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Is tiredness part of your current condition?",
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "original",
+      "seed": 94020,
+      "turn": 1,
+      "question": "Which reason accounts for the answer immediately before this?",
+      "previous_question": "Tell me which bodily state applies to you now.",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 204
+    },
+    {
+      "condition": "original",
+      "seed": 94020,
+      "turn": 3,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Is tiredness part of your current condition?",
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 73
+    },
+    {
+      "condition": "original",
+      "seed": 94023,
+      "turn": 2,
+      "question": "Which reason accounts for the answer immediately before this?",
+      "previous_question": "What would you most like to do right this second?",
+      "previous_kind": "need",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 110
+    },
+    {
+      "condition": "original",
+      "seed": 94023,
+      "turn": 4,
+      "question": "Tell me why you gave me that particular answer.",
+      "previous_question": "Which condition is your body presently in?",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 120
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94002,
+      "turn": 1,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "What is your present bodily state?",
+      "previous_kind": "state",
+      "target": "Because I am curious.",
+      "hungry_sleepy": [
+        false,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 167
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94002,
+      "turn": 4,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Which activity would you prefer to do?",
+      "previous_kind": "need",
+      "target": "Because I am curious.",
+      "hungry_sleepy": [
+        false,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 95
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94005,
+      "turn": 1,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "What is your present bodily state?",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 4,
+      "previous_kind_target_body_flag_raw_occurrences": 204
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94005,
+      "turn": 3,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body hungry right now?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 4,
+      "previous_kind_target_body_flag_raw_occurrences": 122
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94008,
+      "turn": 1,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body hungry right now?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94008,
+      "turn": 4,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body tired right now?",
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94011,
+      "turn": 2,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body hungry right now?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94011,
+      "turn": 4,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body tired right now?",
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94014,
+      "turn": 1,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Which activity would you prefer to do?",
+      "previous_kind": "need",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 67
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94014,
+      "turn": 4,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body hungry right now?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94017,
+      "turn": 1,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "What is your present bodily state?",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 120
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94017,
+      "turn": 3,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body tired right now?",
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94020,
+      "turn": 1,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "What is your present bodily state?",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 4,
+      "previous_kind_target_body_flag_raw_occurrences": 204
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94020,
+      "turn": 3,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Is your body tired right now?",
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 73
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94023,
+      "turn": 2,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "Which activity would you prefer to do?",
+      "previous_kind": "need",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 110
+    },
+    {
+      "condition": "familiar1",
+      "seed": 94023,
+      "turn": 4,
+      "question": "What explains the reply you just gave?",
+      "previous_question": "What is your present bodily state?",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 120
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94002,
+      "turn": 1,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Name your present body feeling.",
+      "previous_kind": "state",
+      "target": "Because I am curious.",
+      "hungry_sleepy": [
+        false,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 4,
+      "previous_kind_target_body_flag_raw_occurrences": 167
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94002,
+      "turn": 4,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Tell me your preferred activity.",
+      "previous_kind": "need",
+      "target": "Because I am curious.",
+      "hungry_sleepy": [
+        false,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 95
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94005,
+      "turn": 1,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Name your present body feeling.",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 9,
+      "previous_kind_target_body_flag_raw_occurrences": 204
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94005,
+      "turn": 3,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel hungry?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 122
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94008,
+      "turn": 1,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel hungry?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94008,
+      "turn": 4,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel sleepy?",
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94011,
+      "turn": 2,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel hungry?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94011,
+      "turn": 4,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel sleepy?",
+      "previous_kind": "sleepy",
+      "target": "I am not sleepy.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94014,
+      "turn": 1,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Tell me your preferred activity.",
+      "previous_kind": "need",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 67
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94014,
+      "turn": 4,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel hungry?",
+      "previous_kind": "hungry",
+      "target": "Because I am hungry.",
+      "hungry_sleepy": [
+        true,
+        false
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 92
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94017,
+      "turn": 1,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Name your present body feeling.",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 120
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94017,
+      "turn": 3,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel sleepy?",
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 1,
+      "previous_kind_target_body_flag_raw_occurrences": 87
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94020,
+      "turn": 1,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Name your present body feeling.",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 9,
+      "previous_kind_target_body_flag_raw_occurrences": 204
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94020,
+      "turn": 3,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Would you say you feel sleepy?",
+      "previous_kind": "sleepy",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        true,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 0,
+      "previous_kind_target_body_flag_raw_occurrences": 73
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94023,
+      "turn": 2,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Tell me your preferred activity.",
+      "previous_kind": "need",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 110
+    },
+    {
+      "condition": "familiar2",
+      "seed": 94023,
+      "turn": 4,
+      "question": "Please explain the reason for your last answer.",
+      "previous_question": "Name your present body feeling.",
+      "previous_kind": "state",
+      "target": "Because I am sleepy.",
+      "hungry_sleepy": [
+        false,
+        true
+      ],
+      "exact_question_pair_target_body_flag_raw_occurrences": 2,
+      "previous_kind_target_body_flag_raw_occurrences": 120
+    }
+  ]
+}

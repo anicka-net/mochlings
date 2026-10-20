@@ -1,0 +1,72 @@
+{
+  "starting": {
+    "original": {
+      "correct": 88,
+      "total": 120,
+      "complete": 1,
+      "episodes": 24,
+      "rescues": 0,
+      "harms": 0,
+      "episode_rescues": 0,
+      "episode_harms": 0,
+      "unique_input_digests": 120
+    },
+    "familiar1": {
+      "correct": 116,
+      "total": 120,
+      "complete": 20,
+      "episodes": 24,
+      "rescues": 31,
+      "harms": 3,
+      "episode_rescues": 19,
+      "episode_harms": 0,
+      "unique_input_digests": 120
+    },
+    "familiar2": {
+      "correct": 117,
+      "total": 120,
+      "complete": 21,
+      "episodes": 24,
+      "rescues": 30,
+      "harms": 1,
+      "episode_rescues": 20,
+      "episode_harms": 0,
+      "unique_input_digests": 120
+    }
+  },
+  "coverage": {
+    "original": {
+      "correct": 92,
+      "total": 120,
+      "complete": 4,
+      "episodes": 24,
+      "rescues": 0,
+      "harms": 0,
+      "episode_rescues": 0,
+      "episode_harms": 0,
+      "unique_input_digests": 120
+    },
+    "familiar1": {
+      "correct": 116,
+      "total": 120,
+      "complete": 20,
+      "episodes": 24,
+      "rescues": 27,
+      "harms": 3,
+      "episode_rescues": 16,
+      "episode_harms": 0,
+      "unique_input_digests": 120
+    },
+    "familiar2": {
+      "correct": 117,
+      "total": 120,
+      "complete": 21,
+      "episodes": 24,
+      "rescues": 26,
+      "harms": 1,
+      "episode_rescues": 17,
+      "episode_harms": 0,
+      "unique_input_digests": 120
+    }
+  }
+}
