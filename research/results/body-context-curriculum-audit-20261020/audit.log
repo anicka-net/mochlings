@@ -1,0 +1,25 @@
+{
+  "scope": "Static inventory of consumed source rows; proposed target policy, no relabeling or model calls.",
+  "label_provenance": "Existing authored targets; new policy and controls authored by the assistant, not human-reviewed.",
+  "rows": 18011,
+  "why_rows": 2235,
+  "why_status": {
+    "aligned": 1723,
+    "missing_context": 512
+  },
+  "proposed_target_differences": 0,
+  "metadata_quarantine": 0,
+  "why_history_token_metadata_mismatches": 655,
+  "question_kind_ambiguities": {},
+  "joint_groups": 1234,
+  "joint_groups_with_single_ec_pair": 878,
+  "joint_groups_with_single_hf_pair": 913,
+  "joint_groups_with_single_history_depth": 978,
+  "controls": {
+    "authored_policy_controls": 7,
+    "input_tamper_controls": 2
+  },
+  "protocol_sha256": "4642a3c74112c1eacb5ae7ff9460a10b2f0c4a940117dff3c8d64695d9081af9"
+}
+Raw duplicate groups: 0
+Encoder duplicate groups: 0

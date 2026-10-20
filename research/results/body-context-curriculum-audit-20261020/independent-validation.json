@@ -1,0 +1,10 @@
+{
+  "rows": 18011,
+  "why_rows": 2235,
+  "source_and_reserved_hashes_match": true,
+  "inventory_sha256": "e89c3e36ec0fccfbbd283ff3cc9e5b854dfac5adb610d5566715cbccc00d4c8e",
+  "tamper_rejections": 5,
+  "decoded_transcript_reconstruction_matches": true,
+  "model_calls": 0,
+  "training_steps": 0
+}
