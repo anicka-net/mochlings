@@ -21,8 +21,8 @@ from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.habitat import TerrariumHabitat, CaretakerGesture
 
 
-SAVE_FORMAT_VERSION = "1.3"
-SUPPORTED_SAVE_FORMAT_VERSIONS = {"1.2", "1.3"}
+SAVE_FORMAT_VERSION = "1.4"
+SUPPORTED_SAVE_FORMAT_VERSIONS = {"1.2", "1.3", "1.4"}
 
 
 def _runtime_configuration(brain):
@@ -57,6 +57,7 @@ class TerrariumSaveManager:
         last_mochi_utterance_seq: int = 0,
         action_event_seq: int = 0,
         last_applied_player_seq: int = 0,
+        sleep_consolidation_count: int = 0,
     ) -> Dict[str, Any]:
         """Serialize current session into a comprehensive dictionary bundle for exact continuation."""
         # 1. Serialize engrams
@@ -174,6 +175,14 @@ class TerrariumSaveManager:
             "last_mochi_utterance": last_mochi_utterance,
             "last_mochi_utterance_seq": last_mochi_utterance_seq,
             "action_event_seq": action_event_seq,
+            "day_cycle": {
+                "day_length": float(getattr(habitat, "day_length", 240.0)),
+                "sim_clock": float(getattr(habitat, "sim_clock", 0.0)),
+                "sleep_ticks": int(getattr(habitat, "sleep_ticks", 0)),
+                "sleep_episode_count": int(getattr(habitat, "sleep_episode_count", 0)),
+                "sleep_consolidation_due": bool(getattr(habitat, "sleep_consolidation_due", False)),
+            },
+            "sleep_consolidation_count": int(sleep_consolidation_count),
             "rng_state": rng_state,
             "brain": brain_data,
         }
@@ -197,6 +206,7 @@ class TerrariumSaveManager:
         last_mochi_utterance_seq: int = 0,
         action_event_seq: int = 0,
         last_applied_player_seq: int = 0,
+        sleep_consolidation_count: int = 0,
     ) -> Path:
         """Save session state to a JSON file."""
         path = Path(filepath)
@@ -217,6 +227,7 @@ class TerrariumSaveManager:
             last_mochi_utterance_seq=last_mochi_utterance_seq,
             action_event_seq=action_event_seq,
             last_applied_player_seq=last_applied_player_seq,
+            sleep_consolidation_count=sleep_consolidation_count,
         )
         with open(path, "w", encoding="utf-8") as f:
             json.dump(bundle, f, indent=2)
@@ -345,7 +356,9 @@ class TerrariumSaveManager:
             if not isinstance(configuration, dict):
                 raise ValueError("Missing or invalid 'habitat_configuration' in save data")
 
-            if version == "1.3":
+            # Format 1.4 is a strict superset of 1.3: the route and profile
+            # requirements introduced in 1.3 remain mandatory.
+            if version in ("1.3", "1.4"):
                 if "habitat_profile" not in configuration:
                     raise ValueError("Format 1.3 save requires 'habitat_profile' in habitat_configuration")
                 habitat.profile = str(configuration["habitat_profile"])
@@ -459,7 +472,8 @@ class TerrariumSaveManager:
                 habitat.motor_velocity = Vec2D(vx, vy)
 
             # Route restoration: version-gated and strictly validated
-            if version == "1.3":
+            # (1.4, like 1.3, always carries explicit route state).
+            if version in ("1.3", "1.4"):
                 if "current_waypoints" not in c_data:
                     raise ValueError("Format 1.3 save requires 'current_waypoints' in creature")
                 if "current_waypoint_idx" not in c_data:
@@ -557,6 +571,42 @@ class TerrariumSaveManager:
             if "caretaker_gesture" in data:
                 habitat.caretaker_gesture = CaretakerGesture(data["caretaker_gesture"])
 
+            # Old saves start at noon even when loaded into an existing world.
+            # Current saves must carry their exact continuation state.
+            if version == "1.4" and "day_cycle" not in data:
+                raise ValueError("Format 1.4 save requires 'day_cycle'")
+            if "day_cycle" in data:
+                dc = data["day_cycle"]
+                if not isinstance(dc, dict):
+                    raise ValueError("day_cycle must be a dictionary")
+                try:
+                    day_length = float(dc["day_length"])
+                    sim_clock = float(dc["sim_clock"])
+                    sleep_ticks = int(dc["sleep_ticks"])
+                    sleep_episode_count = int(dc["sleep_episode_count"])
+                    sleep_due = bool(dc["sleep_consolidation_due"])
+                except (KeyError, ValueError, TypeError) as err:
+                    raise ValueError(f"Invalid day_cycle save data: {err}")
+                if not math.isfinite(day_length) or day_length <= 0:
+                    raise ValueError(f"Invalid day_cycle day_length: {day_length}")
+                if not math.isfinite(sim_clock) or sim_clock < 0:
+                    raise ValueError(f"Invalid day_cycle sim_clock: {sim_clock}")
+                if sleep_ticks < 0 or sleep_episode_count < 0:
+                    raise ValueError("day_cycle sleep counters must be non-negative")
+                habitat.day_length = day_length
+                habitat.sim_clock = sim_clock
+                habitat.sleep_ticks = sleep_ticks
+                habitat.sleep_episode_count = sleep_episode_count
+                habitat.sleep_consolidation_due = sleep_due
+                # The streak is positive exactly while circadian rest is active.
+                habitat.is_sleeping = sleep_ticks > 0
+            else:
+                habitat.sim_clock = 0.0
+                habitat.sleep_ticks = 0
+                habitat.sleep_episode_count = 0
+                habitat.sleep_consolidation_due = False
+                habitat.is_sleeping = False
+
             # Restore entities with exact affordances (no lossy defaults)
             habitat.entities.clear()
             entities_dict = data.get("entities", {})
@@ -651,4 +701,5 @@ class TerrariumSaveManager:
             "last_mochi_utterance": data.get("last_mochi_utterance"),
             "last_mochi_utterance_seq": int(data.get("last_mochi_utterance_seq", 0)),
             "action_event_seq": int(data.get("action_event_seq", 0)),
+            "sleep_consolidation_count": int(data.get("sleep_consolidation_count", 0)),
         }
