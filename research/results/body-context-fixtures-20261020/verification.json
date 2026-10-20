@@ -1,0 +1,19 @@
+{
+  "verified": true,
+  "rows_per_arm": 12544,
+  "frames_reconstructed": 128,
+  "distinct_numeric_context_inputs": 12544,
+  "pilot_rows_per_arm": 112,
+  "antecedents": {
+    "supported": 4096,
+    "unsupported": 4096,
+    "unrecognized": 4096,
+    "missing": 256
+  },
+  "tamper_rejections": 3,
+  "seconds": 8.240143020637333,
+  "manifest_sha256": "cf36817ab670774692cc8e4d58b5763cdaeda8d6193fac1c84f0e84a9ab7e0fe",
+  "verifier_sha256": "36d3af8f177797c37c41914605fff2d943b8d4a7ddb2db712cd92eb2f57da32d",
+  "model_calls": 0,
+  "training_steps": 0
+}
