@@ -30,6 +30,7 @@ var current_action_verb: String = "wait"
 var attended_target_id: String = ""
 var action_status: String = "success"
 var is_touching: bool = false
+var is_sleeping: bool = false
 var fatigue_level: float = 0.0
 var hunger_level: float = 0.0
 var energy_level: float = 0.5
@@ -420,6 +421,9 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	if moch_data.has("motor_mode"):
 		motor_mode = str(moch_data["motor_mode"])
 
+	if moch_data.has("is_sleeping"):
+		is_sleeping = bool(moch_data["is_sleeping"])
+
 	if moch_data.has("action"):
 		var act: Dictionary = moch_data["action"]
 		current_action_verb = str(act.get("verb", "wait"))
@@ -702,6 +706,9 @@ func _draw_rig_face() -> void:
 	var eye_ry := 3.7 * eye_scale
 	var lid: float = clampf((fatigue_level - 0.4) / 0.6, 0.0, 1.0) * 0.75
 	var current_eye_ry: float = eye_ry * (1.0 - lid)
+	if is_sleeping:
+		# Authoritative rest cue: eyes fully closed while the organism sleeps.
+		current_eye_ry = 0.0
 	_face_layer.draw_set_transform_matrix(xf)
 	if current_eye_ry < 1.1:
 		_face_layer.draw_line(eye + Vector2(-eye_rx, 0.3), eye + Vector2(eye_rx, 0.0), eye_color, 1.6)
@@ -844,6 +851,9 @@ func _on_draw_face() -> void:
 
 	var lid: float = clampf((fatigue_level - 0.4) / 0.6, 0.0, 1.0) * 0.75
 	var current_eye_ry: float = eye_ry * (1.0 - lid)
+	if is_sleeping:
+		# Authoritative rest cue: eyes fully closed while the organism sleeps.
+		current_eye_ry = 0.0
 
 	if current_eye_ry < 1.4:
 		# Slit line when eyelid lowers near shut

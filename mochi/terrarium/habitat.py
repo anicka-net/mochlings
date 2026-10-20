@@ -22,6 +22,12 @@ from mochi.core.physiology import BodyState, PhysiologyEngine
 from mochi.perception.observation import CaretakerGesture, CaretakerPercept, Observation, PerceivedEntity
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.sim.world import ToyWorld
+from mochi.terrarium.day_cycle import (
+    DAY_LENGTH_SECONDS,
+    SLEEP_CONSOLIDATION_TICKS,
+    SLEEP_RECOVERY_NIGHT_BONUS,
+    is_night,
+)
 from mochi.terrarium.topology import HabitatTopology, create_default_layered_topology
 
 
@@ -60,12 +66,22 @@ class TerrariumHabitat(ToyWorld):
         dt: float = 1.0,
         seed: Optional[int] = None,
         profile: str = PROFILE_FLAT_DEBUG,
+        day_length: float = DAY_LENGTH_SECONDS,
     ) -> None:
         if profile not in self.KNOWN_PROFILES:
             raise ValueError(
                 f"Unknown habitat profile '{profile}'. Known profiles: {self.KNOWN_PROFILES}"
             )
         self.profile = profile
+
+        if not math.isfinite(day_length) or day_length <= 0.0:
+            raise ValueError(f"day_length must be a positive finite number, got {day_length!r}")
+        self.day_length: float = float(day_length)
+        self.sim_clock: float = 0.0
+        self.sleep_ticks: int = 0
+        self.sleep_episode_count: int = 0
+        self.sleep_consolidation_due: bool = False
+        self.is_sleeping: bool = False
 
         if profile == self.PROFILE_LAYERED_HABITAT:
             eff_width = width if width is not None else self.LAYERED_WIDTH
@@ -124,6 +140,12 @@ class TerrariumHabitat(ToyWorld):
             self.seed = seed
         if self.seed is not None:
             self.rng = random.Random(self.seed)
+
+        self.sim_clock = 0.0
+        self.sleep_ticks = 0
+        self.sleep_episode_count = 0
+        self.sleep_consolidation_due = False
+        self.is_sleeping = False
 
         self.tick = 0
         if self.profile == self.PROFILE_LAYERED_HABITAT:
@@ -927,6 +949,49 @@ class TerrariumHabitat(ToyWorld):
         """Return True if creature position is currently within nest zone radius."""
         return self.creature_pos.distance_to(self.nest_pos) <= self.nest_radius
 
+    def apply_circadian_rest(
+        self, action_verb: str, deltas: Dict[str, float], sim_time: float
+    ) -> None:
+        """Apply deterministic circadian rest dynamics for one cognitive tick.
+
+        Sleeping is a functional rest label: night + inside nest + WAIT verb.
+        While sleeping, fatigue recovers faster (physiological sleep bonus),
+        and after SLEEP_CONSOLIDATION_TICKS consecutive sleeping ticks exactly
+        one sleep-consolidation flag fires (consumed by the session, which
+        then calls EngramMemoryBank.sleep_consolidate()).
+
+        This is world/physiology logic only; it adds no neural inputs.
+        """
+        # The due flag describes THIS tick's transition only; the session
+        # consumes it within the same cognitive tick. Clearing it first keeps
+        # the signal from going stale in standalone step_simulation usage
+        # (where no session exists to consume it).
+        self.sleep_consolidation_due = False
+        sleeping = (
+            is_night(sim_time, self.day_length)
+            and self.is_in_nest()
+            and action_verb == ActionVerb.WAIT.value
+        )
+        self.is_sleeping = sleeping
+        if sleeping:
+            if self.body_state.fatigue > 0.0:
+                extra_recovery = self.physiology.fatigue_recovery * SLEEP_RECOVERY_NIGHT_BONUS
+                new_fatigue = max(0.0, self.body_state.fatigue - extra_recovery)
+                actual_recovery = self.body_state.fatigue - new_fatigue
+                self.body_state = BodyState(
+                    energy=self.body_state.energy,
+                    hunger=self.body_state.hunger,
+                    fatigue=new_fatigue,
+                    curiosity=self.body_state.curiosity,
+                )
+                deltas["delta_fatigue"] = deltas.get("delta_fatigue", 0.0) - actual_recovery
+            self.sleep_ticks += 1
+            if self.sleep_ticks == SLEEP_CONSOLIDATION_TICKS:
+                self.sleep_consolidation_due = True
+                self.sleep_episode_count += 1
+        else:
+            self.sleep_ticks = 0
+
     def step_simulation(
         self, proposed_action: Action, dt_physics: float = 0.4
     ) -> Tuple[Observation, ActionOutcome, Dict[str, float]]:
@@ -955,6 +1020,14 @@ class TerrariumHabitat(ToyWorld):
             in_nest=in_nest,
         )
         deltas = {**action_deltas, **phys_deltas}
+
+        # 4b. Deterministic circadian rest dynamics (day/night sleep rhythm)
+        self.sim_clock += dt_physics
+        self.apply_circadian_rest(
+            action_verb=outcome.executed_action.verb.value,
+            deltas=deltas,
+            sim_time=self.sim_clock,
+        )
 
         self.tick += 1
         new_obs = self.get_observation(attended_target_id=outcome.executed_action.target_id)

@@ -344,3 +344,22 @@ Emitted on every simulation tick and after state-mutating commands:
    The Mochling may approach inedible blocks or rocks and attempt to interact with or look at them before learning to avoid them. This is genuine organic behavior, not a defect—the creature forms engrams from negative outcomes and subsequently biases its policy away from repeated mistakes.
 3. **CPU Execution:**
    Cognition runs at 2.5 Hz while authoritative physics/world-state integration runs at 20 Hz by default. This keeps decisions observable while locomotion remains continuous.
+
+---
+
+## 10. Day/Night Cycle & Sleep (MVP-0.13)
+
+The terrarium runs a deterministic circadian cycle tied to simulated time — not wall-clock time — so recorded trajectories replay bit-for-bit under the same seed.
+
+1. **Deterministic Cycle:**
+   `mochi/terrarium/day_cycle.py` provides pure functions: `day_phase(sim_time, day_length)` returns a normalized phase in `[0, 1)` where **phase 0.0 = noon**; `illumination()` follows a cosine curve (1.0 at noon, floored at 0.05 at midnight); `is_night()` is true when illumination drops below 0.35. The default day length is **240 simulated seconds** (`DAY_LENGTH_SECONDS`); override it with `mochi-terrarium --day-length 120`.
+2. **Functional Sleep Definition:**
+   The Mochling is *sleeping* exactly when it is night, it is inside the nest zone, and its executed action verb is `WAIT`. This is a **functional rest label**, not a sentience claim. While sleeping, fatigue recovers faster (the ordinary in-nest WAIT recovery plus a night bonus), and after 25 consecutive sleeping ticks exactly **one** sleep consolidation fires, which invokes the existing `EngramMemoryBank.sleep_consolidate()` (redundancy merging, reinforcement, pruning). The streak resets whenever the creature leaves the nest, acts, or dawn arrives.
+3. **Epistemic Invariants Upheld:**
+   - Illumination and the day clock are **world-level visual phenomena only — they are NOT neural inputs.** The frozen causal brain's input format is unchanged; the Mochling does not observe the clock.
+   - `is_sleeping` is presented honestly as a rest-state label; no dreaming or phenomenal-consciousness claims are made.
+   - The cycle is pure and seed-independent (a function of simulated time only), preserving replay determinism; legacy ToyWorld dynamics are untouched (daytime behavior is bit-identical to MVP-0.12).
+4. **Presentation:**
+   The Godot client reads `day_cycle` from the world state (protocol **v1.3**) and renders a dusk tint whose alpha scales with darkness, plus a warm glow around the nest at night; the sleeping Mochling shows fully closed eyes (slit-line eyelids) via the authoritative `is_sleeping` flag.
+5. **Persistence:**
+   Saves (format **v1.4**, with 1.2/1.3 still loadable) record `day_cycle` (day length, sim clock, sleep streak, episode count, pending consolidation flag) and the session's `sleep_consolidation_count`, so an exact continuation resumes mid-night faithfully.
