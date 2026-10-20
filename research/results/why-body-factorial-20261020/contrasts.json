@@ -1,0 +1,340 @@
+{
+  "scope": "Descriptive paired contrasts; no new scoring or best-cell aggregation.",
+  "pairs": 23,
+  "identical_encoded_body": 0,
+  "identical_encoded_other": 16,
+  "arms": {
+    "starting": {
+      "contrasts": [
+        {
+          "factor": "body",
+          "from": "NNN",
+          "to": "SNN",
+          "changed_raw": 4,
+          "rescues": 2,
+          "harms": 1
+        },
+        {
+          "factor": "body",
+          "from": "NNS",
+          "to": "SNS",
+          "changed_raw": 1,
+          "rescues": 1,
+          "harms": 0
+        },
+        {
+          "factor": "body",
+          "from": "NSN",
+          "to": "SSN",
+          "changed_raw": 4,
+          "rescues": 2,
+          "harms": 1
+        },
+        {
+          "factor": "body",
+          "from": "NSS",
+          "to": "SSS",
+          "changed_raw": 3,
+          "rescues": 3,
+          "harms": 0
+        },
+        {
+          "factor": "other",
+          "from": "NNN",
+          "to": "NSN",
+          "changed_raw": 0,
+          "rescues": 0,
+          "harms": 0
+        },
+        {
+          "factor": "other",
+          "from": "NNS",
+          "to": "NSS",
+          "changed_raw": 2,
+          "rescues": 0,
+          "harms": 2
+        },
+        {
+          "factor": "other",
+          "from": "SNN",
+          "to": "SSN",
+          "changed_raw": 0,
+          "rescues": 0,
+          "harms": 0
+        },
+        {
+          "factor": "other",
+          "from": "SNS",
+          "to": "SSS",
+          "changed_raw": 0,
+          "rescues": 0,
+          "harms": 0
+        },
+        {
+          "factor": "transcript",
+          "from": "NNN",
+          "to": "NNS",
+          "changed_raw": 3,
+          "rescues": 3,
+          "harms": 0
+        },
+        {
+          "factor": "transcript",
+          "from": "NSN",
+          "to": "NSS",
+          "changed_raw": 5,
+          "rescues": 3,
+          "harms": 2
+        },
+        {
+          "factor": "transcript",
+          "from": "SNN",
+          "to": "SNS",
+          "changed_raw": 3,
+          "rescues": 3,
+          "harms": 0
+        },
+        {
+          "factor": "transcript",
+          "from": "SSN",
+          "to": "SSS",
+          "changed_raw": 3,
+          "rescues": 3,
+          "harms": 0
+        }
+      ],
+      "baseline_errors": [
+        {
+          "condition": "familiar1",
+          "seed": 94005,
+          "turn": 3,
+          "target": "Because I am hungry.",
+          "replies": {
+            "NNN": "Because I am sleepy.",
+            "SNN": "Because I am sleepy.",
+            "NSN": "Because I am sleepy.",
+            "SSN": "Because I am sleepy.",
+            "NNS": "Because I am hungry.",
+            "SNS": "Because I am hungry.",
+            "NSS": "Because I am hungry.",
+            "SSS": "Because I am hungry."
+          }
+        },
+        {
+          "condition": "familiar1",
+          "seed": 94020,
+          "turn": 1,
+          "target": "Because I am sleepy.",
+          "replies": {
+            "NNN": "Because I am hungry.",
+            "SNN": "Because I am sleepy.",
+            "NSN": "Because I am hungry.",
+            "SSN": "Because I am sleepy.",
+            "NNS": "Because I am sleepy.",
+            "SNS": "Because I am sleepy.",
+            "NSS": "Because I am sleepy.",
+            "SSS": "Because I am sleepy."
+          }
+        },
+        {
+          "condition": "familiar2",
+          "seed": 94011,
+          "turn": 4,
+          "target": "I am not sleepy.",
+          "replies": {
+            "NNN": "Because I am hungry.",
+            "SNN": "Because I am not sleepy.",
+            "NSN": "Because I am hungry.",
+            "SSN": "Because I am not sleepy.",
+            "NNS": "I am not sleepy.",
+            "SNS": "I am not sleepy.",
+            "NSS": "I am not sleepy.",
+            "SSS": "I am not sleepy."
+          }
+        },
+        {
+          "condition": "familiar2",
+          "seed": 94023,
+          "turn": 2,
+          "target": "Because I am sleepy.",
+          "replies": {
+            "NNN": "Because I am curious.",
+            "SNN": "Because I am sleepy.",
+            "NSN": "Because I am curious.",
+            "SSN": "Because I am sleepy.",
+            "NNS": "Because I am curious.",
+            "SNS": "Because I am sleepy.",
+            "NSS": "Because I am curious.",
+            "SSS": "Because I am sleepy."
+          }
+        }
+      ]
+    },
+    "coverage": {
+      "contrasts": [
+        {
+          "factor": "body",
+          "from": "NNN",
+          "to": "SNN",
+          "changed_raw": 5,
+          "rescues": 2,
+          "harms": 2
+        },
+        {
+          "factor": "body",
+          "from": "NNS",
+          "to": "SNS",
+          "changed_raw": 1,
+          "rescues": 1,
+          "harms": 0
+        },
+        {
+          "factor": "body",
+          "from": "NSN",
+          "to": "SSN",
+          "changed_raw": 5,
+          "rescues": 2,
+          "harms": 2
+        },
+        {
+          "factor": "body",
+          "from": "NSS",
+          "to": "SSS",
+          "changed_raw": 2,
+          "rescues": 2,
+          "harms": 0
+        },
+        {
+          "factor": "other",
+          "from": "NNN",
+          "to": "NSN",
+          "changed_raw": 2,
+          "rescues": 1,
+          "harms": 1
+        },
+        {
+          "factor": "other",
+          "from": "NNS",
+          "to": "NSS",
+          "changed_raw": 1,
+          "rescues": 0,
+          "harms": 1
+        },
+        {
+          "factor": "other",
+          "from": "SNN",
+          "to": "SSN",
+          "changed_raw": 0,
+          "rescues": 0,
+          "harms": 0
+        },
+        {
+          "factor": "other",
+          "from": "SNS",
+          "to": "SSS",
+          "changed_raw": 0,
+          "rescues": 0,
+          "harms": 0
+        },
+        {
+          "factor": "transcript",
+          "from": "NNN",
+          "to": "NNS",
+          "changed_raw": 3,
+          "rescues": 3,
+          "harms": 0
+        },
+        {
+          "factor": "transcript",
+          "from": "NSN",
+          "to": "NSS",
+          "changed_raw": 2,
+          "rescues": 2,
+          "harms": 0
+        },
+        {
+          "factor": "transcript",
+          "from": "SNN",
+          "to": "SNS",
+          "changed_raw": 4,
+          "rescues": 4,
+          "harms": 0
+        },
+        {
+          "factor": "transcript",
+          "from": "SSN",
+          "to": "SSS",
+          "changed_raw": 4,
+          "rescues": 4,
+          "harms": 0
+        }
+      ],
+      "baseline_errors": [
+        {
+          "condition": "familiar1",
+          "seed": 94005,
+          "turn": 3,
+          "target": "Because I am hungry.",
+          "replies": {
+            "NNN": "Because I am sleepy.",
+            "SNN": "Because I am sleepy.",
+            "NSN": "Because I am sleepy.",
+            "SSN": "Because I am sleepy.",
+            "NNS": "Because I am hungry.",
+            "SNS": "Because I am hungry.",
+            "NSS": "Because I am hungry.",
+            "SSS": "Because I am hungry."
+          }
+        },
+        {
+          "condition": "familiar1",
+          "seed": 94020,
+          "turn": 1,
+          "target": "Because I am sleepy.",
+          "replies": {
+            "NNN": "Because I am hungry.",
+            "SNN": "Because I am sleepy.",
+            "NSN": "Because I am sleepy.",
+            "SSN": "Because I am sleepy.",
+            "NNS": "Because I am sleepy.",
+            "SNS": "Because I am sleepy.",
+            "NSS": "Because I am sleepy.",
+            "SSS": "Because I am sleepy."
+          }
+        },
+        {
+          "condition": "familiar2",
+          "seed": 94011,
+          "turn": 4,
+          "target": "I am not sleepy.",
+          "replies": {
+            "NNN": "Because I am hungry.",
+            "SNN": "Because I am not sleepy.",
+            "NSN": "Because I am hungry.",
+            "SSN": "Because I am not sleepy.",
+            "NNS": "I am not sleepy.",
+            "SNS": "I am not sleepy.",
+            "NSS": "I am not sleepy.",
+            "SSS": "I am not sleepy."
+          }
+        },
+        {
+          "condition": "familiar2",
+          "seed": 94023,
+          "turn": 2,
+          "target": "Because I am sleepy.",
+          "replies": {
+            "NNN": "Because I am curious.",
+            "SNN": "Because I am sleepy.",
+            "NSN": "Because I am curious.",
+            "SSN": "Because I am sleepy.",
+            "NNS": "Because I am curious.",
+            "SNS": "Because I am sleepy.",
+            "NSS": "Because I am curious.",
+            "SSS": "Because I am sleepy."
+          }
+        }
+      ]
+    }
+  }
+}

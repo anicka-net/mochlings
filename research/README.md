@@ -18,12 +18,16 @@ Game development and scientific research overlap in Project Mochi, but they have
 
 ## 2. Current Scientific State
 
-Current repository consolidation (2026-10-19): PR 8 and the painted visual history
-are merged into canonical main; see the
-[consolidation record](../docs/INTEGRATION-20261019.md).
+Current repository consolidation (2026-10-20): PRs 11, 12 and 13 are merged,
+including research, CPU/Godot CI and day/night rest; see the
+[integration record](../docs/INTEGRATION-20261020.md).
 
 Recent caretaker-language research:
 
+- [Why body / other-observation / transcript factorial](results/why-body-factorial-20261020/REPORT.md):
+  body-only replacement reproduces prior whole-observation reply effects, including
+  harms; source body plus source transcript gives 23/23 for both heads. Conditional
+  input diagnosis on consumed cases, with 736 audited calls and no promotion.
 - [Description specificity](results/description-specificity-20261019/REPORT.md):
   one fixed source question recovers all 16 consumed descriptions for both heads.
 - [Familiar-question full exchanges](results/familiar-exchanges-20261019/REPORT.md):
@@ -63,7 +67,7 @@ As of milestone **MVP-0.7b**, the project has established the following empirica
 
 ## 3. Research Directory Index
 
-- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 80 experiment reports, early milestones, integrity repairs, and visual integration.
+- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 87 experiment reports, early milestones, integrity repairs, and visual integration.
 
 - **Methodology & Invariants:** [`methodology.md`](methodology.md) — Trust boundaries, baseline discipline, split rules, and claim categories.
 - **Living Claim Ledger:** [`claims.md`](claims.md) — Current empirical claims, evidence status, and falsification criteria.
