@@ -7,7 +7,7 @@ import json
 from typing import Any, Dict, List, Optional, Union
 
 
-PROTOCOL_VERSION = "1.2"
+PROTOCOL_VERSION = "1.3"
 
 
 def decode_perceptual_features(features: Any) -> str:
@@ -86,6 +86,7 @@ class MochlingStateView:
     action_event_seq: int = 0
     timeline_epoch: int = 1
     presentation_sync: bool = False
+    is_sleeping: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -133,6 +134,24 @@ class DebugTelemetryView:
 
 
 @dataclass
+class DayCycleView:
+    """Observable day/night cycle state (world-level visual phenomenon only)."""
+
+    sim_time: float
+    day_length: float
+    phase: float
+    illumination: float
+    is_night: bool
+    sleep_ticks: int = 0
+    is_sleeping: bool = False
+    sleep_episodes: int = 0
+    consolidations: int = 0
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
 class WorldState:
     """Complete synchronized state emitted by the backend simulation."""
 
@@ -155,6 +174,7 @@ class WorldState:
     checkpoint_identity: Optional[Dict[str, Any]] = None
     timeline_epoch: int = 1
     presentation_sync: bool = False
+    day_cycle: Optional[DayCycleView] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -185,6 +205,7 @@ class WorldState:
             checkpoint_identity=data.get("checkpoint_identity"),
             timeline_epoch=int(data.get("timeline_epoch", 1)),
             presentation_sync=bool(data.get("presentation_sync", False)),
+            day_cycle=DayCycleView(**data["day_cycle"]) if data.get("day_cycle") else None,
         )
 
 
