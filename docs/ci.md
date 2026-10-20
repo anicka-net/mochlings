@@ -47,17 +47,15 @@ trace and the random-control aggregate metrics — **is committed to the
 repository** and always tested, including the strict `xfail` gate-failure
 regressions.
 
-### Skipped inside GitHub Actions: CPU-dependent bit-exactness
+### CPU-dependent numerical equivalence
 
 `tests/test_readout_retention.py::test_residual_matches_native_algebra_and_ignores_padding`
-asserts `torch.equal` between two algebraically equivalent evaluation orders
-(a batched and a single-row GEMM shape). Those shapes do not round identically
-on every CPU microarchitecture, and GitHub's hosted runner fleet mixes CPU
-models: identical commits were observed to pass or fail this assertion
-depending only on which machine the job landed on (~2 of 6 runs), with no code
-difference. The test is therefore skipped **only when `GITHUB_ACTIONS` is
-set**, with the reason recorded in the pytest skip report. It runs unchanged
-(and green) on any fixed machine, including developer workstations.
+compares batched and single-row GEMM evaluation paths. Their floating-point
+reduction orders need not be bit-identical on different CPU microarchitectures.
+The test runs on **every runner**, including GitHub Actions, with a bounded
+FP32 numerical-equivalence assertion (`rtol=1e-5, atol=1e-6`) for that
+comparison. Its other exact assertions remain unchanged. No CI-specific skip
+is needed.
 
 ### Optional-dependency skips (not exclusions)
 
@@ -86,6 +84,9 @@ default) is fetched with the same SHA-256 verification and caching as in Job 1.
 
 ## Reporting
 
+- Checkout uses `persist-credentials: false` in both jobs so untrusted PR
+  test code cannot read the write-scoped GitHub token from checkout config.
+  The token is supplied explicitly only to the final PR reporting step.
 - Both jobs `tee` the pytest output and, on pull requests, post the pytest
   summary line (pass/fail/skip/xfail counts) back to the PR, so outcomes and
   exclusions are visible without opening the Actions log.
