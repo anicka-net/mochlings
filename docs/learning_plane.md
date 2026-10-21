@@ -102,4 +102,6 @@ next to an honest caption, not manufacture a story.
 - No new write paths into memory or cognition; slice 3 counterfactuals are
   queries, never interventions in the live trajectory.
 - No save format change (saves remain format 1.4 from MVP-0.13).
-- No second creature; that is MVP-0.15 and stays research-first.
+- Multi-creature/breeding support is not implemented by this panel. It is now
+  planned separately in the [28 October demo plan](DEMO-IMPLEMENTATION-20261028.md),
+  following Anna's explicit scope request.
