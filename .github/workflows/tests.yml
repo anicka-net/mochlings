@@ -187,6 +187,7 @@ jobs:
             tests/terrarium/test_conversation_ui_integration.py \
             tests/terrarium/test_visual_epistemic_integrity.py \
             tests/terrarium/test_visual_harness.py \
+            tests/terrarium/test_learning_plane_ui.py \
             2>&1 | tee pytest-godot.log
 
       - name: Upload test artifacts on failure

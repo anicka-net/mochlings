@@ -67,7 +67,7 @@ func _build_ui_controller() -> Control:
 
 	var btn_names := [
 		"BtnPlayPause", "BtnStep", "BtnSpeed1", "BtnSpeed2", "BtnSpeed4",
-		"BtnSave", "BtnLoad", "BtnReset", "BtnDebug", "BtnMemory", "BtnHelp"
+		"BtnSave", "BtnLoad", "BtnReset", "BtnDebug", "BtnMemory", "BtnLearning", "BtnHelp"
 	]
 	for bname in btn_names:
 		var btn := Button.new()
@@ -465,8 +465,9 @@ class StubUIController extends Node:
 	signal command_requested(cmd: Dictionary)
 	signal toggle_debug_requested
 	signal toggle_memory_requested
+	signal toggle_learning_requested
 
-	func set_mode_states(_science: bool, _memory: bool) -> void:
+	func set_mode_states(_science: bool, _memory: bool, _learning: bool = false) -> void:
 		pass
 
 	var notified_say_seq: int = 0
@@ -499,6 +500,15 @@ class StubDummyNode extends Node:
 		pass
 
 
+class StubLearningPlanePanel extends Node:
+	signal plane_toggled(is_active: bool)
+	var is_visible_plane: bool = false
+	func update_learning_plane(_state: Dictionary) -> void:
+		pass
+	func toggle_plane() -> void:
+		pass
+
+
 func _test_interleaved_gesture_and_say_sequence_preservation() -> void:
 	var main_script: Script = load("res://scripts/main.gd")
 	var main_node: Node = Node.new()
@@ -523,6 +533,10 @@ func _test_interleaved_gesture_and_say_sequence_preservation() -> void:
 	var mem := StubDummyNode.new()
 	mem.name = "MemoryViewer"
 	main_node.add_child(mem)
+
+	var lpp := StubLearningPlanePanel.new()
+	lpp.name = "LearningPlanePanel"
+	main_node.add_child(lpp)
 
 	self.root.add_child(main_node)
 

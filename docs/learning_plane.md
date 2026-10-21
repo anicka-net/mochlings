@@ -9,14 +9,20 @@ game shows that without turning the creature into a prompted chatbot.
 
 ## Scope: three slices
 
-1. **Slice 1 (this change): backend foundation.** Protocol v1.4 adds an
+1. **Slice 1 (implemented): backend foundation.** Protocol v1.4 adds an
    optional `learning_plane` view to every `WorldState`. The
    session accumulates bounded ring buffers of real telemetry. No frontend
    changes yet.
-2. **Slice 2: Godot F3 panel.** A developer-facing overlay renders the
-   timeline: per-tick probability bars, the latest engram write, and a
-   night consolidation view. Gated behind F3 so that normal play remains
-   blind-evaluation suitable.
+2. **Slice 2 (implemented): Godot F3 panel.** The learning plane panel
+   (`terrarium/scripts/learning_plane_panel.gd`) renders the
+   v1.4 view verbatim: per-decision cards with raw (dim, thin) vs
+   post-mask (accent, thick) verb probability bars that keep the
+   proposed selection even when validation rejected it, the latest
+   engram write, night consolidation audit cards, a legacy v1.3
+   upgrade hint, and an honest flat-trace caption. Gated behind F3
+   and the Learning toolbar toggle so normal play remains
+   blind-evaluation suitable; a headless SceneTree validator guards
+   the rendering.
 3. **Slice 3: "Why?" inspector.** Read-only counterfactual queries about
    the current situation: what if a retrieved memory were absent (memory
    ablation through the existing `memory_mode` API), what if a drive
@@ -88,7 +94,7 @@ the save format is unchanged.
 The plane must be able to show boring. A learning game that only ever
 displays successes teaches cargo-cult interpretation. When probes fail
 their permutation nulls (see CLAIM-004 in the research claims register),
-the slice 2 timeline should show the flat, uninformative probability trace
+the slice 2 timeline shows the flat, uninformative probability trace
 next to an honest caption, not manufacture a story.
 
 ## Non-goals
