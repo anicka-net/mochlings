@@ -1,5 +1,4 @@
 """Regression cases reproduced on c85bb64, including real historical artifacts."""
-import copy
 import json
 import random
 from dataclasses import replace
@@ -28,12 +27,13 @@ def test_cross_checkpoint_save_rejected_without_mutation(brains, tmp_path):
     a.habitat.tick = 17
     path = tmp_path / 'save.json'
     a.dispatch_command(dict(command='save_world', filepath=str(path)))
-    before = copy.deepcopy(b.habitat.__dict__)
+    tick_before = b.habitat.tick
+    position_before = b.habitat.creature_pos
     seq_before = b.last_applied_player_seq
     with pytest.raises(ValueError, match='identity'):
         b.dispatch_command(dict(command='load_world', filepath=str(path), player_seq=999))
-    assert b.habitat.tick == before['tick']
-    assert b.habitat.creature_pos == before['creature_pos']
+    assert b.habitat.tick == tick_before
+    assert b.habitat.creature_pos == position_before
     assert b.last_applied_player_seq == seq_before
 
 

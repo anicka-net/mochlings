@@ -22,6 +22,7 @@ from mochi.core.physiology import BodyState, PhysiologyEngine
 from mochi.perception.observation import CaretakerGesture, CaretakerPercept, Observation, PerceivedEntity
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.sim.world import ToyWorld
+from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import (
     DAY_LENGTH_SECONDS,
     SLEEP_CONSOLIDATION_TICKS,
@@ -55,6 +56,146 @@ class TerrariumHabitat(ToyWorld):
     PROFILE_LAYERED_HABITAT: str = "layered_habitat"
     KNOWN_PROFILES: Tuple[str, ...] = (PROFILE_FLAT_DEBUG, PROFILE_LAYERED_HABITAT)
 
+    # --- Per-creature state forwarding (ownership extraction) -----------
+    # All embodied state below belongs to `self.primary_creature`, a
+    # CreatureState container (position/heading/body/physiology/motor/
+    # working/novelty/sleep). These explicit read/write properties keep
+    # every historical single-creature attribute name working for session,
+    # persistence, telemetry and tests without any global "current creature"
+    # swapping. Shared world state (entities, topology, day clock,
+    # replenishment, caretaker coordinates) remains owned by the habitat.
+    # Mutable collections (working_state, waypoints, novelty sets) are
+    # returned as the live per-creature objects, so in-place mutation and
+    # reassignment are both consistent.
+
+    @property
+    def creature_pos(self) -> Vec2D:
+        return self.primary_creature.position
+
+    @creature_pos.setter
+    def creature_pos(self, value: Vec2D) -> None:
+        self.primary_creature.position = value
+
+    @property
+    def creature_heading(self) -> float:
+        return self.primary_creature.heading
+
+    @creature_heading.setter
+    def creature_heading(self, value: float) -> None:
+        self.primary_creature.heading = value
+
+    @property
+    def body_state(self) -> BodyState:
+        return self.primary_creature.body_state
+
+    @body_state.setter
+    def body_state(self, value: BodyState) -> None:
+        self.primary_creature.body_state = value
+
+    @property
+    def physiology(self) -> PhysiologyEngine:
+        return self.primary_creature.physiology
+
+    @physiology.setter
+    def physiology(self, value: PhysiologyEngine) -> None:
+        self.primary_creature.physiology = value
+
+    @property
+    def working_state(self) -> WorkingInteractionState:
+        return self.primary_creature.working_state
+
+    @working_state.setter
+    def working_state(self, value: WorkingInteractionState) -> None:
+        self.primary_creature.working_state = value
+
+    @property
+    def motor_mode(self) -> str:
+        return self.primary_creature.motor_mode
+
+    @motor_mode.setter
+    def motor_mode(self, value: str) -> None:
+        self.primary_creature.motor_mode = value
+
+    @property
+    def motor_target_id(self) -> Optional[str]:
+        return self.primary_creature.motor_target_id
+
+    @motor_target_id.setter
+    def motor_target_id(self, value: Optional[str]) -> None:
+        self.primary_creature.motor_target_id = value
+
+    @property
+    def motor_velocity(self) -> Vec2D:
+        return self.primary_creature.motor_velocity
+
+    @motor_velocity.setter
+    def motor_velocity(self, value: Vec2D) -> None:
+        self.primary_creature.motor_velocity = value
+
+    @property
+    def current_waypoints(self) -> List[Tuple[str, Vec2D]]:
+        return self.primary_creature.current_waypoints
+
+    @current_waypoints.setter
+    def current_waypoints(self, value: List[Tuple[str, Vec2D]]) -> None:
+        self.primary_creature.current_waypoints = value
+
+    @property
+    def current_waypoint_idx(self) -> int:
+        return self.primary_creature.current_waypoint_idx
+
+    @current_waypoint_idx.setter
+    def current_waypoint_idx(self, value: int) -> None:
+        self.primary_creature.current_waypoint_idx = value
+
+    @property
+    def seen_entity_ids(self) -> set[str]:
+        return self.primary_creature.seen_entity_ids
+
+    @seen_entity_ids.setter
+    def seen_entity_ids(self, value: set[str]) -> None:
+        self.primary_creature.seen_entity_ids = value
+
+    @property
+    def inspected_entity_ids(self) -> set[str]:
+        return self.primary_creature.inspected_entity_ids
+
+    @inspected_entity_ids.setter
+    def inspected_entity_ids(self, value: set[str]) -> None:
+        self.primary_creature.inspected_entity_ids = value
+
+    @property
+    def sleep_ticks(self) -> int:
+        return self.primary_creature.sleep_ticks
+
+    @sleep_ticks.setter
+    def sleep_ticks(self, value: int) -> None:
+        self.primary_creature.sleep_ticks = value
+
+    @property
+    def sleep_episode_count(self) -> int:
+        return self.primary_creature.sleep_episode_count
+
+    @sleep_episode_count.setter
+    def sleep_episode_count(self, value: int) -> None:
+        self.primary_creature.sleep_episode_count = value
+
+    @property
+    def is_sleeping(self) -> bool:
+        return self.primary_creature.is_sleeping
+
+    @is_sleeping.setter
+    def is_sleeping(self, value: bool) -> None:
+        self.primary_creature.is_sleeping = value
+
+    @property
+    def sleep_consolidation_due(self) -> bool:
+        return self.primary_creature.sleep_consolidation_due
+
+    @sleep_consolidation_due.setter
+    def sleep_consolidation_due(self, value: bool) -> None:
+        self.primary_creature.sleep_consolidation_due = value
+
     def __init__(
         self,
         width: Optional[float] = None,
@@ -73,6 +214,11 @@ class TerrariumHabitat(ToyWorld):
                 f"Unknown habitat profile '{profile}'. Known profiles: {self.KNOWN_PROFILES}"
             )
         self.profile = profile
+
+        # Per-creature embodied state container. Must exist before any of
+        # the forwarding properties above are read or written (including
+        # from ToyWorld.__init__/reset). World-level state stays below.
+        self.primary_creature = CreatureState()
 
         if not math.isfinite(day_length) or day_length <= 0.0:
             raise ValueError(f"day_length must be a positive finite number, got {day_length!r}")

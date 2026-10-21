@@ -1,11 +1,12 @@
 # Mochlings talk demo — implementation plan for 28 October 2026
 
-**Status:** proposed implementation plan, written 21 October. Anna requested a
+**Status:** implementation authorized, first slices in progress (21 October). Anna requested a
 second Mochling, breeding, inspectable mechanisms and a more engaging habitat.
 The deliverable is a real screenshot for a talk on **Wednesday 28 October,
 evening**, with the repository available for a closer look. New research fits
-remain paused. Implementation and model assignments follow discussion of this
-plan; no features below are claimed implemented by this document.
+remain paused. Actual completed slices and harness checks are recorded in
+`HARNESS-READINESS-20261021.md`; acceptance gates below remain open until
+individually verified.
 
 This supersedes the earlier one-creature-only demo proposal. Two creatures and
 breeding are deliberately included in the requested design scope despite their
@@ -287,7 +288,7 @@ failure and revise the talk deliverable with Anna; never replace it with a mock
 child or a simulated inspector. Hold a known-good one-creature screenshot/save
 as recovery material, explicitly separate from the requested family target.
 
-## 10. Proposed model orchestration — for the next discussion
+## 10. Model orchestration
 
 Anna's stated preferences:
 
@@ -302,9 +303,11 @@ Anna's stated preferences:
   regression checks and triage. Keep shared-file changes serialized; visual work
   receives protocol fixtures so it can proceed without editing backend semantics.
 
-These are proposed responsibilities, not launched delegations. Agree exact
-models, task boundaries, branch ownership and checkpoints after discussing this
-plan. No model calls or asset generation ran to prepare it. Preserve existing
+Anna subsequently authorized these assignments and use of the existing Vibe
+allowance. Harness identities, actual checks, task limits and first outcomes are
+recorded in `HARNESS-READINESS-20261021.md`; actor envelopes and branch ownership
+are in `DEMO-ACTOR-CONTRACT.md`. The selector component has passed Godot checks;
+backend ownership work is in progress. No asset generation ran for these slices. Preserve existing
 provider/spending/private-source boundaries; do not assume a working fallback or
 export private data simply because a preferred route is unavailable.
 

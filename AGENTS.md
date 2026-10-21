@@ -92,6 +92,16 @@ Do not jump ahead of the staged milestones:
 
 ---
 
+### Authorized October 28 demo exception (2026-10-21)
+
+Anna approved implementing `docs/DEMO-IMPLEMENTATION-20261028.md`: independent
+creatures in one shared world, actor-specific inspection, minimal real genetics
+and breeding, and the Godot presentation needed for the talk screenshot.
+This narrow demo scope overrides the staged-feature restriction above; it does
+not certify future research milestones. CPU runtime, organism-first boundaries,
+learning integrity, privacy and publication rules remain binding. Research fits
+and new experimental sweeps remain paused.
+
 ## 6. Standing Permission for Private Git Pushes
 
 Anna explicitly authorizes ordinary commits and non-force pushes of requested
