@@ -480,6 +480,41 @@ The eleventh completes full two-arm cache preparation and numerical checks withi
 the measured resource ceilings. It establishes a reproducible fit input, with
 clarification imbalance documented; fitting and generated behavior remain untested.
 
+## Demo implementation checkpoint — 21 October 2026
+
+Research fits/sweeps were paused for the October 28 talk screenshot. Anna
+approved the [implementation plan](DEMO-IMPLEMENTATION-20261028.md), GLM through
+Vibe for backend work, Gemini through agy for visual work, agent-side automatic
+approvals and use of the existing Vibe allowance. No purchase/fallback budget or
+public publication was introduced.
+
+The [harness record](HARNESS-READINESS-20261021.md) separates several failures:
+initial spending approval rejection (before inference), a unified Vibe CLI flag
+rejection (before inference), a Gemini High image/edit run stopped incomplete,
+and a GLM task stopped at its cumulative token ceiling during source inspection.
+After explicit allowance authorization, GLM text and file edits passed on the
+same Mistral route via the legacy harness. Gemini Flash Low passed native image
+reading and editing. A narrower GLM continuation produced the physical ownership
+slice. Lesson: cumulative prompt tokens include repeated context; narrow file
+ownership and task scope before increasing the token ceiling. CLI/limit failures
+do not establish inability of the underlying model.
+
+Gemini produced a creature selector and an [appearance call-path audit](DEMO-APPEARANCE-AUDIT-20261021.md).
+Codex reproduced and fixed an unknown-ID fallback defect and corrected keyboard
+focus, active-toggle state and duplicate identities. The Godot validator passes.
+Coat/pattern and ear/tail parameters reach the painted rig; head scale does not.
+Changed-trait pixel comparisons are still required before screenshot acceptance.
+
+GLM extracted physical state into `CreatureState` with legacy habitat accessors.
+Codex checked 192 exact pre/post physical snapshots across two profiles/two seeds;
+all matched. The full backend suite passed 548 tests with four expected failures; final
+combined main passed 549 tests with the same four expected failures.
+An earlier sandbox run's socket PermissionError was environmental: the unchanged
+host-access baseline passed all 206 terrarium tests. These are implementation
+checks, not new behavioral/scientific results. Multi-actor cognition, once-per-world
+stepping, actor transport/persistence, genetics/birth and family capture remain
+open gates. See the live repository handoff for commits and active worktrees.
+
 ## 8. Keeping this history useful
 
 Add an entry when an attempt reaches an informative result or stops at a declared
