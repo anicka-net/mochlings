@@ -7,6 +7,7 @@ extends Node
 @onready var ui_controller = $UIController
 @onready var debug_overlay = $DebugOverlay
 @onready var memory_viewer = $MemoryViewer
+@onready var learning_plane_panel = $LearningPlanePanel
 
 var _next_player_seq: int = 1
 
@@ -22,11 +23,14 @@ func _ready() -> void:
 	ui_controller.command_requested.connect(_send_command)
 	ui_controller.toggle_debug_requested.connect(_on_toggle_debug)
 	ui_controller.toggle_memory_requested.connect(_on_toggle_memory)
+	ui_controller.toggle_learning_requested.connect(_on_toggle_learning)
 	# Panels can also be toggled by their own F1/F2 handling; follow their real visibility.
 	if debug_overlay and debug_overlay.has_signal("overlay_toggled"):
 		debug_overlay.overlay_toggled.connect(func(_active: bool) -> void: _sync_mode_buttons())
 	if memory_viewer and memory_viewer.has_signal("viewer_toggled"):
 		memory_viewer.viewer_toggled.connect(func(_active: bool) -> void: _sync_mode_buttons())
+	if learning_plane_panel and learning_plane_panel.has_signal("plane_toggled"):
+		learning_plane_panel.plane_toggled.connect(func(_active: bool) -> void: _sync_mode_buttons())
 
 	if debug_overlay and debug_overlay.has_signal("overlay_toggled"):
 		debug_overlay.overlay_toggled.connect(func(active: bool):
@@ -84,6 +88,8 @@ func _on_world_state_updated(state: Dictionary) -> void:
 		debug_overlay.update_telemetry(state)
 	if memory_viewer:
 		memory_viewer.update_memories(state)
+	if learning_plane_panel:
+		learning_plane_panel.update_learning_plane(state)
 	# Panels can also be toggled by F1/F2 inside the panel nodes, so state is re-read each push.
 	_sync_mode_buttons()
 
@@ -118,9 +124,16 @@ func _on_toggle_memory() -> void:
 	_sync_mode_buttons()
 
 
+func _on_toggle_learning() -> void:
+	if learning_plane_panel:
+		learning_plane_panel.toggle_plane()
+	_sync_mode_buttons()
+
+
 func _sync_mode_buttons() -> void:
 	if ui_controller == null:
 		return
 	var science: bool = debug_overlay != null and debug_overlay.is_visible_overlay
 	var memory: bool = memory_viewer != null and memory_viewer.is_visible_viewer
-	ui_controller.set_mode_states(science, memory)
+	var learning: bool = learning_plane_panel != null and learning_plane_panel.is_visible_plane
+	ui_controller.set_mode_states(science, memory, learning)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 import time
@@ -35,6 +36,7 @@ from mochi.terrarium.protocol import (
     DebugTelemetryView,
     EndGrabCommand,
     EntityView,
+    LearningPlaneView,
     LoadWorldCommand,
     MochlingStateView,
     MoveGrabbedCommand,
@@ -125,6 +127,11 @@ class TerrariumSession:
         self.last_paired_prob_deltas: Optional[Dict[str, float]] = None
         self.sleep_consolidation_count: int = 0
         self.last_sleep_consolidation_audit: Optional[Dict[str, Any]] = None
+        # MVP-0.14 learning plane buffers: presentation-only views of real
+        # telemetry. They are never fed back into cognition, physiology, or RNG.
+        self.decision_history: List[Dict[str, Any]] = []
+        self.last_engram_write: Optional[Dict[str, Any]] = None
+        self.consolidation_events: List[Dict[str, Any]] = []
 
         # 7. Session Telemetry Logging
         self.log_session = log_session
@@ -164,6 +171,9 @@ class TerrariumSession:
         self.last_paired_prob_deltas = None
         self.sleep_consolidation_count = 0
         self.last_sleep_consolidation_audit = None
+        self.decision_history = []
+        self.last_engram_write = None
+        self.consolidation_events = []
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
         """Dispatch and execute an incoming player command safely."""
@@ -355,6 +365,11 @@ class TerrariumSession:
                 self.last_mochi_utterance_seq = int(load_meta["last_mochi_utterance_seq"])
             if "action_event_seq" in load_meta:
                 self.action_event_seq = int(load_meta["action_event_seq"])
+            # The learning plane describes one timeline only. A loaded world
+            # starts a fresh presentation history rather than splicing timelines.
+            self.decision_history = []
+            self.last_engram_write = None
+            self.consolidation_events = []
             # Structural world replacement: advance timeline epoch and flag presentation sync
             self.timeline_epoch += 1
             self._pending_presentation_sync = True
@@ -499,6 +514,20 @@ class TerrariumSession:
             self.habitat.sleep_consolidation_due = False
             self.sleep_consolidation_count += 1
             self.last_sleep_consolidation_audit = self.memory_bank.sleep_consolidate()
+            audit = self.last_sleep_consolidation_audit or {}
+            # Presentation tick matches the decision record for this step
+            # (habitat.tick increments later in the same cognitive step).
+            self.consolidation_events.append({
+                "tick": self.habitat.tick + 1,
+                "sim_time": round(self.habitat.sim_clock, 2),
+                "consolidation_index": self.sleep_consolidation_count,
+                "merged_count": audit.get("merged_count", 0),
+                "consolidated_count": audit.get("consolidated_count", 0),
+                "pruned_count": audit.get("pruned_count", 0),
+                "remaining_count": audit.get("remaining_count", len(self.memory_bank)),
+            })
+            if len(self.consolidation_events) > 8:
+                self.consolidation_events.pop(0)
 
         self.habitat.tick += 1
         new_obs = self.habitat.get_observation(attended_target_id=outcome.executed_action.target_id)
@@ -547,6 +576,41 @@ class TerrariumSession:
         )
         if wrote_mem and engram:
             self.latest_written_engram_id = engram.id
+            out_delta = dict(engram.content.outcome_delta or {})
+            self.last_engram_write = {
+                "tick": self.habitat.tick,
+                "id": engram.id,
+                "cue": decode_perceptual_features(engram.content.perceptual_features),
+                "action_verb": engram.content.action_verb,
+                "target_id": engram.content.target_id,
+                "outcome_status": out_delta.get("status", ""),
+                "delta_hunger": round(out_delta.get("delta_hunger", 0.0), 3),
+                "delta_energy": round(out_delta.get("delta_energy", 0.0), 3),
+                "reward": round(out_delta.get("reward", 0.0), 2),
+                "salience": round(salience, 3),
+            }
+
+        # MVP-0.14 learning plane: record this decision (tick already advanced).
+        # The entry keeps the proposed brain selection even when validation
+        # clamps execution (e.g. EAT on a rock); the clamp surfaces through
+        # action_status. All learning-plane records for one cognitive step
+        # share this tick; internal engram timestamps stay pre-increment.
+        self.decision_history.append({
+            "tick": self.habitat.tick,
+            "selected_verb": action.verb.value,
+            "target_id": action.target_id,
+            "action_status": outcome.status.value,
+            "raw_verb_probs": {k: round(v, 4) for k, v in (telemetry or {}).get("raw_verb_probs", {}).items()},
+            "post_mask_verb_probs": {k: round(v, 4) for k, v in (telemetry or {}).get("post_mask_verb_probs", {}).items()},
+            "exploration_fired": bool((telemetry or {}).get("exploration_fired", False)),
+            "retrieved_memories": [
+                {"id": m.get("id"), "similarity": round(float(m.get("similarity", 0.0)), 3)}
+                for m in retrieved
+            ],
+            "memory_written": engram.id if (wrote_mem and engram) else None,
+        })
+        if len(self.decision_history) > 32:
+            self.decision_history.pop(0)
 
         # 8. Session Telemetry Logging (7-dimensional scientific audit record)
         if self.log_file:
@@ -815,5 +879,13 @@ class TerrariumSession:
                 is_sleeping=self.habitat.is_sleeping,
                 sleep_episodes=self.habitat.sleep_episode_count,
                 consolidations=self.sleep_consolidation_count,
+            ),
+            # Deep copies: a returned snapshot shares no mutable state with
+            # the session buffers, so in-process consumers cannot corrupt
+            # recorded telemetry.
+            learning_plane=LearningPlaneView(
+                decision_history=[copy.deepcopy(d) for d in self.decision_history],
+                last_engram_write=copy.deepcopy(self.last_engram_write) if self.last_engram_write else None,
+                consolidation_events=[copy.deepcopy(e) for e in self.consolidation_events],
             ),
         )

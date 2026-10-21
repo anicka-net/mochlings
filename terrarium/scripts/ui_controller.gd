@@ -3,6 +3,7 @@ extends Control
 signal command_requested(cmd: Dictionary)
 signal toggle_debug_requested()
 signal toggle_memory_requested()
+signal toggle_learning_requested()
 
 const SPEECH_TIMEOUT_SEC: float = 10.0
 
@@ -26,6 +27,7 @@ var is_science_mode: bool = false
 @onready var btn_reset: Button = $TopBar/HBox/BtnReset
 @onready var btn_debug: Button = $TopBar/HBox/BtnDebug
 @onready var btn_memory: Button = $TopBar/HBox/BtnMemory
+@onready var btn_learning: Button = $TopBar/HBox/BtnLearning
 @onready var btn_help: Button = $TopBar/HBox/BtnHelp
 
 @onready var lbl_status: Label = $TopBar/HBox/StatusLabel
@@ -50,6 +52,7 @@ func _ready() -> void:
 	btn_reset.pressed.connect(_on_reset_pressed)
 	btn_debug.pressed.connect(func(): toggle_debug_requested.emit())
 	btn_memory.pressed.connect(func(): toggle_memory_requested.emit())
+	btn_learning.pressed.connect(func(): toggle_learning_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
 
 	_style_toolbar()
@@ -120,7 +123,7 @@ func _style_toolbar() -> void:
 		bar.add_theme_stylebox_override("panel", strip)
 
 	for btn in [btn_play_pause, btn_step, btn_speed_1x, btn_speed_2x, btn_speed_4x,
-			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_help]:
+			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_learning, btn_help]:
 		if btn:
 			_style_strip_button(btn)
 
@@ -162,11 +165,13 @@ func _strip_box(bg: Color, border: Color) -> StyleBoxFlat:
 
 
 # Toggled buttons must reflect the real panel state, including when a mode is switched by key.
-func set_mode_states(science_active: bool, memory_active: bool) -> void:
+func set_mode_states(science_active: bool, memory_active: bool, learning_active: bool = false) -> void:
 	if btn_debug:
 		btn_debug.set_pressed_no_signal(science_active)
 	if btn_memory:
 		btn_memory.set_pressed_no_signal(memory_active)
+	if btn_learning:
+		btn_learning.set_pressed_no_signal(learning_active)
 
 
 # The talk bar is collapsed to a single control in player mode. It must read as a control, not as
