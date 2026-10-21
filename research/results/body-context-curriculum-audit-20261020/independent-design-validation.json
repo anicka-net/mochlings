@@ -1,0 +1,17 @@
+{
+  "symbolic_recipes": 12544,
+  "exact_factorial_coverage": true,
+  "complete_context_reconstruction": true,
+  "matched_old_target_hf_strata": true,
+  "actual_control_unique_rows": 2235,
+  "tamper_rejections": 3,
+  "proposal_sha256": "492697617f0c6a35f7b210ddc8aefe41c7aac0de484e6f5a69681c21437c2909",
+  "recipes_sha256": "395b8e05b3db62e81f2ecbd8c1acb52ad69c52d456f732a094ce210dd429b60d",
+  "model_calls": 0,
+  "training_steps": 0,
+  "source_sha256": {
+    "/home/anicka/playground/mochlings/research/results/body-context-curriculum-audit-20261020/policy_v2.py": "7a77c426e1b096161e2979fb2330806ca68cafeec9e76742efa1644f47bb8097",
+    "/home/anicka/playground/mochlings/research/results/body-context-curriculum-audit-20261020/check_design.py": "66d46afc1fb7fa4ae7aea26f120fa50409dec57ea7fa0132e1e0ae85692fa29f",
+    "/home/anicka/playground/mochlings/research/results/body-context-curriculum-audit-20261020/verify_design.py": "1a01701b334a64e6a5808739e498ce4f1f042eeaac0843451b8db59e216537f7"
+  }
+}

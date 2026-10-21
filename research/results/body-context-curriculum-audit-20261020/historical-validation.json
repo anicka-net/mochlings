@@ -1,0 +1,30 @@
+{
+  "source_revision": "758f33d",
+  "manifests": [
+    {
+      "study": "why-body-factorial-20261020",
+      "frozen_sources_match": true,
+      "input_files": 194,
+      "intentional_current_source_difference": [
+        "mochi/experiments/terrarium_self_history.py"
+      ]
+    },
+    {
+      "study": "why-drive-factorial-20261020",
+      "frozen_sources_match": true,
+      "input_files": 199,
+      "intentional_current_source_difference": [
+        "mochi/experiments/terrarium_self_history.py"
+      ]
+    },
+    {
+      "study": "body-context-curriculum-audit-20261020",
+      "frozen_sources_match": true,
+      "input_files": 172,
+      "intentional_current_source_difference": [
+        "mochi/experiments/terrarium_self_history.py"
+      ]
+    }
+  ],
+  "historical_rows_rewritten": false
+}

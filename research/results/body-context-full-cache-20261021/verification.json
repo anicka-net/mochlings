@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "arms": {
+    "control": {
+      "rows": 12544,
+      "tokens": 58368,
+      "parity_rows": 1300,
+      "parity_batches": 109,
+      "compressed_gradient_batches": 456,
+      "clean_load_replay_rows": 28,
+      "serialized_label_tamper_rejected": true
+    },
+    "candidate": {
+      "rows": 12544,
+      "tokens": 58368,
+      "parity_rows": 1300,
+      "parity_batches": 109,
+      "compressed_gradient_batches": 456,
+      "clean_load_replay_rows": 28,
+      "serialized_label_tamper_rejected": true
+    }
+  },
+  "all_frozen_identities_intact": true,
+  "model_inference_calls": 0,
+  "seconds": 4.154113101772964,
+  "receipt_sha256": "1a940bbb13ee8021c1dd25f96d324d92249d124ec93a1e75a767acccfcc021ee",
+  "verifier_sha256": "03686faa77f1277108aa55192490744a2e659806b949d19d974d6a1fbe139549"
+}

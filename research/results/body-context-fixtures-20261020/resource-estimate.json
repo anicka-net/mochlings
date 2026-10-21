@@ -1,0 +1,24 @@
+{
+  "status": "post-pilot arithmetic and saved-cache audit; no additional neural calls",
+  "full_tokens_per_arm": {
+    "control": 58368,
+    "candidate": 58368
+  },
+  "full_cache_tensor_bytes_per_arm": {
+    "control": 391532544,
+    "candidate": 391532544
+  },
+  "full_compressed_tensor_bytes_per_arm": {
+    "control": 68640768,
+    "candidate": 68640768
+  },
+  "observed_process_peak_rss_mib": 1259.453125,
+  "cache_only_linear_seconds": 1338.9414383769035,
+  "proposed_cache_only_ceiling_seconds": 2678,
+  "full_cache_or_fit_executed": false,
+  "python": "3.13.13",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.18.0",
+  "cpu": "x86_64",
+  "limitations": "Cache construction ceiling excludes full parity, replay, optimizer fit and evaluation. Timing extrapolation is approximate; full-set context-length mix differs. Exact tensor arithmetic excludes Python objects/allocator/model/checkpoint overhead. Both pilot arms have zero memory rows."
+}

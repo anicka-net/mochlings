@@ -1,0 +1,11 @@
+{
+  "protocol_sha256": "bdc388e9bc00eed31d504692b2657347195d0c9fd8f3faf90b79590953ce070e",
+  "files": {
+    "frames.json": "d5e0422f63c5960fc5e83e575c8d7b954d04afc3025a1c05a4344df9109bfb36",
+    "pilot-candidate.json": "fb9e1766eb82454d4975628888537fa5b71fb20800693d475e279e8bd22878a0",
+    "pilot-control.json": "36de14e5888045142f702c7b0c0ed2099195f94aa462d9f6c5c31ff1e1150196",
+    "selection.json": "27900a36a259fc4af270b7be3092d085cc4310834640c3c5fa7d3d5421afda98",
+    "candidate-rows.jsonl": "87f739c0a70bcd79d7d1659b6159b79a42b48085ebb4ed713489b8e0b44162ad",
+    "control-rows.jsonl": "55c8d6b558d04f3d583f6cd3a2090924680126485a0be9fb10a3567c9b9e968f"
+  }
+}
