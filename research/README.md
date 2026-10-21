@@ -18,9 +18,10 @@ Game development and scientific research overlap in Project Mochi, but they have
 
 ## 2. Current Scientific State
 
-Current repository consolidation (2026-10-20): PRs 11, 12 and 13 are merged,
-including research, CPU/Godot CI and day/night rest; see the
-[integration record](../docs/INTEGRATION-20261020.md).
+Current repository consolidation (2026-10-21) combines the recorded research
+with the reviewed learning-plane backend and Godot inspector; see the
+[integration record](../docs/INTEGRATION-20261021.md). Research experiments are
+paused while the next-week playable demo is discussed and prepared.
 
 Recent caretaker-language research:
 
