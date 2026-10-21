@@ -225,12 +225,12 @@ func _decision_card(d: Dictionary) -> Control:
 	title.text = _decision_summary(d)
 	title.add_theme_font_size_override("font_size", 12)
 	title.add_theme_color_override("font_color", TEXT_MAIN)
-	title.clip_text = true
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(title)
 
 	var raw_probs := _dict_of(d.get("raw_verb_probs", {}))
 	var post_probs := _dict_of(d.get("post_mask_verb_probs", {}))
-	for verb in VERBS:
+	for verb in _verb_keys(raw_probs, post_probs):
 		col.add_child(_verb_row(str(verb), _float_of(raw_probs.get(verb, 0.0)), _float_of(post_probs.get(verb, 0.0))))
 	_rendered_cards += 1
 	return card
@@ -256,6 +256,22 @@ func _verb_row(verb: String, raw: float, post: float) -> Control:
 	post_bar.custom_minimum_size = Vector2(clampf(post, 0.0, 1.0) * BAR_MAX_PX, 6)
 	row.add_child(post_bar)
 	return row
+
+
+# The backend vocabulary can change (debug_overlay falls back to five verbs
+# only when keys are missing); rows follow whatever the telemetry supplies.
+func _verb_keys(raw: Dictionary, post: Dictionary) -> Array:
+	var keys: Array = []
+	for verb in raw.keys():
+		if not keys.has(verb):
+			keys.append(verb)
+	for verb in post.keys():
+		if not keys.has(verb):
+			keys.append(verb)
+	if keys.is_empty():
+		return VERBS
+	keys.sort()
+	return keys
 
 
 func _engram_summary(w: Dictionary) -> String:
@@ -289,7 +305,7 @@ func _engram_card(text: String) -> Control:
 	lbl.text = text
 	lbl.add_theme_font_size_override("font_size", 12)
 	lbl.add_theme_color_override("font_color", TEXT_MAIN)
-	lbl.clip_text = true
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(lbl)
 	_rendered_cards += 1
 	return card
@@ -332,8 +348,11 @@ func _consolidation_card(text: String) -> Control:
 # A trace with no spread is honest boring data: caption it, never story it.
 func _is_flat_trace(d: Dictionary) -> bool:
 	var probs := _dict_of(d.get("post_mask_verb_probs", {}))
+	var verb_list: Array = probs.keys()
+	if verb_list.is_empty():
+		verb_list = VERBS
 	var values: Array = []
-	for verb in VERBS:
+	for verb in verb_list:
 		values.append(_float_of(probs.get(verb, 0.0)))
 	if values.is_empty():
 		return false
