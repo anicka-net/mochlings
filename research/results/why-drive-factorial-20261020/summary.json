@@ -1,0 +1,96 @@
+{
+  "starting": {
+    "total": 23,
+    "correct": {
+      "NNN": 19,
+      "SSN": 20,
+      "NNS": 22,
+      "SSS": 23,
+      "SNN": 19,
+      "NSN": 21,
+      "SNS": 23,
+      "NSS": 22
+    },
+    "paired_to_NN": {
+      "NNN": {
+        "rescues": 0,
+        "harms": 0
+      },
+      "SSN": {
+        "rescues": 2,
+        "harms": 1
+      },
+      "NNS": {
+        "rescues": 3,
+        "harms": 0
+      },
+      "SSS": {
+        "rescues": 4,
+        "harms": 0
+      },
+      "SNN": {
+        "rescues": 1,
+        "harms": 1
+      },
+      "NSN": {
+        "rescues": 2,
+        "harms": 0
+      },
+      "SNS": {
+        "rescues": 4,
+        "harms": 0
+      },
+      "NSS": {
+        "rescues": 3,
+        "harms": 0
+      }
+    }
+  },
+  "coverage": {
+    "total": 23,
+    "correct": {
+      "NNN": 19,
+      "SSN": 19,
+      "NNS": 22,
+      "SSS": 23,
+      "SNN": 18,
+      "NSN": 21,
+      "SNS": 23,
+      "NSS": 22
+    },
+    "paired_to_NN": {
+      "NNN": {
+        "rescues": 0,
+        "harms": 0
+      },
+      "SSN": {
+        "rescues": 2,
+        "harms": 2
+      },
+      "NNS": {
+        "rescues": 3,
+        "harms": 0
+      },
+      "SSS": {
+        "rescues": 4,
+        "harms": 0
+      },
+      "SNN": {
+        "rescues": 1,
+        "harms": 2
+      },
+      "NSN": {
+        "rescues": 2,
+        "harms": 0
+      },
+      "SNS": {
+        "rescues": 4,
+        "harms": 0
+      },
+      "NSS": {
+        "rescues": 3,
+        "harms": 0
+      }
+    }
+  }
+}

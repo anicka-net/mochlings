@@ -1,0 +1,10 @@
+{
+  "status": "post-inventory proposal; not a scoring or runtime change",
+  "reference_case_provenance": "Assistant-authored, not human-reviewed",
+  "reference_cases": 16,
+  "retained_source_why_labels": 2235,
+  "source_records_sha256": "103145b2be3853057e05795d163070874d221034d816f6dbd051796115b8d07c",
+  "policy_source_sha256": "7a77c426e1b096161e2979fb2330806ca68cafeec9e76742efa1644f47bb8097",
+  "model_calls": 0,
+  "training_steps": 0
+}

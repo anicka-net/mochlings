@@ -1,0 +1,101 @@
+{
+  "status": "symbolic design preflight, not physical training data or model evaluation",
+  "warm_recipes": 12288,
+  "cold_recipes": 256,
+  "unique_symbolic_inputs": 12544,
+  "alignment_counts": {
+    "supported": 4096,
+    "unsupported": 4096,
+    "unrecognized": 4096,
+    "missing": 256
+  },
+  "max_context_tokens": 87,
+  "complete_immediate_antecedents": 12288,
+  "matched_control_target_hf_marginals": true,
+  "control_unique_source_rows": 2235,
+  "target_hf_counts": [
+    {
+      "target": "Because I am curious.",
+      "hungry": false,
+      "sleepy": false,
+      "rows": 512
+    },
+    {
+      "target": "Because I am hungry.",
+      "hungry": true,
+      "sleepy": false,
+      "rows": 768
+    },
+    {
+      "target": "Because I am hungry.",
+      "hungry": true,
+      "sleepy": true,
+      "rows": 512
+    },
+    {
+      "target": "Because I am sleepy.",
+      "hungry": false,
+      "sleepy": true,
+      "rows": 768
+    },
+    {
+      "target": "Because I am sleepy.",
+      "hungry": true,
+      "sleepy": true,
+      "rows": 512
+    },
+    {
+      "target": "I am not hungry.",
+      "hungry": false,
+      "sleepy": false,
+      "rows": 256
+    },
+    {
+      "target": "I am not hungry.",
+      "hungry": false,
+      "sleepy": true,
+      "rows": 256
+    },
+    {
+      "target": "I am not sleepy.",
+      "hungry": false,
+      "sleepy": false,
+      "rows": 256
+    },
+    {
+      "target": "I am not sleepy.",
+      "hungry": true,
+      "sleepy": false,
+      "rows": 256
+    },
+    {
+      "target": "Why what?",
+      "hungry": false,
+      "sleepy": false,
+      "rows": 2112
+    },
+    {
+      "target": "Why what?",
+      "hungry": false,
+      "sleepy": true,
+      "rows": 2112
+    },
+    {
+      "target": "Why what?",
+      "hungry": true,
+      "sleepy": false,
+      "rows": 2112
+    },
+    {
+      "target": "Why what?",
+      "hungry": true,
+      "sleepy": true,
+      "rows": 2112
+    }
+  ],
+  "recipe_sha256": "395b8e05b3db62e81f2ecbd8c1acb52ad69c52d456f732a094ce210dd429b60d",
+  "proposal_sha256": "492697617f0c6a35f7b210ddc8aefe41c7aac0de484e6f5a69681c21437c2909",
+  "model_calls": 0,
+  "training_steps": 0,
+  "physical_fixtures_generated": 0
+}

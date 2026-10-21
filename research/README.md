@@ -18,12 +18,25 @@ Game development and scientific research overlap in Project Mochi, but they have
 
 ## 2. Current Scientific State
 
-Current repository consolidation (2026-10-19): PR 8 and the painted visual history
-are merged into canonical main; see the
-[consolidation record](../docs/INTEGRATION-20261019.md).
+Current repository consolidation (2026-10-21) combines the recorded research
+with the reviewed learning-plane backend and Godot inspector; see the
+[integration record](../docs/INTEGRATION-20261021.md). Research experiments are
+paused while the next-week playable demo is discussed and prepared.
 
 Recent caretaker-language research:
 
+- [Body/context curriculum specification and source audit](results/body-context-curriculum-audit-20261020/REPORT.md):
+  18,011 consumed rows audited; no inconsistent/unrecognized-reply Why training
+  examples. Fixed stale prefix-length metadata and checked a 12,544-recipe symbolic
+  design, with all 2,235 old Why labels retained and no model calls or fitting.
+- [Why physiological drive groups and transcript](results/why-drive-factorial-20261020/REPORT.md):
+  energy/curiosity replacement rescues two errors without harms, while hunger/fatigue
+  replacement alone introduces harms. Source hunger/fatigue plus source transcript
+  gives 23/23 both heads with new energy/curiosity retained; 736 audited calls, no promotion.
+- [Why body / other-observation / transcript factorial](results/why-body-factorial-20261020/REPORT.md):
+  body-only replacement reproduces prior whole-observation reply effects, including
+  harms; source body plus source transcript gives 23/23 for both heads. Conditional
+  input diagnosis on consumed cases, with 736 audited calls and no promotion.
 - [Description specificity](results/description-specificity-20261019/REPORT.md):
   one fixed source question recovers all 16 consumed descriptions for both heads.
 - [Familiar-question full exchanges](results/familiar-exchanges-20261019/REPORT.md):
@@ -63,7 +76,7 @@ As of milestone **MVP-0.7b**, the project has established the following empirica
 
 ## 3. Research Directory Index
 
-- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 80 experiment reports, early milestones, integrity repairs, and visual integration.
+- **[Attempts and Lessons](../docs/PROJECT_HISTORY.md):** Chronological synthesis of all 91 experiment reports and preparation audits, early milestones, integrity repairs, and visual integration.
 
 - **Methodology & Invariants:** [`methodology.md`](methodology.md) — Trust boundaries, baseline discipline, split rules, and claim categories.
 - **Living Claim Ledger:** [`claims.md`](claims.md) — Current empirical claims, evidence status, and falsification criteria.

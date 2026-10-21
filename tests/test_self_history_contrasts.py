@@ -29,6 +29,21 @@ def test_paired_prefix_segmentation_current_words_and_cap():
     with pytest.raises(ValueError):at_prefix(brain,ep,1,[],current)
 
 
+@pytest.mark.parametrize('max_tokens', [40, 128])
+def test_prefix_history_annotation_counts_retained_tokens(max_tokens):
+    tokenizer=Tokenizer()
+    brain=SimpleNamespace(tokenizer=tokenizer,context=SimpleNamespace(max_tokens=max_tokens))
+    ep={'seed':9,'family':'body','turns':[turn()]}
+    current={**turn(),'question':'Hi!','target':'Hi!','kind':'greeting'}
+    row=at_prefix(brain,ep,1,['Wrong.'],current)
+    expected=tokenizer.encode('Caretaker: How are you?\nMochi: Wrong.\nCaretaker: Hi!\nMochi:')[-max_tokens:]
+    prompt=tokenizer.encode('Caretaker: Hi!\nMochi:')
+    assert row['text_ids']==expected
+    assert row['history_tokens']==len(expected)-len(prompt)>0
+    cold=at_prefix(brain,ep,0,[],current)
+    assert cold['text_ids']==prompt and cold['history_tokens']==0
+
+
 def test_reasons_require_correct_antecedent_and_use_asked_drive():
     current=turn(hunger=.1,fatigue=.9)
     assert targets(current,None,True)['why']=='Why what?'
