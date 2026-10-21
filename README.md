@@ -9,7 +9,8 @@ A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996)
 
 The painted habitat, profile creature rig, follow camera, and opt-in science panels
 are integrated with the caretaker dialogue work. See the
-[consolidation record](docs/INTEGRATION-20261019.md) and
+[latest consolidation record](docs/INTEGRATION-20261021.md),
+[next-week demo proposal](docs/DEMO-NEXT-WEEK.md), and
 [terrarium controls](docs/playable_terrarium.md).
 
 ## Scientific Research Portal
