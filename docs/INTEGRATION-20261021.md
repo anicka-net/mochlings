@@ -95,3 +95,14 @@ consolidation. The separate `mochlings-agy-care-diagnostic` worktree's unexplain
 The next workstream is a playable demo: clarify audience/platform/day, run the
 first short human playtest and prioritize launch reliability, readable interaction
 feedback and a coherent care/memory loop. See the proposal for acceptance checks.
+
+## Late-arriving review repair
+
+A final fetch after the PR14 merge found `c93aa80` on the old PR16 source branch.
+It fixes two valid Copilot findings not incorporated by the already-closed PR16:
+the hardcoded verb list omitted PUSH and could show a false flat-trace caption;
+long decision/engram text was clipped. The initial local review missed these.
+Both failures were executed against the old code, then passed against the
+imported fix. A rendered long-text regression was added. The small follow-up
+integration is documented in [the fix log](PR16-FIXES-20261021.md), with its own
+final-head CI gate; retain the earlier review/results above as historical facts.
