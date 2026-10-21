@@ -76,6 +76,7 @@ infrastructure — no parallel or competing test system:
 | `tests/terrarium/test_conversation_ui_integration.py` | Headless conversation UI validator (`conversation_feedback_validator.gd`) |
 | `tests/terrarium/test_visual_epistemic_integrity.py` | Pointer/protocol integrity against a real session (no privileged-leak presentation, timeline epochs, presentation sync) |
 | `tests/terrarium/test_visual_harness.py` | Full visual harness: real Godot GL rendering under Xvfb against the live headless backend, deterministic screenshots + manifest |
+| `tests/terrarium/test_learning_plane_ui.py` | Headless learning-plane panel validator (`learning_plane_panel_tests.gd`) plus panel static and scene-wiring contracts |
 
 These tests already guard themselves with `shutil.which("godot")` /
 `shutil.which("Xvfb")` skips; in this job the binaries are present, so they

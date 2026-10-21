@@ -1,0 +1,79 @@
+"""Tests for the F3 learning plane panel (MVP-0.14 slice 2)."""
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PANEL_SCRIPT = REPO_ROOT / "terrarium" / "scripts" / "learning_plane_panel.gd"
+VALIDATOR_SCRIPT = REPO_ROOT / "terrarium" / "scripts" / "learning_plane_panel_tests.gd"
+SCENE_FILE = REPO_ROOT / "terrarium" / "scenes" / "main.tscn"
+MAIN_GD = REPO_ROOT / "terrarium" / "scripts" / "main.gd"
+UI_GD = REPO_ROOT / "terrarium" / "scripts" / "ui_controller.gd"
+
+# The panel is presentation-only: it must not name privileged simulator
+# semantics, command channels, or sequence plumbing.
+FORBIDDEN_SUBSTRINGS = (
+    "is_edible",
+    "nutrition",
+    "EntityType",
+    "send_command",
+    "command_requested",
+    "player_seq",
+    "valid_verb_mask",
+)
+
+
+def test_learning_plane_panel_static_contracts():
+    """The panel keeps the read-only, no-privileged-labels contract."""
+    text = PANEL_SCRIPT.read_text(encoding="utf-8")
+    for forbidden in FORBIDDEN_SUBSTRINGS:
+        assert forbidden not in text, f"forbidden substring in panel: {forbidden}"
+    assert "learning_plane" in text, "panel must consume the learning_plane view"
+    assert "KEY_F3" in text, "panel must be gated behind F3"
+
+
+def test_learning_plane_panel_scene_wiring():
+    """Scene and orchestrator wire the panel as a hidden F3 overlay."""
+    scene = SCENE_FILE.read_text(encoding="utf-8")
+    assert "[node name=\"LearningPlanePanel\"" in scene
+    assert "[node name=\"BtnLearning\"" in scene
+    assert "Learning (F3)" in scene
+    assert "path=\"res://scripts/learning_plane_panel.gd\"" in scene
+    panel_block = scene[scene.find("[node name=\"LearningPlanePanel\""):]
+    assert "visible = false" in panel_block[:400], "panel must start hidden"
+    assert "script = ExtResource(\"8_lp\")" in panel_block[:400]
+
+    main_gd = MAIN_GD.read_text(encoding="utf-8")
+    assert "update_learning_plane" in main_gd
+    assert "toggle_learning_requested" in main_gd
+
+    ui_gd = UI_GD.read_text(encoding="utf-8")
+    assert "toggle_learning_requested" in ui_gd
+    assert "BtnLearning" in ui_gd
+
+
+def test_learning_plane_panel_headless_validator(tmp_path):
+    """The headless SceneTree validator passes under godot --headless."""
+    godot = shutil.which("godot")
+    if not godot:
+        pytest.skip("godot executable not found on PATH")
+    assert VALIDATOR_SCRIPT.exists()
+    project = tmp_path / "terrarium"
+    shutil.copytree(REPO_ROOT / "terrarium", project,
+                    ignore=shutil.ignore_patterns(".godot", "saves"))
+    env = dict(os.environ,
+               XDG_DATA_HOME=str(tmp_path / "data"),
+               XDG_CONFIG_HOME=str(tmp_path / "config"),
+               XDG_CACHE_HOME=str(tmp_path / "cache"))
+    result = subprocess.run(
+        [godot, "--headless", "--path", str(project), "-s",
+         "res://scripts/learning_plane_panel_tests.gd"],
+        env=env, capture_output=True, text=True, timeout=60)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "[FAIL]" not in output, output
+    assert "[ALL PASS]" in output, output

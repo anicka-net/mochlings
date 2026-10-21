@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://mochiterrarium01"]
+[gd_scene load_steps=9 format=3 uid="uid://mochiterrarium01"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/network_client.gd" id="2_net"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui_controller.gd" id="5_ui"]
 [ext_resource type="Script" path="res://scripts/debug_overlay.gd" id="6_dbg"]
 [ext_resource type="Script" path="res://scripts/memory_viewer.gd" id="7_mem"]
+[ext_resource type="Script" path="res://scripts/learning_plane_panel.gd" id="8_lp"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -137,6 +138,12 @@ toggle_mode = true
 theme_override_font_sizes/font_size = 12
 text = "Memories (F2)"
 
+[node name="BtnLearning" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "Learning (F3)"
+
 [node name="BtnHelp" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
@@ -193,7 +200,8 @@ text = "[b]Caretaker Hand & Habitat:[/b]
 • [b]Z[/b]: Toggle overview / follow camera
 • [b]F1[/b]: Toggle Real-Time Science & Neural Telemetry
 • [b]F2[/b]: Toggle Episodic Engram Memory Card Viewer
-• [b]F3[/b]: Toggle Input & Sequence Debug Telemetry
+• [b]F3[/b]: Toggle Learning Plane Decision Timeline (developer telemetry)
+• [b]F4[/b]: Toggle Input & Sequence Debug Telemetry
 • [b]Ctrl+S / Ctrl+L[/b]: Save / Load session
 • [b]Ctrl+R[/b]: Reset terrarium deterministically"
 
@@ -370,3 +378,12 @@ size_flags_vertical = 3
 [node name="CardsContainer" type="VBoxContainer" parent="MemoryViewer/VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="LearningPlanePanel" type="PanelContainer" parent="."]
+z_index = 2
+visible = false
+offset_left = 16.0
+offset_top = 336.0
+offset_right = 560.0
+offset_bottom = 716.0
+script = ExtResource("8_lp")
