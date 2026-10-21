@@ -3,8 +3,8 @@ extends SceneTree
 # Headless validator for the F3 learning plane panel (MVP-0.14 slice 2).
 # Run with: godot --headless --path terrarium -s res://scripts/learning_plane_panel_tests.gd
 # Covers: legacy v1.3 tolerance, decision summaries and engram text,
-# consolidation cards, lazy hidden rendering, flat-trace honesty, and
-# identical-payload no-rebuild behaviour.
+# consolidation cards, lazy hidden rendering, flat-trace honesty,
+# identical-payload no-rebuild behaviour, and dynamic verb-set rendering.
 
 func _init() -> void:
 	print("====================================================================")
@@ -182,6 +182,80 @@ func _init() -> void:
 		return
 	print("  [PASS] (f) NO REBUILD: identical payloads leave the cards untouched.")
 	panel_f.queue_free()
+	await process_frame
+
+	# (g) DYNAMIC VERB SET: rows follow the telemetry, not a hardcoded list.
+	print("[RUN] (g) DYNAMIC VERB SET...")
+	var panel_g = load("res://scripts/learning_plane_panel.gd").new()
+	panel_g.is_visible_plane = true
+	root.add_child(panel_g)
+	await process_frame
+	var push_entry := {
+		"tick": 7,
+		"selected_verb": "push",
+		"target_id": "blue_block",
+		"action_status": "success",
+		"raw_verb_probs": {"look": 0.02, "approach": 0.02, "retreat": 0.02, "eat": 0.02, "wait": 0.02, "push": 0.90},
+		"post_mask_verb_probs": {"look": 0.02, "approach": 0.02, "retreat": 0.02, "eat": 0.02, "wait": 0.02, "push": 0.90},
+		"exploration_fired": false,
+		"retrieved_memories": [],
+		"memory_written": null,
+	}
+	panel_g.update_learning_plane({
+		"tick": 7,
+		"protocol_version": "1.4",
+		"learning_plane": {
+			"decision_history": [push_entry],
+			"last_engram_write": null,
+			"consolidation_events": [],
+		},
+	})
+	if panel_g.decision_text(0).find("PUSH blue_block") == -1:
+		_fail("(g) proposed push verb missing from summary: " + panel_g.decision_text(0))
+		return
+	if panel_g.plane_note_text().find("Flat") != -1:
+		_fail("(g) a push-dominated trace must not show the flat caption")
+		return
+	var card_g = panel_g.get_node("VBox/Scroll/CardsContainer").get_child(0)
+	var col_g = card_g.get_child(0)
+	if col_g.get_child_count() != 7:
+		_fail("(g) expected title plus 6 verb rows, got %d children" % col_g.get_child_count())
+		return
+	var has_push_row := false
+	for child in col_g.get_children():
+		if child.get_child_count() > 0 and child.get_child(0).text == "push":
+			has_push_row = true
+	if not has_push_row:
+		_fail("(g) no rendered row for the push verb")
+		return
+	print("  [PASS] (g) DYNAMIC VERB SET: telemetry vocabulary rendered in full.")
+	panel_g.queue_free()
+	await process_frame
+
+	# (h) LONG TELEMETRY: trailing fields remain readable inside the fixed panel.
+	print("[RUN] (h) LONG TELEMETRY...")
+	var panel_h = load("res://scripts/learning_plane_panel.gd").new()
+	panel_h.is_visible_plane = true
+	panel_h.size = Vector2(544, 380)
+	root.add_child(panel_h)
+	var state_h := _decision_payload()
+	state_h["learning_plane"]["decision_history"][0]["target_id"] = "spawned_blue_block_1234567890".repeat(3)
+	state_h["learning_plane"]["last_engram_write"]["cue"] = "blue star with a green stripe ".repeat(8)
+	panel_h.update_learning_plane(state_h)
+	for _frame in range(4):
+		await process_frame
+	var cards_h = panel_h.get_node("VBox/Scroll/CardsContainer")
+	var title_h = cards_h.get_child(0).get_child(0).get_child(0)
+	var engram_h = cards_h.get_child(2).get_child(0)
+	for label in [title_h, engram_h]:
+		if label.clip_text or label.autowrap_mode != TextServer.AUTOWRAP_WORD_SMART or label.get_line_count() <= 1:
+			_fail("(h) long decision/engram fields must wrap into readable lines")
+			return
+	if panel_h.size.x > 544.0 or panel_h.size.y > 380.0:
+		_fail("(h) wrapped telemetry expanded the fixed panel")
+		return
+	print("  [PASS] (h) LONG TELEMETRY: decision and engram metadata wrap inside fixed panel.")
+	panel_h.queue_free()
 	await process_frame
 
 	print("====================================================================")
