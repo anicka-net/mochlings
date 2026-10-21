@@ -7,7 +7,7 @@ import json
 from typing import Any, Dict, List, Optional, Union
 
 
-PROTOCOL_VERSION = "1.3"
+PROTOCOL_VERSION = "1.4"
 
 
 def decode_perceptual_features(features: Any) -> str:
@@ -152,6 +152,18 @@ class DayCycleView:
 
 
 @dataclass
+class LearningPlaneView:
+    """Read-only learning telemetry: what the brain and memory actually did."""
+
+    decision_history: List[Dict[str, Any]] = field(default_factory=list)
+    last_engram_write: Optional[Dict[str, Any]] = None
+    consolidation_events: List[Dict[str, Any]] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
 class WorldState:
     """Complete synchronized state emitted by the backend simulation."""
 
@@ -175,6 +187,7 @@ class WorldState:
     timeline_epoch: int = 1
     presentation_sync: bool = False
     day_cycle: Optional[DayCycleView] = None
+    learning_plane: Optional[LearningPlaneView] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -206,6 +219,7 @@ class WorldState:
             timeline_epoch=int(data.get("timeline_epoch", 1)),
             presentation_sync=bool(data.get("presentation_sync", False)),
             day_cycle=DayCycleView(**data["day_cycle"]) if data.get("day_cycle") else None,
+            learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
         )
 
 

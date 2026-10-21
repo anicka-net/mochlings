@@ -277,7 +277,7 @@ func toggle_input_telemetry() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F3:
+		if event.keycode == KEY_F4:
 			toggle_input_telemetry()
 			return
 		elif event.keycode == KEY_Z:
@@ -653,7 +653,7 @@ func _update_debug_hud() -> void:
 	var drag_text := held_entity_id if (is_dragging and held_entity_id != "") else "none"
 	var touch_text := "ON" if is_caretaker_touching else "OFF"
 	var point_text := pointed_entity_id if (pointed_entity_id != "" and pointed_entity_id != "<null>") else "none"
-	input_telemetry_label.text = "Local: (%.2f, %.2f)m | Backend: (%.2f, %.2f)m | Seq: sent=%d ack=%d | Drag: %s | Touch: %s | CamScroll: %.1fpx [F3 toggle]" % [
+	input_telemetry_label.text = "Local: (%.2f, %.2f)m | Backend: (%.2f, %.2f)m | Seq: sent=%d ack=%d | Drag: %s | Touch: %s | CamScroll: %.1fpx [F4 toggle]" % [
 		caretaker_cursor.x, caretaker_cursor.y,
 		backend_hand_pos.x, backend_hand_pos.y,
 		last_sent_player_seq, last_confirmed_player_seq,

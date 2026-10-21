@@ -183,6 +183,8 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
 - **Speed Buttons (1x, 2x, 4x):** Adjust simulation tick frequency.
 - **F1:** Toggle **Real-Time Science & Neural Telemetry Overlay**.
 - **F2:** Toggle **Episodic Engram Memory Card Viewer**.
+- **F3:** Toggle **Learning Plane Decision Timeline** (developer telemetry).
+- **F4:** Toggle **Input & Sequence Debug Telemetry**.
 - **Ctrl+S:** Save terrarium state to `saves/terrarium_manual.json`.
 - **Ctrl+L:** Load terrarium state from `saves/terrarium_manual.json`.
 - **Ctrl+R:** Deterministically reset the terrarium with the current seed.
@@ -213,6 +215,23 @@ Displays the contents of the Mochling's `EngramMemoryBank`:
   - Executed action (`LOOK`, `APPROACH`, `RETREAT`, `EAT`, `WAIT`).
   - Observed consequence ($\Delta\text{hunger}$, $\Delta\text{energy}$, outcome status).
   - Salience score and lifetime retrieval count.
+
+### F3 Learning Plane Panel
+
+Developer-facing decision timeline rendering the protocol v1.4
+`learning_plane` view strictly read-only:
+
+- Per-decision cards: the proposed verb and target (kept even when the
+  validator rejected the action), humanized action status, raw vs
+  post-mask verb probability bars, exploration flag, retrieved memory
+  count, and any engram written that tick.
+- The latest episodic engram write with its deltas, reward, and
+  salience, plus night sleep consolidation audit counters.
+- A legacy-server hint when the payload predates protocol v1.4, and an
+  honest flat-trace caption when the probability trace carries no
+  signal.
+- Gated behind F3 and the Learning toolbar toggle; a blind evaluator
+  playing without the panel sees exactly the unmodified game.
 
 ---
 
