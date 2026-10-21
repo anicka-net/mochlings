@@ -452,7 +452,9 @@ commands, receipts and the bounded cache's scope. The experimental cutoff and
 
 | [90. body-context-fixtures-20261020](../research/results/body-context-fixtures-20261020/REPORT.md) | Instantiate the balanced recipes as physical observations and test cache fidelity/cost before a fit. | 128 deterministic initial conditions; 12,544 distinct numerical/context curriculum inputs plus matched source repeats; all frames/rows reconstructed and recounted. A 112-row pilot per arm passes all live/cache loss and calibrator-gradient checks, exact full-vocabulary compression and bitwise clean-load replay. 41.60 s total, zero weight updates/free generation. | Plain seed resets were sensory-identical; explicitly seed-randomized observable appearances before construction. Full two-arm cache cost extrapolates to 22.32 min, proposed ceiling 44.63 min. Preparation only; authored mistakes, two appearances and empty pilot memories limit scope. Next freeze a bounded full-cache protocol before a separately reviewed matched fit; all behavioral gates remain. |
 
-The later studies and preparation audits above add ten reports to the original 80-report cutoff.
+| [91. body-context-full-cache-20261021](../research/results/body-context-full-cache-20261021/REPORT.md) | Scale the verified CPU preparation to all physical curriculum/repetition rows under frozen resource ceilings. | 25,088 rows/116,736 response-EOS positions cached and compressed; 1,300 rows per arm pass live/cache parity, every position receives full-vocabulary compression/gradient checks, 28 rows per arm replay bitwise after clean loading. All saved labels/offsets/hashes independently verified. 15.14 min construction, 18.39 min total, 2.17 GiB peak; parameters unchanged. | Preparation gate passed, no fit or generated behavior. Clarification is 67.35% of matched targets, so later fitting needs supported-reason retention and false-clarification checks. Next concrete matched parent/repetition/curriculum fit proposal using only the existing small calibrator; preserve all primary/fresh-exchange gates. |
+
+The later studies and preparation audits above add eleven reports to the original 80-report cutoff.
 They retain the existing research heads and model/default selection. The 94000
 physical-seed bank is now consumed; 86000/87000 remain unscored and 22000 hash-only.
 No new language-normalization or history-filter runtime is accepted. The strongest
@@ -474,6 +476,9 @@ recipe checks do not establish physical dataset readiness or behavioral progress
 The tenth instantiates and verifies physical fixtures and passes a small CPU cache
 pilot. It establishes preparation fidelity/cost for the selected rows; no full
 cache, fit or new generated behavior was measured.
+The eleventh completes full two-arm cache preparation and numerical checks within
+the measured resource ceilings. It establishes a reproducible fit input, with
+clarification imbalance documented; fitting and generated behavior remain untested.
 
 ## 8. Keeping this history useful
 

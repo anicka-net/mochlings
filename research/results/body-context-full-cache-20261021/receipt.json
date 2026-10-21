@@ -1,0 +1,1602 @@
+{
+  "status": "passed",
+  "protocol_sha256": "8669742c3b05c884a6063b15c226f4a432857a90b3a9d391170481a809e27b27",
+  "preflight": {
+    "control": {
+      "live_loss": 0.0021854571532458067,
+      "cached_loss": 0.0021854513324797153,
+      "gradient_tensor_count": 2,
+      "loss_and_gradients_match": true,
+      "broken_cache_rejected": true
+    },
+    "candidate": {
+      "live_loss": 1.5945099592208862,
+      "cached_loss": 1.5945099592208862,
+      "gradient_tensor_count": 2,
+      "loss_and_gradients_match": true,
+      "broken_cache_rejected": true
+    }
+  },
+  "arms": {
+    "control": {
+      "rows": 12544,
+      "tokens": 58368,
+      "cache_seconds": 512.1837365264073,
+      "parity_batches": [
+        {
+          "offset": 0,
+          "live_loss": 0.0016576212365180254,
+          "cached_loss": 0.0016576211201027036,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 24,
+          "live_loss": 0.006144780665636063,
+          "cached_loss": 0.006144778337329626,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 36,
+          "live_loss": 0.005468741524964571,
+          "cached_loss": 0.005468741990625858,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 96,
+          "live_loss": 0.01434407290071249,
+          "cached_loss": 0.014344057068228722,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 240,
+          "live_loss": 0.007806767709553242,
+          "cached_loss": 0.007806763984262943,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 348,
+          "live_loss": 0.0011562983272597194,
+          "cached_loss": 0.0011562983272597194,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 456,
+          "live_loss": 0.02418777346611023,
+          "cached_loss": 0.024187754839658737,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 468,
+          "live_loss": 0.004056429956108332,
+          "cached_loss": 0.00405643368139863,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 504,
+          "live_loss": 0.012251956388354301,
+          "cached_loss": 0.012251953594386578,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 528,
+          "live_loss": 0.0010001134360209107,
+          "cached_loss": 0.001000113203190267,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 588,
+          "live_loss": 0.01525453943759203,
+          "cached_loss": 0.015254534780979156,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 708,
+          "live_loss": 0.0011385701363906264,
+          "cached_loss": 0.0011385680409148335,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 804,
+          "live_loss": 0.002409613225609064,
+          "cached_loss": 0.002409611362963915,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 888,
+          "live_loss": 0.0008606160408817232,
+          "cached_loss": 0.0008606160408817232,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1104,
+          "live_loss": 0.0007390982354991138,
+          "cached_loss": 0.0007391003891825676,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1284,
+          "live_loss": 0.007804271299391985,
+          "cached_loss": 0.007804288063198328,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1584,
+          "live_loss": 0.0011790047865360975,
+          "cached_loss": 0.0011790047865360975,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1668,
+          "live_loss": 0.006026311777532101,
+          "cached_loss": 0.006026311777532101,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1740,
+          "live_loss": 0.013515083119273186,
+          "cached_loss": 0.01351511012762785,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1836,
+          "live_loss": 0.008410981856286526,
+          "cached_loss": 0.008410979993641376,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2364,
+          "live_loss": 0.0014879629015922546,
+          "cached_loss": 0.0014879610389471054,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2508,
+          "live_loss": 0.025505637750029564,
+          "cached_loss": 0.025505635887384415,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2604,
+          "live_loss": 0.0007743038004264235,
+          "cached_loss": 0.0007743038586340845,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2736,
+          "live_loss": 0.004698340781033039,
+          "cached_loss": 0.004698340781033039,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2868,
+          "live_loss": 0.0006925001507624984,
+          "cached_loss": 0.0006925001507624984,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2904,
+          "live_loss": 0.016902482137084007,
+          "cached_loss": 0.01690247841179371,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3048,
+          "live_loss": 0.000948391854763031,
+          "cached_loss": 0.000948391854763031,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3252,
+          "live_loss": 0.003177841892465949,
+          "cached_loss": 0.003177845850586891,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3384,
+          "live_loss": 0.004452232271432877,
+          "cached_loss": 0.004452225286513567,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3828,
+          "live_loss": 0.020913565531373024,
+          "cached_loss": 0.02091350220143795,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3936,
+          "live_loss": 0.021517036482691765,
+          "cached_loss": 0.021517006680369377,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3984,
+          "live_loss": 0.0007227721507661045,
+          "cached_loss": 0.0007227721507661045,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4104,
+          "live_loss": 0.0006680947844870389,
+          "cached_loss": 0.0006680948426946998,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4212,
+          "live_loss": 0.09312297403812408,
+          "cached_loss": 0.09312297403812408,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4440,
+          "live_loss": 0.0008999375277198851,
+          "cached_loss": 0.0008999396814033389,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4704,
+          "live_loss": 0.003080260707065463,
+          "cached_loss": 0.003080258844420314,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4752,
+          "live_loss": 0.08556225150823593,
+          "cached_loss": 0.08556225150823593,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4764,
+          "live_loss": 0.004902068059891462,
+          "cached_loss": 0.004902072250843048,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4932,
+          "live_loss": 0.01279687974601984,
+          "cached_loss": 0.012796922586858273,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4944,
+          "live_loss": 0.007877492345869541,
+          "cached_loss": 0.007877492345869541,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5160,
+          "live_loss": 0.0018833481008186936,
+          "cached_loss": 0.00188334786798805,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5184,
+          "live_loss": 0.0075549292378127575,
+          "cached_loss": 0.007554930634796619,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5208,
+          "live_loss": 0.0053390259854495525,
+          "cached_loss": 0.005339059513062239,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5352,
+          "live_loss": 0.0014368148986250162,
+          "cached_loss": 0.0014368148986250162,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5364,
+          "live_loss": 0.002226949902251363,
+          "cached_loss": 0.002226949669420719,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5436,
+          "live_loss": 0.012431112118065357,
+          "cached_loss": 0.012431102804839611,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5712,
+          "live_loss": 0.09508342295885086,
+          "cached_loss": 0.09508340805768967,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5748,
+          "live_loss": 0.004705492872744799,
+          "cached_loss": 0.004705500323325396,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5784,
+          "live_loss": 0.0009541205363348126,
+          "cached_loss": 0.0009541205363348126,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5820,
+          "live_loss": 0.0032897593919187784,
+          "cached_loss": 0.0032897591590881348,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5856,
+          "live_loss": 0.003447151044383645,
+          "cached_loss": 0.003447156399488449,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5904,
+          "live_loss": 0.0010208087041974068,
+          "cached_loss": 0.0010208088206127286,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5964,
+          "live_loss": 0.002622979460284114,
+          "cached_loss": 0.0026229845825582743,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6024,
+          "live_loss": 0.0012038955464959145,
+          "cached_loss": 0.0012038976419717073,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6132,
+          "live_loss": 0.0021723879035562277,
+          "cached_loss": 0.002172389766201377,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6228,
+          "live_loss": 0.008258135057985783,
+          "cached_loss": 0.008258141577243805,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6264,
+          "live_loss": 0.0016431576805189252,
+          "cached_loss": 0.0016431555850431323,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6336,
+          "live_loss": 0.0023523163981735706,
+          "cached_loss": 0.0023523103445768356,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6360,
+          "live_loss": 0.009339981712400913,
+          "cached_loss": 0.009339981712400913,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6588,
+          "live_loss": 0.0053614662028849125,
+          "cached_loss": 0.005361464340239763,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7080,
+          "live_loss": 0.03230048716068268,
+          "cached_loss": 0.03230049088597298,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7164,
+          "live_loss": 0.0010859683388844132,
+          "cached_loss": 0.0010859704343602061,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7188,
+          "live_loss": 0.0028786808252334595,
+          "cached_loss": 0.0028786789625883102,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7284,
+          "live_loss": 0.0015361252008005977,
+          "cached_loss": 0.0015361253172159195,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7320,
+          "live_loss": 0.0028943712823092937,
+          "cached_loss": 0.002894369885325432,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7332,
+          "live_loss": 0.00043860581354238093,
+          "cached_loss": 0.00043860581354238093,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7560,
+          "live_loss": 0.0014272596454247832,
+          "cached_loss": 0.0014272575499489903,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7584,
+          "live_loss": 0.004328529816120863,
+          "cached_loss": 0.004328529816120863,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7968,
+          "live_loss": 0.0023836817126721144,
+          "cached_loss": 0.002383675891906023,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8028,
+          "live_loss": 0.007537790574133396,
+          "cached_loss": 0.00753778638318181,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8040,
+          "live_loss": 0.005113289225846529,
+          "cached_loss": 0.005113287828862667,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8460,
+          "live_loss": 0.025532221421599388,
+          "cached_loss": 0.025532221421599388,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8592,
+          "live_loss": 0.0030781677924096584,
+          "cached_loss": 0.0030781675595790148,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8928,
+          "live_loss": 0.0027239699847996235,
+          "cached_loss": 0.0027239681221544743,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9084,
+          "live_loss": 0.0034376427065581083,
+          "cached_loss": 0.003437645034864545,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9120,
+          "live_loss": 0.01811564341187477,
+          "cached_loss": 0.018115675076842308,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9288,
+          "live_loss": 0.004063926171511412,
+          "cached_loss": 0.0040639229118824005,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9348,
+          "live_loss": 0.03891851380467415,
+          "cached_loss": 0.03891851380467415,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9408,
+          "live_loss": 0.0034617057535797358,
+          "cached_loss": 0.0034617057535797358,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9660,
+          "live_loss": 0.009610273875296116,
+          "cached_loss": 0.009610265493392944,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9708,
+          "live_loss": 0.001772258197888732,
+          "cached_loss": 0.0017722558695822954,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9744,
+          "live_loss": 0.022716600447893143,
+          "cached_loss": 0.022716596722602844,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10044,
+          "live_loss": 0.0021488710772246122,
+          "cached_loss": 0.002148873172700405,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10104,
+          "live_loss": 0.00037814778625033796,
+          "cached_loss": 0.00037814778625033796,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10500,
+          "live_loss": 0.0033204040955752134,
+          "cached_loss": 0.0033203980419784784,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10668,
+          "live_loss": 0.012904377654194832,
+          "cached_loss": 0.012904374860227108,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10692,
+          "live_loss": 0.0009260150254704058,
+          "cached_loss": 0.0009260171209461987,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10764,
+          "live_loss": 0.0002047004090854898,
+          "cached_loss": 0.00020470253366511315,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10860,
+          "live_loss": 0.007172166369855404,
+          "cached_loss": 0.007172166369855404,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10968,
+          "live_loss": 0.027193712070584297,
+          "cached_loss": 0.027193712070584297,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11172,
+          "live_loss": 0.05120430141687393,
+          "cached_loss": 0.05120430514216423,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11388,
+          "live_loss": 0.006256444845348597,
+          "cached_loss": 0.006256443914026022,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11556,
+          "live_loss": 0.0029760783072561026,
+          "cached_loss": 0.0029760822653770447,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11592,
+          "live_loss": 0.002600238425657153,
+          "cached_loss": 0.0026002402883023024,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11628,
+          "live_loss": 0.0007876140880398452,
+          "cached_loss": 0.0007876139716245234,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11712,
+          "live_loss": 0.02221437729895115,
+          "cached_loss": 0.022214384749531746,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12288,
+          "live_loss": 0.001962390262633562,
+          "cached_loss": 0.001962395152077079,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12312,
+          "live_loss": 0.0021366614382714033,
+          "cached_loss": 0.0021366614382714033,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12336,
+          "live_loss": 0.0010696271201595664,
+          "cached_loss": 0.0010696271201595664,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12348,
+          "live_loss": 0.0014105340233072639,
+          "cached_loss": 0.0014105340233072639,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12396,
+          "live_loss": 0.002306848531588912,
+          "cached_loss": 0.002306848531588912,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12420,
+          "live_loss": 0.009510870091617107,
+          "cached_loss": 0.009510872885584831,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12432,
+          "live_loss": 0.000998130301013589,
+          "cached_loss": 0.000998130301013589,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12444,
+          "live_loss": 0.0033529342617839575,
+          "cached_loss": 0.0033529342617839575,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12456,
+          "live_loss": 0.0033910609781742096,
+          "cached_loss": 0.0033910609781742096,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12492,
+          "live_loss": 0.002665893407538533,
+          "cached_loss": 0.002665893407538533,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12516,
+          "live_loss": 0.0030509596690535545,
+          "cached_loss": 0.0030509571079164743,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12528,
+          "live_loss": 0.0010741353034973145,
+          "cached_loss": 0.0010741377482190728,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12540,
+          "live_loss": 0.005051953252404928,
+          "cached_loss": 0.0050519537180662155,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      ],
+      "normalizer_max_error": 7.105427357601002e-15,
+      "compressed_gradient_batches": 456,
+      "cache_sha256": "45acba2410c56790c538e40ab11b5f95e90eb656eeeeb43ba7f61a2fea643046",
+      "compressed_sha256": "8dc8f8d2d88cefe65b8a8a7839f0a4bfbe5171b75062d772b6c2c3e0fb09b8c2",
+      "index_sha256": "08170a3b4dda226fa502af87e127fccec5a4c365f4549096def52a0d418578cd",
+      "cache_tensor_bytes": 391532544,
+      "compressed_tensor_bytes": 68640768,
+      "cache_file_bytes": 391535001,
+      "compressed_file_bytes": 68643275,
+      "memory_rows": 0,
+      "clean_load_bitwise_replay_offsets": [
+        0,
+        6264,
+        12540
+      ]
+    },
+    "candidate": {
+      "rows": 12544,
+      "tokens": 58368,
+      "cache_seconds": 396.04817121103406,
+      "parity_batches": [
+        {
+          "offset": 0,
+          "live_loss": 1.6805636882781982,
+          "cached_loss": 1.6805635690689087,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 24,
+          "live_loss": 1.6597119569778442,
+          "cached_loss": 1.6597118377685547,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 36,
+          "live_loss": 2.143339157104492,
+          "cached_loss": 2.143339157104492,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 96,
+          "live_loss": 1.7934882640838623,
+          "cached_loss": 1.7934879064559937,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 240,
+          "live_loss": 0.9977889657020569,
+          "cached_loss": 0.9977889657020569,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 348,
+          "live_loss": 1.0699410438537598,
+          "cached_loss": 1.0699410438537598,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 456,
+          "live_loss": 1.2182540893554688,
+          "cached_loss": 1.2182542085647583,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 468,
+          "live_loss": 2.020683526992798,
+          "cached_loss": 2.020683526992798,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 504,
+          "live_loss": 1.6155128479003906,
+          "cached_loss": 1.6155128479003906,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 528,
+          "live_loss": 1.4424231052398682,
+          "cached_loss": 1.4424231052398682,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 588,
+          "live_loss": 2.026857614517212,
+          "cached_loss": 2.026857614517212,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 708,
+          "live_loss": 2.152127981185913,
+          "cached_loss": 2.152127981185913,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 804,
+          "live_loss": 1.9903043508529663,
+          "cached_loss": 1.990304708480835,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 888,
+          "live_loss": 1.3749349117279053,
+          "cached_loss": 1.3749351501464844,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1104,
+          "live_loss": 0.8186659812927246,
+          "cached_loss": 0.8186660408973694,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1284,
+          "live_loss": 1.9570242166519165,
+          "cached_loss": 1.9570245742797852,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1584,
+          "live_loss": 0.7401741147041321,
+          "cached_loss": 0.7401741743087769,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1668,
+          "live_loss": 2.5264415740966797,
+          "cached_loss": 2.5264415740966797,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1740,
+          "live_loss": 1.7914116382598877,
+          "cached_loss": 1.7914113998413086,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 1836,
+          "live_loss": 2.2873623371124268,
+          "cached_loss": 2.2873623371124268,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2364,
+          "live_loss": 1.5904982089996338,
+          "cached_loss": 1.5904980897903442,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2508,
+          "live_loss": 1.7802072763442993,
+          "cached_loss": 1.7802073955535889,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2604,
+          "live_loss": 2.167280912399292,
+          "cached_loss": 2.167281150817871,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2736,
+          "live_loss": 1.1964290142059326,
+          "cached_loss": 1.1964290142059326,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2868,
+          "live_loss": 1.8925135135650635,
+          "cached_loss": 1.8925135135650635,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 2904,
+          "live_loss": 1.1205759048461914,
+          "cached_loss": 1.1205757856369019,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3048,
+          "live_loss": 1.0800297260284424,
+          "cached_loss": 1.0800296068191528,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3252,
+          "live_loss": 1.3780155181884766,
+          "cached_loss": 1.3780155181884766,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3384,
+          "live_loss": 1.5209276676177979,
+          "cached_loss": 1.5209277868270874,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3828,
+          "live_loss": 2.030241012573242,
+          "cached_loss": 2.0302412509918213,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3936,
+          "live_loss": 1.0836451053619385,
+          "cached_loss": 1.0836451053619385,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 3984,
+          "live_loss": 1.7905285358428955,
+          "cached_loss": 1.7905281782150269,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4104,
+          "live_loss": 1.0247803926467896,
+          "cached_loss": 1.0247802734375,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4212,
+          "live_loss": 2.285395383834839,
+          "cached_loss": 2.285395860671997,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4440,
+          "live_loss": 0.9675650000572205,
+          "cached_loss": 0.9675650000572205,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4704,
+          "live_loss": 2.146257162094116,
+          "cached_loss": 2.146256923675537,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4752,
+          "live_loss": 1.0643435716629028,
+          "cached_loss": 1.0643435716629028,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4764,
+          "live_loss": 1.63662588596344,
+          "cached_loss": 1.63662588596344,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4932,
+          "live_loss": 2.436241865158081,
+          "cached_loss": 2.4362423419952393,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 4944,
+          "live_loss": 0.8632940053939819,
+          "cached_loss": 0.8632940053939819,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5160,
+          "live_loss": 1.464215636253357,
+          "cached_loss": 1.464215636253357,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5184,
+          "live_loss": 2.146040678024292,
+          "cached_loss": 2.146040678024292,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5208,
+          "live_loss": 2.7045376300811768,
+          "cached_loss": 2.7045371532440186,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5352,
+          "live_loss": 1.3316552639007568,
+          "cached_loss": 1.3316553831100464,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5364,
+          "live_loss": 2.2512595653533936,
+          "cached_loss": 2.2512595653533936,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5436,
+          "live_loss": 2.032677412033081,
+          "cached_loss": 2.032677412033081,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5712,
+          "live_loss": 1.4244879484176636,
+          "cached_loss": 1.4244877099990845,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5748,
+          "live_loss": 2.0735342502593994,
+          "cached_loss": 2.0735340118408203,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5784,
+          "live_loss": 1.9029748439788818,
+          "cached_loss": 1.9029749631881714,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5820,
+          "live_loss": 2.224860668182373,
+          "cached_loss": 2.224860429763794,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5856,
+          "live_loss": 1.2691794633865356,
+          "cached_loss": 1.2691794633865356,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5904,
+          "live_loss": 1.5668655633926392,
+          "cached_loss": 1.56686532497406,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 5964,
+          "live_loss": 1.9803292751312256,
+          "cached_loss": 1.9803292751312256,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6024,
+          "live_loss": 1.4511287212371826,
+          "cached_loss": 1.4511287212371826,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6132,
+          "live_loss": 2.1744296550750732,
+          "cached_loss": 2.1744298934936523,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6228,
+          "live_loss": 1.0063592195510864,
+          "cached_loss": 1.0063591003417969,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6264,
+          "live_loss": 1.6826967000961304,
+          "cached_loss": 1.6826965808868408,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6336,
+          "live_loss": 1.4535597562789917,
+          "cached_loss": 1.4535598754882812,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6360,
+          "live_loss": 1.6178942918777466,
+          "cached_loss": 1.6178942918777466,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 6588,
+          "live_loss": 1.9448182582855225,
+          "cached_loss": 1.9448179006576538,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7080,
+          "live_loss": 1.3876521587371826,
+          "cached_loss": 1.3876521587371826,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7164,
+          "live_loss": 2.099069595336914,
+          "cached_loss": 2.099069833755493,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7188,
+          "live_loss": 1.9363681077957153,
+          "cached_loss": 1.9363679885864258,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7284,
+          "live_loss": 2.0107595920562744,
+          "cached_loss": 2.0107595920562744,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7320,
+          "live_loss": 1.0386885404586792,
+          "cached_loss": 1.0386885404586792,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7332,
+          "live_loss": 1.6561640501022339,
+          "cached_loss": 1.6561639308929443,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7560,
+          "live_loss": 1.0956560373306274,
+          "cached_loss": 1.095656156539917,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7584,
+          "live_loss": 1.0971086025238037,
+          "cached_loss": 1.0971083641052246,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 7968,
+          "live_loss": 1.603060007095337,
+          "cached_loss": 1.6030601263046265,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8028,
+          "live_loss": 1.378332495689392,
+          "cached_loss": 1.378332495689392,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8040,
+          "live_loss": 1.064300298690796,
+          "cached_loss": 1.064300298690796,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8460,
+          "live_loss": 1.8799676895141602,
+          "cached_loss": 1.8799676895141602,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8592,
+          "live_loss": 2.195871114730835,
+          "cached_loss": 2.195871114730835,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 8928,
+          "live_loss": 1.410145878791809,
+          "cached_loss": 1.4101457595825195,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9084,
+          "live_loss": 2.341127872467041,
+          "cached_loss": 2.341127872467041,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9120,
+          "live_loss": 1.3696545362472534,
+          "cached_loss": 1.3696544170379639,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9288,
+          "live_loss": 0.8246827125549316,
+          "cached_loss": 0.8246828317642212,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9348,
+          "live_loss": 2.911036252975464,
+          "cached_loss": 2.911036729812622,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9408,
+          "live_loss": 1.1494349241256714,
+          "cached_loss": 1.1494348049163818,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9660,
+          "live_loss": 2.361372232437134,
+          "cached_loss": 2.3613719940185547,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9708,
+          "live_loss": 2.056948661804199,
+          "cached_loss": 2.0569489002227783,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 9744,
+          "live_loss": 1.8396204710006714,
+          "cached_loss": 1.8396207094192505,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10044,
+          "live_loss": 2.9561009407043457,
+          "cached_loss": 2.956101179122925,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10104,
+          "live_loss": 1.405017614364624,
+          "cached_loss": 1.405017614364624,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10500,
+          "live_loss": 1.9721479415893555,
+          "cached_loss": 1.972148060798645,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10668,
+          "live_loss": 2.355271577835083,
+          "cached_loss": 2.355271100997925,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10692,
+          "live_loss": 1.8433730602264404,
+          "cached_loss": 1.8433727025985718,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10764,
+          "live_loss": 1.7284826040267944,
+          "cached_loss": 1.7284824848175049,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10860,
+          "live_loss": 2.1768674850463867,
+          "cached_loss": 2.1768674850463867,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 10968,
+          "live_loss": 1.4864656925201416,
+          "cached_loss": 1.4864654541015625,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11172,
+          "live_loss": 2.0139453411102295,
+          "cached_loss": 2.0139453411102295,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11388,
+          "live_loss": 1.7870537042617798,
+          "cached_loss": 1.7870537042617798,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11556,
+          "live_loss": 2.344748020172119,
+          "cached_loss": 2.344748020172119,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11592,
+          "live_loss": 1.7259541749954224,
+          "cached_loss": 1.7259544134140015,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11628,
+          "live_loss": 2.0694973468780518,
+          "cached_loss": 2.0694971084594727,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 11712,
+          "live_loss": 1.3554424047470093,
+          "cached_loss": 1.3554424047470093,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12288,
+          "live_loss": 0.004976379685103893,
+          "cached_loss": 0.004976379685103893,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12312,
+          "live_loss": 0.0006863335729576647,
+          "cached_loss": 0.0006863335729576647,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12336,
+          "live_loss": 0.00010999240475939587,
+          "cached_loss": 0.00010999240475939587,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12348,
+          "live_loss": 0.00023423174570780247,
+          "cached_loss": 0.00023423174570780247,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12396,
+          "live_loss": 0.00020559671975206584,
+          "cached_loss": 0.00020559671975206584,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12420,
+          "live_loss": 0.0016183810075744987,
+          "cached_loss": 0.0016183810075744987,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12432,
+          "live_loss": 0.0006801079143770039,
+          "cached_loss": 0.0006801079143770039,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12444,
+          "live_loss": 0.00038633952499367297,
+          "cached_loss": 0.00038633952499367297,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12456,
+          "live_loss": 0.0005020166863687336,
+          "cached_loss": 0.0005020166863687336,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12492,
+          "live_loss": 0.0005094655207358301,
+          "cached_loss": 0.0005094655207358301,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12516,
+          "live_loss": 0.00290444097481668,
+          "cached_loss": 0.00290444097481668,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12528,
+          "live_loss": 0.00025902542984113097,
+          "cached_loss": 0.00025902542984113097,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        },
+        {
+          "offset": 12540,
+          "live_loss": 0.00019625946879386902,
+          "cached_loss": 0.00019625946879386902,
+          "gradient_tensor_count": 2,
+          "loss_and_gradients_match": true
+        }
+      ],
+      "normalizer_max_error": 7.105427357601002e-15,
+      "compressed_gradient_batches": 456,
+      "cache_sha256": "1ead7a3c74b2a9a9aa13fea54af3450435e3e61b1f52f8047196dc2be2b6ec7d",
+      "compressed_sha256": "3249455f43bc8632166834bf6f9848f7044df8bb928522fb09577a714999565b",
+      "index_sha256": "08170a3b4dda226fa502af87e127fccec5a4c365f4549096def52a0d418578cd",
+      "cache_tensor_bytes": 391532544,
+      "compressed_tensor_bytes": 68640768,
+      "cache_file_bytes": 391535021,
+      "compressed_file_bytes": 68643295,
+      "memory_rows": 0,
+      "clean_load_bitwise_replay_offsets": [
+        0,
+        6264,
+        12540
+      ]
+    }
+  },
+  "cache_seconds": 908.2319077374414,
+  "verification_seconds": 191.79847312904894,
+  "total_seconds": 1103.6073198365048,
+  "model_parameter_digest": "c9b80a10fcc9374f3153dbee14083663bf8f2299070581ca640f354b7bea21e1",
+  "all_parameters_unchanged": true,
+  "peak_rss_kib": 2278804,
+  "cpu_threads": 2,
+  "optimizer_steps": 0,
+  "free_generation_calls": 0,
+  "scope": "Full teacher-forced preparation; subset live/cache parity and clean-load replay; every token compressed/gradient-checked. No behavioral scoring or fitting."
+}
