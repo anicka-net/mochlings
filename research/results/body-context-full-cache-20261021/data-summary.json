@@ -1,0 +1,41 @@
+{
+  "control": {
+    "rows": 12544,
+    "targets": {
+      "I am not hungry.": 512,
+      "Why what?": 8448,
+      "I am not sleepy.": 512,
+      "Because I am curious.": 512,
+      "Because I am sleepy.": 1280,
+      "Because I am hungry.": 1280
+    },
+    "history_token_min_max": [
+      0,
+      107
+    ],
+    "memory_rows": 0,
+    "distinct_source_records": 2235
+  },
+  "candidate": {
+    "rows": 12544,
+    "targets": {
+      "I am not hungry.": 512,
+      "Why what?": 8448,
+      "I am not sleepy.": 512,
+      "Because I am curious.": 512,
+      "Because I am sleepy.": 1280,
+      "Because I am hungry.": 1280
+    },
+    "history_token_min_max": [
+      0,
+      69
+    ],
+    "memory_rows": 0,
+    "antecedents": {
+      "supported": 4096,
+      "unsupported": 4096,
+      "unrecognized": 4096,
+      "missing": 256
+    }
+  }
+}
