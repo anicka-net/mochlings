@@ -232,6 +232,32 @@ func _init() -> void:
 	panel_g.queue_free()
 	await process_frame
 
+	# (h) LONG TELEMETRY: trailing fields remain readable inside the fixed panel.
+	print("[RUN] (h) LONG TELEMETRY...")
+	var panel_h = load("res://scripts/learning_plane_panel.gd").new()
+	panel_h.is_visible_plane = true
+	panel_h.size = Vector2(544, 380)
+	root.add_child(panel_h)
+	var state_h := _decision_payload()
+	state_h["learning_plane"]["decision_history"][0]["target_id"] = "spawned_blue_block_1234567890".repeat(3)
+	state_h["learning_plane"]["last_engram_write"]["cue"] = "blue star with a green stripe ".repeat(8)
+	panel_h.update_learning_plane(state_h)
+	for _frame in range(4):
+		await process_frame
+	var cards_h = panel_h.get_node("VBox/Scroll/CardsContainer")
+	var title_h = cards_h.get_child(0).get_child(0).get_child(0)
+	var engram_h = cards_h.get_child(2).get_child(0)
+	for label in [title_h, engram_h]:
+		if label.clip_text or label.autowrap_mode != TextServer.AUTOWRAP_WORD_SMART or label.get_line_count() <= 1:
+			_fail("(h) long decision/engram fields must wrap into readable lines")
+			return
+	if panel_h.size.x > 544.0 or panel_h.size.y > 380.0:
+		_fail("(h) wrapped telemetry expanded the fixed panel")
+		return
+	print("  [PASS] (h) LONG TELEMETRY: decision and engram metadata wrap inside fixed panel.")
+	panel_h.queue_free()
+	await process_frame
+
 	print("====================================================================")
 	print(" [ALL PASS] All learning plane panel validator tests passed.")
 	print("====================================================================")
