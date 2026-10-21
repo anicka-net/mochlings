@@ -3,8 +3,8 @@ extends SceneTree
 # Headless validator for the F3 learning plane panel (MVP-0.14 slice 2).
 # Run with: godot --headless --path terrarium -s res://scripts/learning_plane_panel_tests.gd
 # Covers: legacy v1.3 tolerance, decision summaries and engram text,
-# consolidation cards, lazy hidden rendering, flat-trace honesty, and
-# identical-payload no-rebuild behaviour.
+# consolidation cards, lazy hidden rendering, flat-trace honesty,
+# identical-payload no-rebuild behaviour, and dynamic verb-set rendering.
 
 func _init() -> void:
 	print("====================================================================")
@@ -182,6 +182,54 @@ func _init() -> void:
 		return
 	print("  [PASS] (f) NO REBUILD: identical payloads leave the cards untouched.")
 	panel_f.queue_free()
+	await process_frame
+
+	# (g) DYNAMIC VERB SET: rows follow the telemetry, not a hardcoded list.
+	print("[RUN] (g) DYNAMIC VERB SET...")
+	var panel_g = load("res://scripts/learning_plane_panel.gd").new()
+	panel_g.is_visible_plane = true
+	root.add_child(panel_g)
+	await process_frame
+	var push_entry := {
+		"tick": 7,
+		"selected_verb": "push",
+		"target_id": "blue_block",
+		"action_status": "success",
+		"raw_verb_probs": {"look": 0.02, "approach": 0.02, "retreat": 0.02, "eat": 0.02, "wait": 0.02, "push": 0.90},
+		"post_mask_verb_probs": {"look": 0.02, "approach": 0.02, "retreat": 0.02, "eat": 0.02, "wait": 0.02, "push": 0.90},
+		"exploration_fired": false,
+		"retrieved_memories": [],
+		"memory_written": null,
+	}
+	panel_g.update_learning_plane({
+		"tick": 7,
+		"protocol_version": "1.4",
+		"learning_plane": {
+			"decision_history": [push_entry],
+			"last_engram_write": null,
+			"consolidation_events": [],
+		},
+	})
+	if panel_g.decision_text(0).find("PUSH blue_block") == -1:
+		_fail("(g) proposed push verb missing from summary: " + panel_g.decision_text(0))
+		return
+	if panel_g.plane_note_text().find("Flat") != -1:
+		_fail("(g) a push-dominated trace must not show the flat caption")
+		return
+	var card_g = panel_g.get_node("VBox/Scroll/CardsContainer").get_child(0)
+	var col_g = card_g.get_child(0)
+	if col_g.get_child_count() != 7:
+		_fail("(g) expected title plus 6 verb rows, got %d children" % col_g.get_child_count())
+		return
+	var has_push_row := false
+	for child in col_g.get_children():
+		if child.get_child_count() > 0 and child.get_child(0).text == "push":
+			has_push_row = true
+	if not has_push_row:
+		_fail("(g) no rendered row for the push verb")
+		return
+	print("  [PASS] (g) DYNAMIC VERB SET: telemetry vocabulary rendered in full.")
+	panel_g.queue_free()
 	await process_frame
 
 	print("====================================================================")
