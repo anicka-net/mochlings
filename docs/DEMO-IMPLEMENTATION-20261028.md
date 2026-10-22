@@ -1,6 +1,6 @@
 # Mochlings talk demo — implementation plan for 28 October 2026
 
-**Status:** shared-world CPU runtime, actor transport, Godot selection/inspection and population saves implemented (22 October); feeding/play, mutual perception and genetics/birth remain open. Anna requested a
+**Status:** shared-world CPU runtime, actor transport, Godot selection/inspection and population saves implemented (22 October); mutual perception, reachable feeding/regrowth and care card implemented; full play loop and genetics/birth remain open. Anna requested a
 second Mochling, breeding, inspectable mechanisms and a more engaging habitat.
 The deliverable is a real screenshot for a talk on **Wednesday 28 October,
 evening**, with the repository available for a closer look. New research fits
@@ -222,6 +222,12 @@ conditions and feedback before adding another AI system:
 - A reproducible founder save and family save support quick resets and the talk
   capture. Disclose prepared initial conditions; do not present a curated scene
   as evidence of typical behavior or a successful scientific generalization test.
+
+Implementation update (22 October): the [feeding/peer slice](DEMO-PLAY-LOOP-20261022.md)
+adds real peer targets and prepared local food patches, plus selected-actor care
+values in normal Godot view. This is partial E; no inherited genome, birth,
+pairing goal or complete family playtest is claimed. The long-run depletion/rest
+limitation is preserved in its acceptance artifacts.
 
 ## 7. Work packages and acceptance gates
 

@@ -115,6 +115,18 @@ func _run_all_tests() -> void:
 	_assert(lp._lbl_header.text.contains("Mochling 2 [mochi-2]"), "Learning header identifies selected actor")
 	_assert(main._build_projected_state(fixture, "mochi-2")["debug_telemetry"] == fixture["mochlings"][1]["debug_telemetry"], "Projection preserves actual model telemetry values")
 
+	# Synthetic peer attention must resolve a separate actor rig, not world objects.
+	v2.attended_target_id = "mochi-1"
+	_assert(terr.target_sim_position("mochi-1") == v1.target_sim_pos, "Peer gaze resolves current actor geometry")
+	v2._update_gaze_steering(0.1)
+	_assert(v2.gaze_source == "neural_target", "Peer target steers normal gaze")
+	terr.is_science_mode = true
+	terr.queue_redraw()
+	await process_frame
+	await process_frame
+	_assert(terr.science_gaze_arc_drawn, "Selected peer target draws a science gaze arc")
+	_assert(terr.target_sim_position("missing-peer") == null, "Removed target has no stale gaze geometry")
+
 	# Test 3: Command routing includes mochling_id
 	print("[RUN] (3) Command routing with actor-bound mochling_id...")
 	# Verify main._send_command tags commands with selected mochling_id

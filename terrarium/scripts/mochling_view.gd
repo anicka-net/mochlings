@@ -309,14 +309,11 @@ func _update_gaze_steering(delta: float) -> void:
 		# Caretaker pointing must never steer Mochling's eyes directly
 		var look_id := attended_target_id
 
-		if look_id != "" and "entities_data" in terrarium_view:
-			for ent in terrarium_view.entities_data:
-				if str(ent.get("id", "")) == look_id:
-					var ep: Dictionary = ent.get("position", {})
-					var sim_p := Vector2(float(ep.get("x", 0.0)), float(ep.get("y", 0.0)))
-					target_screen_pos = terrarium_view.sim_to_screen(sim_p)
-					has_target = true
-					break
+		if look_id != "" and terrarium_view.has_method("target_sim_position"):
+			var sim_p = terrarium_view.target_sim_position(look_id)
+			if sim_p != null:
+				target_screen_pos = terrarium_view.sim_to_screen(sim_p)
+				has_target = true
 
 	if has_target:
 		gaze_source = "neural_target"

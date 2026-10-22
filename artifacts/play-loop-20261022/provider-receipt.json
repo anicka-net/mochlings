@@ -1,0 +1,50 @@
+{
+  "GLM": {
+    "requested_alias": "glm-5-3",
+    "effective_model": "zai-glm-5-3",
+    "provider": "mistral",
+    "invocations": [
+      {
+        "outcome": "token_limit",
+        "stop_reason": "interrupted",
+        "cost_usd": 4.3878454,
+        "usage": {
+          "input_tokens": 3046059,
+          "output_tokens": 28037,
+          "cached_input_tokens": 2930432,
+          "total_tokens": 3074096
+        },
+        "session_id": "42de4efd-c320-1aca-0896-fbf8d064515a"
+      },
+      {
+        "outcome": "token_limit",
+        "stop_reason": "interrupted",
+        "cost_usd": 7.236165,
+        "usage": {
+          "input_tokens": 5081079,
+          "output_tokens": 27876,
+          "cached_input_tokens": 4931776,
+          "total_tokens": 5108955
+        },
+        "session_id": "42de4efd-c320-1aca-0896-fbf8d064515a"
+      }
+    ],
+    "slice_estimate_usd": 11.6240104,
+    "cumulative_estimate_usd": 41.9842054,
+    "balance_verified": false,
+    "user_reported_allowance": "85/127 until 1 November (units not verified)",
+    "stopped": true
+  },
+  "Gemini": {
+    "requested_model": "gemini-3.8-flash-low",
+    "result": "SUCCESS",
+    "duration_seconds": 252.940081895,
+    "usage": {
+      "input_tokens": 160212,
+      "output_tokens": 12853,
+      "cache_read_tokens": 1244582
+    },
+    "stopped": true
+  },
+  "scope": "existing authorized model allowance, no new purchases, fallback providers or training"
+}

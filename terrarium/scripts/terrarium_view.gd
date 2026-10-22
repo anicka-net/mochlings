@@ -1498,6 +1498,17 @@ func _draw_sparkle_star(pos: Vector2, size: float, col: Color) -> void:
 	draw_circle(pos + Vector2(-size * 0.06, -size * 0.06), size * 0.12, Color.WHITE)
 
 
+func target_sim_position(target_id: String):
+	# Peer bodies stay separate from shared world objects in the protocol.
+	var peer = _mochling_views_by_id.get(target_id)
+	if peer and is_instance_valid(peer):
+		return peer.target_sim_pos
+	for ent in entities_data:
+		if str(ent.get("id", "")) == target_id:
+			return _get_ent_pos(ent)
+	return null
+
+
 func _draw_science_gaze_arcs() -> void:
 	science_gaze_arc_drawn = false
 	var active_rig: Node2D = get_active_mochling_view()
@@ -1518,15 +1529,8 @@ func _draw_science_gaze_arcs() -> void:
 	if target_eid == "":
 		return
 
-	var target_sim := Vector2.ZERO
-	var found := false
-	for ent in entities_data:
-		if str(ent.get("id", "")) == target_eid:
-			target_sim = _get_ent_pos(ent)
-			found = true
-			break
-
-	if not found:
+	var target_sim = target_sim_position(target_eid)
+	if target_sim == null:
 		return
 
 	science_gaze_arc_drawn = true

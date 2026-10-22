@@ -7,7 +7,7 @@ import random
 from typing import Any, Dict, List, Optional, Tuple
 
 from mochi.actions.schema import Action, ActionOutcome, ActionStatus, ActionVerb
-from mochi.actions.validator import ActionValidator
+from mochi.actions.validator import ActionValidator, within_contact
 from mochi.core.entities import (
     ColorType,
     Entity,
@@ -682,15 +682,45 @@ class TerrariumHabitat(ToyWorld):
         if pointed_entity_id is not None or pointed_entity_id == "":
             self.point_at(pointed_entity_id, seq=seq)
 
+    def _combined_entities(
+        self, extra_targets: Optional[Dict[str, Entity]] = None
+    ) -> Dict[str, Entity]:
+        """Live shared objects plus optional derived target views, collision-checked.
+
+        `extra_targets` are caller-derived read-only views (population peer
+        bodies): they join perception, validation and motor resolution under
+        the same rules as world objects but are never inserted into
+        `self.entities`. An identity colliding with a shared world object
+        fails here, before any perception or mutation. With no extras this is
+        exactly `self.entities` (no copy, legacy-identical).
+        """
+        if not extra_targets:
+            return self.entities
+        combined = dict(self.entities)
+        for eid, view in extra_targets.items():
+            if eid in combined:
+                raise ValueError(
+                    f"Derived target identity {eid!r} collides with a shared world object")
+            combined[eid] = view
+        return combined
+
     def get_observation(
-        self, attended_target_id: Optional[str] = None, *, creature: Optional[CreatureState] = None
+        self,
+        attended_target_id: Optional[str] = None,
+        *,
+        creature: Optional[CreatureState] = None,
+        extra_targets: Optional[Dict[str, Entity]] = None,
     ) -> Observation:
-        """Construct grounded sensory observation within perceptual limits, including caretaker percept."""
+        """Construct grounded sensory observation within perceptual limits, including caretaker percept.
+
+        Optional `extra_targets` (derived peer views) are perceived under the
+        same distance limits as world objects; the default is legacy-identical.
+        """
         creature = creature if creature is not None else self.primary_creature
         # Retain legacy simulator audit fields; SensoryEncoder still excludes
         # semantic types and affordance truth from learned model inputs.
         perceived = []
-        for entity in self.entities.values():
+        for entity in self._combined_entities(extra_targets).values():
             distance = creature.position.distance_to(entity.position)
             if distance <= self.view_distance:
                 perceived.append(PerceivedEntity(
@@ -738,7 +768,8 @@ class TerrariumHabitat(ToyWorld):
             caretaker=caretaker_percept,
         )
 
-    def queue_replenishment(self, entity: Entity, delay: float = 10.0) -> None:
+    def queue_replenishment(self, entity: Entity, delay: float = 10.0,
+                            *, at_origin: bool = False) -> None:
         """Queue replenishment of a consumed entity after a delay."""
         prefix = "red_berry" if entity.color == ColorType.RED else "green_herb"
         self.replenishment_queue.append({
@@ -749,11 +780,17 @@ class TerrariumHabitat(ToyWorld):
             "nutrition": entity.affordances.nutrition,
             "prefix": prefix,
         })
+        if at_origin:
+            self.replenishment_queue[-1]["position"] = {"x": entity.position.x, "y": entity.position.y}
 
     def _spawn_replenished_entity(self, item: Dict[str, Any]) -> str:
         """Spawn a replenished entity with unique ID in a valid foraging location."""
         self.replenishment_counter += 1
         eid = f"{item['prefix']}_{self.replenishment_counter + 2}"
+        origin = item.get("position")
+        if origin is not None:
+            return self.spawn_entity(kind=item["kind"], shape=item["shape"], color=item["color"],
+                x=origin["x"], y=origin["y"], entity_id=eid, nutrition=item.get("nutrition"))
         candidate = Vec2D(10.0, 7.0)
         for _ in range(25):
             rx = self.rng.uniform(3.5, self.width - 2.0)
@@ -773,9 +810,16 @@ class TerrariumHabitat(ToyWorld):
         )
 
     def apply_cognitive_action(
-        self, proposed_action: Action, *, creature: Optional[CreatureState] = None
+        self, proposed_action: Action, *, creature: Optional[CreatureState] = None,
+        regrow_at_origin: bool = False,
+        extra_targets: Optional[Dict[str, Entity]] = None,
     ) -> Tuple[ActionOutcome, Dict[str, float]]:
         """Validate and dispatch a cognitive decision to physical state/motor targets.
+
+        Optional `extra_targets` (derived peer views) join validation and the
+        gaze/motor branches. Peer views are never edible or movable, so EAT and
+        PUSH on a peer clamp safely to WAIT via the validator; EAT/PUSH effects
+        still mutate only actual shared world objects.
         
         Note: Does NOT step physiology or process experience.
         Motor modes:
@@ -786,10 +830,11 @@ class TerrariumHabitat(ToyWorld):
           - WAIT: halts motion
         """
         creature = creature if creature is not None else self.primary_creature
+        combined = self._combined_entities(extra_targets)
         executed_action, status, reason = ActionValidator.validate_and_clamp(
             proposed=proposed_action,
             creature_pos=creature.position,
-            entities=self.entities,
+            entities=combined,
             reach_distance=self.reach_distance,
             view_distance=self.view_distance,
         )
@@ -799,8 +844,8 @@ class TerrariumHabitat(ToyWorld):
         reward = 0.0
 
         if executed_action.verb == ActionVerb.APPROACH and executed_action.target_id:
-            if executed_action.target_id in self.entities:
-                target = self.entities[executed_action.target_id]
+            if executed_action.target_id in combined:
+                target = combined[executed_action.target_id]
                 creature.motor_mode = "walking"
                 creature.motor_target_id = executed_action.target_id
                 if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
@@ -822,7 +867,7 @@ class TerrariumHabitat(ToyWorld):
                 creature.current_waypoints = []
 
         elif executed_action.verb == ActionVerb.RETREAT and executed_action.target_id:
-            if executed_action.target_id in self.entities:
+            if executed_action.target_id in combined:
                 creature.motor_mode = "retreating"
                 creature.motor_target_id = executed_action.target_id
                 creature.current_waypoints = []
@@ -837,8 +882,8 @@ class TerrariumHabitat(ToyWorld):
             creature.motor_target_id = None
             creature.motor_velocity = Vec2D(0.0, 0.0)
             creature.current_waypoints = []
-            if executed_action.target_id in self.entities:
-                target = self.entities[executed_action.target_id]
+            if executed_action.target_id in combined:
+                target = combined[executed_action.target_id]
                 creature.heading = creature.position.angle_to(target.position)
                 creature.inspected_entity_ids.add(executed_action.target_id)
                 reward += 0.05
@@ -852,7 +897,8 @@ class TerrariumHabitat(ToyWorld):
                 target = self.entities[executed_action.target_id]
                 nutrition_gained = target.affordances.nutrition
                 reward += 1.0 + (nutrition_gained * 2.0)
-                self.queue_replenishment(target, delay=10.0)
+                self.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
+                                         at_origin=regrow_at_origin)
                 del self.entities[executed_action.target_id]
 
         elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
@@ -906,43 +952,59 @@ class TerrariumHabitat(ToyWorld):
         """Advance the legacy primary creature and shared ecology once."""
         self.step_creatures_physics(dt, [self.primary_creature])
 
-    def step_creatures_physics(self, dt: float, creatures: List[CreatureState]) -> None:
+    def step_creatures_physics(
+        self, dt: float, creatures: List[CreatureState],
+        extra_targets: Optional[Dict[str, Entity]] = None,
+    ) -> None:
         """Advance each supplied body once, and shared ecology once.
 
         No primary/current-creature rebinding occurs. Clock/physiology cadence
-        is owned by the caller, as in the legacy step_physics path.
+        is owned by the caller, as in the legacy step_physics path. Optional
+        derived extra targets are resolved from one snapshot taken before any
+        body moves, so every creature's motor route in this microstep uses the
+        same start-of-step target positions; moving peers re-resolve on the
+        next microstep.
         """
         if not math.isfinite(dt) or dt < 0.0:
             raise ValueError("Physics duration must be finite and nonnegative")
         if len({id(creature) for creature in creatures}) != len(creatures):
             raise ValueError("A creature cannot be advanced twice in one physics step")
+        combined = self._combined_entities(extra_targets)
         self._step_replenishment(dt)
         for creature in creatures:
-            self._step_creature_motor(creature, dt)
+            self._step_creature_motor(creature, dt, combined)
         self._step_mote(dt)
 
     def _step_replenishment(self, dt: float) -> None:
         # 1. Update replenishment timers
         for item in list(self.replenishment_queue):
-            item["time_left"] -= dt
-            if item["time_left"] <= 0.0:
+            item["time_left"] = max(0.0, item["time_left"] - dt)
+            if item["time_left"] <= 0.0 and len(self.entities) < 8:
+                self._spawn_replenished_entity(item)
                 self.replenishment_queue.remove(item)
-                if len(self.entities) < 8:
-                    self._spawn_replenished_entity(item)
 
-    def _step_creature_motor(self, creature: CreatureState, dt: float) -> None:
-        # 2. Continuous motor integration
+    def _step_creature_motor(
+        self, creature: CreatureState, dt: float,
+        targets: Optional[Dict[str, Entity]] = None,
+    ) -> None:
+        # 2. Continuous motor integration. `targets` is the combined
+        # world-object + derived-peer snapshot resolved by the caller.
+        targets = self.entities if targets is None else targets
         if creature.motor_mode == "walking" and creature.motor_target_id:
-            if creature.motor_target_id in self.entities:
-                target = self.entities[creature.motor_target_id]
+            if creature.motor_target_id in targets:
+                target = targets[creature.motor_target_id]
                 dist = creature.position.distance_to(target.position)
-                if dist <= self.contact_distance:
+                if within_contact(dist, self.contact_distance):
                     # Reached contact distance
                     creature.motor_mode = "stopped"
                     creature.motor_velocity = Vec2D(0.0, 0.0)
                 elif self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
-                    # Surface waypoint traversal
-                    if not creature.current_waypoints or creature.current_waypoint_idx >= len(creature.current_waypoints):
+                    # Refresh a route when its target moves, including peers.
+                    target_surface = self.topology.find_surface_at(target.position)
+                    goal = target_surface.project_point(target.position) if target_surface else target.position
+                    route_stale = (creature.current_waypoints and
+                                   creature.current_waypoints[-1][1].distance_to(goal) > 1e-6)
+                    if route_stale or not creature.current_waypoints or creature.current_waypoint_idx >= len(creature.current_waypoints):
                         creature.current_waypoints = self.topology.find_path(creature.position, target.position)
                         creature.current_waypoint_idx = 0
 
@@ -953,7 +1015,7 @@ class TerrariumHabitat(ToyWorld):
 
                         while remaining_budget > 1e-7 and creature.current_waypoint_idx < len(creature.current_waypoints):
                             # Target contact check at current position
-                            if creature.position.distance_to(target.position) <= self.contact_distance:
+                            if within_contact(creature.position.distance_to(target.position), self.contact_distance):
                                 creature.motor_mode = "stopped"
                                 reached_target = True
                                 break
@@ -1011,7 +1073,7 @@ class TerrariumHabitat(ToyWorld):
                         # Authoritative velocity calculated from total displacement across the step:
                         actual_disp = creature.position - initial_pos
                         creature.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
-                        if reached_target or creature.position.distance_to(target.position) <= self.contact_distance:
+                        if reached_target or within_contact(creature.position.distance_to(target.position), self.contact_distance):
                             creature.motor_mode = "stopped"
                             creature.motor_velocity = Vec2D(0.0, 0.0)
                     else:
@@ -1036,8 +1098,8 @@ class TerrariumHabitat(ToyWorld):
                 creature.motor_velocity = Vec2D(0.0, 0.0)
 
         elif creature.motor_mode == "retreating" and creature.motor_target_id:
-            if creature.motor_target_id in self.entities:
-                target = self.entities[creature.motor_target_id]
+            if creature.motor_target_id in targets:
+                target = targets[creature.motor_target_id]
                 initial_pos = creature.position
                 budget = self.walk_speed * dt
                 if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
@@ -1136,11 +1198,18 @@ class TerrariumHabitat(ToyWorld):
             return []
         return [surf_id for surf_id, _ in waypoints[idx:]]
 
-    def count_novel_stimuli(self, creature: Optional[CreatureState] = None) -> int:
-        """Count newly perceived entities within sensory range (event-based novelty)."""
+    def count_novel_stimuli(
+        self, creature: Optional[CreatureState] = None,
+        extra_targets: Optional[Dict[str, Entity]] = None,
+    ) -> int:
+        """Count newly perceived entities within sensory range (event-based novelty).
+
+        Optional derived peer views count under the same once-only novelty
+        rule; the default is legacy-identical.
+        """
         creature = creature if creature is not None else self.primary_creature
         novel_count = 0
-        for e_id, ent in self.entities.items():
+        for e_id, ent in self._combined_entities(extra_targets).items():
             dist = creature.position.distance_to(ent.position)
             if dist <= self.view_distance and e_id not in creature.seen_entity_ids:
                 novel_count += 1
@@ -1240,7 +1309,7 @@ class TerrariumHabitat(ToyWorld):
         # 5. Update working interaction state
         target_id = proposed_action.target_id or outcome.executed_action.target_id
         target_entity = next((e for e in prev_obs.perceived_entities if e.id == target_id), None)
-        is_contact = any(e.distance <= self.contact_distance for e in new_obs.perceived_entities)
+        is_contact = any(within_contact(e.distance, self.contact_distance) for e in new_obs.perceived_entities)
 
         self.working_state = update_working_state(
             current=self.working_state,

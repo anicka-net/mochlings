@@ -1,0 +1,84 @@
+{
+  "base_commit": "41f14f243ad5d8bdde92ff2d1965b02ed12c9841",
+  "validation": {
+    "full_suite": {
+      "passed": 621,
+      "xfailed_preexisting": 4,
+      "seconds": 154.01
+    },
+    "initial_combined": {
+      "passed": 57,
+      "seconds": 21.26
+    },
+    "review_fixes": {
+      "passed": 27,
+      "seconds": 27.06
+    },
+    "negative_controls": [
+      "contact-before.txt",
+      "layered-peer-before.txt"
+    ]
+  },
+  "long_run": {
+    "seed": 42,
+    "scenario": "prepared two-founder layered habitat, real CPU controllers, no caretaker commands",
+    "ticks": 1500,
+    "simulation_seconds": 599.9999999999831,
+    "elapsed_seconds": 112.55457218550146,
+    "actors": {
+      "mochi-1": {
+        "meals": 116,
+        "peer_proposals": {
+          "approach": 23,
+          "look": 40,
+          "eat": 4
+        },
+        "minimum_energy": 0.0,
+        "first_zero_tick": 1467,
+        "sleep_ticks": 0,
+        "end_body": {
+          "energy": 0.0,
+          "hunger": 1.0,
+          "fatigue": 0.0,
+          "curiosity": 0.0
+        },
+        "memory_count": 50
+      },
+      "mochi-2": {
+        "meals": 124,
+        "peer_proposals": {
+          "approach": 30,
+          "look": 51,
+          "eat": 4
+        },
+        "minimum_energy": 0.3789999999999991,
+        "first_zero_tick": null,
+        "sleep_ticks": 0,
+        "end_body": {
+          "energy": 0.98,
+          "hunger": 0.03,
+          "fatigue": 0.3900000000000014,
+          "curiosity": 0.0
+        },
+        "memory_count": 50
+      }
+    }
+  },
+  "acceptance": {
+    "peer_geometry_and_typed_rejection": true,
+    "short_feeding_regression": true,
+    "real_godot_capture": true,
+    "ten_minute_unattended_energy": false,
+    "sleep_observed": false,
+    "family_interactive_session": false,
+    "genetics_and_birth": false
+  },
+  "limitations": [
+    "One prepared seed, not a generalization result",
+    "Founder coats and nearby food are authored conditions",
+    "No new training, policy override, emotions or consciousness claim",
+    "Late primary WAIT/depletion mechanism unestablished"
+  ],
+  "capture": "capture-receipt.json",
+  "provider_usage": "provider-receipt.json"
+}

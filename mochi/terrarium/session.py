@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import torch
 
+from mochi.actions.validator import within_contact
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
 from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
@@ -228,11 +229,15 @@ def build_day_cycle_view(habitat: TerrariumHabitat, cognition) -> DayCycleView:
     )
 
 
-def handle_caretaker_say(brain, habitat: TerrariumHabitat, cognition, creature, text: str) -> str:
+def handle_caretaker_say(brain, habitat: TerrariumHabitat, cognition, creature, text: str,
+                         observation: Optional[Observation] = None) -> str:
     """Actor-explicit caretaker dialogue: context, speech and diagnostics.
 
     Binds the exact brain/cognition/creature receiving the utterance so one
-    actor's dialogue never mutates another actor's context or state.
+    actor's dialogue never mutates another actor's context or state. An
+    optional prebuilt peer-inclusive `observation` (from the population
+    observation helper) keeps speech grounded exactly like decisions and
+    audits; the default builds the legacy creature-only observation.
     """
     clean_text = text.strip()
     if not clean_text:
@@ -245,7 +250,7 @@ def handle_caretaker_say(brain, habitat: TerrariumHabitat, cognition, creature, 
 
     # Greedy decoding keeps body reports repeatable. An optional neural
     # body head chooses the first token; the LM completes the response.
-    current_obs = habitat.get_observation(creature=creature)
+    current_obs = observation if observation is not None else habitat.get_observation(creature=creature)
     raw_response = brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0,
         current_question=clean_text, previous_question=previous_question)
     mochi_text = raw_response.split("\n")[0].strip()
@@ -853,7 +858,7 @@ class TerrariumSession:
         # 5. Update working interaction state
         target_id = action.target_id or outcome.executed_action.target_id
         target_entity = next((e for e in current_obs.perceived_entities if e.id == target_id), None)
-        is_contact = any(e.distance <= self.habitat.contact_distance for e in new_obs.perceived_entities)
+        is_contact = any(within_contact(e.distance, self.habitat.contact_distance) for e in new_obs.perceived_entities)
 
         self.habitat.working_state = update_working_state(
             current=self.habitat.working_state,

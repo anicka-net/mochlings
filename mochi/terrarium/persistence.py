@@ -557,7 +557,17 @@ class TerrariumSaveManager:
                 mv = data["mote_velocity"]
                 habitat.mote_velocity = Vec2D(float(mv.get("x", 0.25)), float(mv.get("y", 0.18)))
             if "replenishment_queue" in data:
-                habitat.replenishment_queue = list(data["replenishment_queue"])
+                queue = copy.deepcopy(data["replenishment_queue"])
+                for item in queue:
+                    if "position" in item:
+                        position = item["position"]
+                        if (not isinstance(position, dict) or any(
+                                not isinstance(position.get(key), (int, float))
+                                or not math.isfinite(position[key])
+                                or not 0 <= position[key] <= limit
+                                for key, limit in (("x", habitat.width), ("y", habitat.height)))):
+                            raise ValueError("Invalid replenishment origin")
+                habitat.replenishment_queue = queue
             if "replenishment_counter" in data:
                 habitat.replenishment_counter = int(data["replenishment_counter"])
             if "held_entity_id" in data:

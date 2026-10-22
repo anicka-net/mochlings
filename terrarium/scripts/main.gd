@@ -9,6 +9,7 @@ extends Node
 @onready var memory_viewer = $MemoryViewer
 @onready var learning_plane_panel = $LearningPlanePanel
 
+var _care_card: Control = null
 var _creature_selector: Control = null
 var _selected_mochling_id: String = ""
 var _last_received_world_state: Dictionary = {}
@@ -18,6 +19,7 @@ var _next_player_seq: int = 1
 
 func _ready() -> void:
 	_setup_creature_selector()
+	_setup_care_card()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
 	network_client.disconnected.connect(_on_network_disconnected)
@@ -93,6 +95,16 @@ func _setup_creature_selector() -> void:
 				_creature_selector.creature_selected.connect(_on_creature_selected)
 
 
+func _setup_care_card() -> void:
+	var care_card_script = load("res://scripts/care_card.gd")
+	if care_card_script:
+		_care_card = care_card_script.new()
+		add_child(_care_card)
+		_care_card.position = Vector2(16, 40)
+		_care_card.size = Vector2(280, 160)
+		_care_card.visible = true
+
+
 func _on_creature_selected(mochling_id: String) -> void:
 	_selected_mochling_id = mochling_id
 	if terrarium_view and terrarium_view.has_method("set_selected_mochling_id"):
@@ -158,6 +170,8 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		ui_controller.reset_speech_pending()
 		ui_controller.lbl_dialogue_history.text = ""
 	ui_controller.update_from_state(projected_state)
+	if _care_card and _care_card.has_method("update_care_card"):
+		_care_card.update_care_card(projected_state)
 	if debug_overlay:
 		debug_overlay.update_telemetry(projected_state)
 	if memory_viewer:
@@ -269,3 +283,5 @@ func _sync_mode_buttons() -> void:
 	var memory: bool = memory_viewer != null and memory_viewer.is_visible_viewer
 	var learning: bool = learning_plane_panel != null and learning_plane_panel.is_visible_plane
 	ui_controller.set_mode_states(science, memory, learning)
+	if _care_card:
+		_care_card.visible = not (science or memory or learning)

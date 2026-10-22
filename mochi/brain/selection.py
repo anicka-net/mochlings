@@ -10,7 +10,7 @@ import torch
 import torch.nn.functional as F
 
 from mochi.actions.schema import Action, ActionVerb
-from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD, within_contact
 from mochi.perception.observation import CaretakerGesture, Observation, PerceivedEntity
 
 
@@ -87,8 +87,8 @@ def compute_valid_action_mask(
     """
     entities = observation.perceived_entities
     has_entities = len(entities) > 0
-    at_contact = any(e.distance <= contact_threshold for e in entities)
-    has_distant_candidate = any(e.distance > contact_threshold for e in entities)
+    at_contact = any(within_contact(e.distance, contact_threshold) for e in entities)
+    has_distant_candidate = any(not within_contact(e.distance, contact_threshold) for e in entities)
 
     if at_contact:
         caretaker = observation.caretaker
@@ -97,7 +97,7 @@ def compute_valid_action_mask(
             pointed = next((e for e in entities if e.id == caretaker.pointed_entity_id), None)
             if pointed is None and 0 <= caretaker.pointed_entity_slot < len(entities):
                 pointed = sorted(entities, key=lambda e: e.distance)[caretaker.pointed_entity_slot]
-        can_approach = has_distant_candidate and (is_known_harmful or (pointed is not None and pointed.distance > contact_threshold))
+        can_approach = has_distant_candidate and (is_known_harmful or (pointed is not None and not within_contact(pointed.distance, contact_threshold)))
     else:
         can_approach = has_distant_candidate
 
@@ -162,7 +162,7 @@ def apply_target_validity_mask(
         if ent is None:
             masked[slot_col] = -1e9
             continue
-        if verb == ActionVerb.APPROACH and ent.distance <= contact_threshold:
+        if verb == ActionVerb.APPROACH and within_contact(ent.distance, contact_threshold):
             masked[slot_col] = -1e9
         elif verb in (ActionVerb.EAT, ActionVerb.PUSH) and ent.distance > reach_distance:
             masked[slot_col] = -1e9
@@ -252,7 +252,7 @@ class OrganismActionSelector:
         hunger = getattr(body, "hunger", 0.0)
 
         # Check if at contact with an unknown or inspectable entity
-        at_contact = any(e.distance <= self.contact_threshold for e in observation.perceived_entities)
+        at_contact = any(within_contact(e.distance, self.contact_threshold) for e in observation.perceived_entities)
         has_entities = len(observation.perceived_entities) > 0
 
         p_explore = 0.0
@@ -304,7 +304,7 @@ class OrganismActionSelector:
                 # Fallback to closest valid entity for the verb
                 valid_ents = [
                     e for e in observation.perceived_entities
-                    if (selected_verb != ActionVerb.APPROACH or e.distance > self.contact_threshold)
+                    if (selected_verb != ActionVerb.APPROACH or not within_contact(e.distance, self.contact_threshold))
                     and (selected_verb not in (ActionVerb.EAT, ActionVerb.PUSH) or e.distance <= self.reach_distance)
                 ]
                 if valid_ents:
