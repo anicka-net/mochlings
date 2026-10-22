@@ -231,6 +231,7 @@ class WorldState:
     mochlings: List[MochlingEnvelope] = field(default_factory=list)
     ecology: Optional[Dict[str, Any]] = None
     family: Optional[Dict[str, Any]] = None
+    care: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -243,6 +244,8 @@ class WorldState:
             d.pop("ecology", None)
         if self.family is None:
             d.pop("family", None)
+        if self.care is None:
+            d.pop("care", None)
         return d
 
     def to_json(self) -> str:
@@ -275,6 +278,7 @@ class WorldState:
             mochlings=[MochlingEnvelope.from_dict(m) for m in data.get("mochlings", [])],
             ecology=data.get("ecology"),
             family=data.get("family"),
+            care=data.get("care"),
         )
 
 
@@ -454,7 +458,23 @@ class PairMochlingsCommand:
             raise ValueError("player_seq must be a nonnegative integer")
 
 
+@dataclass(frozen=True)
+class HandFeedCommand:
+    entity_id: str
+    mochling_id: Optional[str] = None
+    player_seq: int = 0
+    command: str = field(default="hand_feed", init=False)
+
+    def __post_init__(self):
+        for value in (self.entity_id,) + (() if self.mochling_id is None else (self.mochling_id,)):
+            if not isinstance(value, str) or not value or value.strip() != value:
+                raise ValueError('Feeding requires nonempty entity and actor IDs')
+        if isinstance(self.player_seq, bool) or not isinstance(self.player_seq, int) or self.player_seq < 0:
+            raise ValueError('player_seq must be a nonnegative integer')
+
+
 PlayerCommand = Union[
+    HandFeedCommand,
     PairMochlingsCommand,
     PointAtCommand,
     TouchMochlingCommand,
@@ -504,11 +524,15 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     if raw_mochling_id is not None and not isinstance(raw_mochling_id, str):
         raise ValueError("mochling_id must be a string when provided")
     if raw_mochling_id is not None and cmd not in (
-        "say", "touch_mochling", "touch", "release_touch",
+        "say", "touch_mochling", "touch", "release_touch", "hand_feed",
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
-    if cmd == "pair_mochlings":
+    if cmd == 'hand_feed':
+        if set(data) - {'command', 'entity_id', 'mochling_id', 'player_seq'}:
+            raise ValueError('Feeding accepts only food/actor IDs and player_seq')
+        return HandFeedCommand(data.get('entity_id'), raw_mochling_id, data.get('player_seq', 0))
+    elif cmd == "pair_mochlings":
         allowed = {"command", "parent_a", "parent_b", "player_seq"}
         if set(data) - allowed:
             raise ValueError("Pairing accepts only parent IDs and player_seq")

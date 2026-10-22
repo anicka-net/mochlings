@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from mochi.terrarium.care import care_view, hand_feed
+from mochi.terrarium.protocol import HandFeedCommand
+
 import copy
 import json
 from pathlib import Path
@@ -553,16 +556,24 @@ class TerrariumSession:
                     "last_applied_player_seq": self.last_applied_player_seq}
         is_stale = (seq > 0 and
                     (seq < self.last_applied_player_seq or
-                     (isinstance(cmd, SayCommand) and seq == self.last_applied_player_seq)))
+                     (isinstance(cmd, (SayCommand, HandFeedCommand)) and seq == self.last_applied_player_seq)))
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
         # This session owns exactly one real actor, the primary. An explicit
         # other mochling_id is an unsupported target, not a primary fallback.
-        if isinstance(cmd, (SayCommand, TouchMochlingCommand)) and cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
+        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand)) and cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": f"Unknown mochling_id {cmd.mochling_id!r}; this session owns only {PRIMARY_ACTOR_ID}",
                     "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, HandFeedCommand):
+            result = hand_feed(self.habitat, self.habitat.primary_creature, PRIMARY_ACTOR_ID,
+                               cmd.entity_id, seq, regrow_at_origin=False)
+            if result['status'] == 'ok':
+                self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+                self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {'type': 'player_ack', **result, 'command': cmd.command,
+                    'last_applied_player_seq': self.last_applied_player_seq}
         # Loading must complete identity/schema preflight before any live mutation.
         if not isinstance(cmd, LoadWorldCommand):
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
@@ -1093,4 +1104,5 @@ class TerrariumSession:
             # the session buffers, so in-process consumers cannot corrupt
             # recorded telemetry.
             learning_plane=build_learning_plane_view(self.primary_cognition),
+            care=care_view(self.habitat, [(PRIMARY_ACTOR_ID, self.habitat.primary_creature)]),
         )

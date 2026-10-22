@@ -1,0 +1,20 @@
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 14334.34it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10611.07it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10900.26it/s]
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.2, 256 bits)
+
+rects:[P: (16.0, 210.0), S: (280.0, 316.0)][P: (16.0, 536.0), S: (280.0, 110.0)]
+POINTER:{ "command": "move_hand", "x": 4.5, "y": 12.2, "player_seq": 1 }
+ACK:{ "type": "player_ack", "status": "ok", "last_applied_player_seq": 1.0, "command": "move_hand", "player_seq": 1.0 }
+hand input:(382.5, 647.0) seen:true player:{ "cursor_pos": { "x": 4.5, "y": 12.2 }, "is_touching": false, "touch_contact": false, "pointed_entity_id": <null>, "held_entity_id": <null>, "gesture": "none", "last_applied_player_seq": 1.0, "last_utterance": <null> } care:{ "actors": [{ "mochling_id": "mochi-1", "can_feed": false, "reason": "Move hand within 1.5m of the selected Mochling", "entity_id": <null>, "cue": "" }, { "mochling_id": "mochi-2", "can_feed": false, "reason": "Move hand within 1.5m of the selected Mochling", "entity_id": <null>, "cue": "" }, { "mochling_id": "mochi-3", "can_feed": true, "reason": "", "entity_id": "red_berry_4", "cue": "red circle" }], "events": [] }
+ACK:{ "type": "player_ack", "status": "ok", "event": { "source": "caretaker", "kind": "hand_feed", "mochling_id": "mochi-3", "entity_id": "red_berry_4", "tick": 22.0, "sim_time": 8.8, "nutrition": 0.45, "body_before": { "energy": 0.55, "hunger": 0.75, "fatigue": 0.15, "curiosity": 0.6 }, "body_after": { "energy": 1.0, "hunger": 0.075, "fatigue": 0.15, "curiosity": 0.6 }, "player_seq": 2.0 }, "command": "hand_feed", "last_applied_player_seq": 2.0, "player_seq": 2.0 }
+[ALL PASS] actual mouse/F6 input, food consumed, caretaker receipt, no neural meal/history, panels fit
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)

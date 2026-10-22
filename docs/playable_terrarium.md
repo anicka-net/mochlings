@@ -185,6 +185,10 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
 - **F2:** Toggle **Episodic Engram Memory Card Viewer**.
 - **F3:** Toggle **Learning Plane Decision Timeline** (developer telemetry).
 - **F4:** Toggle **Input & Sequence Debug Telemetry**.
+- **F6:** Hand-feed the selected creature using nearby food while the mouse hand
+  is beside it. The Caretaker Feeding panel shows readiness; this is explicit
+  player assistance, recorded separately from neural EAT. See the
+  [care guide](DEMO-CARE-20261022.md).
 - **Ctrl+S:** Save terrarium state to `saves/terrarium_manual.json`.
 - **Ctrl+L:** Load terrarium state from `saves/terrarium_manual.json`.
 - **Ctrl+R:** Deterministically reset the terrarium with the current seed.

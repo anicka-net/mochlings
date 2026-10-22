@@ -44,6 +44,8 @@ from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
+from mochi.terrarium.care import care_view, hand_feed
+from mochi.terrarium.protocol import HandFeedCommand
 from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_scenario
 from mochi.terrarium.population_persistence import PopulationSaveManager
 from mochi.terrarium.protocol import (
@@ -241,6 +243,7 @@ class PopulationSession:
             learning_plane=primary.learning_plane,
             mochlings=envelopes,
             family=self.runtime.family_view(),
+            care=care_view(habitat, [(a.id, a.state) for a in self.actors]),
             ecology={"regrowing": [{
                 "cue": f"{getattr(item['color'], 'value', item['color'])} {getattr(item['shape'], 'value', item['shape'])}",
                 "seconds_remaining": round(max(0.0, item["time_left"]), 2),
@@ -376,7 +379,7 @@ class PopulationSession:
         # Resolve actor targets before sequence bookkeeping: rejection of an
         # unknown/wrong-type target must not consume sequence numbers.
         target: Optional[CreatureActor] = None
-        if isinstance(cmd, (SayCommand, TouchMochlingCommand)):
+        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand)):
             if cmd.mochling_id is not None and not isinstance(cmd.mochling_id, str):
                 return {"type": "player_ack", "status": "error", "command": cmd.command,
                         "message": "mochling_id must be a string when provided",
@@ -398,7 +401,7 @@ class PopulationSession:
                     "last_applied_player_seq": self.last_applied_player_seq}
         is_stale = (seq > 0 and
                     (seq < self.last_applied_player_seq or
-                     (isinstance(cmd, (SayCommand, PairMochlingsCommand)) and seq == self.last_applied_player_seq)))
+                     (isinstance(cmd, (SayCommand, PairMochlingsCommand, HandFeedCommand)) and seq == self.last_applied_player_seq)))
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
@@ -407,6 +410,14 @@ class PopulationSession:
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": "Mochling is outside hand contact range",
                     "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, HandFeedCommand):
+            result = hand_feed(self.habitat, target.state, target.id, cmd.entity_id, seq,
+                               regrow_at_origin=len(self.actors) > 1 and self.habitat.profile == 'layered_habitat')
+            if result['status'] == 'ok':
+                self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+                self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {'type': 'player_ack', **result, 'command': cmd.command,
+                    'last_applied_player_seq': self.last_applied_player_seq}
         if isinstance(cmd, PairMochlingsCommand):
             result = self.runtime.request_pair(cmd.parent_a, cmd.parent_b)
             if result["status"] == "ok":

@@ -16,7 +16,9 @@ are integrated with the caretaker dialogue work. See the
 A prepared two-founder scenario now supports real inherited traits, a delayed
 birth and an independently controlled offspring. See the
 [family demo guide and actual screenshot](docs/DEMO-FAMILY-20261022.md).
-Sustained caregiving and the complete interactive play loop remain open.
+[Physical caretaker feeding](docs/DEMO-CARE-20261022.md) now supports assisted care
+with separate receipts and an actual mouse/F6 capture. Autonomous feeding, rest
+and the complete human playtest remain open.
 
 ## Scientific Research Portal
 
@@ -100,7 +102,8 @@ python3 scripts/publish_checkpoint.py --checkpoint-id all --repo-id anicka/mochl
 
 Downloaded files receive a local `.provenance.json` sidecar containing the Hugging Face repo/revision and SHA-256 digest. Explicit `--checkpoint PATH` arguments are strict: a missing path is an error, not a fallback request.
 
-The [two-founder integration guide](docs/DEMO-POPULATION-TRANSPORT-20261022.md) includes an actual runtime screenshot, selection/save details and remaining demo gates. Three founders are supported for capacity checks; breeding is still pending.
+The [two-founder integration guide](docs/DEMO-POPULATION-TRANSPORT-20261022.md) includes an actual runtime screenshot, selection/save details and remaining demo gates. Three founders are supported for capacity checks; use the explicit
+[family scenario](docs/DEMO-FAMILY-20261022.md) for an actual birth.
 
 ### Running Tests
 Execute the entire test suite with a single command:

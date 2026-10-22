@@ -11,6 +11,7 @@ extends Node
 
 var _care_card: Control = null
 var _family_ui: Control = null
+var _hand_feed_control: Control = null
 var _creature_selector: Control = null
 var _selected_mochling_id: String = ""
 var _last_received_world_state: Dictionary = {}
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_setup_creature_selector()
 	_setup_care_card()
 	_setup_family_ui()
+	_setup_hand_feed_control()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
 	network_client.disconnected.connect(_on_network_disconnected)
@@ -118,6 +120,35 @@ func _setup_family_ui() -> void:
 		_family_ui.pair_mochlings_requested.connect(_on_pair_mochlings_requested)
 
 
+func _setup_hand_feed_control() -> void:
+	var hand_feed_script = load("res://scripts/hand_feed_control.gd")
+	if hand_feed_script:
+		_hand_feed_control = hand_feed_script.new()
+		add_child(_hand_feed_control)
+		_hand_feed_control.position = Vector2(16, 440)
+		_hand_feed_control.size = Vector2(280, 110)
+		_hand_feed_control.visible = false
+		_hand_feed_control.hand_feed_requested.connect(_on_hand_feed_requested)
+
+
+func _on_hand_feed_requested(mochling_id: String, entity_id: String) -> void:
+	var cmd: Dictionary = {
+		"command": "hand_feed",
+		"mochling_id": mochling_id,
+		"entity_id": entity_id
+	}
+	_send_command(cmd)
+
+
+func _process(_delta: float) -> void:
+	# Panels grow to fit real lineage and error text after container layout.
+	if _hand_feed_control and _hand_feed_control.visible:
+		var bottom: float = 200.0
+		if _family_ui and _family_ui.visible:
+			bottom = _family_ui.position.y + _family_ui.size.y
+		_hand_feed_control.position.y = bottom + 10.0
+
+
 func _on_pair_mochlings_requested(parent_a: String, parent_b: String) -> void:
 	# Pair mochlings command: exact schema {command: "pair_mochlings", parent_a: ..., parent_b: ...}
 	# main adds player_seq via _send_command.
@@ -199,6 +230,8 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		_care_card.update_care_card(projected_state)
 	if _family_ui and _family_ui.has_method("update_family_ui"):
 		_family_ui.update_family_ui(projected_state)
+	if _hand_feed_control and _hand_feed_control.has_method("update_care"):
+		_hand_feed_control.update_care(projected_state, _selected_mochling_id)
 	if debug_overlay:
 		debug_overlay.update_telemetry(projected_state)
 	if memory_viewer:
@@ -284,6 +317,15 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 		elif status == "ok":
 			if _family_ui and _family_ui.has_method("show_ack_error"):
 				_family_ui.show_ack_error("")
+	elif str(ack.get("command", "")) == "hand_feed":
+		var status = str(ack.get("status", ""))
+		if status == "error":
+			var err_msg = str(ack.get("message", "Feeding rejected"))
+			if _hand_feed_control and _hand_feed_control.has_method("show_ack_error"):
+				_hand_feed_control.show_ack_error(err_msg)
+		elif status == "ok":
+			if _hand_feed_control and _hand_feed_control.has_method("show_ack_error"):
+				_hand_feed_control.show_ack_error("")
 	if terrarium_view and terrarium_view.has_method("receive_player_ack"):
 		terrarium_view.receive_player_ack(ack)
 	if ui_controller and ui_controller.has_method("receive_player_ack"):
@@ -327,3 +369,5 @@ func _sync_mode_buttons() -> void:
 		_care_card.visible = not (science or memory or learning)
 	if _family_ui:
 		_family_ui.visible = not (science or memory or learning) and _family_ui.has_family_data()
+	if _hand_feed_control:
+		_hand_feed_control.visible = not (science or memory or learning) and _hand_feed_control.has_care_data()

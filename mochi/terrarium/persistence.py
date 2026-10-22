@@ -166,6 +166,7 @@ class TerrariumSaveManager:
             },
             "replenishment_queue": copy.deepcopy(getattr(habitat, "replenishment_queue", [])),
             "replenishment_counter": getattr(habitat, "replenishment_counter", 0),
+            "care_events": copy.deepcopy(habitat.care_events),
             "held_entity_id": getattr(habitat, "held_entity_id", None),
             "pointed_entity_id": getattr(habitat, "pointed_entity_id", None),
             "caretaker_gesture": getattr(habitat, "caretaker_gesture", CaretakerGesture.NONE).value if hasattr(getattr(habitat, "caretaker_gesture", None), "value") else str(getattr(habitat, "caretaker_gesture", "none")),
@@ -549,6 +550,28 @@ class TerrariumSaveManager:
             habitat.working_state = WorkingInteractionState.from_dict(w_data)
 
             # Stimuli and replenishment restoration
+            care_events = copy.deepcopy(data.get('care_events', []))
+            if not isinstance(care_events, list) or len(care_events) > 24:
+                raise ValueError('Invalid caretaker event history')
+            for event in care_events:
+                if (not isinstance(event, dict) or event.get('source') != 'caretaker'
+                        or event.get('kind') != 'hand_feed'
+                        or not all(isinstance(event.get(k), str) and event[k]
+                                   for k in ('mochling_id', 'entity_id'))):
+                    raise ValueError('Invalid caretaker feeding event')
+                for key in ('tick', 'player_seq'):
+                    if type(event.get(key)) is not int or event[key] < 0:
+                        raise ValueError('Invalid caretaker feeding event sequence')
+                for key in ('sim_time', 'nutrition'):
+                    if type(event.get(key)) not in (int, float) or not math.isfinite(event[key]) or event[key] < 0:
+                        raise ValueError('Invalid caretaker feeding event value')
+                for key in ('body_before', 'body_after'):
+                    body = event.get(key)
+                    if (not isinstance(body, dict) or set(body) != {'energy', 'hunger', 'fatigue', 'curiosity'}
+                            or any(type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 1
+                                   for v in body.values())):
+                        raise ValueError('Invalid caretaker feeding body record')
+            habitat.care_events = care_events
             if "seen_entity_ids" in data:
                 habitat.seen_entity_ids = set(data["seen_entity_ids"])
             if "inspected_entity_ids" in data:

@@ -1,0 +1,55 @@
+{
+  "seed": 42,
+  "simulated_seconds": 600,
+  "world_steps": 1500,
+  "elapsed_seconds": 141.16774179041386,
+  "actors": {
+    "mochi-1": {
+      "hand_feeds": 83,
+      "neural_meals": 6,
+      "minimum_energy": 0.33199999999999696,
+      "end_body": {
+        "energy": 0.835999999999995,
+        "hunger": 0.015,
+        "fatigue": 1.0,
+        "curiosity": 0.955
+      },
+      "memory_count": 39,
+      "sleep_episodes": 0
+    },
+    "mochi-2": {
+      "hand_feeds": 60,
+      "neural_meals": 30,
+      "minimum_energy": 0.29000000000000115,
+      "end_body": {
+        "energy": 0.5245000000000009,
+        "hunger": 0.11024999999999996,
+        "fatigue": 1.0,
+        "curiosity": 0.955
+      },
+      "memory_count": 50,
+      "sleep_episodes": 0
+    },
+    "mochi-3": {
+      "hand_feeds": 75,
+      "neural_meals": 10,
+      "minimum_energy": 0.30600000000001015,
+      "end_body": {
+        "energy": 0.5891250000000068,
+        "hunger": 0.06149999999999999,
+        "fatigue": 1.0,
+        "curiosity": 0.955
+      },
+      "memory_count": 29,
+      "sleep_episodes": 0
+    }
+  },
+  "caretaker_commands": 656,
+  "active_entities": 6,
+  "regrowth_queue": 2,
+  "retained_care_events": 24,
+  "midpoint_save_reload_equal": true,
+  "autonomous_care_accepted": false,
+  "human_ten_minute_playtest": false,
+  "scenario": "scripted caretaker moves existing food; real neural controllers unchanged"
+}

@@ -1,0 +1,46 @@
+{
+  "seed": 42,
+  "source": "actual Godot Input.parse_input_event mouse motion then F6 over TCP; genuine newborn save",
+  "tick": 22.0,
+  "sim_time": 8.8,
+  "mochling_id": "mochi-3",
+  "event": {
+    "body_after": {
+      "curiosity": 0.6,
+      "energy": 1.0,
+      "fatigue": 0.15,
+      "hunger": 0.075
+    },
+    "body_before": {
+      "curiosity": 0.6,
+      "energy": 0.55,
+      "fatigue": 0.15,
+      "hunger": 0.75
+    },
+    "entity_id": "red_berry_4",
+    "kind": "hand_feed",
+    "mochling_id": "mochi-3",
+    "nutrition": 0.45,
+    "player_seq": 2.0,
+    "sim_time": 8.8,
+    "source": "caretaker",
+    "tick": 22.0
+  },
+  "memory_count": 0.0,
+  "action_event_seq": 0.0,
+  "body": {
+    "curiosity": 0.6,
+    "energy": 1.0,
+    "fatigue": 0.15,
+    "hunger": 0.075
+  },
+  "panels_fit_within_y_720": true,
+  "render_size": [
+    1280,
+    800
+  ],
+  "checkpoint_identity": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  }
+}

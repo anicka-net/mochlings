@@ -131,3 +131,7 @@ family scenario makes breeding inspectable and reproducible; it does not make th
 whole game fun by itself. Next work is a reliable, legible caregiving interaction
 and a complete five-to-ten-minute interactive family playtest, including rest.
 The failures above must remain visible when assessing that gate.
+
+Caregiving update: [physical hand-feeding and its measured limits](DEMO-CARE-20261022.md)
+now supplies a truthful assisted care interaction. Autonomous feeding and the
+human family playtest remain open.

@@ -322,6 +322,7 @@ class SharedWorldRuntime:
             'nest_pos': asdict(world.nest_pos), 'mote_velocity': asdict(world.mote_velocity),
             'replenishment_queue': copy.deepcopy(world.replenishment_queue),
             'replenishment_counter': world.replenishment_counter,
+            'care_events': copy.deepcopy(world.care_events),
             'caretaker': {'position': asdict(world.caretaker_pos),
                           'is_touching': world.is_caretaker_touching,
                           'gesture': world.caretaker_gesture,

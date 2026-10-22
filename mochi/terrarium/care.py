@@ -1,0 +1,74 @@
+"""Explicit physical caretaker feeding, separate from neural actions and memory."""
+from __future__ import annotations
+
+import copy
+
+from mochi.actions.schema import Action, ActionStatus, ActionVerb
+from mochi.actions.validator import ActionValidator
+from mochi.core.physiology import BodyState
+
+
+def feeding_offer(habitat, creature, mochling_id):
+    """Player-only affordance; never pass this view to a brain or encoder."""
+    row = dict(mochling_id=mochling_id, can_feed=False, reason="", entity_id=None, cue="")
+    if creature.body_state.energy >= .95 and creature.body_state.hunger <= .05:
+        row['reason'] = 'This Mochling is already full'
+    elif creature.position.distance_to(habitat.caretaker_pos) > 1.5:
+        row['reason'] = 'Move hand within 1.5m of the selected Mochling'
+    else:
+        candidates = [e for e in habitat.entities.values()
+                      if e.affordances.is_edible and e.affordances.nutrition > 0
+                      and e.position.distance_to(creature.position) <= habitat.reach_distance + e.radius
+                      and e.position.distance_to(habitat.caretaker_pos) <= 1.5 + e.radius]
+        if candidates:
+            entity = min(candidates, key=lambda e: (e.position.distance_to(creature.position), e.id))
+            row.update(can_feed=True, entity_id=entity.id,
+                       cue=f'{entity.color.value} {entity.shape.value}')
+        else:
+            row['reason'] = 'Place food within reach of the selected Mochling and hand'
+    return row
+
+
+def care_view(habitat, actors):
+    return {'actors': [feeding_offer(habitat, state, actor_id) for actor_id, state in actors],
+            'events': copy.deepcopy(habitat.care_events)}
+
+
+def hand_feed(habitat, creature, mochling_id, entity_id, player_seq, *, regrow_at_origin):
+    """Consume one real reachable resource without inventing a neural decision.
+
+    No cognitive tick, action/context/memory write, reward or metabolic step is
+    generated. The next ordinary observation includes the changed physical body.
+    """
+    offer = feeding_offer(habitat, creature, mochling_id)
+    if not offer['can_feed']:
+        return {'status': 'error', 'message': offer['reason']}
+    target = habitat.entities.get(entity_id)
+    if target is None:
+        return {'status': 'error', 'message': 'Food is no longer available'}
+    _, status, reason = ActionValidator.validate_and_clamp(
+        Action(ActionVerb.EAT, entity_id), creature.position, habitat.entities,
+        habitat.reach_distance, habitat.view_distance)
+    if status != ActionStatus.SUCCESS or target.affordances.nutrition <= 0:
+        return {'status': 'error', 'message': reason}
+    if target.position.distance_to(habitat.caretaker_pos) > 1.5 + target.radius:
+        return {'status': 'error', 'message': 'Food is outside hand contact range'}
+    before = creature.body_state
+    nutrition = target.affordances.nutrition
+    after = BodyState(energy=before.energy + nutrition, hunger=before.hunger - nutrition * 1.5,
+                      fatigue=before.fatigue, curiosity=before.curiosity)
+    habitat.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
+                                at_origin=regrow_at_origin)
+    del habitat.entities[entity_id]
+    if habitat.held_entity_id == entity_id:
+        habitat.held_entity_id = None
+    if habitat.pointed_entity_id == entity_id:
+        habitat.pointed_entity_id = None
+    creature.body_state = after
+    event = dict(source='caretaker', kind='hand_feed', mochling_id=mochling_id,
+                 entity_id=entity_id, tick=habitat.tick, sim_time=habitat.sim_clock,
+                 nutrition=nutrition, body_before=before.to_dict(), body_after=after.to_dict(),
+                 player_seq=player_seq)
+    habitat.care_events.append(event)
+    del habitat.care_events[:-24]
+    return {'status': 'ok', 'event': copy.deepcopy(event)}

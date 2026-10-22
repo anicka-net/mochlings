@@ -684,3 +684,45 @@ it feed in their short windows. Feeding/rest/playability remain open; family
 capacity and a screenshot do not certify the planned ten-minute game session.
 Research fits/sweeps remain paused. Curated receipts include both the implemented
 mechanisms and these negative attempts, without private native provider logs.
+
+
+## 22 October — explicit care and reviewed newborn diagnostics
+
+[Care guide and engineering evidence](DEMO-CARE-20261022.md). Ordinary food plus
+pointing failed to produce a newborn meal over twelve decisions. GLM/Vibe's
+saved-state replay exposed the at-contact APPROACH mask renormalizing tiny
+alternative probabilities into PUSH/EAT on the nest, followed by the berry
+being pushed out of reach. Codex rejected a counterfactual target claim that
+remapped slots while retaining old logits. A corrected fixed-slot, captured-
+logit check predicts a different first choice only; it does not establish a
+feeding fix. The controller, masks and learned weights remain unchanged.
+
+Codex added typed, physical hand-feeding: validated actor/hand/item distances,
+real resource consumption/regrowth, actual nutrition/body change and a separate
+caretaker receipt. No simulated neural action, reward or memory supplies credit.
+History is bounded and saved; malformed histories reject atomically. Gemini/agy
+drafted the Godot control and validator. Its final harness status retained a
+503/error after completing the draft/tests. Root review reproduced stale feed
+labels after reset, corrected snapshot history rebuilding and single-primary
+selection, and replaced fixed placement with layout below the actual lineage
+panel. F6 allows care without moving the physical mouse hand to the HUD.
+
+Three actual CPU controllers completed a scripted caretaker engineering run for
+600 simulated seconds/1,500 decisions, with midpoint save/reload equality, no
+zero energy, memories <=50 and final regrowth queue two. Assisted feeds were
+83/60/75; actual neural meals were 6/30/10. All ended at fatigue one and zero
+sleep episodes. The script moves existing food and explicitly supplies care;
+it is neither unattended survival nor a completed human playtest. Frequent care
+and missing rest remain the next playability problems. No new training, provider
+purchase, fallback or public publication occurred. Curated artifacts preserve
+these negative outcomes and the corrected method alongside the implementation.
+
+Actual mouse/F6 capture first failed despite successful pointer acknowledgements:
+paused hand movement published no snapshot, so the UI retained old readiness.
+Codex fixed paused hand/pointer/grab broadcasts and added a TCP regression. The
+repeated capture then consumed the real 0.45-nutrition berry, changed the newborn
+from energy0.55/hunger0.75 to1.0/0.075, and retained zero decisions/memories.
+
+Final local CPU/Godot suite:653passed/4pre-existing xfailed141.14s; focused
+feeding/UI/server checks17passed11.46s. Previous family CI39793109769 completed
+SUCCESS after retrying only its cancelled Godot system-package setup job.
