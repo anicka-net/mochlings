@@ -232,6 +232,14 @@ actual family captures. Pairing is reachable in the explicit prepared
 playtest remain unaccepted. The long-run depletion/rest
 limitation is preserved in its acceptance artifacts.
 
+Rest/pacing update (22–23 October): [cozy-v1 care profile](DEMO-REST-20261022.md)
+adds explicit physiological rest, faithful proposal/execution presentation and
+lower energy expenses. A matched saved-family scripted check reduced assisted
+feeds from 218 to 11 over 600 simulated seconds; all three slept/consolidated.
+Actual TCP/Godot capture and save continuation passed. This advances E; human
+playability and learned self-maintenance remain unaccepted. Old saves keep their
+legacy dynamics, and research fits remain paused.
+
 ## 7. Work packages and acceptance gates
 
 Suggested module ownership below is provisional; model assignment is discussed

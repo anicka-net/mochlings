@@ -1,0 +1,119 @@
+{
+  "seed": 42,
+  "tick": 323.0,
+  "sim_time": 129.2,
+  "source": "actual saved scripted-care game over TCP to Godot; no fixture values or substituted proposals",
+  "selected_actor": "mochi-3",
+  "profile": {
+    "expense_scale": 0.25,
+    "name": "cozy-v1"
+  },
+  "state": {
+    "body": {
+      "curiosity": 0.0,
+      "energy": 0.747,
+      "fatigue": 0.0,
+      "hunger": 0.106
+    },
+    "action": {
+      "target_id": "yellow_rock_2",
+      "verb": "approach"
+    },
+    "executed_action": {
+      "target_id": null,
+      "verb": "wait"
+    },
+    "action_status": "physiological_rest",
+    "execution_source": "physiology",
+    "is_resting": true,
+    "rest_ticks": 25.0,
+    "is_sleeping": true,
+    "memory_bank_count": 10.0
+  },
+  "latest_decision": {
+    "action_status": "physiological_rest",
+    "executed_action": {
+      "target_id": null,
+      "verb": "wait"
+    },
+    "execution_source": "physiology",
+    "exploration_fired": false,
+    "memory_written": null,
+    "post_mask_verb_probs": {
+      "approach": 1.0,
+      "eat": 0.0,
+      "look": 0.0,
+      "push": 0.0,
+      "retreat": 0.0,
+      "wait": 0.0
+    },
+    "raw_verb_probs": {
+      "approach": 1.0,
+      "eat": 0.0,
+      "look": 0.0,
+      "push": 0.0,
+      "retreat": 0.0,
+      "wait": 0.0
+    },
+    "retrieved_memories": [
+      {
+        "id": "eng_00000007",
+        "similarity": 0.996
+      },
+      {
+        "id": "eng_00000006",
+        "similarity": 0.983
+      },
+      {
+        "id": "eng_00000005",
+        "similarity": 0.933
+      },
+      {
+        "id": "eng_00000004",
+        "similarity": 0.905
+      }
+    ],
+    "selected_verb": "approach",
+    "target_id": "yellow_rock_2",
+    "tick": 323.0
+  },
+  "consolidations": [
+    {
+      "consolidated_count": 2.0,
+      "consolidation_index": 1.0,
+      "merged_count": 36.0,
+      "pruned_count": 0.0,
+      "remaining_count": 10.0,
+      "sim_time": 129.2,
+      "tick": 323.0
+    }
+  ],
+  "render_size": [
+    1280,
+    800
+  ],
+  "sidebar_rects": {
+    "care": [
+      16,
+      40,
+      280,
+      205
+    ],
+    "family": [
+      16,
+      255,
+      280,
+      316
+    ],
+    "feeding": [
+      16,
+      581,
+      280,
+      110
+    ]
+  },
+  "checkpoint_identity": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  }
+}

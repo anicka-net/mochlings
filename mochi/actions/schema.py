@@ -29,6 +29,9 @@ class ActionStatus(str, Enum):
     REJECTED_UNKNOWN_TARGET = "rejected_unknown_target"
     REJECTED_MISSING_TARGET = "rejected_missing_target"
     CLAMPED_TO_WAIT = "clamped_to_wait"
+    # World-executed body rest (cozy-v1 fatigue reflex): the neural proposal
+    # was computed and audited, but the world executed a typed WAIT instead.
+    PHYSIOLOGICAL_REST = "physiological_rest"
 
 
 @dataclass(frozen=True)

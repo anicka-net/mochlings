@@ -51,6 +51,7 @@ from mochi.memory.engram import Engram
 from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.creature import CreatureState
+from mochi.terrarium.day_cycle import CARE_PROFILE_LEGACY, CARE_PROFILES
 from mochi.terrarium.genetics import (
     Genome,
     LifeRecord,
@@ -122,6 +123,8 @@ def _serialize_actor_record(actor) -> Dict[str, Any]:
             "sleep_episode_count": int(state.sleep_episode_count),
             "is_sleeping": bool(state.is_sleeping),
             "sleep_consolidation_due": bool(state.sleep_consolidation_due),
+            "is_resting": bool(state.is_resting),
+            "rest_ticks": int(state.rest_ticks),
         },
         "cognition": {
             "cognition_interval": cognition.cognition_interval,
@@ -314,13 +317,21 @@ def _restore_actor_record(record: Dict[str, Any], state: CreatureState,
     state.seen_entity_ids = set(seen)
     state.inspected_entity_ids = set(inspected)
 
-    for key in ("sleep_ticks", "sleep_episode_count"):
+    for key in ("sleep_ticks", "sleep_episode_count", "rest_ticks"):
         raw = physical.get(key, 0)
         if not isinstance(raw, int) or isinstance(raw, bool) or raw < 0:
             raise ValueError(f"Actor {label} {key} must be a non-negative integer")
         setattr(state, key, raw)
     state.is_sleeping = bool(physical.get("is_sleeping", False))
     state.sleep_consolidation_due = bool(physical.get("sleep_consolidation_due", False))
+    # Body fatigue rest state: strict types, staged before the commit, so a
+    # malformed record rejects the whole save without touching live actors.
+    raw_resting = physical.get("is_resting", False)
+    if not isinstance(raw_resting, bool):
+        raise ValueError(f"Actor {label} is_resting must be a boolean")
+    state.is_resting = raw_resting
+    if not state.is_resting and state.rest_ticks != 0:
+        raise ValueError(f'Actor {label} inactive body rest must have zero rest_ticks')
 
     # Cognition: cadence/scheduling, utterances, counters, memory, brain.
     try:
@@ -398,6 +409,7 @@ def _serialize_family(runtime) -> Dict[str, Any]:
             "checkpoint_path": fam.checkpoint_path,
             "ancestor_name": fam.ancestor_name,
             "family_demo": fam.family_demo,
+            "care_profile": fam.care_profile,
         },
         "actor_records": {actor.id: actor.life.to_dict() for actor in runtime.actors},
         "pending": None if pending is None else {
@@ -456,6 +468,14 @@ def _parse_family_block(family_data: Any, primary_id: str,
     family_demo = scenario.get('family_demo', False)
     if not isinstance(family_demo, bool) or (family_demo and len(founder_ids) != 2):
         raise ValueError('Prepared family scenario requires two founders')
+    # Care pacing profile. ANY older save that predates the profile field
+    # restores 'legacy' — even when it carries family_demo=True — so the
+    # committed pre-profile saved-state diagnostics reproduce unchanged. An
+    # explicitly present but unknown profile is corruption and rejects the
+    # whole save atomically.
+    care_profile = scenario.get('care_profile', CARE_PROFILE_LEGACY)
+    if care_profile not in CARE_PROFILES:
+        raise ValueError(f"Family scenario care_profile {care_profile!r} is unknown")
 
     record_ids = [primary_id, *saved_ids]
     actor_records = family_data.get("actor_records")
@@ -607,7 +627,8 @@ def _parse_family_block(family_data: Any, primary_id: str,
         "scenario": {"seed": seed, "founder_ids": tuple(founder_ids),
                      "founder_genomes": founder_genomes,
                      "checkpoint_path": checkpoint_path,
-                     "ancestor_name": ancestor_name, "family_demo": family_demo},
+                     "ancestor_name": ancestor_name, "family_demo": family_demo,
+                     "care_profile": care_profile},
         "lives": lives,
         "pending": pending,
         "events": parsed_events,
@@ -635,6 +656,7 @@ def _commit_family(runtime, fam_parsed: Dict[str, Any]) -> None:
         cooldown_until_sim=fam_parsed["cooldown_until_sim"],
         next_actor_number=fam_parsed["next_actor_number"],
         family_demo=scenario['family_demo'],
+        care_profile=scenario['care_profile'],
     )
     for actor in runtime.actors:
         object.__setattr__(actor, "life", copy.deepcopy(fam_parsed["lives"][actor.id]))
@@ -941,7 +963,8 @@ class PopulationSaveManager:
             staged_primary_brain = _stage_brain(primary.cognition.brain)
             meta = TerrariumSaveManager.restore_from_dict(
                 canonical, habitat=staged_habitat,
-                memory_bank=staged_primary_bank, brain=staged_primary_brain)
+                memory_bank=staged_primary_bank, brain=staged_primary_brain,
+                allow_body_rest=True)
             if fam_parsed is not None and fam_parsed["pending"] is not None \
                     and fam_parsed["pending"]["due_at_sim"] <= staged_habitat.sim_clock + 1e-12:
                 raise ValueError(
@@ -972,6 +995,18 @@ class PopulationSaveManager:
                                       actor.cognition.brain, staged_habitat.topology)
                 _apply_record_cognition(actor.cognition, record, interval, primary_offset)
                 fresh_actors.append(actor)
+            care_profile = fam_parsed['scenario']['care_profile'] if fam_parsed else CARE_PROFILE_LEGACY
+            staged_states = [staged_habitat.primary_creature]
+            staged_states.extend(item[2] for item in staged_reused)
+            staged_states.extend(a.state for a in fresh_actors)
+            for state in staged_states:
+                if state.is_resting and care_profile == CARE_PROFILE_LEGACY:
+                    raise ValueError('Legacy care profile cannot have active body rest')
+                if state.rest_ticks > staged_habitat.tick:
+                    raise ValueError('Rest counter cannot exceed world ticks')
+                if state.is_resting and (state.motor_mode != 'stopped' or state.motor_velocity.norm() > 0
+                                         or state.current_waypoints):
+                    raise ValueError('A resting body must have a stopped motor and no route')
         except Exception:
             random.setstate(ambient_python)
             torch.set_rng_state(ambient_torch)

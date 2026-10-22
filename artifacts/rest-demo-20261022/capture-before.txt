@@ -1,0 +1,28 @@
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 7787.34it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 8089.10it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 9243.38it/s]
+Traceback (most recent call last):
+  File "/home/anicka/playground/mochlings/artifacts/rest-demo-20261022/capture_rest.py", line 85, in <module>
+    result = subprocess.run(['godot', '--path', str(project), '--fixed-fps', '60', '--disable-vsync',
+                             '-s', 'res://scripts/capture_rest.gd'],
+                            env=env, capture_output=True, text=True, timeout=90)
+  File "/usr/lib64/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/subprocess.py", line 2155, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/subprocess.py", line 1269, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['godot', '--path', '/tmp/mochi-care-capture-5dsxlyot/terrarium', '--fixed-fps', '60', '--disable-vsync', '-s', 'res://scripts/capture_rest.gd']' timed out after 90 seconds

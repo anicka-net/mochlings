@@ -14,6 +14,7 @@ var _lbl_fatigue: Label = null
 var _lbl_motor: Label = null
 var _lbl_memories: Label = null
 var _lbl_ecology: Label = null
+var _lbl_profile: Label = null
 
 var _cached_actor_id: String = ""
 
@@ -65,6 +66,7 @@ func _init() -> void:
 
 	_lbl_motor = Label.new()
 	_lbl_motor.name = "LblMotor"
+	_lbl_motor.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_motor.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
 	_lbl_motor.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(_lbl_motor)
@@ -81,6 +83,13 @@ func _init() -> void:
 	_lbl_ecology.add_theme_font_size_override("font_size", 11)
 	_lbl_ecology.visible = false
 	vbox.add_child(_lbl_ecology)
+
+	_lbl_profile = Label.new()
+	_lbl_profile.name = "LblProfile"
+	_lbl_profile.add_theme_color_override("font_color", Color(0.65, 0.75, 0.78))
+	_lbl_profile.add_theme_font_size_override("font_size", 11)
+	_lbl_profile.visible = false
+	vbox.add_child(_lbl_profile)
 
 
 func _create_val_label(p_name: String, parent: Node, title: String) -> Label:
@@ -108,6 +117,8 @@ func clear_card() -> void:
 	_lbl_memories.text = "Memories: 0"
 	_lbl_ecology.visible = false
 	_lbl_ecology.text = ""
+	_lbl_profile.visible = false
+	_lbl_profile.text = ""
 
 
 func update_care_card(projected_state: Dictionary) -> void:
@@ -156,10 +167,21 @@ func update_care_card(projected_state: Dictionary) -> void:
 	_lbl_hunger.text = "%.1f%%" % (float(raw_hunger) * 100.0) if (raw_hunger is float or raw_hunger is int) else "--"
 	_lbl_fatigue.text = "%.1f%%" % (float(raw_fatigue) * 100.0) if (raw_fatigue is float or raw_fatigue is int) else "--"
 
-	# Motor & sleep state
 	var is_sleeping: bool = bool(m_state.get("is_sleeping", false))
+	var is_resting: bool = bool(m_state.get("is_resting", false))
 	var motor_mode: String = str(m_state.get("motor_mode", "idle"))
-	if is_sleeping:
+	var rest_ticks: int = int(m_state.get("rest_ticks", 0))
+
+	# Rest & sleep display
+	if is_resting:
+		var rest_txt := "resting (body reflex)"
+		if rest_ticks > 0:
+			rest_txt += " [%d ticks, min 25]" % rest_ticks
+		if is_sleeping:
+			_lbl_motor.text = "State: sleeping · %s" % rest_txt
+		else:
+			_lbl_motor.text = "State: %s (%s)" % [rest_txt, motor_mode]
+	elif is_sleeping:
 		_lbl_motor.text = "State: sleeping (%s)" % motor_mode
 	else:
 		_lbl_motor.text = "State: %s" % motor_mode
@@ -171,6 +193,36 @@ func update_care_card(projected_state: Dictionary) -> void:
 
 	# Optional top-level ecology regrowth countdown
 	_update_ecology(projected_state.get("ecology", null))
+
+	# Optional care profile
+	_update_profile(projected_state.get("care", null))
+
+
+func _update_profile(care_val) -> void:
+	if not (care_val is Dictionary):
+		_lbl_profile.visible = false
+		_lbl_profile.text = ""
+		return
+
+	var prof = care_val.get("profile", null)
+	if not (prof is Dictionary):
+		_lbl_profile.visible = false
+		_lbl_profile.text = ""
+		return
+
+	var prof_name: String = str(prof.get("name", ""))
+	if prof_name == "cozy-v1":
+		_lbl_profile.text = "Care pace: relaxed"
+		_lbl_profile.visible = true
+	elif prof_name == "legacy":
+		_lbl_profile.text = "Care pace: standard"
+		_lbl_profile.visible = true
+	elif not prof_name.is_empty():
+		_lbl_profile.text = "Care pace: %s" % prof_name
+		_lbl_profile.visible = true
+	else:
+		_lbl_profile.visible = false
+		_lbl_profile.text = ""
 
 
 func _update_ecology(eco_val) -> void:
@@ -234,3 +286,7 @@ func get_memories_text() -> String:
 
 func get_ecology_text() -> String:
 	return _lbl_ecology.text if _lbl_ecology else ""
+
+
+func get_profile_text() -> String:
+	return _lbl_profile.text if _lbl_profile else ""

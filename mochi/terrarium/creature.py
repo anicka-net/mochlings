@@ -62,3 +62,9 @@ class CreatureState:
     sleep_episode_count: int = 0
     is_sleeping: bool = False
     sleep_consolidation_due: bool = False
+
+    # Body fatigue rest reflex (cozy-v1 care profile only). `is_resting` is a
+    # functional body-gate label: while True the world executes typed WAIT
+    # (ActionStatus.PHYSIOLOGICAL_REST) regardless of the neural proposal.
+    is_resting: bool = False
+    rest_ticks: int = 0

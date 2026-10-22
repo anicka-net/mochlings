@@ -133,7 +133,8 @@ func update_learning_plane(state: Dictionary) -> void:
 		return
 
 	if _lbl_header:
-		_lbl_header.text = subject + "Learning plane  ·  %d decisions  ·  %d nights" % [decisions.size(), consolidations.size()]
+		var noun := "consolidation" if consolidations.size() == 1 else "consolidations"
+		_lbl_header.text = subject + "Learning plane  ·  %d decisions  ·  %d %s" % [decisions.size(), consolidations.size(), noun]
 
 	if decisions.is_empty() and engram.is_empty() and consolidations.is_empty():
 		_note_text = "No learning telemetry yet in this timeline."
@@ -192,7 +193,7 @@ func _decision_summary(d: Dictionary) -> String:
 	var wrote := _safe_str(d.get("memory_written", ""))
 	if wrote == "":
 		wrote = "none"
-	return "T%d  %s %s  ·  %s  ·  %s  ·  recalled %d  ·  wrote %s" % [
+	var summary := "T%d  %s %s  ·  %s  ·  %s  ·  recalled %d  ·  wrote %s" % [
 		int(d.get("tick", 0)),
 		_safe_str(d.get("selected_verb", "wait")).to_upper(),
 		_safe_str(d.get("target_id", "")),
@@ -201,6 +202,14 @@ func _decision_summary(d: Dictionary) -> String:
 		_array_of(d.get("retrieved_memories", [])).size(),
 		wrote,
 	]
+	var exec_source: String = _safe_str(d.get("execution_source", ""))
+	if exec_source == "physiology":
+		var exec_verb := "WAIT"
+		var exec_act = d.get("executed_action", null)
+		if exec_act is Dictionary:
+			exec_verb = _safe_str(exec_act.get("verb", "wait")).to_upper()
+		summary += "  ·  executed: %s (physiology)" % exec_verb
+	return summary
 
 
 func _decision_card(d: Dictionary) -> Control:

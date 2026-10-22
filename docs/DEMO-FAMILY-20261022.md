@@ -135,3 +135,6 @@ The failures above must remain visible when assessing that gate.
 Caregiving update: [physical hand-feeding and its measured limits](DEMO-CARE-20261022.md)
 now supplies a truthful assisted care interaction. Autonomous feeding and the
 human family playtest remain open.
+
+New family demos now use [cozy-v1 rest and care pacing](DEMO-REST-20261022.md).
+Historical saves and measurements above keep their legacy dynamics.

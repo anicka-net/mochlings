@@ -1,0 +1,71 @@
+{
+  "vibe-rest": {
+    "outcome": "token_limit",
+    "stop_reason": "interrupted",
+    "session_id": "98d9028a-699f-4c21-ecd5-4655d6c1aa77",
+    "usage": {
+      "input_tokens": 4990922,
+      "output_tokens": 29258,
+      "cached_input_tokens": 4839040,
+      "total_tokens": 5020180
+    },
+    "cost_usd": 7.116026,
+    "limits": {
+      "max_turns": 65,
+      "max_price": 7.0,
+      "max_tokens": 5000000,
+      "time_limit_s": 1100.0
+    },
+    "exit_code": 3,
+    "started_at": "2026-10-22T21:28:50.709628Z",
+    "ended_at": "2026-10-22T21:32:57.630092Z",
+    "vibe_version": "2.26.1",
+    "alias": "glm-5-3",
+    "model": "zai-glm-5-3",
+    "provider": "mistral"
+  },
+  "vibe-rest-continue": {
+    "outcome": "token_limit",
+    "stop_reason": "interrupted",
+    "session_id": "98d9028a-699f-4c21-ecd5-4655d6c1aa77",
+    "usage": {
+      "input_tokens": 3541415,
+      "output_tokens": 4909,
+      "cached_input_tokens": 3401472,
+      "total_tokens": 3546324
+    },
+    "cost_usd": 4.979580599999999,
+    "limits": {
+      "max_turns": 100,
+      "max_price": 5.0,
+      "max_tokens": 3500000,
+      "time_limit_s": 750.0
+    },
+    "exit_code": 3,
+    "started_at": "2026-10-22T21:36:26.941647Z",
+    "ended_at": "2026-10-22T21:40:23.656208Z",
+    "vibe_version": "2.26.1",
+    "alias": "glm-5-3",
+    "model": "zai-glm-5-3",
+    "provider": "mistral"
+  },
+  "agy": {
+    "conversation_id": "811cc760-b977-4f1d-8c1b-19b7b2e417d2",
+    "status": "SUCCESS",
+    "duration_seconds": 662.139886927,
+    "usage": {
+      "input_tokens": 418360,
+      "output_tokens": 23080,
+      "thinking_tokens": 0,
+      "cache_read_tokens": 10964882,
+      "total_tokens": 441440
+    },
+    "error": null,
+    "requested_model": "gemini-3.8-flash-low"
+  },
+  "vibe_slice_cli_estimate_usd": 12.0956066,
+  "cumulative_vibe_cli_estimate_usd": 64.0011046,
+  "cost_is_estimate_not_verified_balance": true,
+  "no_purchase_or_fallback": true,
+  "note": "Both Vibe invocations reached local token limits; backend draft had no tests. Codex completed tests and fixes. Gemini completed frontend tests and synthetic review; final images are actual Codex TCP captures."
+}

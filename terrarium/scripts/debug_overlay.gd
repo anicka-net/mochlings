@@ -176,6 +176,13 @@ func update_telemetry(state: Dictionary) -> void:
 		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | Age: %d ticks" % [
 			last_act, target_str, outcome, insp, cont, age
 		]
+		var exec_source: String = str(moch.get("execution_source", ""))
+		var exec_act = moch.get("executed_action", null)
+		if exec_source == "physiology" or (exec_act is Dictionary and not exec_act.is_empty()):
+			var exec_verb: String = "WAIT"
+			if exec_act is Dictionary:
+				exec_verb = str(exec_act.get("verb", "wait")).to_upper()
+			lbl_working_state.text += "\nExecution: %s (source: %s)" % [exec_verb, (exec_source if exec_source != "" else "physiology")]
 
 	# Debug telemetry
 	if dbg and dbg is Dictionary:

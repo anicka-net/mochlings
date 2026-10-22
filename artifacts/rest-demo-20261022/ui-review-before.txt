@@ -1,0 +1,69 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_rest_execution_separation_headless_validator _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-543/test_rest_execution_separation0')
+
+    def test_rest_execution_separation_headless_validator(tmp_path):
+        """The headless rest and execution separation validator passes under godot --headless."""
+        godot = shutil.which("godot")
+        if not godot:
+            pytest.skip("godot executable not found on PATH")
+        validator = REPO_ROOT / "terrarium" / "scripts" / "rest_execution_tests.gd"
+        assert validator.exists()
+        project = tmp_path / "terrarium"
+        shutil.copytree(REPO_ROOT / "terrarium", project,
+                        ignore=shutil.ignore_patterns(".godot", "saves"))
+        env = dict(os.environ,
+                   XDG_DATA_HOME=str(tmp_path / "data"),
+                   XDG_CONFIG_HOME=str(tmp_path / "config"),
+                   XDG_CACHE_HOME=str(tmp_path / "cache"))
+        result = subprocess.run(
+            [godot, "--headless", "--path", str(project), "-s",
+             "res://scripts/rest_execution_tests.gd"],
+            env=env, capture_output=True, text=True, timeout=60)
+        output = result.stdout + result.stderr
+>       assert result.returncode == 0, output
+E       AssertionError: Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+E
+E         ====================================================================
+E          REST & EXECUTION SEPARATION VALIDATOR
+E         ====================================================================
+E         --- 1. Care card: rest reflex vs sleep distinction ---
+E           Actor 1 (daytime rest) motor text: State: resting (body reflex) [12 ticks, min 25] (idle)
+E           Profile text: Care pace: relaxed
+E         --- 2. Selected actor switching & night sleep ---
+E           Actor 2 (night sleep) motor text: State: sleeping · resting (body reflex) [26 ticks, min 25]
+E         --- 3. Stale field clearing on legacy snapshot ---
+E           Legacy motor text: State: walking
+E         --- 4. F1 and F3 proposal vs execution split ---
+E           F1 working state text:
+E         Last: APPROACH yellow circle
+E         Outcome: success | Inspected: no
+E         Contact: no | Age: 0 ticks
+E         Execution: WAIT (source: physiology)
+E           F1 probs text:
+E         [b]Verb Probabilities (Raw -> Post-Mask):[/b]
+E         [color=#90E0EF]LOOK[/color]: 0.00 -> [b]0.00[/b]
+E         [color=#90E0EF]APPROACH[/color]: 0.99 -> [b]1.00[/b]
+E         [color=#90E0EF]RETREAT[/color]: 0.00 -> [b]0.00[/b]
+E         [color=#6C757D]EAT[/color]: 0.00 -> [b]0.00[/b] (masked)
+E         [color=#6C757D]PUSH[/color]: 0.01 -> [b]0.00[/b] (masked)
+E         [color=#90E0EF]WAIT[/color]: 0.00 -> [b]0.00[/b]
+E
+E           F3 decision summary: T42  APPROACH cue1  ·  physiological rest  ·  exploit  ·  recalled 0  ·  wrote none  ·  executed: WAIT (physiology)
+E         --- 5. Creature rendering: authoritative execution & no fake gaze/recoil ---
+E         ERROR: Condition "_sock == -1" is true. Returning: FAILED
+E            at: _inet_open (drivers/unix/net_socket_unix.cpp:287)
+E            GDScript backtrace (most recent call first):
+E                [0] _connect_to_server (res://scripts/network_client.gd:26)
+E                [1] _ready (res://scripts/network_client.gd:19)
+E         [FAIL] Legacy snapshot retained stale sleep/rest flags
+E
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/bin/godot', '--headless', '--path', '/tmp/pytest-of-anicka/pytest-543/test_rest_execution...26)\n       [1] _ready (res://scripts/network_client.gd:19)\n[FAIL] Legacy snapshot retained stale sleep/rest flags\n').returncode
+
+tests/terrarium/test_learning_plane_ui.py:217: AssertionError
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_learning_plane_ui.py::test_rest_execution_separation_headless_validator
+1 failed in 0.50s
