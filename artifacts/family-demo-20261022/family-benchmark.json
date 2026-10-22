@@ -1,0 +1,57 @@
+{
+  "scenario": "explicit prepared family_demo=True; actual CPU controllers, no caretaker commands after pairing",
+  "seed": 42,
+  "profile": "layered_habitat",
+  "python": "3.13.13",
+  "machine": "x86_64",
+  "cpu": "AMD Ryzen 7 PRO 4750G with Radeon Graphics",
+  "threads": 2,
+  "active_creatures": 3,
+  "measured_steps": 100,
+  "simulation_seconds": 40,
+  "elapsed_seconds": 8.510477162897587,
+  "decisions_per_second_per_creature": 11.750222471186646,
+  "peak_rss_mib": 1244.46875,
+  "actors": {
+    "mochi-1": {
+      "meals": 5,
+      "minimum_energy": 0.23399999999999932,
+      "p50_decision_ms": 24.288145825266838,
+      "p95_decision_ms": 28.41291483491659,
+      "memory_count": 19,
+      "end_body": {
+        "energy": 0.6969999999999981,
+        "hunger": 0.0525,
+        "fatigue": 0.39000000000000024,
+        "curiosity": 0.08499999999999873
+      }
+    },
+    "mochi-2": {
+      "meals": 3,
+      "minimum_energy": 0.0,
+      "p50_decision_ms": 24.172136560082436,
+      "p95_decision_ms": 27.21113245934248,
+      "memory_count": 6,
+      "end_body": {
+        "energy": 0.3725000000000004,
+        "hunger": 0.12599999999999995,
+        "fatigue": 0.4650000000000029,
+        "curiosity": 0.2349999999999986
+      }
+    },
+    "mochi-3": {
+      "meals": 0,
+      "minimum_energy": 0.0,
+      "p50_decision_ms": 24.494111072272062,
+      "p95_decision_ms": 28.08535285294056,
+      "memory_count": 12,
+      "end_body": {
+        "energy": 0.0,
+        "hunger": 1.0,
+        "fatigue": 0.6925,
+        "curiosity": 0.4149999999999986
+      }
+    }
+  },
+  "unattended_care_certified": false
+}

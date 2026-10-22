@@ -1,0 +1,36 @@
+{
+  "GLM": {
+    "outcome": "finished",
+    "cost_usd": 6.98737,
+    "usage": {
+      "input_tokens": 4760934,
+      "output_tokens": 73196,
+      "cached_input_tokens": 4691968,
+      "total_tokens": 4834130
+    },
+    "session_id": "46597f4b-19dc-1552-6f64-1ba603c2b088",
+    "effective_model": {
+      "name": "zai-glm-5-3",
+      "provider": "mistral",
+      "alias": "glm-5-3"
+    }
+  },
+  "Gemini": {
+    "requested_model": "gemini-3.8-flash-low",
+    "conversation_id": "1b8dc240-1d5d-4776-b0d8-fb90df091224",
+    "status": "SUCCESS",
+    "duration_seconds": 367.757982536,
+    "usage": {
+      "input_tokens": 292116,
+      "output_tokens": 21989,
+      "thinking_tokens": 0,
+      "cache_read_tokens": 2854916,
+      "total_tokens": 314105
+    }
+  },
+  "cumulative_glm_cli_estimate_usd": 48.9715754,
+  "balance_verified": false,
+  "authorization": "Existing user-authorized GLM/Vibe and Gemini/agy allowance; no purchase/fallback/training",
+  "workers_stopped": true,
+  "raw_native_configs_and_transcripts": "Local only; omitted"
+}

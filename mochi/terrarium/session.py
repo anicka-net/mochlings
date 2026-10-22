@@ -45,6 +45,7 @@ from mochi.terrarium.protocol import (
     MoveHandCommand,
     MoveObjectCommand,
     MovePointerCommand,
+    PairMochlingsCommand,
     PauseCommand,
     PlayerAck,
     PlayerCommand,
@@ -535,6 +536,10 @@ class TerrariumSession:
         else:
             cmd = cmd_input
 
+        if isinstance(cmd, PairMochlingsCommand):
+            return {"type": "player_ack", "status": "error", "command": cmd.command,
+                    "message": "Pairing requires a population session; launch with --creatures 2",
+                    "last_applied_player_seq": self.last_applied_player_seq}
         seq = getattr(cmd, "player_seq", 0)
         # A sequenced SAY must have exactly-once side effects. Replaying an ACK
         # does not append a second dialogue turn or run another inference.

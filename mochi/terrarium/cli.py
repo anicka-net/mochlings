@@ -77,6 +77,8 @@ def parse_args(args=None) -> argparse.Namespace:
         default=1,
         help="Number of independent founders sharing the habitat (three is not a birth)",
     )
+    parser.add_argument("--family-demo", action="store_true",
+                        help="Prepared nest-side birth scenario (requires --creatures 2)")
     parser.add_argument(
         "--host",
         type=str,
@@ -131,7 +133,10 @@ def parse_args(args=None) -> argparse.Namespace:
         default=None,
         help="Path to a saved terrarium JSON state to restore",
     )
-    return parser.parse_args(args)
+    parsed = parser.parse_args(args)
+    if parsed.family_demo and parsed.creatures != 2:
+        parser.error("--family-demo requires --creatures 2")
+    return parsed
 
 
 def main(args=None) -> int:
@@ -193,6 +198,7 @@ def main(args=None) -> int:
                 ancestor_name=parsed.ancestor,
                 seed=parsed.seed,
                 count=parsed.creatures,
+                family_demo=parsed.family_demo,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,
             )

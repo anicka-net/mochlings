@@ -171,8 +171,8 @@ class LearningPlaneView:
 class MochlingEnvelope:
     """One actor's complete frontend view inside a shared-world population.
 
-    Frozen IPC 1.5 shape: ``{id, name, state, debug_telemetry, recent_engrams,
-    learning_plane}`` where ``state`` is the existing ``MochlingStateView``.
+    IPC 1.5 shape: ``{id, name, state, debug_telemetry, recent_engrams,
+    learning_plane, lineage?}`` where ``state`` is the existing ``MochlingStateView``.
     The top-level WorldState fields remain the PRIMARY actor's compatibility
     views; this list is ordered (mochi-1 first) and never a frontend selection.
     """
@@ -183,6 +183,7 @@ class MochlingEnvelope:
     debug_telemetry: Optional[DebugTelemetryView] = None
     recent_engrams: List[Dict[str, Any]] = field(default_factory=list)
     learning_plane: Optional[LearningPlaneView] = None
+    lineage: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -196,6 +197,7 @@ class MochlingEnvelope:
             debug_telemetry=DebugTelemetryView(**data["debug_telemetry"]) if data.get("debug_telemetry") else None,
             recent_engrams=list(data.get("recent_engrams", [])),
             learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
+            lineage=data.get("lineage"),
         )
 
 
@@ -228,6 +230,7 @@ class WorldState:
     # single-creature 1.4 session; the primary actor is always envelopes[0].
     mochlings: List[MochlingEnvelope] = field(default_factory=list)
     ecology: Optional[Dict[str, Any]] = None
+    family: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -238,6 +241,8 @@ class WorldState:
             d.pop("mochlings", None)
         if self.ecology is None:
             d.pop("ecology", None)
+        if self.family is None:
+            d.pop("family", None)
         return d
 
     def to_json(self) -> str:
@@ -269,6 +274,7 @@ class WorldState:
             learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
             mochlings=[MochlingEnvelope.from_dict(m) for m in data.get("mochlings", [])],
             ecology=data.get("ecology"),
+            family=data.get("family"),
         )
 
 
@@ -429,7 +435,27 @@ class ResetWorldCommand:
     command: str = "reset_world"
 
 
+@dataclass(frozen=True)
+class PairMochlingsCommand:
+    """World-level pairing request; child traits are owned by the simulation."""
+
+    parent_a: str
+    parent_b: str
+    player_seq: int = 0
+    command: str = field(default="pair_mochlings", init=False)
+
+    def __post_init__(self) -> None:
+        for parent in (self.parent_a, self.parent_b):
+            if not isinstance(parent, str) or not parent or parent.strip() != parent:
+                raise ValueError("Parent IDs must be nonempty strings without surrounding spaces")
+        if self.parent_a == self.parent_b:
+            raise ValueError("Pairing requires two distinct parents")
+        if isinstance(self.player_seq, bool) or not isinstance(self.player_seq, int) or self.player_seq < 0:
+            raise ValueError("player_seq must be a nonnegative integer")
+
+
 PlayerCommand = Union[
+    PairMochlingsCommand,
     PointAtCommand,
     TouchMochlingCommand,
     MoveObjectCommand,
@@ -482,7 +508,13 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
-    if cmd == "say":
+    if cmd == "pair_mochlings":
+        allowed = {"command", "parent_a", "parent_b", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("Pairing accepts only parent IDs and player_seq")
+        return PairMochlingsCommand(parent_a=data.get("parent_a"), parent_b=data.get("parent_b"),
+                                    player_seq=data.get("player_seq", 0))
+    elif cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
         return SayCommand(text=raw_text, player_seq=seq, mochling_id=raw_mochling_id)
     elif cmd in ("point_at", "point"):
