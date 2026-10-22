@@ -173,10 +173,10 @@ def test_population_envelopes_and_snapshot_isolation():
     assert state.learning_plane is state.mochlings[0].learning_plane
     envelope = state.mochlings[1].to_dict()
     assert set(envelope) == {'id', 'name', 'state', 'debug_telemetry',
-                             'recent_engrams', 'learning_plane'}
+                             'recent_engrams', 'learning_plane', 'lineage'}
     fixture = json.loads(FIXTURE.read_text())
     assert fixture['protocol_version'] == '1.5'
-    assert set(fixture['mochlings'][0]) == set(envelope)
+    assert set(fixture['mochlings'][0]) | {'lineage'} == set(envelope)
     assert set(fixture['mochlings'][0]['state']) == set(envelope['state'])
     # Returned snapshots are deep copies: consumer mutation cannot corrupt
     # the live model inputs or recorded telemetry.
@@ -379,7 +379,7 @@ def test_real_two_actors_share_one_world_and_advance_once(real_session):
     assert [m.id for m in state.mochlings] == ['mochi-1', 'mochi-2']
     envelope = state.mochlings[1].to_dict()
     assert set(envelope) == {'id', 'name', 'state', 'debug_telemetry',
-                             'recent_engrams', 'learning_plane'}
+                             'recent_engrams', 'learning_plane', 'lineage'}
     fixture = json.loads(FIXTURE.read_text())
     assert set(fixture['mochlings'][0]['state']) == set(envelope['state'])
     # Top-level compatibility view tracks the primary actor.

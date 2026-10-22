@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "scenario": "explicit family_demo=True; authored spatial conditions only; actual CPU controllers and player pair command",
+  "profile": "layered_habitat",
+  "tick": 25,
+  "selected_actor": "mochi-3",
+  "births": 1,
+  "source": "actual loopback TCP and Godot Pair Mochlings button; no fixture or body/model overrides",
+  "project_copy": "/tmp/mochi-family-capture-4m681weq/terrarium"
+}

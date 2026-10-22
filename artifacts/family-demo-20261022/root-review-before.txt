@@ -1,0 +1,68 @@
+..FFF                                                                    [100%]
+=================================== FAILURES ===================================
+______ test_initial_meals_make_pairing_reachable_and_pending_save_resumes ______
+
+family_session = <mochi.terrarium.population_session.PopulationSession object at 0x7f012d474440>
+tmp_path = PosixPath('/tmp/pytest-of-anicka/pytest-511/test_initial_meals_make_pairin0')
+
+    def test_initial_meals_make_pairing_reachable_and_pending_save_resumes(family_session, tmp_path):
+        from mochi.terrarium.population_session import PopulationSession
+        session = family_session
+        # Prepared spatial scenario, actual unmodified learned decisions: no body,
+        # motor, action, or model-output override makes these meals happen.
+        for _ in range(2):
+            session.step()
+>       assert session.runtime.family_view()['pairs'][0]['ready']
+E       assert False
+
+tests/terrarium/test_family_transport.py:60: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 13290.27it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 12609.46it/s]
+______ test_legacy_family_migration_survives_step_resave_reload_and_reset ______
+
+family_session = <mochi.terrarium.population_session.PopulationSession object at 0x7f012d30a710>
+
+    def test_legacy_family_migration_survives_step_resave_reload_and_reset(family_session):
+        from mochi.terrarium.population_persistence import PopulationSaveManager
+        session = family_session
+        old = saved_state(session)
+        del old['family']
+        old['creature']['appearance']['body_scale'] = .91
+        old['population']['actors'][0]['cognition']['appearance']['body_scale'] = .88
+        old['population']['actors'][0]['physical']['physiology']['base_metabolism'] = .007
+        PopulationSaveManager.restore_population(old, session.runtime, checkpoint_path=session.checkpoint_path)
+        session.step()
+>       assert session.actors[0].cognition.appearance.body_scale == .91
+E       AssertionError: assert 1.0 == 0.91
+E        +  where 1.0 = MochlingAppearance(body_scale=1.0, head_scale=1.25, eye_scale=1.15, ear_shape='tuft', ear_size=0.9, tail_shape='puff', base_color='#A5D8F3', accent_color='#6A85D6', eye_color='#2B2D42', pattern_seed=42).body_scale
+E        +    where MochlingAppearance(body_scale=1.0, head_scale=1.25, eye_scale=1.15, ear_shape='tuft', ear_size=0.9, tail_shape='puff', base_color='#A5D8F3', accent_color='#6A85D6', eye_color='#2B2D42', pattern_seed=42) = CognitionState(brain=MochiCausalBrain(\n  (model): GPT2LMHeadModel(\n    (transformer): GPT2Model(\n      (wte): Embeddin...'memory_written': None}], last_engram_write=None, consolidation_events=[], last_decision_latency_ms=24.231662042438984).appearance
+E        +      where CognitionState(brain=MochiCausalBrain(\n  (model): GPT2LMHeadModel(\n    (transformer): GPT2Model(\n      (wte): Embeddin...'memory_written': None}], last_engram_write=None, consolidation_events=[], last_decision_latency_ms=24.231662042438984) = CreatureActor(id='mochi-1', name='Mochling 1', state=CreatureState(position=Vec2D(x=4.5, y=12.2), heading=0.0, body_st...cord(genome=<mochi.terrarium.genetics.Genome object at 0x7f01fc5da300>, parent_ids=(), generation=0, age_seconds=60.4)).cognition
+
+tests/terrarium/test_family_transport.py:109: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11172.27it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10753.90it/s]
+_ test_family_restore_rejects_primary_physiology_and_duplicate_pending_parents _
+
+family_session = <mochi.terrarium.population_session.PopulationSession object at 0x7f012a570050>
+
+    def test_family_restore_rejects_primary_physiology_and_duplicate_pending_parents(family_session):
+        from mochi.terrarium.population_persistence import PopulationSaveManager
+        session = family_session
+        original = saved_state(session)
+        corrupt = copy.deepcopy(original)
+        corrupt['habitat_configuration']['physiology']['base_metabolism'] = .1
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_family_transport.py:132: Failed
+---------------------------- Captured stderr setup -----------------------------
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11610.53it/s]
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10881.65it/s]
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_family_transport.py::test_initial_meals_make_pairing_reachable_and_pending_save_resumes
+FAILED tests/terrarium/test_family_transport.py::test_legacy_family_migration_survives_step_resave_reload_and_reset
+FAILED tests/terrarium/test_family_transport.py::test_family_restore_rejects_primary_physiology_and_duplicate_pending_parents
+3 failed, 2 passed in 5.00s

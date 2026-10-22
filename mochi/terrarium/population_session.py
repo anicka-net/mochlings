@@ -44,7 +44,7 @@ from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
-from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_food
+from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_scenario
 from mochi.terrarium.population_persistence import PopulationSaveManager
 from mochi.terrarium.protocol import (
     POPULATION_PROTOCOL_VERSION,
@@ -56,6 +56,7 @@ from mochi.terrarium.protocol import (
     MoveHandCommand,
     MoveObjectCommand,
     MovePointerCommand,
+    PairMochlingsCommand,
     PauseCommand,
     PlayerCommand,
     PointAtCommand,
@@ -103,6 +104,7 @@ class PopulationSession:
         habitat_profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
         day_length: float = DAY_LENGTH_SECONDS,
         ancestor_name: str = DEFAULT_ANCESTOR_NAME,
+        family_demo: bool = False,
     ) -> None:
         if runtime is None:
             resolved = (
@@ -115,7 +117,7 @@ class PopulationSession:
             runtime = create_founders(
                 seed=seed, count=count, checkpoint_path=resolved,
                 profile=habitat_profile, ancestor_name=ancestor_name,
-                day_length=day_length)
+                day_length=day_length, family_demo=family_demo)
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
@@ -202,6 +204,7 @@ class PopulationSession:
                 debug_telemetry=build_debug_telemetry_view(actor.cognition),
                 recent_engrams=build_recent_engrams(actor.cognition.memory_bank),
                 learning_plane=build_learning_plane_view(actor.cognition),
+                lineage=self.runtime.lineage_view(actor),
             ))
         primary = envelopes[0]
 
@@ -237,6 +240,7 @@ class PopulationSession:
             day_cycle=build_day_cycle_view(habitat, self.primary_actor.cognition),
             learning_plane=primary.learning_plane,
             mochlings=envelopes,
+            family=self.runtime.family_view(),
             ecology={"regrowing": [{
                 "cue": f"{getattr(item['color'], 'value', item['color'])} {getattr(item['shape'], 'value', item['shape'])}",
                 "seconds_remaining": round(max(0.0, item["time_left"]), 2),
@@ -274,7 +278,10 @@ class PopulationSession:
             actor.cognition.reset(seed=new_seed if index == 0 else new_seed + index * 1009)
             if index:
                 self._reset_secondary_state(actor, index)
-        prepare_founder_food(self.habitat, len(self.runtime.actors))
+        self.runtime.family.scenario_seed = new_seed
+        self.runtime.reset_family()
+        prepare_founder_scenario(self.habitat, self.runtime.actors,
+                                 family_demo=self.runtime.family.family_demo)
         torch.manual_seed(new_seed)
         self.simulation_time = 0.0
         self.last_applied_player_seq = 0
@@ -391,7 +398,7 @@ class PopulationSession:
                     "last_applied_player_seq": self.last_applied_player_seq}
         is_stale = (seq > 0 and
                     (seq < self.last_applied_player_seq or
-                     (isinstance(cmd, SayCommand) and seq == self.last_applied_player_seq)))
+                     (isinstance(cmd, (SayCommand, PairMochlingsCommand)) and seq == self.last_applied_player_seq)))
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
@@ -399,6 +406,13 @@ class PopulationSession:
                 and target.state.position.distance_to(self.habitat.caretaker_pos) > 1.5):
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": "Mochling is outside hand contact range",
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, PairMochlingsCommand):
+            result = self.runtime.request_pair(cmd.parent_a, cmd.parent_b)
+            if result["status"] == "ok":
+                self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+                self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {"type": "player_ack", **result, "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
         # Loading must complete identity/schema preflight before live mutation.
         if not isinstance(cmd, LoadWorldCommand):

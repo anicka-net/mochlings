@@ -1,0 +1,407 @@
+extends PanelContainer
+
+# FamilyUI: Compact family and lineage panel for the normal Godot view.
+# Displays:
+# - Selected actor's lineage, stage, age, and expressed inherited traits
+# - World-level family goal: pairing status between founders, unmet reasons,
+#   or pending timer / cap status
+# - Bounded recent family events (pairing, birth)
+#
+# Architectural invariants:
+# - Presentation-only: authoritative simulation truth is never recomputed or invented here.
+# - No privileged labels / no fake narrative / no invented fertility / no fake success on click.
+# - Hidden whenever F1 / F2 / F3 inspector panels are open.
+# - Emits pair_mochlings_requested(parent_a, parent_b) to main, which adds player_seq via _send_command.
+
+signal pair_mochlings_requested(parent_a: String, parent_b: String)
+
+var _lbl_header: Label = null
+var _lbl_stage_age: Label = null
+var _lbl_parents: Label = null
+var _lbl_traits: Label = null
+var _lbl_provenance: Label = null
+
+var _sep_family: HSeparator = null
+var _lbl_pairing_header: Label = null
+var _lbl_pair_status: Label = null
+var _btn_pair: Button = null
+var _lbl_pending: Label = null
+var _lbl_ack_error: Label = null
+var _lbl_events: Label = null
+
+var _current_pair_parents: Array = []
+var _cached_actor_id: String = ""
+var _has_data: bool = false
+
+
+func _init() -> void:
+	name = "FamilyUI"
+	visible = false
+	position = Vector2(16, 210)
+	size = Vector2(280, 220)
+	custom_minimum_size = Vector2(280, 220)
+
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.12, 0.14, 0.88)
+	style.border_color = Color(0.24, 0.45, 0.48, 0.95)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 10
+	style.content_margin_top = 8
+	style.content_margin_right = 10
+	style.content_margin_bottom = 8
+	add_theme_stylebox_override("panel", style)
+
+	var vbox = VBoxContainer.new()
+	vbox.name = "VBox"
+	vbox.add_theme_constant_override("separation", 3)
+	add_child(vbox)
+
+	_lbl_header = Label.new()
+	_lbl_header.name = "LblHeader"
+	_lbl_header.text = "Lineage & Traits"
+	_lbl_header.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
+	_lbl_header.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(_lbl_header)
+
+	var hs1 = HSeparator.new()
+	var hs_style1 = StyleBoxLine.new()
+	hs_style1.color = Color(0.24, 0.45, 0.48, 0.6)
+	hs1.add_theme_stylebox_override("separator", hs_style1)
+	vbox.add_child(hs1)
+
+	_lbl_stage_age = Label.new()
+	_lbl_stage_age.name = "LblStageAge"
+	_lbl_stage_age.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
+	_lbl_stage_age.add_theme_font_size_override("font_size", 11)
+	vbox.add_child(_lbl_stage_age)
+
+	_lbl_parents = Label.new()
+	_lbl_parents.name = "LblParents"
+	_lbl_parents.add_theme_color_override("font_color", Color(0.75, 0.82, 0.85))
+	_lbl_parents.add_theme_font_size_override("font_size", 11)
+	vbox.add_child(_lbl_parents)
+
+	_lbl_traits = Label.new()
+	_lbl_traits.name = "LblTraits"
+	_lbl_traits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_traits.add_theme_color_override("font_color", Color(0.78, 0.88, 0.82))
+	_lbl_traits.add_theme_font_size_override("font_size", 11)
+	vbox.add_child(_lbl_traits)
+
+	_lbl_provenance = Label.new()
+	_lbl_provenance.name = "LblProvenance"
+	_lbl_provenance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_provenance.add_theme_color_override("font_color", Color(0.68, 0.76, 0.80))
+	_lbl_provenance.add_theme_font_size_override("font_size", 10)
+	vbox.add_child(_lbl_provenance)
+
+	_sep_family = HSeparator.new()
+	var hs_style2 = StyleBoxLine.new()
+	hs_style2.color = Color(0.24, 0.45, 0.48, 0.6)
+	_sep_family.add_theme_stylebox_override("separator", hs_style2)
+	vbox.add_child(_sep_family)
+
+	_lbl_pairing_header = Label.new()
+	_lbl_pairing_header.name = "LblPairingHeader"
+	_lbl_pairing_header.text = "Family & Pairing"
+	_lbl_pairing_header.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
+	_lbl_pairing_header.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(_lbl_pairing_header)
+
+	_lbl_pair_status = Label.new()
+	_lbl_pair_status.name = "LblPairStatus"
+	_lbl_pair_status.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
+	_lbl_pair_status.add_theme_font_size_override("font_size", 11)
+	_lbl_pair_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(_lbl_pair_status)
+
+	_btn_pair = Button.new()
+	_btn_pair.name = "BtnPair"
+	_btn_pair.text = "Pair Mochlings"
+	_btn_pair.disabled = true
+	_btn_pair.custom_minimum_size = Vector2(0, 24)
+	_btn_pair.pressed.connect(_on_btn_pair_pressed)
+	vbox.add_child(_btn_pair)
+
+	_lbl_pending = Label.new()
+	_lbl_pending.name = "LblPending"
+	_lbl_pending.add_theme_color_override("font_color", Color(0.92, 0.78, 0.45))
+	_lbl_pending.add_theme_font_size_override("font_size", 11)
+	_lbl_pending.visible = false
+	vbox.add_child(_lbl_pending)
+
+	_lbl_ack_error = Label.new()
+	_lbl_ack_error.name = "LblAckError"
+	_lbl_ack_error.add_theme_color_override("font_color", Color(0.95, 0.45, 0.45))
+	_lbl_ack_error.add_theme_font_size_override("font_size", 11)
+	_lbl_ack_error.visible = false
+	_lbl_ack_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(_lbl_ack_error)
+
+	_lbl_events = Label.new()
+	_lbl_events.name = "LblEvents"
+	_lbl_events.add_theme_color_override("font_color", Color(0.65, 0.75, 0.78))
+	_lbl_events.add_theme_font_size_override("font_size", 10)
+	_lbl_events.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(_lbl_events)
+
+
+func clear_lineage() -> void:
+	_cached_actor_id = ""
+	_lbl_stage_age.text = "Stage: -- | Age: --"
+	_lbl_parents.text = "Parents: --"
+	_lbl_traits.text = "Traits: --"
+	_lbl_provenance.text = ""
+	_lbl_provenance.visible = false
+
+
+func clear_all() -> void:
+	_has_data = false
+	clear_lineage()
+	_current_pair_parents.clear()
+	_lbl_pair_status.text = ""
+	_btn_pair.disabled = true
+	_lbl_pending.visible = false
+	_lbl_pending.text = ""
+	_lbl_ack_error.visible = false
+	_lbl_ack_error.text = ""
+	_lbl_events.text = ""
+
+
+func show_ack_error(msg: String) -> void:
+	if msg.is_empty():
+		_lbl_ack_error.visible = false
+		_lbl_ack_error.text = ""
+	else:
+		_lbl_ack_error.visible = true
+		_lbl_ack_error.text = "Pair rejected: %s" % msg
+
+
+func has_family_data() -> bool:
+	return _has_data
+
+
+func update_family_ui(projected_state: Dictionary) -> void:
+	_has_data = false
+	show_ack_error("")
+	if projected_state.is_empty():
+		clear_all()
+		return
+
+	# Handle actor lineage
+	var inspected = projected_state.get("inspected_actor", null)
+	var actor_id: String = ""
+	if inspected is Dictionary and not inspected.is_empty():
+		actor_id = str(inspected.get("id", ""))
+
+	# Clear ack error on actor selection switch
+	if _cached_actor_id != actor_id:
+		_cached_actor_id = actor_id
+		_lbl_ack_error.visible = false
+		_lbl_ack_error.text = ""
+
+	var lineage_val = null
+	if inspected is Dictionary and inspected.has("lineage"):
+		lineage_val = inspected.get("lineage")
+	elif projected_state.has("inspected_lineage"):
+		lineage_val = projected_state.get("inspected_lineage")
+
+	if lineage_val is Dictionary and not lineage_val.is_empty():
+		_has_data = true
+		_update_lineage(lineage_val)
+	else:
+		clear_lineage()
+
+	# Handle world family state
+	var family_val = projected_state.get("family", null)
+	if family_val is Dictionary and not family_val.is_empty():
+		_has_data = true
+		_update_family(family_val)
+	else:
+		_current_pair_parents.clear()
+		_lbl_pair_status.text = ""
+		_btn_pair.disabled = true
+		_lbl_pending.visible = false
+		_lbl_pending.text = ""
+		_lbl_events.text = ""
+
+
+func _update_lineage(lineage: Dictionary) -> void:
+	var stage: String = str(lineage.get("stage", "--"))
+	var age_raw = lineage.get("age_seconds", null)
+	var age_str: String = "--"
+	if age_raw is float or age_raw is int:
+		age_str = "%.1fs" % float(age_raw)
+	var gen_raw = lineage.get("generation", null)
+	var gen_str: String = "G%s" % str(gen_raw) if gen_raw != null else ""
+
+	if gen_str.is_empty():
+		_lbl_stage_age.text = "Stage: %s | Age: %s" % [stage, age_str]
+	else:
+		_lbl_stage_age.text = "Stage: %s (%s) | Age: %s" % [stage, gen_str, age_str]
+
+	var parents_raw = lineage.get("parent_ids", [])
+	if parents_raw is Array and not parents_raw.is_empty():
+		var p_list: Array = []
+		for p in parents_raw:
+			p_list.append(str(p))
+		_lbl_parents.text = "Parents: %s" % ", ".join(p_list)
+	else:
+		_lbl_parents.text = "Parents: none (founder)"
+
+	var traits_raw = lineage.get("traits", null)
+	if traits_raw is Dictionary and not traits_raw.is_empty():
+		var coat_str = str(traits_raw.get("coat", "--"))
+		var meta_raw = traits_raw.get("metabolic_rate", null)
+		var fat_raw = traits_raw.get("fatigue_recovery", null)
+		var meta_str = "%.3fx" % float(meta_raw) if (meta_raw is float or meta_raw is int) else "--"
+		var fat_str = "%.3fx" % float(fat_raw) if (fat_raw is float or fat_raw is int) else "--"
+		_lbl_traits.text = "Coat: %s | Metabolism: %s | Recovery: %s" % [coat_str, meta_str, fat_str]
+	else:
+		_lbl_traits.text = "Traits: --"
+
+	var inh_raw = lineage.get("inheritance", null)
+	if inh_raw is Dictionary and not inh_raw.is_empty():
+		var parts: Array = []
+		for k in ["coat_base", "metabolic_rate", "fatigue_recovery"]:
+			if not inh_raw.has(k):
+				continue
+			var locus = inh_raw[k]
+			if locus is Dictionary and locus.get("alleles") is Array:
+				var origins: Array = []
+				for allele in locus["alleles"]:
+					if allele is Dictionary and allele.get("origin_parent_id") != null:
+						origins.append("%s[%s]=%s" % [str(allele["origin_parent_id"]), str(allele.get("origin_allele_index", "?")), str(allele.get("value", "?"))])
+				if not origins.is_empty():
+					parts.append("%s: %s" % [str(k).replace("coat_base", "coat").replace("metabolic_rate", "metabolism").replace("fatigue_recovery", "recovery"), " + ".join(origins)])
+			elif locus is String:
+				parts.append("%s: %s" % [str(k), locus])
+		_lbl_provenance.text = "Inherited alleles:\n%s" % "\n".join(parts)
+		_lbl_provenance.visible = not parts.is_empty()
+	else:
+		_lbl_provenance.text = ""
+		_lbl_provenance.visible = false
+
+
+func _update_family(family: Dictionary) -> void:
+	var cap: int = int(family.get("cap", 3))
+	var count: int = int(family.get("count", 0))
+
+	# Pending birth
+	var pending = family.get("pending_birth", null)
+	var has_pending: bool = (pending is Dictionary and not pending.is_empty())
+	if has_pending:
+		var sec_rem = pending.get("seconds_remaining", 0.0)
+		_lbl_pending.text = "Birth pending: in %.1fs" % float(sec_rem)
+		_lbl_pending.visible = true
+	else:
+		_lbl_pending.visible = false
+		_lbl_pending.text = ""
+
+	# Check population cap
+	if count >= cap:
+		_lbl_pair_status.text = "Population at cap (%d/%d)" % [count, cap]
+		_btn_pair.disabled = true
+		_current_pair_parents.clear()
+	elif has_pending:
+		_lbl_pair_status.text = "Birth pending..."
+		_btn_pair.disabled = true
+		_current_pair_parents.clear()
+	else:
+		# Authoritative pairs check
+		var pairs_raw = family.get("pairs", [])
+		if pairs_raw is Array and not pairs_raw.is_empty():
+			var first_pair = pairs_raw[0]
+			if first_pair is Dictionary:
+				var is_ready = bool(first_pair.get("ready", false))
+				var p_ids = first_pair.get("parent_ids", [])
+				_current_pair_parents = p_ids if p_ids is Array else []
+				if is_ready:
+					_lbl_pair_status.text = "Founders ready to pair"
+					_btn_pair.disabled = false
+				else:
+					var reasons_raw = first_pair.get("reasons", [])
+					var reasons: Array = []
+					if reasons_raw is Array:
+						for r in reasons_raw:
+							reasons.append(str(r))
+					var r_text = ", ".join(reasons) if not reasons.is_empty() else "Conditions not met"
+					_lbl_pair_status.text = "Cannot pair: %s" % r_text
+					_btn_pair.disabled = true
+			else:
+				_lbl_pair_status.text = "No pair candidate"
+				_btn_pair.disabled = true
+				_current_pair_parents.clear()
+		else:
+			_lbl_pair_status.text = "No pair candidate"
+			_btn_pair.disabled = true
+			_current_pair_parents.clear()
+
+	# Bounded recent events
+	var events_raw = family.get("events", [])
+	if events_raw is Array and not events_raw.is_empty():
+		var recent_strs: Array = []
+		# Display up to 3 most recent events in reverse order
+		var count_events = events_raw.size()
+		var start_idx = maxi(0, count_events - 3)
+		for i in range(count_events - 1, start_idx - 1, -1):
+			var ev = events_raw[i]
+			if ev is Dictionary:
+				var kind = str(ev.get("kind", ""))
+				var t = float(ev.get("sim_time", 0.0))
+				if kind == "birth":
+					var c_id = str(ev.get("child_id", "child"))
+					recent_strs.append("[%.1fs] Birth: %s" % [t, c_id])
+				elif kind == "pairing":
+					var p_ids = ev.get("parent_ids", [])
+					var p_str = "%s & %s" % [str(p_ids[0]), str(p_ids[1])] if (p_ids is Array and p_ids.size() >= 2) else "parents"
+					recent_strs.append("[%.1fs] Paired: %s" % [t, p_str])
+				else:
+					recent_strs.append("[%.1fs] %s" % [t, kind])
+		_lbl_events.text = "Recent:\n" + "\n".join(recent_strs)
+	else:
+		_lbl_events.text = ""
+
+
+func _on_btn_pair_pressed() -> void:
+	# Client must not fabricate birth events or success status on click
+	if not _btn_pair.disabled and _current_pair_parents.size() == 2:
+		_btn_pair.disabled = true
+		pair_mochlings_requested.emit(str(_current_pair_parents[0]), str(_current_pair_parents[1]))
+
+
+func get_stage_age_text() -> String:
+	return _lbl_stage_age.text if _lbl_stage_age else ""
+
+
+func get_parents_text() -> String:
+	return _lbl_parents.text if _lbl_parents else ""
+
+
+func get_traits_text() -> String:
+	return _lbl_traits.text if _lbl_traits else ""
+
+
+func get_provenance_text() -> String:
+	return _lbl_provenance.text if _lbl_provenance else ""
+
+
+func get_pair_status_text() -> String:
+	return _lbl_pair_status.text if _lbl_pair_status else ""
+
+
+func is_pair_button_disabled() -> bool:
+	return _btn_pair.disabled if _btn_pair else true
+
+
+func get_pending_text() -> String:
+	return _lbl_pending.text if _lbl_pending else ""
+
+
+func get_ack_error_text() -> String:
+	return _lbl_ack_error.text if _lbl_ack_error else ""
+
+
+func get_events_text() -> String:
+	return _lbl_events.text if _lbl_events else ""

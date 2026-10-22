@@ -10,6 +10,13 @@ offset, utterances, counters, presentation buffers), memory bank, rolling
 context tokens, selector RNG and appearance. Nothing but small actor-owned
 state is duplicated; the shared world is stored exactly once.
 
+The OPTIONAL top-level `family` block (1.5) adds the founder reset scenario,
+per-actor life/genome records for every saved actor, the pending birth's
+stable identity, the family event ring, counters, cooldown and the private
+birth RNG state. A 1.5 save without the block is an older family-less save:
+it restores exactly as before and gets neutral life metadata derived from the
+restored appearance, with saved body parameters left untouched.
+
 Restore semantics:
 - 1.2-1.4 saves restore the shared world and exactly ONE real primary; a
   legacy save carries no second actor and none is invented (extra live
@@ -21,6 +28,10 @@ Restore semantics:
   Continuation is exact, including the shared partial-frame cognition
   offset. All validation happens on staged objects; a failure anywhere
   leaves the live runtime and the ambient Python/Torch RNG untouched.
+- 1.5 saves with a family block additionally restore family state; any
+  inconsistency between the genome records and the saved appearance/body
+  state rejects the whole save atomically. Post-birth saves restore the
+  child as a genuine third owner and never repeat the birth.
 """
 from __future__ import annotations
 
@@ -40,6 +51,12 @@ from mochi.memory.engram import Engram
 from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.creature import CreatureState
+from mochi.terrarium.genetics import (
+    Genome,
+    LifeRecord,
+    check_expressed_consistency,
+    neutral_life,
+)
 from mochi.terrarium.persistence import (
     SUPPORTED_SAVE_FORMAT_VERSIONS,
     TerrariumSaveManager,
@@ -364,6 +381,289 @@ def _apply_record_cognition(cognition, record: Dict[str, Any], interval: float,
     _restore_cognition_extras(cognition, cognition_data)
 
 
+FAMILY_EVENT_KINDS = ("pairing", "birth")
+
+
+def _serialize_family(runtime) -> Dict[str, Any]:
+    """Serialize the runtime-owned family state (optional additive block)."""
+    fam = runtime.family
+    rng_state = fam.birth_rng.getstate()
+    pending = fam.pending
+    return {
+        "scenario": {
+            "seed": int(fam.scenario_seed),
+            "founder_ids": list(fam.founder_ids),
+            "founder_genomes": {fid: fam.founder_genomes[fid].to_dict()
+                                for fid in fam.founder_ids},
+            "checkpoint_path": fam.checkpoint_path,
+            "ancestor_name": fam.ancestor_name,
+            "family_demo": fam.family_demo,
+        },
+        "actor_records": {actor.id: actor.life.to_dict() for actor in runtime.actors},
+        "pending": None if pending is None else {
+            "id": pending["id"],
+            "parent_ids": list(pending["parent_ids"]),
+            "due_at_sim": float(pending["due_at_sim"]),
+        },
+        "events": copy.deepcopy(fam.events),
+        "birth_counter": int(fam.birth_counter),
+        "next_actor_number": int(fam.next_actor_number),
+        "cooldown_until_sim": float(fam.cooldown_until_sim),
+        "birth_rng": [rng_state[0], list(rng_state[1]), rng_state[2]],
+    }
+
+
+def _parse_family_block(family_data: Any, primary_id: str,
+                        saved_ids: List[str],
+                        primary_appearance_data: Dict[str, Any],
+                        primary_physiology: Dict[str, Any],
+                        population_records_by_id: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Strictly validate and parse the family block BEFORE any live mutation.
+
+    Raises ValueError on malformed data; nothing is mutated and no shared RNG
+    is consumed (the birth RNG state is only probed on a scratch stream).
+    """
+    if not isinstance(family_data, dict):
+        raise ValueError("Format 1.5 'family' block must be an object")
+    scenario = family_data.get("scenario")
+    if not isinstance(scenario, dict):
+        raise ValueError("Family block requires a 'scenario' object")
+    seed = scenario.get("seed")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("Family scenario seed must be an integer")
+    founder_ids = scenario.get("founder_ids")
+    if (not isinstance(founder_ids, list) or not founder_ids
+            or not all(isinstance(f, str) and f.strip() for f in founder_ids)
+            or len(set(founder_ids)) != len(founder_ids)):
+        raise ValueError("Family scenario founder_ids must be unique nonempty strings")
+    founder_genomes_data = scenario.get("founder_genomes")
+    if not isinstance(founder_genomes_data, dict) or set(founder_genomes_data) != set(founder_ids):
+        raise ValueError("Family scenario must carry one genome per founder")
+    founder_genomes: Dict[str, Genome] = {}
+    for fid in founder_ids:
+        genome = Genome.from_dict(founder_genomes_data[fid])
+        for name in ("coat_base", "coat_accent", "metabolic_rate", "fatigue_recovery"):
+            for allele in genome.locus(name):
+                if allele.origin_parent_id is not None:
+                    raise ValueError(f"Founder {fid!r} genome carries parental provenance")
+        founder_genomes[fid] = genome
+    checkpoint_path = scenario.get("checkpoint_path")
+    if checkpoint_path is not None and not isinstance(checkpoint_path, str):
+        raise ValueError("Family scenario checkpoint_path must be a string or null")
+    ancestor_name = scenario.get("ancestor_name")
+    if not isinstance(ancestor_name, str) or not ancestor_name.strip():
+        raise ValueError("Family scenario ancestor_name must be a nonempty string")
+    family_demo = scenario.get('family_demo', False)
+    if not isinstance(family_demo, bool) or (family_demo and len(founder_ids) != 2):
+        raise ValueError('Prepared family scenario requires two founders')
+
+    record_ids = [primary_id, *saved_ids]
+    actor_records = family_data.get("actor_records")
+    if not isinstance(actor_records, dict) or set(actor_records) != set(record_ids):
+        raise ValueError("Family actor_records must cover exactly the saved actors")
+    lives: Dict[str, LifeRecord] = {}
+    for actor_id in record_ids:
+        lives[actor_id] = LifeRecord.from_dict(actor_records[actor_id])
+
+    # Lineage and provenance cross-checks between the per-actor records.
+    for actor_id in record_ids:
+        life = lives[actor_id]
+        if life.generation == 0:
+            if life.parent_ids:
+                raise ValueError(f"Founder {actor_id!r} record carries parent ids")
+            for name in ("coat_base", "coat_accent", "metabolic_rate", "fatigue_recovery"):
+                for allele in life.genome.locus(name):
+                    if allele.origin_parent_id is not None:
+                        raise ValueError(f"Founder {actor_id!r} alleles carry provenance")
+            if actor_id not in founder_genomes:
+                raise ValueError(f"Founder {actor_id!r} is not in the reset scenario")
+            if life.genome.to_dict() != founder_genomes[actor_id].to_dict():
+                raise ValueError("Founder genome disagrees with its reset scenario")
+        else:
+            if len(life.parent_ids) != 2 or len(set(life.parent_ids)) != 2:
+                raise ValueError(f"Child {actor_id!r} record requires two distinct parents")
+            for parent_id in life.parent_ids:
+                if parent_id not in lives:
+                    raise ValueError(f"Child {actor_id!r} cites unknown parent {parent_id!r}")
+                if lives[parent_id].generation >= life.generation:
+                    raise ValueError(
+                        f"Child {actor_id!r} generation does not follow its parents")
+            if life.generation != max(
+                    lives[p].generation for p in life.parent_ids) + 1:
+                raise ValueError(f"Child {actor_id!r} generation is inconsistent")
+            for name in ("coat_base", "coat_accent", "metabolic_rate", "fatigue_recovery"):
+                if {a.origin_parent_id for a in life.genome.locus(name)} != set(life.parent_ids):
+                    raise ValueError("Each child locus must inherit one allele from each parent")
+                for allele in life.genome.locus(name):
+                    if allele.origin_parent_id not in life.parent_ids:
+                        raise ValueError(
+                            f"Child {actor_id!r} allele provenance cites a non-parent")
+                    parent_genome = lives[allele.origin_parent_id].genome
+                    origin = parent_genome.locus(name)[allele.origin_allele_index]
+                    if allele.value != origin.value:
+                        raise ValueError(
+                            f"Child {actor_id!r} allele value does not match its "
+                            "parental origin allele")
+
+    if set(founder_ids) != {aid for aid, life in lives.items() if life.generation == 0}:
+        raise ValueError("Reset founders must be exactly the saved founder actors")
+    if lives[primary_id].generation != 0:
+        raise ValueError("The primary actor must remain a founder")
+    # The canonical configuration stores the primary's physiology too.
+    primary_life = lives[primary_id]
+    check_expressed_consistency(
+        primary_life, MochlingAppearance.from_dict(primary_appearance_data), primary_physiology)
+    for record_id in saved_ids:
+        population_record = population_records_by_id.get(record_id)
+        if not isinstance(population_record, dict):
+            raise ValueError(f"Save lacks the population record for {record_id!r}")
+        appearance_data = population_record.get("cognition", {}).get("appearance", {})
+        physiology_params = population_record.get("physical", {}).get("physiology")
+        if not isinstance(appearance_data, dict) or not isinstance(physiology_params, dict):
+            raise ValueError(f"Actor {record_id!r} record lacks appearance/physiology state")
+        check_expressed_consistency(
+            lives[record_id], MochlingAppearance.from_dict(appearance_data),
+            physiology_params)
+
+    pending_data = family_data.get("pending")
+    pending = None
+    if pending_data is not None:
+        if not isinstance(pending_data, dict):
+            raise ValueError("Family pending birth must be an object or null")
+        pending_id = pending_data.get("id")
+        parent_ids = pending_data.get("parent_ids")
+        due = pending_data.get("due_at_sim")
+        if not isinstance(pending_id, str) or not pending_id.strip():
+            raise ValueError("Pending birth id must be a nonempty string")
+        if (not isinstance(parent_ids, list) or len(parent_ids) != 2
+                or not all(isinstance(p, str) and p in lives for p in parent_ids)
+                or len(set(parent_ids)) != 2):
+            raise ValueError("Pending birth parents must be two saved actors")
+        if isinstance(due, bool) or not isinstance(due, (int, float)) \
+                or not math.isfinite(due):
+            raise ValueError("Pending birth due time must be finite")
+        if len(record_ids) >= 3:
+            raise ValueError("Pending birth in an already-full family is malformed")
+        pending = {"id": pending_id, "parent_ids": tuple(parent_ids),
+                   "due_at_sim": float(due)}
+
+    events = family_data.get("events")
+    if not isinstance(events, list) or len(events) > 24:
+        raise ValueError("Family events must be a list of at most 24 entries")
+    parsed_events = []
+    for event in events:
+        if not isinstance(event, dict):
+            raise ValueError("Family events must be objects")
+        kind = event.get("kind")
+        child_id = event.get("child_id")
+        parent_ids = event.get("parent_ids")
+        sim_time = event.get("sim_time")
+        if not isinstance(event.get("id"), str) or not event["id"].strip():
+            raise ValueError("Family event id must be a nonempty string")
+        if kind not in FAMILY_EVENT_KINDS:
+            raise ValueError(f"Unknown family event kind {kind!r}")
+        if (not isinstance(parent_ids, list) or len(parent_ids) != 2
+                or not all(isinstance(p, str) and p.strip() for p in parent_ids)):
+            raise ValueError("Family event parent_ids must be two strings")
+        if isinstance(sim_time, bool) or not isinstance(sim_time, (int, float)) \
+                or not math.isfinite(sim_time) or sim_time < 0:
+            raise ValueError("Family event sim_time must be finite and non-negative")
+        if kind == "birth":
+            if not isinstance(child_id, str) or child_id not in lives:
+                raise ValueError("Birth event child_id must be a saved actor")
+        elif child_id is not None:
+            raise ValueError("Pairing events carry no child id")
+        parsed_events.append(copy.deepcopy(event))
+
+    counter = family_data.get("birth_counter")
+    if isinstance(counter, bool) or not isinstance(counter, int) or counter < 0:
+        raise ValueError("Family birth_counter must be a non-negative integer")
+    if counter != sum(life.generation > 0 for life in lives.values()):
+        raise ValueError("Birth counter disagrees with the saved offspring")
+    if pending is not None and pending['id'] != f'birth-{counter + 1}':
+        raise ValueError("Pending birth identity disagrees with the birth counter")
+    next_number = family_data.get("next_actor_number")
+    if (isinstance(next_number, bool) or not isinstance(next_number, int)
+            or next_number < 1 or f"mochi-{next_number}" in lives):
+        raise ValueError("Family next_actor_number is invalid or collides with saved actors")
+    cooldown = family_data.get("cooldown_until_sim")
+    if isinstance(cooldown, bool) or not isinstance(cooldown, (int, float)) \
+            or not math.isfinite(cooldown) or cooldown < 0:
+        raise ValueError("Family cooldown must be finite and non-negative")
+
+    rng_data = family_data.get("birth_rng")
+    if (not isinstance(rng_data, list) or len(rng_data) != 3
+            or rng_data[0] != 3 or not isinstance(rng_data[1], list)
+            or not all(isinstance(v, int) and not isinstance(v, bool)
+                       and 0 <= v < 2 ** 32 for v in rng_data[1])):
+        raise ValueError("Family birth RNG state is malformed")
+    birth_rng = random.Random()
+    try:
+        birth_rng.setstate((rng_data[0], tuple(rng_data[1]), rng_data[2]))
+    except (ValueError, TypeError) as exc:
+        raise ValueError(f"Family birth RNG state is not restorable: {exc}")
+
+    return {
+        "scenario": {"seed": seed, "founder_ids": tuple(founder_ids),
+                     "founder_genomes": founder_genomes,
+                     "checkpoint_path": checkpoint_path,
+                     "ancestor_name": ancestor_name, "family_demo": family_demo},
+        "lives": lives,
+        "pending": pending,
+        "events": parsed_events,
+        "birth_counter": counter,
+        "next_actor_number": next_number,
+        "cooldown_until_sim": float(cooldown),
+        "birth_rng": birth_rng,
+    }
+
+
+def _commit_family(runtime, fam_parsed: Dict[str, Any]) -> None:
+    """Commit the validated family block onto the live runtime."""
+    from mochi.terrarium.population import FamilyState
+    scenario = fam_parsed["scenario"]
+    runtime.family = FamilyState(
+        scenario_seed=scenario["seed"],
+        founder_ids=scenario["founder_ids"],
+        founder_genomes=scenario["founder_genomes"],
+        ancestor_name=scenario["ancestor_name"],
+        checkpoint_path=scenario["checkpoint_path"],
+        birth_rng=fam_parsed["birth_rng"],
+        pending=fam_parsed["pending"],
+        events=fam_parsed["events"],
+        birth_counter=fam_parsed["birth_counter"],
+        cooldown_until_sim=fam_parsed["cooldown_until_sim"],
+        next_actor_number=fam_parsed["next_actor_number"],
+        family_demo=scenario['family_demo'],
+    )
+    for actor in runtime.actors:
+        object.__setattr__(actor, "life", copy.deepcopy(fam_parsed["lives"][actor.id]))
+
+
+def _reset_family_metadata(runtime) -> None:
+    """A save without family metadata: neutral life records, no body overwrite.
+
+    Legacy saves keep their restored appearance and body parameters exactly as
+    saved; the life/genome records are neutral metadata derived from the
+    actual restored appearance. Dynamic family state describes a family-less
+    world, so pending births, events, counters and cooldown are cleared.
+    """
+    from mochi.terrarium.population import FamilyState
+    checkpoint = runtime.family.checkpoint_path
+    for actor in runtime.actors:
+        object.__setattr__(actor, "life", neutral_life(
+            actor.cognition.appearance, legacy_phenotype=True))
+    runtime.family = FamilyState(
+        scenario_seed=int(runtime.habitat.seed or 0),
+        founder_ids=tuple(a.id for a in runtime.actors),
+        founder_genomes={a.id: copy.deepcopy(a.life.genome) for a in runtime.actors},
+        checkpoint_path=checkpoint,
+        ancestor_name=getattr(runtime.actors[0].cognition.brain, 'model_name', '')
+            or 'qyxu1994/instanton-childes-heavy',
+        next_actor_number=len(runtime.actors) + 1)
+    runtime.family.fresh_birth_rng()
+
+
 class PopulationSaveManager:
     """Saves and restores shared-world populations without duplicating the world."""
 
@@ -403,6 +703,7 @@ class PopulationSaveManager:
             "touch_target_actor_id": touch_target_id,
             "actors": [_serialize_actor_record(actor) for actor in runtime.actors[1:]],
         }
+        bundle["family"] = _serialize_family(runtime)
         return bundle
 
     @classmethod
@@ -468,9 +769,14 @@ class PopulationSaveManager:
         # The canonical commit replaced habitat.primary_creature with the
         # restored staged object; rebind the primary actor to it.
         object.__setattr__(primary, "state", runtime.habitat.primary_creature)
+        primary.cognition.appearance = meta['appearance']
         # A legacy save describes exactly one creature. Drop extra actors
         # rather than inventing a continuation the save never had.
         runtime.actors = (primary,)
+        # A legacy save carries no family metadata and no fabricated child
+        # history: the primary keeps a neutral life record derived from its
+        # actual restored appearance, with saved body parameters untouched.
+        _reset_family_metadata(runtime)
         return meta
 
     @staticmethod
@@ -554,6 +860,29 @@ class PopulationSaveManager:
                 raise ValueError(
                     f"Saved actor IDs collide with shared world object IDs: {collisions}")
 
+        # Optional family block: fully validated (structure, lineage,
+        # provenance and appearance/body agreement) before any staging or
+        # mutation; a malformed block rejects the whole save atomically.
+        family_data = data.get("family")
+        fam_parsed = None
+        if family_data is not None:
+            primary_appearance = data.get("creature", {}).get("appearance", {})
+            if not isinstance(primary_appearance, dict):
+                raise ValueError("Save lacks primary appearance for family validation")
+            fam_parsed = _parse_family_block(
+                family_data, primary.id, saved_ids, primary_appearance,
+                data.get('habitat_configuration', {}).get('physiology', {}),
+                {record["id"]: record for record in actor_records})
+            expected_model = getattr(primary.cognition.brain, 'model_name', '') or 'qyxu1994/instanton-childes-heavy'
+            if fam_parsed['scenario']['ancestor_name'] != expected_model:
+                raise ValueError("Family ancestor must match the active trained controller")
+            if data.get('seed') is not None and fam_parsed['scenario']['seed'] != data['seed']:
+                raise ValueError("Family seed must match the saved world seed")
+            # A saved local path is only provenance. Births use the currently
+            # verified checkpoint, so moving a save between machines is safe.
+            active_checkpoint = checkpoint_path or runtime.family.checkpoint_path
+            fam_parsed['scenario']['checkpoint_path'] = str(active_checkpoint) if active_checkpoint else None
+
         # Cadence/timing validation: one common cadence and one shared offset.
         interval = runtime.interval
         offsets = []
@@ -613,6 +942,11 @@ class PopulationSaveManager:
             meta = TerrariumSaveManager.restore_from_dict(
                 canonical, habitat=staged_habitat,
                 memory_bank=staged_primary_bank, brain=staged_primary_brain)
+            if fam_parsed is not None and fam_parsed["pending"] is not None \
+                    and fam_parsed["pending"]["due_at_sim"] <= staged_habitat.sim_clock + 1e-12:
+                raise ValueError(
+                    "Saved pending birth is not due in the restored future; "
+                    "refusing to fire a duplicate or stale birth")
             staged_primary_cognition = copy.copy(primary.cognition)
             staged_primary_cognition.brain = staged_primary_brain
             _restore_cognition_extras(staged_primary_cognition, primary_cog_data)
@@ -688,4 +1022,15 @@ class PopulationSaveManager:
         else:
             runtime.habitat.touch_target_creature = next(
                 a.state for a in runtime.actors if a.id == touch_target_id)
+
+        # Family state: committed last, after every actor owner is final. A
+        # validated block restores pending identity, counters, cooldown, the
+        # private birth RNG and per-actor life/genome records; an absent
+        # block means an older family-less save (neutral metadata only).
+        if fam_parsed is not None:
+            primary.cognition.appearance = meta['appearance']
+            _commit_family(runtime, fam_parsed)
+        else:
+            primary.cognition.appearance = meta['appearance']
+            _reset_family_metadata(runtime)
         return meta

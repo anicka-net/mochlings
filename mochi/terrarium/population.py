@@ -13,9 +13,10 @@ to the normal TCP server; population saves live in population_persistence.py.
 from __future__ import annotations
 
 import copy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 import math
 from pathlib import Path
+import random
 import time
 from typing import Any
 
@@ -36,6 +37,17 @@ from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.cognition import CognitionState
 from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
+from mochi.terrarium.genetics import (
+    ADULT_BODY_SCALE,
+    ALL_LOCI,
+    FOUNDER_ADULT_AGE_SECONDS,
+    JUVENILE_BODY_SCALE,
+    Genome,
+    LifeRecord,
+    apply_expression,
+    inherited_pattern_seed,
+    neutral_life,
+)
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.protocol import decode_perceptual_features
 
@@ -46,12 +58,17 @@ class CreatureActor:
     name: str
     state: CreatureState
     cognition: CognitionState
+    life: LifeRecord | None = None
 
     def __post_init__(self):
         if not isinstance(self.id, str) or not self.id.strip() or self.id.strip() != self.id:
             raise ValueError('Actor IDs must be nonempty strings without surrounding spaces')
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError('Actor names must be nonempty strings')
+        if self.life is None:
+            # Safe neutral default derived from the ACTUAL appearance; keeps all
+            # existing positional constructors working unchanged.
+            object.__setattr__(self, 'life', neutral_life(self.cognition.appearance))
 
 
 def coarse_color_category(base_color: str) -> ColorType:
@@ -106,8 +123,45 @@ def peer_entity_view(actor: CreatureActor) -> Entity:
         color=coarse_color_category(actor.cognition.appearance.base_color),
         position=Vec2D(actor.state.position.x, actor.state.position.y),
         affordances=Affordance(is_edible=False, is_movable=False, is_inspectable=True),
-        radius=0.5,
+        radius=0.5 * actor.cognition.appearance.body_scale,
     )
+
+
+# Authored world-owned family rules (transparent simulator mechanics, not a
+# learned mating/social model). Fixed for the October demo scenario.
+FAMILY_CAP = 3
+BIRTH_DELAY_SECONDS = 8.0
+BIRTH_COOLDOWN_SECONDS = 60.0
+PAIR_MIN_ENERGY = 0.65
+PAIR_MAX_FATIGUE = 0.65
+PAIR_MAX_HUNGER = 0.6
+PAIR_MAX_SEPARATION = 2.5
+FAMILY_EVENT_LIMIT = 24
+
+
+@dataclass
+class FamilyState:
+    """Mutable family bookkeeping owned by the runtime.
+
+    The birth RNG is a private local stream derived from the explicit scenario
+    seed; the global Python/Torch RNGs are never reseeded. `pending` carries a
+    stable birth identity that survives save/load unchanged.
+    """
+    scenario_seed: int
+    founder_ids: tuple[str, ...]
+    founder_genomes: dict[str, Genome]
+    ancestor_name: str = 'qyxu1994/instanton-childes-heavy'
+    checkpoint_path: str | None = None
+    birth_rng: random.Random = field(default_factory=lambda: random.Random(0))
+    pending: dict[str, Any] | None = None
+    events: list[dict[str, Any]] = field(default_factory=list)
+    birth_counter: int = 0
+    cooldown_until_sim: float = 0.0
+    next_actor_number: int = 3
+    family_demo: bool = False
+
+    def fresh_birth_rng(self) -> None:
+        self.birth_rng = random.Random(self.scenario_seed * 1000003 + 17)
 
 
 class SharedWorldRuntime:
@@ -158,6 +212,17 @@ class SharedWorldRuntime:
         self.actors = tuple(actors)
         self.interval = interval
         self.last_step_audits: dict[str, dict[str, Any]] | None = None
+        # The founder scenario is snapshotted once at construction so
+        # reset_family never has to infer founders from live actors.
+        self.family = FamilyState(
+            scenario_seed=int(habitat.seed if habitat.seed is not None else 0),
+            founder_ids=tuple(a.id for a in actors),
+            founder_genomes={a.id: copy.deepcopy(a.life.genome) for a in actors},
+            ancestor_name=(getattr(actors[0].cognition.brain, 'model_name', '')
+                            or 'qyxu1994/instanton-childes-heavy'),
+            next_actor_number=len(actors) + 1,
+        )
+        self.family.fresh_birth_rng()
 
     def _actor_views(self, exclude: 'CreatureActor | None' = None) -> dict[str, Entity]:
         """Snapshot derived perception views of actor bodies (optionally minus one).
@@ -394,23 +459,285 @@ class SharedWorldRuntime:
                             'memory_written': engram.id if wrote and engram else None},
             }
         self.last_step_audits = audits
+        # Family time advances once per shared cadence boundary, after every
+        # current actor has completed decisions, validation and audits: ages
+        # grow by the shared interval and an accepted birth is delivered here,
+        # so the child's history starts empty at the next boundary.
+        self._advance_family()
+
+    # ------------------------------------------------------------------
+    # Family API (contract, 22 October 2026). Authored world rules; not a
+    # learned social model and no label/lineage/genome information enters
+    # perception or prompts.
+    # ------------------------------------------------------------------
+
+    def _pair_reasons(self, a: CreatureActor, b: CreatureActor) -> list[str]:
+        """Unmet-condition reasons for one explicit pair; mutates nothing."""
+        world = self.habitat
+        reasons: list[str] = []
+        if a is b:
+            reasons.append('parents must be two distinct creatures')
+        for parent in (a, b):
+            body = parent.state.body_state
+            if parent.life.stage != 'adult':
+                reasons.append(f'{parent.id} is not an adult')
+            if body.energy < PAIR_MIN_ENERGY:
+                reasons.append(f'{parent.id} energy below {PAIR_MIN_ENERGY}')
+            if body.fatigue > PAIR_MAX_FATIGUE:
+                reasons.append(f'{parent.id} fatigue above {PAIR_MAX_FATIGUE}')
+            if body.hunger > PAIR_MAX_HUNGER:
+                reasons.append(f'{parent.id} hunger above {PAIR_MAX_HUNGER}')
+            if not world.is_in_nest(parent.state):
+                reasons.append(f'{parent.id} is not in the nest')
+        if a is not b:
+            separation = a.state.position.distance_to(b.state.position)
+            if separation > PAIR_MAX_SEPARATION:
+                reasons.append(f'pair separation {separation:.2f} above {PAIR_MAX_SEPARATION}')
+        if len(self.actors) >= FAMILY_CAP:
+            reasons.append(f'family cap of {FAMILY_CAP} reached')
+        if self.family.pending is not None:
+            reasons.append('a birth is already pending')
+        if world.sim_clock < self.family.cooldown_until_sim:
+            reasons.append('birth cooldown in progress')
+        return reasons
+
+    def request_pair(self, parent_a: str, parent_b: str) -> dict[str, Any]:
+        """Explicit player pairing; acceptance never depends on learned policy.
+
+        Rejections mutate no state and consume no RNG (checked against the
+        family RNG stream itself in tests). Acceptance only schedules a fixed
+        world-owned delay; the accepted birth is never silently cancelled by
+        later parent behaviour.
+        """
+        world = self.habitat
+        by_id = {a.id: a for a in self.actors}
+        unknown = [repr(p) for p in (parent_a, parent_b)
+                   if not isinstance(p, str) or p not in by_id]
+        if unknown:
+            return {'status': 'error',
+                    'message': f'unknown parent id(s): {", ".join(unknown)}'}
+        reasons = self._pair_reasons(by_id[parent_a], by_id[parent_b])
+        if reasons:
+            return {'status': 'error', 'message': '; '.join(reasons)}
+        if not self.family.checkpoint_path or not Path(self.family.checkpoint_path).is_file():
+            return {'status': 'error', 'message': 'The trained checkpoint is unavailable for birth'}
+        pending = {
+            'id': f'birth-{self.family.birth_counter + 1}',
+            'parent_ids': (parent_a, parent_b),
+            'due_at_sim': world.sim_clock + BIRTH_DELAY_SECONDS,
+        }
+        self.family.pending = pending
+        self._record_family_event({
+            'id': pending['id'], 'kind': 'pairing', 'sim_time': world.sim_clock,
+            'parent_ids': [parent_a, parent_b], 'child_id': None})
+        return {'status': 'ok', 'message': 'birth scheduled',
+                'birth_id': pending['id']}
+
+    def _record_family_event(self, event: dict[str, Any]) -> None:
+        self.family.events.append(event)
+        del self.family.events[:-FAMILY_EVENT_LIMIT]
+
+    def family_view(self) -> dict[str, Any]:
+        """Read-only family snapshot for the client (IPC WorldState.family)."""
+        world = self.habitat
+        adults = [a for a in self.actors if a.life.stage == 'adult']
+        pairs = []
+        for i in range(len(adults)):
+            for j in range(i + 1, len(adults)):
+                reasons = self._pair_reasons(adults[i], adults[j])
+                pairs.append({'parent_ids': [adults[i].id, adults[j].id],
+                              'ready': not reasons, 'reasons': reasons})
+        pending = self.family.pending
+        pending_view = None
+        if pending is not None:
+            pending_view = {
+                'id': pending['id'], 'parent_ids': list(pending['parent_ids']),
+                'seconds_remaining': max(0.0, pending['due_at_sim'] - world.sim_clock)}
+        return {
+            'pairs': pairs,
+            'pending_birth': pending_view,
+            'events': copy.deepcopy(self.family.events),
+            'cap': FAMILY_CAP,
+            'count': len(self.actors),
+        }
+
+    def lineage_view(self, actor: 'CreatureActor | str') -> dict[str, Any]:
+        """Read-only lineage record for one actor (IPC MochlingEnvelope.lineage)."""
+        if isinstance(actor, CreatureActor):
+            target = actor
+        else:
+            target = next((a for a in self.actors if a.id == actor), None)
+            if target is None:
+                raise ValueError(f'Unknown actor {actor!r}')
+        life = target.life
+        return {
+            'parent_ids': list(life.parent_ids),
+            'generation': life.generation,
+            'age_seconds': life.age_seconds,
+            'stage': life.stage,
+            'traits': {
+                'coat': target.cognition.appearance.base_color,
+                # A migrated legacy body can have custom parameters unrelated
+                # to its neutral metadata. Do not present those as inherited.
+                'metabolic_rate': None if life.legacy_phenotype else life.genome.expressed_factor('metabolic_rate'),
+                'fatigue_recovery': None if life.legacy_phenotype else life.genome.expressed_factor('fatigue_recovery'),
+            },
+            'inheritance': {
+                locus: {'alleles': [allele.to_dict()
+                                    for allele in life.genome.locus(locus)]}
+                for locus in ALL_LOCI} if not life.legacy_phenotype else {},
+        }
+
+    def reset_family(self) -> dict[str, Any]:
+        """Return to the snapshotted founder scenario; drop child and family state.
+
+        Physical world/body state is NOT reset here: the session layer owns
+        that reset and calls this afterwards, at which point founder expression
+        (baseline-derived physiology factors and actual founder coats) is
+        re-applied exactly once.
+        """
+        fam = self.family
+        by_id = {a.id: a for a in self.actors}
+        founders = []
+        for founder_id in fam.founder_ids:
+            actor = by_id.get(founder_id)
+            if actor is None:
+                raise ValueError(f'Founder {founder_id!r} is not present; cannot reset family')
+            founders.append(actor)
+        for actor in founders:
+            genome = fam.founder_genomes[actor.id]
+            legacy = actor.life.legacy_phenotype
+            object.__setattr__(actor, 'life', LifeRecord(
+                genome=copy.deepcopy(genome), parent_ids=(), generation=0,
+                age_seconds=FOUNDER_ADULT_AGE_SECONDS, legacy_phenotype=legacy))
+            if not legacy:
+                apply_expression(actor.state.physiology, genome)
+            appearance = actor.cognition.appearance
+            appearance.base_color = genome.coat_base[0].value
+            appearance.accent_color = genome.coat_accent[0].value
+            if not legacy:
+                appearance.body_scale = ADULT_BODY_SCALE
+        fam.pending = None
+        fam.events = []
+        fam.birth_counter = 0
+        fam.cooldown_until_sim = 0.0
+        fam.next_actor_number = len(fam.founder_ids) + 1
+        fam.fresh_birth_rng()
+        dropped = {id(a.state) for a in self.actors} - {id(a.state) for a in founders}
+        self.actors = tuple(founders)
+        if self.habitat.touch_target_creature is not None \
+                and id(self.habitat.touch_target_creature) in dropped:
+            self.habitat.touch_target_creature = None
+        self.last_step_audits = None
+        return {'status': 'ok', 'founder_ids': list(fam.founder_ids)}
+
+    def _advance_family(self) -> None:
+        """Advance per-actor ages once per shared boundary; deliver due births."""
+        world = self.habitat
+        for actor in self.actors:
+            actor.life.age_seconds += self.interval
+            if actor.life.legacy_phenotype:
+                continue
+            target_scale = ADULT_BODY_SCALE if actor.life.stage == 'adult' \
+                else JUVENILE_BODY_SCALE
+            if actor.cognition.appearance.body_scale != target_scale:
+                actor.cognition.appearance.body_scale = target_scale
+        pending = self.family.pending
+        if pending is not None and world.sim_clock >= pending['due_at_sim'] - 1e-9:
+            self._deliver_birth(pending)
+
+    def _deliver_birth(self, pending: dict[str, Any]) -> None:
+        """Construct the child at a cognition boundary: genuine new owner.
+
+        The child gets the exact trained checkpoint on CPU (no untrained or
+        random fallback, no copied parental memories), its own body, brain,
+        context, RNG, physiology and an empty history. Added after all
+        current actors completed this boundary, it first acts at the next one.
+        """
+        world = self.habitat
+        fam = self.family
+        by_id = {a.id: a for a in self.actors}
+        parents = [by_id[p] for p in pending['parent_ids'] if p in by_id]
+        if len(parents) != 2 or {a.id for a in parents} != set(pending['parent_ids']):
+            raise RuntimeError(
+                f"Pending birth {pending['id']} lacks its parents; refusing to fabricate a child")
+        parent_a, parent_b = parents
+        if fam.checkpoint_path is None:
+            raise ValueError('No stored checkpoint for births; construct via create_founders')
+        checkpoint = Path(fam.checkpoint_path)
+        if not checkpoint.exists():
+            raise FileNotFoundError(checkpoint)
+        # Stage randomness until construction succeeds. A failed load must not
+        # consume alleles and change the still-pending child's identity.
+        birth_rng = random.Random()
+        birth_rng.setstate(fam.birth_rng.getstate())
+        genome = Genome.sample_child_genome(
+            parent_a.life.genome, parent_b.life.genome,
+            parent_a.id, parent_b.id, birth_rng)
+        coat_base = genome.expressed_coat('coat_base', birth_rng)
+        coat_accent = genome.expressed_coat('coat_accent', birth_rng)
+        child_number = fam.next_actor_number
+        while f'mochi-{child_number}' in world.entities or f'mochi-{child_number}' in by_id:
+            child_number += 1
+        child_id = f'mochi-{child_number}'
+        child_seed = fam.scenario_seed + 1009 * child_number
+        # Construction must not re-seed the ambient Torch stream.
+        with torch.random.fork_rng(devices=[]):
+            brain = MochiCausalBrain(fam.ancestor_name, device='cpu', seed=child_seed)
+            brain.load_bridge_checkpoint(checkpoint)
+        bank = EngramMemoryBank(capacity=50)
+        brain.attach_memory_bank(bank)
+        appearance = MochlingAppearance(
+            pattern_seed=inherited_pattern_seed(
+                parent_a.cognition.appearance, parent_b.cognition.appearance),
+            base_color=coat_base, accent_color=coat_accent,
+            body_scale=JUVENILE_BODY_SCALE)
+        position = Vec2D(world.nest_pos.x, world.nest_pos.y)
+        if world.topology is not None:
+            position = world.topology.settle_position(position)
+        state = CreatureState(position=position)
+        apply_expression(state.physiology, genome)
+        life = LifeRecord(
+            genome=genome,
+            parent_ids=(parent_a.id, parent_b.id),
+            generation=max(parent_a.life.generation, parent_b.life.generation) + 1,
+            age_seconds=0.0)
+        cognition = CognitionState(brain, bank, appearance)
+        child = CreatureActor(child_id, f'Mochling {child_number}',
+                              state, cognition, life)
+        fam.birth_rng.setstate(birth_rng.getstate())
+        fam.pending = None
+        fam.birth_counter += 1
+        fam.cooldown_until_sim = world.sim_clock + BIRTH_COOLDOWN_SECONDS
+        fam.next_actor_number = child_number + 1
+        self._record_family_event({
+            'id': pending['id'], 'kind': 'birth', 'sim_time': world.sim_clock,
+            'parent_ids': list(pending['parent_ids']), 'child_id': child_id})
+        self.actors = tuple(self.actors) + (child,)
 
 
-def prepare_founder_food(world: TerrariumHabitat, count: int) -> None:
-    """Two reachable starter meals; ordinary world layout, never a policy override."""
-    if count > 1 and world.profile == TerrariumHabitat.PROFILE_LAYERED_HABITAT:
-        for entity_id, offset in (('red_berry', .5), ('red_berry_2', 2.5)):
-            world.move_entity(entity_id, world.creature_pos.x + offset, world.creature_pos.y)
+def prepare_founder_scenario(world: TerrariumHabitat, actors, *, family_demo: bool = False) -> None:
+    """Authored nest-side starting positions and meals; no body/policy override."""
+    if len(actors) > 1 and world.profile == TerrariumHabitat.PROFILE_LAYERED_HABITAT:
+        if family_demo and len(actors) == 2:
+            for index, actor in enumerate(actors):
+                actor.state.position = world.topology.settle_position(
+                    Vec2D(world.nest_pos.x - 1 + index * 2, world.nest_pos.y))
+        for entity_id, actor in zip(('red_berry', 'red_berry_2'), actors):
+            world.move_entity(entity_id, actor.state.position.x + .5, actor.state.position.y)
 
 
 def create_founders(*, seed: int = 42, count: int = 2,
                     checkpoint_path: str | Path | None = None,
                     profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
                     ancestor_name: str = 'qyxu1994/instanton-childes-heavy',
-                    day_length: float = DAY_LENGTH_SECONDS) -> SharedWorldRuntime:
+                    day_length: float = DAY_LENGTH_SECONDS,
+                    family_demo: bool = False) -> SharedWorldRuntime:
     """Load actual controllers on CPU, with no bridge download or untrained fallback."""
     if count not in (1, 2, 3):
         raise ValueError('Founder count must be one to three')
+    if family_demo and count != 2:
+        raise ValueError('The prepared family scenario requires two founders')
     checkpoint = (resolve_checkpoint(explicit_path=checkpoint_path, allow_download=False)
                   if checkpoint_path is not None else
                   resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False))
@@ -433,13 +760,30 @@ def create_founders(*, seed: int = 42, count: int = 2,
         appearance = MochlingAppearance(pattern_seed=actor_seed)
         if count > 1:
             # Visible founder variation, also distinguishable in the existing
-            # coarse four-colour perception. This is not inherited yet.
+            # coarse four-colour perception. The coat alleles are the actual
+            # rendered colors (never a mismatched curated palette).
             appearance.base_color, appearance.accent_color = (
                 ('#A5D8F3', '#6A85D6'), ('#9CDCB4', '#6AAB7B'), ('#FFDFD3', '#FF9AA2'))[i]
+        # Multi-founder demo scenario: the primary stays neutral (factor 1.0
+        # exactly preserves the PhysiologyEngine baseline); the secondary
+        # carries narrow 1.05 metabolic/fatigue-recovery alleles so births can
+        # inherit real physiological variation. Expression is applied once,
+        # from baseline values.
+        life = LifeRecord(genome=Genome.founder_genome(
+            appearance,
+            metabolic_rate=1.0 if i != 1 else 1.05,
+            fatigue_recovery=1.0 if i != 1 else 1.05))
+        apply_expression(state.physiology, life.genome)
         cognition = CognitionState(brain, bank, appearance)
-        actors.append(CreatureActor(f'mochi-{i + 1}', f'Mochling {i + 1}', state, cognition))
-    prepare_founder_food(world, count)
-    return SharedWorldRuntime(world, actors)
+        actors.append(CreatureActor(f'mochi-{i + 1}', f'Mochling {i + 1}',
+                                    state, cognition, life))
+    prepare_founder_scenario(world, actors, family_demo=family_demo)
+    runtime = SharedWorldRuntime(world, actors)
+    # Births construct the exact same trained checkpoint on CPU; no fallback.
+    runtime.family.checkpoint_path = str(checkpoint)
+    runtime.family.ancestor_name = ancestor_name
+    runtime.family.family_demo = family_demo
+    return runtime
 
 
 def main() -> None:

@@ -10,8 +10,13 @@ A breedable tiny-transformer artificial-life game inspired by *Creatures* (1996)
 The painted habitat, profile creature rig, follow camera, and opt-in science panels
 are integrated with the caretaker dialogue work. See the
 [latest consolidation record](docs/INTEGRATION-20261021.md),
-[next-week demo proposal](docs/DEMO-NEXT-WEEK.md), and
+[October 28 implementation plan](docs/DEMO-IMPLEMENTATION-20261028.md), and
 [terrarium controls](docs/playable_terrarium.md).
+
+A prepared two-founder scenario now supports real inherited traits, a delayed
+birth and an independently controlled offspring. See the
+[family demo guide and actual screenshot](docs/DEMO-FAMILY-20261022.md).
+Sustained caregiving and the complete interactive play loop remain open.
 
 ## Scientific Research Portal
 

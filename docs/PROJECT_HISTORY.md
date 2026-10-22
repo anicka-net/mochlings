@@ -648,3 +648,39 @@ preparation and replenishment changes are disclosed rather than attributed to
 learning. Breeding, inherited traits and the full interactive family play loop
 remain open; historical fits/sweeps stay paused. Both delegated tasks stopped;
 usage estimates and token-cap stops are recorded without native private configs.
+
+
+## 22 October — diploid traits, real birth and an inspectable family
+
+[Family implementation and evidence](DEMO-FAMILY-20261022.md). GLM/Vibe added
+explicit diploid coat/metabolism/recovery loci, recorded one-from-each-parent
+allele origins, an eight-second world-owned birth and saved family state.
+Gemini/agy added selected-actor lineage/traits, authoritative eligibility reasons,
+a pairing button, pending timer and real event display. Codex integrated the
+contracts and reproduced legacy-scale loss and acceptance of corrupted primary
+physiology; both were fixed, including migration re-save/reset, primary phenotype
+commit, same-parent allele forgery, model/checkpoint portability, parent order,
+pending-parent validation and UI command/error/layout behavior. Child histories
+start genuinely empty; the frozen learned controller and weights stay unchanged.
+
+The original layout did not reliably bring both parents into the nest. Nearby
+food/pointing preparations failed several short engineering checks. Moving the
+founder/meal scenario two metres left yielded two actual learned meals at tick 2
+and immediate eligibility, without body/action overrides. That layout regressed
+the existing unattended feeding check, so it is explicit `--family-demo`, while
+the standard layout retains its regression. A genuine Godot button capture pairs
+at 0.8s, births once at 8.8s, shows the zero-history juvenile and then its own
+three decisions. Pending/post-birth saves resume deterministically and reset
+returns the original founders. The child expresses actual 1.025 metabolism and
+recovery factors from 1.0/1.05 parental alleles; no neural weights are averaged.
+
+Final CPU/Godot suite647passed/4pre-existing xfailed141.19s. Three-controller
+headless throughput was11.75 decisions/s/creature, p95~27–28ms, peakRSS1244.47MiB
+on Ryzen7PRO4750G with2threads. This is runtime engineering evidence, not a model
+capability/generalization result. Forty simulated seconds without caretaker
+intervention depleted one adult and the child; the child ate no meals. A nearby
+ordinary food offer and an offset spawn-position diagnostic also failed to make
+it feed in their short windows. Feeding/rest/playability remain open; family
+capacity and a screenshot do not certify the planned ten-minute game session.
+Research fits/sweeps remain paused. Curated receipts include both the implemented
+mechanisms and these negative attempts, without private native provider logs.

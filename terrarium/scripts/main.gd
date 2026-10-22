@@ -10,6 +10,7 @@ extends Node
 @onready var learning_plane_panel = $LearningPlanePanel
 
 var _care_card: Control = null
+var _family_ui: Control = null
 var _creature_selector: Control = null
 var _selected_mochling_id: String = ""
 var _last_received_world_state: Dictionary = {}
@@ -20,6 +21,7 @@ var _next_player_seq: int = 1
 func _ready() -> void:
 	_setup_creature_selector()
 	_setup_care_card()
+	_setup_family_ui()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
 	network_client.disconnected.connect(_on_network_disconnected)
@@ -105,6 +107,29 @@ func _setup_care_card() -> void:
 		_care_card.visible = true
 
 
+func _setup_family_ui() -> void:
+	var family_ui_script = load("res://scripts/family_ui.gd")
+	if family_ui_script:
+		_family_ui = family_ui_script.new()
+		add_child(_family_ui)
+		_family_ui.position = Vector2(16, 210)
+		_family_ui.size = Vector2(280, 220)
+		_family_ui.visible = true
+		_family_ui.pair_mochlings_requested.connect(_on_pair_mochlings_requested)
+
+
+func _on_pair_mochlings_requested(parent_a: String, parent_b: String) -> void:
+	# Pair mochlings command: exact schema {command: "pair_mochlings", parent_a: ..., parent_b: ...}
+	# main adds player_seq via _send_command.
+	# DO NOT inject mochling_id or client-supplied traits/body/memory/seed!
+	var cmd: Dictionary = {
+		"command": "pair_mochlings",
+		"parent_a": parent_a,
+		"parent_b": parent_b
+	}
+	_send_command(cmd)
+
+
 func _on_creature_selected(mochling_id: String) -> void:
 	_selected_mochling_id = mochling_id
 	if terrarium_view and terrarium_view.has_method("set_selected_mochling_id"):
@@ -172,6 +197,8 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 	ui_controller.update_from_state(projected_state)
 	if _care_card and _care_card.has_method("update_care_card"):
 		_care_card.update_care_card(projected_state)
+	if _family_ui and _family_ui.has_method("update_family_ui"):
+		_family_ui.update_family_ui(projected_state)
 	if debug_overlay:
 		debug_overlay.update_telemetry(projected_state)
 	if memory_viewer:
@@ -218,7 +245,11 @@ func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
 	# Project selected actor envelope fields
 	var actor_id: String = str(matched_env.get("id", target_id))
 	var actor_name: String = str(matched_env.get("name", actor_id))
-	proj["inspected_actor"] = {"id": actor_id, "name": actor_name}
+	var inspected_dict: Dictionary = {"id": actor_id, "name": actor_name}
+	if matched_env.has("lineage"):
+		inspected_dict["lineage"] = matched_env.get("lineage")
+		proj["inspected_lineage"] = matched_env.get("lineage")
+	proj["inspected_actor"] = inspected_dict
 
 	var m_state: Dictionary = matched_env.get("state", {}).duplicate(true)
 	proj["mochling"] = m_state
@@ -244,6 +275,15 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 	var ack_seq: int = maxi(int(ack.get("player_seq", 0)), int(ack.get("last_applied_player_seq", 0)))
 	if ack_seq >= _next_player_seq:
 		_next_player_seq = ack_seq + 1
+	if str(ack.get("command", "")) == "pair_mochlings":
+		var status = str(ack.get("status", ""))
+		if status == "error":
+			var err_msg = str(ack.get("message", "Pairing rejected"))
+			if _family_ui and _family_ui.has_method("show_ack_error"):
+				_family_ui.show_ack_error(err_msg)
+		elif status == "ok":
+			if _family_ui and _family_ui.has_method("show_ack_error"):
+				_family_ui.show_ack_error("")
 	if terrarium_view and terrarium_view.has_method("receive_player_ack"):
 		terrarium_view.receive_player_ack(ack)
 	if ui_controller and ui_controller.has_method("receive_player_ack"):
@@ -285,3 +325,5 @@ func _sync_mode_buttons() -> void:
 	ui_controller.set_mode_states(science, memory, learning)
 	if _care_card:
 		_care_card.visible = not (science or memory or learning)
+	if _family_ui:
+		_family_ui.visible = not (science or memory or learning) and _family_ui.has_family_data()
