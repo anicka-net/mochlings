@@ -726,3 +726,47 @@ from energy0.55/hunger0.75 to1.0/0.075, and retained zero decisions/memories.
 Final local CPU/Godot suite:653passed/4pre-existing xfailed141.14s; focused
 feeding/UI/server checks17passed11.46s. Previous family CI39793109769 completed
 SUCCESS after retrying only its cancelled Godot system-package setup job.
+
+
+## 22 October — versioned rest and calmer care
+
+[Rest guide and evidence](DEMO-REST-20261022.md). A 180-second continuation of the
+actual legacy family had 241 night ticks per actor, no night/nest ticks and no
+sleep episode. The controlled night/nest WAIT test still consolidated once.
+This separated eligibility from broken consolidation bookkeeping; it did not
+explain the neural policy's nest avoidance.
+
+The explicit new family scenario now uses cozy-v1: quarter energy expenses/basal
+hunger growth (full food benefit), plus deterministic fatigue rest with hysteresis
+and a25-tick minimum. Brain proposals remain computed/audited while the body
+executes typed WAIT/source physiology; no engram or reward credits the overridden
+intent. Night fatigue rest may sleep in place and uses the existing 25-tick sleep
+consolidation path. Legacy worlds and old missing-profile saves retain behavior.
+Genotype parameters, controller, weights, encoder and selector remain unchanged.
+
+GLM supplied a backend/save draft, hitting local token limits twice before tests;
+Gemini completed source-aware UI and synthetic checks. Codex added backend checks
+and reproduced missing profile metadata in audits, acceptance of incoherent rest
+save state, and stale rendered rest/sleep after legacy snapshots. Fixes include
+staged profile/counter/motor validation, explicit audit configuration, stale flag
+clearing and wrapped/dynamic sidebar layout. The learning header now counts
+consolidations, since multiple rest episodes can occur within one night.
+
+In the frozen 600-second/1500-step assisted check, hand-feeds fell from 218 to 11
+(4/2/5); actual neural meals were 27/63/24. Rest episodes 16/11/11, actual sleep and
+consolidations 4/4/3, minimum energies.4460/.4463/.4437. Midpoint saved state matched;
+banks 10/28/16, regrowth queue 1, care ring 11. A post-review repeat matched every
+statistic apart from wall time. The combined profile changes task difficulty and
+trajectory; no separate causal contribution or learned improvement is claimed.
+
+Actual TCP/Godot capture at tick 323/129.2s shows the offspring proposing APPROACH
+while physiology executes WAIT, zero memory write for that transition and its
+first consolidation receipt. An initial capture incorrectly checked the oldest
+F3 row as if it were newest and timed out after its assertion; the corrected
+chronological check passed. Full initial regression found 660 passes plus two
+obsolete exact-field snapshot assertions, updated for four additive fields and
+legacy defaults. The human family playtest remains open; research stays paused.
+
+Final CPU/Godot suite: 662 passed, 4 pre-existing xfailed, 145.69s. Focused
+rest/transport/UI checks: 38 passed in 16.62s. Curated receipts preserve both
+Vibe token-cap exits and original failed checks without exporting native logs.

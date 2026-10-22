@@ -386,3 +386,11 @@ The terrarium runs a deterministic circadian cycle tied to simulated time — no
    The Godot client reads `day_cycle` from the world state (protocol **v1.3**) and renders a dusk tint whose alpha scales with darkness, plus a warm glow around the nest at night; the sleeping Mochling shows fully closed eyes (slit-line eyelids) via the authoritative `is_sleeping` flag.
 5. **Persistence:**
    Saves (format **v1.4**, with 1.2/1.3 still loadable) record `day_cycle` (day length, sim clock, sleep streak, episode count, pending consolidation flag) and the session's `sleep_consolidation_count`, so an exact continuation resumes mid-night faithfully.
+
+### Family care pacing and rest
+
+New `--creatures 2 --family-demo` worlds use the cozy-v1 care profile. Their
+energy expenses are lower and fatigue triggers an explicit body-rest reflex.
+The normal card distinguishes daytime rest from sleep; F1/F3 retain the brain
+proposal and show when physiology executes WAIT. Old saves and standard launches
+retain legacy dynamics. See the [rest guide and real saved scene](DEMO-REST-20261022.md).

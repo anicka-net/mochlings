@@ -103,6 +103,11 @@ def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
     retrieved = mem_state.get("engrams_retrieved", [])
     cur_verb = telemetry.get("selected_verb", "wait") if telemetry else "wait"
     cur_target = telemetry.get("selected_target_id") if telemetry else None
+    # Honest execution provenance: the last audited decision history row says
+    # what the world actually executed and which layer executed it. No new
+    # controller inference runs on this snapshot; without a row (startup or
+    # cleared history) the additive fields keep their non-data defaults.
+    last_row = cognition.decision_history[-1] if cognition.decision_history else None
     return MochlingStateView(
         position={"x": round(creature.position.x, 3), "y": round(creature.position.y, 3)},
         heading=round(creature.heading, 3),
@@ -135,6 +140,10 @@ def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
         timeline_epoch=timeline_epoch,
         presentation_sync=presentation_sync,
         is_sleeping=creature.is_sleeping,
+        is_resting=creature.is_resting,
+        rest_ticks=creature.rest_ticks,
+        execution_source=last_row.get("execution_source", "controller") if last_row else "controller",
+        executed_action=copy.deepcopy(last_row.get("executed_action")) if last_row else None,
     )
 
 
@@ -939,6 +948,10 @@ class TerrariumSession:
             "selected_verb": action.verb.value,
             "target_id": action.target_id,
             "action_status": outcome.status.value,
+            # Additive care-pacing provenance, identical to the shared runtime's
+            # rows: single-creature sessions always execute via the controller.
+            "execution_source": "controller",
+            "executed_action": outcome.executed_action.to_dict(),
             "raw_verb_probs": {k: round(v, 4) for k, v in (telemetry or {}).get("raw_verb_probs", {}).items()},
             "post_mask_verb_probs": {k: round(v, 4) for k, v in (telemetry or {}).get("post_mask_verb_probs", {}).items()},
             "exploration_fired": bool((telemetry or {}).get("exploration_fired", False)),

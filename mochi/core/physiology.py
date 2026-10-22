@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Any, Dict, Tuple
 
 
@@ -74,6 +75,7 @@ class PhysiologyEngine:
         nutrition_gained: float = 0.0,
         novel_stimuli_count: int = 0,
         in_nest: bool = False,
+        expense_scale: float = 1.0,
     ) -> Tuple[BodyState, Dict[str, float]]:
         """Advance physiological state by one cognitive tick.
 
@@ -83,27 +85,36 @@ class PhysiologyEngine:
             nutrition_gained: Nutritional value consumed during tick (if eaten).
             novel_stimuli_count: Number of uninspected novel items perceived.
             in_nest: Whether the organism is currently resting within the nest region.
+            expense_scale: World pacing multiplier on energy EXPENSES (base
+                metabolism, movement, wait/push costs) and the basal hunger
+                increase only. Nutrition benefits, fatigue dynamics and
+                curiosity stay unscaled. Must be finite with 0 < scale <= 1;
+                the default 1.0 reproduces the baseline exactly.
 
         Returns:
             Tuple of (new_body_state, delta_dictionary).
         """
+        if not math.isfinite(expense_scale) or not 0.0 < expense_scale <= 1.0:
+            raise ValueError(
+                f"expense_scale must be finite with 0 < scale <= 1, got {expense_scale!r}")
+
         # Energy dynamics
-        energy_delta = -self.base_metabolism
+        energy_delta = -self.base_metabolism * expense_scale
         if action_verb in ("approach", "retreat"):
-            energy_delta -= self.movement_energy_cost
+            energy_delta -= self.movement_energy_cost * expense_scale
         elif action_verb == "push":
-            energy_delta -= self.movement_energy_cost * 1.25
+            energy_delta -= self.movement_energy_cost * 1.25 * expense_scale
         elif action_verb == "wait":
-            energy_delta -= self.wait_energy_cost * (0.5 if in_nest else 1.0)
+            energy_delta -= self.wait_energy_cost * (0.5 if in_nest else 1.0) * expense_scale
         elif action_verb == "eat":
-            energy_delta -= self.wait_energy_cost
+            energy_delta -= self.wait_energy_cost * expense_scale
 
         energy_delta += nutrition_gained
         new_energy = max(0.0, min(1.0, current.energy + energy_delta))
 
         # Hunger dynamics (tightly coupled to metabolic energy)
         # As energy burns, hunger increases; eating reduces hunger
-        hunger_delta = self.base_metabolism * 1.5
+        hunger_delta = self.base_metabolism * 1.5 * expense_scale
         if nutrition_gained > 0.0:
             hunger_delta -= nutrition_gained * 1.5
         new_hunger = max(0.0, min(1.0, current.hunger + hunger_delta))

@@ -17,8 +17,9 @@ A prepared two-founder scenario now supports real inherited traits, a delayed
 birth and an independently controlled offspring. See the
 [family demo guide and actual screenshot](docs/DEMO-FAMILY-20261022.md).
 [Physical caretaker feeding](docs/DEMO-CARE-20261022.md) now supports assisted care
-with separate receipts and an actual mouse/F6 capture. Autonomous feeding, rest
-and the complete human playtest remain open.
+with separate receipts and an actual mouse/F6 capture. [Rest and relaxed care pacing](docs/DEMO-REST-20261022.md) add an explicit body
+reflex and a calmer demo profile. Autonomous self-maintenance and the human
+playtest remain open.
 
 ## Scientific Research Portal
 

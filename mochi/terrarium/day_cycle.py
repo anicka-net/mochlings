@@ -32,6 +32,31 @@ SLEEP_CONSOLIDATION_TICKS: int = 25
 # on top of the ordinary in-nest WAIT recovery.
 SLEEP_RECOVERY_NIGHT_BONUS: float = 3.0
 
+# --- Care pacing profiles (world-owned pacing rules, not genes) -----------
+# A care profile names an authored bundle of world/physiology pacing rules for
+# the explicit family demo. It is scene bookkeeping: it never enters neural
+# inputs, and expressed genotype physiology parameters stay untouched.
+CARE_PROFILE_LEGACY: str = "legacy"
+CARE_PROFILE_COZY_V1: str = "cozy-v1"
+CARE_PROFILES: tuple = (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1)
+
+# Per-profile multiplier on energy EXPENSES and basal hunger increase only
+# (PhysiologyEngine.step expense_scale). Nutrition benefits, fatigue and
+# curiosity dynamics stay unscaled.
+CARE_EXPENSE_SCALES: dict = {
+    CARE_PROFILE_LEGACY: 1.0,
+    CARE_PROFILE_COZY_V1: 0.25,
+}
+
+# --- Deterministic fatigue rest reflex (cozy-v1 only) ----------------------
+# A body-gated rest episode: enters at fatigue >= REST_ENTER_FATIGUE, holds at
+# least REST_MINIMUM_TICKS cognitive ticks AND until fatigue <=
+# REST_EXIT_FATIGUE, then normal validation resumes. The reflex is explicit
+# world/physiology code; it is not a learned behaviour or a sentience claim.
+REST_ENTER_FATIGUE: float = 0.90
+REST_EXIT_FATIGUE: float = 0.25
+REST_MINIMUM_TICKS: int = 25
+
 
 def day_phase(sim_time: float, day_length: float = DAY_LENGTH_SECONDS) -> float:
     """Return normalized day phase in [0.0, 1.0). Phase 0.0 corresponds to noon.

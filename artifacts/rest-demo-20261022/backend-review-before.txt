@@ -1,0 +1,52 @@
+FF................                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_rest_audit_records_the_world_pacing_rule _________________
+
+    def test_rest_audit_records_the_world_pacing_rule():
+        runtime = scripted_population(Action(ActionVerb.APPROACH, 'red_berry'))
+        runtime.family.care_profile = 'cozy-v1'
+        runtime.actors[0].state.body_state = BodyState(fatigue=.95)
+        audit = runtime.step()['mochi-1']
+        assert audit['proposed_action']['verb'] == 'approach'
+        assert audit['executed_action']['verb'] == 'wait'
+        assert audit['executed_action']['source'] == 'physiology'
+>       assert audit['world_state']['configuration']['care_profile'] == 'cozy-v1'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'care_profile'
+
+tests/terrarium/test_care_rest_review.py:21: KeyError
+__________ test_incoherent_rest_flags_reject_before_any_live_mutation __________
+
+    def test_incoherent_rest_flags_reject_before_any_live_mutation():
+        from mochi.terrarium.population_session import PopulationSession
+        from mochi.terrarium.population_persistence import PopulationSaveManager
+        session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat', family_demo=True)
+        baseline = saved_state(session)
+        variants = []
+        legacy_active = copy.deepcopy(baseline)
+        legacy_active['family']['scenario']['care_profile'] = 'legacy'
+        legacy_active['day_cycle'].update(is_resting=True, rest_ticks=0)
+        variants.append(legacy_active)
+        primary_inactive = copy.deepcopy(baseline)
+        primary_inactive['day_cycle'].update(is_resting=False, rest_ticks=3)
+        variants.append(primary_inactive)
+        secondary_inactive = copy.deepcopy(baseline)
+        secondary_inactive['population']['actors'][0]['physical'].update(is_resting=False, rest_ticks=3)
+        variants.append(secondary_inactive)
+        for corrupted in variants:
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/terrarium/test_care_rest_review.py:43: Failed
+----------------------------- Captured stderr call -----------------------------
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 12933.83it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11132.08it/s]
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_care_rest_review.py::test_rest_audit_records_the_world_pacing_rule
+FAILED tests/terrarium/test_care_rest_review.py::test_incoherent_rest_flags_reject_before_any_live_mutation
+2 failed, 16 passed in 13.54s

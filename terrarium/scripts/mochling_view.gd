@@ -27,10 +27,14 @@ var pattern_seed: int = 42
 
 # Internal state
 var current_action_verb: String = "wait"
+var current_executed_verb: String = "wait"
+var execution_source: String = "controller"
 var attended_target_id: String = ""
 var action_status: String = "success"
 var is_touching: bool = false
 var is_sleeping: bool = false
+var is_resting: bool = false
+var rest_ticks: int = 0
 var fatigue_level: float = 0.0
 var hunger_level: float = 0.0
 var energy_level: float = 0.5
@@ -194,6 +198,11 @@ func reset_presentation_sync() -> void:
 	eat_animation_active = false
 	push_exertion_active = false
 	last_utterance = ""
+	is_sleeping = false
+	is_resting = false
+	rest_ticks = 0
+	execution_source = "controller"
+	current_executed_verb = "wait"
 
 
 func _redraw_all() -> void:
@@ -431,26 +440,48 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	if moch_data.has("motor_mode"):
 		motor_mode = str(moch_data["motor_mode"])
 
-	if moch_data.has("is_sleeping"):
-		is_sleeping = bool(moch_data["is_sleeping"])
+	is_sleeping = bool(moch_data.get("is_sleeping", false))
+	is_resting = bool(moch_data.get("is_resting", false))
+	rest_ticks = int(moch_data.get("rest_ticks", 0))
+
+	if moch_data.has("execution_source"):
+		execution_source = str(moch_data["execution_source"])
+	else:
+		execution_source = "controller"
+
+	var executed_act = moch_data.get("executed_action", null)
+	if executed_act is Dictionary and not executed_act.is_empty():
+		current_executed_verb = str(executed_act.get("verb", "wait"))
+	elif execution_source == "physiology":
+		current_executed_verb = "wait"
+	elif moch_data.has("action"):
+		var a_dict: Dictionary = moch_data["action"]
+		current_executed_verb = str(a_dict.get("verb", "wait"))
+	else:
+		current_executed_verb = "wait"
 
 	if moch_data.has("action"):
 		var act: Dictionary = moch_data["action"]
 		current_action_verb = str(act.get("verb", "wait"))
 		var raw_tid = act.get("target_id")
-		attended_target_id = str(raw_tid) if (raw_tid != null and str(raw_tid) != "<null>") else ""
+		if execution_source == "physiology":
+			# Body rest reflex overrides motor execution to WAIT; clear gaze/attention
+			# so we do not falsely draw gaze/attention arcs from body-overridden proposals
+			attended_target_id = ""
+		else:
+			attended_target_id = str(raw_tid) if (raw_tid != null and str(raw_tid) != "<null>") else ""
 
 	if moch_data.has("action_status"):
 		var has_action_seq_field: bool = moch_data.has("action_event_seq")
 		var incoming_action_seq: int = int(moch_data.get("action_event_seq", 0))
 		var new_status := str(moch_data["action_status"])
 		var is_rejection := (new_status.begins_with("rejected") or new_status in ["rejected", "illegal"])
-		var act_verb := current_action_verb
-		if moch_data.has("action"):
-			var act_dict: Dictionary = moch_data["action"]
-			act_verb = str(act_dict.get("verb", current_action_verb))
+		# Authoritative executed action verb determines physical animations (eat, push)
+		var act_verb := current_executed_verb
+		# physiological_rest is a benign body reflex, not a rejection/recoil or eat animation
+		var is_phys_rest := (new_status == "physiological_rest" or execution_source == "physiology")
 
-		if is_sync:
+		if is_sync or is_phys_rest:
 			if has_action_seq_field:
 				action_event_seq = incoming_action_seq
 				_last_seen_action_seq = incoming_action_seq
@@ -638,7 +669,7 @@ func _rig_ear_params() -> Dictionary:
 		rot = -1.35
 	if _recoil_timer > 0.0:
 		rot -= 0.7
-	elif current_action_verb == "look":
+	elif current_executed_verb == "look":
 		rot += 0.2
 	var tex: Texture2D = _rig["ear"]
 	var w := length * float(tex.get_width()) / float(tex.get_height()) * width_mul
@@ -826,7 +857,7 @@ func _on_draw_face() -> void:
 	var ear_dist: float = 12.0 * head_scale * pose_scale.x
 	# Recoil lowers ears/tufts by 3 px for the duration of _recoil_timer (authoritative recoil cue)
 	# TODO(phase1): Authoritative ear-frond flattening rig for recoil.
-	var ear_perk: float = 3.0 if _recoil_timer > 0.0 else (-3.0 if current_action_verb == "look" else 0.0)
+	var ear_perk: float = 3.0 if _recoil_timer > 0.0 else (-3.0 if current_executed_verb == "look" else 0.0)
 	var ear_l_pos := h_center + Vector2(face_shift_x - ear_dist, -head_h * 0.78 + ear_perk)
 	var ear_r_pos := h_center + Vector2(face_shift_x + ear_dist, -head_h * 0.78 + ear_perk)
 

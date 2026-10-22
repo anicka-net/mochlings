@@ -1,0 +1,67 @@
+{
+  "seed": 42,
+  "simulated_seconds": 180,
+  "world_steps": 450,
+  "elapsed_seconds": 39.00719560496509,
+  "actors": {
+    "mochi-1": {
+      "hand_feeds": 27,
+      "neural_meals": 0,
+      "minimum_energy": 0.33199999999999696,
+      "night_ticks": 241,
+      "night_nest_ticks": 0,
+      "night_nest_wait_ticks": 0,
+      "max_sleep_ticks": 0,
+      "end_body": {
+        "energy": 0.8119999999999906,
+        "hunger": 0.0075,
+        "fatigue": 1.0,
+        "curiosity": 0.9099999999999999
+      },
+      "memory_count": 7,
+      "sleep_episodes": 0
+    },
+    "mochi-2": {
+      "hand_feeds": 14,
+      "neural_meals": 13,
+      "minimum_energy": 0.4265000000000003,
+      "night_ticks": 241,
+      "night_nest_ticks": 0,
+      "night_nest_wait_ticks": 0,
+      "max_sleep_ticks": 0,
+      "end_body": {
+        "energy": 0.7720000000000004,
+        "hunger": 0.007875,
+        "fatigue": 1.0,
+        "curiosity": 0.9099999999999999
+      },
+      "memory_count": 32,
+      "sleep_episodes": 0
+    },
+    "mochi-3": {
+      "hand_feeds": 19,
+      "neural_meals": 4,
+      "minimum_energy": 0.42125000000000307,
+      "night_ticks": 241,
+      "night_nest_ticks": 0,
+      "night_nest_wait_ticks": 0,
+      "max_sleep_ticks": 0,
+      "end_body": {
+        "energy": 0.7611250000000074,
+        "hunger": 0.03843749999999999,
+        "fatigue": 1.0,
+        "curiosity": 0.9099999999999999
+      },
+      "memory_count": 17,
+      "sleep_episodes": 0
+    }
+  },
+  "caretaker_commands": 182,
+  "active_entities": 5,
+  "regrowth_queue": 3,
+  "retained_care_events": 24,
+  "midpoint_save_reload_equal": true,
+  "autonomous_care_accepted": false,
+  "human_ten_minute_playtest": false,
+  "scenario": "scripted caretaker moves existing food; real neural controllers unchanged"
+}

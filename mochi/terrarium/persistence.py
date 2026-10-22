@@ -182,6 +182,8 @@ class TerrariumSaveManager:
                 "sleep_ticks": int(getattr(habitat, "sleep_ticks", 0)),
                 "sleep_episode_count": int(getattr(habitat, "sleep_episode_count", 0)),
                 "sleep_consolidation_due": bool(getattr(habitat, "sleep_consolidation_due", False)),
+                "rest_ticks": int(getattr(habitat, "rest_ticks", 0)),
+                "is_resting": bool(getattr(habitat, "is_resting", False)),
             },
             "sleep_consolidation_count": int(sleep_consolidation_count),
             "rng_state": rng_state,
@@ -259,6 +261,7 @@ class TerrariumSaveManager:
         habitat: Optional[TerrariumHabitat] = None,
         memory_bank: Optional[EngramMemoryBank] = None,
         brain: Optional[Any] = None,
+        *, allow_body_rest: bool = False,
     ) -> Dict[str, Any]:
         """Preflight identity/schema, stage decoding, then commit complete state."""
         version = data.get("format_version")
@@ -292,6 +295,8 @@ class TerrariumSaveManager:
         python_rng, torch_rng = random.getstate(), torch.get_rng_state()
         try:
             meta = cls._restore_decoded(data, staged_habitat, staged_bank, staged_brain)
+            if staged_habitat is not None and staged_habitat.is_resting and not allow_body_rest:
+                raise ValueError('Body rest requires a cozy population care profile')
             restored_python, restored_torch = random.getstate(), torch.get_rng_state()
         finally:
             random.setstate(python_rng)
@@ -626,6 +631,24 @@ class TerrariumSaveManager:
                     raise ValueError(f"Invalid day_cycle sim_clock: {sim_clock}")
                 if sleep_ticks < 0 or sleep_episode_count < 0:
                     raise ValueError("day_cycle sleep counters must be non-negative")
+                # Body fatigue rest state (care pacing). Old saves carry no
+                # rest keys and restore the legacy defaults (False/0); a
+                # present value is validated strictly so a malformed record
+                # rejects the whole restore before any mutation.
+                if "rest_ticks" in dc:
+                    rest_ticks = dc["rest_ticks"]
+                    if type(rest_ticks) is not int or rest_ticks < 0:
+                        raise ValueError("day_cycle rest_ticks must be a non-negative integer")
+                else:
+                    rest_ticks = 0
+                if "is_resting" in dc:
+                    is_resting = dc["is_resting"]
+                    if type(is_resting) is not bool:
+                        raise ValueError("day_cycle is_resting must be a boolean")
+                else:
+                    is_resting = False
+                if not is_resting and rest_ticks != 0:
+                    raise ValueError('Inactive body rest must have zero rest_ticks')
                 habitat.day_length = day_length
                 habitat.sim_clock = sim_clock
                 habitat.sleep_ticks = sleep_ticks
@@ -633,12 +656,16 @@ class TerrariumSaveManager:
                 habitat.sleep_consolidation_due = sleep_due
                 # The streak is positive exactly while circadian rest is active.
                 habitat.is_sleeping = sleep_ticks > 0
+                habitat.rest_ticks = rest_ticks
+                habitat.is_resting = is_resting
             else:
                 habitat.sim_clock = 0.0
                 habitat.sleep_ticks = 0
                 habitat.sleep_episode_count = 0
                 habitat.sleep_consolidation_due = False
                 habitat.is_sleeping = False
+                habitat.rest_ticks = 0
+                habitat.is_resting = False
 
             # Restore entities with exact affordances (no lossy defaults)
             habitat.entities.clear()

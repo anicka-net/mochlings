@@ -141,9 +141,16 @@ func _on_hand_feed_requested(mochling_id: String, entity_id: String) -> void:
 
 
 func _process(_delta: float) -> void:
-	# Panels grow to fit real lineage and error text after container layout.
+	# Panels grow to fit real content after container layout.
+	var care_bottom: float = 200.0
+	if _care_card and _care_card.visible:
+		care_bottom = _care_card.position.y + _care_card.size.y
+
+	if _family_ui and _family_ui.visible:
+		_family_ui.position.y = care_bottom + 10.0
+
 	if _hand_feed_control and _hand_feed_control.visible:
-		var bottom: float = 200.0
+		var bottom: float = care_bottom
 		if _family_ui and _family_ui.visible:
 			bottom = _family_ui.position.y + _family_ui.size.y
 		_hand_feed_control.position.y = bottom + 10.0

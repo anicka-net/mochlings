@@ -1,0 +1,72 @@
+{
+  "seed": 42,
+  "simulated_seconds": 600,
+  "world_steps": 1500,
+  "elapsed_seconds": 125.14209895674139,
+  "actors": {
+    "mochi-1": {
+      "hand_feeds": 4,
+      "neural_meals": 27,
+      "minimum_energy": 0.4460000000000006,
+      "body_rest_ticks": 400,
+      "rest_episodes": 16,
+      "maximum_fatigue": 0.9000000000000008,
+      "end_body": {
+        "energy": 0.8215000000000006,
+        "hunger": 0.056250000000000036,
+        "fatigue": 0.8400000000000005,
+        "curiosity": 0.1199999999999999
+      },
+      "memory_count": 10,
+      "sleep_episodes": 4,
+      "consolidations": 4
+    },
+    "mochi-2": {
+      "hand_feeds": 2,
+      "neural_meals": 63,
+      "minimum_energy": 0.44631249999999295,
+      "body_rest_ticks": 275,
+      "rest_episodes": 11,
+      "maximum_fatigue": 0.9270000000000007,
+      "end_body": {
+        "energy": 0.9323124999999997,
+        "hunger": 0.045281249999999974,
+        "fatigue": 0.03,
+        "curiosity": 0.030000000000000013
+      },
+      "memory_count": 28,
+      "sleep_episodes": 4,
+      "consolidations": 4
+    },
+    "mochi-3": {
+      "hand_feeds": 5,
+      "neural_meals": 24,
+      "minimum_energy": 0.44371875000000005,
+      "body_rest_ticks": 275,
+      "rest_episodes": 11,
+      "maximum_fatigue": 0.9285000000000007,
+      "end_body": {
+        "energy": 0.98115625,
+        "hunger": 0.005765624999999999,
+        "fatigue": 0.6765000000000009,
+        "curiosity": 0.0
+      },
+      "memory_count": 16,
+      "sleep_episodes": 3,
+      "consolidations": 3
+    }
+  },
+  "caretaker_commands": 36,
+  "active_entities": 7,
+  "regrowth_queue": 1,
+  "retained_care_events": 11,
+  "midpoint_save_reload_equal": true,
+  "autonomous_care_accepted": false,
+  "human_ten_minute_playtest": false,
+  "scenario": "same genuine newborn save as previous218-feed check; explicit cozy-v1 world profile only; scripted caretaker moves existing food",
+  "expected_feed_target": 60,
+  "feed_target_met": true,
+  "rest_target_met": true,
+  "sleep_target_met": true,
+  "real_sleep_capture_available": true
+}

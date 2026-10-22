@@ -23,7 +23,7 @@ from typing import Any
 import torch
 
 from mochi.actions.validator import within_contact
-from mochi.actions.schema import Action
+from mochi.actions.schema import Action, ActionOutcome, ActionStatus, ActionVerb
 from mochi.brain.causal import MochiCausalBrain
 from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
 from mochi.core.entities import Affordance, ColorType, Entity, EntityType, ShapeType
@@ -36,7 +36,16 @@ from mochi.perception.working_state import update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.cognition import CognitionState
 from mochi.terrarium.creature import CreatureState
-from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
+from mochi.terrarium.day_cycle import (
+    CARE_EXPENSE_SCALES,
+    CARE_PROFILE_COZY_V1,
+    CARE_PROFILE_LEGACY,
+    CARE_PROFILES,
+    DAY_LENGTH_SECONDS,
+    REST_ENTER_FATIGUE,
+    REST_EXIT_FATIGUE,
+    REST_MINIMUM_TICKS,
+)
 from mochi.terrarium.genetics import (
     ADULT_BODY_SCALE,
     ALL_LOCI,
@@ -159,6 +168,10 @@ class FamilyState:
     cooldown_until_sim: float = 0.0
     next_actor_number: int = 3
     family_demo: bool = False
+    # Care pacing profile ('legacy' or 'cozy-v1'): authored world pacing rules,
+    # never a gene and never a player-editable runtime command. Missing on
+    # old saves, which therefore restore 'legacy'.
+    care_profile: str = CARE_PROFILE_LEGACY
 
     def fresh_birth_rng(self) -> None:
         self.birth_rng = random.Random(self.scenario_seed * 1000003 + 17)
@@ -173,7 +186,11 @@ class SharedWorldRuntime:
     (which may be mid-interval after a partial-frame save/load).
     """
 
-    def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor]):
+    def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor],
+                 *, care_profile: str = CARE_PROFILE_LEGACY):
+        if care_profile not in CARE_PROFILES:
+            raise ValueError(
+                f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
         if not actors or len(actors) > 3:
             raise ValueError('The demo population requires one to three actors')
         if len({a.id for a in actors}) != len(actors) or any(not a.id for a in actors):
@@ -221,6 +238,7 @@ class SharedWorldRuntime:
             ancestor_name=(getattr(actors[0].cognition.brain, 'model_name', '')
                             or 'qyxu1994/instanton-childes-heavy'),
             next_actor_number=len(actors) + 1,
+            care_profile=care_profile,
         )
         self.family.fresh_birth_rng()
 
@@ -336,6 +354,9 @@ class SharedWorldRuntime:
                              'inspected_entity_ids': sorted(a.state.inspected_entity_ids)}
                        for a in self.actors},
         }
+        world_before['configuration'].update(
+            care_profile=self.family.care_profile,
+            expense_scale=CARE_EXPENSE_SCALES[self.family.care_profile])
         proposals, inputs, telemetry, memories = {}, {}, {}, {}
         for actor in self.actors:
             brain, observation = actor.cognition.brain, observations[actor.id]
@@ -362,13 +383,39 @@ class SharedWorldRuntime:
             inputs[actor.id]['memories_retrieved'] = copy.deepcopy([
                 e.to_dict() for e in actor.cognition.memory_bank.engrams if e.id in retrieved_ids])
             inputs[actor.id]['selection_telemetry'] = telemetry[actor.id]
+        # Cozy-v1 body fatigue rest gate: deterministic world physiology, not a
+        # learned policy and not a neural input. Evaluated per actor on the
+        # pre-action body, after every controller has proposed; the hysteresis
+        # (enter >= REST_ENTER_FATIGUE, exit only after REST_MINIMUM_TICKS
+        # ticks AND fatigue <= REST_EXIT_FATIGUE) prevents short chatter.
+        cozy = self.family.care_profile == CARE_PROFILE_COZY_V1
+        resting = {}
+        for actor in self.actors:
+            state = actor.state
+            if cozy:
+                if state.is_resting and state.rest_ticks >= REST_MINIMUM_TICKS \
+                        and state.body_state.fatigue <= REST_EXIT_FATIGUE:
+                    state.is_resting = False
+                    state.rest_ticks = 0
+                if not state.is_resting and state.body_state.fatigue >= REST_ENTER_FATIGUE:
+                    state.is_resting = True
+                    state.rest_ticks = 0
+            else:
+                state.is_resting = False
+                state.rest_ticks = 0
+            resting[actor.id] = state.is_resting
         # No action has been committed while any other controller was deciding.
         offset = world.tick % len(self.actors)
         order = self.actors[offset:] + self.actors[:offset]
-        results = {a.id: world.apply_cognitive_action(
-                       proposals[a.id], creature=a.state, extra_targets=peer_targets[a.id],
-                       regrow_at_origin=len(self.actors) > 1 and world.profile == 'layered_habitat')
-                   for a in order}
+        results = {}
+        for actor in order:
+            if resting[actor.id]:
+                results[actor.id] = self._apply_rest_tick(actor, proposals[actor.id])
+            else:
+                results[actor.id] = world.apply_cognitive_action(
+                    proposals[actor.id], creature=actor.state, extra_targets=peer_targets[actor.id],
+                    regrow_at_origin=len(self.actors) > 1 and world.profile == 'layered_habitat')
+        expense_scale = CARE_EXPENSE_SCALES[self.family.care_profile]
         for actor in self.actors:
             state = actor.state
             outcome, deltas = results[actor.id]
@@ -377,7 +424,8 @@ class SharedWorldRuntime:
                 nutrition_gained=outcome.nutrition_gained,
                 novel_stimuli_count=world.count_novel_stimuli(
                     state, extra_targets=peer_targets[actor.id]),
-                in_nest=world.is_in_nest(state))
+                in_nest=world.is_in_nest(state),
+                expense_scale=expense_scale)
             deltas.update(physiology)
         world.sim_clock += self.interval
         world.tick += 1
@@ -388,7 +436,8 @@ class SharedWorldRuntime:
             outcome, deltas = results[actor.id]
             pending = state.sleep_consolidation_due
             world.apply_circadian_rest(outcome.executed_action.verb.value, deltas,
-                                      world.sim_clock, creature=state)
+                                      world.sim_clock, creature=state,
+                                      resting_in_place=cozy and resting[actor.id])
             if pending or state.sleep_consolidation_due:
                 state.sleep_consolidation_due = False
                 cognition.sleep_consolidation_count += 1
@@ -422,9 +471,15 @@ class SharedWorldRuntime:
                     curiosity=min(1, state.body_state.curiosity + .02))
                 deltas['delta_curiosity'] = deltas.get('delta_curiosity', 0) + .02
                 deltas['delta_fatigue'] = deltas.get('delta_fatigue', 0) - .01
-            engram, salience, wrote, _ = process_experience(
-                before, action, outcome.executed_action, outcome, deltas,
-                state.body_state, cognition.memory_bank, tick=world.tick - 1)
+            if resting[actor.id]:
+                # Body rest must not be credited to the controller: recovery
+                # and the clamped intent form no engram. The proposal, the
+                # executed typed WAIT and all deltas stay fully audited.
+                engram, salience, wrote = None, 0.0, False
+            else:
+                engram, salience, wrote, _ = process_experience(
+                    before, action, outcome.executed_action, outcome, deltas,
+                    state.body_state, cognition.memory_bank, tick=world.tick - 1)
             cognition.action_event_seq += 1
             if wrote and engram:
                 cognition.latest_written_engram_id = engram.id
@@ -441,6 +496,8 @@ class SharedWorldRuntime:
             cognition.decision_history.append({
                 'tick': world.tick, 'selected_verb': action.verb.value, 'target_id': action.target_id,
                 'action_status': outcome.status.value,
+                'execution_source': 'physiology' if resting[actor.id] else 'controller',
+                'executed_action': outcome.executed_action.to_dict(),
                 'raw_verb_probs': {k: round(v, 4) for k, v in selected.get('raw_verb_probs', {}).items()},
                 'post_mask_verb_probs': {k: round(v, 4) for k, v in selected.get('post_mask_verb_probs', {}).items()},
                 'exploration_fired': bool(selected.get('exploration_fired', False)),
@@ -454,7 +511,8 @@ class SharedWorldRuntime:
                 'world_state': copy.deepcopy(world_before),
                 'observation': before.to_dict(), 'body_state': before.body_state.to_dict(),
                 'model_inputs': inputs[actor.id], 'proposed_action': action.to_dict(),
-                'executed_action': {**outcome.executed_action.to_dict(), 'status': outcome.status.value},
+                'executed_action': {**outcome.executed_action.to_dict(), 'status': outcome.status.value,
+                                    'source': 'physiology' if resting[actor.id] else 'controller'},
                 'outcome': {**outcome.to_dict(), 'deltas': dict(deltas),
                             'body_state_after': state.body_state.to_dict(),
                             'memory_written': engram.id if wrote and engram else None},
@@ -465,6 +523,30 @@ class SharedWorldRuntime:
         # grow by the shared interval and an accepted birth is delivered here,
         # so the child's history starts empty at the next boundary.
         self._advance_family()
+
+    def _apply_rest_tick(self, actor: CreatureActor, proposal: Action):
+        """Execute one body-gated rest tick: typed WAIT, zero reward/nutrition.
+
+        The neural proposal stays unmodified and fully audited; the body gate
+        only replaces world execution. The motor is stopped so no physics
+        microstep can move a resting body, and rest_ticks advances exactly
+        once per cognitive boundary. No world, ecology or RNG advance happens
+        here beyond the ordinary single boundary this method is part of.
+        """
+        state = actor.state
+        state.motor_mode = "stopped"
+        state.motor_target_id = None
+        state.motor_velocity = Vec2D(0.0, 0.0)
+        state.current_waypoints = []
+        state.current_waypoint_idx = 0
+        state.rest_ticks += 1
+        outcome = ActionOutcome(
+            proposed_action=proposal,
+            executed_action=Action(ActionVerb.WAIT),
+            status=ActionStatus.PHYSIOLOGICAL_REST,
+            message='Body fatigue rest (cozy-v1)',
+        )
+        return outcome, {"reward": 0.0, "nutrition_gained": 0.0, "displacement": 0.0}
 
     # ------------------------------------------------------------------
     # Family API (contract, 22 October 2026). Authored world rules; not a
@@ -779,7 +861,12 @@ def create_founders(*, seed: int = 42, count: int = 2,
         actors.append(CreatureActor(f'mochi-{i + 1}', f'Mochling {i + 1}',
                                     state, cognition, life))
     prepare_founder_scenario(world, actors, family_demo=family_demo)
-    runtime = SharedWorldRuntime(world, actors)
+    # The prepared family demo runs the cozy-v1 care pacing profile (reduced
+    # expense scale plus the body fatigue rest reflex); every standard,
+    # non-family or single-creature scenario stays legacy.
+    runtime = SharedWorldRuntime(
+        world, actors,
+        care_profile=CARE_PROFILE_COZY_V1 if family_demo else CARE_PROFILE_LEGACY)
     # Births construct the exact same trained checkpoint on CPU; no fallback.
     runtime.family.checkpoint_path = str(checkpoint)
     runtime.family.ancestor_name = ancestor_name

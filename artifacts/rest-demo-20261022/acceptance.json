@@ -1,0 +1,74 @@
+{
+  "base_commit": "be00573f1e587b0cdaf2225bac17177479d2ba59",
+  "validation": {
+    "full_suite": {
+      "passed": 662,
+      "xfailed_preexisting": 4,
+      "elapsed_seconds": 145.69
+    },
+    "focused": {
+      "passed": 38,
+      "elapsed_seconds": 16.62
+    },
+    "initial_full": {
+      "passed": 660,
+      "failed": 2,
+      "xfailed": 4,
+      "note": "obsolete exact snapshot field assertions; explicit new fields/default checks added"
+    },
+    "additional_legacy_slots_check": {
+      "passed": 1,
+      "elapsed_seconds": 5.12
+    }
+  },
+  "acceptance": {
+    "legacy_twelve_decision_replay_unchanged": true,
+    "full_food_benefit_preserved": true,
+    "typed_body_rest_separate_from_neural_proposal": true,
+    "no_rest_experience_credit": true,
+    "mid_sleep_primary_secondary_replay": true,
+    "coherent_save_state_atomic_rejection": true,
+    "scripted_600_second_care_targets": true,
+    "actual_godot_capture": true,
+    "repeat_statistics_identical": true,
+    "human_ten_minute_playtest": false,
+    "learned_self_maintenance": false
+  },
+  "evidence": {
+    "legacy_assisted_feeds": 218,
+    "cozy_assisted_feeds": 11,
+    "cozy_neural_meals": 114,
+    "rest_episodes": [
+      16,
+      11,
+      11
+    ],
+    "sleep_consolidations": [
+      4,
+      4,
+      3
+    ],
+    "minimum_energy": [
+      0.446,
+      0.4463125,
+      0.44371875
+    ]
+  },
+  "limits": [
+    "One prepared seed and scripted caretaker; no seed generalization or human playability claim",
+    "Combined authored energy pacing and rest gate; no individual causal attribution or model training",
+    "Body rest is explicit physiology; brain still proposes actions",
+    "Wall times include concurrent verification and are not a performance comparison"
+  ],
+  "sha256": {
+    "PROTOCOL.md": "2a52869bb07230426e5978a8e7ee6e3fd5d0b2bbb53a32d70b4e4478b721f629",
+    "scripted-cozy-care.json": "69fcba5776500fcfcd33d60cdda77b1b744421780b7d0f21af47c244146fdf50",
+    "repeat-check.json": "077fda7f395613be0fb4c40c3fdc3f3ca82e917b91281f2ab18ff7ebd9afccb3",
+    "sleeping-family.json": "2bae4f0385c1995adaef9797c2d358bda253b2250e7d88c6a24d343e6d79ec31",
+    "sleeping-decision.json": "a6c55076aedefcd03ba34fd46a142caaa108484e331fe061553fe91a8f23ccd2",
+    "capture-receipt.json": "39736205ad1d6f7317f253f97854a6acc91cf3f53455866c5bbebda46163f299",
+    "docs/images/20261022-rest-family.png": "dc007e0242b382ce104f2471b146729a8bc2627be072ecdc8821cae5ffd8e5b6",
+    "docs/images/20261022-rest-science.png": "3b3dabc201c85db9a139f44c3184ae4009aec17b3bff33971f307ebe57ce0197",
+    "docs/images/20261022-rest-consolidation.png": "d8b2aee9b2fc4e47af8147a8f4b0305bd43fb0baaa92385ad5123e15e960494b"
+  }
+}

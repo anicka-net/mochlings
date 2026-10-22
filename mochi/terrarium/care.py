@@ -6,11 +6,18 @@ import copy
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.actions.validator import ActionValidator
 from mochi.core.physiology import BodyState
+from mochi.terrarium.day_cycle import CARE_EXPENSE_SCALES, CARE_PROFILES, REST_MINIMUM_TICKS
 
 
 def feeding_offer(habitat, creature, mochling_id):
     """Player-only affordance; never pass this view to a brain or encoder."""
     row = dict(mochling_id=mochling_id, can_feed=False, reason="", entity_id=None, cue="")
+    row['rest'] = {
+        'active': bool(creature.is_resting),
+        'ticks': int(creature.rest_ticks),
+        'minimum_ticks': REST_MINIMUM_TICKS,
+        'source': 'physiology' if creature.is_resting else 'none',
+    }
     if creature.body_state.energy >= .95 and creature.body_state.hunger <= .05:
         row['reason'] = 'This Mochling is already full'
     elif creature.position.distance_to(habitat.caretaker_pos) > 1.5:
@@ -29,8 +36,20 @@ def feeding_offer(habitat, creature, mochling_id):
     return row
 
 
-def care_view(habitat, actors):
-    return {'actors': [feeding_offer(habitat, state, actor_id) for actor_id, state in actors],
+def care_view(habitat, actors, *, care_profile: str = 'legacy'):
+    """Care panel snapshot; the profile names the world's authored pacing rules.
+
+    The single-creature session keeps the default legacy profile; population
+    sessions pass their runtime profile. The rest rows read the creatures'
+    actual body-gate state (is_resting/rest_ticks); they add no controller
+    inference of their own.
+    """
+    if care_profile not in CARE_PROFILES:
+        raise ValueError(
+            f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
+    return {'profile': {'name': care_profile,
+                        'expense_scale': CARE_EXPENSE_SCALES[care_profile]},
+            'actors': [feeding_offer(habitat, state, actor_id) for actor_id, state in actors],
             'events': copy.deepcopy(habitat.care_events)}
 
 

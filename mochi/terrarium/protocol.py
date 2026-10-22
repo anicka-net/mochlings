@@ -91,6 +91,15 @@ class MochlingStateView:
     timeline_epoch: int = 1
     presentation_sync: bool = False
     is_sleeping: bool = False
+    # Additive care-pacing fields (contract, 22 October 2026). `action` above
+    # remains the ACTUAL brain proposal; `executed_action` is what the world
+    # really executed ('controller' rows repeat the validated action, body
+    # rest rows carry the typed WAIT). Startup/non-data defaults preserve old
+    # frames.
+    is_resting: bool = False
+    rest_ticks: int = 0
+    execution_source: str = "controller"
+    executed_action: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

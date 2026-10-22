@@ -1,0 +1,16 @@
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 13050.85it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 11296.59it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 10795.78it/s]
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.2, 256 bits)
+
+actual sidebar rects:[P: (16.0, 40.0), S: (280.0, 205.0)][P: (16.0, 255.0), S: (280.0, 316.0)][P: (16.0, 581.0), S: (280.0, 110.0)]
+[ALL PASS] actual saved family over TCP: sleeping child, neural APPROACH, physiological WAIT, real consolidation and bounded layout
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)

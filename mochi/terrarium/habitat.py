@@ -196,6 +196,22 @@ class TerrariumHabitat(ToyWorld):
     def sleep_consolidation_due(self, value: bool) -> None:
         self.primary_creature.sleep_consolidation_due = value
 
+    @property
+    def is_resting(self) -> bool:
+        return self.primary_creature.is_resting
+
+    @is_resting.setter
+    def is_resting(self, value: bool) -> None:
+        self.primary_creature.is_resting = value
+
+    @property
+    def rest_ticks(self) -> int:
+        return self.primary_creature.rest_ticks
+
+    @rest_ticks.setter
+    def rest_ticks(self, value: int) -> None:
+        self.primary_creature.rest_ticks = value
+
     def __init__(
         self,
         width: Optional[float] = None,
@@ -228,6 +244,8 @@ class TerrariumHabitat(ToyWorld):
         self.sleep_episode_count: int = 0
         self.sleep_consolidation_due: bool = False
         self.is_sleeping: bool = False
+        self.is_resting: bool = False
+        self.rest_ticks: int = 0
 
         if profile == self.PROFILE_LAYERED_HABITAT:
             eff_width = width if width is not None else self.LAYERED_WIDTH
@@ -298,6 +316,8 @@ class TerrariumHabitat(ToyWorld):
         self.sleep_episode_count = 0
         self.sleep_consolidation_due = False
         self.is_sleeping = False
+        self.is_resting = False
+        self.rest_ticks = 0
 
         self.tick = 0
         if self.profile == self.PROFILE_LAYERED_HABITAT:
@@ -1225,7 +1245,8 @@ class TerrariumHabitat(ToyWorld):
 
     def apply_circadian_rest(
         self, action_verb: str, deltas: Dict[str, float], sim_time: float,
-        *, creature: Optional[CreatureState] = None
+        *, creature: Optional[CreatureState] = None,
+        resting_in_place: bool = False,
     ) -> None:
         """Apply deterministic circadian rest dynamics for one cognitive tick.
 
@@ -1235,7 +1256,13 @@ class TerrariumHabitat(ToyWorld):
         one sleep-consolidation flag fires (consumed by the session, which
         then calls EngramMemoryBank.sleep_consolidate()).
 
-        This is world/physiology logic only; it adds no neural inputs.
+        `resting_in_place` extends the label for the cozy-v1 care profile
+        only: the caller passes it True exactly while the creature is in an
+        ACTIVE body fatigue-rest episode, in which case a night WAIT sleeps
+        where the creature is (benign habitat) without forced travel. The
+        extension defaults to off; the nest still gives its ordinary recovery
+        bonus. This is world/physiology logic only; it adds no neural inputs
+        and no affinity or sentience claim.
         """
         creature = creature if creature is not None else self.primary_creature
         # The due flag describes THIS tick's transition only; the session
@@ -1245,7 +1272,7 @@ class TerrariumHabitat(ToyWorld):
         creature.sleep_consolidation_due = False
         sleeping = (
             is_night(sim_time, self.day_length)
-            and self.is_in_nest(creature)
+            and (resting_in_place or self.is_in_nest(creature))
             and action_verb == ActionVerb.WAIT.value
         )
         creature.is_sleeping = sleeping

@@ -1,0 +1,83 @@
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+..................................F......F.............................. [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 64%]
+.........................................................xxxx........... [ 75%]
+........................................................................ [ 86%]
+........................................................................ [ 97%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_population_envelopes_and_snapshot_isolation _______________
+
+    def test_population_envelopes_and_snapshot_isolation():
+        session = scripted_session()
+        session.step()
+        state = session.get_world_state()
+        assert state.protocol_version == POPULATION_PROTOCOL_VERSION == '1.5'
+        assert [m.id for m in state.mochlings] == ['mochi-1', 'mochi-2']
+        assert [m.name for m in state.mochlings] == ['Mochling 1', 'Mochling 2']
+        # Top-level fields remain the PRIMARY compatibility views.
+        assert state.mochling is state.mochlings[0].state
+        assert state.debug_telemetry is state.mochlings[0].debug_telemetry
+        assert state.recent_engrams is state.mochlings[0].recent_engrams
+        assert state.learning_plane is state.mochlings[0].learning_plane
+        envelope = state.mochlings[1].to_dict()
+        assert set(envelope) == {'id', 'name', 'state', 'debug_telemetry',
+                                 'recent_engrams', 'learning_plane', 'lineage'}
+        fixture = json.loads(FIXTURE.read_text())
+        assert fixture['protocol_version'] == '1.5'
+        assert set(fixture['mochlings'][0]) | {'lineage'} == set(envelope)
+>       assert set(fixture['mochlings'][0]['state']) == set(envelope['state'])
+E       AssertionError: assert {'action', 'a...heading', ...} == {'action', 'a..._action', ...}
+E
+E         Extra items in the right set:
+E         'is_resting'
+E         'executed_action'
+E         'execution_source'
+E         'rest_ticks'
+E         Use -v to get more diff
+
+tests/terrarium/test_population_transport.py:180: AssertionError
+____________ test_real_two_actors_share_one_world_and_advance_once _____________
+
+real_session = <mochi.terrarium.population_session.PopulationSession object at 0x7f65f8497d10>
+
+    def test_real_two_actors_share_one_world_and_advance_once(real_session):
+        clock_before = real_session.habitat.sim_clock
+        seqs = [a.cognition.action_event_seq for a in real_session.runtime.actors]
+        state = real_session.step()
+        assert real_session.habitat.tick == 1
+        assert real_session.habitat.sim_clock == pytest.approx(clock_before + .4)
+        assert state.sim_time == pytest.approx(.4)
+        for i, actor in enumerate(real_session.runtime.actors):
+            assert actor.cognition.action_event_seq == seqs[i] + 1
+        assert state.protocol_version == '1.5'
+        assert [m.id for m in state.mochlings] == ['mochi-1', 'mochi-2']
+        envelope = state.mochlings[1].to_dict()
+        assert set(envelope) == {'id', 'name', 'state', 'debug_telemetry',
+                                 'recent_engrams', 'learning_plane', 'lineage'}
+        fixture = json.loads(FIXTURE.read_text())
+>       assert set(fixture['mochlings'][0]['state']) == set(envelope['state'])
+E       AssertionError: assert {'action', 'a...heading', ...} == {'action', 'a..._action', ...}
+E
+E         Extra items in the right set:
+E         'is_resting'
+E         'executed_action'
+E         'execution_source'
+E         'rest_ticks'
+E         Use -v to get more diff
+
+tests/terrarium/test_population_transport.py:384: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 7007.87it/s]
+
+Loading weights:   0%|          | 0/76 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 76/76 [00:00<00:00, 6533.72it/s]
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_population_transport.py::test_population_envelopes_and_snapshot_isolation
+FAILED tests/terrarium/test_population_transport.py::test_real_two_actors_share_one_world_and_advance_once
+2 failed, 660 passed, 4 xfailed in 211.36s (0:03:31)

@@ -243,7 +243,8 @@ class PopulationSession:
             learning_plane=primary.learning_plane,
             mochlings=envelopes,
             family=self.runtime.family_view(),
-            care=care_view(habitat, [(a.id, a.state) for a in self.actors]),
+            care=care_view(habitat, [(a.id, a.state) for a in self.actors],
+                           care_profile=self.runtime.family.care_profile),
             ecology={"regrowing": [{
                 "cue": f"{getattr(item['color'], 'value', item['color'])} {getattr(item['shape'], 'value', item['shape'])}",
                 "seconds_remaining": round(max(0.0, item["time_left"]), 2),
@@ -313,6 +314,8 @@ class PopulationSession:
         state.sleep_episode_count = 0
         state.is_sleeping = False
         state.sleep_consolidation_due = False
+        state.is_resting = False
+        state.rest_ticks = 0
 
     # --- Load bookkeeping ------------------------------------------------------
 
