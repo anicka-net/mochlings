@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from mochi.actions.validator import within_contact
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Config, GPT2LMHeadModel
 
 from mochi.actions.schema import Action, ActionVerb
@@ -481,7 +482,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
     def _contact_has_harmful_memory(self, observation: Observation, memories: List[Engram]) -> bool:
         """Scope the existing contact gate to experienced outcomes of matching visible cues."""
         entity = min(observation.perceived_entities, key=lambda e: e.distance, default=None)
-        if entity is None or entity.distance > self.action_selector.contact_threshold:
+        if entity is None or not within_contact(entity.distance, self.action_selector.contact_threshold):
             return False
         cue = build_perceptual_features(entity)[:8]
         for memory in memories:

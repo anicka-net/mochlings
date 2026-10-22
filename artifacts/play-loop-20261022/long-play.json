@@ -1,0 +1,1457 @@
+{
+  "seed": 42,
+  "scenario": "prepared two-founder layered habitat, real CPU controllers, no caretaker commands",
+  "ticks": 1500,
+  "simulation_seconds": 599.9999999999831,
+  "elapsed_seconds": 112.55457218550146,
+  "actors": {
+    "mochi-1": {
+      "meals": 116,
+      "peer_proposals": {
+        "approach": 23,
+        "look": 40,
+        "eat": 4
+      },
+      "minimum_energy": 0.0,
+      "first_zero_tick": 1467,
+      "sleep_ticks": 0,
+      "end_body": {
+        "energy": 0.0,
+        "hunger": 1.0,
+        "fatigue": 0.0,
+        "curiosity": 0.0
+      },
+      "memory_count": 50
+    },
+    "mochi-2": {
+      "meals": 124,
+      "peer_proposals": {
+        "approach": 30,
+        "look": 51,
+        "eat": 4
+      },
+      "minimum_energy": 0.3789999999999991,
+      "first_zero_tick": null,
+      "sleep_ticks": 0,
+      "end_body": {
+        "energy": 0.98,
+        "hunger": 0.03,
+        "fatigue": 0.3900000000000014,
+        "curiosity": 0.0
+      },
+      "memory_count": 50
+    }
+  },
+  "samples": [
+    {
+      "tick": 50,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.859999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.8699999999999999,
+            "hunger": 0.045,
+            "fatigue": 0.5100000000000003,
+            "curiosity": 0.5649999999999991
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_9"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_9",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 7.157984674554468,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.6999999999999997,
+            "hunger": 0.09000000000000002,
+            "fatigue": 0.7500000000000004,
+            "curiosity": 0.23499999999999932
+          },
+          "proposed": {
+            "verb": "approach",
+            "target_id": "blue_star"
+          },
+          "executed": {
+            "verb": "approach",
+            "target_id": "blue_star",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 100,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.958,
+            "hunger": 0.06,
+            "fatigue": 0.5400000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 10.717984674554412,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.6919999999999991,
+            "hunger": 0.045,
+            "fatigue": 0.3600000000000002,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 150,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.985,
+            "hunger": 0.0225,
+            "fatigue": 0.4800000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 10.717984674554412,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.995,
+            "hunger": 0.0075,
+            "fatigue": 0.3000000000000002,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 200,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.955,
+            "hunger": 0.0675,
+            "fatigue": 0.4800000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 10.717984674554412,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.965,
+            "hunger": 0.0525,
+            "fatigue": 0.3000000000000002,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 250,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.98,
+            "hunger": 0.03,
+            "fatigue": 0.4800000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 10.717984674554412,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.99,
+            "hunger": 0.015,
+            "fatigue": 0.3000000000000002,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 300,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.95,
+            "hunger": 0.07500000000000001,
+            "fatigue": 0.4800000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 10.717984674554412,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.96,
+            "hunger": 0.06,
+            "fatigue": 0.3000000000000002,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 350,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.975,
+            "hunger": 0.0375,
+            "fatigue": 0.4800000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 9.43798467455444,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.965,
+            "hunger": 0.0225,
+            "fatigue": 0.42000000000000026,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 400,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 1.0,
+            "hunger": 0.0,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "eat",
+            "target_id": "red_berry_67"
+          },
+          "executed": {
+            "verb": "eat",
+            "target_id": "red_berry_67",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 9.117984674554446,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.9909999999999997,
+            "hunger": 0.0,
+            "fatigue": 0.15000000000000033,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "eat",
+            "target_id": "green_herb_63"
+          },
+          "executed": {
+            "verb": "eat",
+            "target_id": "green_herb_63",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 450,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 5.539999999999999,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.97,
+            "hunger": 0.045,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_13"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_13",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 8.797984674554453,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.7209999999999994,
+            "hunger": 0.3750000000000003,
+            "fatigue": 0.18000000000000033,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "nest"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "nest",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 500,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 1.0,
+            "hunger": 0.0,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "eat",
+            "target_id": "green_herb_79"
+          },
+          "executed": {
+            "verb": "eat",
+            "target_id": "green_herb_79",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 1.0,
+            "hunger": 0.0,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "eat",
+            "target_id": "red_berry_80"
+          },
+          "executed": {
+            "verb": "eat",
+            "target_id": "red_berry_80",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 550,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.97,
+            "hunger": 0.045,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.97,
+            "hunger": 0.045,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 600,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.995,
+            "hunger": 0.0075,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.995,
+            "hunger": 0.0075,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 650,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.965,
+            "hunger": 0.0525,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.965,
+            "hunger": 0.0525,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 700,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.99,
+            "hunger": 0.015,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.99,
+            "hunger": 0.015,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 750,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.96,
+            "hunger": 0.06,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.96,
+            "hunger": 0.06,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 800,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.985,
+            "hunger": 0.0225,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.985,
+            "hunger": 0.0225,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 850,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.955,
+            "hunger": 0.0675,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.955,
+            "hunger": 0.0675,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 900,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.98,
+            "hunger": 0.03,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.98,
+            "hunger": 0.03,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 950,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 9.975969349108894,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.95,
+            "hunger": 0.07500000000000001,
+            "fatigue": 0.42000000000000093,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.95,
+            "hunger": 0.07500000000000001,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1000,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 8.695969349108921,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.8749999999999999,
+            "hunger": 0.0375,
+            "fatigue": 0.5700000000000011,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "approach",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "approach",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.682015325445532,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.975,
+            "hunger": 0.0375,
+            "fatigue": 0.4200000000000007,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_76"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_76",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1050,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 7.215969349108935,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.95,
+            "hunger": 0.07500000000000001,
+            "fatigue": 0.27000000000000113,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "green_herb_171"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "green_herb_171",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.362015325445531,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 1.0,
+            "hunger": 0.0,
+            "fatigue": 0.33000000000000074,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "eat",
+            "target_id": "red_berry_179"
+          },
+          "executed": {
+            "verb": "eat",
+            "target_id": "red_berry_179",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1100,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 7.215969349108935,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.975,
+            "hunger": 0.0375,
+            "fatigue": 0.27000000000000113,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "yellow_rock_2"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "yellow_rock_2",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.362015325445531,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.9289999999999999,
+            "hunger": 0.045,
+            "fatigue": 0.3000000000000009,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "nest"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "nest",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1150,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 7.215969349108935,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 1.0,
+            "hunger": 0.0,
+            "fatigue": 0.27000000000000113,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "eat",
+            "target_id": "red_berry_198"
+          },
+          "executed": {
+            "verb": "eat",
+            "target_id": "red_berry_198",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 5.362015325445531,
+            "y": 12.2
+          },
+          "body": {
+            "energy": 0.975,
+            "hunger": 0.0075,
+            "fatigue": 0.390000000000001,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "approach",
+            "target_id": "mochi-1"
+          },
+          "executed": {
+            "verb": "approach",
+            "target_id": "mochi-1",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1200,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 6.900356708107873,
+            "y": 12.470107012432361
+          },
+          "body": {
+            "energy": 0.8499999999999999,
+            "hunger": 0.045,
+            "fatigue": 0.3300000000000012,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "approach",
+            "target_id": "yellow_rock_2"
+          },
+          "executed": {
+            "verb": "approach",
+            "target_id": "yellow_rock_2",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 6.198748954183435,
+            "y": 12.25962468625503
+          },
+          "body": {
+            "energy": 0.6399999999999997,
+            "hunger": 0.13500000000000006,
+            "fatigue": 0.5700000000000014,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "approach",
+            "target_id": "red_berry_205"
+          },
+          "executed": {
+            "verb": "approach",
+            "target_id": "red_berry_205",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1250,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 11.055969349108874,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.7079999999999997,
+            "hunger": 0.12000000000000005,
+            "fatigue": 0.45000000000000134,
+            "curiosity": 0.03
+          },
+          "proposed": {
+            "verb": "wait",
+            "target_id": null
+          },
+          "executed": {
+            "verb": "wait",
+            "target_id": null,
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 7.123469349108985,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.965,
+            "hunger": 0.0525,
+            "fatigue": 0.39000000000000135,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_208"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_208",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1300,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 10.735969349108881,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.8249999999999998,
+            "hunger": 0.0525,
+            "fatigue": 0.630000000000002,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "approach",
+            "target_id": "yellow_rock_2"
+          },
+          "executed": {
+            "verb": "approach",
+            "target_id": "yellow_rock_2",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 7.123469349108985,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.99,
+            "hunger": 0.015,
+            "fatigue": 0.39000000000000135,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_208"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_208",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1350,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 10.095969349108895,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.8849999999999992,
+            "hunger": 0.0225,
+            "fatigue": 0.42000000000000015,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "approach",
+            "target_id": "yellow_rock_2"
+          },
+          "executed": {
+            "verb": "approach",
+            "target_id": "yellow_rock_2",
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 6.505253365454201,
+            "y": 12.35157600963626
+          },
+          "body": {
+            "energy": 0.9179999999999999,
+            "hunger": 0.06,
+            "fatigue": 0.3900000000000014,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_208"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_208",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1400,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 11.055969349108874,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.46699999999999886,
+            "hunger": 0.3975000000000003,
+            "fatigue": 0.0,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "wait",
+            "target_id": null
+          },
+          "executed": {
+            "verb": "wait",
+            "target_id": null,
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 6.505253365454201,
+            "y": 12.35157600963626
+          },
+          "body": {
+            "energy": 0.985,
+            "hunger": 0.0225,
+            "fatigue": 0.3900000000000014,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_208"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_208",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1450,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 11.055969349108874,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.11699999999999855,
+            "hunger": 0.7724999999999986,
+            "fatigue": 0.0,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "wait",
+            "target_id": null
+          },
+          "executed": {
+            "verb": "wait",
+            "target_id": null,
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 6.505253365454201,
+            "y": 12.35157600963626
+          },
+          "body": {
+            "energy": 0.955,
+            "hunger": 0.0675,
+            "fatigue": 0.3900000000000014,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_208"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_208",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "tick": 1500,
+      "actors": {
+        "mochi-1": {
+          "position": {
+            "x": 11.055969349108874,
+            "y": 12.5
+          },
+          "body": {
+            "energy": 0.0,
+            "hunger": 1.0,
+            "fatigue": 0.0,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "wait",
+            "target_id": null
+          },
+          "executed": {
+            "verb": "wait",
+            "target_id": null,
+            "status": "success"
+          }
+        },
+        "mochi-2": {
+          "position": {
+            "x": 6.505253365454201,
+            "y": 12.35157600963626
+          },
+          "body": {
+            "energy": 0.98,
+            "hunger": 0.03,
+            "fatigue": 0.3900000000000014,
+            "curiosity": 0.0
+          },
+          "proposed": {
+            "verb": "look",
+            "target_id": "red_berry_208"
+          },
+          "executed": {
+            "verb": "look",
+            "target_id": "red_berry_208",
+            "status": "success"
+          }
+        }
+      }
+    }
+  ]
+}

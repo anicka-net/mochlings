@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
+from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD, within_contact
 from mochi.brain.base import BrainInterface
 from mochi.logging.recorder import EpisodeRecorder
 from mochi.logging.schema import StepRecord
@@ -107,7 +107,7 @@ class EpisodeRunner:
             # Evolve working interaction state
             target_id = proposed_action.target_id or outcome.executed_action.target_id
             target_entity = next((e for e in obs.perceived_entities if e.id == target_id), None)
-            is_contact = any(e.distance <= DEFAULT_CONTACT_THRESHOLD for e in new_obs.perceived_entities)
+            is_contact = any(within_contact(e.distance, DEFAULT_CONTACT_THRESHOLD) for e in new_obs.perceived_entities)
             working_state = update_working_state(
                 current=working_state,
                 proposed_action=proposed_action,

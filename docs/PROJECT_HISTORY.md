@@ -613,3 +613,38 @@ Update the cutoff/state section when acceptance, runtime selection or a reserved
 bank's status changes. Keep detailed raw runs and protocols in their established
 locations, and keep operational health in the live handoff. Do not import chat
 transcripts, private personal material or every optimizer step into this document.
+
+
+## 22 October — feeding patches, peer targets and normal-view care
+
+[Implementation and evidence](DEMO-PLAY-LOOP-20261022.md). The transport-only
+population could deplete while repeatedly approaching a nest. A real diagonal
+motor endpoint was 0.2500000000000001m from its target: the strict 0.25m selector
+boundary kept contact-only exploration off. A common 1e-9 absolute tolerance fixes
+motor/validator/selector agreement; a negative regression reproduces the failure.
+Contact correction alone did not prevent depletion in the original resource
+layout. Nearby ordinary berries caused actual feeding at tick 2; distant random
+replenishment still left both founders depleted in the 100-tick diagnostic.
+Prepared local four-second regrowth patches enabled repeated successful feeding.
+
+GLM/Vibe added peer-inclusive observations and existing typed LOOK/APPROACH/
+RETREAT targeting, with safe EAT/PUSH rejection. Body snapshots remain separate
+from shared objects; visible coats map into existing circle/color inputs, with
+identity and simulator affordances excluded from neural tensors. This provides
+co-presence/targeting, not demonstrated social understanding. Gemini/agy added a
+read-only selected-actor care card and validator. Codex integrated, corrected
+save-test session metadata, stale layered moving-target routes, peer gaze and
+null card states, and measured real controllers on CPU. No model weights changed.
+
+The short 100-decision feeding regression passes with peers present. The first
+600-simulated-second unattended run recorded 113/122 meals but primary energy
+reached zero at tick 1358; neither creature slept. That draft preceded the route
+review fix. After that fix, the same seed fed 116/124 meals but the primary
+again depleted, at tick 1467 (586.8 simulated seconds), with repeated late WAIT
+proposals away from food; no sleep was observed. Banks remained bounded at 50.
+Final long-run output and full suite counts are in the
+[acceptance receipt](../artifacts/play-loop-20261022/acceptance.json). Initial-world
+preparation and replenishment changes are disclosed rather than attributed to
+learning. Breeding, inherited traits and the full interactive family play loop
+remain open; historical fits/sweeps stay paused. Both delegated tasks stopped;
+usage estimates and token-cap stops are recorded without native private configs.

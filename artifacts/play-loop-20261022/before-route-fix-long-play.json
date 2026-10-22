@@ -1,0 +1,45 @@
+{
+  "seed": 42,
+  "scenario": "prepared two-founder layered habitat, real CPU controllers, no caretaker commands",
+  "ticks": 1500,
+  "simulation_seconds": 599.9999999999831,
+  "elapsed_seconds": 126.61411043442786,
+  "actors": {
+    "mochi-1": {
+      "meals": 113,
+      "peer_proposals": {
+        "approach": 14,
+        "look": 5,
+        "eat": 8
+      },
+      "minimum_energy": 0.0,
+      "first_zero_tick": 1358,
+      "sleep_ticks": 0,
+      "end_body": {
+        "energy": 0.0,
+        "hunger": 1.0,
+        "fatigue": 0.0,
+        "curiosity": 0.0
+      },
+      "memory_count": 50
+    },
+    "mochi-2": {
+      "meals": 122,
+      "peer_proposals": {
+        "approach": 29,
+        "look": 52,
+        "eat": 5
+      },
+      "minimum_energy": 0.12599999999999933,
+      "first_zero_tick": null,
+      "sleep_ticks": 0,
+      "end_body": {
+        "energy": 1.0,
+        "hunger": 0.0,
+        "fatigue": 0.12000000000000155,
+        "curiosity": 0.0
+      },
+      "memory_count": 50
+    }
+  }
+}

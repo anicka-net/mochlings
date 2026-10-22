@@ -99,6 +99,7 @@ def test_creature_selector_headless(tmp_path):
     assert "SCRIPT ERROR" not in output, output
 
 
+
 def test_population_selector_validator_headless(tmp_path):
     """Multi-Mochling population rendering, selection wiring, and isolation."""
     godot = shutil.which("godot")
@@ -118,3 +119,27 @@ def test_population_selector_validator_headless(tmp_path):
     assert result.returncode == 0, output
     assert "[ALL PASS]" in output and "[FAIL]" not in output, output
     assert "SCRIPT ERROR" not in output, output
+
+
+def test_care_card_headless_validator(tmp_path):
+    """The headless care card validator passes under godot --headless."""
+    godot = shutil.which("godot")
+    if not godot:
+        pytest.skip("godot executable not found on PATH")
+    validator = REPO_ROOT / "terrarium" / "scripts" / "care_card_tests.gd"
+    assert validator.exists()
+    project = tmp_path / "terrarium"
+    shutil.copytree(REPO_ROOT / "terrarium", project,
+                    ignore=shutil.ignore_patterns(".godot", "saves"))
+    env = dict(os.environ,
+               XDG_DATA_HOME=str(tmp_path / "data"),
+               XDG_CONFIG_HOME=str(tmp_path / "config"),
+               XDG_CACHE_HOME=str(tmp_path / "cache"))
+    result = subprocess.run(
+        [godot, "--headless", "--path", str(project), "-s",
+         "res://scripts/care_card_tests.gd"],
+        env=env, capture_output=True, text=True, timeout=60)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "[FAIL]" not in output, output
+    assert "[ALL PASS] CARE CARD VALIDATOR" in output, output

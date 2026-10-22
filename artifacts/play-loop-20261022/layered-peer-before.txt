@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_layered_approach_refreshes_route_when_peer_changes_direction _______
+
+    def test_layered_approach_refreshes_route_when_peer_changes_direction():
+        population = peer_population(
+            actions=(Action(ActionVerb.APPROACH, 'mochi-2'), Action(ActionVerb.WAIT)),
+            positions=(Vec2D(4.5, 12.2), Vec2D(6.5, 12.2)), profile='layered_habitat')
+        population.step()
+        pursuer = population.actors[0].state
+        assert pursuer.current_waypoints[-1][1].x == 6.5
+        population.actors[1].state.position = Vec2D(2.5, 12.2)
+        before = pursuer.position.x
+        population.advance_physics(.05)
+>       assert pursuer.position.x < before
+E       AssertionError: assert 4.54 < 4.5
+E        +  where 4.54 = Vec2D(x=4.54, y=12.2).x
+E        +    where Vec2D(x=4.54, y=12.2) = CreatureState(position=Vec2D(x=4.54, y=12.2), heading=0.0, body_state=BodyState(energy=0.525, hunger=0.7575, fatigue=0...'}, inspected_entity_ids=set(), sleep_ticks=0, sleep_episode_count=0, is_sleeping=False, sleep_consolidation_due=False).position
+
+tests/terrarium/test_population_peers.py:281: AssertionError
+=========================== short test summary info ============================
+FAILED tests/terrarium/test_population_peers.py::test_layered_approach_refreshes_route_when_peer_changes_direction
+1 failed, 17 deselected in 5.13s

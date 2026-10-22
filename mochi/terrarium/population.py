@@ -21,13 +21,16 @@ from typing import Any
 
 import torch
 
+from mochi.actions.validator import within_contact
 from mochi.actions.schema import Action
 from mochi.brain.causal import MochiCausalBrain
 from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
+from mochi.core.entities import Affordance, ColorType, Entity, EntityType, ShapeType
 from mochi.core.geometry import Vec2D
 from mochi.core.physiology import BodyState
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.experience import process_experience
+from mochi.perception.observation import Observation
 from mochi.perception.working_state import update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.cognition import CognitionState
@@ -49,6 +52,62 @@ class CreatureActor:
             raise ValueError('Actor IDs must be nonempty strings without surrounding spaces')
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError('Actor names must be nonempty strings')
+
+
+def coarse_color_category(base_color: str) -> ColorType:
+    """Map a rendered base color deterministically onto the four color categories.
+
+    Documented coarse approximation: hex -> RGB -> HSV. Near-neutral pastels
+    (saturation < 0.25, e.g. mochi cream) fall back to YELLOW, the warm-neutral
+    bucket; otherwise hue bands RED [315..45), YELLOW [45..80), GREEN [80..170),
+    BLUE [170..315). Unparseable colors also map to YELLOW. The mapping reads
+    only the actual rendered phenotype; it never encodes desired behaviour or
+    actor identity.
+    """
+    try:
+        digits = base_color.lstrip('#')
+        r, g, b = (int(digits[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    except (AttributeError, ValueError, IndexError, TypeError):
+        return ColorType.YELLOW
+    mx, mn = max(r, g, b), min(r, g, b)
+    if mx <= 1e-9 or (mx - mn) / mx < 0.25:
+        return ColorType.YELLOW
+    if mx == r:
+        hue = 60.0 * (((g - b) / (mx - mn)) % 6.0)
+    elif mx == g:
+        hue = 60.0 * ((b - r) / (mx - mn) + 2.0)
+    else:
+        hue = 60.0 * ((r - g) / (mx - mn) + 4.0)
+    hue %= 360.0
+    if 45.0 <= hue < 80.0:
+        return ColorType.YELLOW
+    if 80.0 <= hue < 170.0:
+        return ColorType.GREEN
+    if 170.0 <= hue < 315.0:
+        return ColorType.BLUE
+    return ColorType.RED
+
+
+def peer_entity_view(actor: CreatureActor) -> Entity:
+    """Derived immutable-position perception view of one actor's body.
+
+    A peer is presented as a coarse rounded-body CIRCLE whose color category
+    is mapped deterministically from the actor's actual rendered base_color.
+    The audit type is CREATURE with no edible or movable affordances
+    (inspectable only), so LOOK/APPROACH/RETREAT can bind peer geometry while
+    EAT/PUSH clamp safely via the validator. The position is a snapshot; the
+    view is never registered in world.entities or serialized.
+    """
+    return Entity(
+        id=actor.id,
+        name=actor.name,
+        entity_type=EntityType.CREATURE,
+        shape=ShapeType.CIRCLE,
+        color=coarse_color_category(actor.cognition.appearance.base_color),
+        position=Vec2D(actor.state.position.x, actor.state.position.y),
+        affordances=Affordance(is_edible=False, is_movable=False, is_inspectable=True),
+        radius=0.5,
+    )
 
 
 class SharedWorldRuntime:
@@ -88,10 +147,37 @@ class SharedWorldRuntime:
             raise ValueError('Actors must share one cognition offset in [0, interval)')
         if actors[0].state is not habitat.primary_creature:
             raise ValueError('The first actor must own the legacy primary creature')
+        # Actor identities double as derived peer target IDs; a collision with
+        # a shared world object would make perception and motor resolution
+        # ambiguous, so it fails before any step can mutate state.
+        collisions = sorted(a.id for a in actors if a.id in habitat.entities)
+        if collisions:
+            raise ValueError(
+                f'Actor IDs must not collide with shared world object IDs: {collisions}')
         self.habitat = habitat
         self.actors = tuple(actors)
         self.interval = interval
         self.last_step_audits: dict[str, dict[str, Any]] | None = None
+
+    def _actor_views(self, exclude: 'CreatureActor | None' = None) -> dict[str, Entity]:
+        """Snapshot derived perception views of actor bodies (optionally minus one).
+
+        Positions are immutable snapshots taken at call time. Views are never
+        registered in `world.entities`, serialized, or given edible/movable
+        affordances; `exclude` enforces self-exclusion for perception and
+        validation.
+        """
+        return {a.id: peer_entity_view(a) for a in self.actors if a is not exclude}
+
+    def observation_for(self, actor: CreatureActor) -> Observation:
+        """Peer-inclusive observation shared by decisions, audits and speech.
+
+        One helper feeds neural decisions, experience/audit records, novelty
+        and grounded caretaker dialogue, so actions and utterances can never
+        disagree about peers.
+        """
+        return self.habitat.get_observation(
+            creature=actor.state, extra_targets=self._actor_views(exclude=actor))
 
     def advance_physics(self, dt: float) -> float:
         """Advance shared physics by dt, stopping exactly at the next cognition boundary.
@@ -117,7 +203,12 @@ class SharedWorldRuntime:
                 self._run_cognition()
                 continue
             step_dt = min(.05, remaining, self.interval - ts)
-            world.step_creatures_physics(step_dt, [a.state for a in self.actors])
+            # One snapshot of all peer bodies per microstep, taken before any
+            # body moves: every creature's motor route this microstep resolves
+            # the same start-of-step peer positions; a moving peer re-resolves
+            # on the next microstep.
+            world.step_creatures_physics(
+                step_dt, [a.state for a in self.actors], extra_targets=self._actor_views())
             for actor in self.actors:
                 actor.cognition.time_since_last_cognition += step_dt
             consumed += step_dt
@@ -150,7 +241,13 @@ class SharedWorldRuntime:
         or ecology more than once.
         """
         world = self.habitat
-        observations = {a.id: world.get_observation(creature=a.state) for a in self.actors}
+        # Pre-action peer snapshots: one peer-inclusive observation per actor
+        # feeds decisions, validation, novelty, working/contact state, audits
+        # and experience writes; self is excluded, out-of-range peers are
+        # filtered by the shared view-distance limit.
+        peer_targets = {a.id: self._actor_views(exclude=a) for a in self.actors}
+        observations = {a.id: world.get_observation(
+            creature=a.state, extra_targets=peer_targets[a.id]) for a in self.actors}
         world_before = {
             'tick': world.tick, 'sim_clock': world.sim_clock,
             'seed': world.seed, 'world_rng_state': world.rng.getstate(),
@@ -202,7 +299,9 @@ class SharedWorldRuntime:
         # No action has been committed while any other controller was deciding.
         offset = world.tick % len(self.actors)
         order = self.actors[offset:] + self.actors[:offset]
-        results = {a.id: world.apply_cognitive_action(proposals[a.id], creature=a.state)
+        results = {a.id: world.apply_cognitive_action(
+                       proposals[a.id], creature=a.state, extra_targets=peer_targets[a.id],
+                       regrow_at_origin=len(self.actors) > 1 and world.profile == 'layered_habitat')
                    for a in order}
         for actor in self.actors:
             state = actor.state
@@ -210,7 +309,8 @@ class SharedWorldRuntime:
             state.body_state, physiology = state.physiology.step(
                 current=state.body_state, action_verb=outcome.executed_action.verb.value,
                 nutrition_gained=outcome.nutrition_gained,
-                novel_stimuli_count=world.count_novel_stimuli(state),
+                novel_stimuli_count=world.count_novel_stimuli(
+                    state, extra_targets=peer_targets[actor.id]),
                 in_nest=world.is_in_nest(state))
             deltas.update(physiology)
         world.sim_clock += self.interval
@@ -232,14 +332,15 @@ class SharedWorldRuntime:
                     'consolidation_index': cognition.sleep_consolidation_count,
                     **(cognition.last_sleep_consolidation_audit or {})})
                 del cognition.consolidation_events[:-8]
-            after = world.get_observation(outcome.executed_action.target_id, creature=state)
+            after = world.get_observation(outcome.executed_action.target_id, creature=state,
+                                          extra_targets=peer_targets[actor.id])
             target_id = action.target_id or outcome.executed_action.target_id
             target = next((e for e in before.perceived_entities if e.id == target_id), None)
             state.working_state = update_working_state(
                 current=state.working_state, proposed_action=action,
                 executed_action=outcome.executed_action, outcome_status=outcome.status,
                 target_entity=target,
-                is_at_contact=any(e.distance <= world.contact_distance for e in after.perceived_entities))
+                is_at_contact=any(within_contact(e.distance, world.contact_distance) for e in after.perceived_entities))
             # Caretaker touch reaction is actor-specific: only the targeted
             # creature (or the primary when no explicit target was recorded,
             # matching the legacy default) receives the calming effect, and
@@ -295,6 +396,13 @@ class SharedWorldRuntime:
         self.last_step_audits = audits
 
 
+def prepare_founder_food(world: TerrariumHabitat, count: int) -> None:
+    """Two reachable starter meals; ordinary world layout, never a policy override."""
+    if count > 1 and world.profile == TerrariumHabitat.PROFILE_LAYERED_HABITAT:
+        for entity_id, offset in (('red_berry', .5), ('red_berry_2', 2.5)):
+            world.move_entity(entity_id, world.creature_pos.x + offset, world.creature_pos.y)
+
+
 def create_founders(*, seed: int = 42, count: int = 2,
                     checkpoint_path: str | Path | None = None,
                     profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
@@ -322,8 +430,15 @@ def create_founders(*, seed: int = 42, count: int = 2,
             position=Vec2D(world.creature_pos.x + i * 2, world.creature_pos.y))
         if i and world.topology is not None:
             state.position = world.topology.settle_position(state.position)
-        cognition = CognitionState(brain, bank, MochlingAppearance(pattern_seed=actor_seed))
+        appearance = MochlingAppearance(pattern_seed=actor_seed)
+        if count > 1:
+            # Visible founder variation, also distinguishable in the existing
+            # coarse four-colour perception. This is not inherited yet.
+            appearance.base_color, appearance.accent_color = (
+                ('#A5D8F3', '#6A85D6'), ('#9CDCB4', '#6AAB7B'), ('#FFDFD3', '#FF9AA2'))[i]
+        cognition = CognitionState(brain, bank, appearance)
         actors.append(CreatureActor(f'mochi-{i + 1}', f'Mochling {i + 1}', state, cognition))
+    prepare_founder_food(world, count)
     return SharedWorldRuntime(world, actors)
 
 
@@ -375,7 +490,7 @@ def main() -> None:
         'actors': [{'id': a.id, 'position': asdict(a.state.position),
                     'body': a.state.body_state.to_dict(), 'memory_count': len(a.cognition.memory_bank),
                     'decision_count': a.cognition.action_event_seq} for a in population.actors],
-        'limitations': 'Headless shared-world preview; multi-actor IPC, saves, mutual perception and breeding pending.'
+        'limitations': 'Headless shared-world preview with mutual peer perception; breeding pending.'
     }, sort_keys=True))
 
 

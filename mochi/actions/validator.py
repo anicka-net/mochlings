@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Dict, Tuple
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
@@ -12,6 +13,11 @@ from mochi.core.geometry import Vec2D
 # working-state updates. Sites that evolve WorkingInteractionState must use
 # the same threshold the validator clamps with.
 DEFAULT_CONTACT_THRESHOLD: float = 0.25
+
+
+def within_contact(distance: float, threshold: float = DEFAULT_CONTACT_THRESHOLD) -> bool:
+    """Use the same contact boundary despite roundoff at a motor endpoint."""
+    return distance <= threshold or math.isclose(distance, threshold, rel_tol=0.0, abs_tol=1e-9)
 
 
 class ActionValidator:
@@ -60,7 +66,7 @@ class ActionValidator:
                     ActionStatus.REJECTED_OUT_OF_RANGE,
                     f"Target {proposed.target_id} is beyond sensory range ({dist:.2f} > {view_distance:.2f})",
                 )
-            if dist <= contact_threshold:
+            if within_contact(dist, contact_threshold):
                 return (
                     Action(ActionVerb.WAIT),
                     ActionStatus.ALREADY_AT_TARGET,

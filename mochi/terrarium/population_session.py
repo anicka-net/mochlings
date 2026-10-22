@@ -32,6 +32,7 @@ learning plane. Shared placement, pointing and grabbing stay world-level.
 """
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -43,7 +44,7 @@ from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
-from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders
+from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_food
 from mochi.terrarium.population_persistence import PopulationSaveManager
 from mochi.terrarium.protocol import (
     POPULATION_PROTOCOL_VERSION,
@@ -236,15 +237,26 @@ class PopulationSession:
             day_cycle=build_day_cycle_view(habitat, self.primary_actor.cognition),
             learning_plane=primary.learning_plane,
             mochlings=envelopes,
+            ecology={"regrowing": [{
+                "cue": f"{getattr(item['color'], 'value', item['color'])} {getattr(item['shape'], 'value', item['shape'])}",
+                "seconds_remaining": round(max(0.0, item["time_left"]), 2),
+                "position": copy.deepcopy(item.get("position")),
+            } for item in habitat.replenishment_queue]},
         )
 
     # --- Actor-targeted dialogue -------------------------------------------
 
     def handle_say(self, text: str, actor: Optional[CreatureActor] = None) -> str:
-        """Caretaker dialogue with one explicit actor's brain, context and body."""
+        """Caretaker dialogue with one explicit actor's brain, context and body.
+
+        Speech consumes the same peer-inclusive observation helper as
+        decisions, audits and novelty, so utterances and actions can never
+        disagree about peers.
+        """
         actor = actor if actor is not None else self.runtime.actors[0]
         return handle_caretaker_say(
-            actor.cognition.brain, self.habitat, actor.cognition, actor.state, text)
+            actor.cognition.brain, self.habitat, actor.cognition, actor.state, text,
+            observation=self.runtime.observation_for(actor))
 
     # --- Reset ---------------------------------------------------------------
 
@@ -262,6 +274,7 @@ class PopulationSession:
             actor.cognition.reset(seed=new_seed if index == 0 else new_seed + index * 1009)
             if index:
                 self._reset_secondary_state(actor, index)
+        prepare_founder_food(self.habitat, len(self.runtime.actors))
         torch.manual_seed(new_seed)
         self.simulation_time = 0.0
         self.last_applied_player_seq = 0

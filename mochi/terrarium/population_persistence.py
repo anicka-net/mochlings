@@ -239,7 +239,12 @@ def _restore_actor_record(record: Dict[str, Any], state: CreatureState,
         setattr(state.physiology, key, value)
 
     state.motor_mode = str(physical.get("motor_mode", "stopped"))
-    state.motor_target_id = physical.get("motor_target_id")
+    # Peer motor targets are actor IDs; a non-string would corrupt the
+    # combined target lookup, so it is rejected before any restore mutation.
+    motor_target = physical.get("motor_target_id")
+    if motor_target is not None and not isinstance(motor_target, str):
+        raise ValueError(f"Actor {label} motor_target_id must be a string or null")
+    state.motor_target_id = motor_target
     motor_velocity = physical.get("motor_velocity", {})
     if not isinstance(motor_velocity, dict):
         raise ValueError(f"Actor {label} motor_velocity must be a dict")
@@ -448,6 +453,13 @@ class PopulationSaveManager:
     def _restore_legacy(cls, data: Dict[str, Any], runtime) -> Dict[str, Any]:
         """Restore a 1.2-1.4 single-creature save: ONE real primary, no inventions."""
         primary = runtime.actors[0]
+        # Actor identities double as derived peer target IDs; a saved world
+        # object colliding with the primary ID would make perception and
+        # motor resolution ambiguous, so it fails before any mutation.
+        saved_entities = data.get("entities", {})
+        if isinstance(saved_entities, dict) and primary.id in saved_entities:
+            raise ValueError(
+                f"Saved world object identity {primary.id!r} collides with the primary actor ID")
         # Atomic staged restore of the shared world + primary (canonical path).
         meta = TerrariumSaveManager.restore_from_dict(
             data, habitat=runtime.habitat,
@@ -530,6 +542,17 @@ class PopulationSaveManager:
             if not isinstance(name, str) or not name.strip():
                 raise ValueError(f"Actor {record_id!r} name must be a nonempty string")
             saved_ids.append(record_id)
+
+        # Actor identities double as derived peer target IDs; a saved world
+        # object colliding with any saved actor ID would make perception and
+        # motor resolution ambiguous, so it fails before any mutation.
+        saved_entity_ids = data.get("entities", {})
+        if isinstance(saved_entity_ids, dict):
+            collisions = sorted(
+                rid for rid in [primary.id, *saved_ids] if rid in saved_entity_ids)
+            if collisions:
+                raise ValueError(
+                    f"Saved actor IDs collide with shared world object IDs: {collisions}")
 
         # Cadence/timing validation: one common cadence and one shared offset.
         interval = runtime.interval

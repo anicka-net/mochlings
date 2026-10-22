@@ -1,0 +1,173 @@
+{
+  "flat_debug": {
+    "mochi-1": {
+      "actions": {
+        "approach": 59,
+        "eat": 1
+      },
+      "statuses": {
+        "success": 58,
+        "rejected_not_edible": 1,
+        "rejected_unknown_target": 1
+      },
+      "last": {
+        "tick": 60,
+        "actor": "mochi-1",
+        "position": [
+          8.048968095858031,
+          6.083044977802732
+        ],
+        "body": {
+          "energy": 0.0,
+          "hunger": 1.0,
+          "fatigue": 1.0,
+          "curiosity": 0.2349999999999992
+        },
+        "proposed": {
+          "verb": "approach",
+          "target_id": "nest"
+        },
+        "executed": {
+          "verb": "approach",
+          "target_id": "nest",
+          "status": "success"
+        },
+        "target_distance": 6.60524475260438,
+        "motor": "walking",
+        "route": [],
+        "offset": 0,
+        "nearest_food_audit_only": 4.026966655207412,
+        "exploration": 0.0
+      }
+    },
+    "mochi-2": {
+      "actions": {
+        "approach": 44,
+        "eat": 4,
+        "wait": 11,
+        "look": 1
+      },
+      "statuses": {
+        "success": 58,
+        "rejected_not_edible": 2
+      },
+      "last": {
+        "tick": 60,
+        "actor": "mochi-2",
+        "position": [
+          10.458806802624249,
+          8.387477282095936
+        ],
+        "body": {
+          "energy": 0.18999999999999934,
+          "hunger": 0.15000000000000008,
+          "fatigue": 0.6900000000000006,
+          "curiosity": 0.20499999999999924
+        },
+        "proposed": {
+          "verb": "approach",
+          "target_id": "nest"
+        },
+        "executed": {
+          "verb": "approach",
+          "target_id": "nest",
+          "status": "success"
+        },
+        "target_distance": 9.899747192160705,
+        "motor": "walking",
+        "route": [],
+        "offset": 0,
+        "nearest_food_audit_only": 5.705152140017141,
+        "exploration": 0.0
+      }
+    }
+  },
+  "layered_habitat": {
+    "mochi-1": {
+      "actions": {
+        "approach": 47,
+        "eat": 2,
+        "wait": 11
+      },
+      "statuses": {
+        "success": 59,
+        "rejected_not_edible": 1
+      },
+      "last": {
+        "tick": 60,
+        "actor": "mochi-1",
+        "position": [
+          12.655969349108839,
+          12.5
+        ],
+        "body": {
+          "energy": 0.0,
+          "hunger": 0.674999999999998,
+          "fatigue": 0.7200000000000004,
+          "curiosity": 0.3549999999999993
+        },
+        "proposed": {
+          "verb": "approach",
+          "target_id": "yellow_rock_2"
+        },
+        "executed": {
+          "verb": "approach",
+          "target_id": "yellow_rock_2",
+          "status": "success"
+        },
+        "target_distance": 5.3440306508911615,
+        "motor": "walking",
+        "route": [
+          "surf_main"
+        ],
+        "offset": 0,
+        "nearest_food_audit_only": 11.616143344554114,
+        "exploration": 0.0
+      }
+    },
+    "mochi-2": {
+      "actions": {
+        "approach": 59,
+        "eat": 1
+      },
+      "statuses": {
+        "success": 58,
+        "rejected_not_edible": 1,
+        "rejected_unknown_target": 1
+      },
+      "last": {
+        "tick": 60,
+        "actor": "mochi-2",
+        "position": [
+          14.477984674554332,
+          12.5
+        ],
+        "body": {
+          "energy": 0.0,
+          "hunger": 1.0,
+          "fatigue": 1.0,
+          "curiosity": 0.2349999999999992
+        },
+        "proposed": {
+          "verb": "approach",
+          "target_id": "nest"
+        },
+        "executed": {
+          "verb": "approach",
+          "target_id": "nest",
+          "status": "success"
+        },
+        "target_distance": 10.982083022575898,
+        "motor": "walking",
+        "route": [
+          "surf_main",
+          "ramp_nest_main",
+          "surf_nest"
+        ],
+        "offset": 0,
+        "nearest_food_audit_only": 10.559008156756809,
+        "exploration": 0.0
+      }
+    }
+  }
+}

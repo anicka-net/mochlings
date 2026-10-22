@@ -1,0 +1,236 @@
+extends PanelContainer
+
+# CareCard: Compact read-only care card for the normal Godot game.
+# Presentation-only component reflecting projected actor body state,
+# motor/sleep state, memory count, and optional top-level ecology regrowth countdown.
+# Strict invariants:
+# - No privileged labels / no fake happiness / no commands / no side effects.
+# - Hidden whenever F1 / F2 / F3 inspector panels are open.
+
+var _lbl_actor: Label = null
+var _lbl_energy: Label = null
+var _lbl_hunger: Label = null
+var _lbl_fatigue: Label = null
+var _lbl_motor: Label = null
+var _lbl_memories: Label = null
+var _lbl_ecology: Label = null
+
+var _cached_actor_id: String = ""
+
+
+func _init() -> void:
+	name = "CareCard"
+	visible = false
+	position = Vector2(16, 40)
+	size = Vector2(280, 160)
+	custom_minimum_size = Vector2(280, 160)
+
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.12, 0.14, 0.88)
+	style.border_color = Color(0.24, 0.45, 0.48, 0.95)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 10
+	style.content_margin_top = 8
+	style.content_margin_right = 10
+	style.content_margin_bottom = 8
+	add_theme_stylebox_override("panel", style)
+
+	var vbox = VBoxContainer.new()
+	vbox.name = "VBox"
+	vbox.add_theme_constant_override("separation", 4)
+	add_child(vbox)
+
+	_lbl_actor = Label.new()
+	_lbl_actor.name = "LblActor"
+	_lbl_actor.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
+	_lbl_actor.add_theme_font_size_override("font_size", 14)
+	vbox.add_child(_lbl_actor)
+
+	var hs = HSeparator.new()
+	var hs_style = StyleBoxLine.new()
+	hs_style.color = Color(0.24, 0.45, 0.48, 0.6)
+	hs.add_theme_stylebox_override("separator", hs_style)
+	vbox.add_child(hs)
+
+	var grid = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 2)
+	vbox.add_child(grid)
+
+	_lbl_energy = _create_val_label("LblEnergy", grid, "Energy:")
+	_lbl_hunger = _create_val_label("LblHunger", grid, "Hunger:")
+	_lbl_fatigue = _create_val_label("LblFatigue", grid, "Fatigue:")
+
+	_lbl_motor = Label.new()
+	_lbl_motor.name = "LblMotor"
+	_lbl_motor.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
+	_lbl_motor.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(_lbl_motor)
+
+	_lbl_memories = Label.new()
+	_lbl_memories.name = "LblMemories"
+	_lbl_memories.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
+	_lbl_memories.add_theme_font_size_override("font_size", 12)
+	vbox.add_child(_lbl_memories)
+
+	_lbl_ecology = Label.new()
+	_lbl_ecology.name = "LblEcology"
+	_lbl_ecology.add_theme_color_override("font_color", Color(0.72, 0.86, 0.78))
+	_lbl_ecology.add_theme_font_size_override("font_size", 11)
+	_lbl_ecology.visible = false
+	vbox.add_child(_lbl_ecology)
+
+
+func _create_val_label(p_name: String, parent: Node, title: String) -> Label:
+	var lbl_title = Label.new()
+	lbl_title.text = title
+	lbl_title.add_theme_color_override("font_color", Color(0.65, 0.75, 0.78))
+	lbl_title.add_theme_font_size_override("font_size", 12)
+	parent.add_child(lbl_title)
+
+	var val_lbl = Label.new()
+	val_lbl.name = p_name
+	val_lbl.add_theme_color_override("font_color", Color(0.9, 0.92, 0.95))
+	val_lbl.add_theme_font_size_override("font_size", 12)
+	parent.add_child(val_lbl)
+	return val_lbl
+
+
+func clear_card() -> void:
+	_cached_actor_id = ""
+	_lbl_actor.text = "No creature selected"
+	_lbl_energy.text = "--"
+	_lbl_hunger.text = "--"
+	_lbl_fatigue.text = "--"
+	_lbl_motor.text = "State: --"
+	_lbl_memories.text = "Memories: 0"
+	_lbl_ecology.visible = false
+	_lbl_ecology.text = ""
+
+
+func update_care_card(projected_state: Dictionary) -> void:
+	if projected_state.is_empty():
+		clear_card()
+		return
+
+	# Determine actor identity
+	var inspected = projected_state.get("inspected_actor", null)
+	var actor_id: String = ""
+	var actor_name: String = ""
+
+	if inspected is Dictionary and not inspected.is_empty():
+		actor_id = str(inspected.get("id", ""))
+		actor_name = str(inspected.get("name", actor_id))
+	elif projected_state.has("mochlings"):
+		var raw_list = projected_state.get("mochlings")
+		if raw_list is Array and raw_list.is_empty():
+			clear_card()
+			return
+
+	var raw_state = projected_state.get("mochling", {})
+	var m_state: Dictionary = raw_state if raw_state is Dictionary else {}
+	if m_state.is_empty():
+		clear_card()
+		return
+
+	if actor_id.is_empty():
+		# Legacy snapshot: actor name/id not explicitly enveloped
+		actor_id = "primary"
+		actor_name = "Mochling"
+
+	if _cached_actor_id != actor_id:
+		_cached_actor_id = actor_id
+
+	_lbl_actor.text = "%s [%s]" % [actor_name, actor_id]
+
+	# Body state
+	var raw_body = m_state.get("body", {})
+	var body: Dictionary = raw_body if raw_body is Dictionary else {}
+	var raw_energy = body.get("energy", null)
+	var raw_hunger = body.get("hunger", null)
+	var raw_fatigue = body.get("fatigue", null)
+
+	_lbl_energy.text = "%.1f%%" % (float(raw_energy) * 100.0) if (raw_energy is float or raw_energy is int) else "--"
+	_lbl_hunger.text = "%.1f%%" % (float(raw_hunger) * 100.0) if (raw_hunger is float or raw_hunger is int) else "--"
+	_lbl_fatigue.text = "%.1f%%" % (float(raw_fatigue) * 100.0) if (raw_fatigue is float or raw_fatigue is int) else "--"
+
+	# Motor & sleep state
+	var is_sleeping: bool = bool(m_state.get("is_sleeping", false))
+	var motor_mode: String = str(m_state.get("motor_mode", "idle"))
+	if is_sleeping:
+		_lbl_motor.text = "State: sleeping (%s)" % motor_mode
+	else:
+		_lbl_motor.text = "State: %s" % motor_mode
+
+	# Memory-bank count
+	var mem_count = m_state.get("memory_bank_count", 0)
+	var count_val: int = int(mem_count) if (mem_count is int or mem_count is float) else 0
+	_lbl_memories.text = "Memories: %d" % count_val
+
+	# Optional top-level ecology regrowth countdown
+	_update_ecology(projected_state.get("ecology", null))
+
+
+func _update_ecology(eco_val) -> void:
+	if not (eco_val is Dictionary):
+		_lbl_ecology.visible = false
+		_lbl_ecology.text = ""
+		return
+
+	var regrowing = eco_val.get("regrowing", null)
+	if not (regrowing is Array) or regrowing.is_empty():
+		_lbl_ecology.visible = false
+		_lbl_ecology.text = ""
+		return
+
+	var min_entry: Dictionary = {}
+	var min_sec: float = INF
+
+	for entry in regrowing:
+		if entry is Dictionary:
+			var sec = entry.get("seconds_remaining", null)
+			if (sec is float or sec is int) and float(sec) < min_sec:
+				min_sec = float(sec)
+				min_entry = entry
+
+	if min_entry.is_empty() or min_sec == INF:
+		_lbl_ecology.visible = false
+		_lbl_ecology.text = ""
+		return
+
+	var cue_text: String = str(min_entry.get("cue", "resource"))
+	if min_sec <= 0.0:
+		_lbl_ecology.text = "Next regrowth (%s): waiting for space" % cue_text
+	else:
+		_lbl_ecology.text = "Next regrowth (%s): in %.1fs" % [cue_text, min_sec]
+	_lbl_ecology.visible = true
+
+
+func get_actor_text() -> String:
+	return _lbl_actor.text if _lbl_actor else ""
+
+
+func get_energy_text() -> String:
+	return _lbl_energy.text if _lbl_energy else ""
+
+
+func get_hunger_text() -> String:
+	return _lbl_hunger.text if _lbl_hunger else ""
+
+
+func get_fatigue_text() -> String:
+	return _lbl_fatigue.text if _lbl_fatigue else ""
+
+
+func get_motor_text() -> String:
+	return _lbl_motor.text if _lbl_motor else ""
+
+
+func get_memories_text() -> String:
+	return _lbl_memories.text if _lbl_memories else ""
+
+
+func get_ecology_text() -> String:
+	return _lbl_ecology.text if _lbl_ecology else ""

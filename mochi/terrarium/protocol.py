@@ -227,6 +227,7 @@ class WorldState:
     # Population transport 1.5: ordered per-actor envelopes. Empty for the
     # single-creature 1.4 session; the primary actor is always envelopes[0].
     mochlings: List[MochlingEnvelope] = field(default_factory=list)
+    ecology: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -235,6 +236,8 @@ class WorldState:
         # change"; an absent key means "legacy frame, render the primary creature".
         if self.protocol_version != POPULATION_PROTOCOL_VERSION:
             d.pop("mochlings", None)
+        if self.ecology is None:
+            d.pop("ecology", None)
         return d
 
     def to_json(self) -> str:
@@ -265,6 +268,7 @@ class WorldState:
             day_cycle=DayCycleView(**data["day_cycle"]) if data.get("day_cycle") else None,
             learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
             mochlings=[MochlingEnvelope.from_dict(m) for m in data.get("mochlings", [])],
+            ecology=data.get("ecology"),
         )
 
 

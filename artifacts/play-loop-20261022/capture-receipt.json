@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "founders": 2,
+  "tick": 14,
+  "selected_actor": "mochi-2",
+  "profile": "layered_habitat",
+  "source": "actual CPU controllers through loopback TCP; no fixture replay",
+  "project_copy": "/tmp/mochi-population-capture-2kayvng0/terrarium"
+}
