@@ -148,9 +148,11 @@ def test_live_say_passes_actual_current_and_previous_user_words():
         def generate_grounded_speech(self,obs,**kwargs):
             self.calls.append((kwargs['current_question'],kwargs['previous_question']))
             return 'Wrong prior reply.'
+    from mochi.memory.bank import EngramMemoryBank
+    from mochi.terrarium.appearance import MochlingAppearance
+    from mochi.terrarium.cognition import CognitionState
     session=object.__new__(TerrariumSession)
-    session.brain=Brain();session.last_caretaker_utterance=None
-    session.last_mochi_utterance_seq=0
+    session.primary_cognition=CognitionState(Brain(),EngramMemoryBank(),MochlingAppearance())
     session.habitat=SimpleNamespace(get_observation=lambda:Observation(body_state=BodyState()))
     session.handle_say(' Hi! ');session.handle_say('Why?')
     assert session.brain.calls==[('Hi!',None),('Why?','Hi!')]
