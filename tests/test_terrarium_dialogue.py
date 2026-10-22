@@ -153,7 +153,9 @@ def test_live_say_passes_actual_current_and_previous_user_words():
     from mochi.terrarium.cognition import CognitionState
     session=object.__new__(TerrariumSession)
     session.primary_cognition=CognitionState(Brain(),EngramMemoryBank(),MochlingAppearance())
-    session.habitat=SimpleNamespace(get_observation=lambda:Observation(body_state=BodyState()))
+    from mochi.terrarium.creature import CreatureState
+    session.habitat=SimpleNamespace(primary_creature=CreatureState(),
+                                    get_observation=lambda **kwargs: Observation(body_state=BodyState()))
     session.handle_say(' Hi! ');session.handle_say('Why?')
     assert session.brain.calls==[('Hi!',None),('Why?','Hi!')]
     assert session.last_mochi_utterance_seq==2

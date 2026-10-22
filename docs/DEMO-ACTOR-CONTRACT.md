@@ -1,4 +1,4 @@
-# Initial actor contract — 21 October 2026
+# Actor transport contract — 22 October 2026
 
 Implementation reference: DEMO-IMPLEMENTATION-20261028.md. This is a transport
 contract for parallel work, not a claim the backend already implements it.
@@ -24,3 +24,37 @@ contract for parallel work, not a claim the backend already implements it.
 - GLM owns Python backend/tests; Gemini owns new selector/validator and visual
   notes. Codex owns this contract, integration and final verification. Agents
   must not commit/push, install dependencies, train models or touch services.
+
+## Integration slice: transport, selection and continuation
+
+IPC 1.5 population snapshots use the envelope above. The top-level compatibility
+view always describes the primary actor, regardless of the frontend selection.
+The existing single-creature session may continue emitting IPC 1.4. An absent
+`mochlings` field means legacy single-actor input; an explicitly empty list means
+no actors, and must clear inspector content rather than reuse primary data.
+Inspector headings identify the selected actor by name and stable ID. Selection
+refreshes the panels immediately and never advances simulation time.
+
+`say`, `touch_mochling`/`touch` and `release_touch` accept an optional
+`mochling_id`. Omission selects the primary actor. An explicit unknown ID or
+invalid ID type must fail before any dialogue, touch or sequence-state mutation.
+Sequenced SAY replay is actor-specific: matching sequence/text for another actor
+must not replay a previous actor's answer. Pointing, hand movement and object
+placement remain shared-world operations. Touch must identify the actual actor
+and respect physical contact distance; nearby actors do not inherit the target's
+touch state. Changing selection must release an active old contact before routing
+new actor input.
+
+Population save 1.5 stores shared world state once, with independent actor body,
+motor, physiology, sleep, appearance, memory, brain context and RNG, bounded
+inspection buffers and cadence state. A partial physics-frame remainder must
+continue exactly. Loading validates every actor/checkpoint before replacing live
+state. Legacy 1.2–1.4 saves migrate to one primary actor; loading must not invent
+a second historical individual. Reset/load creates a new presentation epoch so
+rig animation cannot replay stale action or utterance events.
+
+The backend adapter and frontend are developed in separate worktrees. Synthetic
+frontend fixtures establish schema and routing only. Acceptance requires a real
+two-controller TCP snapshot, actor-specific inspection, population continuation
+and an actual Godot rendering. No genetics, birth or family-play acceptance is
+implied by this integration slice.

@@ -83,6 +83,9 @@ python3 scripts/fetch_checkpoint.py --checkpoint-id mvp-0.11
 # Require local files only.
 mochi-terrarium --offline
 
+# Two independent founders sharing the world, with actor-specific inspection.
+mochi-terrarium --offline --creatures 2
+
 # Reproduce an older named bridge explicitly.
 mochi-terrarium --checkpoint-id mvp-0.7b
 
@@ -91,6 +94,8 @@ python3 scripts/publish_checkpoint.py --checkpoint-id all --repo-id anicka/mochl
 ```
 
 Downloaded files receive a local `.provenance.json` sidecar containing the Hugging Face repo/revision and SHA-256 digest. Explicit `--checkpoint PATH` arguments are strict: a missing path is an error, not a fallback request.
+
+The [two-founder integration guide](docs/DEMO-POPULATION-TRANSPORT-20261022.md) includes an actual runtime screenshot, selection/save details and remaining demo gates. Three founders are supported for capacity checks; breeding is still pending.
 
 ### Running Tests
 Execute the entire test suite with a single command:

@@ -58,6 +58,10 @@ def parse_args() -> argparse.Namespace:
         default=42,
         help="Deterministic world seed (default: 42)",
     )
+    parser.add_argument(
+        "--creatures", type=int, choices=(1, 2, 3), default=1,
+        help="Independent founders to render; three does not demonstrate birth",
+    )
     return parser.parse_args()
 
 
@@ -111,6 +115,7 @@ def main() -> int:
         XDG_CONFIG_HOME=str(output / "config"),
         MOCHI_HARNESS_OUT=str(out_dir),
         MOCHI_HARNESS_SEED=str(args.seed),
+        MOCHI_HARNESS_CREATURES=str(args.creatures),
     )
 
     for d in (output / "data", output / "cache", output / "config"):
@@ -154,6 +159,8 @@ def main() -> int:
             str(port),
             "--seed",
             str(args.seed),
+            "--creatures",
+            str(args.creatures),
         ]
         server = subprocess.Popen(
             server_cmd,
@@ -280,6 +287,7 @@ def main() -> int:
         # Write merged manifest.json
         manifest = {
             "seed": args.seed,
+            "founder_count": args.creatures,
             "git_head": git_head,
             "frames": frames,
         }

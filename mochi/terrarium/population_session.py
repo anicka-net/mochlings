@@ -1,0 +1,538 @@
+"""PopulationSession: TCP-server adapter for one shared-world population.
+
+This is the backend entry point for the October 28 two-creature demo transport.
+It wraps a real `SharedWorldRuntime` (independent controllers in ONE shared
+habitat) behind the exact surface the normal `TerrariumServer` expects from a
+`TerrariumSession`:
+
+    step_physics(dt)  step()  get_world_state()  dispatch_command(cmd)
+    clear_caretaker_interactions()  is_paused  speed_multiplier  habitat
+    last_applied_player_seq  _last_say_ack
+
+The server therefore stays single and unchanged; it cannot tell the
+difference except through the population WorldState it broadcasts.
+
+Root CLI integration (CLI itself is owned by the root integrator):
+
+    session = PopulationSession(
+        checkpoint_path=...,     # resolved locally; no download, no fallback
+        seed=42,
+        count=2,                 # founders: mochi-1, mochi-2 (stable IDs)
+        habitat_profile="layered_habitat",
+        day_length=240.0,
+        ancestor_name="qyxu1994/instanton-childes-heavy",
+    )
+    server = TerrariumServer(session=session, host=..., port=..., base_tick_rate=...)
+
+There is NO global current-actor swap anywhere: every envelope, say reply,
+touch effect and save record is bound to an explicit actor. The top-level
+WorldState fields remain the PRIMARY actor's compatibility views; the ordered
+`mochlings` envelopes carry each actor's own state, telemetry, engrams and
+learning plane. Shared placement, pointing and grabbing stay world-level.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import torch
+
+from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
+from mochi.core.geometry import Vec2D
+from mochi.perception.working_state import WorkingInteractionState
+from mochi.terrarium.creature import DEFAULT_BODY_STATE
+from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
+from mochi.terrarium.habitat import TerrariumHabitat
+from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders
+from mochi.terrarium.population_persistence import PopulationSaveManager
+from mochi.terrarium.protocol import (
+    POPULATION_PROTOCOL_VERSION,
+    BeginGrabCommand,
+    EndGrabCommand,
+    LoadWorldCommand,
+    MochlingEnvelope,
+    MoveGrabbedCommand,
+    MoveHandCommand,
+    MoveObjectCommand,
+    MovePointerCommand,
+    PauseCommand,
+    PlayerCommand,
+    PointAtCommand,
+    ResetWorldCommand,
+    ResumeCommand,
+    SaveWorldCommand,
+    SayCommand,
+    SetSpeedCommand,
+    SpawnObjectCommand,
+    StepCommand,
+    TouchMochlingCommand,
+    WorldState,
+    parse_player_command,
+)
+from mochi.terrarium.session import (
+    build_caretaker_view,
+    build_day_cycle_view,
+    build_debug_telemetry_view,
+    build_entity_views,
+    build_learning_plane_view,
+    build_mochling_state_view,
+    build_recent_engrams,
+    handle_caretaker_say,
+)
+
+DEFAULT_ANCESTOR_NAME = "qyxu1994/instanton-childes-heavy"
+
+
+class PopulationSession:
+    """Server-facing session adapter around a `SharedWorldRuntime`.
+
+    `runtime` may be passed directly (tests, headless drivers); otherwise the
+    constructor builds real founder controllers from the supplied checkpoint,
+    seed, count, habitat profile, day length and ancestor name. No fake brains
+    and no downloads are ever used at runtime.
+    """
+
+    def __init__(
+        self,
+        runtime: Optional[SharedWorldRuntime] = None,
+        *,
+        checkpoint_path: Optional[str | Path] = None,
+        seed: int = 42,
+        count: int = 2,
+        habitat_profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
+        day_length: float = DAY_LENGTH_SECONDS,
+        ancestor_name: str = DEFAULT_ANCESTOR_NAME,
+    ) -> None:
+        if runtime is None:
+            resolved = (
+                resolve_checkpoint(explicit_path=checkpoint_path, allow_download=False)
+                if checkpoint_path is not None else
+                resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False)
+            )
+            if not resolved.exists():
+                raise FileNotFoundError(resolved)
+            runtime = create_founders(
+                seed=seed, count=count, checkpoint_path=resolved,
+                profile=habitat_profile, ancestor_name=ancestor_name,
+                day_length=day_length)
+            checkpoint_path = resolved
+        self.runtime = runtime
+        self.habitat = runtime.habitat
+        self.habitat_profile = runtime.habitat.profile
+        self.seed = runtime.habitat.seed
+        # Kept so a 1.5 load can construct fresh actor owners (same trained
+        # checkpoint) when the save carries more actors than the live runtime.
+        self.checkpoint_path = checkpoint_path
+        self.ancestor_name = ancestor_name
+        # Shared runtime control (session-level, not per actor).
+        self.is_paused: bool = False
+        self.speed_multiplier: float = 1.0
+        self.simulation_time: float = 0.0
+        self.last_applied_player_seq: int = 0
+        self._last_say_ack: Optional[Dict[str, Any]] = None
+        self.timeline_epoch: int = 1
+        self._pending_presentation_sync: bool = False
+
+    # --- Actor lookup (explicit, never a global current-actor swap) -------
+
+    @property
+    def actors(self) -> tuple[CreatureActor, ...]:
+        return self.runtime.actors
+
+    @property
+    def primary_actor(self) -> CreatureActor:
+        return self.runtime.actors[0]
+
+    def _resolve_actor(self, mochling_id: Optional[str]) -> Optional[CreatureActor]:
+        if mochling_id is None:
+            return self.runtime.actors[0]
+        return next((a for a in self.runtime.actors if a.id == mochling_id), None)
+
+    # --- Shared runtime control -------------------------------------------
+
+    def set_paused(self, paused: bool) -> None:
+        self.is_paused = paused
+
+    def set_speed(self, speed: float) -> None:
+        self.speed_multiplier = max(0.25, min(8.0, speed))
+
+    def clear_caretaker_interactions(self) -> None:
+        """Release shared caretaker manipulations (incl. touch target) on disconnect."""
+        self.habitat.clear_caretaker_interactions()
+
+    def step_physics(self, dt: float = .05) -> WorldState:
+        """Advance by wall-frame dt times speed; cognition follows simulated time."""
+        if self.is_paused:
+            return self.get_world_state()
+        return self._advance(dt * self.speed_multiplier)
+
+    def step(self, force_step: bool = False) -> WorldState:
+        """Advance one common cognition interval times speed, optionally while paused."""
+        if self.is_paused and not force_step:
+            return self.get_world_state()
+        return self._advance(self.runtime.interval * self.speed_multiplier)
+
+    def _advance(self, simulated_dt: float) -> WorldState:
+        consumed = self.runtime.advance_physics(simulated_dt)
+        self.simulation_time += consumed
+        return self.get_world_state()
+
+    # --- Frontend state -----------------------------------------------------
+
+    def get_world_state(self) -> WorldState:
+        """Population WorldState (protocol 1.5) with ordered actor envelopes.
+
+        The top-level mochling/debug_telemetry/recent_engrams/learning_plane
+        remain the PRIMARY actor's compatibility views. Envelope order is the
+        runtime actor order (mochi-1 first) and is never a frontend selection.
+        """
+        habitat = self.habitat
+        sync_flag = self._pending_presentation_sync
+        self._pending_presentation_sync = False
+
+        envelopes: List[MochlingEnvelope] = []
+        for actor in self.runtime.actors:
+            envelopes.append(MochlingEnvelope(
+                id=actor.id,
+                name=actor.name,
+                state=build_mochling_state_view(
+                    habitat, actor.state, actor.cognition,
+                    timeline_epoch=self.timeline_epoch, presentation_sync=sync_flag),
+                debug_telemetry=build_debug_telemetry_view(actor.cognition),
+                recent_engrams=build_recent_engrams(actor.cognition.memory_bank),
+                learning_plane=build_learning_plane_view(actor.cognition),
+            ))
+        primary = envelopes[0]
+
+        checkpoint_ident = None
+        raw_ident = getattr(self.primary_actor.cognition.brain, "checkpoint_identity", None)
+        if isinstance(raw_ident, dict):
+            checkpoint_ident = {
+                k: str(raw_ident[k])
+                for k in ("checkpoint_id", "sha256")
+                if k in raw_ident and isinstance(raw_ident[k], (str, int, float))
+            }
+
+        return WorldState(
+            tick=habitat.tick,
+            sim_time=round(self.simulation_time, 2),
+            is_paused=self.is_paused,
+            speed_multiplier=self.speed_multiplier,
+            bounds={"width": habitat.width, "height": habitat.height},
+            nest={"x": habitat.nest_pos.x, "y": habitat.nest_pos.y, "radius": habitat.nest_radius},
+            entities=build_entity_views(habitat),
+            mochling=primary.state,
+            player=build_caretaker_view(habitat, self.primary_actor.cognition.last_caretaker_utterance),
+            last_applied_player_seq=habitat.last_applied_player_seq,
+            type="world_state",
+            debug_telemetry=primary.debug_telemetry,
+            recent_engrams=primary.recent_engrams,
+            protocol_version=POPULATION_PROTOCOL_VERSION,
+            habitat_profile=habitat.profile,
+            topology=habitat.topology.to_dict() if getattr(habitat, "topology", None) else None,
+            checkpoint_identity=checkpoint_ident,
+            timeline_epoch=self.timeline_epoch,
+            presentation_sync=sync_flag,
+            day_cycle=build_day_cycle_view(habitat, self.primary_actor.cognition),
+            learning_plane=primary.learning_plane,
+            mochlings=envelopes,
+        )
+
+    # --- Actor-targeted dialogue -------------------------------------------
+
+    def handle_say(self, text: str, actor: Optional[CreatureActor] = None) -> str:
+        """Caretaker dialogue with one explicit actor's brain, context and body."""
+        actor = actor if actor is not None else self.runtime.actors[0]
+        return handle_caretaker_say(
+            actor.cognition.brain, self.habitat, actor.cognition, actor.state, text)
+
+    # --- Reset ---------------------------------------------------------------
+
+    def reset_world(self, seed: Optional[int] = None) -> None:
+        """Reset shared world and every actor to fresh founder state in place.
+
+        Actor i re-seeds its cognition with its founder seed (seed + i*1009
+        for non-primary actors), matching `create_founders` exactly; the
+        ambient Torch stream is then seeded once, as in the legacy session.
+        """
+        new_seed = seed if seed is not None else self.seed
+        self.seed = new_seed
+        self.habitat.reset(seed=new_seed)
+        for index, actor in enumerate(self.runtime.actors):
+            actor.cognition.reset(seed=new_seed if index == 0 else new_seed + index * 1009)
+            if index:
+                self._reset_secondary_state(actor, index)
+        torch.manual_seed(new_seed)
+        self.simulation_time = 0.0
+        self.last_applied_player_seq = 0
+        self._last_say_ack = None
+        self.timeline_epoch += 1
+        self._pending_presentation_sync = True
+
+    def _reset_secondary_state(self, actor: CreatureActor, index: int) -> None:
+        """Restore a non-primary actor's embodied state to founder defaults."""
+        state = actor.state
+        state.position = Vec2D(self.habitat.creature_pos.x + index * 2,
+                              self.habitat.creature_pos.y)
+        if self.habitat.topology is not None:
+            state.position = self.habitat.topology.settle_position(state.position)
+        state.heading = 0.0
+        state.body_state = DEFAULT_BODY_STATE
+        state.working_state = WorkingInteractionState()
+        state.motor_mode = "stopped"
+        state.motor_target_id = None
+        state.motor_velocity = Vec2D(0.0, 0.0)
+        state.current_waypoints = []
+        state.current_waypoint_idx = 0
+        state.seen_entity_ids = set()
+        state.inspected_entity_ids = set()
+        state.sleep_ticks = 0
+        state.sleep_episode_count = 0
+        state.is_sleeping = False
+        state.sleep_consolidation_due = False
+
+    # --- Load bookkeeping ------------------------------------------------------
+
+    def _apply_load_meta(self, meta: Dict[str, Any]) -> None:
+        """Apply canonical load metadata to shared session and primary cognition."""
+        self._last_say_ack = None
+        primary = self.primary_actor
+        cognition = primary.cognition
+        legacy = meta.get("population_format") == "legacy"
+        if legacy:
+            # A legacy save has no primary population cognition metadata:
+            # restore the timing remainder and start a fresh presentation
+            # timeline, exactly like the single-creature session load.
+            if "time_since_last_cognition" in meta:
+                cognition.time_since_last_cognition = float(meta["time_since_last_cognition"])
+            cognition.decision_history = []
+            cognition.last_engram_write = None
+            cognition.consolidation_events = []
+            cognition.latest_written_engram_id = None
+            cognition.last_sleep_consolidation_audit = None
+        if meta.get("appearance") is not None:
+            cognition.appearance = meta["appearance"]
+        if "simulation_time" in meta:
+            self.simulation_time = float(meta["simulation_time"])
+        if "last_applied_player_seq" in meta:
+            self.last_applied_player_seq = int(meta["last_applied_player_seq"])
+        if "last_caretaker_utterance" in meta:
+            cognition.last_caretaker_utterance = meta["last_caretaker_utterance"]
+        if "last_mochi_utterance" in meta:
+            cognition.last_mochi_utterance = meta["last_mochi_utterance"]
+        if "last_mochi_utterance_seq" in meta:
+            cognition.last_mochi_utterance_seq = int(meta["last_mochi_utterance_seq"])
+        if "action_event_seq" in meta:
+            cognition.action_event_seq = int(meta["action_event_seq"])
+        if "sleep_consolidation_count" in meta:
+            cognition.sleep_consolidation_count = int(meta["sleep_consolidation_count"])
+        if "seed" in meta and meta["seed"] is not None:
+            self.seed = int(meta["seed"])
+        if "is_paused" in meta and meta["is_paused"] is not None:
+            self.is_paused = bool(meta["is_paused"])
+        if "speed_multiplier" in meta and meta["speed_multiplier"] is not None:
+            self.speed_multiplier = float(meta["speed_multiplier"])
+        # Structural world replacement: advance the timeline epoch and flag
+        # the presentation sync like the single-creature session.
+        self.timeline_epoch += 1
+        self._pending_presentation_sync = True
+
+    # --- Command dispatch ------------------------------------------------------
+
+    def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
+        """Dispatch a player command with per-actor targeting where supported.
+
+        Sequence/staleness and ownership rules match the single-creature
+        session exactly. say/touch accept an optional `mochling_id` (default
+        primary); an explicit unknown or wrong-type target is rejected BEFORE
+        any sequence bookkeeping, so rejection never mutates session state.
+        """
+        if isinstance(cmd_input, (dict, str)):
+            cmd = parse_player_command(cmd_input)
+        else:
+            cmd = cmd_input
+
+        seq = getattr(cmd, "player_seq", 0)
+        # Resolve actor targets before sequence bookkeeping: rejection of an
+        # unknown/wrong-type target must not consume sequence numbers.
+        target: Optional[CreatureActor] = None
+        if isinstance(cmd, (SayCommand, TouchMochlingCommand)):
+            if cmd.mochling_id is not None and not isinstance(cmd.mochling_id, str):
+                return {"type": "player_ack", "status": "error", "command": cmd.command,
+                        "message": "mochling_id must be a string when provided",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            target = self._resolve_actor(cmd.mochling_id)
+            if target is None:
+                known = [a.id for a in self.runtime.actors]
+                return {"type": "player_ack", "status": "error", "command": cmd.command,
+                        "message": f"Unknown mochling_id {cmd.mochling_id!r}; known actors: {known}",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+        cached_say = getattr(self, "_last_say_ack", None)
+        if (isinstance(cmd, SayCommand) and seq > 0 and cached_say is not None
+                and seq == cached_say["player_seq"]
+                and seq <= self.last_applied_player_seq):
+            if (cmd.text == cached_say["text"]
+                    and target.id == cached_say.get("mochling_id")):
+                return dict(cached_say)
+            return {"type": "player_ack", "status": "stale", "command": "say",
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        is_stale = (seq > 0 and
+                    (seq < self.last_applied_player_seq or
+                     (isinstance(cmd, SayCommand) and seq == self.last_applied_player_seq)))
+        if is_stale:
+            return {"type": "player_ack", "status": "stale", "command": cmd.command,
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        if (isinstance(cmd, TouchMochlingCommand) and cmd.is_touching
+                and target.state.position.distance_to(self.habitat.caretaker_pos) > 1.5):
+            return {"type": "player_ack", "status": "error", "command": cmd.command,
+                    "message": "Mochling is outside hand contact range",
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        # Loading must complete identity/schema preflight before live mutation.
+        if not isinstance(cmd, LoadWorldCommand):
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+
+        if isinstance(cmd, BeginGrabCommand):
+            ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "error",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "begin_grab",
+                    "entity_id": cmd.entity_id}
+
+        elif isinstance(cmd, MoveGrabbedCommand):
+            ok = self.habitat.move_grabbed(cmd.entity_id, cmd.x, cmd.y, seq=seq)
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "error",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "move_grabbed",
+                    "entity_id": cmd.entity_id}
+
+        elif isinstance(cmd, EndGrabCommand):
+            ok = self.habitat.end_grab(cmd.entity_id, cmd.x, cmd.y, seq=seq)
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "error",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "end_grab",
+                    "entity_id": cmd.entity_id}
+
+        elif isinstance(cmd, MoveHandCommand):
+            ok = self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "error",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "move_hand"}
+
+        elif isinstance(cmd, PointAtCommand):
+            ok = self.habitat.point_at(cmd.entity_id, seq=seq)
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "error",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "point_at",
+                    "pointed_entity_id": cmd.entity_id}
+
+        elif isinstance(cmd, TouchMochlingCommand):
+            ok = self.habitat.touch_mochling(cmd.is_touching, seq=seq)
+            # Touch targets one actor: the shared touching flag is world-level,
+            # but only the target's sensory contact and soothing apply.
+            if ok:
+                self.habitat.touch_target_creature = target.state if cmd.is_touching else None
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "error",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "touch_mochling",
+                    "is_touching": cmd.is_touching,
+                    "mochling_id": target.id}
+
+        elif isinstance(cmd, MoveObjectCommand):
+            ok = self.habitat.move_entity(cmd.entity_id, cmd.x, cmd.y)
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "entity_not_found",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "move_object"}
+
+        elif isinstance(cmd, MovePointerCommand):
+            ok = self.habitat.move_hand(cmd.x, cmd.y, seq=seq)
+            return {"type": "player_ack",
+                    "status": "ok" if ok else "error",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "move_pointer"}
+
+        elif isinstance(cmd, SpawnObjectCommand):
+            eid = self.habitat.spawn_entity(
+                kind=cmd.kind, shape=cmd.shape, color=cmd.color, x=cmd.x, y=cmd.y)
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "command": "spawn_object",
+                    "entity_id": eid}
+
+        elif isinstance(cmd, PauseCommand):
+            self.set_paused(True)
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq, "is_paused": True}
+
+        elif isinstance(cmd, ResumeCommand):
+            self.set_paused(False)
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq, "is_paused": False}
+
+        elif isinstance(cmd, StepCommand):
+            # Single common decision interval while paused, exactly like the
+            # single-creature session's manual step.
+            state = self.step(force_step=True)
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq, "tick": state.tick}
+
+        elif isinstance(cmd, SetSpeedCommand):
+            self.set_speed(cmd.speed)
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "speed": self.speed_multiplier}
+
+        elif isinstance(cmd, SaveWorldCommand):
+            path = cmd.filepath or f"saves/population_seed{self.seed}.json"
+            saved_path = PopulationSaveManager.save_to_file(
+                filepath=path,
+                runtime=self.runtime,
+                seed=self.seed,
+                simulation_time=self.simulation_time,
+                is_paused=self.is_paused,
+                speed_multiplier=self.speed_multiplier,
+                last_applied_player_seq=self.last_applied_player_seq,
+            )
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "saved_path": str(saved_path)}
+
+        elif isinstance(cmd, LoadWorldCommand):
+            path = cmd.filepath or f"saves/population_seed{self.seed}.json"
+            meta = PopulationSaveManager.load_from_file(
+                filepath=path, runtime=self.runtime,
+                checkpoint_path=self.checkpoint_path)
+            self._apply_load_meta(meta)
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "loaded_path": str(path), "tick": self.habitat.tick}
+
+        elif isinstance(cmd, SayCommand):
+            response = self.handle_say(cmd.text, actor=target)
+            ack = {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "say",
+                "text": cmd.text,
+                "mochling_id": target.id,
+                "mochi_response": response,
+            }
+            if seq > 0:
+                ack["player_seq"] = seq
+                self._last_say_ack = dict(ack)
+            return ack
+
+        elif isinstance(cmd, ResetWorldCommand):
+            self.reset_world(seed=cmd.seed)
+            return {"type": "player_ack", "status": "ok",
+                    "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
+
+        return None

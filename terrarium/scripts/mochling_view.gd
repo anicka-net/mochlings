@@ -388,6 +388,19 @@ func _update_shader_uniforms() -> void:
 	_turing_material.set_shader_parameter("head_radii", Vector2(head_w, head_h))
 
 
+func _parse_color(c_in, default_col: Color = Color.WHITE) -> Color:
+	if c_in is Color:
+		return c_in
+	if c_in is String:
+		return Color(c_in)
+	if c_in is Array:
+		if c_in.size() >= 4:
+			return Color(float(c_in[0]), float(c_in[1]), float(c_in[2]), float(c_in[3]))
+		elif c_in.size() >= 3:
+			return Color(float(c_in[0]), float(c_in[1]), float(c_in[2]))
+	return default_col
+
+
 func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> void:
 	var has_epoch: bool = moch_data.has("timeline_epoch")
 	var incoming_epoch: int = int(moch_data.get("timeline_epoch", _last_seen_timeline_epoch if _last_seen_timeline_epoch > 0 else 1))
@@ -512,11 +525,11 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		tail_shape = str(app.get("tail_shape", "puff"))
 		pattern_seed = int(app.get("pattern_seed", 42))
 		if app.has("base_color"):
-			base_color = Color(app["base_color"])
+			base_color = _parse_color(app["base_color"], base_color)
 		if app.has("accent_color"):
-			accent_color = Color(app["accent_color"])
+			accent_color = _parse_color(app["accent_color"], accent_color)
 		if app.has("eye_color"):
-			eye_color = Color(app["eye_color"])
+			eye_color = _parse_color(app["eye_color"], eye_color)
 
 	var has_seq_field: bool = moch_data.has("last_utterance_seq")
 	var incoming_seq: int = int(moch_data.get("last_utterance_seq", 0))

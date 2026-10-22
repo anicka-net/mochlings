@@ -140,6 +140,17 @@ func update_telemetry(state: Dictionary) -> void:
 
 	var moch: Dictionary = state.get("mochling", {})
 	var dbg = state.get("debug_telemetry")
+	var actor: Dictionary = state.get("inspected_actor", {})
+	var subject := "%s [%s]\n" % [actor.get("name", ""), actor.get("id", "")] if not actor.is_empty() else ""
+	$VBox/HeaderLabel.text = subject + ("Science scanner" if not state.has("inspected_actor") or not actor.is_empty() else "No creature selected")
+	# A new actor may not have made its first decision. Clear the previous
+	# actor's readings before filling any fields present in this snapshot.
+	for meter in [bar_energy, bar_hunger, bar_fatigue, bar_curiosity]:
+		if meter: meter.value = 0
+	if lbl_working_state: lbl_working_state.text = ""
+	if lbl_model: lbl_model.text = "No decision telemetry yet." if not moch.is_empty() else ""
+	if lbl_latency: lbl_latency.text = ""
+	if lbl_probs: lbl_probs.text = ""
 
 	# Physiology liquid meters
 	if moch.has("body"):

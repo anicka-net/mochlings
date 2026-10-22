@@ -111,7 +111,9 @@ func update_learning_plane(state: Dictionary) -> void:
 	_decision_count = decisions.size()
 	if not visible or not _built_ui:
 		return
-	var signature := JSON.stringify(plane)
+	var actor: Dictionary = state.get("inspected_actor", {})
+	var subject := "%s [%s]\n" % [actor.get("name", ""), actor.get("id", "")] if not actor.is_empty() else ""
+	var signature := JSON.stringify([actor, plane])
 	if signature == _last_signature:
 		return
 	_last_signature = signature
@@ -126,12 +128,12 @@ func update_learning_plane(state: Dictionary) -> void:
 	if not has_plane:
 		_note_text = LEGACY_NOTE
 		if _lbl_header:
-			_lbl_header.text = "Learning plane"
+			_lbl_header.text = subject + "Learning plane"
 		_cards.add_child(_note_label(LEGACY_NOTE))
 		return
 
 	if _lbl_header:
-		_lbl_header.text = "Learning plane  ·  %d decisions  ·  %d nights" % [decisions.size(), consolidations.size()]
+		_lbl_header.text = subject + "Learning plane  ·  %d decisions  ·  %d nights" % [decisions.size(), consolidations.size()]
 
 	if decisions.is_empty() and engram.is_empty() and consolidations.is_empty():
 		_note_text = "No learning telemetry yet in this timeline."

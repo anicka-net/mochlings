@@ -61,6 +61,224 @@ from mochi.terrarium.protocol import (
     parse_player_command,
 )
 
+PRIMARY_ACTOR_ID = "mochi-1"
+
+
+def build_entity_views(habitat: TerrariumHabitat) -> List[EntityView]:
+    """Shared entity views; distances are relative to the primary creature."""
+    views = []
+    for eid, ent in habitat.entities.items():
+        dist = habitat.creature_pos.distance_to(ent.position)
+        views.append(
+            EntityView(
+                id=ent.id,
+                position={"x": round(ent.position.x, 3), "y": round(ent.position.y, 3)},
+                shape=ent.shape.value,
+                color=ent.color.value,
+                size=0.6 if ent.shape.value == "square" else 0.5,
+                is_movable=ent.affordances.is_movable,
+                is_held=(eid == habitat.held_entity_id),
+                distance_to_creature=round(dist, 3),
+            )
+        )
+    return views
+
+
+def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
+                              *, timeline_epoch: int = 1,
+                              presentation_sync: bool = False) -> MochlingStateView:
+    """Frontend state view for one explicit creature/cognition owner.
+
+    Actor-explicit form of the historical primary-only view: the caller binds
+    which creature and which cognition owner are being presented.
+    """
+    brain = cognition.brain
+    telemetry = brain.get_last_selection_telemetry()
+    mem_state = brain.get_last_memory_state() or {}
+    retrieved = mem_state.get("engrams_retrieved", [])
+    cur_verb = telemetry.get("selected_verb", "wait") if telemetry else "wait"
+    cur_target = telemetry.get("selected_target_id") if telemetry else None
+    return MochlingStateView(
+        position={"x": round(creature.position.x, 3), "y": round(creature.position.y, 3)},
+        heading=round(creature.heading, 3),
+        action={"verb": cur_verb, "target_id": cur_target},
+        action_status=creature.working_state.last_outcome_status.value if creature.working_state.last_outcome_status else "success",
+        body={
+            "energy": round(creature.body_state.energy, 3),
+            "hunger": round(creature.body_state.hunger, 3),
+            "fatigue": round(creature.body_state.fatigue, 3),
+            "curiosity": round(creature.body_state.curiosity, 3),
+        },
+        working_state=creature.working_state.to_dict(),
+        appearance=cognition.appearance.to_dict(),
+        retrieved_memories=[
+            {
+                "id": m["id"],
+                "similarity": round(m.get("similarity", 0.0), 3),
+                "action": m.get("action", m.get("content", {}).get("action_verb", "")),
+            }
+            for m in copy.deepcopy(retrieved)
+        ],
+        memory_bank_count=len(cognition.memory_bank),
+        latest_memory_id=cognition.latest_written_engram_id,
+        velocity={"x": round(creature.motor_velocity.x, 3), "y": round(creature.motor_velocity.y, 3)},
+        motor_mode=creature.motor_mode,
+        motor_route=habitat.get_current_motor_route(creature=creature),
+        last_utterance=cognition.last_mochi_utterance,
+        last_utterance_seq=cognition.last_mochi_utterance_seq,
+        action_event_seq=cognition.action_event_seq,
+        timeline_epoch=timeline_epoch,
+        presentation_sync=presentation_sync,
+        is_sleeping=creature.is_sleeping,
+    )
+
+
+def build_debug_telemetry_view(cognition) -> Optional[DebugTelemetryView]:
+    """Science telemetry overlay for one explicit cognition owner."""
+    brain = cognition.brain
+    telemetry = brain.get_last_selection_telemetry()
+    if not telemetry:
+        return None
+    # The typed snapshot must share nothing with the controller's live state:
+    # consumers can mutate nested dicts without corrupting telemetry.
+    return DebugTelemetryView(
+        raw_verb_probs=copy.deepcopy(telemetry.get("raw_verb_probs", {})),
+        valid_verb_mask=copy.deepcopy(telemetry.get("valid_verb_mask", {})),
+        post_mask_verb_probs=copy.deepcopy(telemetry.get("post_mask_verb_probs", {})),
+        target_probabilities=copy.deepcopy(telemetry.get("target_probabilities", [])),
+        exploration_probability=telemetry.get("exploration_probability", 0.0),
+        exploration_fired=telemetry.get("exploration_fired", False),
+        decision_latency_ms=round(cognition.last_decision_latency_ms, 2),
+        model_name=brain.model_name,
+        ancestor_hash=brain.get_ancestor_hash(),
+        trainable_parameters=brain.trainable_parameter_count(),
+        last_caretaker_utterance=cognition.last_caretaker_utterance,
+        last_mochi_utterance=cognition.last_mochi_utterance,
+        last_mochi_utterance_seq=cognition.last_mochi_utterance_seq,
+        context_token_count=len(brain.context),
+        paired_prob_deltas=copy.deepcopy(cognition.last_paired_prob_deltas),
+    )
+
+
+def build_recent_engrams(memory_bank) -> List[Dict[str, Any]]:
+    """Recent-engram viewer records for one explicit memory bank."""
+    recent_engrams = []
+    for eng in reversed(list(memory_bank.engrams)[-10:]):
+        out_delta = eng.content.outcome_delta
+        p_feat = eng.content.perceptual_features
+        cue = decode_perceptual_features(p_feat)
+        recent_engrams.append({
+            "id": eng.id,
+            "cue": cue,
+            "action": eng.content.action_verb,
+            "target_id": eng.content.target_id,
+            "outcome": {
+                "status": out_delta.get("status", ""),
+                "delta_hunger": round(out_delta.get("delta_hunger", 0.0), 3),
+                "delta_energy": round(out_delta.get("delta_energy", 0.0), 3),
+                "reward": round(out_delta.get("reward", 0.0), 2),
+            },
+            "salience": round(eng.metadata.salience, 3),
+            "strength": round(eng.metadata.strength, 3),
+            "retrieval_count": eng.metadata.retrieval_count,
+        })
+    return recent_engrams
+
+
+def build_learning_plane_view(cognition) -> LearningPlaneView:
+    """Deep-copied learning-plane presentation for one cognition owner."""
+    return LearningPlaneView(
+        decision_history=[copy.deepcopy(d) for d in cognition.decision_history],
+        last_engram_write=copy.deepcopy(cognition.last_engram_write) if cognition.last_engram_write else None,
+        consolidation_events=[copy.deepcopy(e) for e in cognition.consolidation_events],
+    )
+
+
+def build_caretaker_view(habitat: TerrariumHabitat, last_caretaker_utterance: Optional[str]) -> CaretakerView:
+    """Shared caretaker presence view (world-level, not per actor)."""
+    gesture_str = (
+        habitat.caretaker_gesture.value
+        if hasattr(habitat.caretaker_gesture, "value")
+        else str(habitat.caretaker_gesture)
+    )
+    return CaretakerView(
+        cursor_pos={"x": round(habitat.caretaker_pos.x, 3), "y": round(habitat.caretaker_pos.y, 3)},
+        is_touching=habitat.is_caretaker_touching,
+        touch_contact=habitat.is_caretaker_touching,
+        pointed_entity_id=habitat.pointed_entity_id,
+        held_entity_id=habitat.held_entity_id,
+        gesture=gesture_str,
+        last_applied_player_seq=habitat.last_applied_player_seq,
+        last_utterance=last_caretaker_utterance,
+    )
+
+
+def build_day_cycle_view(habitat: TerrariumHabitat, cognition) -> DayCycleView:
+    """Observable day/night view; sleep counters belong to the explicit owner."""
+    return DayCycleView(
+        sim_time=round(habitat.sim_clock, 2),
+        day_length=habitat.day_length,
+        phase=round(day_phase(habitat.sim_clock, habitat.day_length), 4),
+        illumination=round(illumination(habitat.sim_clock, habitat.day_length), 4),
+        is_night=is_night(habitat.sim_clock, habitat.day_length),
+        sleep_ticks=habitat.sleep_ticks,
+        is_sleeping=habitat.is_sleeping,
+        sleep_episodes=habitat.sleep_episode_count,
+        consolidations=cognition.sleep_consolidation_count,
+    )
+
+
+def handle_caretaker_say(brain, habitat: TerrariumHabitat, cognition, creature, text: str) -> str:
+    """Actor-explicit caretaker dialogue: context, speech and diagnostics.
+
+    Binds the exact brain/cognition/creature receiving the utterance so one
+    actor's dialogue never mutates another actor's context or state.
+    """
+    clean_text = text.strip()
+    if not clean_text:
+        return ""
+
+    previous_question = cognition.last_caretaker_utterance
+    cognition.last_caretaker_utterance = clean_text
+    formatted_prompt = f"Caretaker: {clean_text}\nMochi:"
+    brain.context.append_text(formatted_prompt, brain.tokenizer)
+
+    # Greedy decoding keeps body reports repeatable. An optional neural
+    # body head chooses the first token; the LM completes the response.
+    current_obs = habitat.get_observation(creature=creature)
+    raw_response = brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0,
+        current_question=clean_text, previous_question=previous_question)
+    mochi_text = raw_response.split("\n")[0].strip()
+    if not mochi_text:
+        mochi_text = "..."
+    cognition.last_mochi_utterance = mochi_text
+    cognition.last_mochi_utterance_seq += 1
+
+    # Append response to rolling context
+    brain.context.append_text(f" {mochi_text}\n", brain.tokenizer)
+
+    # Diagnostic paired probability evaluation (with text vs without text)
+    try:
+        with_text_probs = brain.get_action_probabilities(current_obs)
+        saved_tokens = list(brain.context.token_ids)
+        brain.context.token_ids = []
+        try:
+            no_text_probs = brain.get_action_probabilities(current_obs)
+        finally:
+            brain.context.token_ids = saved_tokens
+
+        deltas = {}
+        for v in brain.verb_list:
+            v_name = v.value
+            p_with = with_text_probs["verb_probabilities"].get(v_name, 0.0)
+            p_no = no_text_probs["verb_probabilities"].get(v_name, 0.0)
+            deltas[f"delta_p_{v_name}"] = round(p_with - p_no, 4)
+        cognition.last_paired_prob_deltas = deltas
+    except Exception:
+        cognition.last_paired_prob_deltas = None
+
+    return mochi_text
+
 
 class TerrariumSession:
     """Authoritative local session driving one Mochling in a terrarium habitat."""
@@ -329,6 +547,12 @@ class TerrariumSession:
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
+        # This session owns exactly one real actor, the primary. An explicit
+        # other mochling_id is an unsupported target, not a primary fallback.
+        if isinstance(cmd, (SayCommand, TouchMochlingCommand)) and cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
+            return {"type": "player_ack", "status": "error", "command": cmd.command,
+                    "message": f"Unknown mochling_id {cmd.mochling_id!r}; this session owns only {PRIMARY_ACTOR_ID}",
+                    "last_applied_player_seq": self.last_applied_player_seq}
         # Loading must complete identity/schema preflight before any live mutation.
         if not isinstance(cmd, LoadWorldCommand):
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
@@ -533,51 +757,15 @@ class TerrariumSession:
         return None
 
     def handle_say(self, text: str) -> str:
-        """Handle caretaker dialogue input, update rolling context, and generate prefix-conditioned Mochling speech."""
-        clean_text = text.strip()
-        if not clean_text:
-            return ""
+        """Handle caretaker dialogue input, update rolling context, and generate prefix-conditioned Mochling speech.
 
-        previous_question = self.last_caretaker_utterance
-        self.last_caretaker_utterance = clean_text
-        formatted_prompt = f"Caretaker: {clean_text}\nMochi:"
-        self.brain.context.append_text(formatted_prompt, self.brain.tokenizer)
-
-        # Greedy decoding keeps body reports repeatable. An optional neural
-        # body head chooses the first token; the LM completes the response.
-        current_obs = self.habitat.get_observation()
-        raw_response = self.brain.generate_grounded_speech(current_obs, max_new_tokens=16, temperature=0,
-            current_question=clean_text, previous_question=previous_question)
-        mochi_text = raw_response.split("\n")[0].strip()
-        if not mochi_text:
-            mochi_text = "..."
-        self.last_mochi_utterance = mochi_text
-        self.last_mochi_utterance_seq += 1
-
-        # Append response to rolling context
-        self.brain.context.append_text(f" {mochi_text}\n", self.brain.tokenizer)
-
-        # Diagnostic paired probability evaluation (with text vs without text)
-        try:
-            with_text_probs = self.brain.get_action_probabilities(current_obs)
-            saved_tokens = list(self.brain.context.token_ids)
-            self.brain.context.token_ids = []
-            try:
-                no_text_probs = self.brain.get_action_probabilities(current_obs)
-            finally:
-                self.brain.context.token_ids = saved_tokens
-
-            deltas = {}
-            for v in self.brain.verb_list:
-                v_name = v.value
-                p_with = with_text_probs["verb_probabilities"].get(v_name, 0.0)
-                p_no = no_text_probs["verb_probabilities"].get(v_name, 0.0)
-                deltas[f"delta_p_{v_name}"] = round(p_with - p_no, 4)
-            self.last_paired_prob_deltas = deltas
-        except Exception:
-            self.last_paired_prob_deltas = None
-
-        return mochi_text
+        Delegates to the actor-explicit `handle_caretaker_say` bound to this
+        session's single primary cognition owner and creature. The behavior is
+        unchanged; only the ownership binding is now explicit.
+        """
+        return handle_caretaker_say(
+            self.brain, self.habitat, self.primary_cognition, self.habitat.primary_creature, text
+        )
 
     def step_cognition(self) -> WorldState:
         """Execute one cognitive decision tick, step physiology, and form episodic memories."""
@@ -846,130 +1034,21 @@ class TerrariumSession:
         return self._advance_simulation(self.cognition_interval * self.speed_multiplier)
 
     def get_world_state(self) -> WorldState:
-        """Construct frontend-safe world state representation."""
-        # Entities view
-        entities_views = []
-        for eid, ent in self.habitat.entities.items():
-            dist = self.habitat.creature_pos.distance_to(ent.position)
-            entities_views.append(
-                EntityView(
-                    id=ent.id,
-                    position={"x": round(ent.position.x, 3), "y": round(ent.position.y, 3)},
-                    shape=ent.shape.value,
-                    color=ent.color.value,
-                    size=0.6 if ent.shape.value == "square" else 0.5,
-                    is_movable=ent.affordances.is_movable,
-                    is_held=(eid == self.habitat.held_entity_id),
-                    distance_to_creature=round(dist, 3),
-                )
-            )
+        """Construct frontend-safe world state representation.
 
-        # Mochling view
-        last_action_obj = getattr(self.habitat, "last_action", None)
-        telemetry = self.brain.get_last_selection_telemetry()
-        mem_state = self.brain.get_last_memory_state() or {}
-        retrieved = mem_state.get("engrams_retrieved", [])
-
-        # Active proposed action
-        cur_verb = telemetry.get("selected_verb", "wait") if telemetry else "wait"
-        cur_target = telemetry.get("selected_target_id") if telemetry else None
-
+        Composed from the actor-explicit view helpers bound to this session's
+        single primary cognition owner and creature; output is unchanged.
+        """
         sync_flag = self._pending_presentation_sync
         self._pending_presentation_sync = False
 
-        mochling_view = MochlingStateView(
-            position={"x": round(self.habitat.creature_pos.x, 3), "y": round(self.habitat.creature_pos.y, 3)},
-            heading=round(self.habitat.creature_heading, 3),
-            action={"verb": cur_verb, "target_id": cur_target},
-            action_status=self.habitat.working_state.last_outcome_status.value if self.habitat.working_state.last_outcome_status else "success",
-            body={
-                "energy": round(self.habitat.body_state.energy, 3),
-                "hunger": round(self.habitat.body_state.hunger, 3),
-                "fatigue": round(self.habitat.body_state.fatigue, 3),
-                "curiosity": round(self.habitat.body_state.curiosity, 3),
-            },
-            working_state=self.habitat.working_state.to_dict(),
-            appearance=self.appearance.to_dict(),
-            retrieved_memories=[
-                {
-                    "id": m["id"],
-                    "similarity": round(m.get("similarity", 0.0), 3),
-                    "action": m.get("action", m.get("content", {}).get("action_verb", "")),
-                }
-                for m in retrieved
-            ],
-            memory_bank_count=len(self.memory_bank),
-            latest_memory_id=self.latest_written_engram_id,
-            velocity={"x": round(self.habitat.motor_velocity.x, 3), "y": round(self.habitat.motor_velocity.y, 3)},
-            motor_mode=self.habitat.motor_mode,
-            motor_route=self.habitat.get_current_motor_route() if hasattr(self.habitat, "get_current_motor_route") else [],
-            last_utterance=self.last_mochi_utterance,
-            last_utterance_seq=self.last_mochi_utterance_seq,
-            action_event_seq=self.action_event_seq,
-            timeline_epoch=self.timeline_epoch,
-            presentation_sync=sync_flag,
-            is_sleeping=self.habitat.is_sleeping,
-        )
-
-        # Caretaker view
-        gesture_str = (
-            self.habitat.caretaker_gesture.value
-            if hasattr(self.habitat.caretaker_gesture, "value")
-            else str(self.habitat.caretaker_gesture)
-        )
-        player_view = CaretakerView(
-            cursor_pos={"x": round(self.habitat.caretaker_pos.x, 3), "y": round(self.habitat.caretaker_pos.y, 3)},
-            is_touching=self.habitat.is_caretaker_touching,
-            touch_contact=self.habitat.is_caretaker_touching,
-            pointed_entity_id=self.habitat.pointed_entity_id,
-            held_entity_id=self.habitat.held_entity_id,
-            gesture=gesture_str,
-            last_applied_player_seq=self.habitat.last_applied_player_seq,
-            last_utterance=self.last_caretaker_utterance,
-        )
-
-        # Science debug telemetry
-        debug_view = None
-        if telemetry:
-            debug_view = DebugTelemetryView(
-                raw_verb_probs=telemetry.get("raw_verb_probs", {}),
-                valid_verb_mask=telemetry.get("valid_verb_mask", {}),
-                post_mask_verb_probs=telemetry.get("post_mask_verb_probs", {}),
-                target_probabilities=telemetry.get("target_probabilities", []),
-                exploration_probability=telemetry.get("exploration_probability", 0.0),
-                exploration_fired=telemetry.get("exploration_fired", False),
-                decision_latency_ms=round(self.last_decision_latency_ms, 2),
-                model_name=self.brain.model_name,
-                ancestor_hash=self.brain.get_ancestor_hash(),
-                trainable_parameters=self.brain.trainable_parameter_count(),
-                last_caretaker_utterance=self.last_caretaker_utterance,
-                last_mochi_utterance=self.last_mochi_utterance,
-                last_mochi_utterance_seq=self.last_mochi_utterance_seq,
-                context_token_count=len(self.brain.context),
-                paired_prob_deltas=self.last_paired_prob_deltas,
-            )
-
-        # Recent engrams for memory viewer
-        recent_engrams = []
-        for eng in reversed(list(self.memory_bank.engrams)[-10:]):
-            out_delta = eng.content.outcome_delta
-            p_feat = eng.content.perceptual_features
-            cue = decode_perceptual_features(p_feat)
-            recent_engrams.append({
-                "id": eng.id,
-                "cue": cue,
-                "action": eng.content.action_verb,
-                "target_id": eng.content.target_id,
-                "outcome": {
-                    "status": out_delta.get("status", ""),
-                    "delta_hunger": round(out_delta.get("delta_hunger", 0.0), 3),
-                    "delta_energy": round(out_delta.get("delta_energy", 0.0), 3),
-                    "reward": round(out_delta.get("reward", 0.0), 2),
-                },
-                "salience": round(eng.metadata.salience, 3),
-                "strength": round(eng.metadata.strength, 3),
-                "retrieval_count": eng.metadata.retrieval_count,
-            })
+        entities_views = build_entity_views(self.habitat)
+        mochling_view = build_mochling_state_view(
+            self.habitat, self.habitat.primary_creature, self.primary_cognition,
+            timeline_epoch=self.timeline_epoch, presentation_sync=sync_flag)
+        player_view = build_caretaker_view(self.habitat, self.last_caretaker_utterance)
+        debug_view = build_debug_telemetry_view(self.primary_cognition)
+        recent_engrams = build_recent_engrams(self.memory_bank)
 
         checkpoint_ident = None
         raw_ident = getattr(self.brain, "checkpoint_identity", None)
@@ -999,23 +1078,9 @@ class TerrariumSession:
             checkpoint_identity=checkpoint_ident,
             timeline_epoch=self.timeline_epoch,
             presentation_sync=sync_flag,
-            day_cycle=DayCycleView(
-                sim_time=round(self.habitat.sim_clock, 2),
-                day_length=self.habitat.day_length,
-                phase=round(day_phase(self.habitat.sim_clock, self.habitat.day_length), 4),
-                illumination=round(illumination(self.habitat.sim_clock, self.habitat.day_length), 4),
-                is_night=is_night(self.habitat.sim_clock, self.habitat.day_length),
-                sleep_ticks=self.habitat.sleep_ticks,
-                is_sleeping=self.habitat.is_sleeping,
-                sleep_episodes=self.habitat.sleep_episode_count,
-                consolidations=self.sleep_consolidation_count,
-            ),
+            day_cycle=build_day_cycle_view(self.habitat, self.primary_cognition),
             # Deep copies: a returned snapshot shares no mutable state with
             # the session buffers, so in-process consumers cannot corrupt
             # recorded telemetry.
-            learning_plane=LearningPlaneView(
-                decision_history=[copy.deepcopy(d) for d in self.decision_history],
-                last_engram_write=copy.deepcopy(self.last_engram_write) if self.last_engram_write else None,
-                consolidation_events=[copy.deepcopy(e) for e in self.consolidation_events],
-            ),
+            learning_plane=build_learning_plane_view(self.primary_cognition),
         )

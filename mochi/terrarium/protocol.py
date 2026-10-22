@@ -8,6 +8,10 @@ from typing import Any, Dict, List, Optional, Union
 
 
 PROTOCOL_VERSION = "1.4"
+# October 28 demo shared-world transport: population WorldStates add the
+# ordered `mochlings` actor envelopes. The single-creature session keeps
+# advertising 1.4; only population sessions emit 1.5.
+POPULATION_PROTOCOL_VERSION = "1.5"
 
 
 def decode_perceptual_features(features: Any) -> str:
@@ -164,6 +168,38 @@ class LearningPlaneView:
 
 
 @dataclass
+class MochlingEnvelope:
+    """One actor's complete frontend view inside a shared-world population.
+
+    Frozen IPC 1.5 shape: ``{id, name, state, debug_telemetry, recent_engrams,
+    learning_plane}`` where ``state`` is the existing ``MochlingStateView``.
+    The top-level WorldState fields remain the PRIMARY actor's compatibility
+    views; this list is ordered (mochi-1 first) and never a frontend selection.
+    """
+
+    id: str
+    name: str
+    state: MochlingStateView
+    debug_telemetry: Optional[DebugTelemetryView] = None
+    recent_engrams: List[Dict[str, Any]] = field(default_factory=list)
+    learning_plane: Optional[LearningPlaneView] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> MochlingEnvelope:
+        return cls(
+            id=str(data["id"]),
+            name=str(data["name"]),
+            state=MochlingStateView(**data["state"]),
+            debug_telemetry=DebugTelemetryView(**data["debug_telemetry"]) if data.get("debug_telemetry") else None,
+            recent_engrams=list(data.get("recent_engrams", [])),
+            learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
+        )
+
+
+@dataclass
 class WorldState:
     """Complete synchronized state emitted by the backend simulation."""
 
@@ -188,9 +224,17 @@ class WorldState:
     presentation_sync: bool = False
     day_cycle: Optional[DayCycleView] = None
     learning_plane: Optional[LearningPlaneView] = None
+    # Population transport 1.5: ordered per-actor envelopes. Empty for the
+    # single-creature 1.4 session; the primary actor is always envelopes[0].
+    mochlings: List[MochlingEnvelope] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
+        # Legacy 1.4 single-creature frames must not carry a `mochlings` key:
+        # an explicit (possibly empty) list means "population selection may
+        # change"; an absent key means "legacy frame, render the primary creature".
+        if self.protocol_version != POPULATION_PROTOCOL_VERSION:
+            d.pop("mochlings", None)
         return d
 
     def to_json(self) -> str:
@@ -220,6 +264,7 @@ class WorldState:
             presentation_sync=bool(data.get("presentation_sync", False)),
             day_cycle=DayCycleView(**data["day_cycle"]) if data.get("day_cycle") else None,
             learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
+            mochlings=[MochlingEnvelope.from_dict(m) for m in data.get("mochlings", [])],
         )
 
 
@@ -253,6 +298,9 @@ class TouchMochlingCommand:
     is_touching: bool = False
     player_seq: int = 0
     command: str = "touch_mochling"
+    # Population transport: optional actor target. None means the primary
+    # actor; an explicit unknown ID must be rejected by the session.
+    mochling_id: Optional[str] = None
 
 
 @dataclass
@@ -323,6 +371,9 @@ class SayCommand:
     text: str
     player_seq: int = 0
     command: str = "say"
+    # Population transport: optional actor target for the utterance. None
+    # means the primary actor; sessions reject explicit unknown IDs.
+    mochling_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -416,16 +467,27 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     cmd = data["command"]
     seq = int(data.get("player_seq", 0))
 
+    # Population transport: mochling_id is only meaningful for the actor-
+    # targeted commands. Wrong types or unsupported usage are rejected here,
+    # before any session-side mutation can occur.
+    raw_mochling_id = data.get("mochling_id")
+    if raw_mochling_id is not None and not isinstance(raw_mochling_id, str):
+        raise ValueError("mochling_id must be a string when provided")
+    if raw_mochling_id is not None and cmd not in (
+        "say", "touch_mochling", "touch", "release_touch",
+    ):
+        raise ValueError(f"Command '{cmd}' does not support mochling_id")
+
     if cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
-        return SayCommand(text=raw_text, player_seq=seq)
+        return SayCommand(text=raw_text, player_seq=seq, mochling_id=raw_mochling_id)
     elif cmd in ("point_at", "point"):
         return PointAtCommand(entity_id=data.get("entity_id"), player_seq=seq)
     elif cmd in ("touch_mochling", "touch"):
         is_t = data.get("is_touching", True) if cmd == "touch" else bool(data.get("is_touching", False))
-        return TouchMochlingCommand(is_touching=bool(is_t), player_seq=seq)
+        return TouchMochlingCommand(is_touching=bool(is_t), player_seq=seq, mochling_id=raw_mochling_id)
     elif cmd == "release_touch":
-        return TouchMochlingCommand(is_touching=False, player_seq=seq)
+        return TouchMochlingCommand(is_touching=False, player_seq=seq, mochling_id=raw_mochling_id)
     elif cmd == "begin_grab":
         if "entity_id" not in data:
             raise ValueError("begin_grab requires 'entity_id'")

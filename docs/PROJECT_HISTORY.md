@@ -551,6 +551,55 @@ solely on population scheduling or call the capacity run a playability success.
 Next are multi-actor IPC/client/save integration, mutual perception and an actual
 feeding/play loop, then genetics/birth and the family screenshot.
 
+## Population transport, Godot inspection and saves — 22 October 2026
+
+The [two-founder integration guide](DEMO-POPULATION-TRANSPORT-20261022.md) records
+actual CPU controllers driving two Godot rigs over one loopback TCP connection.
+IPC 1.5 actor envelopes preserve primary compatibility views; local stable-ID
+selection binds camera, dialogue, touch and F1/F2/F3 inspection to the actor.
+Population save1.5 stores one shared world and independent actor continuation;
+legacy1.2–1.4 loads yield one primary, and population reload restores actor count.
+The default one-creature launcher/IPC/save remains compatible. No fits or new
+scientific sweeps ran, and no genetics/birth or playability acceptance is claimed.
+
+GLM/Vibe produced backend helpers, adapter, persistence and tests. Codex found
+and corrected a boundary scheduling regression, implicit-target SAY replay,
+physical touch validation, stale retrieved-memory views and late metadata
+conversion during save commit. The latter reproduced as a rejected corrupt save
+changing live tick1 to21; staged cognition validation now leaves the whole saved
+live state unchanged. A real seed137 two-brain session saves mid-frame after
+dialogue and continues identically after loading into seed999, excluding only
+wall timing fields. Additional checks cover malformed second actors, actor count
+migration, common pre-action proposals and once-only shared world advancement.
+
+Gemini/agy produced frontend rig lifecycle/selection/projection and validators.
+Codex reproduced null-initial-telemetry failure, replaced a local/tmp test-fixture
+dependency with a labelled repository fixture, cleared stale actor content,
+added actor identity to every inspector and fixed toolbar overflow. The toolbar
+negative control fails without clipping and passes with it. Twenty-five actual
+TCP frames and a fresh four-decision capture verify the runtime; the guide
+includes the corrected engineering screenshot. Final complete local CPU/Godot
+suite: **597 passed, four pre-existing expected failures in128.84seconds**.
+A first full run had596 passes and the expected failures plus a test-import
+integration error; that was corrected. The TCP timeout was a test waiting for a
+command field absent from pause ACKs, rather than a backend routing failure.
+
+Harness stops remain part of the record. Vibe's token cap and cumulative session
+turn cap stopped two invocations; the later continuation produced runnable code
+and was interrupted during a stalled provider call. This slice reports
+$23.5383524 in CLI estimates, cumulative$30.360195 including earlier harness work;
+no balance/invoice was verified or purchase/fallback made. Gemini initially made
+more than120 successful inspection calls without edits; a preserved, narrowed
+same-conversation continuation produced the frontend. These observations do not
+establish model capability limits or a controlled cause of the stall. Repeated
+large-context discovery costs money; narrower implementation slices and concrete
+review findings are preferable to simply raising ceilings.
+
+The longer unattended capture still depletes bodies. Next work is mutual
+perception, reachable food and an engaging caretaker loop, followed by genuine
+inheritance/birth and final family capture. A capacity or transport check is not
+a fun-game result. The prototype F3 layout also needs final screenshot framing.
+
 ## 8. Keeping this history useful
 
 Add an entry when an attempt reaches an informative result or stops at a declared

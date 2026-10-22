@@ -79,7 +79,9 @@ func update_memories(state: Dictionary) -> void:
 			retrieved_ids.append(str(r["id"]))
 
 	if lbl_header:
-		lbl_header.text = "Episodic memory  ·  %d stored  ·  %d recalled now" % [mem_count, retrieved_ids.size()]
+		var actor: Dictionary = state.get("inspected_actor", {})
+		var subject := "%s [%s]\n" % [actor.get("name", ""), actor.get("id", "")] if not actor.is_empty() else ""
+		lbl_header.text = subject + "Episodic memory  ·  %d stored  ·  %d recalled now" % [mem_count, retrieved_ids.size()]
 
 	# Rebuild cards only when content changes (keeps scroll position and avoids per-frame churn).
 	var signature := JSON.stringify([recent_engrams, retrieved_ids])
