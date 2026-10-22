@@ -1,8 +1,14 @@
-"""Headless shared-world cognition; IPC and population saves are a later slice.
+"""Headless shared-world cognition with smooth physics/cognition scheduling.
 
 The population exclusively drives its habitat. All proposals use pre-action
 observations; commit priority rotates by world tick. Controllers never mutate
 body state, and shared time/ecology advance once, regardless of actor count.
+
+`advance_physics(dt)` integrates shared physics for every actor in fixed
+microsteps and runs one common cognitive decision exactly when the shared
+cadence boundary is reached, so partial-frame continuation is deterministic.
+The `PopulationSession` adapter (population_session.py) exposes this runtime
+to the normal TCP server; population saves live in population_persistence.py.
 """
 from __future__ import annotations
 
@@ -26,6 +32,7 @@ from mochi.perception.working_state import update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.cognition import CognitionState
 from mochi.terrarium.creature import CreatureState
+from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.protocol import decode_perceptual_features
 
@@ -47,8 +54,10 @@ class CreatureActor:
 class SharedWorldRuntime:
     """Synchronous CPU-first population with real, independently owned controllers.
 
-    This does not implement multi-actor IPC/save commands. The one-creature
-    TerrariumSession remains the normal game entry point until those are ready.
+    All actors share one habitat, one day clock and one ecology; every brain,
+    memory bank, body and RNG stream is owned by exactly one actor. Scheduling
+    is synchronous: all actors share one cadence and one cognition offset
+    (which may be mid-interval after a partial-frame save/load).
     """
 
     def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor]):
@@ -73,23 +82,74 @@ class SharedWorldRuntime:
         intervals = {a.cognition.cognition_interval for a in actors}
         if len(intervals) != 1 or not all(math.isfinite(x) and x > 0 for x in intervals):
             raise ValueError('This synchronous slice requires a common positive cadence')
-        if any(a.cognition.time_since_last_cognition != 0 for a in actors):
-            raise ValueError('This synchronous slice starts at a decision boundary')
+        offsets = {a.cognition.time_since_last_cognition for a in actors}
+        interval = actors[0].cognition.cognition_interval
+        if len(offsets) != 1 or not all(math.isfinite(x) and 0 <= x < interval for x in offsets):
+            raise ValueError('Actors must share one cognition offset in [0, interval)')
         if actors[0].state is not habitat.primary_creature:
             raise ValueError('The first actor must own the legacy primary creature')
         self.habitat = habitat
         self.actors = tuple(actors)
-        self.interval = actors[0].cognition.cognition_interval
+        self.interval = interval
+        self.last_step_audits: dict[str, dict[str, Any]] | None = None
+
+    def advance_physics(self, dt: float) -> float:
+        """Advance shared physics by dt, stopping exactly at the next cognition boundary.
+
+        Every actor's creature is integrated with the same fixed microsteps;
+        mote motion and replenishment run once per microstep. Cognition runs
+        when the common cadence boundary is reached. Returns the simulated
+        duration actually consumed.
+        """
+        if not math.isfinite(dt) or dt < 0:
+            raise ValueError('Physics duration must be finite and nonnegative')
+        world = self.habitat
+        consumed = 0.0
+        remaining = dt
+        while remaining > 1e-12:
+            ts = self.actors[0].cognition.time_since_last_cognition
+            if ts >= self.interval - 1e-12:
+                # Near-boundary guard: a restored offset within float noise of
+                # the boundary (e.g. interval-1e-14) would otherwise produce
+                # zero-length steps forever. Normalize, decide, continue.
+                for actor in self.actors:
+                    actor.cognition.time_since_last_cognition = 0.0
+                self._run_cognition()
+                continue
+            step_dt = min(.05, remaining, self.interval - ts)
+            world.step_creatures_physics(step_dt, [a.state for a in self.actors])
+            for actor in self.actors:
+                actor.cognition.time_since_last_cognition += step_dt
+            consumed += step_dt
+            remaining -= step_dt
+            if self.actors[0].cognition.time_since_last_cognition >= self.interval - 1e-12:
+                # The boundary can be reached exactly as the frame budget is
+                # exhausted; the decision must still fire this call.
+                for actor in self.actors:
+                    actor.cognition.time_since_last_cognition = 0.0
+                self._run_cognition()
+        return consumed
 
     def step(self) -> dict[str, dict[str, Any]]:
-        """Advance one decision interval and return seven-part actor audit records."""
+        """Advance one decision interval and return seven-part actor audit records.
+
+        From a decision boundary this is exactly the historical behavior:
+        physics for one full interval, then one common cognitive decision.
+        From a mid-interval offset (partial-frame continuation) it integrates
+        the same interval of simulated time, firing cognition at the boundary
+        it crosses, mirroring the legacy session's stepping semantics.
+        """
+        self.advance_physics(self.interval)
+        return self.last_step_audits
+
+    def _run_cognition(self) -> None:
+        """One common cognitive decision for every actor, on pre-action snapshots.
+
+        Physics for the interval has already been integrated by
+        `advance_physics`; this method never advances the shared clock, tick
+        or ecology more than once.
+        """
         world = self.habitat
-        # Same fixed microstep ordering as the legacy session: physics, then cognition.
-        remaining = self.interval
-        while remaining > 1e-12:
-            dt = min(.05, remaining)
-            world.step_creatures_physics(dt, [a.state for a in self.actors])
-            remaining -= dt
         observations = {a.id: world.get_observation(creature=a.state) for a in self.actors}
         world_before = {
             'tick': world.tick, 'sim_clock': world.sim_clock,
@@ -180,7 +240,15 @@ class SharedWorldRuntime:
                 executed_action=outcome.executed_action, outcome_status=outcome.status,
                 target_entity=target,
                 is_at_contact=any(e.distance <= world.contact_distance for e in after.perceived_entities))
-            if world.is_caretaker_touching and state.position.distance_to(world.caretaker_pos) <= 1.5:
+            # Caretaker touch reaction is actor-specific: only the targeted
+            # creature (or the primary when no explicit target was recorded,
+            # matching the legacy default) receives the calming effect, and
+            # only within honest touch distance of the shared hand.
+            touch_target = world.touch_target_creature
+            if (world.is_caretaker_touching
+                    and (touch_target is state
+                         or (touch_target is None and state is world.primary_creature))
+                    and state.position.distance_to(world.caretaker_pos) <= 1.5):
                 state.body_state = BodyState(
                     energy=state.body_state.energy, hunger=state.body_state.hunger,
                     fatigue=max(0, state.body_state.fatigue - .01),
@@ -224,12 +292,14 @@ class SharedWorldRuntime:
                             'body_state_after': state.body_state.to_dict(),
                             'memory_written': engram.id if wrote and engram else None},
             }
-        return audits
+        self.last_step_audits = audits
 
 
 def create_founders(*, seed: int = 42, count: int = 2,
                     checkpoint_path: str | Path | None = None,
-                    profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG) -> SharedWorldRuntime:
+                    profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
+                    ancestor_name: str = 'qyxu1994/instanton-childes-heavy',
+                    day_length: float = DAY_LENGTH_SECONDS) -> SharedWorldRuntime:
     """Load actual controllers on CPU, with no bridge download or untrained fallback."""
     if count not in (1, 2, 3):
         raise ValueError('Founder count must be one to three')
@@ -238,13 +308,13 @@ def create_founders(*, seed: int = 42, count: int = 2,
                   resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False))
     if not checkpoint.exists():
         raise FileNotFoundError(checkpoint)
-    world = TerrariumHabitat(seed=seed, profile=profile)
+    world = TerrariumHabitat(seed=seed, profile=profile, day_length=day_length)
     actors = []
     for i in range(count):
         actor_seed = seed if i == 0 else seed + i * 1009
         # Construction must not re-seed another actor's ambient Torch stream.
         with torch.random.fork_rng(devices=[]):
-            brain = MochiCausalBrain(device='cpu', seed=actor_seed)
+            brain = MochiCausalBrain(ancestor_name, device='cpu', seed=actor_seed)
             brain.load_bridge_checkpoint(checkpoint)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)

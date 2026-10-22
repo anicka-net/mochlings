@@ -1,5 +1,7 @@
 # Shared-world backend checkpoint — 22 October 2026
 
+**Later same-day update:** [population transport/Godot/save integration](DEMO-POPULATION-TRANSPORT-20261022.md) is now implemented and verified. The text below records the earlier headless checkpoint.
+
 Two actual frozen controllers now run headlessly in one habitat through
 [`SharedWorldRuntime`](../mochi/terrarium/population.py), with separate
 bodies, memories, contexts, action-selector RNGs and decision histories. The

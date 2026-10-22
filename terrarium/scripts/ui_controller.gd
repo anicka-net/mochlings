@@ -130,6 +130,8 @@ func _style_toolbar() -> void:
 	if lbl_status:
 		lbl_status.add_theme_color_override("font_color", Color("#8A968E"))
 		lbl_status.add_theme_font_size_override("font_size", 12)
+		lbl_status.clip_text = true
+		lbl_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	var box := bar.get_node_or_null("HBox") as HBoxContainer if bar else null
 	if box:

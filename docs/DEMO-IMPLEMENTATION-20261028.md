@@ -1,11 +1,12 @@
 # Mochlings talk demo — implementation plan for 28 October 2026
 
-**Status:** headless shared-world checkpoint implemented (22 October); client/population saves and family play remain open. Anna requested a
+**Status:** shared-world CPU runtime, actor transport, Godot selection/inspection and population saves implemented (22 October); feeding/play, mutual perception and genetics/birth remain open. Anna requested a
 second Mochling, breeding, inspectable mechanisms and a more engaging habitat.
 The deliverable is a real screenshot for a talk on **Wednesday 28 October,
 evening**, with the repository available for a closer look. New research fits
 remain paused. Actual completed slices and harness checks are recorded in
-`HARNESS-READINESS-20261021.md` and `DEMO-SHARED-WORLD-20261022.md`; acceptance gates below remain open until
+`HARNESS-READINESS-20261021.md`, `DEMO-SHARED-WORLD-20261022.md` and
+`DEMO-POPULATION-TRANSPORT-20261022.md`; remaining acceptance gates below stay open until
 individually verified.
 
 This supersedes the earlier one-creature-only demo proposal. Two creatures and

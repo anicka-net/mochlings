@@ -1,0 +1,547 @@
+{
+  "tick": 1,
+  "sim_time": 0.4,
+  "is_paused": false,
+  "speed_multiplier": 1.0,
+  "bounds": {
+    "width": 16.0,
+    "height": 12.0
+  },
+  "nest": {
+    "x": 2.5,
+    "y": 2.5,
+    "radius": 1.8
+  },
+  "entities": [
+    {
+      "id": "red_berry",
+      "position": {
+        "x": 10.5,
+        "y": 6.5
+      },
+      "shape": "circle",
+      "color": "red",
+      "size": 0.5,
+      "is_movable": true,
+      "is_held": false,
+      "distance_to_creature": 7.616
+    },
+    {
+      "id": "red_berry_2",
+      "position": {
+        "x": 13.0,
+        "y": 8.5
+      },
+      "shape": "circle",
+      "color": "red",
+      "size": 0.5,
+      "is_movable": true,
+      "is_held": false,
+      "distance_to_creature": 10.735
+    },
+    {
+      "id": "yellow_rock",
+      "position": {
+        "x": 6.5,
+        "y": 4.5
+      },
+      "shape": "square",
+      "color": "yellow",
+      "size": 0.6,
+      "is_movable": false,
+      "is_held": false,
+      "distance_to_creature": 3.162
+    },
+    {
+      "id": "yellow_rock_2",
+      "position": {
+        "x": 9.0,
+        "y": 2.5
+      },
+      "shape": "square",
+      "color": "yellow",
+      "size": 0.6,
+      "is_movable": false,
+      "is_held": false,
+      "distance_to_creature": 5.59
+    },
+    {
+      "id": "blue_star",
+      "position": {
+        "x": 12.5,
+        "y": 3.5
+      },
+      "shape": "star",
+      "color": "blue",
+      "size": 0.5,
+      "is_movable": true,
+      "is_held": false,
+      "distance_to_creature": 9.0
+    },
+    {
+      "id": "green_herb",
+      "position": {
+        "x": 4.5,
+        "y": 9.0
+      },
+      "shape": "triangle",
+      "color": "green",
+      "size": 0.5,
+      "is_movable": true,
+      "is_held": false,
+      "distance_to_creature": 5.59
+    },
+    {
+      "id": "wandering_mote",
+      "position": {
+        "x": 7.6,
+        "y": 8.572
+      },
+      "shape": "star",
+      "color": "blue",
+      "size": 0.5,
+      "is_movable": true,
+      "is_held": false,
+      "distance_to_creature": 6.522
+    },
+    {
+      "id": "nest",
+      "position": {
+        "x": 2.5,
+        "y": 2.5
+      },
+      "shape": "circle",
+      "color": "yellow",
+      "size": 0.5,
+      "is_movable": false,
+      "is_held": false,
+      "distance_to_creature": 1.414
+    }
+  ],
+  "mochling": {
+    "position": {
+      "x": 3.5,
+      "y": 3.5
+    },
+    "heading": -2.356,
+    "action": {
+      "verb": "approach",
+      "target_id": "nest"
+    },
+    "action_status": "success",
+    "body": {
+      "energy": 0.525,
+      "hunger": 0.757,
+      "fatigue": 0.18,
+      "curiosity": 1.0
+    },
+    "working_state": {
+      "last_action": "approach",
+      "last_target_shape": "circle",
+      "last_target_color": "yellow",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0,
+      "recently_inspected": false,
+      "contact_state": false
+    },
+    "appearance": {
+      "body_scale": 1.0,
+      "head_scale": 1.25,
+      "eye_scale": 1.15,
+      "ear_shape": "tuft",
+      "ear_size": 0.9,
+      "tail_shape": "puff",
+      "base_color": "#FFDFD3",
+      "accent_color": "#FF9AA2",
+      "eye_color": "#2B2D42",
+      "pattern_seed": 42
+    },
+    "retrieved_memories": [],
+    "memory_bank_count": 0,
+    "latest_memory_id": null,
+    "velocity": {
+      "x": 0.0,
+      "y": 0.0
+    },
+    "motor_mode": "walking",
+    "motor_route": [],
+    "last_utterance": null,
+    "last_utterance_seq": 0,
+    "action_event_seq": 1,
+    "timeline_epoch": 1,
+    "presentation_sync": false,
+    "is_sleeping": false
+  },
+  "player": {
+    "cursor_pos": {
+      "x": 8.0,
+      "y": 6.0
+    },
+    "is_touching": false,
+    "touch_contact": false,
+    "pointed_entity_id": null,
+    "held_entity_id": null,
+    "gesture": "none",
+    "last_applied_player_seq": 0,
+    "last_utterance": null
+  },
+  "last_applied_player_seq": 0,
+  "type": "world_state",
+  "debug_telemetry": {
+    "raw_verb_probs": {
+      "look": 0.0,
+      "approach": 0.9947,
+      "retreat": 0.0,
+      "eat": 0.0,
+      "push": 0.0053,
+      "wait": 0.0
+    },
+    "valid_verb_mask": {
+      "look": true,
+      "approach": true,
+      "retreat": true,
+      "eat": false,
+      "push": false,
+      "wait": true
+    },
+    "post_mask_verb_probs": {
+      "look": 0.0,
+      "approach": 1.0,
+      "retreat": 0.0,
+      "eat": 0.0,
+      "push": 0.0,
+      "wait": 0.0
+    },
+    "target_probabilities": [
+      0.0,
+      0.9985,
+      0.0015,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "exploration_probability": 0.0,
+    "exploration_fired": false,
+    "decision_latency_ms": 29.85,
+    "model_name": "qyxu1994/instanton-childes-heavy",
+    "ancestor_hash": "a46ef8a6c119f733",
+    "trainable_parameters": 1018986,
+    "last_caretaker_utterance": null,
+    "last_mochi_utterance": null,
+    "last_mochi_utterance_seq": 0,
+    "context_token_count": 0,
+    "paired_prob_deltas": null
+  },
+  "recent_engrams": [],
+  "protocol_version": "1.5",
+  "habitat_profile": "flat_debug",
+  "topology": null,
+  "checkpoint_identity": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "timeline_epoch": 1,
+  "presentation_sync": false,
+  "day_cycle": {
+    "sim_time": 0.4,
+    "day_length": 240.0,
+    "phase": 0.0017,
+    "illumination": 1.0,
+    "is_night": false,
+    "sleep_ticks": 0,
+    "is_sleeping": false,
+    "sleep_episodes": 0,
+    "consolidations": 0
+  },
+  "learning_plane": {
+    "decision_history": [
+      {
+        "tick": 1,
+        "selected_verb": "approach",
+        "target_id": "nest",
+        "action_status": "success",
+        "raw_verb_probs": {
+          "look": 0.0,
+          "approach": 0.9947,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0053,
+          "wait": 0.0
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0,
+          "approach": 1.0,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0,
+          "wait": 0.0
+        },
+        "exploration_fired": false,
+        "retrieved_memories": [],
+        "memory_written": null
+      }
+    ],
+    "last_engram_write": null,
+    "consolidation_events": []
+  },
+  "mochlings": [
+    {
+      "id": "mochi-1",
+      "name": "Mochling 1",
+      "state": {
+        "position": {
+          "x": 3.5,
+          "y": 3.5
+        },
+        "heading": -2.356,
+        "action": {
+          "verb": "approach",
+          "target_id": "nest"
+        },
+        "action_status": "success",
+        "body": {
+          "energy": 0.525,
+          "hunger": 0.757,
+          "fatigue": 0.18,
+          "curiosity": 1.0
+        },
+        "working_state": {
+          "last_action": "approach",
+          "last_target_shape": "circle",
+          "last_target_color": "yellow",
+          "last_outcome_status": "success",
+          "ticks_since_action": 0,
+          "recently_inspected": false,
+          "contact_state": false
+        },
+        "appearance": {
+          "body_scale": 1.0,
+          "head_scale": 1.25,
+          "eye_scale": 1.15,
+          "ear_shape": "tuft",
+          "ear_size": 0.9,
+          "tail_shape": "puff",
+          "base_color": "#FFDFD3",
+          "accent_color": "#FF9AA2",
+          "eye_color": "#2B2D42",
+          "pattern_seed": 42
+        },
+        "retrieved_memories": [],
+        "memory_bank_count": 0,
+        "latest_memory_id": null,
+        "velocity": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "motor_mode": "walking",
+        "motor_route": [],
+        "last_utterance": null,
+        "last_utterance_seq": 0,
+        "action_event_seq": 1,
+        "timeline_epoch": 1,
+        "presentation_sync": false,
+        "is_sleeping": false
+      },
+      "debug_telemetry": {
+        "raw_verb_probs": {
+          "look": 0.0,
+          "approach": 0.9947,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0053,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": false,
+          "push": false,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0,
+          "approach": 1.0,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.9985,
+          0.0015,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "decision_latency_ms": 29.85,
+        "model_name": "qyxu1994/instanton-childes-heavy",
+        "ancestor_hash": "a46ef8a6c119f733",
+        "trainable_parameters": 1018986,
+        "last_caretaker_utterance": null,
+        "last_mochi_utterance": null,
+        "last_mochi_utterance_seq": 0,
+        "context_token_count": 0,
+        "paired_prob_deltas": null
+      },
+      "recent_engrams": [],
+      "learning_plane": {
+        "decision_history": [
+          {
+            "tick": 1,
+            "selected_verb": "approach",
+            "target_id": "nest",
+            "action_status": "success",
+            "raw_verb_probs": {
+              "look": 0.0,
+              "approach": 0.9947,
+              "retreat": 0.0,
+              "eat": 0.0,
+              "push": 0.0053,
+              "wait": 0.0
+            },
+            "post_mask_verb_probs": {
+              "look": 0.0,
+              "approach": 1.0,
+              "retreat": 0.0,
+              "eat": 0.0,
+              "push": 0.0,
+              "wait": 0.0
+            },
+            "exploration_fired": false,
+            "retrieved_memories": [],
+            "memory_written": null
+          }
+        ],
+        "last_engram_write": null,
+        "consolidation_events": []
+      }
+    },
+    {
+      "id": "mochi-2",
+      "name": "Mochling 2",
+      "state": {
+        "position": {
+          "x": 5.5,
+          "y": 3.5
+        },
+        "heading": -2.356,
+        "action": {
+          "verb": "approach",
+          "target_id": "nest"
+        },
+        "action_status": "success",
+        "body": {
+          "energy": 0.525,
+          "hunger": 0.757,
+          "fatigue": 0.18,
+          "curiosity": 1.0
+        },
+        "working_state": {
+          "last_action": "approach",
+          "last_target_shape": "circle",
+          "last_target_color": "yellow",
+          "last_outcome_status": "success",
+          "ticks_since_action": 0,
+          "recently_inspected": false,
+          "contact_state": false
+        },
+        "appearance": {
+          "body_scale": 1.0,
+          "head_scale": 1.25,
+          "eye_scale": 1.15,
+          "ear_shape": "tuft",
+          "ear_size": 0.9,
+          "tail_shape": "puff",
+          "base_color": [
+            0.42,
+            0.72,
+            0.88
+          ],
+          "accent_color": "#FF9AA2",
+          "eye_color": "#2B2D42",
+          "pattern_seed": 42
+        },
+        "retrieved_memories": [],
+        "memory_bank_count": 0,
+        "latest_memory_id": null,
+        "velocity": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "motor_mode": "walking",
+        "motor_route": [],
+        "last_utterance": null,
+        "last_utterance_seq": 0,
+        "action_event_seq": 1,
+        "timeline_epoch": 1,
+        "presentation_sync": false,
+        "is_sleeping": false
+      },
+      "debug_telemetry": {
+        "raw_verb_probs": {
+          "look": 0.0,
+          "approach": 0.9947,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0053,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": false,
+          "push": false,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0,
+          "approach": 1.0,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.9985,
+          0.0015,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "decision_latency_ms": 29.85,
+        "model_name": "qyxu1994/instanton-childes-heavy",
+        "ancestor_hash": "a46ef8a6c119f733",
+        "trainable_parameters": 1018986,
+        "last_caretaker_utterance": null,
+        "last_mochi_utterance": null,
+        "last_mochi_utterance_seq": 0,
+        "context_token_count": 0,
+        "paired_prob_deltas": null
+      },
+      "recent_engrams": [],
+      "learning_plane": {
+        "decision_history": [],
+        "last_engram_write": null,
+        "consolidation_events": []
+      }
+    }
+  ],
+  "_fixture_note": "Synthetic frontend contract fixture; not a live shared-world capture. First actor sampled from seed42 baseline, second actor duplicated and edited for routing tests."
+}

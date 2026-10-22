@@ -110,6 +110,11 @@ const FLOOR_PEBBLES = [
 @onready var mochling_node: Node2D = $MochlingView
 @onready var input_telemetry_label: Label = $InputTelemetryLabel if has_node("InputTelemetryLabel") else null
 
+# Multi-Mochling Population State
+var _mochling_views_by_id: Dictionary = {}
+var _selected_mochling_id: String = ""
+var _last_touch_mochling_id: String = ""
+
 # Science mode & animation state
 var is_science_mode: bool = false
 var science_gaze_arc_drawn: bool = false
@@ -156,6 +161,75 @@ func set_science_mode(active: bool) -> void:
 	queue_redraw()
 
 
+func get_selected_mochling_id() -> String:
+	return _selected_mochling_id
+
+
+func set_selected_mochling_id(id: String) -> void:
+	if _selected_mochling_id == id:
+		return
+	if is_caretaker_touching:
+		# Explicit release old touch when changing selection if necessary
+		is_caretaker_touching = false
+		for v in _mochling_views_by_id.values():
+			if is_instance_valid(v) and v.has_method("set_touching"):
+				v.set_touching(false)
+		if mochling_node and is_instance_valid(mochling_node):
+			mochling_node.set_touching(false)
+		player_seq += 1
+		last_sent_player_seq = player_seq
+		var rel_cmd := {
+			"command": "release_touch",
+			"player_seq": player_seq,
+		}
+		if not _last_touch_mochling_id.is_empty():
+			rel_cmd["mochling_id"] = _last_touch_mochling_id
+		command_requested.emit(rel_cmd)
+	_selected_mochling_id = id
+	queue_redraw()
+	_update_debug_hud()
+
+
+func get_active_mochling_view() -> Node2D:
+	if not _selected_mochling_id.is_empty() and _mochling_views_by_id.has(_selected_mochling_id):
+		var target = _mochling_views_by_id[_selected_mochling_id]
+		if is_instance_valid(target):
+			return target
+	if mochling_node and is_instance_valid(mochling_node):
+		return mochling_node
+	return null
+
+
+func _get_actor_under_cursor(sim_p: Vector2, max_dist: float = 1.0) -> Dictionary:
+	# Returns {"id": String, "view": Node2D} or {}
+	if not _mochling_views_by_id.is_empty():
+		# Check selected rig first if within range
+		if not _selected_mochling_id.is_empty() and _mochling_views_by_id.has(_selected_mochling_id):
+			var sel_view = _mochling_views_by_id[_selected_mochling_id]
+			if is_instance_valid(sel_view) and sel_view.visible:
+				var sel_p: Vector2 = sel_view.target_sim_pos
+				if sim_p.distance_to(sel_p) <= max_dist:
+					return {"id": _selected_mochling_id, "view": sel_view}
+		# Then check nearest among all views
+		var closest_id: String = ""
+		var closest_dist: float = max_dist
+		var closest_view: Node2D = null
+		for aid in _mochling_views_by_id.keys():
+			var v = _mochling_views_by_id[aid]
+			if is_instance_valid(v) and v.visible:
+				var d: float = sim_p.distance_to(v.target_sim_pos)
+				if d <= closest_dist:
+					closest_dist = d
+					closest_id = aid
+					closest_view = v
+		if closest_view != null:
+			return {"id": closest_id, "view": closest_view}
+	elif mochling_node and is_instance_valid(mochling_node) and mochling_node.visible:
+		if sim_p.distance_to(mochling_node.target_sim_pos) <= max_dist:
+			return {"id": _selected_mochling_id, "view": mochling_node}
+	return {}
+
+
 func _process(delta: float) -> void:
 	_anim_time += delta
 
@@ -182,8 +256,9 @@ func _process(delta: float) -> void:
 			# Camera follow Mochling horizontally
 			var visible_w := vp_w - 250.0
 			var moch_x: float = 4.5
-			if mochling_node and is_instance_valid(mochling_node):
-				moch_x = mochling_node.target_sim_pos.x
+			var active_rig: Node2D = get_active_mochling_view()
+			if active_rig and is_instance_valid(active_rig):
+				moch_x = active_rig.target_sim_pos.x
 			var moch_px := terrarium_origin.x + moch_x * meter_to_pixels
 			var desired_scroll := moch_px - (visible_w * 0.5)
 			var max_scroll := maxf(0.0, (world_bounds.x * meter_to_pixels) - visible_w + 50.0)
@@ -204,8 +279,9 @@ func _process(delta: float) -> void:
 			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
 
 			var moch_sim := Vector2(world_bounds.x * 0.5, world_bounds.y * 0.5)
-			if mochling_node and is_instance_valid(mochling_node):
-				moch_sim = mochling_node.presented_sim_pos
+			var active_rig: Node2D = get_active_mochling_view()
+			if active_rig and is_instance_valid(active_rig):
+				moch_sim = active_rig.presented_sim_pos
 
 			# Visible rect = viewport size minus 28 px top strip
 			var center_x := vp_w * 0.5
@@ -260,9 +336,13 @@ func _process(delta: float) -> void:
 		target_camera_scroll_y = 0.0
 		_snap_camera = true
 
-	# Creature scale: mochling_node.scale = Vector2.ONE * (meter_to_pixels / 58.0) every frame (layered and flat). In flat_debug this is 1.0.
+	# Creature scale: all mochling nodes scale = Vector2.ONE * (meter_to_pixels / 58.0) every frame (layered and flat). In flat_debug this is 1.0.
+	var rig_scale := Vector2.ONE * (meter_to_pixels / 58.0)
 	if mochling_node and is_instance_valid(mochling_node):
-		mochling_node.scale = Vector2.ONE * (meter_to_pixels / 58.0)
+		mochling_node.scale = rig_scale
+	for v in _mochling_views_by_id.values():
+		if is_instance_valid(v):
+			v.scale = rig_scale
 
 	queue_redraw()
 	var fg: Node2D = get_node_or_null("ForegroundLayer") as Node2D
@@ -367,7 +447,10 @@ func _handle_input_event(event: InputEvent) -> void:
 					return
 
 				var clicked_ent := _find_entity_at(sim_pos, 0.9)
-				var moch_sim: Vector2 = mochling_node.target_sim_pos if mochling_node else Vector2(-999, -999)
+				var hit_actor := _get_actor_under_cursor(sim_pos, 1.0)
+				var actor_view: Node2D = hit_actor.get("view", null)
+				var actor_id: String = hit_actor.get("id", "")
+				var moch_sim: Vector2 = actor_view.target_sim_pos if actor_view else Vector2(-999, -999)
 				var dist_to_moch := sim_pos.distance_to(moch_sim)
 
 				if clicked_ent != {}:
@@ -390,15 +473,20 @@ func _handle_input_event(event: InputEvent) -> void:
 						_update_debug_hud()
 						return
 
-				if mochling_node and dist_to_moch <= 1.0:
+				if actor_view and dist_to_moch <= 1.0:
 					is_caretaker_touching = true
-					mochling_node.set_touching(true)
+					_last_touch_mochling_id = actor_id
+					if actor_view.has_method("set_touching"):
+						actor_view.set_touching(true)
 					player_seq += 1
 					last_sent_player_seq = player_seq
-					command_requested.emit({
+					var touch_cmd := {
 						"command": "touch",
 						"player_seq": player_seq,
-					})
+					}
+					if not actor_id.is_empty():
+						touch_cmd["mochling_id"] = actor_id
+					command_requested.emit(touch_cmd)
 					queue_redraw()
 					_update_debug_hud()
 			else:
@@ -444,14 +532,20 @@ func _handle_input_event(event: InputEvent) -> void:
 
 				if is_caretaker_touching:
 					is_caretaker_touching = false
-					if mochling_node:
+					for v in _mochling_views_by_id.values():
+						if is_instance_valid(v) and v.has_method("set_touching"):
+							v.set_touching(false)
+					if mochling_node and is_instance_valid(mochling_node):
 						mochling_node.set_touching(false)
 					player_seq += 1
 					last_sent_player_seq = player_seq
-					command_requested.emit({
+					var rel_cmd := {
 						"command": "release_touch",
 						"player_seq": player_seq,
-					})
+					}
+					if not _last_touch_mochling_id.is_empty():
+						rel_cmd["mochling_id"] = _last_touch_mochling_id
+					command_requested.emit(rel_cmd)
 					queue_redraw()
 					_update_debug_hud()
 
@@ -522,6 +616,12 @@ func clear_local_interactions() -> void:
 	pending_reconcile_entity_id = ""
 	pending_reconcile_seq = 0
 	is_caretaker_touching = false
+	_last_touch_mochling_id = ""
+	if mochling_node and is_instance_valid(mochling_node):
+		mochling_node.set_touching(false)
+	for rig in _mochling_views_by_id.values():
+		if is_instance_valid(rig):
+			rig.set_touching(false)
 	pointed_entity_id = ""
 	last_sent_player_seq = 0
 	last_confirmed_player_seq = 0
@@ -533,6 +633,9 @@ func reset_presentation_sync() -> void:
 	_snap_camera = true
 	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
 		mochling_node.reset_presentation_sync()
+	for rig in _mochling_views_by_id.values():
+		if rig != mochling_node and is_instance_valid(rig):
+			rig.reset_presentation_sync()
 
 
 func update_world_state(state: Dictionary) -> void:
@@ -558,7 +661,7 @@ func update_world_state(state: Dictionary) -> void:
 		backend_last_applied_seq = incoming_seq
 
 	if state.has("entities"):
-		var incoming: Array = state["entities"]
+		var incoming: Array = state["entities"].duplicate(true)
 		for i in range(incoming.size()):
 			var eid: String = str(incoming[i].get("id", ""))
 			if is_dragging and eid == held_entity_id:
@@ -590,8 +693,62 @@ func update_world_state(state: Dictionary) -> void:
 			else:
 				pointed_entity_id = str(raw_pointed)
 
-	if state.has("mochling") and mochling_node:
-		var moch_dict: Dictionary = state["mochling"]
+	if state.has("mochlings"):
+		var raw_list = state.get("mochlings")
+		if raw_list is Array:
+			var active_ids: Array[String] = []
+			for m_env in raw_list:
+				if m_env is Dictionary:
+					var m_id: String = str(m_env.get("id", "")).strip_edges()
+					if not m_id.is_empty():
+						active_ids.append(m_id)
+						var v: Node2D = null
+						if _mochling_views_by_id.has(m_id):
+							v = _mochling_views_by_id[m_id]
+						else:
+							if active_ids.size() == 1 and mochling_node and is_instance_valid(mochling_node) and (_mochling_views_by_id.is_empty() or not _mochling_views_by_id.values().has(mochling_node)):
+								# Reuse primary scene rig for first actor
+								v = mochling_node
+							else:
+								var moch_script = load("res://scripts/mochling_view.gd")
+								v = moch_script.new()
+								add_child(v)
+							_mochling_views_by_id[m_id] = v
+						v.visible = true
+						var m_state: Dictionary = m_env.get("state", {}).duplicate(true)
+						if state.has("timeline_epoch") and not m_state.has("timeline_epoch"):
+							m_state["timeline_epoch"] = state["timeline_epoch"]
+						if state.has("presentation_sync") and not m_state.has("presentation_sync"):
+							m_state["presentation_sync"] = state["presentation_sync"]
+						var is_this_touching := (is_caretaker_touching and (_last_touch_mochling_id == m_id or (_last_touch_mochling_id.is_empty() and _selected_mochling_id == m_id)))
+						v.update_from_state(m_state, is_this_touching)
+
+			# Reconcile removed actors
+			var to_remove: Array = []
+			for existing_id in _mochling_views_by_id.keys():
+				if existing_id not in active_ids:
+					to_remove.append(existing_id)
+			for rem_id in to_remove:
+				var rem_v = _mochling_views_by_id[rem_id]
+				_mochling_views_by_id.erase(rem_id)
+				if rem_v == mochling_node:
+					rem_v.visible = false
+				elif is_instance_valid(rem_v):
+					rem_v.queue_free()
+
+			if active_ids.is_empty():
+				# Empty array clears all rigs
+				if mochling_node and is_instance_valid(mochling_node):
+					mochling_node.visible = false
+	elif state.has("mochling") and mochling_node:
+		# Legacy 1.4 compatibility: render existing single rig
+		if not _mochling_views_by_id.is_empty():
+			for v in _mochling_views_by_id.values():
+				if v != mochling_node and is_instance_valid(v):
+					v.queue_free()
+			_mochling_views_by_id.clear()
+		mochling_node.visible = true
+		var moch_dict: Dictionary = state["mochling"].duplicate(true)
 		if state.has("timeline_epoch") and not moch_dict.has("timeline_epoch"):
 			moch_dict["timeline_epoch"] = state["timeline_epoch"]
 		if state.has("presentation_sync") and not moch_dict.has("presentation_sync"):
@@ -1343,7 +1500,8 @@ func _draw_sparkle_star(pos: Vector2, size: float, col: Color) -> void:
 
 func _draw_science_gaze_arcs() -> void:
 	science_gaze_arc_drawn = false
-	if not mochling_node or not is_instance_valid(mochling_node):
+	var active_rig: Node2D = get_active_mochling_view()
+	if not active_rig or not is_instance_valid(active_rig):
 		return
 
 	# Epistemic invariant: Science gaze arcs must be visible ONLY when Science mode
@@ -1354,8 +1512,8 @@ func _draw_science_gaze_arcs() -> void:
 	# Epistemic invariant: Science gaze arc represents the authoritative neural target ONLY.
 	# Never fall back to caretaker pointing.
 	var target_eid := ""
-	if "attended_target_id" in mochling_node and mochling_node.attended_target_id != "":
-		target_eid = mochling_node.attended_target_id
+	if "attended_target_id" in active_rig and active_rig.attended_target_id != "":
+		target_eid = active_rig.attended_target_id
 
 	if target_eid == "":
 		return
@@ -1373,7 +1531,7 @@ func _draw_science_gaze_arcs() -> void:
 
 	science_gaze_arc_drawn = true
 
-	var p_start := sim_to_screen(mochling_node.target_sim_pos) + Vector2(0, -14.0)
+	var p_start := sim_to_screen(active_rig.target_sim_pos) + Vector2(0, -14.0)
 	var p_end := sim_to_screen(target_sim)
 
 	var dist_x := absf(p_end.x - p_start.x)

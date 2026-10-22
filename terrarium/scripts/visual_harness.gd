@@ -106,25 +106,32 @@ func _freeze_presentation_clocks() -> void:
 	# Harness-only determinism control: presentation clocks (breathing phase, science
 	# overlay pulse) depend on how many frames elapsed before connect. Pin them per capture.
 	seed(seed_val)
-	if "_anim_time" in moch:
-		moch._anim_time = 0.0
-	# Wall-clock-eased presentation values: snap to their targets so captures do not depend on frame timing.
-	if "presented_sim_pos" in moch and "target_sim_pos" in moch:
-		moch.presented_sim_pos = moch.target_sim_pos
-	if "_facing_target" in moch:
-		moch.facing = moch._facing_target
-	if "target_heading" in moch:
-		moch.current_heading = moch.target_heading
-	# Gait phase integrates frame-timed smoothing of the presented position; pin to the rest phase.
-	if "_gait_phase" in moch:
-		moch._gait_phase = 0.0
-	if "_target_gaze" in moch:
-		moch._gaze_offset = moch._target_gaze
+	_freeze_rig(moch)
+	for rig in terr._mochling_views_by_id.values():
+		if rig != moch:
+			_freeze_rig(rig)
 	if "_anim_time" in terr:
 		terr._anim_time = 0.0
 	var overlay := main_node.get_node_or_null("DebugOverlay")
 	if overlay and "_anim_time" in overlay:
 		overlay._anim_time = 0.0
+
+
+func _freeze_rig(rig: Node2D) -> void:
+	if "_anim_time" in rig:
+		rig._anim_time = 0.0
+	# Wall-clock-eased presentation values: snap to their targets so captures do not depend on frame timing.
+	if "presented_sim_pos" in rig and "target_sim_pos" in rig:
+		rig.presented_sim_pos = rig.target_sim_pos
+	if "_facing_target" in rig:
+		rig.facing = rig._facing_target
+	if "target_heading" in rig:
+		rig.current_heading = rig.target_heading
+	# Gait phase integrates frame-timed smoothing of the presented position; pin to the rest phase.
+	if "_gait_phase" in rig:
+		rig._gait_phase = 0.0
+	if "_target_gaze" in rig:
+		rig._gaze_offset = rig._target_gaze
 
 
 func capture(name: String, note: String) -> void:
@@ -163,6 +170,8 @@ func capture(name: String, note: String) -> void:
 		"scroll": [terr.camera_scroll_x, terr.camera_scroll_y],
 		"meter_to_pixels": terr.meter_to_pixels,
 		"note": note,
+		"selected_actor_id": main_node._selected_mochling_id,
+		"actor_count": latest_state.get("mochlings", []).size() if latest_state.has("mochlings") else 1,
 	})
 
 
@@ -194,6 +203,10 @@ func _run_harness() -> void:
 		return
 
 	print("[+] Initial WorldState received. Surfaces count: %d" % terr.topology_data["surfaces"].size())
+	var requested_actors := int(OS.get_environment("MOCHI_HARNESS_CREATURES"))
+	if requested_actors > 1 and latest_state.get("mochlings", []).size() != requested_actors:
+		_fail("Backend did not emit the requested real population")
+		return
 
 	# 1. ZONE FRAMES (camera fixed at each surface center, sim paused)
 	print("\n--- Capturing Zone Frames ---")
@@ -399,6 +412,22 @@ func _run_harness() -> void:
 	help_btn.pressed.emit()
 	for _i in range(5):
 		await process_frame
+
+	if requested_actors > 1:
+		var second_id: String = str(latest_state["mochlings"][1]["id"])
+		main_node._creature_selector.select_creature(second_id)
+		var selected_rig: Node2D = terr.get_active_mochling_view()
+		place_camera_at(selected_rig.target_sim_pos + Vector2(0, -0.35))
+		dbg_node.toggle_overlay()
+		await capture("second_actor_science", "Real TCP snapshot; science inspector for " + second_id)
+		dbg_node.toggle_overlay()
+		var learning_node = main_node.get_node("LearningPlanePanel")
+		learning_node.toggle_plane()
+		await capture("second_actor_learning", "Real TCP snapshot; decision history for " + second_id)
+		learning_node.toggle_plane()
+		var state_file := FileAccess.open(out_dir.path_join("population_state.json"), FileAccess.WRITE)
+		state_file.store_string(JSON.stringify(latest_state, "\t"))
+		state_file.close()
 
 	# 7. WRITE FRAMES MANIFEST & FINISH
 	var json_str := JSON.stringify(frames, "\t")

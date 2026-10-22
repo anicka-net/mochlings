@@ -71,6 +71,13 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Random seed for world and creature generation",
     )
     parser.add_argument(
+        "--creatures",
+        type=int,
+        choices=(1, 2, 3),
+        default=1,
+        help="Number of independent founders sharing the habitat (three is not a birth)",
+    )
+    parser.add_argument(
         "--host",
         type=str,
         default="127.0.0.1",
@@ -153,6 +160,7 @@ def main(args=None) -> int:
     print(f"[*] Checkpoint ID: {parsed.checkpoint_id if parsed.checkpoint is None else 'explicit'}")
     print(f"[*] Ancestor   : {parsed.ancestor}")
     print(f"[*] Seed       : {parsed.seed}")
+    print(f"[*] Founders   : {parsed.creatures}")
     print(f"[*] Server     : {parsed.host}:{parsed.port} (physics: {parsed.tick_rate} Hz)")
     print("[*] Cognition  : 2.5 Hz (0.4 s interval)")
     print(f"[*] GUI Mode   : {'Headless (server only)' if parsed.headless else 'Godot 4 Client'}")
@@ -163,16 +171,31 @@ def main(args=None) -> int:
     print("[*] Initializing neural brain and terrarium physics (CPU FP32)...")
     t0 = time.time()
     try:
-        session = TerrariumSession(
-            checkpoint_path=checkpoint_path,
-            ancestor_name=parsed.ancestor,
-            seed=parsed.seed,
-            device="cpu",
-            appearance=appearance,
-            log_session=parsed.log_session,
-            habitat_profile=parsed.profile,
-            day_length=parsed.day_length,
-        )
+        if parsed.creatures == 1:
+            session = TerrariumSession(
+                checkpoint_path=checkpoint_path,
+                ancestor_name=parsed.ancestor,
+                seed=parsed.seed,
+                device="cpu",
+                appearance=appearance,
+                log_session=parsed.log_session,
+                habitat_profile=parsed.profile,
+                day_length=parsed.day_length,
+            )
+        else:
+            from mochi.terrarium.population_session import PopulationSession
+
+            if parsed.log_session:
+                print("[!] --log-session currently supports the single-creature session only.")
+                return 2
+            session = PopulationSession(
+                checkpoint_path=checkpoint_path,
+                ancestor_name=parsed.ancestor,
+                seed=parsed.seed,
+                count=parsed.creatures,
+                habitat_profile=parsed.profile,
+                day_length=parsed.day_length,
+            )
     except FileNotFoundError as err:
         print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")
         print("[!] Terminating cleanly.")

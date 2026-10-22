@@ -247,6 +247,11 @@ class TerrariumHabitat(ToyWorld):
         # Caretaker presence state
         self.caretaker_pos = Vec2D(eff_width / 2.0, eff_height / 2.0)
         self.is_caretaker_touching: bool = False
+        # Population transport: the creature the caretaker is actually
+        # touching. None preserves the legacy single-creature semantics
+        # (the primary is the implicit target); population sessions always
+        # set an explicit target so touch contact/soothing is actor-specific.
+        self.touch_target_creature: Optional[CreatureState] = None
         self.pointed_entity_id: Optional[str] = None
         self.held_entity_id: Optional[str] = None
         self.caretaker_gesture: CaretakerGesture = CaretakerGesture.NONE
@@ -309,6 +314,7 @@ class TerrariumHabitat(ToyWorld):
         self.mote_velocity = Vec2D(0.25, 0.18)
         self.working_state = WorkingInteractionState()
         self.is_caretaker_touching = False
+        self.touch_target_creature = None
         self.pointed_entity_id = None
         self.held_entity_id = None
         self.caretaker_gesture = CaretakerGesture.NONE
@@ -655,6 +661,7 @@ class TerrariumHabitat(ToyWorld):
                 )
         self.held_entity_id = None
         self.is_caretaker_touching = False
+        self.touch_target_creature = None
         self.pointed_entity_id = None
         self.caretaker_gesture = CaretakerGesture.NONE
 
@@ -696,11 +703,19 @@ class TerrariumHabitat(ToyWorld):
                     is_inspectable=entity.affordances.is_inspectable,
                 ))
 
-        # Compute structured caretaker percept
+        # Compute structured caretaker percept. Touch contact is honest and
+        # actor-specific: only the creature the caretaker actually targets
+        # (and that is within touch range) perceives contact. Pointer and
+        # held-entity perception remain shared and truthful for everyone.
         c_dist = creature.position.distance_to(self.caretaker_pos)
         rel_x = self.caretaker_pos.x - creature.position.x
         rel_y = self.caretaker_pos.y - creature.position.y
-        touch_contact = 1.0 if (self.is_caretaker_touching and c_dist <= 1.5) else 0.0
+        touch_visible = (
+            self.is_caretaker_touching
+            and c_dist <= 1.5
+            and (self.touch_target_creature is None or self.touch_target_creature is creature)
+        )
+        touch_contact = 1.0 if touch_visible else 0.0
 
         caretaker_percept = CaretakerPercept(
             present=True,
@@ -1113,11 +1128,13 @@ class TerrariumHabitat(ToyWorld):
             self.mote_velocity = Vec2D(vx, vy)
             mote.position = Vec2D(new_x, new_y)
 
-    def get_current_motor_route(self) -> List[str]:
+    def get_current_motor_route(self, creature: Optional[CreatureState] = None) -> List[str]:
         """Return list of surface IDs in active navigation route for telemetry."""
-        if not hasattr(self, "current_waypoints") or not self.current_waypoints:
+        waypoints = self.current_waypoints if creature is None else creature.current_waypoints
+        idx = self.current_waypoint_idx if creature is None else creature.current_waypoint_idx
+        if not waypoints:
             return []
-        return [surf_id for surf_id, _ in self.current_waypoints[self.current_waypoint_idx:]]
+        return [surf_id for surf_id, _ in waypoints[idx:]]
 
     def count_novel_stimuli(self, creature: Optional[CreatureState] = None) -> int:
         """Count newly perceived entities within sensory range (event-based novelty)."""

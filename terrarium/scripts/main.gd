@@ -9,10 +9,15 @@ extends Node
 @onready var memory_viewer = $MemoryViewer
 @onready var learning_plane_panel = $LearningPlanePanel
 
+var _creature_selector: Control = null
+var _selected_mochling_id: String = ""
+var _last_received_world_state: Dictionary = {}
+var _last_inspected_id: String = ""
 var _next_player_seq: int = 1
 
 
 func _ready() -> void:
+	_setup_creature_selector()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
 	network_client.disconnected.connect(_on_network_disconnected)
@@ -60,10 +65,41 @@ func _send_command(cmd: Dictionary) -> void:
 		cmd["player_seq"] = seq
 		_sync_view_seq()
 
+	if str(cmd.get("command", "")) in ["say", "touch", "touch_mochling", "release_touch"]:
+		if not cmd.has("mochling_id") and not _selected_mochling_id.is_empty():
+			cmd["mochling_id"] = _selected_mochling_id
+
 	if str(cmd.get("command", "")) == "say":
 		if ui_controller and ui_controller.has_method("notify_say_sent"):
 			ui_controller.notify_say_sent(seq, str(cmd.get("text", "")))
 	network_client.send_command(cmd)
+
+
+func _setup_creature_selector() -> void:
+	if ui_controller:
+		var hbox = ui_controller.get_node_or_null("TopBar/HBox")
+		if hbox:
+			var selector_script = load("res://scripts/creature_selector.gd")
+			if selector_script:
+				_creature_selector = selector_script.new()
+				_creature_selector.name = "CreatureSelector"
+				# Place before StatusLabel so it occupies free top toolbar space
+				var status_lbl = hbox.get_node_or_null("StatusLabel")
+				if status_lbl:
+					hbox.add_child(_creature_selector)
+					hbox.move_child(_creature_selector, status_lbl.get_index())
+				else:
+					hbox.add_child(_creature_selector)
+				_creature_selector.creature_selected.connect(_on_creature_selected)
+
+
+func _on_creature_selected(mochling_id: String) -> void:
+	_selected_mochling_id = mochling_id
+	if terrarium_view and terrarium_view.has_method("set_selected_mochling_id"):
+		terrarium_view.set_selected_mochling_id(mochling_id)
+	# Immediately refresh inspector panels without waiting for next network snapshot
+	if not _last_received_world_state.is_empty():
+		_refresh_inspector_projections(_last_received_world_state)
 
 
 func _on_network_connected() -> void:
@@ -78,20 +114,116 @@ func _on_network_disconnected() -> void:
 
 
 func _on_world_state_updated(state: Dictionary) -> void:
+	_last_received_world_state = state.duplicate(true)
 	var state_seq := int(state.get("last_applied_player_seq", 0))
 	if state_seq >= _next_player_seq:
 		_next_player_seq = state_seq + 1
+
+	# Update selector if protocol 1.5 mochlings array is present
+	if state.has("mochlings"):
+		var raw_list = state.get("mochlings")
+		if raw_list is Array:
+			if _creature_selector:
+				_creature_selector.update_creatures(raw_list, _selected_mochling_id)
+				_selected_mochling_id = _creature_selector.get_selected_id()
+			elif not raw_list.is_empty():
+				var found_match := false
+				for item in raw_list:
+					if item is Dictionary and str(item.get("id", "")) == _selected_mochling_id:
+						found_match = true
+						break
+				if not found_match:
+					_selected_mochling_id = str(raw_list[0].get("id", ""))
+			else:
+				_selected_mochling_id = ""
+	else:
+		_selected_mochling_id = ""
+		if _creature_selector:
+			_creature_selector.update_creatures([])
+
+	if terrarium_view and terrarium_view.has_method("set_selected_mochling_id"):
+		terrarium_view.set_selected_mochling_id(_selected_mochling_id)
+
 	terrarium_view.update_world_state(state)
 	_sync_view_seq()
-	ui_controller.update_from_state(state)
-	if debug_overlay:
-		debug_overlay.update_telemetry(state)
-	if memory_viewer:
-		memory_viewer.update_memories(state)
-	if learning_plane_panel:
-		learning_plane_panel.update_learning_plane(state)
+	_refresh_inspector_projections(state)
 	# Panels can also be toggled by F1/F2 inside the panel nodes, so state is re-read each push.
 	_sync_mode_buttons()
+
+
+func _refresh_inspector_projections(state: Dictionary) -> void:
+	var projected_state := _build_projected_state(state, _selected_mochling_id)
+	if _last_inspected_id != _selected_mochling_id:
+		_last_inspected_id = _selected_mochling_id
+		ui_controller.reset_speech_pending()
+		ui_controller.lbl_dialogue_history.text = ""
+	ui_controller.update_from_state(projected_state)
+	if debug_overlay:
+		debug_overlay.update_telemetry(projected_state)
+	if memory_viewer:
+		memory_viewer.update_memories(projected_state)
+	if learning_plane_panel:
+		learning_plane_panel.update_learning_plane(projected_state)
+
+
+func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
+	var proj: Dictionary = state.duplicate(true)
+	if not state.has("mochlings"):
+		# Legacy 1.4 snapshot: preserve existing single primary data verbatim
+		return proj
+
+	var raw_list = state.get("mochlings")
+	if not (raw_list is Array) or raw_list.is_empty():
+		# Empty array: clear all actor inspector data (no primary-data leak!)
+		proj["mochling"] = {}
+		proj["debug_telemetry"] = {}
+		proj["recent_engrams"] = []
+		proj["learning_plane"] = {}
+		proj["inspected_actor"] = {}
+		proj["player"]["last_utterance"] = null
+		return proj
+
+	# Find envelope matching target_id, fallback to first
+	var matched_env: Dictionary = {}
+	for item in raw_list:
+		if item is Dictionary and str(item.get("id", "")) == target_id:
+			matched_env = item
+			break
+	if matched_env.is_empty() and not raw_list.is_empty():
+		matched_env = raw_list[0]
+
+	if matched_env.is_empty():
+		proj["mochling"] = {}
+		proj["debug_telemetry"] = {}
+		proj["recent_engrams"] = []
+		proj["learning_plane"] = {}
+		proj["inspected_actor"] = {}
+		proj["player"]["last_utterance"] = null
+		return proj
+
+	# Project selected actor envelope fields
+	var actor_id: String = str(matched_env.get("id", target_id))
+	var actor_name: String = str(matched_env.get("name", actor_id))
+	proj["inspected_actor"] = {"id": actor_id, "name": actor_name}
+
+	var m_state: Dictionary = matched_env.get("state", {}).duplicate(true)
+	proj["mochling"] = m_state
+
+	# Debug telemetry with visible actor identity
+	var raw_debug = matched_env.get("debug_telemetry")
+	var dbg: Dictionary = raw_debug.duplicate(true) if raw_debug is Dictionary else {}
+	proj["debug_telemetry"] = dbg
+	proj["player"]["last_utterance"] = dbg.get("last_caretaker_utterance")
+
+	# Recent engrams
+	proj["recent_engrams"] = matched_env.get("recent_engrams", []).duplicate(true)
+
+	# Learning plane with actor identity in note / header
+	var raw_plane = matched_env.get("learning_plane")
+	var lp: Dictionary = raw_plane.duplicate(true) if raw_plane is Dictionary else {}
+	proj["learning_plane"] = lp
+
+	return proj
 
 
 func _on_player_ack_received(ack: Dictionary) -> void:
