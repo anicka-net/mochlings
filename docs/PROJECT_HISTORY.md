@@ -515,6 +515,42 @@ checks, not new behavioral/scientific results. Multi-actor cognition, once-per-w
 stepping, actor transport/persistence, genetics/birth and family capture remain
 open gates. See the live repository handoff for commits and active worktrees.
 
+## Shared-world backend — 22 October 2026
+
+The [shared-world checkpoint](DEMO-SHARED-WORLD-20261022.md) adds explicit
+cognition ownership and a headless population of actual frozen controllers.
+GLM-5.3/Mistral through Vibe implemented the cognition container and compatible
+session accessors ($2.297022 CLI estimate). Codex implemented actor-bound habitat
+operations, once-per-world physics/time, common pre-action observations, rotating
+commit priority, independent experience/consolidation and seven-part actor audits.
+No research fitting, weights update or new protected-bank scoring ran.
+
+Checks match 192 physical baseline snapshots and eight complete decision/save
+snapshots with dialogue. Real single-actor population replay matches legacy
+session actions/bodies/working state/memories; two real two-actor populations
+replay identically. Scripted conflict tests consume the last item once and
+rotate the winner. A reproduced per-actor reset bug reseeded ambient Torch RNG;
+CPU RNG forking fixes it while legacy world reset explicitly seeds as before.
+The full-suite check also found a constructor-bypassing dialogue fixture; it
+now initializes the cognition owner and keeps the original word-history check.
+Final local CPU/Godot verification passed 575 tests with four expected failures.
+
+A real 12-step preview yields 24 actor audit records. At tick 3, the second
+creature's EAT-rock proposal is rejected to WAIT and written to its memory;
+tick 4 retrieval includes that engram. This records computation/outcomes, not a
+complete causal explanation or evidence of subjective experience. The CLI can
+emit complete numeric records; the game client remains single-creature.
+
+Sequential 40-step local capacity measurements with two Torch/MKL threads show
+p95 brain decisions around 24 ms, per-actor throughput 39.42/19.68/13.24 Hz for
+1/2/3 founders, and peak RSS 985/1129/1242 MiB. They exclude loading time, disk
+logging and the Godot client, and do not certify the target laptop/UI gate.
+The unattended default flat layout still lets the primary reach zero energy,
+including in the one-creature baseline; do not blame that basic feeding problem
+solely on population scheduling or call the capacity run a playability success.
+Next are multi-actor IPC/client/save integration, mutual perception and an actual
+feeding/play loop, then genetics/birth and the family screenshot.
+
 ## 8. Keeping this history useful
 
 Add an entry when an attempt reaches an informative result or stops at a declared

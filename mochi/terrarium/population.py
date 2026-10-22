@@ -1,0 +1,313 @@
+"""Headless shared-world cognition; IPC and population saves are a later slice.
+
+The population exclusively drives its habitat. All proposals use pre-action
+observations; commit priority rotates by world tick. Controllers never mutate
+body state, and shared time/ecology advance once, regardless of actor count.
+"""
+from __future__ import annotations
+
+import copy
+from dataclasses import asdict, dataclass
+import math
+from pathlib import Path
+import time
+from typing import Any
+
+import torch
+
+from mochi.actions.schema import Action
+from mochi.brain.causal import MochiCausalBrain
+from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
+from mochi.core.geometry import Vec2D
+from mochi.core.physiology import BodyState
+from mochi.memory.bank import EngramMemoryBank
+from mochi.memory.experience import process_experience
+from mochi.perception.working_state import update_working_state
+from mochi.terrarium.appearance import MochlingAppearance
+from mochi.terrarium.cognition import CognitionState
+from mochi.terrarium.creature import CreatureState
+from mochi.terrarium.habitat import TerrariumHabitat
+from mochi.terrarium.protocol import decode_perceptual_features
+
+
+@dataclass(frozen=True)
+class CreatureActor:
+    id: str
+    name: str
+    state: CreatureState
+    cognition: CognitionState
+
+    def __post_init__(self):
+        if not isinstance(self.id, str) or not self.id.strip() or self.id.strip() != self.id:
+            raise ValueError('Actor IDs must be nonempty strings without surrounding spaces')
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise ValueError('Actor names must be nonempty strings')
+
+
+class SharedWorldRuntime:
+    """Synchronous CPU-first population with real, independently owned controllers.
+
+    This does not implement multi-actor IPC/save commands. The one-creature
+    TerrariumSession remains the normal game entry point until those are ready.
+    """
+
+    def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor]):
+        if not actors or len(actors) > 3:
+            raise ValueError('The demo population requires one to three actors')
+        if len({a.id for a in actors}) != len(actors) or any(not a.id for a in actors):
+            raise ValueError('Actor IDs must be nonempty and unique')
+        # Aliasing any of these would cross physiology, memories, or RNG streams.
+        for objects in ([a.state for a in actors], [a.cognition for a in actors],
+                        [a.cognition.brain for a in actors],
+                        [a.cognition.memory_bank for a in actors],
+                        [a.cognition.brain.context for a in actors],
+                        [a.cognition.brain.action_selector for a in actors],
+                        [a.cognition.brain.action_selector.rng for a in actors],
+                        [a.state.physiology for a in actors],
+                        [a.cognition.appearance for a in actors]):
+            if len({id(obj) for obj in objects}) != len(objects):
+                raise ValueError('Actors must have independent physical and cognitive state')
+        for actor in actors:
+            if actor.cognition.brain.memory_bank is not actor.cognition.memory_bank:
+                raise ValueError('Actor brain must be attached to its own memory bank')
+        intervals = {a.cognition.cognition_interval for a in actors}
+        if len(intervals) != 1 or not all(math.isfinite(x) and x > 0 for x in intervals):
+            raise ValueError('This synchronous slice requires a common positive cadence')
+        if any(a.cognition.time_since_last_cognition != 0 for a in actors):
+            raise ValueError('This synchronous slice starts at a decision boundary')
+        if actors[0].state is not habitat.primary_creature:
+            raise ValueError('The first actor must own the legacy primary creature')
+        self.habitat = habitat
+        self.actors = tuple(actors)
+        self.interval = actors[0].cognition.cognition_interval
+
+    def step(self) -> dict[str, dict[str, Any]]:
+        """Advance one decision interval and return seven-part actor audit records."""
+        world = self.habitat
+        # Same fixed microstep ordering as the legacy session: physics, then cognition.
+        remaining = self.interval
+        while remaining > 1e-12:
+            dt = min(.05, remaining)
+            world.step_creatures_physics(dt, [a.state for a in self.actors])
+            remaining -= dt
+        observations = {a.id: world.get_observation(creature=a.state) for a in self.actors}
+        world_before = {
+            'tick': world.tick, 'sim_clock': world.sim_clock,
+            'seed': world.seed, 'world_rng_state': world.rng.getstate(),
+            'configuration': {k: getattr(world, k) for k in (
+                'profile', 'width', 'height', 'view_distance', 'reach_distance',
+                'move_speed', 'walk_speed', 'dt', 'contact_distance', 'day_length', 'nest_radius')},
+            'nest_pos': asdict(world.nest_pos), 'mote_velocity': asdict(world.mote_velocity),
+            'replenishment_queue': copy.deepcopy(world.replenishment_queue),
+            'replenishment_counter': world.replenishment_counter,
+            'caretaker': {'position': asdict(world.caretaker_pos),
+                          'is_touching': world.is_caretaker_touching,
+                          'gesture': world.caretaker_gesture,
+                          'pointed_entity_id': world.pointed_entity_id,
+                          'held_entity_id': world.held_entity_id,
+                          'last_applied_player_seq': world.last_applied_player_seq},
+            'entities': {eid: asdict(entity) for eid, entity in world.entities.items()},
+            'actors': {a.id: {**asdict(a.state),
+                             'physiology': dict(vars(a.state.physiology)),
+                             'seen_entity_ids': sorted(a.state.seen_entity_ids),
+                             'inspected_entity_ids': sorted(a.state.inspected_entity_ids)}
+                       for a in self.actors},
+        }
+        proposals, inputs, telemetry, memories = {}, {}, {}, {}
+        for actor in self.actors:
+            brain, observation = actor.cognition.brain, observations[actor.id]
+            inputs[actor.id] = {
+                'controller': type(brain).__name__,
+                'checkpoint_identity': getattr(brain, 'checkpoint_identity', None),
+                'context_tokens': list(brain.context.token_ids),
+                'selector_rng_before': brain.action_selector.rng.getstate(),
+            }
+            if hasattr(brain, 'encoder'):
+                batch = brain.encoder.encode([observation])
+                inputs[actor.id]['encoded_sensory_batch'] = {
+                    k: v.detach().cpu().tolist() if isinstance(v, torch.Tensor) else v
+                    for k, v in vars(batch).items()}
+            started = time.perf_counter()
+            proposals[actor.id] = brain.decide(observation)
+            actor.cognition.last_decision_latency_ms = (time.perf_counter() - started) * 1000
+            if not isinstance(proposals[actor.id], Action):
+                raise TypeError('Controllers must propose typed Actions')
+            telemetry[actor.id] = copy.deepcopy(brain.get_last_selection_telemetry() or {})
+            memories[actor.id] = copy.deepcopy(brain.get_last_memory_state() or {})
+            inputs[actor.id]['memory_state'] = memories[actor.id]
+            retrieved_ids = {m['id'] for m in memories[actor.id].get('engrams_retrieved', [])}
+            inputs[actor.id]['memories_retrieved'] = copy.deepcopy([
+                e.to_dict() for e in actor.cognition.memory_bank.engrams if e.id in retrieved_ids])
+            inputs[actor.id]['selection_telemetry'] = telemetry[actor.id]
+        # No action has been committed while any other controller was deciding.
+        offset = world.tick % len(self.actors)
+        order = self.actors[offset:] + self.actors[:offset]
+        results = {a.id: world.apply_cognitive_action(proposals[a.id], creature=a.state)
+                   for a in order}
+        for actor in self.actors:
+            state = actor.state
+            outcome, deltas = results[actor.id]
+            state.body_state, physiology = state.physiology.step(
+                current=state.body_state, action_verb=outcome.executed_action.verb.value,
+                nutrition_gained=outcome.nutrition_gained,
+                novel_stimuli_count=world.count_novel_stimuli(state),
+                in_nest=world.is_in_nest(state))
+            deltas.update(physiology)
+        world.sim_clock += self.interval
+        world.tick += 1
+        audits = {}
+        for actor in self.actors:
+            state, cognition = actor.state, actor.cognition
+            action, before = proposals[actor.id], observations[actor.id]
+            outcome, deltas = results[actor.id]
+            pending = state.sleep_consolidation_due
+            world.apply_circadian_rest(outcome.executed_action.verb.value, deltas,
+                                      world.sim_clock, creature=state)
+            if pending or state.sleep_consolidation_due:
+                state.sleep_consolidation_due = False
+                cognition.sleep_consolidation_count += 1
+                cognition.last_sleep_consolidation_audit = cognition.memory_bank.sleep_consolidate()
+                cognition.consolidation_events.append({
+                    'tick': world.tick, 'sim_time': round(world.sim_clock, 2),
+                    'consolidation_index': cognition.sleep_consolidation_count,
+                    **(cognition.last_sleep_consolidation_audit or {})})
+                del cognition.consolidation_events[:-8]
+            after = world.get_observation(outcome.executed_action.target_id, creature=state)
+            target_id = action.target_id or outcome.executed_action.target_id
+            target = next((e for e in before.perceived_entities if e.id == target_id), None)
+            state.working_state = update_working_state(
+                current=state.working_state, proposed_action=action,
+                executed_action=outcome.executed_action, outcome_status=outcome.status,
+                target_entity=target,
+                is_at_contact=any(e.distance <= world.contact_distance for e in after.perceived_entities))
+            if world.is_caretaker_touching and state.position.distance_to(world.caretaker_pos) <= 1.5:
+                state.body_state = BodyState(
+                    energy=state.body_state.energy, hunger=state.body_state.hunger,
+                    fatigue=max(0, state.body_state.fatigue - .01),
+                    curiosity=min(1, state.body_state.curiosity + .02))
+                deltas['delta_curiosity'] = deltas.get('delta_curiosity', 0) + .02
+                deltas['delta_fatigue'] = deltas.get('delta_fatigue', 0) - .01
+            engram, salience, wrote, _ = process_experience(
+                before, action, outcome.executed_action, outcome, deltas,
+                state.body_state, cognition.memory_bank, tick=world.tick - 1)
+            cognition.action_event_seq += 1
+            if wrote and engram:
+                cognition.latest_written_engram_id = engram.id
+                out = engram.content.outcome_delta
+                cognition.last_engram_write = {
+                    'tick': world.tick, 'id': engram.id,
+                    'cue': decode_perceptual_features(engram.content.perceptual_features),
+                    'action_verb': engram.content.action_verb, 'target_id': engram.content.target_id,
+                    'outcome_status': out.get('status', ''),
+                    'delta_hunger': round(out.get('delta_hunger', 0), 3),
+                    'delta_energy': round(out.get('delta_energy', 0), 3),
+                    'reward': round(out.get('reward', 0), 2), 'salience': round(salience, 3)}
+            selected = telemetry[actor.id]
+            cognition.decision_history.append({
+                'tick': world.tick, 'selected_verb': action.verb.value, 'target_id': action.target_id,
+                'action_status': outcome.status.value,
+                'raw_verb_probs': {k: round(v, 4) for k, v in selected.get('raw_verb_probs', {}).items()},
+                'post_mask_verb_probs': {k: round(v, 4) for k, v in selected.get('post_mask_verb_probs', {}).items()},
+                'exploration_fired': bool(selected.get('exploration_fired', False)),
+                'retrieved_memories': [
+                    {'id': m.get('id'), 'similarity': round(float(m.get('similarity', 0)), 3)}
+                    for m in memories[actor.id].get('engrams_retrieved', [])],
+                'memory_written': engram.id if wrote and engram else None})
+            del cognition.decision_history[:-32]
+            audits[actor.id] = {
+                'mochling_id': actor.id, 'timeline_epoch': 1, 'tick': world.tick,
+                'world_state': copy.deepcopy(world_before),
+                'observation': before.to_dict(), 'body_state': before.body_state.to_dict(),
+                'model_inputs': inputs[actor.id], 'proposed_action': action.to_dict(),
+                'executed_action': {**outcome.executed_action.to_dict(), 'status': outcome.status.value},
+                'outcome': {**outcome.to_dict(), 'deltas': dict(deltas),
+                            'body_state_after': state.body_state.to_dict(),
+                            'memory_written': engram.id if wrote and engram else None},
+            }
+        return audits
+
+
+def create_founders(*, seed: int = 42, count: int = 2,
+                    checkpoint_path: str | Path | None = None,
+                    profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG) -> SharedWorldRuntime:
+    """Load actual controllers on CPU, with no bridge download or untrained fallback."""
+    if count not in (1, 2, 3):
+        raise ValueError('Founder count must be one to three')
+    checkpoint = (resolve_checkpoint(explicit_path=checkpoint_path, allow_download=False)
+                  if checkpoint_path is not None else
+                  resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False))
+    if not checkpoint.exists():
+        raise FileNotFoundError(checkpoint)
+    world = TerrariumHabitat(seed=seed, profile=profile)
+    actors = []
+    for i in range(count):
+        actor_seed = seed if i == 0 else seed + i * 1009
+        # Construction must not re-seed another actor's ambient Torch stream.
+        with torch.random.fork_rng(devices=[]):
+            brain = MochiCausalBrain(device='cpu', seed=actor_seed)
+            brain.load_bridge_checkpoint(checkpoint)
+        bank = EngramMemoryBank(capacity=50)
+        brain.attach_memory_bank(bank)
+        state = world.primary_creature if i == 0 else CreatureState(
+            position=Vec2D(world.creature_pos.x + i * 2, world.creature_pos.y))
+        if i and world.topology is not None:
+            state.position = world.topology.settle_position(state.position)
+        cognition = CognitionState(brain, bank, MochlingAppearance(pattern_seed=actor_seed))
+        actors.append(CreatureActor(f'mochi-{i + 1}', f'Mochling {i + 1}', state, cognition))
+    return SharedWorldRuntime(world, actors)
+
+
+def main() -> None:
+    """Run a reproducible local preview; this is not a multi-creature game launcher."""
+    import argparse
+    import json
+    import platform
+    import statistics
+    import sys
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--actors', type=int, choices=(1, 2, 3), default=2)
+    parser.add_argument('--steps', type=int, default=30)
+    parser.add_argument('--checkpoint', type=Path)
+    parser.add_argument('--profile', choices=TerrariumHabitat.KNOWN_PROFILES, default='flat_debug')
+    parser.add_argument('--audit-path', type=Path, help='Optional seven-part JSONL actor decision records')
+    args = parser.parse_args()
+    if not 1 <= args.steps <= 10000:
+        parser.error('--steps must be between 1 and 10000')
+    population = create_founders(seed=args.seed, count=args.actors,
+                                 checkpoint_path=args.checkpoint, profile=args.profile)
+    timings = []
+    output = args.audit_path.open('w') if args.audit_path else None
+    started = time.perf_counter()
+    try:
+        for _ in range(args.steps):
+            records = population.step()
+            timings.extend(a.cognition.last_decision_latency_ms for a in population.actors)
+            if output:
+                for record in records.values():
+                    output.write(json.dumps(record, sort_keys=True) + '\n')
+    finally:
+        if output:
+            output.close()
+    elapsed = time.perf_counter() - started
+    rss = None
+    if sys.platform.startswith('linux'):
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    print(json.dumps({
+        'seed': args.seed, 'profile': args.profile,
+        'tick': population.habitat.tick, 'sim_clock': population.habitat.sim_clock,
+        'wall_seconds': elapsed, 'decisions_per_second_per_actor': args.steps / elapsed,
+        'decision_p95_ms': statistics.quantiles(timings, n=20, method='inclusive')[18]
+                           if len(timings) > 1 else timings[0],
+        'peak_rss_mib': rss, 'machine': platform.machine(),
+        'actors': [{'id': a.id, 'position': asdict(a.state.position),
+                    'body': a.state.body_state.to_dict(), 'memory_count': len(a.cognition.memory_bank),
+                    'decision_count': a.cognition.action_event_seq} for a in population.actors],
+        'limitations': 'Headless shared-world preview; multi-actor IPC, saves, mutual perception and breeding pending.'
+    }, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()
