@@ -580,6 +580,8 @@ negative control fails without clipping and passes with it. Twenty-five actual
 TCP frames and a fresh four-decision capture verify the runtime; the guide
 includes the corrected engineering screenshot. Final complete local CPU/Godot
 suite: **597 passed, four pre-existing expected failures in128.84seconds**.
+A portability follow-up made both Python contract checks require the committed
+fixture; the two affected checks passed in4.20seconds.
 A first full run had596 passes and the expected failures plus a test-import
 integration error; that was corrected. The TCP timeout was a test waiting for a
 command field absent from pause ACKs, rather than a backend routing failure.
