@@ -1,5 +1,9 @@
 # Vibe / agy readiness — 21 October 2026
 
+Follow-up: [22 October shared-world checkpoint](DEMO-SHARED-WORLD-20261022.md)
+records completed cognition ownership, real headless multi-actor stepping and
+current remaining gates. The entries below retain the first checkpoint history.
+
 Anna authorized testing both harnesses, then starting the talk-demo implementation
 if they work. Agent-side automatic tool approval is allowed for the delegated
 work. Host approval and provider-spending boundaries still apply.

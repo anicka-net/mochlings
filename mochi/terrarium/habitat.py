@@ -675,14 +675,31 @@ class TerrariumHabitat(ToyWorld):
         if pointed_entity_id is not None or pointed_entity_id == "":
             self.point_at(pointed_entity_id, seq=seq)
 
-    def get_observation(self, attended_target_id: Optional[str] = None) -> Observation:
+    def get_observation(
+        self, attended_target_id: Optional[str] = None, *, creature: Optional[CreatureState] = None
+    ) -> Observation:
         """Construct grounded sensory observation within perceptual limits, including caretaker percept."""
-        raw_obs = super().get_observation(attended_target_id=attended_target_id)
+        creature = creature if creature is not None else self.primary_creature
+        # Retain legacy simulator audit fields; SensoryEncoder still excludes
+        # semantic types and affordance truth from learned model inputs.
+        perceived = []
+        for entity in self.entities.values():
+            distance = creature.position.distance_to(entity.position)
+            if distance <= self.view_distance:
+                perceived.append(PerceivedEntity(
+                    id=entity.id, shape=entity.shape, color=entity.color,
+                    entity_type=entity.entity_type,
+                    rel_x=entity.position.x - creature.position.x,
+                    rel_y=entity.position.y - creature.position.y,
+                    distance=distance, is_edible=entity.affordances.is_edible,
+                    is_movable=entity.affordances.is_movable,
+                    is_inspectable=entity.affordances.is_inspectable,
+                ))
 
         # Compute structured caretaker percept
-        c_dist = self.creature_pos.distance_to(self.caretaker_pos)
-        rel_x = self.caretaker_pos.x - self.creature_pos.x
-        rel_y = self.caretaker_pos.y - self.creature_pos.y
+        c_dist = creature.position.distance_to(self.caretaker_pos)
+        rel_x = self.caretaker_pos.x - creature.position.x
+        rel_y = self.caretaker_pos.y - creature.position.y
         touch_contact = 1.0 if (self.is_caretaker_touching and c_dist <= 1.5) else 0.0
 
         caretaker_percept = CaretakerPercept(
@@ -698,11 +715,11 @@ class TerrariumHabitat(ToyWorld):
         )
 
         return Observation(
-            body_state=raw_obs.body_state,
-            perceived_entities=raw_obs.perceived_entities,
-            attended_target_id=raw_obs.attended_target_id,
-            tick=raw_obs.tick,
-            working_state=self.working_state,
+            body_state=creature.body_state,
+            perceived_entities=perceived,
+            attended_target_id=attended_target_id,
+            tick=self.tick,
+            working_state=creature.working_state,
             caretaker=caretaker_percept,
         )
 
@@ -741,7 +758,7 @@ class TerrariumHabitat(ToyWorld):
         )
 
     def apply_cognitive_action(
-        self, proposed_action: Action
+        self, proposed_action: Action, *, creature: Optional[CreatureState] = None
     ) -> Tuple[ActionOutcome, Dict[str, float]]:
         """Validate and dispatch a cognitive decision to physical state/motor targets.
         
@@ -753,9 +770,10 @@ class TerrariumHabitat(ToyWorld):
           - EAT: if at contact/reach distance, consumes food, queues replenishment, stops motion
           - WAIT: halts motion
         """
+        creature = creature if creature is not None else self.primary_creature
         executed_action, status, reason = ActionValidator.validate_and_clamp(
             proposed=proposed_action,
-            creature_pos=self.creature_pos,
+            creature_pos=creature.position,
             entities=self.entities,
             reach_distance=self.reach_distance,
             view_distance=self.view_distance,
@@ -768,53 +786,53 @@ class TerrariumHabitat(ToyWorld):
         if executed_action.verb == ActionVerb.APPROACH and executed_action.target_id:
             if executed_action.target_id in self.entities:
                 target = self.entities[executed_action.target_id]
-                self.motor_mode = "walking"
-                self.motor_target_id = executed_action.target_id
+                creature.motor_mode = "walking"
+                creature.motor_target_id = executed_action.target_id
                 if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
-                    self.current_waypoints = self.topology.find_path(self.creature_pos, target.position)
-                    self.current_waypoint_idx = 0
-                    if self.current_waypoints:
-                        next_pos = self.current_waypoints[0][1]
-                        self.creature_heading = self.creature_pos.angle_to(next_pos)
+                    creature.current_waypoints = self.topology.find_path(creature.position, target.position)
+                    creature.current_waypoint_idx = 0
+                    if creature.current_waypoints:
+                        next_pos = creature.current_waypoints[0][1]
+                        creature.heading = creature.position.angle_to(next_pos)
                     else:
-                        self.motor_mode = "stopped"
-                        self.motor_target_id = None
-                        self.motor_velocity = Vec2D(0.0, 0.0)
+                        creature.motor_mode = "stopped"
+                        creature.motor_target_id = None
+                        creature.motor_velocity = Vec2D(0.0, 0.0)
                 else:
-                    self.creature_heading = self.creature_pos.angle_to(target.position)
+                    creature.heading = creature.position.angle_to(target.position)
             else:
-                self.motor_mode = "stopped"
-                self.motor_target_id = None
-                self.motor_velocity = Vec2D(0.0, 0.0)
-                self.current_waypoints = []
+                creature.motor_mode = "stopped"
+                creature.motor_target_id = None
+                creature.motor_velocity = Vec2D(0.0, 0.0)
+                creature.current_waypoints = []
 
         elif executed_action.verb == ActionVerb.RETREAT and executed_action.target_id:
             if executed_action.target_id in self.entities:
-                self.motor_mode = "retreating"
-                self.motor_target_id = executed_action.target_id
-                self.current_waypoints = []
+                creature.motor_mode = "retreating"
+                creature.motor_target_id = executed_action.target_id
+                creature.current_waypoints = []
             else:
-                self.motor_mode = "stopped"
-                self.motor_target_id = None
-                self.motor_velocity = Vec2D(0.0, 0.0)
-                self.current_waypoints = []
+                creature.motor_mode = "stopped"
+                creature.motor_target_id = None
+                creature.motor_velocity = Vec2D(0.0, 0.0)
+                creature.current_waypoints = []
 
         elif executed_action.verb == ActionVerb.LOOK and executed_action.target_id:
-            self.motor_mode = "stopped"
-            self.motor_target_id = None
-            self.motor_velocity = Vec2D(0.0, 0.0)
-            self.current_waypoints = []
+            creature.motor_mode = "stopped"
+            creature.motor_target_id = None
+            creature.motor_velocity = Vec2D(0.0, 0.0)
+            creature.current_waypoints = []
             if executed_action.target_id in self.entities:
                 target = self.entities[executed_action.target_id]
-                self.creature_heading = self.creature_pos.angle_to(target.position)
-                self.inspected_entity_ids.add(executed_action.target_id)
+                creature.heading = creature.position.angle_to(target.position)
+                creature.inspected_entity_ids.add(executed_action.target_id)
                 reward += 0.05
 
         elif executed_action.verb == ActionVerb.EAT and executed_action.target_id:
-            self.motor_mode = "stopped"
-            self.motor_target_id = None
-            self.motor_velocity = Vec2D(0.0, 0.0)
-            self.current_waypoints = []
+            creature.motor_mode = "stopped"
+            creature.motor_target_id = None
+            creature.motor_velocity = Vec2D(0.0, 0.0)
+            creature.current_waypoints = []
             if executed_action.target_id in self.entities:
                 target = self.entities[executed_action.target_id]
                 nutrition_gained = target.affordances.nutrition
@@ -823,13 +841,13 @@ class TerrariumHabitat(ToyWorld):
                 del self.entities[executed_action.target_id]
 
         elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
-            self.motor_mode = "stopped"
-            self.motor_target_id = None
-            self.motor_velocity = Vec2D(0.0, 0.0)
-            self.current_waypoints = []
+            creature.motor_mode = "stopped"
+            creature.motor_target_id = None
+            creature.motor_velocity = Vec2D(0.0, 0.0)
+            creature.current_waypoints = []
             if executed_action.target_id in self.entities:
                 target = self.entities[executed_action.target_id]
-                disp = target.position - self.creature_pos
+                disp = target.position - creature.position
                 push_dir = disp.normalized() if disp.norm() > 1e-6 else Vec2D(1.0, 0.0)
                 # Readable physical differences (Section 11)
                 if self.profile == self.PROFILE_LAYERED_HABITAT:
@@ -853,10 +871,10 @@ class TerrariumHabitat(ToyWorld):
                 reward += 0.15
 
         else:  # WAIT or unhandled
-            self.motor_mode = "stopped"
-            self.motor_target_id = None
-            self.motor_velocity = Vec2D(0.0, 0.0)
-            self.current_waypoints = []
+            creature.motor_mode = "stopped"
+            creature.motor_target_id = None
+            creature.motor_velocity = Vec2D(0.0, 0.0)
+            creature.current_waypoints = []
 
         outcome = ActionOutcome(
             proposed_action=proposed_action,
@@ -870,7 +888,25 @@ class TerrariumHabitat(ToyWorld):
         return outcome, {"reward": reward, "nutrition_gained": nutrition_gained, "displacement": displacement}
 
     def step_physics(self, dt: float) -> None:
-        """Integrate continuous physical motion and replenishment timers over dt."""
+        """Advance the legacy primary creature and shared ecology once."""
+        self.step_creatures_physics(dt, [self.primary_creature])
+
+    def step_creatures_physics(self, dt: float, creatures: List[CreatureState]) -> None:
+        """Advance each supplied body once, and shared ecology once.
+
+        No primary/current-creature rebinding occurs. Clock/physiology cadence
+        is owned by the caller, as in the legacy step_physics path.
+        """
+        if not math.isfinite(dt) or dt < 0.0:
+            raise ValueError("Physics duration must be finite and nonnegative")
+        if len({id(creature) for creature in creatures}) != len(creatures):
+            raise ValueError("A creature cannot be advanced twice in one physics step")
+        self._step_replenishment(dt)
+        for creature in creatures:
+            self._step_creature_motor(creature, dt)
+        self._step_mote(dt)
+
+    def _step_replenishment(self, dt: float) -> None:
         # 1. Update replenishment timers
         for item in list(self.replenishment_queue):
             item["time_left"] -= dt
@@ -879,117 +915,118 @@ class TerrariumHabitat(ToyWorld):
                 if len(self.entities) < 8:
                     self._spawn_replenished_entity(item)
 
+    def _step_creature_motor(self, creature: CreatureState, dt: float) -> None:
         # 2. Continuous motor integration
-        if self.motor_mode == "walking" and self.motor_target_id:
-            if self.motor_target_id in self.entities:
-                target = self.entities[self.motor_target_id]
-                dist = self.creature_pos.distance_to(target.position)
+        if creature.motor_mode == "walking" and creature.motor_target_id:
+            if creature.motor_target_id in self.entities:
+                target = self.entities[creature.motor_target_id]
+                dist = creature.position.distance_to(target.position)
                 if dist <= self.contact_distance:
                     # Reached contact distance
-                    self.motor_mode = "stopped"
-                    self.motor_velocity = Vec2D(0.0, 0.0)
+                    creature.motor_mode = "stopped"
+                    creature.motor_velocity = Vec2D(0.0, 0.0)
                 elif self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
                     # Surface waypoint traversal
-                    if not self.current_waypoints or self.current_waypoint_idx >= len(self.current_waypoints):
-                        self.current_waypoints = self.topology.find_path(self.creature_pos, target.position)
-                        self.current_waypoint_idx = 0
+                    if not creature.current_waypoints or creature.current_waypoint_idx >= len(creature.current_waypoints):
+                        creature.current_waypoints = self.topology.find_path(creature.position, target.position)
+                        creature.current_waypoint_idx = 0
 
-                    if self.current_waypoints and self.current_waypoint_idx < len(self.current_waypoints):
-                        initial_pos = self.creature_pos
+                    if creature.current_waypoints and creature.current_waypoint_idx < len(creature.current_waypoints):
+                        initial_pos = creature.position
                         remaining_budget = self.walk_speed * dt
                         reached_target = False
 
-                        while remaining_budget > 1e-7 and self.current_waypoint_idx < len(self.current_waypoints):
+                        while remaining_budget > 1e-7 and creature.current_waypoint_idx < len(creature.current_waypoints):
                             # Target contact check at current position
-                            if self.creature_pos.distance_to(target.position) <= self.contact_distance:
-                                self.motor_mode = "stopped"
+                            if creature.position.distance_to(target.position) <= self.contact_distance:
+                                creature.motor_mode = "stopped"
                                 reached_target = True
                                 break
 
-                            surf_id, wp_pos = self.current_waypoints[self.current_waypoint_idx]
+                            surf_id, wp_pos = creature.current_waypoints[creature.current_waypoint_idx]
                             surf = self.topology.get_surface(surf_id)
 
-                            disp = wp_pos - self.creature_pos
+                            disp = wp_pos - creature.position
                             dist_to_wp = disp.norm()
 
                             # If already at or past the waypoint (numerical tolerance)
                             if dist_to_wp <= 1e-6:
-                                if self.current_waypoint_idx < len(self.current_waypoints) - 1:
-                                    self.current_waypoint_idx += 1
+                                if creature.current_waypoint_idx < len(creature.current_waypoints) - 1:
+                                    creature.current_waypoint_idx += 1
                                     continue
                                 else:
-                                    self.motor_mode = "stopped"
+                                    creature.motor_mode = "stopped"
                                     reached_target = True
                                     break
 
                             if dist_to_wp <= remaining_budget:
                                 # Creature walks all the way to this waypoint within this physics step
-                                self.creature_pos = wp_pos
+                                creature.position = wp_pos
                                 if dist_to_wp > 1e-6:
-                                    self.creature_heading = math.atan2(disp.y, disp.x)
+                                    creature.heading = math.atan2(disp.y, disp.x)
                                 remaining_budget -= dist_to_wp
-                                if self.current_waypoint_idx < len(self.current_waypoints) - 1:
-                                    self.current_waypoint_idx += 1
+                                if creature.current_waypoint_idx < len(creature.current_waypoints) - 1:
+                                    creature.current_waypoint_idx += 1
                                     # Continue traversing to next waypoint with remaining budget
                                 else:
-                                    self.motor_mode = "stopped"
+                                    creature.motor_mode = "stopped"
                                     reached_target = True
                                     break
                             else:
                                 # Spend all remaining budget towards wp_pos along the surface
                                 step_dir = disp.normalized()
-                                candidate_pos = self.creature_pos + step_dir * remaining_budget
+                                candidate_pos = creature.position + step_dir * remaining_budget
                                 if surf:
                                     cx = surf.clamp_x(candidate_pos.x)
                                     cy = surf.get_y_at(cx)
                                     clamped_cand = Vec2D(cx, cy)
                                     # Bound Euclidean step length to remaining_budget
-                                    cand_step = self.creature_pos.distance_to(clamped_cand)
+                                    cand_step = creature.position.distance_to(clamped_cand)
                                     if cand_step > remaining_budget + 1e-7:
-                                        cdisp = clamped_cand - self.creature_pos
+                                        cdisp = clamped_cand - creature.position
                                         if cdisp.norm() > 1e-6:
-                                            clamped_cand = self.creature_pos + cdisp.normalized() * remaining_budget
-                                    self.creature_pos = clamped_cand
+                                            clamped_cand = creature.position + cdisp.normalized() * remaining_budget
+                                    creature.position = clamped_cand
                                 else:
-                                    self.creature_pos = candidate_pos
-                                self.creature_heading = math.atan2(disp.y, disp.x)
+                                    creature.position = candidate_pos
+                                creature.heading = math.atan2(disp.y, disp.x)
                                 remaining_budget = 0.0
                                 break
 
                         # Authoritative velocity calculated from total displacement across the step:
-                        actual_disp = self.creature_pos - initial_pos
-                        self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
-                        if reached_target or self.creature_pos.distance_to(target.position) <= self.contact_distance:
-                            self.motor_mode = "stopped"
-                            self.motor_velocity = Vec2D(0.0, 0.0)
+                        actual_disp = creature.position - initial_pos
+                        creature.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
+                        if reached_target or creature.position.distance_to(target.position) <= self.contact_distance:
+                            creature.motor_mode = "stopped"
+                            creature.motor_velocity = Vec2D(0.0, 0.0)
                     else:
-                        self.motor_mode = "stopped"
-                        self.motor_velocity = Vec2D(0.0, 0.0)
+                        creature.motor_mode = "stopped"
+                        creature.motor_velocity = Vec2D(0.0, 0.0)
                 else:
-                    initial_pos = self.creature_pos
-                    disp = target.position - self.creature_pos
-                    self.creature_heading = self.creature_pos.angle_to(target.position)
+                    initial_pos = creature.position
+                    disp = target.position - creature.position
+                    creature.heading = creature.position.angle_to(target.position)
                     step_dist = min(self.walk_speed * dt, dist - self.contact_distance)
                     step_dist = max(0.0, step_dist)
                     if step_dist > 1e-6 and dist > 1e-6:
                         step_vec = disp.normalized() * step_dist
-                        self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
-                        self.motor_velocity = (self.creature_pos - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
+                        creature.position = (creature.position + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
+                        creature.motor_velocity = (creature.position - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
                     else:
-                        self.motor_mode = "stopped"
-                        self.motor_velocity = Vec2D(0.0, 0.0)
+                        creature.motor_mode = "stopped"
+                        creature.motor_velocity = Vec2D(0.0, 0.0)
             else:
-                self.motor_mode = "stopped"
-                self.motor_target_id = None
-                self.motor_velocity = Vec2D(0.0, 0.0)
+                creature.motor_mode = "stopped"
+                creature.motor_target_id = None
+                creature.motor_velocity = Vec2D(0.0, 0.0)
 
-        elif self.motor_mode == "retreating" and self.motor_target_id:
-            if self.motor_target_id in self.entities:
-                target = self.entities[self.motor_target_id]
-                initial_pos = self.creature_pos
+        elif creature.motor_mode == "retreating" and creature.motor_target_id:
+            if creature.motor_target_id in self.entities:
+                target = self.entities[creature.motor_target_id]
+                initial_pos = creature.position
                 budget = self.walk_speed * dt
                 if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
-                    surf = self.topology.find_surface_at(self.creature_pos)
+                    surf = self.topology.find_surface_at(creature.position)
                     if surf:
                         surf_dx = surf.x_end - surf.x_start
                         surf_dy = surf.y_end - surf.y_start
@@ -997,8 +1034,8 @@ class TerrariumHabitat(ToyWorld):
                         if surf_len > 1e-6:
                             ux = surf_dx / surf_len
                             uy = surf_dy / surf_len
-                            cand1 = Vec2D(self.creature_pos.x + ux * budget, self.creature_pos.y + uy * budget)
-                            cand2 = Vec2D(self.creature_pos.x - ux * budget, self.creature_pos.y - uy * budget)
+                            cand1 = Vec2D(creature.position.x + ux * budget, creature.position.y + uy * budget)
+                            cand2 = Vec2D(creature.position.x - ux * budget, creature.position.y - uy * budget)
                             c1_x = surf.clamp_x(cand1.x)
                             c1_y = surf.get_y_at(c1_x)
                             p1 = Vec2D(c1_x, c1_y)
@@ -1008,46 +1045,47 @@ class TerrariumHabitat(ToyWorld):
 
                             d1 = p1.distance_to(target.position)
                             d2 = p2.distance_to(target.position)
-                            cur_dist = self.creature_pos.distance_to(target.position)
+                            cur_dist = creature.position.distance_to(target.position)
 
                             best_p = p1 if d1 >= d2 else p2
                             best_dist = max(d1, d2)
 
                             if best_dist > cur_dist:
-                                actual_step = self.creature_pos.distance_to(best_p)
+                                actual_step = creature.position.distance_to(best_p)
                                 if actual_step > budget + 1e-7:
-                                    step_dir = (best_p - self.creature_pos).normalized()
-                                    best_p = self.creature_pos + step_dir * budget
-                                self.creature_pos = best_p
-                                actual_disp = self.creature_pos - initial_pos
-                                self.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
+                                    step_dir = (best_p - creature.position).normalized()
+                                    best_p = creature.position + step_dir * budget
+                                creature.position = best_p
+                                actual_disp = creature.position - initial_pos
+                                creature.motor_velocity = actual_disp / dt if dt > 0 else Vec2D(0.0, 0.0)
                                 if actual_disp.norm() > 1e-6:
-                                    self.creature_heading = math.atan2(actual_disp.y, actual_disp.x)
+                                    creature.heading = math.atan2(actual_disp.y, actual_disp.x)
                             else:
-                                self.motor_velocity = Vec2D(0.0, 0.0)
-                                self.motor_mode = "stopped"
+                                creature.motor_velocity = Vec2D(0.0, 0.0)
+                                creature.motor_mode = "stopped"
                         else:
-                            self.motor_velocity = Vec2D(0.0, 0.0)
+                            creature.motor_velocity = Vec2D(0.0, 0.0)
                     else:
-                        self.motor_velocity = Vec2D(0.0, 0.0)
+                        creature.motor_velocity = Vec2D(0.0, 0.0)
                 else:
-                    disp = self.creature_pos - target.position
+                    disp = creature.position - target.position
                     dist = disp.norm()
                     if dist > 1e-6:
                         step_vec = disp.normalized() * (self.walk_speed * dt)
-                        self.creature_pos = (self.creature_pos + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
-                        self.motor_velocity = (self.creature_pos - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
+                        creature.position = (creature.position + step_vec).clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
+                        creature.motor_velocity = (creature.position - initial_pos) / dt if dt > 0 else Vec2D(0.0, 0.0)
                     else:
-                        self.motor_velocity = Vec2D(0.0, 0.0)
+                        creature.motor_velocity = Vec2D(0.0, 0.0)
             else:
-                self.motor_mode = "stopped"
-                self.motor_target_id = None
-                self.motor_velocity = Vec2D(0.0, 0.0)
+                creature.motor_mode = "stopped"
+                creature.motor_target_id = None
+                creature.motor_velocity = Vec2D(0.0, 0.0)
 
         else:
-            self.motor_mode = "stopped"
-            self.motor_velocity = Vec2D(0.0, 0.0)
+            creature.motor_mode = "stopped"
+            creature.motor_velocity = Vec2D(0.0, 0.0)
 
+    def _step_mote(self, dt: float) -> None:
         # 3. Autonomous moving stimulus integration (slow wandering mote)
         if "wandering_mote" in self.entities:
             mote = self.entities["wandering_mote"]
@@ -1081,22 +1119,25 @@ class TerrariumHabitat(ToyWorld):
             return []
         return [surf_id for surf_id, _ in self.current_waypoints[self.current_waypoint_idx:]]
 
-    def count_novel_stimuli(self) -> int:
+    def count_novel_stimuli(self, creature: Optional[CreatureState] = None) -> int:
         """Count newly perceived entities within sensory range (event-based novelty)."""
+        creature = creature if creature is not None else self.primary_creature
         novel_count = 0
         for e_id, ent in self.entities.items():
-            dist = self.creature_pos.distance_to(ent.position)
-            if dist <= self.view_distance and e_id not in self.seen_entity_ids:
+            dist = creature.position.distance_to(ent.position)
+            if dist <= self.view_distance and e_id not in creature.seen_entity_ids:
                 novel_count += 1
-                self.seen_entity_ids.add(e_id)
+                creature.seen_entity_ids.add(e_id)
         return novel_count
 
-    def is_in_nest(self) -> bool:
+    def is_in_nest(self, creature: Optional[CreatureState] = None) -> bool:
         """Return True if creature position is currently within nest zone radius."""
-        return self.creature_pos.distance_to(self.nest_pos) <= self.nest_radius
+        creature = creature if creature is not None else self.primary_creature
+        return creature.position.distance_to(self.nest_pos) <= self.nest_radius
 
     def apply_circadian_rest(
-        self, action_verb: str, deltas: Dict[str, float], sim_time: float
+        self, action_verb: str, deltas: Dict[str, float], sim_time: float,
+        *, creature: Optional[CreatureState] = None
     ) -> None:
         """Apply deterministic circadian rest dynamics for one cognitive tick.
 
@@ -1108,35 +1149,36 @@ class TerrariumHabitat(ToyWorld):
 
         This is world/physiology logic only; it adds no neural inputs.
         """
+        creature = creature if creature is not None else self.primary_creature
         # The due flag describes THIS tick's transition only; the session
         # consumes it within the same cognitive tick. Clearing it first keeps
         # the signal from going stale in standalone step_simulation usage
         # (where no session exists to consume it).
-        self.sleep_consolidation_due = False
+        creature.sleep_consolidation_due = False
         sleeping = (
             is_night(sim_time, self.day_length)
-            and self.is_in_nest()
+            and self.is_in_nest(creature)
             and action_verb == ActionVerb.WAIT.value
         )
-        self.is_sleeping = sleeping
+        creature.is_sleeping = sleeping
         if sleeping:
-            if self.body_state.fatigue > 0.0:
-                extra_recovery = self.physiology.fatigue_recovery * SLEEP_RECOVERY_NIGHT_BONUS
-                new_fatigue = max(0.0, self.body_state.fatigue - extra_recovery)
-                actual_recovery = self.body_state.fatigue - new_fatigue
-                self.body_state = BodyState(
-                    energy=self.body_state.energy,
-                    hunger=self.body_state.hunger,
+            if creature.body_state.fatigue > 0.0:
+                extra_recovery = creature.physiology.fatigue_recovery * SLEEP_RECOVERY_NIGHT_BONUS
+                new_fatigue = max(0.0, creature.body_state.fatigue - extra_recovery)
+                actual_recovery = creature.body_state.fatigue - new_fatigue
+                creature.body_state = BodyState(
+                    energy=creature.body_state.energy,
+                    hunger=creature.body_state.hunger,
                     fatigue=new_fatigue,
-                    curiosity=self.body_state.curiosity,
+                    curiosity=creature.body_state.curiosity,
                 )
                 deltas["delta_fatigue"] = deltas.get("delta_fatigue", 0.0) - actual_recovery
-            self.sleep_ticks += 1
-            if self.sleep_ticks == SLEEP_CONSOLIDATION_TICKS:
-                self.sleep_consolidation_due = True
-                self.sleep_episode_count += 1
+            creature.sleep_ticks += 1
+            if creature.sleep_ticks == SLEEP_CONSOLIDATION_TICKS:
+                creature.sleep_consolidation_due = True
+                creature.sleep_episode_count += 1
         else:
-            self.sleep_ticks = 0
+            creature.sleep_ticks = 0
 
     def step_simulation(
         self, proposed_action: Action, dt_physics: float = 0.4
