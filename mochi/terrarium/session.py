@@ -20,6 +20,7 @@ from mochi.memory.experience import process_experience
 from mochi.perception.observation import Observation
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
+from mochi.terrarium.cognition import CognitionState
 from mochi.terrarium.day_cycle import (
     DAY_LENGTH_SECONDS,
     day_cycle_dict,
@@ -91,10 +92,10 @@ class TerrariumSession:
         self.habitat = TerrariumHabitat(seed=seed, profile=habitat_profile, day_length=day_length)
 
         # 2. Episodic Memory Bank
-        self.memory_bank = EngramMemoryBank(capacity=memory_capacity)
+        memory_bank = EngramMemoryBank(capacity=memory_capacity)
 
         # 3. Neural Brain Controller (100% frozen backbone, lightweight bridge)
-        self.brain = MochiCausalBrain(ancestor_name, device=device, seed=seed)
+        brain = MochiCausalBrain(ancestor_name, device=device, seed=seed)
         if not self.checkpoint_path.exists():
             raise FileNotFoundError(
                 f"Trained bridge checkpoint not found at '{self.checkpoint_path}'. "
@@ -102,36 +103,28 @@ class TerrariumSession:
                 "to provide sensorimotor grounding for the ancestral language model. "
                 "Silently substituting untrained random weights is forbidden."
             )
-        self.brain.load_bridge_checkpoint(self.checkpoint_path)
-        self.brain.attach_memory_bank(self.memory_bank)
+        brain.load_bridge_checkpoint(self.checkpoint_path)
+        brain.attach_memory_bank(memory_bank)
 
-        # 4. Phenotype Appearance
-        self.appearance = appearance or MochlingAppearance(pattern_seed=seed)
+        # 4. Per-creature cognition container (ownership extraction): one
+        # primary cognition owner holds the brain (which keeps owning its
+        # rolling context and action-selector RNG), the attached memory bank,
+        # the appearance, the cognitive cadence and all per-creature
+        # telemetry buffers created above.
+        self.primary_cognition = CognitionState(
+            brain=brain,
+            memory_bank=memory_bank,
+            appearance=appearance or MochlingAppearance(pattern_seed=seed),
+        )
 
-        # 6. Session Runtime Control
+        # 6. Session Runtime Control (shared, not per-creature)
         self.is_paused: bool = False
         self.speed_multiplier: float = 1.0
         self.simulation_time: float = 0.0
-        self.cognition_interval: float = 0.4  # ~2.5 Hz cognitive cadence
-        self.time_since_last_cognition: float = 0.0
-        self.latest_written_engram_id: Optional[str] = None
-        self.last_decision_latency_ms: float = 0.0
         self.last_applied_player_seq: int = 0
         self._last_say_ack: Optional[Dict[str, Any]] = None
-        self.last_caretaker_utterance: Optional[str] = None
-        self.last_mochi_utterance: Optional[str] = None
-        self.last_mochi_utterance_seq: int = 0
-        self.action_event_seq: int = 0
         self.timeline_epoch: int = 1
         self._pending_presentation_sync: bool = False
-        self.last_paired_prob_deltas: Optional[Dict[str, float]] = None
-        self.sleep_consolidation_count: int = 0
-        self.last_sleep_consolidation_audit: Optional[Dict[str, Any]] = None
-        # MVP-0.14 learning plane buffers: presentation-only views of real
-        # telemetry. They are never fed back into cognition, physiology, or RNG.
-        self.decision_history: List[Dict[str, Any]] = []
-        self.last_engram_write: Optional[Dict[str, Any]] = None
-        self.consolidation_events: List[Dict[str, Any]] = []
 
         # 7. Session Telemetry Logging
         self.log_session = log_session
@@ -141,6 +134,155 @@ class TerrariumSession:
             log_path.mkdir(parents=True, exist_ok=True)
             self.session_id = f"terrarium_{int(time.time())}_seed{seed}"
             self.log_file = log_path / f"{self.session_id}.jsonl"
+
+    # --- Per-creature cognition forwarding (ownership extraction) -------
+    # All cognitive state below belongs to `self.primary_cognition`, a
+    # CognitionState container (brain + attached memory bank, appearance,
+    # cognition cadence/timer, utterance state, action-event sequencing and
+    # the learning-plane buffers). These explicit read/write properties keep
+    # every historical session attribute working for persistence, telemetry,
+    # the IPC server and tests without any global "current creature" swap.
+    # Shared runtime control (pause/speed, simulation time, command-ack
+    # bookkeeping, timeline epoch) remains owned by the session. Mutable
+    # collections (decision_history, consolidation_events) are returned as
+    # the live per-creature objects, so in-place mutation and reassignment
+    # are both consistent.
+
+    @property
+    def brain(self) -> MochiCausalBrain:
+        return self.primary_cognition.brain
+
+    @brain.setter
+    def brain(self, value: MochiCausalBrain) -> None:
+        self.primary_cognition.brain = value
+
+    @property
+    def memory_bank(self) -> EngramMemoryBank:
+        return self.primary_cognition.memory_bank
+
+    @memory_bank.setter
+    def memory_bank(self, value: EngramMemoryBank) -> None:
+        self.primary_cognition.memory_bank = value
+
+    @property
+    def appearance(self) -> MochlingAppearance:
+        return self.primary_cognition.appearance
+
+    @appearance.setter
+    def appearance(self, value: MochlingAppearance) -> None:
+        self.primary_cognition.appearance = value
+
+    @property
+    def cognition_interval(self) -> float:
+        return self.primary_cognition.cognition_interval
+
+    @cognition_interval.setter
+    def cognition_interval(self, value: float) -> None:
+        self.primary_cognition.cognition_interval = value
+
+    @property
+    def time_since_last_cognition(self) -> float:
+        return self.primary_cognition.time_since_last_cognition
+
+    @time_since_last_cognition.setter
+    def time_since_last_cognition(self, value: float) -> None:
+        self.primary_cognition.time_since_last_cognition = value
+
+    @property
+    def latest_written_engram_id(self) -> Optional[str]:
+        return self.primary_cognition.latest_written_engram_id
+
+    @latest_written_engram_id.setter
+    def latest_written_engram_id(self, value: Optional[str]) -> None:
+        self.primary_cognition.latest_written_engram_id = value
+
+    @property
+    def last_decision_latency_ms(self) -> float:
+        return self.primary_cognition.last_decision_latency_ms
+
+    @last_decision_latency_ms.setter
+    def last_decision_latency_ms(self, value: float) -> None:
+        self.primary_cognition.last_decision_latency_ms = value
+
+    @property
+    def last_caretaker_utterance(self) -> Optional[str]:
+        return self.primary_cognition.last_caretaker_utterance
+
+    @last_caretaker_utterance.setter
+    def last_caretaker_utterance(self, value: Optional[str]) -> None:
+        self.primary_cognition.last_caretaker_utterance = value
+
+    @property
+    def last_mochi_utterance(self) -> Optional[str]:
+        return self.primary_cognition.last_mochi_utterance
+
+    @last_mochi_utterance.setter
+    def last_mochi_utterance(self, value: Optional[str]) -> None:
+        self.primary_cognition.last_mochi_utterance = value
+
+    @property
+    def last_mochi_utterance_seq(self) -> int:
+        return self.primary_cognition.last_mochi_utterance_seq
+
+    @last_mochi_utterance_seq.setter
+    def last_mochi_utterance_seq(self, value: int) -> None:
+        self.primary_cognition.last_mochi_utterance_seq = value
+
+    @property
+    def last_paired_prob_deltas(self) -> Optional[Dict[str, float]]:
+        return self.primary_cognition.last_paired_prob_deltas
+
+    @last_paired_prob_deltas.setter
+    def last_paired_prob_deltas(self, value: Optional[Dict[str, float]]) -> None:
+        self.primary_cognition.last_paired_prob_deltas = value
+
+    @property
+    def action_event_seq(self) -> int:
+        return self.primary_cognition.action_event_seq
+
+    @action_event_seq.setter
+    def action_event_seq(self, value: int) -> None:
+        self.primary_cognition.action_event_seq = value
+
+    @property
+    def sleep_consolidation_count(self) -> int:
+        return self.primary_cognition.sleep_consolidation_count
+
+    @sleep_consolidation_count.setter
+    def sleep_consolidation_count(self, value: int) -> None:
+        self.primary_cognition.sleep_consolidation_count = value
+
+    @property
+    def last_sleep_consolidation_audit(self) -> Optional[Dict[str, Any]]:
+        return self.primary_cognition.last_sleep_consolidation_audit
+
+    @last_sleep_consolidation_audit.setter
+    def last_sleep_consolidation_audit(self, value: Optional[Dict[str, Any]]) -> None:
+        self.primary_cognition.last_sleep_consolidation_audit = value
+
+    @property
+    def decision_history(self) -> List[Dict[str, Any]]:
+        return self.primary_cognition.decision_history
+
+    @decision_history.setter
+    def decision_history(self, value: List[Dict[str, Any]]) -> None:
+        self.primary_cognition.decision_history = value
+
+    @property
+    def last_engram_write(self) -> Optional[Dict[str, Any]]:
+        return self.primary_cognition.last_engram_write
+
+    @last_engram_write.setter
+    def last_engram_write(self, value: Optional[Dict[str, Any]]) -> None:
+        self.primary_cognition.last_engram_write = value
+
+    @property
+    def consolidation_events(self) -> List[Dict[str, Any]]:
+        return self.primary_cognition.consolidation_events
+
+    @consolidation_events.setter
+    def consolidation_events(self, value: List[Dict[str, Any]]) -> None:
+        self.primary_cognition.consolidation_events = value
 
     def set_paused(self, paused: bool) -> None:
         self.is_paused = paused
@@ -153,27 +295,15 @@ class TerrariumSession:
         new_seed = seed if seed is not None else self.seed
         self.seed = new_seed
         self.habitat.reset(seed=new_seed)
-        self.memory_bank.clear()
-        self.brain.reset(seed=new_seed)
+        # Per-creature cognition resets in place: the exact brain and memory
+        # bank instances are retained; the brain re-seeds its selector RNG.
+        self.primary_cognition.reset(seed=new_seed)
         torch.manual_seed(new_seed)
         self.simulation_time = 0.0
-        self.time_since_last_cognition = 0.0
-        self.latest_written_engram_id = None
-        self.last_decision_latency_ms = 0.0
         self.last_applied_player_seq = 0
         self._last_say_ack = None
-        self.last_caretaker_utterance = None
-        self.last_mochi_utterance = None
-        self.last_mochi_utterance_seq = 0
-        self.action_event_seq = 0
         self.timeline_epoch += 1
         self._pending_presentation_sync = True
-        self.last_paired_prob_deltas = None
-        self.sleep_consolidation_count = 0
-        self.last_sleep_consolidation_audit = None
-        self.decision_history = []
-        self.last_engram_write = None
-        self.consolidation_events = []
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
         """Dispatch and execute an incoming player command safely."""
