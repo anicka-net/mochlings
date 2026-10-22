@@ -1,0 +1,1885 @@
+{
+  "records": [
+    {
+      "tick": 23,
+      "proposed_action": {
+        "verb": "push",
+        "target_id": "nest"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null,
+        "status": "rejected_not_movable"
+      },
+      "body_after": {
+        "energy": 0.543875,
+        "hunger": 0.7576875,
+        "fatigue": 0.0,
+        "curiosity": 1.0
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0,
+          "approach": 0.9953,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0047,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": false,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0023,
+          "approach": 0.0,
+          "retreat": 0.0,
+          "eat": 0.0006,
+          "push": 0.9971,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.9982,
+          0.0017,
+          0.0001,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "exploration_probability": 0.4,
+        "exploration_fired": true,
+        "selected_verb": "push",
+        "selected_target_id": "nest"
+      },
+      "slots": [
+        "nest",
+        "red_berry_4",
+        "red_berry_3",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -0.5,
+          "rel_y": 0.0,
+          "distance": 0.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.787347885566346,
+          "rel_y": 0.08620436566990364,
+          "distance": 2.788680589065684,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 3.1704783996548027,
+          "rel_y": 0.20114351989644064,
+          "distance": 3.1768525301426895,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 24,
+      "proposed_action": {
+        "verb": "push",
+        "target_id": "red_berry_4"
+      },
+      "executed_action": {
+        "verb": "push",
+        "target_id": "red_berry_4",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.51375,
+        "hunger": 0.7653749999999999,
+        "fatigue": 0.03,
+        "curiosity": 0.985
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0,
+          "approach": 0.9995,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0004,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": false,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0721,
+          "approach": 0.0,
+          "retreat": 0.0483,
+          "eat": 0.019,
+          "push": 0.8602,
+          "wait": 0.0004
+        },
+        "target_probabilities": [
+          0.0,
+          0.0007,
+          0.0562,
+          0.1551,
+          0.1123,
+          0.4309,
+          0.0017,
+          0.243,
+          0.0
+        ],
+        "exploration_probability": 0.4,
+        "exploration_fired": true,
+        "selected_verb": "push",
+        "selected_target_id": "red_berry_4"
+      },
+      "slots": [
+        "nest",
+        "red_berry_4",
+        "red_berry_3",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -0.5,
+          "rel_y": 0.0,
+          "distance": 0.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.480000000000003,
+          "rel_y": 0.0,
+          "distance": 2.480000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 2.8639739883840374,
+          "rel_y": 0.10919219651521139,
+          "distance": 2.866054769525556,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 25,
+      "proposed_action": {
+        "verb": "look",
+        "target_id": "red_berry_4"
+      },
+      "executed_action": {
+        "verb": "look",
+        "target_id": "red_berry_4",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.508625,
+        "hunger": 0.7730624999999999,
+        "fatigue": 0.03,
+        "curiosity": 0.94
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0011,
+          "approach": 0.9979,
+          "retreat": 0.0001,
+          "eat": 0.0003,
+          "push": 0.0005,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": false,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.5562,
+          "approach": 0.0,
+          "retreat": 0.0663,
+          "eat": 0.1264,
+          "push": 0.2489,
+          "wait": 0.0022
+        },
+        "target_probabilities": [
+          0.0,
+          0.0001,
+          0.1554,
+          0.6073,
+          0.078,
+          0.1194,
+          0.0012,
+          0.0386,
+          0.0
+        ],
+        "exploration_probability": 0.4,
+        "exploration_fired": false,
+        "selected_verb": "look",
+        "selected_target_id": "red_berry_4"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "red_berry_4",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -1.7,
+          "rel_y": 0.0,
+          "distance": 1.7,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.160000000000003,
+          "rel_y": 0.0,
+          "distance": 2.160000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 3.1704783996548027,
+          "rel_y": 0.20114351989644064,
+          "distance": 3.1768525301426895,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 26,
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "nest"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null,
+        "status": "rejected_not_edible"
+      },
+      "body_after": {
+        "energy": 0.5025,
+        "hunger": 0.7807499999999998,
+        "fatigue": 0.0,
+        "curiosity": 0.9249999999999999
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0044,
+          "approach": 0.9807,
+          "retreat": 0.0001,
+          "eat": 0.0126,
+          "push": 0.0021,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": false,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.2279,
+          "approach": 0.0,
+          "retreat": 0.0069,
+          "eat": 0.654,
+          "push": 0.109,
+          "wait": 0.0022
+        },
+        "target_probabilities": [
+          0.0,
+          0.0002,
+          0.1541,
+          0.6129,
+          0.0438,
+          0.1355,
+          0.0006,
+          0.0528,
+          0.0
+        ],
+        "exploration_probability": 0.4,
+        "exploration_fired": false,
+        "selected_verb": "eat",
+        "selected_target_id": "nest"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "red_berry_4",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -1.7,
+          "rel_y": 0.0,
+          "distance": 1.7,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.480000000000003,
+          "rel_y": 0.0,
+          "distance": 2.480000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 2.8639739883840374,
+          "rel_y": 0.10919219651521139,
+          "distance": 2.866054769525556,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 27,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "mochi-2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "mochi-2",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.47737499999999994,
+        "hunger": 0.7884374999999998,
+        "fatigue": 0.03,
+        "curiosity": 0.9099999999999999
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0002,
+          "approach": 0.9994,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0002,
+          "approach": 0.9994,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0442,
+          0.2297,
+          0.1006,
+          0.372,
+          0.0031,
+          0.2504,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "mochi-2"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "red_berry_4",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -1.7,
+          "rel_y": 0.0,
+          "distance": 1.7,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.160000000000003,
+          "rel_y": 0.0,
+          "distance": 2.160000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 2.557469577113272,
+          "rel_y": 0.01724087313398215,
+          "distance": 2.5575276900879023,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 28,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.45224999999999993,
+        "hunger": 0.7961249999999997,
+        "fatigue": 0.06,
+        "curiosity": 0.8949999999999999
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0003,
+          "approach": 0.9992,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0003,
+          "approach": 0.9992,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0562,
+          0.0256,
+          0.0873,
+          0.5279,
+          0.0035,
+          0.2995,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "red_berry_4"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "mochi-1",
+        "mochi-2",
+        "red_berry_4",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.1799999999999997,
+          "rel_y": -4.199999999999999,
+          "distance": 5.268054669420202,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.18,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.1872772687184465,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": -0.3200000000000003,
+          "rel_y": 0.0,
+          "distance": 0.3200000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.1799999999999997,
+          "rel_y": 0.0,
+          "distance": 1.1799999999999997,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -2.0200000000000005,
+          "rel_y": 0.0,
+          "distance": 2.0200000000000005,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 1.5200000000000022,
+          "rel_y": 0.0,
+          "distance": 1.5200000000000022,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 1.9200000000000026,
+          "rel_y": 0.0,
+          "distance": 1.9200000000000026,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 29,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "mochi-2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "mochi-2",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.4271249999999999,
+        "hunger": 0.8038124999999997,
+        "fatigue": 0.09,
+        "curiosity": 0.8799999999999999
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0001,
+          "approach": 0.9995,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0001,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0001,
+          "approach": 0.9995,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0001,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0496,
+          0.2994,
+          0.1175,
+          0.3096,
+          0.0039,
+          0.2201,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "mochi-2"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "red_berry_4",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -1.7,
+          "rel_y": 0.0,
+          "distance": 1.7,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.160000000000003,
+          "rel_y": 0.0,
+          "distance": 2.160000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 2.557469577113272,
+          "rel_y": 0.01724087313398215,
+          "distance": 2.5575276900879023,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 30,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.4019999999999999,
+        "hunger": 0.8114999999999997,
+        "fatigue": 0.12,
+        "curiosity": 0.8649999999999999
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0003,
+          "approach": 0.9992,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0003,
+          "approach": 0.9992,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0598,
+          0.0634,
+          0.3435,
+          0.2129,
+          0.0038,
+          0.3165,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "red_berry_4"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "mochi-2",
+        "red_berry_4",
+        "mochi-1",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.1799999999999997,
+          "rel_y": -4.199999999999999,
+          "distance": 5.268054669420202,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.18,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.1872772687184465,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": -0.3200000000000003,
+          "rel_y": 0.0,
+          "distance": 0.3200000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.1799999999999997,
+          "rel_y": 0.0,
+          "distance": 1.1799999999999997,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -2.0200000000000005,
+          "rel_y": 0.0,
+          "distance": 2.0200000000000005,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.160000000000003,
+          "rel_y": 0.0,
+          "distance": 2.160000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 1.9200000000000026,
+          "rel_y": 0.0,
+          "distance": 1.9200000000000026,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 31,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "mochi-2"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "mochi-2",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.3768749999999999,
+        "hunger": 0.8191874999999996,
+        "fatigue": 0.15,
+        "curiosity": 0.8499999999999999
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0001,
+          "approach": 0.9995,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0001,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0001,
+          "approach": 0.9995,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0001,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0494,
+          0.3006,
+          0.1187,
+          0.3135,
+          0.0039,
+          0.2139,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "mochi-2"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "red_berry_4",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -1.7,
+          "rel_y": 0.0,
+          "distance": 1.7,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 2.160000000000003,
+          "rel_y": 0.0,
+          "distance": 2.160000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 2.557469577113272,
+          "rel_y": 0.01724087313398215,
+          "distance": 2.5575276900879023,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 32,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.3517499999999999,
+        "hunger": 0.8268749999999996,
+        "fatigue": 0.18,
+        "curiosity": 0.8349999999999999
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0003,
+          "approach": 0.9992,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0003,
+          "approach": 0.9992,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0544,
+          0.0261,
+          0.0907,
+          0.5389,
+          0.0035,
+          0.2863,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "red_berry_4"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "mochi-1",
+        "mochi-2",
+        "red_berry_4",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.1799999999999997,
+          "rel_y": -4.199999999999999,
+          "distance": 5.268054669420202,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.18,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.1872772687184465,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": -0.3200000000000003,
+          "rel_y": 0.0,
+          "distance": 0.3200000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.1799999999999997,
+          "rel_y": 0.0,
+          "distance": 1.1799999999999997,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -2.0200000000000005,
+          "rel_y": 0.0,
+          "distance": 2.0200000000000005,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 1.5200000000000022,
+          "rel_y": 0.0,
+          "distance": 1.5200000000000022,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 1.9200000000000026,
+          "rel_y": 0.0,
+          "distance": 1.9200000000000026,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 33,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_4",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.3266249999999999,
+        "hunger": 0.8345624999999995,
+        "fatigue": 0.21,
+        "curiosity": 0.8199999999999998
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0001,
+          "approach": 0.9995,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0001,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0001,
+          "approach": 0.9995,
+          "retreat": 0.0002,
+          "eat": 0.0001,
+          "push": 0.0001,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0498,
+          0.0272,
+          0.3853,
+          0.3217,
+          0.0039,
+          0.212,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "red_berry_4"
+      },
+      "slots": [
+        "nest",
+        "red_berry_3",
+        "mochi-1",
+        "red_berry_4",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.5,
+          "rel_y": -4.199999999999999,
+          "distance": 5.467174773134658,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.5,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.506919393998976,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.0,
+          "rel_y": 0.0,
+          "distance": 0.0,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.5,
+          "rel_y": 0.0,
+          "distance": 1.5,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -1.7,
+          "rel_y": 0.0,
+          "distance": 1.7,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 1.5200000000000022,
+          "rel_y": 0.0,
+          "distance": 1.5200000000000022,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 2.557469577113272,
+          "rel_y": 0.01724087313398215,
+          "distance": 2.5575276900879023,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    },
+    {
+      "tick": 34,
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_3"
+      },
+      "executed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_3",
+        "status": "success"
+      },
+      "body_after": {
+        "energy": 0.3014999999999999,
+        "hunger": 0.8422499999999995,
+        "fatigue": 0.24,
+        "curiosity": 0.8049999999999998
+      },
+      "nutrition": 0.0,
+      "selection": {
+        "raw_verb_probs": {
+          "look": 0.0002,
+          "approach": 0.9991,
+          "retreat": 0.0002,
+          "eat": 0.0002,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "valid_verb_mask": {
+          "look": true,
+          "approach": true,
+          "retreat": true,
+          "eat": true,
+          "push": true,
+          "wait": true
+        },
+        "post_mask_verb_probs": {
+          "look": 0.0002,
+          "approach": 0.9991,
+          "retreat": 0.0002,
+          "eat": 0.0002,
+          "push": 0.0002,
+          "wait": 0.0
+        },
+        "target_probabilities": [
+          0.0,
+          0.0,
+          0.0388,
+          0.3767,
+          0.0896,
+          0.301,
+          0.0025,
+          0.1913,
+          0.0
+        ],
+        "exploration_probability": 0.0,
+        "exploration_fired": false,
+        "selected_verb": "approach",
+        "selected_target_id": "red_berry_3"
+      },
+      "slots": [
+        "nest",
+        "red_berry_4",
+        "red_berry_3",
+        "mochi-1",
+        "mochi-2",
+        "blue_star",
+        "green_herb",
+        null
+      ],
+      "visible": [
+        {
+          "id": "blue_star",
+          "shape": "star",
+          "color": "blue",
+          "entity_type": "toy",
+          "rel_x": 3.8200000000000003,
+          "rel_y": -4.199999999999999,
+          "distance": 5.677358540730011,
+          "is_edible": false,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "green_herb",
+          "shape": "triangle",
+          "color": "green",
+          "entity_type": "food",
+          "rel_x": 6.82,
+          "rel_y": 0.3000000000000007,
+          "distance": 6.826595051707696,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "nest",
+          "shape": "circle",
+          "color": "yellow",
+          "entity_type": "obstacle",
+          "rel_x": 0.3200000000000003,
+          "rel_y": 0.0,
+          "distance": 0.3200000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_3",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": 1.8200000000000003,
+          "rel_y": 0.0,
+          "distance": 1.8200000000000003,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "red_berry_4",
+          "shape": "circle",
+          "color": "red",
+          "entity_type": "food",
+          "rel_x": -1.3799999999999997,
+          "rel_y": 0.0,
+          "distance": 1.3799999999999997,
+          "is_edible": true,
+          "is_movable": true,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-1",
+          "shape": "circle",
+          "color": "blue",
+          "entity_type": "creature",
+          "rel_x": 1.8400000000000025,
+          "rel_y": 0.0,
+          "distance": 1.8400000000000025,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        },
+        {
+          "id": "mochi-2",
+          "shape": "circle",
+          "color": "green",
+          "entity_type": "creature",
+          "rel_x": 2.560000000000003,
+          "rel_y": 0.0,
+          "distance": 2.560000000000003,
+          "is_edible": false,
+          "is_movable": false,
+          "is_inspectable": true
+        }
+      ]
+    }
+  ],
+  "identical_replays": true,
+  "mask_counterfactual": {
+    "kind": "captured-logit greedy prediction only",
+    "baseline_verb": "push",
+    "changed_only": "allow APPROACH verb; retain original target-slot map and target mask",
+    "verb": "approach",
+    "target": "red_berry_4",
+    "successful_feeding_established": false
+  }
+}

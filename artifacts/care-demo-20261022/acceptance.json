@@ -1,0 +1,47 @@
+{
+  "base_commit": "73ed3eb115c7cdb1bf1376f87437fda59fdc4742",
+  "validation": {
+    "full_suite": {
+      "passed": 653,
+      "xfailed_preexisting": 4,
+      "elapsed_seconds": 141.14
+    },
+    "focused": {
+      "passed": 17,
+      "elapsed_seconds": 11.46
+    },
+    "prior_full_before_paused_transport_fix": {
+      "passed": 652,
+      "xfailed_preexisting": 4,
+      "elapsed_seconds": 189.09
+    }
+  },
+  "acceptance": {
+    "typed_physical_care": true,
+    "actual_resource_consumption_and_regrowth": true,
+    "independent_actor_body": true,
+    "no_neural_action_or_memory_credit": true,
+    "exactly_once_sequenced_side_effects": true,
+    "save_reload_and_legacy_history_reset": true,
+    "malformed_history_atomic_rejection": true,
+    "paused_pointer_readiness_published": true,
+    "real_godot_mouse_f6_capture": true,
+    "scripted_600_second_care": true,
+    "autonomous_self_maintenance": false,
+    "human_ten_minute_playtest": false,
+    "rest_loop": false
+  },
+  "limits": [
+    "Prepared seed42 newborn state; not seed-general behavioral evidence",
+    "Scripted care moves existing food with player knowledge; 218 assisted feeds in 600 simulated seconds",
+    "All three ended maximally fatigued, zero sleep episodes",
+    "Corrected fixed-slot counterfactual predicts one choice, not successful feeding",
+    "No neural policy/weights change, training, GPU, purchase, fallback or public publication"
+  ],
+  "hashes": {
+    "newborn-replay.json": "38d81cb6583c9a0792be9bb1623995f6324ceeea22d51bd96a9542a8de276389",
+    "scripted-care.json": "e29ac00c5d40cddd6d940812d8e991603946cb00d43de2b219b25eecaa9979d9",
+    "capture-receipt.json": "eecc66552541a094e462b64b2c8b145fcf1dacbb13ac32d0c341960d3b725cf0",
+    "docs/images/20261022-hand-feeding.png": "81516a0c44cb942431fd690c14639cf23f693e1b480267fb3466336d53470cf8"
+  }
+}

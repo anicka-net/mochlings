@@ -1,0 +1,41 @@
+{
+  "vibe": {
+    "outcome": "finished",
+    "session_id": "50de8728-3ae0-a4ed-cd27-d8e06154d7b2",
+    "usage": {
+      "input_tokens": 1977233,
+      "output_tokens": 37681,
+      "cached_input_tokens": 1881792,
+      "total_tokens": 2014914
+    },
+    "cost_usd": 2.9339226,
+    "vibe_version": "2.26.1",
+    "started_at": "2026-10-22T20:31:30.999697Z",
+    "ended_at": "2026-10-22T20:35:15.564941Z",
+    "exit_code": 0,
+    "alias": "glm-5-3",
+    "model": "zai-glm-5-3",
+    "provider": "mistral",
+    "assignment": "bounded read-only newborn diagnostic",
+    "cost_is_cli_estimate": true
+  },
+  "agy": {
+    "conversation_id": "5e58d28d-479f-41d3-abdb-95dd8dad11de",
+    "status": "ERROR",
+    "duration_seconds": 276.9817238,
+    "error": "API error (attempt 1): UNAVAILABLE (code 503): The service is currently unavailable.",
+    "usage": {
+      "input_tokens": 184128,
+      "output_tokens": 14522,
+      "thinking_tokens": 0,
+      "cache_read_tokens": 2557262,
+      "total_tokens": 198650
+    },
+    "requested_model": "gemini-3.8-flash-low",
+    "assignment": "Godot hand-feeding control and validator",
+    "note": "Draft and tests completed; final harness result ERROR retained provider 503. Root integrated and corrected reset/history, dynamic layout and keyboard use."
+  },
+  "cumulative_vibe_cli_estimate_usd": 51.905498,
+  "allowance_balance_verified": false,
+  "no_purchase_or_fallback": true
+}

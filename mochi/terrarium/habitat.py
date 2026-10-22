@@ -269,6 +269,7 @@ class TerrariumHabitat(ToyWorld):
 
         # Replenishment ecology
         self.replenishment_queue: List[Dict[str, Any]] = []
+        self.care_events: List[Dict[str, Any]] = []
         self.replenishment_counter: int = 0
 
         # Event-based curiosity and moving stimulus dynamics
@@ -326,6 +327,7 @@ class TerrariumHabitat(ToyWorld):
         self.current_waypoints = []
         self.current_waypoint_idx = 0
         self.replenishment_queue.clear()
+        self.care_events.clear()
         self.replenishment_counter = 0
 
         if self.profile == self.PROFILE_LAYERED_HABITAT:
