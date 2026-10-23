@@ -17,7 +17,7 @@ var is_night_state: bool = false
 var nest_glow: float = 0.0
 
 # Camera scrolling for side-view layered habitat
-var camera_mode: String = "follow" # "follow" (default, player view) or "overview"
+var camera_mode: String = "follow" # "follow" (default, player view), "overview", or "manual"
 var camera_scroll_x: float = 0.0
 var target_camera_scroll_x: float = 0.0
 var camera_scroll_y: float = 0.0
@@ -25,6 +25,22 @@ var target_camera_scroll_y: float = 0.0
 var _snap_camera: bool = true
 var _prev_habitat_profile: String = ""
 var _prev_camera_mode: String = ""
+var is_panning_camera: bool = false
+var pan_drag_start_mouse := Vector2.ZERO
+var pan_drag_start_scroll := Vector2.ZERO
+
+# Pairing ritual ceremony presentation state (presentation only, authoritative family sync)
+var ceremony_active: bool = false
+var ceremony_parents: Array[String] = []
+var ceremony_progress: float = 0.0
+var ceremony_duration: float = 8.0
+var ceremony_seconds_remaining: float = 0.0
+var birth_cue_active: bool = false
+var birth_cue_child_id: String = ""
+var birth_cue_timer: float = 0.0
+var _last_seen_birth_event_id: String = ""
+var _last_sim_time: float = 0.0
+var _is_world_paused: bool = false
 
 var entities_data: Array = []
 var held_entity_id: String = ""
@@ -239,7 +255,8 @@ func _process(delta: float) -> void:
 
 	if habitat_profile == "layered_habitat":
 		if _prev_habitat_profile != "layered_habitat" or camera_mode != _prev_camera_mode:
-			_snap_camera = true
+			if camera_mode != "manual":
+				_snap_camera = true
 		_prev_habitat_profile = habitat_profile
 		_prev_camera_mode = camera_mode
 
@@ -272,9 +289,29 @@ func _process(delta: float) -> void:
 			else:
 				camera_scroll_x = lerpf(camera_scroll_x, target_camera_scroll_x, clampf(delta * 4.0, 0.0, 1.0))
 				camera_scroll_y = 0.0
+		elif camera_mode == "manual":
+			meter_to_pixels = 85.0
+			terrarium_origin = Vector2(320.0, 28.0)
+			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
+			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+
+			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w)
+			var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
+			target_camera_scroll_x = clampf(target_camera_scroll_x, 0.0, max_scroll_x)
+			target_camera_scroll_y = clampf(target_camera_scroll_y, 0.0, max_scroll_y)
+
+			if _snap_camera:
+				camera_scroll_x = target_camera_scroll_x
+				camera_scroll_y = target_camera_scroll_y
+				_snap_camera = false
+			else:
+				camera_scroll_x = lerpf(camera_scroll_x, target_camera_scroll_x, clampf(delta * 10.0, 0.0, 1.0))
+				camera_scroll_y = lerpf(camera_scroll_y, target_camera_scroll_y, clampf(delta * 10.0, 0.0, 1.0))
+			camera_scroll_x = clampf(camera_scroll_x, 0.0, max_scroll_x)
+			camera_scroll_y = clampf(camera_scroll_y, 0.0, max_scroll_y)
 		else: # "follow" mode
 			meter_to_pixels = 85.0
-			terrarium_origin = Vector2(0.0, 28.0)
+			terrarium_origin = Vector2(320.0, 28.0)
 			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
 			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
 
@@ -291,7 +328,7 @@ func _process(delta: float) -> void:
 			var box_min_y := center_y - 90.0
 			var box_max_y := center_y + 90.0
 
-			var max_scroll_x := maxf(0.0, world_bounds.x * meter_to_pixels - vp_w)
+			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w)
 			var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
 
 			if _snap_camera:
@@ -361,9 +398,44 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_input_telemetry()
 			return
 		elif event.keycode == KEY_Z:
-			camera_mode = "overview" if camera_mode == "follow" else "follow"
+			if camera_mode == "manual":
+				camera_mode = "follow"
+				_snap_camera = true
+			else:
+				camera_mode = "overview" if camera_mode == "follow" else "follow"
 			queue_redraw()
 			return
+		elif _is_arrow_key(event.keycode):
+			if is_dragging or is_dragging_shelf_item or is_caretaker_touching:
+				return
+			# Arrow key camera panning (only when text input does not have focus)
+			var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
+			if not (focus_owner is LineEdit or focus_owner is TextEdit):
+				var pan_step := 40.0
+				if event.keycode == KEY_LEFT:
+					_switch_to_manual_pan()
+					target_camera_scroll_x -= pan_step
+					_clamp_manual_scroll()
+					get_viewport().set_input_as_handled()
+					return
+				elif event.keycode == KEY_RIGHT:
+					_switch_to_manual_pan()
+					target_camera_scroll_x += pan_step
+					_clamp_manual_scroll()
+					get_viewport().set_input_as_handled()
+					return
+				elif event.keycode == KEY_UP:
+					_switch_to_manual_pan()
+					target_camera_scroll_y -= pan_step
+					_clamp_manual_scroll()
+					get_viewport().set_input_as_handled()
+					return
+				elif event.keycode == KEY_DOWN:
+					_switch_to_manual_pan()
+					target_camera_scroll_y += pan_step
+					_clamp_manual_scroll()
+					get_viewport().set_input_as_handled()
+					return
 	_handle_input_event(event)
 
 
@@ -371,11 +443,72 @@ func _gui_input(event: InputEvent) -> void:
 	_handle_input_event(event)
 
 
+func _is_arrow_key(code: int) -> bool:
+	return code in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]
+
+
+func _switch_to_manual_pan() -> void:
+	if camera_mode != "manual":
+		var vp := get_viewport_rect().size
+		var center := Vector2(vp.x * 0.5, 28.0 + (vp.y - 28.0) * 0.5)
+		var world_center := screen_to_sim(center)
+		camera_mode = "manual"
+		meter_to_pixels = 85.0
+		terrarium_origin = Vector2(320.0, 28.0)
+		var scroll := terrarium_origin + world_center * meter_to_pixels - center
+		target_camera_scroll_x = scroll.x
+		target_camera_scroll_y = scroll.y
+		_clamp_manual_scroll()
+		camera_scroll_x = target_camera_scroll_x
+		camera_scroll_y = target_camera_scroll_y
+
+
+func _clamp_manual_scroll() -> void:
+	var vp_size := get_viewport_rect().size
+	var vp_w := vp_size.x if vp_size.x >= 200.0 else 1280.0
+	var vp_h := vp_size.y if vp_size.y >= 200.0 else 720.0
+	var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w)
+	var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
+	target_camera_scroll_x = clampf(target_camera_scroll_x, 0.0, max_scroll_x)
+	target_camera_scroll_y = clampf(target_camera_scroll_y, 0.0, max_scroll_y)
+
+
 func _handle_input_event(event: InputEvent) -> void:
 	if not (event is InputEventMouse):
 		return
 
 	var mouse_event := event as InputEventMouse
+
+	# Middle mouse button manual panning
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_MIDDLE:
+			if mb.pressed:
+				# Do not start panning if currently dragging an object or shelf
+				if not is_dragging and not is_dragging_shelf_item and not is_caretaker_touching:
+					is_panning_camera = true
+					_switch_to_manual_pan()
+					pan_drag_start_mouse = mb.position
+					pan_drag_start_scroll = Vector2(camera_scroll_x, camera_scroll_y)
+					return
+			else:
+				if is_panning_camera:
+					is_panning_camera = false
+					return
+
+	if event is InputEventMouseMotion:
+		if is_panning_camera:
+			var mm := event as InputEventMouseMotion
+			var delta_mouse := mm.position - pan_drag_start_mouse
+			target_camera_scroll_x = pan_drag_start_scroll.x - delta_mouse.x
+			target_camera_scroll_y = pan_drag_start_scroll.y - delta_mouse.y
+			_clamp_manual_scroll()
+			camera_scroll_x = target_camera_scroll_x
+			camera_scroll_y = target_camera_scroll_y
+			queue_redraw()
+			# Epistemic & Interaction Safety: Never emit pointer/hand commands while panning!
+			return
+
 	_pointer_seen = true
 	if mouse_event.position.y < 28.0 and not is_dragging and not is_caretaker_touching and not is_dragging_shelf_item:
 		return
@@ -609,6 +742,7 @@ func receive_player_ack(ack: Dictionary) -> void:
 
 
 func clear_local_interactions() -> void:
+	is_panning_camera = false
 	held_entity_id = ""
 	is_dragging = false
 	is_dragging_shelf_item = false
@@ -630,7 +764,15 @@ func clear_local_interactions() -> void:
 
 
 func reset_presentation_sync() -> void:
+	is_panning_camera = false
 	_snap_camera = true
+	ceremony_active = false
+	ceremony_parents.clear()
+	ceremony_progress = 0.0
+	birth_cue_active = false
+	birth_cue_child_id = ""
+	birth_cue_timer = 0.0
+	_last_seen_birth_event_id = ""
 	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
 		mochling_node.reset_presentation_sync()
 	for rig in _mochling_views_by_id.values():
@@ -639,6 +781,67 @@ func reset_presentation_sync() -> void:
 
 
 func update_world_state(state: Dictionary) -> void:
+	if state.has("is_paused"):
+		_is_world_paused = bool(state.get("is_paused", false))
+
+	var current_sim_time: float = float(state.get("sim_time", 0.0))
+	_last_sim_time = current_sim_time
+
+	# Authoritative family pairing ceremony and birth cue
+	var family_val = state.get("family", null)
+	if family_val is Dictionary:
+		var pending = family_val.get("pending_birth", null)
+		if pending is Dictionary and not pending.is_empty():
+			# Backend adds duration_seconds:8, progress:0..1, ceremony:bool (new requests true; old saves false)
+			var is_ceremony = bool(pending.get("ceremony", false))
+			var p_ids_raw = pending.get("parent_ids", [])
+			ceremony_parents.clear()
+			if p_ids_raw is Array:
+				for pid in p_ids_raw:
+					ceremony_parents.append(str(pid))
+			ceremony_duration = float(pending.get("duration_seconds", 8.0))
+			ceremony_seconds_remaining = float(pending.get("seconds_remaining", 0.0))
+			if pending.has("progress"):
+				ceremony_progress = clampf(float(pending.get("progress", 0.0)), 0.0, 1.0)
+			else:
+				var elapsed = ceremony_duration - ceremony_seconds_remaining
+				ceremony_progress = clampf(elapsed / maxf(0.1, ceremony_duration), 0.0, 1.0)
+			ceremony_active = is_ceremony
+		else:
+			ceremony_active = false
+			ceremony_parents.clear()
+			ceremony_progress = 0.0
+
+		# Authoritative birth event cue
+		var events_raw = family_val.get("events", [])
+		var found_recent_birth: bool = false
+		if events_raw is Array:
+			for ev in events_raw:
+				if ev is Dictionary and str(ev.get("kind", "")) == "birth":
+					var ev_id = str(ev.get("id", str(ev.get("sim_time", "")) + "_" + str(ev.get("child_id", ""))))
+					var ev_time = float(ev.get("sim_time", 0.0))
+					var time_diff = current_sim_time - ev_time
+					# Birth cue should only use actual recent authoritative event and elapsed sim_time (bounded e.g. 2.0s)
+					# World snapshots round time to 0.01s; event receipts retain the exact float.
+					if time_diff >= -0.005001 and time_diff <= 2.5:
+						birth_cue_active = true
+						birth_cue_child_id = str(ev.get("child_id", "mochling"))
+						birth_cue_timer = 2.5 - maxf(0.0, time_diff)
+						_last_seen_birth_event_id = ev_id
+						found_recent_birth = true
+						break
+		if not found_recent_birth:
+			birth_cue_active = false
+			birth_cue_child_id = ""
+			birth_cue_timer = 0.0
+	else:
+		# Missing/legacy family clears all ritual overlays
+		ceremony_active = false
+		ceremony_parents.clear()
+		ceremony_progress = 0.0
+		birth_cue_active = false
+		birth_cue_child_id = ""
+
 	if state.has("habitat_profile"):
 		habitat_profile = str(state.get("habitat_profile", "flat_debug"))
 	if state.has("topology") and state["topology"] != null:
@@ -810,11 +1013,15 @@ func _update_debug_hud() -> void:
 	var drag_text := held_entity_id if (is_dragging and held_entity_id != "") else "none"
 	var touch_text := "ON" if is_caretaker_touching else "OFF"
 	var point_text := pointed_entity_id if (pointed_entity_id != "" and pointed_entity_id != "<null>") else "none"
-	input_telemetry_label.text = "Local: (%.2f, %.2f)m | Backend: (%.2f, %.2f)m | Seq: sent=%d ack=%d | Drag: %s | Touch: %s | CamScroll: %.1fpx [F4 toggle]" % [
+	var cam_info := "Cam: %s (scroll: %.0f, %.0f)%s" % [
+		camera_mode, camera_scroll_x, camera_scroll_y,
+		" [Z: resume follow]" if camera_mode == "manual" else ""
+	]
+	input_telemetry_label.text = "Local: (%.2f, %.2f)m | Backend: (%.2f, %.2f)m | Seq: sent=%d ack=%d | Drag: %s | %s [F4 toggle]" % [
 		caretaker_cursor.x, caretaker_cursor.y,
 		backend_hand_pos.x, backend_hand_pos.y,
 		last_sent_player_seq, last_confirmed_player_seq,
-		drag_text, touch_text, camera_scroll_x
+		drag_text, cam_info
 	]
 
 
@@ -941,6 +1148,18 @@ func _draw() -> void:
 	# Day/night dusk tint + warm nest glow (world-level visual phenomenon)
 	_draw_day_night()
 
+	if camera_mode == "manual":
+		var hint := "Free camera · Z to follow"
+		var hint_pos := Vector2(get_viewport_rect().size.x * 0.5 - 95.0, 50.0)
+		draw_string_outline(ThemeDB.fallback_font, hint_pos, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.05, 0.08, 0.09, 0.9))
+		draw_string(ThemeDB.fallback_font, hint_pos, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.95, 0.93, 0.78))
+
+	# Pairing ritual ceremony: soft shared glow, ribbons/pollen, seed light forming over nest
+	_draw_pairing_ceremony()
+
+	# Emergence cue upon actual birth
+	_draw_birth_cue()
+
 	# Science Mode Gaze Bezier Arc
 	_draw_science_gaze_arcs()
 
@@ -960,6 +1179,79 @@ func _draw() -> void:
 
 # Day/night presentation: dusk tint over the habitat plus a warm nest glow.
 # Purely visual; the authoritative cycle lives in the backend simulation.
+# Pairing ritual presentation: soft shared glow, subtle ribbons/pollen,
+# and a soft seed of light forming over the nest. Presentation-only, uses actual rig positions.
+func _draw_pairing_ceremony() -> void:
+	if not ceremony_active:
+		return
+
+	var nest_screen := sim_to_screen(nest_center) - Vector2(0, 0.8 * meter_to_pixels)
+	var prog := ceremony_progress
+
+	# 1. Soft glow around ACTUAL parent rigs
+	for pid in ceremony_parents:
+		var rig_node = _mochling_views_by_id.get(pid, null)
+		if rig_node == null and pid == _selected_mochling_id:
+			rig_node = mochling_node
+		if rig_node and is_instance_valid(rig_node) and rig_node.visible:
+			var rig_screen := sim_to_screen(rig_node.target_sim_pos)
+			var glow_pulse := 0.7 + 0.3 * sin(_last_sim_time * 2.5)
+			var glow_r := (36.0 + 10.0 * prog) * (meter_to_pixels / 58.0)
+			draw_circle(rig_screen, glow_r, Color(0.95, 0.88, 0.65, 0.12 * glow_pulse))
+			draw_circle(rig_screen, glow_r * 0.6, Color(1.0, 0.95, 0.80, 0.18 * glow_pulse))
+
+	# 2. Subtle pollen / ribbons between parents and nest
+	var parent_positions: Array[Vector2] = []
+	for pid in ceremony_parents:
+		var p_pos = target_sim_position(pid)
+		if p_pos != null:
+			parent_positions.append(sim_to_screen(p_pos))
+
+	for p_screen in parent_positions:
+		var mid := (p_screen + nest_screen) * 0.5 + Vector2(0, -25.0 * sin(prog * PI))
+		var ribbon_pts := PackedVector2Array()
+		var segs := 16
+		for i in range(segs + 1):
+			var t := float(i) / float(segs)
+			var pt := (1.0 - t) * (1.0 - t) * p_screen + 2.0 * (1.0 - t) * t * mid + t * t * nest_screen
+			ribbon_pts.append(pt)
+		draw_polyline(ribbon_pts, Color(0.92, 0.85, 0.65, 0.25 * (0.5 + 0.5 * prog)), 2.0)
+
+		# Pollen sparkles drifting along path
+		for k in range(3):
+			var sparkle_t := fmod(_last_sim_time * 0.4 + float(k) * 0.33, 1.0)
+			var spark_pt := (1.0 - sparkle_t) * (1.0 - sparkle_t) * p_screen + 2.0 * (1.0 - sparkle_t) * sparkle_t * mid + sparkle_t * sparkle_t * nest_screen
+			var spark_offset := Vector2(sin(_last_sim_time * 4.0 + float(k)) * 6.0, cos(_last_sim_time * 3.0 + float(k)) * 4.0)
+			draw_circle(spark_pt + spark_offset, 2.5, Color(1.0, 0.92, 0.70, 0.6))
+
+	# 3. Soft glowing seed forming at the nest over the eight seconds
+	var seed_r := (4.0 + 14.0 * prog) * (meter_to_pixels / 58.0)
+	var seed_pulse := 0.85 + 0.15 * sin(_last_sim_time * 3.5)
+	# Outer soft aura
+	draw_circle(nest_screen, seed_r * 2.5, Color(0.98, 0.92, 0.70, 0.15 * prog * seed_pulse))
+	# Inner glowing core
+	draw_circle(nest_screen, seed_r, Color(1.0, 0.96, 0.82, 0.75 * prog * seed_pulse))
+	draw_circle(nest_screen, seed_r * 0.5, Color(1.0, 1.0, 0.95, 0.8 * prog))
+	# A visible seed outline above the nest makes the forming life legible.
+	draw_arc(nest_screen, seed_r * 1.25, 0, TAU, 32, Color(1.0, 0.92, 0.65, 0.7 * prog), 2.0)
+
+
+
+# Brief emergence cue upon actual authoritative birth event
+func _draw_birth_cue() -> void:
+	if not birth_cue_active:
+		return
+
+	var nest_screen := sim_to_screen(nest_center)
+	var cue_fraction := clampf(birth_cue_timer / 2.5, 0.0, 1.0) # 1.0 -> 0.0
+	var burst_r := (20.0 + (1.0 - cue_fraction) * 60.0) * (meter_to_pixels / 58.0)
+	var alpha := cue_fraction * 0.7
+
+	# Expanding soft ring
+	draw_arc(nest_screen, burst_r, 0, TAU, 32, Color(0.95, 0.92, 0.75, alpha), 3.0)
+	draw_circle(nest_screen, burst_r * 0.4, Color(1.0, 0.98, 0.88, alpha * 0.3))
+
+
 func _draw_day_night() -> void:
 	if day_illumination >= 0.999 and nest_glow < 0.01:
 		return

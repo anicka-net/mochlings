@@ -32,6 +32,7 @@ class ActionStatus(str, Enum):
     # World-executed body rest (cozy-v1 fatigue reflex): the neural proposal
     # was computed and audited, but the world executed a typed WAIT instead.
     PHYSIOLOGICAL_REST = "physiological_rest"
+    FAMILY_CEREMONY = "family_ceremony"
 
 
 @dataclass(frozen=True)

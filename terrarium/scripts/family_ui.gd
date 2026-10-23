@@ -292,8 +292,12 @@ func _update_family(family: Dictionary) -> void:
 	var pending = family.get("pending_birth", null)
 	var has_pending: bool = (pending is Dictionary and not pending.is_empty())
 	if has_pending:
-		var sec_rem = pending.get("seconds_remaining", 0.0)
-		_lbl_pending.text = "Birth pending: in %.1fs" % float(sec_rem)
+		var sec_rem = float(pending.get("seconds_remaining", 0.0))
+		var is_ceremony = bool(pending.get("ceremony", false))
+		if is_ceremony:
+			_lbl_pending.text = "Weaving a new life: in %.1fs" % sec_rem
+		else:
+			_lbl_pending.text = "Birth pending: in %.1fs" % sec_rem
 		_lbl_pending.visible = true
 	else:
 		_lbl_pending.visible = false
@@ -318,7 +322,7 @@ func _update_family(family: Dictionary) -> void:
 				var p_ids = first_pair.get("parent_ids", [])
 				_current_pair_parents = p_ids if p_ids is Array else []
 				if is_ready:
-					_lbl_pair_status.text = "Founders ready to pair"
+					_lbl_pair_status.text = "Mochlings ready to pair"
 					_btn_pair.disabled = false
 				else:
 					var reasons_raw = first_pair.get("reasons", [])

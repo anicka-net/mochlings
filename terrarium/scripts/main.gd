@@ -11,6 +11,7 @@ extends Node
 
 var _care_card: Control = null
 var _family_ui: Control = null
+var _collection_control: Control = null
 var _hand_feed_control: Control = null
 var _creature_selector: Control = null
 var _selected_mochling_id: String = ""
@@ -154,6 +155,9 @@ func _setup_family_ui() -> void:
 		_family_ui.size = Vector2(280, 220)
 		_family_ui.visible = true
 		_family_ui.pair_mochlings_requested.connect(_on_pair_mochlings_requested)
+		_collection_control = load("res://scripts/collection_control.gd").new()
+		_family_ui.get_node("VBox").add_child(_collection_control)
+		_collection_control.command_requested.connect(_send_command)
 
 
 func _setup_hand_feed_control() -> void:
@@ -273,6 +277,8 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		_care_card.update_care_card(projected_state)
 	if _family_ui and _family_ui.has_method("update_family_ui"):
 		_family_ui.update_family_ui(projected_state)
+	if _collection_control:
+		_collection_control.update_collection(projected_state)
 	if _hand_feed_control and _hand_feed_control.has_method("update_care"):
 		_hand_feed_control.update_care(projected_state, _selected_mochling_id)
 	if debug_overlay:
@@ -351,6 +357,9 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 	var ack_seq: int = maxi(int(ack.get("player_seq", 0)), int(ack.get("last_applied_player_seq", 0)))
 	if ack_seq >= _next_player_seq:
 		_next_player_seq = ack_seq + 1
+	if str(ack.get("command", "")) in ["archive_mochling", "restore_mochling"] and str(ack.get("status", "")) != "ok":
+		if _collection_control:
+			_collection_control.show_error(str(ack.get("message", "This collection request is no longer current")))
 	if str(ack.get("command", "")) == "rename_mochling" and str(ack.get("status", "")) == "error":
 		_rename_error.dialog_text = str(ack.get("message", "Name could not be saved"))
 		_rename_error.popup_centered()

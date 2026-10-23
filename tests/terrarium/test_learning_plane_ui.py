@@ -218,3 +218,44 @@ def test_rest_execution_separation_headless_validator(tmp_path):
     assert "SCRIPT ERROR" not in output, output
     assert "[FAIL]" not in output, output
     assert "[ALL PASS] REST & EXECUTION SEPARATION VALIDATOR" in output, output
+
+
+def test_collection_ui_headless(tmp_path):
+    godot = shutil.which('godot')
+    if not godot:
+        pytest.skip('godot executable not found on PATH')
+    project = tmp_path / 'terrarium'
+    shutil.copytree(REPO_ROOT / 'terrarium', project, ignore=shutil.ignore_patterns('.godot', 'saves'))
+    env = dict(os.environ, XDG_DATA_HOME=str(tmp_path / 'data'),
+               XDG_CONFIG_HOME=str(tmp_path / 'config'), XDG_CACHE_HOME=str(tmp_path / 'cache'))
+    result = subprocess.run([godot, '--headless', '--path', str(project), '-s',
+                             'res://scripts/collection_tests.gd'],
+                            env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert '[ALL PASS] COLLECTION VALIDATOR' in result.stdout
+    assert 'SCRIPT ERROR' not in result.stdout + result.stderr
+
+
+def test_pairing_visuals_and_free_camera_headless_validator(tmp_path):
+    """The headless pairing visuals and free camera validator passes under godot --headless."""
+    godot = shutil.which("godot")
+    if not godot:
+        pytest.skip("godot executable not found on PATH")
+    validator = REPO_ROOT / "terrarium" / "scripts" / "family_camera_tests.gd"
+    assert validator.exists()
+    project = tmp_path / "terrarium"
+    shutil.copytree(REPO_ROOT / "terrarium", project,
+                    ignore=shutil.ignore_patterns(".godot", "saves"))
+    env = dict(os.environ,
+               XDG_DATA_HOME=str(tmp_path / "data"),
+               XDG_CONFIG_HOME=str(tmp_path / "config"),
+               XDG_CACHE_HOME=str(tmp_path / "cache"))
+    result = subprocess.run(
+        [godot, "--headless", "--path", str(project), "-s",
+         "res://scripts/family_camera_tests.gd"],
+        env=env, capture_output=True, text=True, timeout=60)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "SCRIPT ERROR" not in output, output
+    assert "[FAIL]" not in output, output
+    assert "[ALL PASS] PAIRING VISUALS & FREE CAMERA VALIDATOR" in output, output

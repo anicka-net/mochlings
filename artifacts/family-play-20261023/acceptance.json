@@ -1,0 +1,39 @@
+{
+  "parent_commit": "3dfd7957e73b639e706e52202038a32df65c69a8",
+  "checkpoint": "mvp-0.11",
+  "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+  "cpu_only": true,
+  "full_suite": "679 passed, 4 pre-existing xfailed, 164.73s",
+  "final_review": "15 passed in 22.60s; final camera cleanup validator 1 passed in0.64s",
+  "actual_godot_flow": [
+    "tick12 ceremony progress0.5 remains fixed while paused",
+    "actual family execution source and neural proposal separately inspectable",
+    "tick22 genuine third trained creature and bounded birth cue",
+    "native archive confirmation then durable recovery snapshot and removal",
+    "native collection Return constructs and restores actual creature",
+    "two unique recovery saves, no overwrite",
+    "manual pan emits no commands; selection leaves camera fixed; coordinate projection roundtrips"
+  ],
+  "archive_integrity": [
+    "nonempty genuine memory bank, genome, body, context and action RNG survive",
+    "dormant records load without constructing dormant models",
+    "second-generation lineage through archived parent",
+    "reset preserves collection and lineage dependencies",
+    "actual os.replace failure leaves live world unchanged",
+    "invalid identity, duplicate ID, lineage, offset and missing record reject atomically"
+  ],
+  "limits": [
+    "primary founder remains active",
+    "three active creatures",
+    "collection snapshots are per habitat; cross-world importing absent",
+    "no automatic deletion or pruning",
+    "symbolic world ceremony is not learned mating or a report of enjoyment",
+    "human fun/playability evaluation still needed"
+  ],
+  "sha256": {
+    "docs/images/20261023-nesting-midpoint.png": "5e8fe9174070f6699e89012605aa0ee5ee06759b9b05c1cb0918e8209249284c",
+    "docs/images/20261023-collection.png": "c8855b92b18f43da6f0d5a3192714c594880bea8773778025cfdf3964a08b511",
+    "artifacts/family-play-20261023/family-play.json": "dbc6111a467755e60175b6bbf92e4b1b9088968af9a4f274c3b724b8cc6ca0c5",
+    "artifacts/family-play-20261023/archived-child-family.json": "5313951e62160672c9248a0f34e1682bc40047ee0494caeafdd41091d314d179"
+  }
+}

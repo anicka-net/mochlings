@@ -472,6 +472,21 @@ class PairMochlingsCommand:
 
 
 @dataclass(frozen=True)
+class ArchiveMochlingCommand:
+    mochling_id: str
+    player_seq: int = 0
+    command: str = "archive_mochling"
+
+    def __post_init__(self):
+        if not isinstance(self.mochling_id, str) or not self.mochling_id or self.mochling_id.strip() != self.mochling_id:
+            raise ValueError("Collection actions require an actor ID")
+        if self.command not in ('archive_mochling', 'restore_mochling'):
+            raise ValueError("Unknown collection action")
+        if isinstance(self.player_seq, bool) or not isinstance(self.player_seq, int) or self.player_seq < 0:
+            raise ValueError("player_seq must be a nonnegative integer")
+
+
+@dataclass(frozen=True)
 class RenameMochlingCommand:
     name: str
     mochling_id: str
@@ -503,6 +518,7 @@ class HandFeedCommand:
 
 
 PlayerCommand = Union[
+    ArchiveMochlingCommand,
     RenameMochlingCommand,
     HandFeedCommand,
     PairMochlingsCommand,
@@ -554,11 +570,15 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     if raw_mochling_id is not None and not isinstance(raw_mochling_id, str):
         raise ValueError("mochling_id must be a string when provided")
     if raw_mochling_id is not None and cmd not in (
-        "say", "touch_mochling", "touch", "release_touch", "hand_feed", "rename_mochling",
+        "say", "touch_mochling", "touch", "release_touch", "hand_feed", "rename_mochling", "archive_mochling", "restore_mochling",
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
-    if cmd == 'rename_mochling':
+    if cmd in ('archive_mochling', 'restore_mochling'):
+        if set(data) - {'command', 'mochling_id', 'player_seq'}:
+            raise ValueError('Collection actions accept only actor ID and player_seq')
+        return ArchiveMochlingCommand(raw_mochling_id, data.get('player_seq', 0), cmd)
+    elif cmd == 'rename_mochling':
         if set(data) - {'command', 'name', 'mochling_id', 'player_seq'}:
             raise ValueError('Renaming accepts only name, actor ID and player_seq')
         return RenameMochlingCommand(data.get('name'), raw_mochling_id, data.get('player_seq', 0))

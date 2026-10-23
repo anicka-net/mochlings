@@ -203,12 +203,12 @@ func _decision_summary(d: Dictionary) -> String:
 		wrote,
 	]
 	var exec_source: String = _safe_str(d.get("execution_source", ""))
-	if exec_source == "physiology":
+	if exec_source in ["physiology", "family"]:
 		var exec_verb := "WAIT"
 		var exec_act = d.get("executed_action", null)
 		if exec_act is Dictionary:
 			exec_verb = _safe_str(exec_act.get("verb", "wait")).to_upper()
-		summary += "  ·  executed: %s (physiology)" % exec_verb
+		summary += "  ·  executed: %s (%s)" % [exec_verb, exec_source]
 	return summary
 
 

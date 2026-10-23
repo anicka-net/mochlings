@@ -59,6 +59,7 @@ from mochi.terrarium.protocol import (
     MoveObjectCommand,
     MovePointerCommand,
     PairMochlingsCommand,
+    ArchiveMochlingCommand,
     RenameMochlingCommand,
     PauseCommand,
     PlayerCommand,
@@ -276,6 +277,21 @@ class PopulationSession:
         for non-primary actors), matching `create_founders` exactly; the
         ambient Torch stream is then seeded once, as in the legacy session.
         """
+        # A reset keeps an existing collection and the lineage it depends on.
+        # Active descendants join that collection before the founder-only reset.
+        if self.runtime.archive:
+            from mochi.terrarium.collection import prepare_archive, prepare_restore
+            staged = copy.copy(self.runtime)
+            staged.family = copy.copy(self.runtime.family)
+            staged.family.pending = None
+            for actor in tuple(staged.actors):
+                if actor.id not in staged.family.founder_ids:
+                    staged = prepare_archive(staged, actor.id)
+            for founder_id in staged.family.founder_ids:
+                if founder_id in staged.archive:
+                    staged = prepare_restore(staged, founder_id, resetting=True)
+            self.runtime.actors, self.runtime.archive = staged.actors, staged.archive
+        next_actor_number = self.runtime.family.next_actor_number
         new_seed = seed if seed is not None else self.seed
         self.seed = new_seed
         self.habitat.reset(seed=new_seed)
@@ -285,6 +301,9 @@ class PopulationSession:
                 self._reset_secondary_state(actor, index)
         self.runtime.family.scenario_seed = new_seed
         self.runtime.reset_family()
+        if self.runtime.archive:
+            self.runtime.family.birth_counter = sum(entry['life']['generation'] > 0 for entry in self.runtime.archive.values())
+            self.runtime.family.next_actor_number = next_actor_number
         prepare_founder_scenario(self.habitat, self.runtime.actors,
                                  family_demo=self.runtime.family.family_demo)
         torch.manual_seed(new_seed)
@@ -405,7 +424,7 @@ class PopulationSession:
                     "last_applied_player_seq": self.last_applied_player_seq}
         is_stale = (seq > 0 and
                     (seq < self.last_applied_player_seq or
-                     (isinstance(cmd, (SayCommand, PairMochlingsCommand, HandFeedCommand, RenameMochlingCommand)) and seq == self.last_applied_player_seq)))
+                     (isinstance(cmd, (SayCommand, PairMochlingsCommand, HandFeedCommand, RenameMochlingCommand, ArchiveMochlingCommand)) and seq == self.last_applied_player_seq)))
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
@@ -414,6 +433,23 @@ class PopulationSession:
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": "Mochling is outside hand contact range",
                     "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, ArchiveMochlingCommand):
+            from mochi.terrarium.collection import prepare_archive, prepare_restore, save_collection
+            try:
+                staged = (prepare_archive(self.runtime, cmd.mochling_id)
+                          if cmd.command == 'archive_mochling' else prepare_restore(self.runtime, cmd.mochling_id))
+                path = save_collection(self, staged, seq)
+            except (ValueError, OSError) as err:
+                return {'type': 'player_ack', 'status': 'error', 'command': cmd.command,
+                        'message': str(err), 'last_applied_player_seq': self.last_applied_player_seq}
+            self.runtime.actors, self.runtime.archive = staged.actors, staged.archive
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            self.timeline_epoch += 1
+            self._pending_presentation_sync = True
+            return {'type': 'player_ack', 'status': 'ok', 'command': cmd.command,
+                    'mochling_id': cmd.mochling_id, 'saved_path': path,
+                    'last_applied_player_seq': self.last_applied_player_seq}
         if isinstance(cmd, RenameMochlingCommand):
             object.__setattr__(target, 'name', cmd.name)
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)

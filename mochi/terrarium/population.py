@@ -228,6 +228,7 @@ class SharedWorldRuntime:
                 f'Actor IDs must not collide with shared world object IDs: {collisions}')
         self.habitat = habitat
         self.actors = tuple(actors)
+        self.archive: dict[str, dict[str, Any]] = {}
         self.interval = interval
         self.last_step_audits: dict[str, dict[str, Any]] | None = None
         # The founder scenario is snapshotted once at construction so
@@ -355,6 +356,7 @@ class SharedWorldRuntime:
                              'inspected_entity_ids': sorted(a.state.inspected_entity_ids)}
                        for a in self.actors},
         }
+        world_before['family_pending'] = copy.deepcopy(self.family.pending)
         world_before['configuration'].update(
             care_profile=self.family.care_profile,
             expense_scale=CARE_EXPENSE_SCALES[self.family.care_profile])
@@ -408,8 +410,18 @@ class SharedWorldRuntime:
         # No action has been committed while any other controller was deciding.
         offset = world.tick % len(self.actors)
         order = self.actors[offset:] + self.actors[:offset]
+        ceremony = set(self.family.pending['parent_ids']) if self.family.pending and self.family.pending.get('ceremony', False) else set()
+        sources = {a.id: 'family' if a.id in ceremony else
+                   'physiology' if resting[a.id] else 'controller' for a in self.actors}
         results = {}
         for actor in order:
+            if actor.id in ceremony:
+                self._stop_motor(actor.state)
+                results[actor.id] = (ActionOutcome(
+                    proposed_action=proposals[actor.id], executed_action=Action(ActionVerb.WAIT),
+                    status=ActionStatus.FAMILY_CEREMONY, message='Player-requested nesting ceremony'),
+                    {'reward': 0.0, 'nutrition_gained': 0.0, 'displacement': 0.0})
+                continue
             if resting[actor.id]:
                 results[actor.id] = self._apply_rest_tick(actor, proposals[actor.id])
             else:
@@ -472,7 +484,7 @@ class SharedWorldRuntime:
                     curiosity=min(1, state.body_state.curiosity + .02))
                 deltas['delta_curiosity'] = deltas.get('delta_curiosity', 0) + .02
                 deltas['delta_fatigue'] = deltas.get('delta_fatigue', 0) - .01
-            if resting[actor.id]:
+            if sources[actor.id] != 'controller':
                 # Body rest must not be credited to the controller: recovery
                 # and the clamped intent form no engram. The proposal, the
                 # executed typed WAIT and all deltas stay fully audited.
@@ -497,7 +509,7 @@ class SharedWorldRuntime:
             cognition.decision_history.append({
                 'tick': world.tick, 'selected_verb': action.verb.value, 'target_id': action.target_id,
                 'action_status': outcome.status.value,
-                'execution_source': 'physiology' if resting[actor.id] else 'controller',
+                'execution_source': sources[actor.id],
                 'executed_action': outcome.executed_action.to_dict(),
                 'raw_verb_probs': {k: round(v, 4) for k, v in selected.get('raw_verb_probs', {}).items()},
                 'post_mask_verb_probs': {k: round(v, 4) for k, v in selected.get('post_mask_verb_probs', {}).items()},
@@ -513,7 +525,7 @@ class SharedWorldRuntime:
                 'observation': before.to_dict(), 'body_state': before.body_state.to_dict(),
                 'model_inputs': inputs[actor.id], 'proposed_action': action.to_dict(),
                 'executed_action': {**outcome.executed_action.to_dict(), 'status': outcome.status.value,
-                                    'source': 'physiology' if resting[actor.id] else 'controller'},
+                                    'source': sources[actor.id]},
                 'outcome': {**outcome.to_dict(), 'deltas': dict(deltas),
                             'body_state_after': state.body_state.to_dict(),
                             'memory_written': engram.id if wrote and engram else None},
@@ -524,6 +536,14 @@ class SharedWorldRuntime:
         # grow by the shared interval and an accepted birth is delivered here,
         # so the child's history starts empty at the next boundary.
         self._advance_family()
+
+    @staticmethod
+    def _stop_motor(state):
+        state.motor_mode = 'stopped'
+        state.motor_target_id = None
+        state.motor_velocity = Vec2D(0.0, 0.0)
+        state.current_waypoints = []
+        state.current_waypoint_idx = 0
 
     def _apply_rest_tick(self, actor: CreatureActor, proposal: Action):
         """Execute one body-gated rest tick: typed WAIT, zero reward/nutrition.
@@ -609,8 +629,11 @@ class SharedWorldRuntime:
             'id': f'birth-{self.family.birth_counter + 1}',
             'parent_ids': (parent_a, parent_b),
             'due_at_sim': world.sim_clock + BIRTH_DELAY_SECONDS,
+            'ceremony': True,
         }
         self.family.pending = pending
+        for actor in (by_id[parent_a], by_id[parent_b]):
+            self._stop_motor(actor.state)
         self._record_family_event({
             'id': pending['id'], 'kind': 'pairing', 'sim_time': world.sim_clock,
             'parent_ids': [parent_a, parent_b], 'child_id': None})
@@ -636,8 +659,13 @@ class SharedWorldRuntime:
         if pending is not None:
             pending_view = {
                 'id': pending['id'], 'parent_ids': list(pending['parent_ids']),
-                'seconds_remaining': max(0.0, pending['due_at_sim'] - world.sim_clock)}
+                'seconds_remaining': max(0.0, pending['due_at_sim'] - world.sim_clock),
+                'duration_seconds': BIRTH_DELAY_SECONDS,
+                'progress': max(0.0, min(1.0, 1.0 - (pending['due_at_sim'] - world.sim_clock) / BIRTH_DELAY_SECONDS)),
+                'ceremony': pending.get('ceremony', False)}
+        from mochi.terrarium.collection import collection_view
         return {
+            'archive': collection_view(self),
             'pairs': pairs,
             'pending_birth': pending_view,
             'events': copy.deepcopy(self.family.events),
@@ -741,6 +769,7 @@ class SharedWorldRuntime:
         world = self.habitat
         fam = self.family
         by_id = {a.id: a for a in self.actors}
+        occupied_ids = set(by_id) | set(self.archive)
         parents = [by_id[p] for p in pending['parent_ids'] if p in by_id]
         if len(parents) != 2 or {a.id for a in parents} != set(pending['parent_ids']):
             raise RuntimeError(
@@ -761,7 +790,7 @@ class SharedWorldRuntime:
         coat_base = genome.expressed_coat('coat_base', birth_rng)
         coat_accent = genome.expressed_coat('coat_accent', birth_rng)
         child_number = fam.next_actor_number
-        while f'mochi-{child_number}' in world.entities or f'mochi-{child_number}' in by_id:
+        while f'mochi-{child_number}' in world.entities or f'mochi-{child_number}' in occupied_ids:
             child_number += 1
         child_id = f'mochi-{child_number}'
         child_seed = fam.scenario_seed + 1009 * child_number
@@ -788,7 +817,7 @@ class SharedWorldRuntime:
             age_seconds=0.0)
         cognition = CognitionState(brain, bank, appearance)
         child = CreatureActor(child_id, generated_name(fam.scenario_seed, child_id,
-                                                    (a.name for a in self.actors)),
+                                                    [a.name for a in self.actors] + [e['record']['name'] for e in self.archive.values()]),
                               state, cognition, life)
         fam.birth_rng.setstate(birth_rng.getstate())
         fam.pending = None

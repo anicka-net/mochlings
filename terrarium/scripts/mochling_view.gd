@@ -452,7 +452,7 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	var executed_act = moch_data.get("executed_action", null)
 	if executed_act is Dictionary and not executed_act.is_empty():
 		current_executed_verb = str(executed_act.get("verb", "wait"))
-	elif execution_source == "physiology":
+	elif execution_source in ["physiology", "family"]:
 		current_executed_verb = "wait"
 	elif moch_data.has("action"):
 		var a_dict: Dictionary = moch_data["action"]
@@ -464,7 +464,7 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		var act: Dictionary = moch_data["action"]
 		current_action_verb = str(act.get("verb", "wait"))
 		var raw_tid = act.get("target_id")
-		if execution_source == "physiology":
+		if execution_source in ["physiology", "family"]:
 			# Body rest reflex overrides motor execution to WAIT; clear gaze/attention
 			# so we do not falsely draw gaze/attention arcs from body-overridden proposals
 			attended_target_id = ""
@@ -479,7 +479,7 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		# Authoritative executed action verb determines physical animations (eat, push)
 		var act_verb := current_executed_verb
 		# physiological_rest is a benign body reflex, not a rejection/recoil or eat animation
-		var is_phys_rest := (new_status == "physiological_rest" or execution_source == "physiology")
+		var is_phys_rest := (new_status in ["physiological_rest", "family_ceremony"] or execution_source in ["physiology", "family"])
 
 		if is_sync or is_phys_rest:
 			if has_action_seq_field:
