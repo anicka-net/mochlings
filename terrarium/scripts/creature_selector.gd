@@ -140,6 +140,9 @@ func _rebuild_buttons() -> void:
 		var btn := Button.new()
 		btn.name = "Btn_" + cid
 		btn.text = cname
+		btn.clip_text = true
+		btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		btn.custom_minimum_size.x = 90
 		btn.tooltip_text = "Select " + cname + " (" + cid + ")"
 		btn.toggle_mode = true
 		btn.focus_mode = Control.FOCUS_ALL

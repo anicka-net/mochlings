@@ -221,12 +221,29 @@ func _init() -> void:
 		_fail("Commands were emitted during selection / care card update")
 		return
 
-	# Also verify CareCard script doesn't contain command sending methods or signals
-	var card_script = card.get_script()
-	var signal_list = card_script.get_script_signal_list()
-	if not signal_list.is_empty():
-		_fail("CareCard should not declare command signals: %s" % str(signal_list))
+	# Naming opens a dialog without changing simulation state or command sequence.
+	card._rename_button.pressed.emit()
+	await process_frame
+	if not main_node._rename_dialog.visible or main_node._rename_actor_id != "mochi-1":
+		_fail("Rename did not open for the selected creature")
 		return
+	if main_node._next_player_seq != initial_seq:
+		_fail("Opening the naming dialog emitted a command")
+		return
+	# A snapshot during editing must not overwrite the player's draft.
+	main_node._name_input.text = "Žůla-ri"
+	main_node._on_creature_selected("mochi-2")
+	await process_frame
+	if main_node._name_input.text != "Žůla-ri" or main_node._rename_actor_id != "mochi-1":
+		_fail("Selection change redirected a pending rename or overwrote text")
+		return
+	main_node._rename_dialog.hide()
+	# A server-side validation rejection is shown visibly.
+	main_node._on_player_ack_received({"command": "rename_mochling", "status": "error", "message": "Invalid name"})
+	if not main_node._rename_error.visible or main_node._rename_error.dialog_text != "Invalid name":
+		_fail("Name validation error was not shown")
+		return
+	main_node._rename_error.hide()
 
 	print("====================================================================")
 	print(" [ALL PASS] CARE CARD VALIDATOR")

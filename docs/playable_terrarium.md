@@ -177,6 +177,16 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
 - **Right-Click on Empty Ground:**
   Clear pointing attention.
 
+### Creature names
+Fresh creatures receive seeded, pronounceable nonsense names (including newborns).
+Select a creature and click **Rename** on its care card; enter a name and choose
+**Save name** or press Enter. Cancel leaves the name unchanged. Names allow up to
+24 letters (including accents), spaces, apostrophes and hyphens. They persist
+through save/load, and founder names remain on reset. Existing population saves
+keep their recorded names; older single-creature saves receive a seeded name.
+Names are player-facing metadata and do not train name recognition or enter the
+controller's numerical inputs.
+
 ### Simulation Controls & Hotkeys
 - **Space:** Pause / Resume the simulation.
 - **Step Button (UI):** Single-step the simulation while paused.

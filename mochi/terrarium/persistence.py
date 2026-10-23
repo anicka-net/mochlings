@@ -58,6 +58,7 @@ class TerrariumSaveManager:
         action_event_seq: int = 0,
         last_applied_player_seq: int = 0,
         sleep_consolidation_count: int = 0,
+        mochling_name: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Serialize current session into a comprehensive dictionary bundle for exact continuation."""
         # 1. Serialize engrams
@@ -123,6 +124,7 @@ class TerrariumSaveManager:
             "simulation_time": simulation_time,
             "time_since_last_cognition": time_since_last_cognition,
             "is_paused": is_paused,
+            "mochling_name": mochling_name,
             "speed_multiplier": speed_multiplier,
             "creature": {
                 "position": {"x": habitat.creature_pos.x, "y": habitat.creature_pos.y},
@@ -210,6 +212,7 @@ class TerrariumSaveManager:
         action_event_seq: int = 0,
         last_applied_player_seq: int = 0,
         sleep_consolidation_count: int = 0,
+        mochling_name: Optional[str] = None,
     ) -> Path:
         """Save session state to a JSON file."""
         path = Path(filepath)
@@ -231,6 +234,7 @@ class TerrariumSaveManager:
             action_event_seq=action_event_seq,
             last_applied_player_seq=last_applied_player_seq,
             sleep_consolidation_count=sleep_consolidation_count,
+            mochling_name=mochling_name,
         )
         with open(path, "w", encoding="utf-8") as f:
             json.dump(bundle, f, indent=2)
@@ -264,6 +268,12 @@ class TerrariumSaveManager:
         *, allow_body_rest: bool = False,
     ) -> Dict[str, Any]:
         """Preflight identity/schema, stage decoding, then commit complete state."""
+        from mochi.terrarium.names import generated_name, validate_name
+        saved_name = data.get("mochling_name")
+        if saved_name is not None:
+            validate_name(saved_name)
+        else:
+            saved_name = generated_name(data.get("seed", 42), "mochi-1")
         version = data.get("format_version")
         if version not in SUPPORTED_SAVE_FORMAT_VERSIONS:
             raise ValueError(f"Unsupported save format version {version!r}; supported: {sorted(SUPPORTED_SAVE_FORMAT_VERSIONS)}")
@@ -311,6 +321,7 @@ class TerrariumSaveManager:
             brain.last_selection_telemetry = staged_brain.last_selection_telemetry
         random.setstate(restored_python)
         torch.set_rng_state(restored_torch)
+        meta["mochling_name"] = saved_name
         return meta
 
     @classmethod

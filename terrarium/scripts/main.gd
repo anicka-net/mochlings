@@ -17,11 +17,16 @@ var _selected_mochling_id: String = ""
 var _last_received_world_state: Dictionary = {}
 var _last_inspected_id: String = ""
 var _next_player_seq: int = 1
+var _rename_dialog: ConfirmationDialog
+var _name_input: LineEdit
+var _rename_actor_id: String = ""
+var _rename_error: AcceptDialog
 
 
 func _ready() -> void:
 	_setup_creature_selector()
 	_setup_care_card()
+	_setup_rename_dialog()
 	_setup_family_ui()
 	_setup_hand_feed_control()
 	# Network signals
@@ -107,6 +112,37 @@ func _setup_care_card() -> void:
 		_care_card.position = Vector2(16, 40)
 		_care_card.size = Vector2(280, 160)
 		_care_card.visible = true
+		_care_card.rename_requested.connect(_open_rename_dialog)
+
+
+func _setup_rename_dialog() -> void:
+	_rename_dialog = ConfirmationDialog.new()
+	_rename_dialog.title = "Name your Mochling"
+	_rename_dialog.ok_button_text = "Save name"
+	add_child(_rename_dialog)
+	_name_input = LineEdit.new()
+	_name_input.max_length = 24
+	_name_input.placeholder_text = "A name, up to 24 letters"
+	_name_input.custom_minimum_size = Vector2(340, 36)
+	_rename_dialog.add_child(_name_input)
+	_name_input.text_submitted.connect(func(_text: String): _submit_rename(); _rename_dialog.hide())
+	_rename_dialog.confirmed.connect(_submit_rename)
+	_rename_error = AcceptDialog.new()
+	_rename_error.title = "Name could not be saved"
+	add_child(_rename_error)
+
+
+func _open_rename_dialog(actor_id: String, current_name: String) -> void:
+	_rename_actor_id = actor_id
+	_name_input.text = current_name
+	_rename_dialog.popup_centered()
+	_name_input.grab_focus()
+	_name_input.select_all()
+
+
+func _submit_rename() -> void:
+	_send_command({"command": "rename_mochling", "mochling_id": _rename_actor_id,
+		"name": _name_input.text.strip_edges()})
 
 
 func _setup_family_ui() -> void:
@@ -315,6 +351,9 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 	var ack_seq: int = maxi(int(ack.get("player_seq", 0)), int(ack.get("last_applied_player_seq", 0)))
 	if ack_seq >= _next_player_seq:
 		_next_player_seq = ack_seq + 1
+	if str(ack.get("command", "")) == "rename_mochling" and str(ack.get("status", "")) == "error":
+		_rename_error.dialog_text = str(ack.get("message", "Name could not be saved"))
+		_rename_error.popup_centered()
 	if str(ack.get("command", "")) == "pair_mochlings":
 		var status = str(ack.get("status", ""))
 		if status == "error":

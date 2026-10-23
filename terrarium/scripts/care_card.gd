@@ -1,10 +1,12 @@
 extends PanelContainer
 
-# CareCard: Compact read-only care card for the normal Godot game.
+signal rename_requested(mochling_id: String, current_name: String)
+
+# CareCard: Compact care card for the normal Godot game.
 # Presentation-only component reflecting projected actor body state,
 # motor/sleep state, memory count, and optional top-level ecology regrowth countdown.
 # Strict invariants:
-# - No privileged labels / no fake happiness / no commands / no side effects.
+# - Body telemetry is read-only; naming emits a separate metadata request.
 # - Hidden whenever F1 / F2 / F3 inspector panels are open.
 
 var _lbl_actor: Label = null
@@ -17,6 +19,8 @@ var _lbl_ecology: Label = null
 var _lbl_profile: Label = null
 
 var _cached_actor_id: String = ""
+var _actor_name: String = ""
+var _rename_button: Button
 
 
 func _init() -> void:
@@ -46,7 +50,16 @@ func _init() -> void:
 	_lbl_actor.name = "LblActor"
 	_lbl_actor.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
 	_lbl_actor.add_theme_font_size_override("font_size", 14)
-	vbox.add_child(_lbl_actor)
+	var identity_row := HBoxContainer.new()
+	vbox.add_child(identity_row)
+	_lbl_actor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lbl_actor.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	identity_row.add_child(_lbl_actor)
+	_rename_button = Button.new()
+	_rename_button.text = "Rename"
+	_rename_button.tooltip_text = "Give this Mochling a name"
+	_rename_button.pressed.connect(func(): rename_requested.emit(_cached_actor_id, _actor_name))
+	identity_row.add_child(_rename_button)
 
 	var hs = HSeparator.new()
 	var hs_style = StyleBoxLine.new()
@@ -109,6 +122,7 @@ func _create_val_label(p_name: String, parent: Node, title: String) -> Label:
 
 func clear_card() -> void:
 	_cached_actor_id = ""
+	_rename_button.disabled = true
 	_lbl_actor.text = "No creature selected"
 	_lbl_energy.text = "--"
 	_lbl_hunger.text = "--"
@@ -154,6 +168,8 @@ func update_care_card(projected_state: Dictionary) -> void:
 	if _cached_actor_id != actor_id:
 		_cached_actor_id = actor_id
 
+	_actor_name = actor_name
+	_rename_button.disabled = actor_id == "primary"
 	_lbl_actor.text = "%s [%s]" % [actor_name, actor_id]
 
 	# Body state
