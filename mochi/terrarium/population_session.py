@@ -59,6 +59,7 @@ from mochi.terrarium.protocol import (
     MoveObjectCommand,
     MovePointerCommand,
     PairMochlingsCommand,
+    RenameMochlingCommand,
     PauseCommand,
     PlayerCommand,
     PointAtCommand,
@@ -382,7 +383,7 @@ class PopulationSession:
         # Resolve actor targets before sequence bookkeeping: rejection of an
         # unknown/wrong-type target must not consume sequence numbers.
         target: Optional[CreatureActor] = None
-        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand)):
+        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand, RenameMochlingCommand)):
             if cmd.mochling_id is not None and not isinstance(cmd.mochling_id, str):
                 return {"type": "player_ack", "status": "error", "command": cmd.command,
                         "message": "mochling_id must be a string when provided",
@@ -404,7 +405,7 @@ class PopulationSession:
                     "last_applied_player_seq": self.last_applied_player_seq}
         is_stale = (seq > 0 and
                     (seq < self.last_applied_player_seq or
-                     (isinstance(cmd, (SayCommand, PairMochlingsCommand, HandFeedCommand)) and seq == self.last_applied_player_seq)))
+                     (isinstance(cmd, (SayCommand, PairMochlingsCommand, HandFeedCommand, RenameMochlingCommand)) and seq == self.last_applied_player_seq)))
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
@@ -413,6 +414,13 @@ class PopulationSession:
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": "Mochling is outside hand contact range",
                     "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, RenameMochlingCommand):
+            object.__setattr__(target, 'name', cmd.name)
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {'type': 'player_ack', 'status': 'ok', 'command': cmd.command,
+                    'mochling_id': target.id, 'name': cmd.name,
+                    'last_applied_player_seq': self.last_applied_player_seq}
         if isinstance(cmd, HandFeedCommand):
             result = hand_feed(self.habitat, target.state, target.id, cmd.entity_id, seq,
                                regrow_at_origin=len(self.actors) > 1 and self.habitat.profile == 'layered_habitat')

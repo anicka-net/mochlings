@@ -178,6 +178,15 @@ func _init() -> void:
 	print("  [PASS] (h) Unknown-ID fallback, keyboard focus, actual toggle and duplicate identities.")
 
 	print("====================================================================")
+	# Maximum-length custom names must fit the compact toolbar and remain readable in a tooltip.
+	var long_name := "Shalumarinovethalumarinov"
+	selector.update_creatures([{"id": "mochi-1", "name": long_name}], "mochi-1")
+	await process_frame
+	await process_frame
+	var named_button: Button = selector.get_button_for_id("mochi-1")
+	if named_button.size.x > 100 or not named_button.tooltip_text.contains(long_name):
+		_fail("Long creature name overflowed the selector or lost its tooltip")
+		return
 	print(" [ALL PASS] All creature selector tests passed.")
 	print("====================================================================")
 	selector.queue_free()

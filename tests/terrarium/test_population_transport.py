@@ -685,3 +685,25 @@ def test_population_tcp_session_end_to_end():
     finally:
         client.close()
         server.stop()
+
+
+def test_rename_targets_metadata_only_and_survives_reload():
+    session = scripted_session()
+    before = _save(session)
+    cmd = {'command': 'rename_mochling', 'mochling_id': 'mochi-2',
+           'name': 'Žůla-ri', 'player_seq': 1}
+    assert session.dispatch_command(cmd)['status'] == 'ok'
+    assert [a.name for a in session.actors] == ['Mochling 1', 'Žůla-ri']
+    after = _save(session)
+    # Only the display name and command receipt change.
+    before['population']['actors'][0]['name'] = 'Žůla-ri'
+    for bundle in (before, after):
+        bundle.pop('timestamp')
+        bundle['last_applied_player_seq'] = 1
+    assert before == after
+    assert session.dispatch_command({**cmd, 'name': 'Stale'})['status'] == 'stale'
+    assert session.dispatch_command({**cmd, 'mochling_id': 'absent', 'player_seq': 2})['status'] == 'error'
+    assert session.last_applied_player_seq == 1
+    restored = scripted_session()
+    PopulationSaveManager.restore_population(after, restored.runtime)
+    assert restored.get_world_state().mochlings[1].name == 'Žůla-ri'

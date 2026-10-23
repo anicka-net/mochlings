@@ -239,3 +239,22 @@ def test_cognition_accumulator_subinterval_preservation():
         sess.step_physics(dt=0.06)
 
     assert cognition_ticks == 24, f"Expected 24 cognitive ticks, got {cognition_ticks}"
+
+
+def test_single_creature_name_save_reload_and_legacy_default(session, tmp_path):
+    import json
+    original = session.mochling_name
+    path = tmp_path / 'named.json'
+    cmd = {'command': 'rename_mochling', 'mochling_id': 'mochi-1', 'name': 'Noru', 'player_seq': 1}
+    assert session.dispatch_command(cmd)['status'] == 'ok'
+    assert session.dispatch_command({**cmd, 'name': 'Stale'})['status'] == 'stale'
+    assert session.get_world_state().to_dict()['inspected_actor']['name'] == 'Noru'
+    session.dispatch_command({'command': 'save_world', 'filepath': str(path)})
+    session.dispatch_command({**cmd, 'name': 'Other', 'player_seq': 2})
+    session.dispatch_command({'command': 'load_world', 'filepath': str(path)})
+    assert session.mochling_name == 'Noru'
+    saved = json.loads(path.read_text())
+    saved.pop('mochling_name')
+    path.write_text(json.dumps(saved))
+    session.dispatch_command({'command': 'load_world', 'filepath': str(path)})
+    assert session.mochling_name == original

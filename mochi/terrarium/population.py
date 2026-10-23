@@ -57,6 +57,7 @@ from mochi.terrarium.genetics import (
     inherited_pattern_seed,
     neutral_life,
 )
+from mochi.terrarium.names import generated_name
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.protocol import decode_perceptual_features
 
@@ -786,7 +787,8 @@ class SharedWorldRuntime:
             generation=max(parent_a.life.generation, parent_b.life.generation) + 1,
             age_seconds=0.0)
         cognition = CognitionState(brain, bank, appearance)
-        child = CreatureActor(child_id, f'Mochling {child_number}',
+        child = CreatureActor(child_id, generated_name(fam.scenario_seed, child_id,
+                                                    (a.name for a in self.actors)),
                               state, cognition, life)
         fam.birth_rng.setstate(birth_rng.getstate())
         fam.pending = None
@@ -858,7 +860,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
             fatigue_recovery=1.0 if i != 1 else 1.05))
         apply_expression(state.physiology, life.genome)
         cognition = CognitionState(brain, bank, appearance)
-        actors.append(CreatureActor(f'mochi-{i + 1}', f'Mochling {i + 1}',
+        actors.append(CreatureActor(f'mochi-{i + 1}',
+                                   generated_name(seed, f'mochi-{i + 1}', (a.name for a in actors)),
                                     state, cognition, life))
     prepare_founder_scenario(world, actors, family_demo=family_demo)
     # The prepared family demo runs the cozy-v1 care pacing profile (reduced

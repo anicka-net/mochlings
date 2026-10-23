@@ -183,6 +183,8 @@ def test_delayed_birth_fires_once_with_truly_empty_child_history(checkpoint_path
     population.step()  # 20th boundary: exactly 8 simulated seconds
     assert len(population.actors) == 3
     child = next(a for a in population.actors if a.id == 'mochi-3')
+    from mochi.terrarium.names import generated_name
+    assert child.name == generated_name(42, 'mochi-3', (a.name for a in population.actors[:2]))
     parents = {a.id: a for a in population.actors if a.id != 'mochi-3'}
     # Own everything; share nothing with the parents.
     assert child.cognition.brain is not parents['mochi-1'].cognition.brain
@@ -276,6 +278,9 @@ def _save(runtime, path):
 def test_real_founder_scenario_carries_inherited_physiological_variation(checkpoint_path):
     population = create_founders(seed=42, count=2, checkpoint_path=checkpoint_path)
     primary, secondary = population.actors
+    from mochi.terrarium.names import generated_name
+    assert primary.name == generated_name(42, 'mochi-1')
+    assert secondary.name == generated_name(42, 'mochi-2', [primary.name])
     # Neutral primary: exactly the PhysiologyEngine baseline.
     assert primary.state.physiology.base_metabolism == BASELINE_BASE_METABOLISM
     assert primary.state.physiology.fatigue_recovery == BASELINE_FATIGUE_RECOVERY

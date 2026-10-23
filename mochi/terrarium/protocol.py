@@ -241,9 +241,12 @@ class WorldState:
     ecology: Optional[Dict[str, Any]] = None
     family: Optional[Dict[str, Any]] = None
     care: Optional[Dict[str, Any]] = None
+    inspected_actor: Optional[Dict[str, str]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
+        if self.inspected_actor is None:
+            d.pop("inspected_actor", None)
         # Legacy 1.4 single-creature frames must not carry a `mochlings` key:
         # an explicit (possibly empty) list means "population selection may
         # change"; an absent key means "legacy frame, render the primary creature".
@@ -288,6 +291,7 @@ class WorldState:
             ecology=data.get("ecology"),
             family=data.get("family"),
             care=data.get("care"),
+            inspected_actor=data.get("inspected_actor"),
         )
 
 
@@ -468,6 +472,22 @@ class PairMochlingsCommand:
 
 
 @dataclass(frozen=True)
+class RenameMochlingCommand:
+    name: str
+    mochling_id: str
+    player_seq: int = 0
+    command: str = field(default="rename_mochling", init=False)
+
+    def __post_init__(self):
+        from mochi.terrarium.names import validate_name
+        validate_name(self.name)
+        if not isinstance(self.mochling_id, str) or not self.mochling_id or self.mochling_id.strip() != self.mochling_id:
+            raise ValueError("Renaming requires an actor ID")
+        if isinstance(self.player_seq, bool) or not isinstance(self.player_seq, int) or self.player_seq < 0:
+            raise ValueError("player_seq must be a nonnegative integer")
+
+
+@dataclass(frozen=True)
 class HandFeedCommand:
     entity_id: str
     mochling_id: Optional[str] = None
@@ -483,6 +503,7 @@ class HandFeedCommand:
 
 
 PlayerCommand = Union[
+    RenameMochlingCommand,
     HandFeedCommand,
     PairMochlingsCommand,
     PointAtCommand,
@@ -533,11 +554,15 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     if raw_mochling_id is not None and not isinstance(raw_mochling_id, str):
         raise ValueError("mochling_id must be a string when provided")
     if raw_mochling_id is not None and cmd not in (
-        "say", "touch_mochling", "touch", "release_touch", "hand_feed",
+        "say", "touch_mochling", "touch", "release_touch", "hand_feed", "rename_mochling",
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
-    if cmd == 'hand_feed':
+    if cmd == 'rename_mochling':
+        if set(data) - {'command', 'name', 'mochling_id', 'player_seq'}:
+            raise ValueError('Renaming accepts only name, actor ID and player_seq')
+        return RenameMochlingCommand(data.get('name'), raw_mochling_id, data.get('player_seq', 0))
+    elif cmd == 'hand_feed':
         if set(data) - {'command', 'entity_id', 'mochling_id', 'player_seq'}:
             raise ValueError('Feeding accepts only food/actor IDs and player_seq')
         return HandFeedCommand(data.get('entity_id'), raw_mochling_id, data.get('player_seq', 0))

@@ -49,6 +49,7 @@ from mochi.terrarium.protocol import (
     MoveObjectCommand,
     MovePointerCommand,
     PairMochlingsCommand,
+    RenameMochlingCommand,
     PauseCommand,
     PlayerAck,
     PlayerCommand,
@@ -354,6 +355,8 @@ class TerrariumSession:
         )
 
         # 6. Session Runtime Control (shared, not per-creature)
+        from mochi.terrarium.names import generated_name
+        self.mochling_name = generated_name(seed, PRIMARY_ACTOR_ID)
         self.is_paused: bool = False
         self.speed_multiplier: float = 1.0
         self.simulation_time: float = 0.0
@@ -565,16 +568,23 @@ class TerrariumSession:
                     "last_applied_player_seq": self.last_applied_player_seq}
         is_stale = (seq > 0 and
                     (seq < self.last_applied_player_seq or
-                     (isinstance(cmd, (SayCommand, HandFeedCommand)) and seq == self.last_applied_player_seq)))
+                     (isinstance(cmd, (SayCommand, HandFeedCommand, RenameMochlingCommand)) and seq == self.last_applied_player_seq)))
         if is_stale:
             return {"type": "player_ack", "status": "stale", "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
         # This session owns exactly one real actor, the primary. An explicit
         # other mochling_id is an unsupported target, not a primary fallback.
-        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand)) and cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
+        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand, RenameMochlingCommand)) and cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": f"Unknown mochling_id {cmd.mochling_id!r}; this session owns only {PRIMARY_ACTOR_ID}",
                     "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, RenameMochlingCommand):
+            self.mochling_name = cmd.name
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {'type': 'player_ack', 'status': 'ok', 'command': cmd.command,
+                    'mochling_id': PRIMARY_ACTOR_ID, 'name': cmd.name,
+                    'last_applied_player_seq': self.last_applied_player_seq}
         if isinstance(cmd, HandFeedCommand):
             result = hand_feed(self.habitat, self.habitat.primary_creature, PRIMARY_ACTOR_ID,
                                cmd.entity_id, seq, regrow_at_origin=False)
@@ -718,6 +728,7 @@ class TerrariumSession:
                 action_event_seq=self.action_event_seq,
                 last_applied_player_seq=self.last_applied_player_seq,
                 sleep_consolidation_count=self.sleep_consolidation_count,
+                mochling_name=self.mochling_name,
             )
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
 
@@ -729,6 +740,7 @@ class TerrariumSession:
                 memory_bank=self.memory_bank,
                 brain=self.brain,
             )
+            self.mochling_name = load_meta["mochling_name"]
             # A restored sequence belongs to a different saved timeline.
             self._last_say_ack = None
             if "appearance" in load_meta and load_meta["appearance"] is not None:
@@ -1105,6 +1117,7 @@ class TerrariumSession:
             player=player_view,
             last_applied_player_seq=self.habitat.last_applied_player_seq,
             type="world_state",
+            inspected_actor={"id": PRIMARY_ACTOR_ID, "name": self.mochling_name},
             debug_telemetry=debug_view,
             recent_engrams=recent_engrams,
             habitat_profile=getattr(self.habitat, "profile", "flat_debug"),
