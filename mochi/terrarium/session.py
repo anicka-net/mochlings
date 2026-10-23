@@ -49,6 +49,7 @@ from mochi.terrarium.protocol import (
     MoveObjectCommand,
     MovePointerCommand,
     PairMochlingsCommand,
+    ArchiveMochlingCommand,
     RenameMochlingCommand,
     PauseCommand,
     PlayerAck,
@@ -551,7 +552,7 @@ class TerrariumSession:
         else:
             cmd = cmd_input
 
-        if isinstance(cmd, PairMochlingsCommand):
+        if isinstance(cmd, (PairMochlingsCommand, ArchiveMochlingCommand)):
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": "Pairing requires a population session; launch with --creatures 2",
                     "last_applied_player_seq": self.last_applied_player_seq}

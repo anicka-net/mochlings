@@ -411,11 +411,13 @@ def _serialize_family(runtime) -> Dict[str, Any]:
             "family_demo": fam.family_demo,
             "care_profile": fam.care_profile,
         },
-        "actor_records": {actor.id: actor.life.to_dict() for actor in runtime.actors},
+        "actor_records": {**{aid: copy.deepcopy(entry['life']) for aid, entry in runtime.archive.items()},
+                          **{actor.id: actor.life.to_dict() for actor in runtime.actors}},
         "pending": None if pending is None else {
             "id": pending["id"],
             "parent_ids": list(pending["parent_ids"]),
             "due_at_sim": float(pending["due_at_sim"]),
+            "ceremony": pending.get("ceremony", False),
         },
         "events": copy.deepcopy(fam.events),
         "birth_counter": int(fam.birth_counter),
@@ -429,7 +431,8 @@ def _parse_family_block(family_data: Any, primary_id: str,
                         saved_ids: List[str],
                         primary_appearance_data: Dict[str, Any],
                         primary_physiology: Dict[str, Any],
-                        population_records_by_id: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+                        population_records_by_id: Dict[str, Dict[str, Any]],
+                        archived_records: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Strictly validate and parse the family block BEFORE any live mutation.
 
     Raises ValueError on malformed data; nothing is mutated and no shared RNG
@@ -477,7 +480,11 @@ def _parse_family_block(family_data: Any, primary_id: str,
     if care_profile not in CARE_PROFILES:
         raise ValueError(f"Family scenario care_profile {care_profile!r} is unknown")
 
-    record_ids = [primary_id, *saved_ids]
+    active_ids = [primary_id, *saved_ids]
+    archived_records = archived_records or {}
+    record_ids = active_ids + list(archived_records)
+    population_records_by_id = {**population_records_by_id,
+                                **{aid: entry['record'] for aid, entry in archived_records.items()}}
     actor_records = family_data.get("actor_records")
     if not isinstance(actor_records, dict) or set(actor_records) != set(record_ids):
         raise ValueError("Family actor_records must cover exactly the saved actors")
@@ -533,7 +540,7 @@ def _parse_family_block(family_data: Any, primary_id: str,
     primary_life = lives[primary_id]
     check_expressed_consistency(
         primary_life, MochlingAppearance.from_dict(primary_appearance_data), primary_physiology)
-    for record_id in saved_ids:
+    for record_id in [*saved_ids, *archived_records]:
         population_record = population_records_by_id.get(record_id)
         if not isinstance(population_record, dict):
             raise ValueError(f"Save lacks the population record for {record_id!r}")
@@ -556,16 +563,20 @@ def _parse_family_block(family_data: Any, primary_id: str,
         if not isinstance(pending_id, str) or not pending_id.strip():
             raise ValueError("Pending birth id must be a nonempty string")
         if (not isinstance(parent_ids, list) or len(parent_ids) != 2
-                or not all(isinstance(p, str) and p in lives for p in parent_ids)
+                or not all(isinstance(p, str) and p in active_ids for p in parent_ids)
                 or len(set(parent_ids)) != 2):
             raise ValueError("Pending birth parents must be two saved actors")
         if isinstance(due, bool) or not isinstance(due, (int, float)) \
                 or not math.isfinite(due):
             raise ValueError("Pending birth due time must be finite")
-        if len(record_ids) >= 3:
+        if len(active_ids) >= 3:
             raise ValueError("Pending birth in an already-full family is malformed")
         pending = {"id": pending_id, "parent_ids": tuple(parent_ids),
                    "due_at_sim": float(due)}
+        ceremony = pending_data.get('ceremony', False)
+        if not isinstance(ceremony, bool):
+            raise ValueError('Pending ceremony flag must be boolean')
+        pending['ceremony'] = ceremony
 
     events = family_data.get("events")
     if not isinstance(events, list) or len(events) > 24:
@@ -726,6 +737,8 @@ class PopulationSaveManager:
             "actors": [_serialize_actor_record(actor) for actor in runtime.actors[1:]],
         }
         bundle["family"] = _serialize_family(runtime)
+        if runtime.archive:
+            bundle["archive"] = copy.deepcopy(list(runtime.archive.values()))
         return bundle
 
     @classmethod
@@ -795,6 +808,7 @@ class PopulationSaveManager:
         # A legacy save describes exactly one creature. Drop extra actors
         # rather than inventing a continuation the save never had.
         runtime.actors = (primary,)
+        runtime.archive = {}
         # A legacy save carries no family metadata and no fabricated child
         # history: the primary keeps a neutral life record derived from its
         # actual restored appearance, with saved body parameters untouched.
@@ -882,6 +896,19 @@ class PopulationSaveManager:
                 raise ValueError(
                     f"Saved actor IDs collide with shared world object IDs: {collisions}")
 
+        from mochi.terrarium.collection import validate_archive
+        family_data = data.get('family')
+        if family_data is not None and (not isinstance(family_data, dict) or not isinstance(family_data.get('scenario'), dict)):
+            raise ValueError('Family requires a scenario object')
+        family_profile = (family_data or {}).get('scenario', {}).get('care_profile', CARE_PROFILE_LEGACY)
+        archives = validate_archive(
+            data.get('archive', []), runtime, {primary.id, *saved_ids}, None,
+            sim_time=float(data.get('simulation_time', 0)), tick=data.get('tick', 0), care_profile=family_profile)
+        if archives and data.get('family') is None:
+            raise ValueError('Creature archives require family lineage metadata')
+        if isinstance(saved_entity_ids, dict) and set(archives) & set(saved_entity_ids):
+            raise ValueError('Archived actor IDs collide with world objects')
+
         # Optional family block: fully validated (structure, lineage,
         # provenance and appearance/body agreement) before any staging or
         # mutation; a malformed block rejects the whole save atomically.
@@ -894,7 +921,10 @@ class PopulationSaveManager:
             fam_parsed = _parse_family_block(
                 family_data, primary.id, saved_ids, primary_appearance,
                 data.get('habitat_configuration', {}).get('physiology', {}),
-                {record["id"]: record for record in actor_records})
+                {record["id"]: record for record in actor_records}, archives)
+            for aid, entry in archives.items():
+                if entry['life'] != fam_parsed['lives'][aid].to_dict():
+                    raise ValueError('Archived lineage differs from family history')
             expected_model = getattr(primary.cognition.brain, 'model_name', '') or 'qyxu1994/instanton-childes-heavy'
             if fam_parsed['scenario']['ancestor_name'] != expected_model:
                 raise ValueError("Family ancestor must match the active trained controller")
@@ -970,6 +1000,9 @@ class PopulationSaveManager:
                 raise ValueError(
                     "Saved pending birth is not due in the restored future; "
                     "refusing to fire a duplicate or stale birth")
+            if archives:
+                validate_archive(list(archives.values()), runtime, {primary.id, *saved_ids}, staged_habitat.topology,
+                                 sim_time=staged_habitat.sim_clock, tick=staged_habitat.tick, care_profile=family_profile)
             staged_primary_cognition = copy.copy(primary.cognition)
             staged_primary_cognition.brain = staged_primary_brain
             _restore_cognition_extras(staged_primary_cognition, primary_cog_data)
@@ -1050,6 +1083,7 @@ class PopulationSaveManager:
             rid = record["id"]
             ordered.append(fresh_by_id[rid] if rid in fresh_by_id else live_by_id[rid])
         runtime.actors = tuple(ordered)
+        runtime.archive = archives
 
         # Restore the shared touch target for exact continuation.
         if touch_target_id is None:

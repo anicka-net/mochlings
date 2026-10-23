@@ -16,6 +16,8 @@ are integrated with the caretaker dialogue work. See the
 A prepared two-founder scenario now supports real inherited traits, a delayed
 birth and an independently controlled offspring. See the
 [family demo guide and actual screenshot](docs/DEMO-FAMILY-20261022.md).
+[Nesting, a reversible creature collection and free camera](docs/DEMO-FAMILY-PLAY-20261023.md)
+make the family demo playable beyond its first birth.
 [Physical caretaker feeding](docs/DEMO-CARE-20261022.md) now supports assisted care
 with separate receipts and an actual mouse/F6 capture. [Rest and relaxed care pacing](docs/DEMO-REST-20261022.md) add an explicit body
 reflex and a calmer demo profile. Autonomous self-maintenance and the human

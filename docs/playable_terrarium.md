@@ -177,6 +177,12 @@ Use `--offline` to forbid network fetches, `--checkpoint-id` to select a publish
 - **Right-Click on Empty Ground:**
   Clear pointing attention.
 
+### Nesting, collection and exploration
+See the [family play guide](DEMO-FAMILY-PLAY-20261023.md) for the visible nesting
+sequence, **Archive selected** / **Collection** controls, recovery saves and limits.
+Use **middle-mouse drag** or **arrows** to pan independently; **Z** resumes following.
+Offscreen creatures keep simulating; archived creatures are frozen.
+
 ### Creature names
 Fresh creatures receive seeded, pronounceable nonsense names (including newborns).
 Select a creature and click **Rename** on its care card; enter a name and choose
@@ -204,7 +210,8 @@ controller's numerical inputs.
 - **Ctrl+R:** Deterministically reset the terrarium with the current seed.
 - **H:** Toggle Help & Controls legend.
 - **T / Talk (T):** Open experimental prefix dialogue; Escape closes it. Submissions wait for a matching acknowledgement, with timeout and reconnect recovery.
-- **Z:** Switch between the default follow camera and the overview.
+- **Middle-mouse drag / Arrows:** Pan independently of the selected creature.
+- **Z:** Resume following from manual pan, or toggle follow / overview.
 
 ---
 

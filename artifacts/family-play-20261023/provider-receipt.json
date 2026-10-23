@@ -1,0 +1,33 @@
+{
+  "provider": "agy",
+  "requested_and_log_selected_model": "gemini-3.8-flash-low / Gemini 3.8 Flash (Low)",
+  "results": [
+    {
+      "conversation_id": "c00690da-9e8c-4aca-a937-5b9a3d54a02e",
+      "status": "ERROR",
+      "error": "interrupted",
+      "duration_seconds": 460.913808583,
+      "usage": {
+        "input_tokens": 295353,
+        "output_tokens": 4224,
+        "thinking_tokens": 0,
+        "cache_read_tokens": 4580871,
+        "total_tokens": 299577
+      }
+    },
+    {
+      "conversation_id": "c00690da-9e8c-4aca-a937-5b9a3d54a02e",
+      "status": "SUCCESS",
+      "error": null,
+      "duration_seconds": 1041.231714956,
+      "usage": {
+        "input_tokens": 565698,
+        "output_tokens": 24162,
+        "thinking_tokens": 0,
+        "cache_read_tokens": 12547756,
+        "total_tokens": 589860
+      }
+    }
+  ],
+  "usage_note": "The final two-turn result is cumulative; do not add it to the interrupted first result. CLI usage is not a cost invoice. No GLM call or purchase in this slice."
+}

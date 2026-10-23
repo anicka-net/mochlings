@@ -188,8 +188,13 @@ func update_care_card(projected_state: Dictionary) -> void:
 	var motor_mode: String = str(m_state.get("motor_mode", "idle"))
 	var rest_ticks: int = int(m_state.get("rest_ticks", 0))
 
-	# Rest & sleep display
-	if is_resting:
+	var family = projected_state.get("family", {})
+	var pending = family.get("pending_birth", null) if family is Dictionary else null
+	var nesting: bool = pending is Dictionary and bool(pending.get("ceremony", false)) and actor_id in pending.get("parent_ids", [])
+	# Current ceremony state is separate from the last executed action receipt.
+	if nesting:
+		_lbl_motor.text = "State: nesting ceremony" + (" · sleeping" if is_sleeping else "")
+	elif is_resting:
 		var rest_txt := "resting (body reflex)"
 		if rest_ticks > 0:
 			rest_txt += " [%d ticks, min 25]" % rest_ticks
