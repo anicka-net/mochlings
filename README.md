@@ -189,6 +189,7 @@ The codebase maintains strict hard boundaries across decoupled subsystems:
 ## 4. Documentation & Research Notes
 
 - [AGENTS.md](AGENTS.md): Binding architectural invariants and development rules for future coding agents.
+- [docs/PLAYABILITY-AUDIT-20261026.md](docs/PLAYABILITY-AUDIT-20261026.md): Playability audit of the current family build — three ranked findings, one verified camera-interaction fix, and what remains unfixed.
 - [docs/architecture.md](docs/architecture.md): Architectural design document, critical review of the spec, and milestone checklist.
 - [docs/causal_ancestral_models.md](docs/causal_ancestral_models.md): Detailed research evaluation of BabyLM 2026 causal models (CPU benchmarks, perplexity, probing, steering, prefix design).
 - [docs/licensing_third_party.md](docs/licensing_third_party.md): Third-party model licenses and dataset governance.
