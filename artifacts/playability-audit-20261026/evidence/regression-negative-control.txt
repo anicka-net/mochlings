@@ -1,3 +1,14 @@
+# SUPERSEDED / NOT REPRODUCED (2026-10-25 23:5x)
+# This run recorded the press-time failure of Test 5 against the pre-fix
+# terrarium_view.gd. Re-running the same committed test against the same commit
+# of terrarium_view.gd later did NOT reproduce it (see
+# regression-negative-control-echo.txt and the report section 6): in this
+# headless/Xvfb environment Godot's GUI arrow-key focus navigation does not
+# consume the event, so the press reaches _unhandled_input and the camera pans
+# even without the fix. The load-bearing before/after evidence for the press case
+# is the live-client transcripts (camera-before.txt / camera-after.txt). The
+# reproducible headless gate is the held-key echo assertion.
+# Original output follows unchanged.
 Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
 
 ====================================================================

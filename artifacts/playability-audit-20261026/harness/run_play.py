@@ -53,10 +53,15 @@ def main():
                 raise RuntimeError('Xvfb did not provide a display')
             env['DISPLAY'] = ':' + display.stdout.readline().decode().strip()
         with (work / 'server.log').open('w') as serverlog:
+            # The backend resolves saves relative to its own working directory, so
+            # it must not run in the real checkout: a probe that presses Ctrl+S
+            # would overwrite the caretaker's own habitat save. The checkpoint is
+            # resolved from the package root (mochi/terrarium/cli.py passes
+            # repo_root itself), so running from a temp workspace is safe.
             server = subprocess.Popen(
                 [sys.executable, '-m', 'mochi.terrarium.cli', '--headless', '--offline',
                  '--creatures', '2', '--family-demo', '--seed', '42', '--port', str(port)],
-                cwd=str(ROOT), env=env, stdout=serverlog, stderr=subprocess.STDOUT)
+                cwd=str(work), env=env, stdout=serverlog, stderr=subprocess.STDOUT)
             for _ in range(120):
                 if server.poll() is not None:
                     raise RuntimeError('backend exited; see ' + str(work / 'server.log'))
@@ -69,6 +74,7 @@ def main():
                 raise RuntimeError('backend readiness timeout')
         time.sleep(.3)
         env['MOCHI_HARNESS_OUT'] = str(shots)
+        env['MOCHI_HARNESS_BACKEND_CWD'] = str(work)
         with (OUT / 'godot.log').open('w') as gdlog:
             result = subprocess.run(['godot', '--path', str(work / 'terrarium'), '-s', scene],
                                     cwd=str(ROOT), env=env, stdout=gdlog,

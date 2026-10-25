@@ -24,9 +24,15 @@ display and TCP port, never touches a running instance):
 ```
 
 `run_play.py` copies `terrarium/` to a temporary workspace and injects the
-`audit_*.gd` probes beside the real client scripts. `MOCHI_AUDIT_OUT` chooses the
-output directory (default `/tmp/mochi-audit`); the `godot.log` there is the
-session transcript.
+`audit_*.gd` probes beside the real client scripts. The authoritative backend is
+started with its working directory inside that temporary workspace, so the
+probe's `Ctrl+S` writes to the harness copy and can never overwrite the
+caretaker's own `saves/`; `MOCHI_HARNESS_BACKEND_CWD` tells the probe where the
+backend's relative `saved_path` resolves. `MOCHI_AUDIT_OUT` chooses the output
+directory (default `/tmp/mochi-audit`); the `godot.log` there is the session
+transcript. The probe exits nonzero if any of its checks fails (archive dialog,
+save acknowledgement, camera pan), so the documented command cannot report
+success while the regression is present.
 
 - `baseline/unattended-timeline.json`: 200 unassisted decisions for three real
   controllers, one entry per decision with the client-visible per-actor state.
@@ -40,8 +46,18 @@ session transcript.
   archive dialog, camera, F1/F2/F3) before and after the fix.
 - `evidence/keyboard-probe.txt`: `Space`, arrow and `Z` behaviour with focused
   buttons (Space and Z are unaffected by the defect).
-- `evidence/regression-negative-control.txt`: the new camera validator test run
-  against `HEAD:terrarium/scripts/terrarium_view.gd` (exits 1 on Test 5 only).
+- `evidence/regression-negative-control.txt`: **superseded, not reproduced.** This
+  run recorded Test 5 failing on the press assertion against pre-fix
+  `terrarium_view.gd`. Re-running the same test against the same pre-fix file
+  later did not reproduce it in either `--headless` or Xvfb mode (Godot's GUI
+  focus navigation does not consume the arrow in this environment, so the press
+  reaches `_unhandled_input`). The file keeps its original output behind a header
+  saying so; the load-bearing press evidence is `camera-before.txt` /
+  `camera-after.txt`.
+- `evidence/regression-negative-control-echo.txt`: the reproducible negative
+  control — pre-fix `terrarium_view.gd` fails the held-key echo assertion (exit 1).
+- `evidence/validator-after-fixes.txt`: the same validator on the fixed client
+  (exit 0, all tests pass).
 - `evidence/full-suite.txt`: `pytest -q` on the change (679 passed, 4 xfailed).
 
 The screenshots referenced by the report are committed under `docs/images/`;
