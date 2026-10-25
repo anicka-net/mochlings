@@ -9,3 +9,14 @@
 ........................................................................ [ 94%]
 ...................................                                      [100%]
 679 passed, 4 xfailed in 191.54s (0:03:11)
+
+=== Re-run after the review fixes (2026-10-25, branch audit/playability-20261026) ===
+Tail of `.venv/bin/python -m pytest -q` on the working tree that includes the
+echo fix, the corrected harness, and the report updates. Identical pass/fail
+counts to the run above; only the wall time differs.
+
+........................................................................ [ 73%]
+..xxxx.................................................................. [ 84%]
+........................................................................ [ 94%]
+...................................                                      [100%]
+679 passed, 4 xfailed in 180.99s (0:03:00)

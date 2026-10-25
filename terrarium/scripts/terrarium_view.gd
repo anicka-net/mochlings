@@ -431,7 +431,10 @@ func _apply_arrow_pan(event: InputEvent) -> bool:
 	# Shared arrow-pan rule. Returns true only when the camera actually moved, so
 	# callers know whether the event belongs to the world or to whatever consumed
 	# it (text caret movement, dragging, or no arrow key at all).
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	# Key-repeat echoes are handled the same way as the initial press: a held arrow
+	# keeps panning, and (because _input consumes it) it can never fall through to
+	# Godot's GUI focus navigation.
+	if not (event is InputEventKey) or not event.pressed:
 		return false
 	if not _is_arrow_key(event.keycode):
 		return false

@@ -3,78 +3,81 @@ WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by 
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
 OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.2, 256 bits)
 
-[pair] after 12 steps: 'Mochlings ready to pair' disabled=false
-[shot] 10_pair_ready  Paused with 'Mochlings ready to pair' (tick=22)
+[pair] after 0 steps: 'Mochlings ready to pair' disabled=false
+[shot] 10_pair_ready  Paused with 'Mochlings ready to pair' (tick=6)
 [pair] clicked: 'Birth pending...'
-[shot] 11_paired  Nesting ceremony after Pair (tick=22)
+[shot] 11_paired  Nesting ceremony after Pair (tick=6)
 [birth] child appeared after 20 further steps
-=== birth (tick=42 sim=17.1) ===
-  card: actor='Rezishae [mochi-1]' E=85.1% H=15.4% F=0.0% state='State: stopped' mem=Memories: 3
+=== birth (tick=26 sim=10.6) ===
+  card: actor='Rezishae [mochi-1]' E=94.2% H=12.4% F=0.0% state='State: stopped' mem=Memories: 2
   feed: disabled=true reason='Move hand within 1.5m of the selected Mochling' last='' err=''
-  statusbar: Tick: 42 (17.1s) | Model: mvp-0.11 (03b754aa) | Action: APPROACH -> green_herb
-  pointer: Local: (8.00, 6.00)m | Backend: (18.00, 7.00)m | Seq: sent=0 ack=34 | Drag: none | Cam: follow (scroll: 41, 418) [F4 toggle]
-  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.85 H=0.15 F=0.00 pos=(5.38,12.20) motor=stopped mem=3
-  Maeni(mochi-2) approach->green_herb [family_ceremony] src=family E=0.79 H=0.23 F=0.00 pos=(5.50,12.20) motor=stopped mem=3
+  statusbar: Tick: 26 (10.6s) | Model: mvp-0.11 (03b754aa) | Action: APPROACH -> green_herb
+  pointer: Local: (8.00, 6.00)m | Backend: (18.00, 7.00)m | Seq: sent=0 ack=22 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.94 H=0.12 F=0.00 pos=(3.58,12.20) motor=stopped mem=2
+  Maeni(mochi-2) look->green_herb [family_ceremony] src=family E=0.89 H=0.20 F=0.00 pos=(4.94,12.20) motor=stopped mem=2
   Zaemuzu(mochi-3) wait-><null> [success] src=controller E=0.55 H=0.75 F=0.15 pos=(3.50,12.20) motor=stopped mem=0
-[shot] 12_birth  Newborn in the nest (tick=42)
-=== child selected (tick=42 sim=17.1) ===
+[shot] 12_birth  Newborn in the nest (tick=26)
+=== child selected (tick=26 sim=10.6) ===
   card: actor='Zaemuzu [mochi-3]' E=55.0% H=75.0% F=15.0% state='State: stopped' mem=Memories: 0
   feed: disabled=true reason='Move hand within 1.5m of the selected Mochling' last='' err=''
-  statusbar: Tick: 42 (17.1s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
-  pointer: Local: (8.00, 6.00)m | Backend: (18.00, 7.00)m | Seq: sent=0 ack=34 | Drag: none | Cam: follow (scroll: 41, 418) [F4 toggle]
-  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.85 H=0.15 F=0.00 pos=(5.38,12.20) motor=stopped mem=3
-  Maeni(mochi-2) approach->green_herb [family_ceremony] src=family E=0.79 H=0.23 F=0.00 pos=(5.50,12.20) motor=stopped mem=3
+  statusbar: Tick: 26 (10.6s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
+  pointer: Local: (8.00, 6.00)m | Backend: (18.00, 7.00)m | Seq: sent=0 ack=22 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.94 H=0.12 F=0.00 pos=(3.58,12.20) motor=stopped mem=2
+  Maeni(mochi-2) look->green_herb [family_ceremony] src=family E=0.89 H=0.20 F=0.00 pos=(4.94,12.20) motor=stopped mem=2
   Zaemuzu(mochi-3) wait-><null> [success] src=controller E=0.55 H=0.75 F=0.15 pos=(3.50,12.20) motor=stopped mem=0
-[shot] 13_child_selected  Child selected while paused (tick=42)
+[shot] 13_child_selected  Child selected while paused (tick=26)
 [drag] nearest red circle red_berry_4 at { "x": 3.0, "y": 12.2 }, 0.50m away
-=== after drag (tick=42 sim=17.1) ===
+=== after drag (tick=26 sim=10.6) ===
   card: actor='Zaemuzu [mochi-3]' E=55.0% H=75.0% F=15.0% state='State: stopped' mem=Memories: 0
   feed: disabled=false reason='Nearby: red circle' last='' err=''
-  statusbar: Tick: 42 (17.1s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
-  pointer: Local: (3.95, 12.20)m | Backend: (3.95, 12.20)m | Seq: sent=45 ack=45 | Drag: none | Cam: follow (scroll: 41, 418) [F4 toggle]
-  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.85 H=0.15 F=0.00 pos=(5.38,12.20) motor=stopped mem=3
-  Maeni(mochi-2) approach->green_herb [family_ceremony] src=family E=0.79 H=0.23 F=0.00 pos=(5.50,12.20) motor=stopped mem=3
+  statusbar: Tick: 26 (10.6s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
+  pointer: Local: (3.95, 12.20)m | Backend: (3.95, 12.20)m | Seq: sent=33 ack=33 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.94 H=0.12 F=0.00 pos=(3.58,12.20) motor=stopped mem=2
+  Maeni(mochi-2) look->green_herb [family_ceremony] src=family E=0.89 H=0.20 F=0.00 pos=(4.94,12.20) motor=stopped mem=2
   Zaemuzu(mochi-3) wait-><null> [success] src=controller E=0.55 H=0.75 F=0.15 pos=(3.50,12.20) motor=stopped mem=0
-[shot] 14_after_drag  Berry dragged next to the child (tick=42)
-=== hand beside child (tick=42 sim=17.1) ===
+[shot] 14_after_drag  Berry dragged next to the child (tick=26)
+=== hand beside child (tick=26 sim=10.6) ===
   card: actor='Zaemuzu [mochi-3]' E=55.0% H=75.0% F=15.0% state='State: stopped' mem=Memories: 0
   feed: disabled=false reason='Nearby: red circle' last='' err=''
-  statusbar: Tick: 42 (17.1s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
-  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=46 ack=46 | Drag: none | Cam: follow (scroll: 41, 418) [F4 toggle]
-  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.85 H=0.15 F=0.00 pos=(5.38,12.20) motor=stopped mem=3
-  Maeni(mochi-2) approach->green_herb [family_ceremony] src=family E=0.79 H=0.23 F=0.00 pos=(5.50,12.20) motor=stopped mem=3
+  statusbar: Tick: 26 (10.6s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=34 ack=34 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.94 H=0.12 F=0.00 pos=(3.58,12.20) motor=stopped mem=2
+  Maeni(mochi-2) look->green_herb [family_ceremony] src=family E=0.89 H=0.20 F=0.00 pos=(4.94,12.20) motor=stopped mem=2
   Zaemuzu(mochi-3) wait-><null> [success] src=controller E=0.55 H=0.75 F=0.15 pos=(3.50,12.20) motor=stopped mem=0
-=== after F6 (tick=42 sim=17.1) ===
+=== after F6 (tick=26 sim=10.6) ===
   card: actor='Zaemuzu [mochi-3]' E=100.0% H=7.5% F=15.0% state='State: stopped' mem=Memories: 0
-  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 16.8s' err=''
-  statusbar: Tick: 42 (17.1s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
-  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=46 ack=47 | Drag: none | Cam: follow (scroll: 41, 418) [F4 toggle]
-  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.85 H=0.15 F=0.00 pos=(5.38,12.20) motor=stopped mem=3
-  Maeni(mochi-2) approach->green_herb [family_ceremony] src=family E=0.79 H=0.23 F=0.00 pos=(5.50,12.20) motor=stopped mem=3
+  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 10.4s' err=''
+  statusbar: Tick: 26 (10.6s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=34 ack=35 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.94 H=0.12 F=0.00 pos=(3.58,12.20) motor=stopped mem=2
+  Maeni(mochi-2) look->green_herb [family_ceremony] src=family E=0.89 H=0.20 F=0.00 pos=(4.94,12.20) motor=stopped mem=2
   Zaemuzu(mochi-3) wait-><null> [success] src=controller E=1.00 H=0.07 F=0.15 pos=(3.50,12.20) motor=stopped mem=0
-[shot] 15_after_feed  Hand-feed result on the care panel (tick=42)
-[archive] care card buttons: ["@Button@11:Rename"]
-[archive] collection buttons: ["@Button@36:Archive selected", "@Button@37:Collection (0)", "@Button@44:Cancel", "@Button@42:Archive safely", "@Button@51:Close", "@Button@62:OK"]
-=== after archive attempt (tick=42 sim=17.1) ===
+[shot] 15_after_feed  Hand-feed result on the care panel (tick=26)
+[archive] button 'Archive selected' disabled=false
+[archive] dialog opened: title='Archive Mochling' ok='Archive safely' text='Archive Zaemuzu?
+
+Their body, genome, memories and controller state will be save'
+[shot] 16_archive_dialog  Archive confirmation dialog open (tick=26)
+=== after archive dialog cancelled (tick=26 sim=10.6) ===
   card: actor='Zaemuzu [mochi-3]' E=100.0% H=7.5% F=15.0% state='State: stopped' mem=Memories: 0
-  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 16.8s' err=''
-  statusbar: Tick: 42 (17.1s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
-  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=46 ack=47 | Drag: none | Cam: follow (scroll: 41, 418) [F4 toggle]
-  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.85 H=0.15 F=0.00 pos=(5.38,12.20) motor=stopped mem=3
-  Maeni(mochi-2) approach->green_herb [family_ceremony] src=family E=0.79 H=0.23 F=0.00 pos=(5.50,12.20) motor=stopped mem=3
+  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 10.4s' err=''
+  statusbar: Tick: 26 (10.6s) | Model: mvp-0.11 (03b754aa) | Action: WAIT 
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=34 ack=35 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [family_ceremony] src=family E=0.94 H=0.12 F=0.00 pos=(3.58,12.20) motor=stopped mem=2
+  Maeni(mochi-2) look->green_herb [family_ceremony] src=family E=0.89 H=0.20 F=0.00 pos=(4.94,12.20) motor=stopped mem=2
   Zaemuzu(mochi-3) wait-><null> [success] src=controller E=1.00 H=0.07 F=0.15 pos=(3.50,12.20) motor=stopped mem=0
-[shot] 16_after_archive  After archive attempt (tick=42)
-[camera] before arrows: mode=follow scroll_x=41.4 focus=Btn_mochi-3
-[shot] 17_before_pan  Camera before the player pressed arrow keys (tick=42)
-[camera] after two right pans: mode=manual scroll_x=121.3 (moved 79.9 px) focus=Btn_mochi-3
+[camera] before arrows: mode=follow scroll_x=0.0 focus=@Button@36
+[shot] 17_before_pan  Camera before the player pressed arrow keys (tick=26)
+[camera] after two right pans: mode=manual scroll_x=79.9 (moved 79.9 px) focus=@Button@36
 [camera] PASS: arrow keys panned the camera after UI clicks
-[shot] 17_panned  Camera panned right by the player (tick=42)
-[camera] after Z: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=46 ack=47 | Drag: none | Cam: follow (scroll: 41, 418) [F4 toggle]
+[shot] 17_panned  Camera panned right by the player (tick=26)
+[camera] after Z: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=34 ack=35 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
 [F1] visible=true
-[shot] 18_science  Science overlay F1 (tick=42)
+[shot] 18_science  Science overlay F1 (tick=26)
 [F2] visible=true
-[shot] 19_memories  Memory viewer F2 (tick=42)
+[shot] 19_memories  Memory viewer F2 (tick=26)
 [F3] visible=true
-[shot] 20_learning  Learning plane F3 (tick=42)
-[save] exists=false
-[shot] 21_saved  After Ctrl+S (tick=42)
+[shot] 20_learning  Learning plane F3 (tick=26)
+[save] ack ok: saved_path=saves/population_seed42.json resolved=/tmp/mochi-audit-play-k6igt1k2/saves/population_seed42.json status=ok
+[shot] 21_saved  After Ctrl+S (tick=26)
+

@@ -209,24 +209,40 @@ func _run() -> void:
 	_report("after F6")
 	await _capture("15_after_feed", "Hand-feed result on the care panel")
 
-	# --- Archive the child, then look at the collection ---
-	var card: Node = _card()
-	var card_buttons: Array = card.find_children("*", "Button", true, false)
-	print("[archive] care card buttons: %s" % str(card_buttons.map(func(b): return b.name + ":" + b.text)))
-	var archive_btn: Button = null
-	for b in card_buttons:
-		if str(b.name).to_lower().contains("archive"):
-			archive_btn = b
-	if archive_btn:
-		print("[archive] clicking '%s'" % archive_btn.text)
-		await _click(archive_btn)
-		await _wait(1.0)
+	# --- Archive a child: the confirmation dialog must open, then be cancelled ---
+	# The archive control lives in CollectionControl, not in the care card (the
+	# care card only has Rename), so search the owner explicitly.
 	var coll: Node = main_node.get("_collection_control")
+	var archive_btn: Button = null
 	if coll:
-		var coll_buttons: Array = coll.find_children("*", "Button", true, false)
-		print("[archive] collection buttons: %s" % str(coll_buttons.map(func(b): return b.name + ":" + b.text)))
-	_report("after archive attempt")
-	await _capture("16_after_archive", "After archive attempt")
+		# Match the widget's own button exactly: the ConfirmationDialog's ok button
+		# text is "Archive safely", which also contains "archive" and is what a
+		# loose search finds first (it is hidden, so the click does nothing).
+		for b in coll.find_children("*", "Button", true, false):
+			if str(b.text) == "Archive selected":
+				archive_btn = b
+	if archive_btn == null:
+		_fail("archive button not found in CollectionControl")
+		return
+	print("[archive] button '%s' disabled=%s" % [archive_btn.text, str(archive_btn.disabled)])
+	if archive_btn.disabled:
+		_fail("archive button is disabled for the selected child: %s" % archive_btn.tooltip_text)
+		return
+	await _click(archive_btn)
+	await _wait(0.8)
+	var confirm: ConfirmationDialog = null
+	for c in coll.find_children("*", "ConfirmationDialog", true, false):
+		if c.visible:
+			confirm = c
+	if confirm == null:
+		_fail("archive confirmation dialog did not open")
+		return
+	print("[archive] dialog opened: title='%s' ok='%s' text='%s'" % [
+		confirm.title, confirm.ok_button_text, confirm.dialog_text.substr(0, 80)])
+	await _capture("16_archive_dialog", "Archive confirmation dialog open")
+	confirm.hide()
+	await _wait(0.4)
+	_report("after archive dialog cancelled")
 
 	# --- Pan the camera with the arrow keys after having clicked UI buttons ---
 	var focus_before = root.get_viewport().gui_get_focus_owner()
@@ -243,9 +259,10 @@ func _run() -> void:
 		terr.camera_mode, terr.camera_scroll_x, terr.camera_scroll_x - scroll_before,
 		(focus_after.name if focus_after else "none")])
 	if terr.camera_mode != "manual" or terr.camera_scroll_x <= scroll_before:
-		print("[camera] FAIL: arrow keys did not pan the camera")
-	else:
-		print("[camera] PASS: arrow keys panned the camera after UI clicks")
+		_fail("arrow keys did not pan the camera after UI clicks (mode=%s scroll=%.1f, before %.1f)" % [
+			terr.camera_mode, terr.camera_scroll_x, scroll_before])
+		return
+	print("[camera] PASS: arrow keys panned the camera after UI clicks")
 	await _capture("17_panned", "Camera panned right by the player")
 	_key(KEY_Z)
 	await _wait(0.6)
@@ -269,7 +286,14 @@ func _run() -> void:
 	_key(KEY_F3)
 	await _wait(0.5)
 
-	# --- Save and reload with Ctrl+S / Ctrl+L ---
+	# --- Save with Ctrl+S: verify the backend acknowledgement, not a client path ---
+	# The backend writes saves relative to its own cwd (the harness temp
+	# workspace), and reports the absolute path in the player ack. Checking a
+	# res:// path only ever inspected an unrelated file in the copied client.
+	# GDScript lambdas capture locals by value, so collect into an array (a
+	# reference) instead of assigning to a captured Dictionary.
+	var save_acks: Array = []
+	net.player_ack_received.connect(func(a): save_acks.append(a))
 	var ctrl_s := InputEventKey.new()
 	ctrl_s.keycode = KEY_S
 	ctrl_s.ctrl_pressed = true
@@ -280,8 +304,27 @@ func _run() -> void:
 	up.ctrl_pressed = true
 	up.pressed = false
 	Input.parse_input_event(up)
-	await _wait(1.0)
-	print("[save] exists=" + str(FileAccess.file_exists("res://saves/terrarium_manual.json")))
+	var save_ack: Dictionary = {}
+	var waited := 0.0
+	while save_ack.is_empty() and waited < 5.0:
+		await _wait(0.1)
+		waited += 0.1
+		for a in save_acks:
+			if str(a.get("saved_path", "")) != "":
+				save_ack = a
+	var saved_path := str(save_ack.get("saved_path", ""))
+	if saved_path == "":
+		_fail("Ctrl+S produced no player ack carrying saved_path (acks: %s)" % str(save_acks))
+		return
+	# The backend reports the path it used, which is relative to its own cwd.
+	# Resolve it against the workspace the harness told the backend to use.
+	var resolved := saved_path
+	if not resolved.is_absolute_path():
+		resolved = OS.get_environment("MOCHI_HARNESS_BACKEND_CWD").path_join(saved_path)
+	if not FileAccess.file_exists(resolved):
+		_fail("save ack names a file that does not exist: %s (resolved %s)" % [saved_path, resolved])
+		return
+	print("[save] ack ok: saved_path=%s resolved=%s status=%s" % [saved_path, resolved, str(save_ack.get("status", ""))])
 	await _capture("21_saved", "After Ctrl+S")
 
 	quit(0)

@@ -8,7 +8,8 @@ extends SceneTree
 # 2. Free camera & manual panning:
 #    - Middle mouse drag switches to manual mode
 #    - Arrow keys pan camera when not editing text
-#    - Arrow keys still pan after a real button click holds keyboard focus
+#    - Arrow keys (and their held-key echoes) still pan after a real button click
+#      holds keyboard focus, without moving UI focus
 #    - Clamps to habitat bounds on both axes
 #    - Selection switch updates inspectors without recentering manual camera
 #    - Z resumes follow mode
@@ -323,7 +324,7 @@ func _init() -> void:
 		_fail("TopBar BtnStep control missing")
 		return
 	# A real mouse click on this button grabs keyboard focus (verified against the
-	# live Xvfb client, docs/DEMO-PLAY-AUDIT-20261026.md). Focus is set directly
+	# live Xvfb client, docs/PLAYABILITY-AUDIT-20261026.md). Focus is set directly
 	# here so the check is deterministic in headless CI too; what this test owns
 	# is the arrow-key behaviour in that focused state, not Godot's click focus.
 	step_button.grab_focus()
@@ -349,6 +350,23 @@ func _init() -> void:
 		return
 	if root.gui_get_focus_owner() != step_button:
 		_fail("A world camera arrow press must not move UI keyboard focus")
+		return
+
+	# A held arrow repeats with echo = true. Those events must be consumed by the
+	# camera as well: otherwise key-repeat reaches Godot's GUI focus navigation
+	# and the focus walks across the toolbar while the arrow is still held.
+	var echo_x_before: float = terr.target_camera_scroll_x
+	var arrow_echo := InputEventKey.new()
+	arrow_echo.keycode = KEY_RIGHT
+	arrow_echo.pressed = true
+	arrow_echo.echo = true
+	Input.parse_input_event(arrow_echo)
+	await process_frame
+	if terr.target_camera_scroll_x <= echo_x_before:
+		_fail("Held-arrow echo must keep panning the camera (was %.1f, got %.1f)" % [echo_x_before, terr.target_camera_scroll_x])
+		return
+	if root.gui_get_focus_owner() != step_button:
+		_fail("Held-arrow echo must not move UI keyboard focus")
 		return
 
 	# A text field still owns its arrows; the world must not pan behind the caret.

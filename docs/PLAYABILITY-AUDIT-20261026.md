@@ -26,11 +26,12 @@ Real, not imagined:
   `hand_feed_control`, `StatusLabel`, `InputTelemetryLabel`) on every step, so the
   numbers below are authoritative client state, not screenshots read by eye.
 - Viewport PNGs were captured from the real GL context. Four are kept in
-  `docs/images/` (below). The local vision channel (gemma on pondermatic) was
-  unreachable for the whole session, so **no frame was interpreted visually**;
-  every claim in this report comes from the scene tree, the world state the client
-  received, or the backend audit. The frames are evidence that the scene rendered
-  and that the camera moved, not a source of findings.
+  `docs/images/` (below). The vision channel was unreachable while the audit was
+  being done, so the findings in sections 1–3 were derived from the scene tree,
+  the world state the client received, and the backend audit — not from looking at
+  the frames. Later the same day native vision became available; re-examining the
+  two retained frames confirmed the claims rather than contradicting them (see
+  section 7 for exactly what the frames show and what remains unexamined).
 
 - A single deterministic seed (42) and a single family launch. One seed is not a
   general result; where numbers appear below they describe that run.
@@ -203,6 +204,14 @@ asserts the camera pans, UI focus does not move, and a focused `LineEdit` still
 blocks panning. Test 4 (which calls `_unhandled_input` directly) is kept
 unchanged; that direct call is exactly why the bug was invisible to it.
 
+**Follow-up from review (held keys).** The first version of the helper ignored
+key-repeat events (`event.echo`). That left a real hole: the initial press was
+consumed by the camera, but the repeats fell through to Godot's GUI focus
+navigation, so holding an arrow after clicking a button could still walk the
+focus across the toolbar. Echoes now take the same path as presses — they keep
+panning and are consumed — and Test 5 asserts it (a press followed by an
+`echo = true` event must both pan and leave focus alone).
+
 ## 5. Before/after, measured in the real client
 
 Same probe, same seed, same machine; `evidence/camera-before.txt` vs
@@ -216,12 +225,12 @@ Same probe, same seed, same machine; `evidence/camera-before.txt` vs
 | `Z` with a button focused | works | works |
 
 The full caretaker session (`harness/audit_play2.gd`, `evidence/interaction-session-after-fix.txt`)
-ends with focus on the creature chip `Btn_mochi-3` (a real click happened earlier
-in the session) and reports:
+ends with keyboard focus held by a toolbar/selector button (a real click happened
+earlier in the session) and reports:
 
 ```
-[camera] before arrows: mode=follow scroll_x=41.4 focus=Btn_mochi-3
-[camera] after two right pans: mode=manual scroll_x=121.3 (moved 79.9 px) focus=Btn_mochi-3
+[camera] before arrows: mode=follow scroll_x=0.0 focus=@Button@36
+[camera] after two right pans: mode=manual scroll_x=79.9 (moved 79.9 px) focus=@Button@36
 [camera] PASS: arrow keys panned the camera after UI clicks
 ```
 
@@ -229,27 +238,54 @@ The before-fix session of the same script (`evidence/interaction-session.txt`)
 printed `Cam: follow (scroll: 45, 418)` unchanged after the same two arrow presses,
 with no error and no feedback — the player-facing failure.
 
+That same session also verified, after the review fixes, the adjacent behaviours
+it had only claimed before:
+
+```
+[archive] dialog opened: title='Archive Mochling' ok='Archive safely' text='Archive Zaemuzu?
+[save] ack ok: saved_path=saves/population_seed42.json resolved=/tmp/mochi-audit-play-*/saves/population_seed42.json status=ok
+```
+
 Nothing else changed in that session: hand-feeding still consumed one berry
 (`Hand-fed at 16.8s`, energy 54.8% → 99.8%, hunger 75.2% → 7.7%), pairing,
-ceremony, birth, child selection, archive dialog and the science/memory/learning
-panels all behaved as before.
+ceremony, birth, child selection and the science/memory/learning panels all
+behaved as before. No file under the repository's `saves/` changed during any
+harness run (`saves/population_seed42.json` kept its pre-run mtime).
 
 ## 6. Tests executed
 
 - Full local suite on the change: **679 passed, 4 pre-existing xfailed** in
-  191.54 s (`evidence/full-suite.txt`) — the same counts recorded for base
-  `645bec6` in `docs/DEMO-FAMILY-PLAY-20261023.md`, so no test was added to or
-  removed from the count and nothing was skipped or weakened.
+  191.54 s, and again **679 passed, 4 xfailed** in 180.99 s after the review fixes
+  (`evidence/full-suite.txt`) — the same counts recorded for base `645bec6` in
+  `docs/DEMO-FAMILY-PLAY-20261023.md`, so no test was added to or removed from
+  the count and nothing was skipped or weakened.
 - `tests/terrarium/test_learning_plane_ui.py::test_pairing_visuals_and_free_camera_headless_validator`
-  (headless Godot validator, now including Test 5) — passes.
-- Negative control (`evidence/regression-negative-control.txt`): the same
-  validator run against `HEAD:terrarium/scripts/terrarium_view.gd` exits 1 with
-  `[FAIL] Right arrow must pan the camera after a toolbar click left focus on the
-  button (was 200.0, got 200.0)`, while Test 4 still passes. The new test
-  therefore fails before the fix and passes after it, and the old test could not
-  have caught this because it calls `_unhandled_input` directly.
-- CI: see the pull request for the `CPU Test Suite` runs (`Python CPU tests` and
-  `Godot terrarium tests`).
+  (headless Godot validator, now including Test 5) — passes
+  (`evidence/validator-after-fixes.txt`).
+- Negative control, reproduced (`evidence/regression-negative-control-echo.txt`):
+  the same validator run against `HEAD:terrarium/scripts/terrarium_view.gd`
+  **exits 1** with
+  `[FAIL] Held-arrow echo must keep panning the camera (was 240.0, got 240.0)`,
+  while Test 4 still passes. The new assertions therefore fail before the fix and
+  pass after it.
+- Negative control, **not** reproduced — stated plainly: the earlier run
+  recorded in `evidence/regression-negative-control.txt` failed the *press*
+  assertion (`was 200.0, got 200.0`) against the same pre-fix file. Re-running the
+  same committed test against the same pre-fix file later (`--headless` **and**
+  Xvfb) does **not** reproduce that: in this environment Godot's GUI arrow-key
+  focus navigation does not consume the event, so the press reaches
+  `_unhandled_input` and the camera pans even without the fix. I could not
+  establish what differed. Consequences recorded honestly: the press assertion
+  is not a reliable regression gate here; the echo assertion is, and it is the
+  gate that CI exercises. The load-bearing before/after evidence for the press
+  case is the live Xvfb client transcripts (`camera-before.txt` /
+  `camera-after.txt`), not the headless validator.
+- CI on PR #19 (`CPU Test Suite`, run
+  [40235472243](https://github.com/anicka-net/mochlings/actions/runs/40235472243)):
+  **Python CPU tests** — 659 passed, 20 skipped, 4 xfailed in 119.46 s;
+  **Godot terrarium tests** (4.6.3-stable) — 28 passed in 123.71 s. Both green.
+- Copilot code review was requested on PR #19; its findings and my triage are
+  recorded in the PR discussion.
 - Unrelated-behaviour check: the client fix mutates only local camera variables
   and marks arrow events handled; it sends no protocol command. The existing
   validator still asserts that manual panning emits zero world interaction
@@ -267,8 +303,22 @@ panels all behaved as before.
   `focus_mode` as before. The project's stated preference (arrows = camera) is
   what this enforces.
 - Findings 1 and 2 remain unfixed and are documented above with their evidence.
-- No human playtest was performed, and the visual channel was unavailable, so no
-  claim is made about how the frames *look*.
+- No human playtest was performed.
+- I did not interpret any frame visually while doing the audit: the vision channel
+  was unreachable for the whole working session. Later in the same day native
+  vision became available in this harness, and re-examining the retained frames
+  (`docs/images/20261026-family-paused.png`, `20261026-camera-panned.png`)
+  confirmed the transcript-derived UI claims rather than contradicting them: the
+  paused frame really does show "Mochlings ready to pair" with both founders
+  beside the nest, the panned frame shows the manual-camera title
+  ("Free camera · Z to follow") with the care card reading `Hand-fed at 16.8s`
+  next to a greyed `Hand-fed (F6)` button, and the child's card reads
+  `Age: 0.0s` at sim 17.1 s although it was born at 16.8 s — which is correct,
+  not a bug: a newborn is appended after the age-advance loop, so its first
+  increment lands on the next boundary. Frames that were deleted at the time
+  could not be re-examined.
+- The headless validator's press assertion does not reproduce the pre-fix failure
+  in this environment (see section 6); its echo assertion does.
 
 ## 8. Recommended next investigation (not implemented)
 
@@ -286,3 +336,20 @@ about what zero energy *means* before any code is written.
 A second, separate candidate: measure Finding 2 across ≥10 seeds and both
 habitats to find out whether two-decision target cycles are rare or systematic,
 before considering any motor commitment rule.
+
+## 9. Review findings and what each one changed
+
+Copilot code review on PR #19 returned five substantive findings. All five were
+verified against the code and fixed; none was dismissed.
+
+| # | finding | severity | resolution |
+| --- | --- | --- | --- |
+| 1 | `harness/run_play.py` ran the backend in the real checkout, so the probe's `Ctrl+S` could overwrite the caretaker's own `saves/population_seed42.json` | high | The backend now runs with `cwd` set to the harness temp workspace. Verified: `saves/*.json` mtimes are unchanged across harness runs, and the save acknowledgement resolves inside the temp workspace (`/tmp/mochi-audit-play-*/saves/population_seed42.json`). |
+| 2 | The archive probe searched the care card, which only has Rename, so the interaction was skipped while the transcript still claimed it happened | medium | The probe now resolves `CollectionControl` and matches its `Archive selected` button exactly (a loose match found the confirmation dialog's hidden `Archive safely` button), asserts the `ConfirmationDialog` is open and captures it, then cancels it so the child is not actually archived. |
+| 3 | A failed camera check only printed a message and the scene still reached `quit(0)`, so the documented reproduction reported success while the regression was present | medium | The camera check now calls `_fail()` and returns, so a failure produces a nonzero exit. Confirmed by the earlier failing runs (exit 1) and the now-passing run (exit 0). |
+| 4 | The `Ctrl+S` probe checked `res://saves/terrarium_manual.json`, an unrelated file in the copied client, so it printed `false` even when the save worked | medium | The probe now captures the `player_ack` carrying `saved_path`, resolves it against the backend cwd (the ack path is relative to the backend, which is itself a small real finding worth noting), and asserts the file exists. |
+| 5 | Arrow key repeats (`echo = true`) returned early, so holding an arrow after a click still leaked key-repeat into Godot's GUI focus navigation | medium | Echoes now pan and are consumed like presses, and Test 5 asserts a press followed by an echo keeps both the camera and the focus. Reproducible negative control: pre-fix code fails the echo assertion (exit 1). |
+
+Two of these (2 and 4) were cases of the report claiming more than the harness had
+actually exercised. The claims were not defended; the harness was made to do what
+the report said it did, and the report now quotes the real output.
