@@ -141,8 +141,10 @@ save bundle before and after each rejection).
 
 The care card shows one mutually exclusive state line — nesting ceremony,
 **exhausted** (`exhausted — body stopped, recovering [N ticks]`), **recovering**
-(released but still below 0.25), resting (body reflex), sleeping, or the ordinary
-motor mode — plus a warning line taken verbatim from the authoritative care view
+(the backend's authoritative release transition — the previous decision was
+executed by the gate and this frame is not gated — never inferred from a low
+energy number), resting (body reflex), sleeping, or the ordinary motor mode — plus
+a warning line taken verbatim from the authoritative care view
 (`Energy exhausted: the body cannot act and recovers slowly…` or, before the gate,
 `Energy critically low: at 0% this Mochling will become exhausted…`).
 
@@ -164,10 +166,16 @@ and the body is acting again (`executed_status: success`,
 history, not from the energy number: a merely low-energy actor that was never
 exhausted keeps its ordinary motor label.
 
-The hand-feed panel surfaces the backend hint (`Exhausted — hand-feed to help this
-Mochling recover`) together with the offered food cue, and keeps its disabled
-reason (`Exhausted — move the hand within 1.5m to hand-feed`) when the hand is out
-of reach. The proposal/execution split was already present in the learning-plane
+The warning line is plain player language and deliberately quotes **no numeric
+rate**: the authored credit (`0.0030` per gated decision) is *gross*, before the
+body pays its own basal metabolism and WAIT cost, so the true net gain is smaller
+(`+0.00125` outside the nest, `+0.0015` inside it, further varied by expressed
+physiology). Quoting the gross number to a player overstated the visible recovery
+by roughly 2×. The machine-readable care row keeps the value under an explicit
+`gross_recovery_energy_per_decision` key; the hand-feed panel surfaces the backend
+hint (`Exhausted — hand-feed to help this Mochling recover`) together with the
+offered food cue, and keeps its disabled reason (`Exhausted — move the hand within
+1.5m to hand-feed`) when the hand is out of reach. The proposal/execution split was already present in the learning-plane
 panel (`executed: WAIT (physiology)`); exhaustion now exercises it.
 
 ## 8. Measurements
@@ -185,13 +193,28 @@ Real CPU controller, frozen `mvp-0.11` bridge, seed 42, 2 Hz decision cadence
   decision measured at `+0.00122`, slightly below the nominal `+0.00125` because
   this newborn's own `metabolic_rate` allele is 1.05).
 
-**Post-release behaviour, measured rather than assumed.** Continuing the same
-trace for 400 decisions after the release:
+Release-time energy is **snapshotted at the release event**, never re-read later.
+Two distinct quantities are recorded under distinct keys:
 
-- release energy `0.2493` (`25%`);
+- `release_energy.gate_energy_before_release_action` = `0.251062` — what the gate
+  saw on the pre-action body when it released;
+- `release_energy.energy_after_release_action` = `0.249281` — what the body holds
+  once that release decision executes;
+- `energy_at_end_of_followup` = `0.092625` — the body's energy after the 400
+  follow-up decisions, a different quantity under a different name. An earlier
+  version of the harness read the live body after the follow-up loop and printed
+  that value as "release energy"; the regression test now asserts the release
+  snapshot cannot be overwritten by later trajectory changes and that the terminal
+  value differs.
+
+**Post-release behaviour, measured rather than assumed.** Continuing the same
+trace for 400 decisions after the release (the row list in the artefact keeps every
+transition-adjacent row plus every 5th row; the summary statistics use the full
+window, and the harness regenerates the complete trace):
+
 - re-entry into exhaustion after **61 decisions ≈ 24 simulated seconds**;
 - **2 exhaustion episodes in those 400 decisions**;
-- energy range over the window: `0.0` – `0.251`.
+- energy range over the window: `0.0` – `0.25106`.
 
 So an **unassisted** starving creature does cycle: ~82 s gated, ~24 s active,
 ~82 s gated. That is the honest result, and it is not a property of the gate alone
