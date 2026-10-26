@@ -99,7 +99,9 @@ def validate_archive(entries, runtime, active_ids, topology, *, sim_time, tick, 
                                    or state.current_waypoints
                                    or state.is_resting):
             raise ValueError('Invalid archived body exhaustion state')
-        if state.exhausted_ticks > at_tick:
+        # Episode-local counter: an archived creature may carry more gated ticks
+        # than the (possibly reset) world has. An active gate needs >= 1 tick.
+        if state.is_exhausted and state.exhausted_ticks < 1:
             raise ValueError('Invalid archived body exhaustion counter')
         from mochi.terrarium.genetics import check_expressed_consistency
         check_expressed_consistency(life, cognition.appearance, vars(state.physiology))

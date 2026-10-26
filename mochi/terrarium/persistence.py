@@ -698,12 +698,17 @@ class TerrariumSaveManager:
                 habitat.is_exhausted = is_exhausted
             else:
                 habitat.sim_clock = 0.0
+                # A supported historical save without day_cycle must not inherit
+                # the LIVE destination's body-gate state; the staged habitat is a
+                # deep copy of it, so every gate field needs an explicit default.
+                habitat.is_exhausted = False
+                habitat.exhausted_ticks = 0
+                habitat.is_resting = False
+                habitat.rest_ticks = 0
                 habitat.sleep_ticks = 0
                 habitat.sleep_episode_count = 0
                 habitat.sleep_consolidation_due = False
                 habitat.is_sleeping = False
-                habitat.rest_ticks = 0
-                habitat.is_resting = False
 
             # Restore entities with exact affordances (no lossy defaults)
             habitat.entities.clear()

@@ -79,6 +79,26 @@ def real_cpu_trace():
             released = audit['tick']
             break
     gated = [r for r in rows if entered is not None and entered <= r['tick'] < (released or 0)]
+    # Post-release behaviour: does an unassisted release immediately collapse back?
+    # The task requires this to be measured rather than assumed.
+    post = []
+    reentry_at = None
+    episodes = 0
+    was_exhausted = False
+    for _ in range(400):
+        session.step(force_step=True)
+        audit = session.runtime.last_step_audits[child.id]
+        active = audit['body_gates']['exhaustion']['active']
+        if active and not was_exhausted:
+            episodes += 1
+            if reentry_at is None:
+                reentry_at = audit['tick']
+        was_exhausted = active
+        post.append({'tick': audit['tick'],
+                     'energy': round(child.state.body_state.energy, 5),
+                     'exhausted': active,
+                     'proposed': audit['proposed_action']['verb'],
+                     'status': audit['executed_action']['status']})
     return {
         'checkpoint': getattr(child.cognition.brain, 'checkpoint_identity', None),
         'care_profile': session.runtime.family.care_profile,
@@ -97,6 +117,14 @@ def real_cpu_trace():
         'engram_writes_while_gated': sum(r['memory_written'] is not None for r in gated),
         'energy_monotone_while_gated': all(r['energy_delta'] > 0 for r in gated),
         'rows': rows,
+        'post_release_400_decisions': {
+            'reentry_at_tick': reentry_at,
+            'decisions_until_reentry': None if reentry_at is None else reentry_at - released,
+            'exhaustion_episodes': episodes,
+            'min_energy': min(r['energy'] for r in post),
+            'max_energy': max(r['energy'] for r in post),
+            'rows': post,
+        },
     }
 
 
@@ -151,6 +179,8 @@ def main():
         'sources': trace['sources_while_gated'],
         'engram_writes_while_gated': trace['engram_writes_while_gated'],
         'energy_monotone': trace['energy_monotone_while_gated'],
+        'post_release': {k: v for k, v in trace['post_release_400_decisions'].items()
+                         if k != 'rows'},
     }, indent=1))
     print(json.dumps(comparison['summary'], indent=1))
 

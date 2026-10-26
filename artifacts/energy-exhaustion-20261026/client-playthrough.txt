@@ -21,7 +21,7 @@ OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa -
 [shot] 02_exhausted  Care card: exhausted, body stopped, recovery warning (tick=127)
 [feed] reason: Nearby: red circle · Exhausted — hand-feed to help this Mochling recover
 === after hand-feed (tick=128 sim=51.2) ===
-  card: actor='Zaemuzu [mochi-3]' E=40.0% H=34.6% F=46.1% state='State: stopped' warning=''
+  card: actor='Zaemuzu [mochi-3]' E=40.0% H=34.6% F=46.1% state='State: recovering from exhaustion (40%) (stopped)' warning=''
   feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 50.8s'
   Rezishae(mochi-1) proposed=approach->green_herb executed_status=success src=controller E=0.862 exhausted=false ticks=0.0
   Maeni(mochi-2) proposed=approach->green_herb executed_status=physiological_rest src=physiology E=0.929 exhausted=false ticks=0.0

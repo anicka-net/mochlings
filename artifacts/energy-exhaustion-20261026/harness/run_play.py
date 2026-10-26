@@ -20,7 +20,9 @@ from huggingface_hub.constants import HF_HUB_CACHE
 ROOT = Path(__file__).resolve().parents[3]
 HARNESS = Path(__file__).resolve().parent
 OUT = Path(os.environ.get('MOCHI_AUDIT_OUT', '/tmp/mochi-audit'))
-SCENE = 'res://scripts/audit_play.gd'
+# Default to THIS harness's probe. The audit harness this file was forked from
+# ships a different default scene that is not copied here.
+SCENE = 'res://scripts/audit_exhaustion.gd'
 
 
 def main():
