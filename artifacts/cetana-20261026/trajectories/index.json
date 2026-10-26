@@ -1,0 +1,209 @@
+{
+ "42": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 27,
+  "gate_active": 200,
+  "total_decisions": 600
+ },
+ "43": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 22,
+  "gate_active": 163,
+  "total_decisions": 600
+ },
+ "50": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 61,
+  "gate_active": 169,
+  "total_decisions": 600
+ },
+ "51": {
+  "scenario_unavailable": "mochi-2 energy below 0.65; mochi-2 hunger above 0.6"
+ },
+ "52": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 14,
+  "gate_active": 179,
+  "total_decisions": 600
+ },
+ "53": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 26,
+  "gate_active": 153,
+  "total_decisions": 600
+ },
+ "54": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 51,
+  "gate_active": 187,
+  "total_decisions": 600
+ },
+ "55": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 49,
+  "gate_active": 121,
+  "total_decisions": 600
+ },
+ "56": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 30,
+  "gate_active": 175,
+  "total_decisions": 600
+ },
+ "57": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 19,
+  "gate_active": 180,
+  "total_decisions": 600
+ },
+ "58": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 27,
+  "gate_active": 175,
+  "total_decisions": 600
+ },
+ "59": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 13,
+  "gate_active": 150,
+  "total_decisions": 600
+ },
+ "60": {
+  "actors": [
+   "mochi-1",
+   "mochi-2",
+   "mochi-3"
+  ],
+  "birth_tick": 24,
+  "checkpoint": {
+   "checkpoint_id": "mvp-0.11",
+   "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "decisions": 200,
+  "exploration_fired": 22,
+  "gate_active": 164,
+  "total_decisions": 600
+ },
+ "61": {
+  "excluded": "collected during the scenario-availability sweep beyond the pre-registered 10 confirmatory seeds; results not analysed"
+ },
+ "62": {
+  "excluded": "collected during the scenario-availability sweep beyond the pre-registered 10 confirmatory seeds; results not analysed"
+ },
+ "63": {
+  "excluded": "collected during the scenario-availability sweep beyond the pre-registered 10 confirmatory seeds; results not analysed"
+ },
+ "64": {
+  "scenario_unavailable": "mochi-2 energy below 0.65; mochi-2 hunger above 0.6"
+ }
+}

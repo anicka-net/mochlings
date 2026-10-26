@@ -1,0 +1,304 @@
+{
+ "audit_prose_definitions": {
+  "mochi-1": {
+   "efficiency_first_20_decisions": {
+    "efficiency": 0.5295659105564923,
+    "net": 2.8800000000000026,
+    "path": 5.438416526799404
+   },
+   "reversals_all_walking_decisions": {
+    "rate": 0.3125,
+    "reversals": 35,
+    "walking": 112
+   }
+  },
+  "mochi-2": {
+   "efficiency_first_20_decisions": {
+    "efficiency": 0.2,
+    "net": 0.3200000000000003,
+    "path": 1.6000000000000014
+   },
+   "reversals_all_walking_decisions": {
+    "rate": 0.4854368932038835,
+    "reversals": 50,
+    "walking": 103
+   }
+  },
+  "mochi-3": {
+   "efficiency_first_20_decisions": {
+    "efficiency": 0.15942028985507245,
+    "net": 0.8800000000000008,
+    "path": 5.520000000000005
+   },
+   "reversals_all_walking_decisions": {
+    "rate": 0.6260869565217392,
+    "reversals": 72,
+    "walking": 115
+   }
+  }
+ },
+ "birth_tick": 24,
+ "care_profile": "cozy-v1",
+ "checkpoint": {
+  "checkpoint_id": "mvp-0.11",
+  "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+ },
+ "child_oscillation": {
+  "decisions": 17,
+  "end_tick": 161,
+  "pair": [
+   "red_berry_10",
+   "mochi-1"
+  ],
+  "start_index": 120,
+  "start_tick": 145,
+  "statuses": [
+   "success"
+  ],
+  "x_positions": [
+   6.287,
+   5.98,
+   6.287,
+   5.98,
+   6.287,
+   5.98,
+   6.287,
+   5.98,
+   6.287,
+   5.98,
+   6.287,
+   5.98,
+   6.287,
+   5.98,
+   6.287,
+   5.98,
+   6.287
+  ]
+ },
+ "child_steady_progress_control": {
+  "start_index": 137,
+  "statuses": [
+   "success"
+  ],
+  "target": "red_berry_10",
+  "x_positions": [
+   5.98,
+   5.66,
+   5.34,
+   5.02
+  ]
+ },
+ "decisions": 200,
+ "exhaustion_or_rest_gated_decisions": 200,
+ "per_actor": {
+  "mochi-1": {
+   "null_run_length": 1.2924906294429366,
+   "path_efficiency": {
+    "efficiency": 0.12879322611472707,
+    "net": 4.5658358172431175,
+    "path": 35.450900291727606
+   },
+   "reversals": {
+    "rate": 0.3125,
+    "reversals": 35,
+    "walking": 112
+   },
+   "run_length_mean": 3.125,
+   "two_cycles": {
+    "alternations": 9,
+    "opportunities": 197,
+    "rate": 0.04568527918781726
+   }
+  },
+  "mochi-2": {
+   "null_run_length": 1.2494793967312425,
+   "path_efficiency": {
+    "efficiency": 0.018686714520361827,
+    "net": 0.6000000000000023,
+    "path": 32.10837300191091
+   },
+   "reversals": {
+    "rate": 0.4854368932038835,
+    "reversals": 50,
+    "walking": 103
+   },
+   "run_length_mean": 2.397590361445783,
+   "two_cycles": {
+    "alternations": 21,
+    "opportunities": 196,
+    "rate": 0.10714285714285714
+   }
+  },
+  "mochi-3": {
+   "null_run_length": 1.260536032594856,
+   "path_efficiency": {
+    "efficiency": 0.06014761228133687,
+    "net": 2.1799999999999997,
+    "path": 36.24416526799401
+   },
+   "reversals": {
+    "rate": 0.6260869565217392,
+    "reversals": 72,
+    "walking": 115
+   },
+   "run_length_mean": 2.6533333333333333,
+   "two_cycles": {
+    "alternations": 32,
+    "opportunities": 196,
+    "rate": 0.16326530612244897
+   }
+  }
+ },
+ "seed": 42,
+ "stored_trace_comparison": {
+  "alignment": "positions and statuses index-to-index; energy stored[i] against this_run[i+1]",
+  "bit_identical": false,
+  "compared": true,
+  "field_counts": {
+   "energy": {
+    "compared": 443,
+    "max_abs_delta": 0.0010000000000000009,
+    "mismatches": 17
+   },
+   "status": {
+    "compared": 443,
+    "max_abs_delta": 0.0,
+    "mismatches": 0
+   },
+   "x": {
+    "compared": 443,
+    "max_abs_delta": 0.0,
+    "mismatches": 0
+   },
+   "y": {
+    "compared": 443,
+    "max_abs_delta": 0.0,
+    "mismatches": 0
+   }
+  },
+  "per_actor": {
+   "mochi-1": {
+    "compared_rows": 199,
+    "differences": [
+     {
+      "field": "energy",
+      "index": 13,
+      "stored": 0.921,
+      "this_run": 0.92
+     },
+     {
+      "field": "energy",
+      "index": 17,
+      "stored": 0.896,
+      "this_run": 0.895
+     },
+     {
+      "field": "energy",
+      "index": 21,
+      "stored": 0.876,
+      "this_run": 0.875
+     },
+     {
+      "field": "energy",
+      "index": 36,
+      "stored": 0.918,
+      "this_run": 0.917
+     },
+     {
+      "field": "energy",
+      "index": 40,
+      "stored": 0.893,
+      "this_run": 0.892
+     },
+     {
+      "field": "energy",
+      "index": 74,
+      "stored": 0.804,
+      "this_run": 0.803
+     },
+     {
+      "field": "energy",
+      "index": 78,
+      "stored": 0.779,
+      "this_run": 0.778
+     },
+     {
+      "field": "energy",
+      "index": 92,
+      "stored": 0.935,
+      "this_run": 0.934
+     }
+    ],
+    "first_difference_index": 13
+   },
+   "mochi-2": {
+    "compared_rows": 199,
+    "differences": [
+     {
+      "field": "energy",
+      "index": 2,
+      "stored": 0.994,
+      "this_run": 0.995
+     },
+     {
+      "field": "energy",
+      "index": 43,
+      "stored": 0.964,
+      "this_run": 0.965
+     },
+     {
+      "field": "energy",
+      "index": 55,
+      "stored": 0.989,
+      "this_run": 0.99
+     },
+     {
+      "field": "energy",
+      "index": 77,
+      "stored": 0.949,
+      "this_run": 0.95
+     },
+     {
+      "field": "energy",
+      "index": 93,
+      "stored": 0.857,
+      "this_run": 0.858
+     },
+     {
+      "field": "energy",
+      "index": 109,
+      "stored": 0.828,
+      "this_run": 0.829
+     },
+     {
+      "field": "energy",
+      "index": 133,
+      "stored": 0.708,
+      "this_run": 0.709
+     },
+     {
+      "field": "energy",
+      "index": 150,
+      "stored": 0.949,
+      "this_run": 0.95
+     }
+    ],
+    "first_difference_index": 2
+   },
+   "mochi-3": {
+    "compared_rows": 199,
+    "differences": [
+     {
+      "field": "energy",
+      "index": 69,
+      "stored": 0.224,
+      "this_run": 0.225
+     }
+    ],
+    "first_difference_index": 69
+   }
+  },
+  "rows_stored": 200,
+  "rows_this_run": 200
+ }
+}
