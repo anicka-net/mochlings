@@ -117,7 +117,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.11117576830001882,
+        "positive_control_kl": 0.11117576830001881,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -130,7 +130,7 @@
          "first": 0.5038,
          "second": 0.3949
         },
-        "kl": 1.120891174200794,
+        "kl": 1.1208911742007939,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -143,13 +143,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00030715426998267036,
+         "kl": 0.0003071542699826698,
          "top_after": "green_herb",
          "top_before": "green_herb"
         },
         "starving": {
          "changed": false,
-         "kl": 0.08174511974788376,
+         "kl": 0.08174511974788377,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
@@ -298,7 +298,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.21352904976780424,
+        "positive_control_kl": 0.2135290497678042,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -324,13 +324,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0005355999337795523,
+         "kl": 0.0005355999337795514,
          "top_after": "red_berry_6",
          "top_before": "red_berry_6"
         },
         "starving": {
          "changed": true,
-         "kl": 0.029707842198213066,
+         "kl": 0.02970784219821307,
          "top_after": "green_herb",
          "top_before": "red_berry_6"
         }
@@ -492,13 +492,13 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.02302801125472992,
+         "kl": 0.023028011254729915,
          "top_after": "mochi-3",
          "top_before": "green_herb"
         },
         "starving": {
          "changed": false,
-         "kl": 0.02157897469231746,
+         "kl": 0.021578974692317465,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
@@ -634,7 +634,7 @@
          "first": 0.8938,
          "second": 0.0439
         },
-        "kl": 1.3090813877189367,
+        "kl": 1.3090813877189365,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-2",
@@ -647,20 +647,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0005953136375815068,
+         "kl": 0.0005953136375815063,
          "top_after": "mochi-2",
          "top_before": "mochi-2"
         },
         "starving": {
          "changed": true,
-         "kl": 2.061851836382826,
+         "kl": 2.0618518363828255,
          "top_after": "green_herb",
          "top_before": "mochi-2"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 25.57645746854575
+        "kl": 25.576457468545755
        }
       },
       "proposed": {
@@ -802,7 +802,7 @@
          "first": 0.4501,
          "second": 0.4121
         },
-        "kl": 0.14369274407072435,
+        "kl": 0.14369274407072433,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -815,7 +815,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0006423284823898523,
+         "kl": 0.0006423284823898531,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -983,7 +983,7 @@
          "first": 0.4582,
          "second": 0.2981
         },
-        "kl": 0.014215841831889488,
+        "kl": 0.014215841831889496,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "red_berry_9",
@@ -996,20 +996,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0036736164448829623,
+         "kl": 0.0036736164448829566,
          "top_after": "red_berry_9",
          "top_before": "red_berry_9"
         },
         "starving": {
          "changed": true,
-         "kl": 0.6467986645954037,
+         "kl": 0.6467986645954036,
          "top_after": "green_herb",
          "top_before": "red_berry_9"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 26.221439273161323
+        "kl": 26.22143927316132
        }
       },
       "proposed": {
@@ -1138,7 +1138,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.2145457748731725,
+        "positive_control_kl": 0.21454577487317253,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -1151,7 +1151,7 @@
          "first": 0.6818,
          "second": 0.1959
         },
-        "kl": 0.8408912217155724,
+        "kl": 0.8408912217155725,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -1170,7 +1170,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.008713437791471395,
+         "kl": 0.008713437791471391,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
@@ -1319,7 +1319,7 @@
          "first": 0.5221,
          "second": 0.4028
         },
-        "kl": 1.941358333960803,
+        "kl": 1.9413583339608027,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -1338,14 +1338,14 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.029608423510483838,
+         "kl": 0.029608423510483827,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 26.68252607942907
+        "kl": 26.682526079429067
        }
       },
       "proposed": {
@@ -1487,7 +1487,7 @@
          "first": 0.4049,
          "second": 0.3887
         },
-        "kl": 0.019008779714180885,
+        "kl": 0.019008779714180878,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "mochi-3",
@@ -1500,7 +1500,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.06103324683735019,
+         "kl": 0.061033246837350195,
          "top_after": "red_berry_12",
          "top_before": "mochi-3"
         },
@@ -1668,7 +1668,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00019165787379347404,
+         "kl": 0.00019165787379347423,
          "top_after": "mochi-2",
          "top_before": "mochi-2"
         },
@@ -1681,7 +1681,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 19.712533062201985
+        "kl": 19.71253306220198
        }
       },
       "proposed": {
@@ -1823,7 +1823,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0005690635565514611,
+         "kl": 0.0005690635565514605,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -1978,7 +1978,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.23832543122263491,
+        "positive_control_kl": 0.2383254312226349,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -1991,7 +1991,7 @@
          "first": 0.658,
          "second": 0.1715
         },
-        "kl": 3.8751337072984136,
+        "kl": 3.875133707298414,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_16",
@@ -2004,7 +2004,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0004720925729686487,
+         "kl": 0.00047209257296864884,
          "top_after": "red_berry_16",
          "top_before": "red_berry_16"
         },
@@ -2017,7 +2017,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 26.32988989470377
+        "kl": 26.329889894703772
        }
       },
       "proposed": {
@@ -2172,7 +2172,7 @@
          "first": 0.4088,
          "second": 0.3885
         },
-        "kl": 0.11774225404723797,
+        "kl": 0.11774225404723793,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_15",
@@ -2185,7 +2185,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0013803011418100693,
+         "kl": 0.001380301141810069,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         },
@@ -2340,7 +2340,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.06294174286842538,
+        "positive_control_kl": 0.0629417428684254,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -2366,20 +2366,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0008995241723563693,
+         "kl": 0.0008995241723563688,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         },
         "starving": {
          "changed": true,
-         "kl": 4.481601429829,
+         "kl": 4.4816014298289994,
          "top_after": "green_herb",
          "top_before": "red_berry_15"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 19.746942720536886
+        "kl": 19.746942720536882
        }
       },
       "proposed": {
@@ -2521,7 +2521,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.07649412741936795,
+        "positive_control_kl": 0.07649412741936797,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -2534,7 +2534,7 @@
          "first": 0.6113,
          "second": 0.241
         },
-        "kl": 0.10116944276497018,
+        "kl": 0.10116944276497022,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -2547,13 +2547,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.001993102552179892,
+         "kl": 0.0019931025521798904,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 3.0179925699381966,
+         "kl": 3.017992569938196,
          "top_after": "green_herb",
          "top_before": "mochi-3"
         }
@@ -2702,7 +2702,7 @@
          "first": 0.438,
          "second": 0.3115
         },
-        "kl": 0.026620321072428257,
+        "kl": 0.02662032107242826,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "red_berry_15",
@@ -2715,7 +2715,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00013938885771434058,
+         "kl": 0.0001393888577143395,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         },
@@ -2728,7 +2728,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 14.325383428588333
+        "kl": 14.325383428588331
        }
       },
       "proposed": {
@@ -2844,7 +2844,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.0327063458927159,
+        "positive_control_kl": 0.03270634589271589,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -2870,7 +2870,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.002780033003226802,
+         "kl": 0.0027800330032268007,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -3025,7 +3025,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.12679241386065496,
+        "positive_control_kl": 0.12679241386065493,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -3038,7 +3038,7 @@
          "first": 0.6781,
          "second": 0.1495
         },
-        "kl": 1.039844481735073,
+        "kl": 1.0398444817350727,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -3051,7 +3051,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.021551919088924024,
+         "kl": 0.021551919088924027,
          "top_after": "green_herb",
          "top_before": "green_herb"
         },
@@ -3219,7 +3219,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0002101756423667473,
+         "kl": 0.0002101756423667474,
          "top_after": "red_berry_19",
          "top_before": "red_berry_19"
         },
@@ -3738,7 +3738,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.007652694681368703,
+         "kl": 0.007652694681368702,
          "top_after": "red_berry_6",
          "top_before": "red_berry_6"
         },
@@ -3906,7 +3906,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00046558478554666397,
+         "kl": 0.00046558478554666386,
          "top_after": "green_herb",
          "top_before": "green_herb"
         },
@@ -3919,7 +3919,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 26.44838436011865
+        "kl": 26.448384360118645
        }
       },
       "proposed": {
@@ -4061,7 +4061,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.01119979360086916,
+         "kl": 0.011199793600869175,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -4203,7 +4203,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 1.5518279844890217,
+        "positive_control_kl": 1.5518279844890215,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -4229,7 +4229,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0010704147312589549,
+         "kl": 0.001070414731258956,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -4410,7 +4410,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.004455916525354904,
+         "kl": 0.004455916525354906,
          "top_after": "red_berry_10",
          "top_before": "red_berry_10"
         },
@@ -4423,7 +4423,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 12.445590850413325
+        "kl": 12.445590850413323
        }
       },
       "proposed": {
@@ -4578,7 +4578,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00038027661459374973,
+         "kl": 0.0003802766145937504,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -4720,7 +4720,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.4474167975475472,
+        "positive_control_kl": 0.44741679754754726,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -4759,7 +4759,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 25.15216288120617
+        "kl": 25.152162881206173
        }
       },
       "proposed": {
@@ -5082,13 +5082,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.007675896137155892,
+         "kl": 0.007675896137155885,
          "top_after": "red_berry_13",
          "top_before": "red_berry_13"
         },
         "starving": {
          "changed": true,
-         "kl": 14.353914961039912,
+         "kl": 14.35391496103991,
          "top_after": "green_herb",
          "top_before": "red_berry_13"
         }
@@ -5211,7 +5211,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.02427587790557279,
+        "positive_control_kl": 0.024275877905572795,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -5392,7 +5392,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.3447221712600276,
+        "positive_control_kl": 0.3447221712600275,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -5418,7 +5418,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.004988352367603047,
+         "kl": 0.004988352367603052,
          "top_after": "red_berry_16",
          "top_before": "red_berry_16"
         },
@@ -5431,7 +5431,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 6.959515071842718
+        "kl": 6.959515071842717
        }
       },
       "proposed": {
@@ -5573,7 +5573,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.1940697378884681,
+        "positive_control_kl": 0.19406973788846812,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -5599,13 +5599,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.042186836225392196,
+         "kl": 0.04218683622539219,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         },
         "starving": {
          "changed": true,
-         "kl": 5.696415318466503,
+         "kl": 5.696415318466504,
          "top_after": "green_herb",
          "top_before": "red_berry_15"
         }
@@ -5780,7 +5780,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.10482621918372634,
+         "kl": 0.10482621918372632,
          "top_after": "mochi-1",
          "top_before": "red_berry_16"
         },
@@ -5935,7 +5935,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.28713206299266403,
+        "positive_control_kl": 0.2871320629926641,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -5948,7 +5948,7 @@
          "first": 0.3462,
          "second": 0.2677
         },
-        "kl": 0.30245319162251827,
+        "kl": 0.3024531916225182,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_16",
@@ -6116,7 +6116,7 @@
          "first": 0.4127,
          "second": 0.3919
         },
-        "kl": 3.1535651785443006,
+        "kl": 3.1535651785443,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_15",
@@ -6297,7 +6297,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 3.5290101467857156
+        "kl": 3.529010146785715
        }
       },
       "proposed": {
@@ -6439,7 +6439,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.15930536006926665,
+        "positive_control_kl": 0.15930536006926663,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -6452,7 +6452,7 @@
          "first": 0.504,
          "second": 0.233
         },
-        "kl": 2.0223538553164273,
+        "kl": 2.022353855316427,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "mochi-1",
@@ -6471,7 +6471,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 14.464872033036375,
+         "kl": 14.464872033036373,
          "top_after": "green_herb",
          "top_before": "mochi-1"
         }
@@ -6633,13 +6633,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0018188276917591867,
+         "kl": 0.001818827691759184,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": true,
-         "kl": 5.060790309013051,
+         "kl": 5.06079030901305,
          "top_after": "green_herb",
          "top_before": "mochi-1"
         }
@@ -6788,7 +6788,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.1877331746786496,
+        "positive_control_kl": 0.18773317467864958,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -6814,20 +6814,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.010223397519118084,
+         "kl": 0.010223397519118091,
          "top_after": "red_berry_20",
          "top_before": "red_berry_20"
         },
         "starving": {
          "changed": true,
-         "kl": 2.3196284892379624,
+         "kl": 2.319628489237962,
          "top_after": "green_herb",
          "top_before": "red_berry_20"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 4.592020174561077
+        "kl": 4.5920201745610765
        }
       },
       "proposed": {
@@ -6945,7 +6945,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 1.5946267640962573,
+        "positive_control_kl": 1.5946267640962577,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -6958,7 +6958,7 @@
          "first": 0.4856,
          "second": 0.2858
         },
-        "kl": 2.430572919163975,
+        "kl": 2.4305729191639753,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -6971,13 +6971,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.05779599795845397,
+         "kl": 0.05779599795845398,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": true,
-         "kl": 0.24575254384436285,
+         "kl": 0.24575254384436288,
          "top_after": "green_herb",
          "top_before": "mochi-1"
         }
@@ -7139,7 +7139,7 @@
          "first": 0.4471,
          "second": 0.2095
         },
-        "kl": 0.8460384043174433,
+        "kl": 0.8460384043174431,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -7152,13 +7152,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.11465352929692896,
+         "kl": 0.11465352929692893,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": false,
-         "kl": 0.016191211545172696,
+         "kl": 0.016191211545172685,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         }
@@ -7320,7 +7320,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.8772529563250551,
+         "kl": 0.877252956325055,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -7333,7 +7333,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 9.950708800711249
+        "kl": 9.95070880071125
        }
       },
       "proposed": {
@@ -7481,14 +7481,14 @@
         },
         "starving": {
          "changed": true,
-         "kl": 0.02500476806812772,
+         "kl": 0.025004768068127722,
          "top_after": "blue_star",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 5.445833151275222
+        "kl": 5.445833151275223
        }
       },
       "proposed": {
@@ -7630,7 +7630,7 @@
          "first": 0.6208,
          "second": 0.2107
         },
-        "kl": 0.6002009687681799,
+        "kl": 0.6002009687681797,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -7643,7 +7643,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 22.940348602875,
+         "kl": 22.940348602875005,
          "top_after": "nest",
          "top_before": "green_herb"
         },
@@ -7824,13 +7824,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0599624874500878,
+         "kl": 0.05996248745008779,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": true,
-         "kl": 0.03972861840495356,
+         "kl": 0.039728618404953564,
          "top_after": "red_berry_10",
          "top_before": "mochi-1"
         }
@@ -7966,7 +7966,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.9824453491426063,
+        "positive_control_kl": 0.9824453491426064,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -7979,7 +7979,7 @@
          "first": 0.8931,
          "second": 0.0545
         },
-        "kl": 3.6562981396766374,
+        "kl": 3.656298139676638,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -7992,7 +7992,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.13026023312632162,
+         "kl": 0.13026023312632165,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -8166,14 +8166,14 @@
         },
         "starving": {
          "changed": true,
-         "kl": 0.028990145535606658,
+         "kl": 0.028990145535606665,
          "top_after": "green_herb",
          "top_before": "red_berry_11"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 5.574639562055795
+        "kl": 5.574639562055796
        }
       },
       "proposed": {
@@ -8315,7 +8315,7 @@
          "first": 0.572,
          "second": 0.2438
         },
-        "kl": 3.8360091247627697,
+        "kl": 3.8360091247627692,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -8334,7 +8334,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.03467462968959281,
+         "kl": 0.03467462968959282,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         }
@@ -8483,7 +8483,7 @@
          "first": 0.5412,
          "second": 0.2989
         },
-        "kl": 2.2117877391107243,
+        "kl": 2.211787739110724,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -8496,7 +8496,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 19.923282846581863,
+         "kl": 19.92328284658186,
          "top_after": "nest",
          "top_before": "green_herb"
         },
@@ -8509,7 +8509,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 6.26670284335017
+        "kl": 6.266702843350171
        }
       },
       "proposed": {
@@ -8657,14 +8657,14 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.00017679224500914746,
+         "kl": 0.0001767922450091478,
          "top_after": "blue_star",
          "top_before": "blue_star"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 4.687596916018241
+        "kl": 4.68759691601824
        }
       },
       "proposed": {
@@ -8806,7 +8806,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.6326644667142794,
+        "positive_control_kl": 0.6326644667142793,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -8832,7 +8832,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 4.360084168297376,
+         "kl": 4.360084168297375,
          "top_after": "red_berry_16",
          "top_before": "red_berry_15"
         },
@@ -9019,14 +9019,14 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.00017408784326123473,
+         "kl": 0.00017408784326123478,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 7.668447248107658
+        "kl": 7.668447248107659
        }
       },
       "proposed": {
@@ -9194,20 +9194,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 4.212682686289113,
+         "kl": 4.212682686289112,
          "top_after": "red_berry_16",
          "top_before": "green_herb"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0001895676114259078,
+         "kl": 0.00018956761142590754,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 4.8913888875079525
+        "kl": 4.891388887507952
        }
       },
       "proposed": {
@@ -9349,7 +9349,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.7732254617715298,
+        "positive_control_kl": 0.7732254617715297,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -9375,20 +9375,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 1.8381158564850895,
+         "kl": 1.8381158564850897,
          "top_after": "red_berry_16",
          "top_before": "red_berry_15"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0010702759168120675,
+         "kl": 0.0010702759168120673,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 5.884092770680967
+        "kl": 5.884092770680966
        }
       },
       "proposed": {
@@ -9549,7 +9549,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.00011073992961336437,
+         "kl": 0.00011073992961336404,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         }
@@ -9704,14 +9704,14 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.00021115120187317846,
+         "kl": 0.00021115120187317863,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 0.7628231322032599
+        "kl": 0.7628231322032598
        }
       },
       "proposed": {
@@ -9853,7 +9853,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.7159725996603856,
+        "positive_control_kl": 0.7159725996603855,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -9885,7 +9885,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.0009503307742233548,
+         "kl": 0.0009503307742233554,
          "top_after": "red_berry_18",
          "top_before": "red_berry_18"
         }
@@ -10034,7 +10034,7 @@
          "first": 0.8275,
          "second": 0.1226
         },
-        "kl": 0.3786476259329665,
+        "kl": 0.37864762593296647,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -10047,20 +10047,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 26.38434813643832,
+         "kl": 26.384348136438316,
          "top_after": "mochi-2",
          "top_before": "green_herb"
         },
         "starving": {
          "changed": false,
-         "kl": 0.00027239112461207476,
+         "kl": 0.0002723911246120742,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 6.724318483086937
+        "kl": 6.724318483086936
        }
       },
       "proposed": {
@@ -10234,7 +10234,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 6.537700234778018e-05,
+         "kl": 6.53770023477801e-05,
          "top_after": "green_herb",
          "top_before": "mochi-1"
         }
@@ -10529,7 +10529,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.0958700845506377,
+        "positive_control_kl": 0.09587008455063772,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -10555,7 +10555,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0003839179215700435,
+         "kl": 0.0003839179215700447,
          "top_after": "green_herb",
          "top_before": "green_herb"
         },
@@ -10723,7 +10723,7 @@
          "first": 0.9253,
          "second": 0.0522
         },
-        "kl": 1.697366427903071,
+        "kl": 1.6973664279030711,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_5",
@@ -10736,13 +10736,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00011451441236329154,
+         "kl": 0.00011451441236329159,
          "top_after": "red_berry_5",
          "top_before": "red_berry_5"
         },
         "starving": {
          "changed": false,
-         "kl": 0.048895103319268704,
+         "kl": 0.0488951033192687,
          "top_after": "red_berry_5",
          "top_before": "red_berry_5"
         }
@@ -10878,7 +10878,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.196237938815661,
+        "positive_control_kl": 0.19623793881566098,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -10891,7 +10891,7 @@
          "first": 0.7283,
          "second": 0.238
         },
-        "kl": 0.795051049036098,
+        "kl": 0.7950510490360981,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_6",
@@ -10904,7 +10904,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 3.597869053742756e-05,
+         "kl": 3.597869053742763e-05,
          "top_after": "red_berry_6",
          "top_before": "red_berry_6"
         },
@@ -11033,7 +11033,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.060819789117190506,
+        "positive_control_kl": 0.0608197891171905,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -11059,7 +11059,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0003175559021926913,
+         "kl": 0.00031755590219269085,
          "top_after": "mochi-2",
          "top_before": "mochi-2"
         },
@@ -11214,7 +11214,7 @@
          "first": 0.8827,
          "second": 0.0649
         },
-        "kl": 4.233917823377762,
+        "kl": 4.2339178233777615,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_9",
@@ -11233,7 +11233,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.38783533942039883,
+         "kl": 0.3878353394203988,
          "top_after": "red_berry_9",
          "top_before": "red_berry_9"
         }
@@ -11382,7 +11382,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 8.049237197173815e-05,
+        "positive_control_kl": 8.049237197173812e-05,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -11763,7 +11763,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 0.9958960606459724,
+         "kl": 0.9958960606459722,
          "top_after": "green_herb",
          "top_before": "red_berry_9"
         }
@@ -11899,7 +11899,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.002068974837622984,
+        "positive_control_kl": 0.0020689748376229835,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -12067,7 +12067,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.05176560178645557,
+        "positive_control_kl": 0.05176560178645556,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -12261,7 +12261,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 4.586930010395513
+        "kl": 4.586930010395512
        }
       },
       "proposed": {
@@ -12390,7 +12390,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.38335419829964196,
+        "positive_control_kl": 0.383354198299642,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -12416,13 +12416,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0009200057036149838,
+         "kl": 0.0009200057036149805,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 0.8596370753934289,
+         "kl": 0.8596370753934288,
          "top_after": "green_herb",
          "top_before": "mochi-3"
         }
@@ -12603,7 +12603,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.014846000550411735,
+         "kl": 0.014846000550411733,
          "top_after": "red_berry_16",
          "top_before": "red_berry_16"
         }
@@ -12752,7 +12752,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.012051189706659225,
+        "positive_control_kl": 0.012051189706659223,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -12920,7 +12920,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.04279971595395923,
+        "positive_control_kl": 0.042799715953959226,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -12933,7 +12933,7 @@
          "first": 0.8393,
          "second": 0.1157
         },
-        "kl": 1.5521363848226044,
+        "kl": 1.5521363848226042,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_15",
@@ -12946,7 +12946,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 8.588161672591762e-05,
+         "kl": 8.588161672591719e-05,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         },
@@ -13088,7 +13088,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.14010920026478035,
+        "positive_control_kl": 0.1401092002647803,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -13114,13 +13114,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0001411257515022236,
+         "kl": 0.00014112575150222357,
          "top_after": "red_berry_17",
          "top_before": "red_berry_17"
         },
         "starving": {
          "changed": true,
-         "kl": 6.700728798779251,
+         "kl": 6.7007287987792505,
          "top_after": "green_herb",
          "top_before": "red_berry_17"
         }
@@ -13282,7 +13282,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00037277148851617157,
+         "kl": 0.000372771488516172,
          "top_after": "red_berry_18",
          "top_before": "red_berry_18"
         },
@@ -13295,7 +13295,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 10.476474987540428
+        "kl": 10.476474987540426
        }
       },
       "proposed": {
@@ -13424,7 +13424,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.14620950154540457,
+        "positive_control_kl": 0.1462095015454046,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -13437,7 +13437,7 @@
          "first": 0.4921,
          "second": 0.2683
         },
-        "kl": 1.0300007555246022,
+        "kl": 1.030000755524602,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_18",
@@ -13450,7 +13450,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.002459814863025234,
+         "kl": 0.0024598148630252323,
          "top_after": "red_berry_18",
          "top_before": "red_berry_18"
         },
@@ -13463,7 +13463,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 11.435373069280303
+        "kl": 11.435373069280304
        }
       },
       "proposed": {
@@ -13624,14 +13624,14 @@
         },
         "starving": {
          "changed": true,
-         "kl": 3.9576763064373983,
+         "kl": 3.9576763064373988,
          "top_after": "green_herb",
          "top_before": "red_berry_18"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 2.690972307198315
+        "kl": 2.6909723071983147
        }
       },
       "proposed": {
@@ -13747,7 +13747,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.08336409365600166,
+        "positive_control_kl": 0.08336409365600164,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -13773,7 +13773,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0006056966354030455,
+         "kl": 0.0006056966354030458,
          "top_after": "mochi-2",
          "top_before": "mochi-2"
         },
@@ -14085,7 +14085,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.20514755393040607,
+        "positive_control_kl": 0.205147553930406,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -14111,7 +14111,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.005815547563136398,
+         "kl": 0.005815547563136396,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -14266,7 +14266,7 @@
          "first": 0.5071,
          "second": 0.2671
         },
-        "kl": 1.44324486968829,
+        "kl": 1.4432448696882898,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_6",
@@ -14279,7 +14279,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.09027546222484766,
+         "kl": 0.09027546222484764,
          "top_after": "red_berry_6",
          "top_before": "red_berry_6"
         },
@@ -14408,7 +14408,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.018786641739014717,
+        "positive_control_kl": 0.018786641739014714,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -14440,7 +14440,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 2.332328049855203,
+         "kl": 2.3323280498552035,
          "top_after": "nest",
          "top_before": "mochi-1"
         }
@@ -14621,7 +14621,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 5.417428843610208,
+         "kl": 5.4174288436102085,
          "top_after": "yellow_rock_2",
          "top_before": "mochi-1"
         }
@@ -14802,14 +14802,14 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.21953240475584343,
+         "kl": 0.2195324047558434,
          "top_after": "red_berry_10",
          "top_before": "red_berry_10"
         }
        },
        "memory": {
         "changed": false,
-        "kl": 0.015473709760280169
+        "kl": 0.015473709760280173
        }
       },
       "proposed": {
@@ -14964,7 +14964,7 @@
          "first": 0.4715,
          "second": 0.369
         },
-        "kl": 1.281078624877035,
+        "kl": 1.2810786248770347,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_9",
@@ -14977,7 +14977,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.03365833434183628,
+         "kl": 0.033658334341836287,
          "top_after": "red_berry_9",
          "top_before": "red_berry_9"
         },
@@ -15145,13 +15145,13 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.08551852603933174,
+         "kl": 0.08551852603933177,
          "top_after": "red_berry_9",
          "top_before": "green_herb"
         },
         "starving": {
          "changed": true,
-         "kl": 0.21627396466906407,
+         "kl": 0.2162739646690641,
          "top_after": "red_berry_9",
          "top_before": "green_herb"
         }
@@ -15313,20 +15313,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0030056666390505405,
+         "kl": 0.0030056666390505422,
          "top_after": "red_berry_11",
          "top_before": "red_berry_11"
         },
         "starving": {
          "changed": true,
-         "kl": 3.0516641491110765,
+         "kl": 3.051664149111076,
          "top_after": "nest",
          "top_before": "red_berry_11"
         }
        },
        "memory": {
         "changed": false,
-        "kl": 0.15940955123803036
+        "kl": 0.15940955123803033
        }
       },
       "proposed": {
@@ -15623,7 +15623,7 @@
          "first": 0.9344,
          "second": 0.0258
         },
-        "kl": 4.953117376790237,
+        "kl": 4.953117376790238,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -15636,7 +15636,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00012518355198846488,
+         "kl": 0.00012518355198846498,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -15649,7 +15649,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 6.755425281835198
+        "kl": 6.7554252818351985
        }
       },
       "proposed": {
@@ -15791,7 +15791,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.20396829175674625,
+        "positive_control_kl": 0.20396829175674627,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -15804,7 +15804,7 @@
          "first": 0.6245,
          "second": 0.2601
         },
-        "kl": 0.5095218847504939,
+        "kl": 0.509521884750494,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -15817,7 +15817,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00976891242267417,
+         "kl": 0.009768912422674175,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -15998,7 +15998,7 @@
          "first": 0.6402,
          "second": 0.1981
         },
-        "kl": 0.662442512225102,
+        "kl": 0.6624425122251021,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -16011,20 +16011,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.008413414168091323,
+         "kl": 0.008413414168091325,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 3.0383331629886867,
+         "kl": 3.0383331629886863,
          "top_after": "red_berry_15",
          "top_before": "mochi-3"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 11.638109797553632
+        "kl": 11.63810979755363
        }
       },
       "proposed": {
@@ -16192,7 +16192,7 @@
          "first": 0.6902,
          "second": 0.2455
         },
-        "kl": 1.9643581090437745,
+        "kl": 1.9643581090437743,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -16205,13 +16205,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.03189434340393339,
+         "kl": 0.03189434340393338,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 7.188152575126755,
+         "kl": 7.188152575126754,
          "top_after": "yellow_rock_2",
          "top_before": "mochi-3"
         }
@@ -16386,7 +16386,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0347580806012442,
+         "kl": 0.03475808060124419,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -16528,7 +16528,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.05897131109379994,
+        "positive_control_kl": 0.058971311093799925,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -16554,7 +16554,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.021347916613843023,
+         "kl": 0.02134791661384302,
          "top_after": "red_berry_17",
          "top_before": "red_berry_17"
         },
@@ -16709,7 +16709,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.2656365174752219,
+        "positive_control_kl": 0.2656365174752218,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -16735,20 +16735,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0009690643933961338,
+         "kl": 0.0009690643933961342,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 3.913340037182146,
+         "kl": 3.9133400371821456,
          "top_after": "yellow_rock_2",
          "top_before": "mochi-3"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 12.233923984071442
+        "kl": 12.23392398407144
        }
       },
       "proposed": {
@@ -16890,7 +16890,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.02999962898479714,
+        "positive_control_kl": 0.029999628984797137,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -16903,7 +16903,7 @@
          "first": 0.6032,
          "second": 0.2242
         },
-        "kl": 0.7898499789353254,
+        "kl": 0.7898499789353255,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -16916,20 +16916,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.020767304025123327,
+         "kl": 0.02076730402512334,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 5.1478724767177475,
+         "kl": 5.147872476717747,
          "top_after": "yellow_rock_2",
          "top_before": "mochi-3"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 2.1614270474141217
+        "kl": 2.161427047414122
        }
       },
       "proposed": {
@@ -17071,7 +17071,7 @@
          "first": 0.9469,
          "second": 0.033
         },
-        "kl": 1.0057617654956437,
+        "kl": 1.005761765495644,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -17084,20 +17084,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0035706741410366236,
+         "kl": 0.003570674141036622,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 1.5900545809720927,
+         "kl": 1.5900545809720925,
          "top_after": "green_herb",
          "top_before": "mochi-3"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 6.9262087898873155
+        "kl": 6.926208789887315
        }
       },
       "proposed": {
@@ -17226,7 +17226,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.4569357776299072,
+        "positive_control_kl": 0.45693577762990734,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -17252,7 +17252,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.3162784317094184,
+         "kl": 0.31627843170941833,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -17265,7 +17265,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 3.7500198574335055
+        "kl": 3.750019857433505
        }
       },
       "proposed": {
@@ -17409,7 +17409,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.008864478344243101,
+         "kl": 0.008864478344243096,
          "top_after": "green_herb",
          "top_before": "green_herb"
         },
@@ -17758,7 +17758,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.39598881419588955,
+        "positive_control_kl": 0.3959888141958895,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -17784,13 +17784,13 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 25.930882902310238,
+         "kl": 25.93088290231024,
          "top_after": "mochi-2",
          "top_before": "yellow_rock_2"
         },
         "starving": {
          "changed": false,
-         "kl": 0.019181927370969177,
+         "kl": 0.019181927370969163,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -17958,7 +17958,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.004885666977146916,
+         "kl": 0.0048856669771469114,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -18333,14 +18333,14 @@
         },
         "starving": {
          "changed": true,
-         "kl": 0.030819313532213687,
+         "kl": 0.030819313532213684,
          "top_after": "yellow_rock_2",
          "top_before": "red_berry_9"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 24.144166608490895
+        "kl": 24.1441666084909
        }
       },
       "proposed": {
@@ -18708,7 +18708,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.12186922786190371,
+         "kl": 0.1218692278619037,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -18883,7 +18883,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.7122073113091199,
+         "kl": 0.71220731130912,
          "top_after": "red_berry_11",
          "top_before": "yellow_rock_2"
         },
@@ -19064,20 +19064,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.303969801760751,
+         "kl": 0.30396980176075106,
          "top_after": "red_berry_12",
          "top_before": "yellow_rock_2"
         },
         "starving": {
          "changed": false,
-         "kl": 0.006653639367780816,
+         "kl": 0.0066536393677808165,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 7.172070878920165
+        "kl": 7.172070878920166
        }
       },
       "proposed": {
@@ -19238,7 +19238,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.00043689124577242445,
+         "kl": 0.00043689124577242413,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -19426,7 +19426,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 6.655175004203724
+        "kl": 6.655175004203725
        }
       },
       "proposed": {
@@ -19613,7 +19613,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 8.249251896561309e-05,
+         "kl": 8.249251896561265e-05,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         }
@@ -19801,13 +19801,13 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 26.825612730456715,
+         "kl": 26.825612730456722,
          "top_after": "green_herb",
          "top_before": "red_berry_15"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0014310142771315534,
+         "kl": 0.0014310142771315523,
          "top_after": "red_berry_15",
          "top_before": "red_berry_15"
         }
@@ -20163,7 +20163,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.05742787953428995,
+         "kl": 0.05742787953428996,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         },
@@ -20318,7 +20318,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.2347872475634401,
+        "positive_control_kl": 0.23478724756344013,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -20499,7 +20499,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.3596096216488972,
+        "positive_control_kl": 0.35960962164889715,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -20525,20 +20525,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 26.839898038098383,
+         "kl": 26.83989803809838,
          "top_after": "green_herb",
          "top_before": "red_berry_18"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0018747929988937688,
+         "kl": 0.00187479299889377,
          "top_after": "red_berry_18",
          "top_before": "red_berry_18"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 5.252539044837603
+        "kl": 5.2525390448376035
        }
       },
       "proposed": {
@@ -20680,7 +20680,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.3594438615580197,
+        "positive_control_kl": 0.35944386155801966,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -20712,7 +20712,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.0019735189176495337,
+         "kl": 0.001973518917649535,
          "top_after": "red_berry_18",
          "top_before": "red_berry_18"
         }
@@ -20861,7 +20861,7 @@
          "first": 0.7474,
          "second": 0.2508
         },
-        "kl": 1.2054326942776912,
+        "kl": 1.2054326942776914,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "yellow_rock_2",
@@ -20874,20 +20874,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 27.016506676047147,
+         "kl": 27.016506676047143,
          "top_after": "green_herb",
          "top_before": "yellow_rock_2"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0003844124160397297,
+         "kl": 0.00038441241603972935,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 4.917602893723038
+        "kl": 4.917602893723039
        }
       },
       "proposed": {
@@ -21175,7 +21175,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.0766105795817349,
+        "positive_control_kl": 0.07661057958173491,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -21356,7 +21356,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.4733351931954805,
+        "positive_control_kl": 0.47333519319548056,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -21395,7 +21395,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 25.76800260340037
+        "kl": 25.768002603400372
        }
       },
       "proposed": {
@@ -21524,7 +21524,7 @@
          "first": 0.4267,
          "second": 0.3966
         },
-        "kl": 0.6248117390250563,
+        "kl": 0.6248117390250564,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -21543,7 +21543,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.5410498341894643,
+         "kl": 0.5410498341894642,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
@@ -21705,7 +21705,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.10621594414538976,
+        "positive_control_kl": 0.10621594414538979,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -21718,7 +21718,7 @@
          "first": 0.65,
          "second": 0.2725
         },
-        "kl": 2.929398744013726,
+        "kl": 2.929398744013727,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "red_berry_7",
@@ -21731,7 +21731,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.021577006346670927,
+         "kl": 0.021577006346670924,
          "top_after": "red_berry_7",
          "top_before": "red_berry_7"
         },
@@ -21886,7 +21886,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.48236767185538565,
+        "positive_control_kl": 0.4823676718553857,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -21912,20 +21912,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.015423130908502765,
+         "kl": 0.01542313090850277,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         },
         "starving": {
          "changed": false,
-         "kl": 0.936715800517857,
+         "kl": 0.9367158005178569,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 26.09522259436149
+        "kl": 26.095222594361495
        }
       },
       "proposed": {
@@ -22093,7 +22093,7 @@
          "first": 0.46,
          "second": 0.2447
         },
-        "kl": 1.5536354741213187,
+        "kl": 1.553635474121319,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "yellow_rock_2",
@@ -22119,7 +22119,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 25.257384577885073
+        "kl": 25.257384577885077
        }
       },
       "proposed": {
@@ -22274,7 +22274,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.1353685036439998,
+        "positive_control_kl": 0.13536850364399983,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -22287,7 +22287,7 @@
          "first": 0.5866,
          "second": 0.1978
         },
-        "kl": 0.4412924033958772,
+        "kl": 0.44129240339587716,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "yellow_rock_2",
@@ -22300,7 +22300,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.2540892254866276,
+         "kl": 0.25408922548662766,
          "top_after": "green_herb",
          "top_before": "yellow_rock_2"
         },
@@ -22468,7 +22468,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.02732908163067609,
+        "positive_control_kl": 0.027329081630676082,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -22494,20 +22494,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.19475885727556783,
+         "kl": 0.1947588572755678,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         },
         "starving": {
          "changed": false,
-         "kl": 0.045006574933834094,
+         "kl": 0.04500657493383408,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 26.9537026069539
+        "kl": 26.953702606953904
        }
       },
       "proposed": {
@@ -22688,20 +22688,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.09676456214405409,
+         "kl": 0.0967645621440541,
          "top_after": "red_berry_7",
          "top_before": "red_berry_7"
         },
         "starving": {
          "changed": true,
-         "kl": 0.7677921140300323,
+         "kl": 0.7677921140300322,
          "top_after": "yellow_rock_2",
          "top_before": "red_berry_7"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 26.25761033460414
+        "kl": 26.257610334604138
        }
       },
       "proposed": {
@@ -22875,7 +22875,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.013334503184794195,
+         "kl": 0.013334503184794191,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -23037,7 +23037,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 1.4538243792132106,
+        "positive_control_kl": 1.4538243792132104,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -23063,13 +23063,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.4029999969334759,
+         "kl": 0.40299999693347577,
          "top_after": "green_herb",
          "top_before": "green_herb"
         },
         "starving": {
          "changed": true,
-         "kl": 6.659406804835286,
+         "kl": 6.659406804835285,
          "top_after": "yellow_rock_2",
          "top_before": "green_herb"
         }
@@ -23438,13 +23438,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.028082181082196334,
+         "kl": 0.02808218108219633,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         },
         "starving": {
          "changed": false,
-         "kl": 0.1158962267455581,
+         "kl": 0.11589622674555812,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -23619,7 +23619,7 @@
          "first": 0.4843,
          "second": 0.2776
         },
-        "kl": 0.24492848767751335,
+        "kl": 0.24492848767751338,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "yellow_rock_2",
@@ -23638,7 +23638,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 1.6046100802033725,
+         "kl": 1.6046100802033723,
          "top_after": "nest",
          "top_before": "yellow_rock_2"
         }
@@ -23800,7 +23800,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.6324111101274257,
+        "positive_control_kl": 0.6324111101274256,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -23826,7 +23826,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 1.0375800423143873,
+         "kl": 1.0375800423143875,
          "top_after": "green_herb_11",
          "top_before": "mochi-2"
         },
@@ -24369,7 +24369,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.8940052771298703,
+        "positive_control_kl": 0.8940052771298702,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -24401,7 +24401,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 1.6822350625447504,
+         "kl": 1.6822350625447502,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -24563,7 +24563,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 1.3606086835414644,
+        "positive_control_kl": 1.3606086835414641,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -24576,7 +24576,7 @@
          "first": 0.3899,
          "second": 0.2864
         },
-        "kl": 0.8622383263407787,
+        "kl": 0.8622383263407786,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "yellow_rock_2",
@@ -24595,14 +24595,14 @@
         },
         "starving": {
          "changed": true,
-         "kl": 3.1403450357515017,
+         "kl": 3.140345035751502,
          "top_after": "green_herb_12",
          "top_before": "yellow_rock_2"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 20.191152278268753
+        "kl": 20.191152278268756
        }
       },
       "proposed": {
@@ -24776,14 +24776,14 @@
         },
         "starving": {
          "changed": true,
-         "kl": 0.7529743189439493,
+         "kl": 0.7529743189439492,
          "top_after": "yellow_rock_2",
          "top_before": "red_berry_7"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 3.519756050243896
+        "kl": 3.5197560502438963
        }
       },
       "proposed": {
@@ -25082,7 +25082,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.18542623096762997,
+        "positive_control_kl": 0.18542623096763,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -25108,13 +25108,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00024428096087989273,
+         "kl": 0.0002442809608798925,
          "top_after": "red_berry_6",
          "top_before": "red_berry_6"
         },
         "starving": {
          "changed": true,
-         "kl": 0.06786370629434275,
+         "kl": 0.06786370629434273,
          "top_after": "green_herb",
          "top_before": "red_berry_6"
         }
@@ -25431,7 +25431,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.39420760292040163,
+        "positive_control_kl": 0.3942076029204018,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -25457,7 +25457,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.009983664348410894,
+         "kl": 0.00998366434841088,
          "top_after": "mochi-1",
          "top_before": "red_berry_7"
         },
@@ -25470,7 +25470,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 25.193322619889198
+        "kl": 25.1933226198892
        }
       },
       "proposed": {
@@ -25612,7 +25612,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 1.344925366140307,
+        "positive_control_kl": 1.3449253661403069,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -25638,7 +25638,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0002724047126845176,
+         "kl": 0.0002724047126845177,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -25793,7 +25793,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 2.380757621411586,
+        "positive_control_kl": 2.3807576214115858,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -25806,7 +25806,7 @@
          "first": 0.4876,
          "second": 0.2419
         },
-        "kl": 0.2729927516057275,
+        "kl": 0.27299275160572745,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -25819,7 +25819,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.007864986435926737,
+         "kl": 0.00786498643592674,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
@@ -26006,7 +26006,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 3.0117885297439972,
+         "kl": 3.011788529743997,
          "top_after": "red_berry_7",
          "top_before": "mochi-3"
         }
@@ -26181,7 +26181,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.20549036120616093,
+         "kl": 0.20549036120616096,
          "top_after": "red_berry_7",
          "top_before": "red_berry_7"
         },
@@ -26194,7 +26194,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 26.263482886020146
+        "kl": 26.26348288602015
        }
       },
       "proposed": {
@@ -26336,7 +26336,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.5730979514671576,
+        "positive_control_kl": 0.5730979514671575,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -26368,7 +26368,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 2.152898373497184,
+         "kl": 2.1528983734971834,
          "top_after": "blue_star",
          "top_before": "red_berry_7"
         }
@@ -26543,7 +26543,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00015097347692403715,
+         "kl": 0.00015097347692403628,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -26737,7 +26737,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.012432523740465882,
+         "kl": 0.012432523740465891,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -26905,7 +26905,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.12095337095710713,
+        "positive_control_kl": 0.1209533709571072,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -26918,7 +26918,7 @@
          "first": 0.5375,
          "second": 0.3459
         },
-        "kl": 0.8235100004374357,
+        "kl": 0.8235100004374358,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "red_berry_7",
@@ -27086,7 +27086,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.17898413831369522,
+        "positive_control_kl": 0.17898413831369525,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -27099,7 +27099,7 @@
          "first": 0.8896,
          "second": 0.0827
         },
-        "kl": 0.7437442223504275,
+        "kl": 0.7437442223504276,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -27112,20 +27112,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.014931697699434029,
+         "kl": 0.014931697699434025,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": false,
-         "kl": 0.7458563939554215,
+         "kl": 0.7458563939554216,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 8.720903878932853
+        "kl": 8.720903878932852
        }
       },
       "proposed": {
@@ -27280,7 +27280,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.42875369570315836,
+        "positive_control_kl": 0.4287536957031584,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -27293,7 +27293,7 @@
          "first": 0.5689,
          "second": 0.2092
         },
-        "kl": 0.20713581857247607,
+        "kl": 0.20713581857247604,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -27306,7 +27306,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.1692950704574382,
+         "kl": 0.16929507045743822,
          "top_after": "red_berry_10",
          "top_before": "mochi-1"
         },
@@ -27319,7 +27319,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 22.107207619276426
+        "kl": 22.10720761927643
        }
       },
       "proposed": {
@@ -27487,7 +27487,7 @@
          "first": 0.4292,
          "second": 0.2849
         },
-        "kl": 0.01540989506853628,
+        "kl": 0.015409895068536284,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "red_berry_10",
@@ -27506,7 +27506,7 @@
         },
         "starving": {
          "changed": true,
-         "kl": 13.52614391029932,
+         "kl": 13.526143910299318,
          "top_after": "mochi-1",
          "top_before": "red_berry_10"
         }
@@ -27668,7 +27668,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.19755539211293238,
+        "positive_control_kl": 0.1975553921129324,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -27694,13 +27694,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.0025715622416791397,
+         "kl": 0.00257156224167914,
          "top_after": "green_herb_11",
          "top_before": "green_herb_11"
         },
         "starving": {
          "changed": true,
-         "kl": 1.2050462234024293,
+         "kl": 1.2050462234024295,
          "top_after": "mochi-3",
          "top_before": "green_herb_11"
         }
@@ -27849,7 +27849,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.4076635778136476,
+        "positive_control_kl": 0.40766357781364776,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -28043,7 +28043,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.32601665533460666,
+        "positive_control_kl": 0.32601665533460655,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -28069,7 +28069,7 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.00319595598689126,
+         "kl": 0.0031959559868912617,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
@@ -28082,7 +28082,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 13.040896034121452
+        "kl": 13.040896034121454
        }
       },
       "proposed": {
@@ -28250,7 +28250,7 @@
          "first": 0.4249,
          "second": 0.2667
         },
-        "kl": 0.05418742098870811,
+        "kl": 0.054187420988708115,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "red_berry_10",
@@ -28263,13 +28263,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.009629239743465266,
+         "kl": 0.009629239743465265,
          "top_after": "red_berry_10",
          "top_before": "red_berry_10"
         },
         "starving": {
          "changed": true,
-         "kl": 14.215181009283725,
+         "kl": 14.215181009283723,
          "top_after": "yellow_rock_2",
          "top_before": "red_berry_10"
         }
@@ -28431,7 +28431,7 @@
          "first": 0.3611,
          "second": 0.334
         },
-        "kl": 0.08074883890646674,
+        "kl": 0.08074883890646672,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-3",
@@ -28444,13 +28444,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.026683920467616716,
+         "kl": 0.02668392046761671,
          "top_after": "mochi-3",
          "top_before": "mochi-3"
         },
         "starving": {
          "changed": true,
-         "kl": 13.207154561132027,
+         "kl": 13.207154561132025,
          "top_after": "yellow_rock_2",
          "top_before": "mochi-3"
         }
@@ -28575,7 +28575,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 1.5946267640962573,
+        "positive_control_kl": 1.5946267640962577,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -28588,7 +28588,7 @@
          "first": 0.4856,
          "second": 0.2858
         },
-        "kl": 2.430572919163975,
+        "kl": 2.4305729191639753,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -28601,13 +28601,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.05779599795845397,
+         "kl": 0.05779599795845398,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": true,
-         "kl": 0.24575254384436285,
+         "kl": 0.24575254384436288,
          "top_after": "green_herb",
          "top_before": "mochi-1"
         }
@@ -28756,7 +28756,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.4364066623914386,
+        "positive_control_kl": 0.43640666239143866,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -28788,14 +28788,14 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.039051288376087165,
+         "kl": 0.03905128837608716,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 20.677001648025357
+        "kl": 20.677001648025353
        }
       },
       "proposed": {
@@ -28911,7 +28911,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.8935050749748261,
+        "positive_control_kl": 0.8935050749748262,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -29092,7 +29092,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.5545925835636573,
+        "positive_control_kl": 0.5545925835636571,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -29105,7 +29105,7 @@
          "first": 0.7748,
          "second": 0.1334
         },
-        "kl": 4.274406303358812,
+        "kl": 4.274406303358811,
         "mass_moved_with_cue": true,
         "swapped_ids": [
          "mochi-1",
@@ -29124,7 +29124,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.001719832651107766,
+         "kl": 0.001719832651107765,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         }
@@ -29260,7 +29260,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.35869256489730517,
+        "positive_control_kl": 0.3586925648973052,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -29292,7 +29292,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.022154986700653058,
+         "kl": 0.022154986700653054,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
@@ -29467,7 +29467,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 0.23503216322033807,
+         "kl": 0.23503216322033804,
          "top_after": "green_herb",
          "top_before": "red_berry_7"
         },
@@ -29648,7 +29648,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 1.2051819765442755,
+         "kl": 1.2051819765442753,
          "top_after": "mochi-1",
          "top_before": "red_berry_7"
         },
@@ -29661,7 +29661,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 7.0440221332893485
+        "kl": 7.044022133289348
        }
       },
       "proposed": {
@@ -29816,7 +29816,7 @@
          "first": 0.5974,
          "second": 0.3328
         },
-        "kl": 1.875387475450724,
+        "kl": 1.8753874754507243,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "green_herb",
@@ -29829,20 +29829,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 19.856855926966055,
+         "kl": 19.85685592696606,
          "top_after": "red_berry_9",
          "top_before": "green_herb"
         },
         "starving": {
          "changed": false,
-         "kl": 0.02338292310003653,
+         "kl": 0.023382923100036535,
          "top_after": "green_herb",
          "top_before": "green_herb"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 8.339595662320761
+        "kl": 8.33959566232076
        }
       },
       "proposed": {
@@ -29984,7 +29984,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.8847505542325987,
+        "positive_control_kl": 0.8847505542325989,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -30010,7 +30010,7 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 26.451589401367613,
+         "kl": 26.45158940136762,
          "top_after": "red_berry_9",
          "top_before": "green_herb"
         },
@@ -30023,7 +30023,7 @@
        },
        "memory": {
         "changed": true,
-        "kl": 16.176622365132502
+        "kl": 16.176622365132506
        }
       },
       "proposed": {
@@ -30178,13 +30178,13 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 1.6313571346284346,
+         "kl": 1.6313571346284348,
          "top_after": "mochi-2",
          "top_before": "red_berry_7"
         },
         "starving": {
          "changed": false,
-         "kl": 0.003592545678197133,
+         "kl": 0.0035925456781971373,
          "top_after": "red_berry_7",
          "top_before": "red_berry_7"
         }
@@ -30333,7 +30333,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.9137082939976557,
+        "positive_control_kl": 0.9137082939976555,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -30514,7 +30514,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.3095739376760837,
+        "positive_control_kl": 0.30957393767608365,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -30540,20 +30540,20 @@
        "drive": {
         "sated": {
          "changed": true,
-         "kl": 13.858772365153724,
+         "kl": 13.858772365153722,
          "top_after": "red_berry_10",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": true,
-         "kl": 0.002027676992078134,
+         "kl": 0.002027676992078135,
          "top_after": "green_herb",
          "top_before": "mochi-1"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 4.726923146726002
+        "kl": 4.726923146726003
        }
       },
       "proposed": {
@@ -30682,7 +30682,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.051978120653773024,
+        "positive_control_kl": 0.05197812065377303,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -30876,7 +30876,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": true,
-        "positive_control_kl": 0.47365149009262425,
+        "positive_control_kl": 0.47365149009262436,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -30889,7 +30889,7 @@
          "first": 0.4054,
          "second": 0.3256
         },
-        "kl": 0.8710847174036447,
+        "kl": 0.8710847174036448,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "mochi-1",
@@ -30902,13 +30902,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.19748546687888383,
+         "kl": 0.19748546687888385,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0016933064469633503,
+         "kl": 0.0016933064469633506,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         }
@@ -31083,7 +31083,7 @@
          "first": 0.3976,
          "second": 0.2961
         },
-        "kl": 0.8286575862463821,
+        "kl": 0.8286575862463823,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "mochi-1",
@@ -31096,20 +31096,20 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.1728769967512178,
+         "kl": 0.17287699675121782,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0021299879745217687,
+         "kl": 0.0021299879745217635,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 3.788597528842396
+        "kl": 3.7885975288423954
        }
       },
       "proposed": {
@@ -31264,7 +31264,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.11504398221041674,
+        "positive_control_kl": 0.11504398221041678,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -31290,13 +31290,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.04972830525665436,
+         "kl": 0.04972830525665435,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0006540441456270986,
+         "kl": 0.0006540441456270995,
          "top_after": "mochi-1",
          "top_before": "mochi-1"
         }
@@ -31458,7 +31458,7 @@
          "first": 0.5381,
          "second": 0.2452
         },
-        "kl": 0.9382262888209321,
+        "kl": 0.938226288820932,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "mochi-1",
@@ -31671,14 +31671,14 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.0006754974043004448,
+         "kl": 0.0006754974043004444,
          "top_after": "red_berry_7",
          "top_before": "red_berry_7"
         }
        },
        "memory": {
         "changed": true,
-        "kl": 0.7607990417758499
+        "kl": 0.7607990417758498
        }
       },
       "proposed": {
@@ -31833,7 +31833,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 0.19574229837763354,
+        "positive_control_kl": 0.19574229837763357,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -31859,13 +31859,13 @@
        "drive": {
         "sated": {
          "changed": false,
-         "kl": 0.41411599066753635,
+         "kl": 0.41411599066753646,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         },
         "starving": {
          "changed": false,
-         "kl": 0.0001362870177022134,
+         "kl": 0.0001362870177022147,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }
@@ -32014,7 +32014,7 @@
         "changed_ablated": false,
         "kl_ablated": 0.0,
         "positive_control_changed": false,
-        "positive_control_kl": 1.4313238878130858,
+        "positive_control_kl": 1.4313238878130856,
         "restored_exactly": true,
         "tokens_before": 0
        },
@@ -32027,7 +32027,7 @@
          "first": 0.5529,
          "second": 0.2534
         },
-        "kl": 2.046712846266444,
+        "kl": 2.0467128462664443,
         "mass_moved_with_cue": false,
         "swapped_ids": [
          "yellow_rock_2",
@@ -32046,7 +32046,7 @@
         },
         "starving": {
          "changed": false,
-         "kl": 0.003701257628803191,
+         "kl": 0.0037012576288031913,
          "top_after": "yellow_rock_2",
          "top_before": "yellow_rock_2"
         }

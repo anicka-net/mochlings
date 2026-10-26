@@ -47,6 +47,9 @@ export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE
 .venv/bin/python artifacts/cetana-20261026/harness/causal_probes.py 50 52 53
 ```
 
-Same seeds, same checkpoint, same CPU thread count ⇒ identical JSON (verified for the
-baseline reproduction; the analysis and probes are deterministic functions of the
-collected streams plus a fixed analysis RNG seed).
+Determinism: `baseline-reproduction.json` and `results.json` are byte-identical on
+re-run, and the decision streams are exactly reproduced (the probe integrity check
+asserts all 200 proposals per actor). `causal-probes.json` is *not* byte-identical
+across runs: 387 of 8,326 floats differ by at most `7.1e-15` absolute / `9.5e-15`
+relative, because the CPU torch probability reductions do not sum in a fixed order.
+Discrete conclusions (argmax changes, distribution equality) are unchanged.
