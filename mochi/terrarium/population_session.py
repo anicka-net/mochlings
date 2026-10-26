@@ -336,6 +336,8 @@ class PopulationSession:
         state.sleep_consolidation_due = False
         state.is_resting = False
         state.rest_ticks = 0
+        state.is_exhausted = False
+        state.exhausted_ticks = 0
 
     # --- Load bookkeeping ------------------------------------------------------
 
@@ -459,7 +461,8 @@ class PopulationSession:
                     'last_applied_player_seq': self.last_applied_player_seq}
         if isinstance(cmd, HandFeedCommand):
             result = hand_feed(self.habitat, target.state, target.id, cmd.entity_id, seq,
-                               regrow_at_origin=len(self.actors) > 1 and self.habitat.profile == 'layered_habitat')
+                               regrow_at_origin=len(self.actors) > 1 and self.habitat.profile == 'layered_habitat',
+                               care_profile=self.runtime.family.care_profile)
             if result['status'] == 'ok':
                 self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
                 self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)

@@ -35,6 +35,9 @@ logs/
 runs/
 saves/
 artifacts/
+
+# Local agent runtime state (pi loops/tasks), never product source.
+.pi/
 *.log
 *.jsonl
 !tests/**/*.jsonl

@@ -32,6 +32,10 @@ class ActionStatus(str, Enum):
     # World-executed body rest (cozy-v1 fatigue reflex): the neural proposal
     # was computed and audited, but the world executed a typed WAIT instead.
     PHYSIOLOGICAL_REST = "physiological_rest"
+    # World-executed nonlethal energy exhaustion (cozy-v2): the body cannot act
+    # and recovers passively. The neural proposal was computed and audited in
+    # full; it is not an error and not a learned response.
+    PHYSIOLOGICAL_EXHAUSTION = "physiological_exhaustion"
     FAMILY_CEREMONY = "family_ceremony"
 
 

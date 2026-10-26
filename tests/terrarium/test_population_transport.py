@@ -178,10 +178,14 @@ def test_population_envelopes_and_snapshot_isolation():
     assert fixture['protocol_version'] == '1.5'
     assert set(fixture['mochlings'][0]) | {'lineage'} == set(envelope)
     assert set(fixture['mochlings'][0]['state']) | {
-        'is_resting', 'rest_ticks', 'execution_source', 'executed_action',
+        'is_resting', 'rest_ticks', 'is_exhausted', 'exhausted_ticks',
+        'recovered_from_exhaustion', 'execution_source', 'executed_action',
     } == set(envelope['state'])
+    assert envelope['state']['recovered_from_exhaustion'] is False
     assert envelope['state']['is_resting'] is False
     assert envelope['state']['rest_ticks'] == 0
+    assert envelope['state']['is_exhausted'] is False
+    assert envelope['state']['exhausted_ticks'] == 0
     assert envelope['state']['execution_source'] == 'controller'
     # Returned snapshots are deep copies: consumer mutation cannot corrupt
     # the live model inputs or recorded telemetry.
@@ -387,10 +391,14 @@ def test_real_two_actors_share_one_world_and_advance_once(real_session):
                              'recent_engrams', 'learning_plane', 'lineage'}
     fixture = json.loads(FIXTURE.read_text())
     assert set(fixture['mochlings'][0]['state']) | {
-        'is_resting', 'rest_ticks', 'execution_source', 'executed_action',
+        'is_resting', 'rest_ticks', 'is_exhausted', 'exhausted_ticks',
+        'recovered_from_exhaustion', 'execution_source', 'executed_action',
     } == set(envelope['state'])
+    assert envelope['state']['recovered_from_exhaustion'] is False
     assert envelope['state']['is_resting'] is False
     assert envelope['state']['rest_ticks'] == 0
+    assert envelope['state']['is_exhausted'] is False
+    assert envelope['state']['exhausted_ticks'] == 0
     assert envelope['state']['execution_source'] == 'controller'
     # Top-level compatibility view tracks the primary actor.
     assert state.mochling.position == state.mochlings[0].state.position

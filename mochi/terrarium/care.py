@@ -6,11 +6,28 @@ import copy
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.actions.validator import ActionValidator
 from mochi.core.physiology import BodyState
-from mochi.terrarium.day_cycle import CARE_EXPENSE_SCALES, CARE_PROFILES, REST_MINIMUM_TICKS
+from mochi.terrarium.day_cycle import (
+    CARE_EXPENSE_SCALES,
+    CARE_PROFILES,
+    EXHAUSTION_EXIT_ENERGY,
+    EXHAUSTION_RECOVERY_ENERGY,
+    EXHAUSTION_WARNING_ENERGY,
+    REST_MINIMUM_TICKS,
+    profile_has_energy_exhaustion,
+)
 
 
-def feeding_offer(habitat, creature, mochling_id):
-    """Player-only affordance; never pass this view to a brain or encoder."""
+def feeding_offer(habitat, creature, mochling_id, *, care_profile: str = 'legacy'):
+    """Player-only affordance; never pass this view to a brain or encoder.
+
+    The exhaustion row is authored physiology state (per-creature body gate), not
+    controller inference. It exists so the care panel can explain why a body
+    stopped and whether hand-feeding helps. `care_profile` decides whether this
+    world HAS an exhaustion gate at all: under legacy/cozy-v1 a low-energy body
+    keeps acting and receives no passive recovery, so those profiles must never
+    promise exhaustion or a rescue.
+    """
+    exhaustion_gate = profile_has_energy_exhaustion(care_profile)
     row = dict(mochling_id=mochling_id, can_feed=False, reason="", entity_id=None, cue="")
     row['rest'] = {
         'active': bool(creature.is_resting),
@@ -18,10 +35,24 @@ def feeding_offer(habitat, creature, mochling_id):
         'minimum_ticks': REST_MINIMUM_TICKS,
         'source': 'physiology' if creature.is_resting else 'none',
     }
+    exhausted = exhaustion_gate and bool(getattr(creature, 'is_exhausted', False))
+    row['exhaustion'] = {
+        'active': exhausted,
+        'enabled': exhaustion_gate,
+        'ticks': int(getattr(creature, 'exhausted_ticks', 0)) if exhaustion_gate else 0,
+        # GROSS authored credit, before basal metabolism and WAIT costs. The net
+        # gain is that value minus the ordinary expenses the same tick pays, so it
+        # must never be presented to a player as "energy recovered per decision".
+        'gross_recovery_energy_per_decision': EXHAUSTION_RECOVERY_ENERGY if exhaustion_gate else 0.0,
+        'exit_energy': EXHAUSTION_EXIT_ENERGY if exhaustion_gate else 0.0,
+        'warning_energy': EXHAUSTION_WARNING_ENERGY if exhaustion_gate else 0.0,
+        'source': 'physiology' if exhaustion_gate else 'none',
+    }
     if creature.body_state.energy >= .95 and creature.body_state.hunger <= .05:
         row['reason'] = 'This Mochling is already full'
     elif creature.position.distance_to(habitat.caretaker_pos) > 1.5:
-        row['reason'] = 'Move hand within 1.5m of the selected Mochling'
+        row['reason'] = ('Exhausted \u2014 move the hand within 1.5m to hand-feed'
+                         if exhausted else 'Move hand within 1.5m of the selected Mochling')
     else:
         candidates = [e for e in habitat.entities.values()
                       if e.affordances.is_edible and e.affordances.nutrition > 0
@@ -31,8 +62,23 @@ def feeding_offer(habitat, creature, mochling_id):
             entity = min(candidates, key=lambda e: (e.position.distance_to(creature.position), e.id))
             row.update(can_feed=True, entity_id=entity.id,
                        cue=f'{entity.color.value} {entity.shape.value}')
+            if exhausted:
+                row['hint'] = 'Exhausted \u2014 hand-feed to help this Mochling recover'
         else:
-            row['reason'] = 'Place food within reach of the selected Mochling and hand'
+            row['reason'] = ('Exhausted \u2014 place food within reach and hand'
+                             if exhausted else
+                             'Place food within reach of the selected Mochling and hand')
+    if exhausted:
+        # Plain player language, deliberately without a numeric rate: the authored
+        # gross credit (0.0030) is not what a body actually gains once its own
+        # metabolism and WAIT cost are paid, and the true net rate varies with the
+        # creature's expressed physiology. Quoting the gross number here overstated
+        # the visible recovery by roughly 2x.
+        row['warning'] = ('Energy exhausted: the body cannot act and recovers slowly '
+                          'on its own. Hand-feeding is faster.')
+    elif exhaustion_gate and creature.body_state.energy <= EXHAUSTION_WARNING_ENERGY:
+        row['warning'] = ('Energy critically low: at 0% this Mochling will become '
+                          'exhausted and stop acting until it recovers or is fed.')
     return row
 
 
@@ -49,17 +95,19 @@ def care_view(habitat, actors, *, care_profile: str = 'legacy'):
             f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
     return {'profile': {'name': care_profile,
                         'expense_scale': CARE_EXPENSE_SCALES[care_profile]},
-            'actors': [feeding_offer(habitat, state, actor_id) for actor_id, state in actors],
+            'actors': [feeding_offer(habitat, state, actor_id, care_profile=care_profile)
+                       for actor_id, state in actors],
             'events': copy.deepcopy(habitat.care_events)}
 
 
-def hand_feed(habitat, creature, mochling_id, entity_id, player_seq, *, regrow_at_origin):
+def hand_feed(habitat, creature, mochling_id, entity_id, player_seq, *, regrow_at_origin,
+              care_profile: str = 'legacy'):
     """Consume one real reachable resource without inventing a neural decision.
 
     No cognitive tick, action/context/memory write, reward or metabolic step is
     generated. The next ordinary observation includes the changed physical body.
     """
-    offer = feeding_offer(habitat, creature, mochling_id)
+    offer = feeding_offer(habitat, creature, mochling_id, care_profile=care_profile)
     if not offer['can_feed']:
         return {'status': 'error', 'message': offer['reason']}
     target = habitat.entities.get(entity_id)

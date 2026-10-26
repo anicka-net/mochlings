@@ -98,6 +98,16 @@ class MochlingStateView:
     # frames.
     is_resting: bool = False
     rest_ticks: int = 0
+    # Additive nonlethal energy exhaustion fields (cozy-v2). `action` above is
+    # still the ACTUAL brain proposal; an exhausted row repeats the typed WAIT in
+    # `executed_action` with execution_source == 'physiology'.
+    is_exhausted: bool = False
+    exhausted_ticks: int = 0
+    # Additive: the PREVIOUS decision was executed by the exhaustion gate while
+    # this frame is no longer gated, i.e. the body was released. Authoritative
+    # (derived from the audited decision history), so the panel never has to
+    # guess "recovering" from a low energy number alone.
+    recovered_from_exhaustion: bool = False
     execution_source: str = "controller"
     executed_action: Optional[Dict[str, Any]] = None
 

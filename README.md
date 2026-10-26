@@ -20,8 +20,10 @@ birth and an independently controlled offspring. See the
 make the family demo playable beyond its first birth.
 [Physical caretaker feeding](docs/DEMO-CARE-20261022.md) now supports assisted care
 with separate receipts and an actual mouse/F6 capture. [Rest and relaxed care pacing](docs/DEMO-REST-20261022.md) add an explicit body
-reflex and a calmer demo profile. Autonomous self-maintenance and the human
-playtest remain open.
+reflex and a calmer demo profile. [Nonlethal energy exhaustion](docs/EXHAUSTION-20261026.md)
+in the `cozy-v2` care profile makes a body at zero energy stop acting and recover
+slowly on its own instead of walking on empty; hand-feeding rescues it immediately.
+Autonomous self-maintenance and the human playtest remain open.
 
 ## Scientific Research Portal
 
@@ -190,6 +192,7 @@ The codebase maintains strict hard boundaries across decoupled subsystems:
 
 - [AGENTS.md](AGENTS.md): Binding architectural invariants and development rules for future coding agents.
 - [docs/PLAYABILITY-AUDIT-20261026.md](docs/PLAYABILITY-AUDIT-20261026.md): Playability audit of the current family build — three ranked findings, one verified camera-interaction fix, and what remains unfixed.
+- [docs/EXHAUSTION-20261026.md](docs/EXHAUSTION-20261026.md): Nonlethal energy exhaustion and slow passive recovery (`cozy-v2`): exact rule, precedence, net recovery arithmetic, persistence/rejection, presentation, real CPU trace, and limitations.
 - [docs/architecture.md](docs/architecture.md): Architectural design document, critical review of the spec, and milestone checklist.
 - [docs/causal_ancestral_models.md](docs/causal_ancestral_models.md): Detailed research evaluation of BabyLM 2026 causal models (CPU benchmarks, perplexity, probing, steering, prefix design).
 - [docs/licensing_third_party.md](docs/licensing_third_party.md): Third-party model licenses and dataset governance.
