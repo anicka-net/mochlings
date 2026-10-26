@@ -10,7 +10,11 @@
  "released_at_tick": 360,
  "gated_decisions": 206,
  "recovery_sim_seconds": 82.4,
- "energy_at_release": 0.0926,
+ "release_energy": {
+  "gate_energy_before_release_action": 0.251062,
+  "energy_after_release_action": 0.249281
+ },
+ "energy_at_end_of_followup": 0.092625,
  "proposals_while_gated": [
   "approach",
   "push",
@@ -8820,6 +8824,8 @@
   "exhaustion_episodes": 2,
   "min_energy": 0.0,
   "max_energy": 0.25106,
+  "sampling": "transition-adjacent rows plus every 5th row; summary statistics use the full 400-decision window",
+  "full_rows_observed": 400,
   "rows": [
    {
     "tick": 361,
@@ -8829,64 +8835,8 @@
     "status": "rejected_not_movable"
    },
    {
-    "tick": 362,
-    "energy": 0.24572,
-    "exhausted": false,
-    "proposed": "push",
-    "status": "rejected_not_movable"
-   },
-   {
-    "tick": 363,
-    "energy": 0.24394,
-    "exhausted": false,
-    "proposed": "eat",
-    "status": "rejected_not_edible"
-   },
-   {
-    "tick": 364,
-    "energy": 0.23766,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 365,
-    "energy": 0.23137,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
     "tick": 366,
     "energy": 0.22509,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 367,
-    "energy": 0.21881,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 368,
-    "energy": 0.21253,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 369,
-    "energy": 0.20625,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 370,
-    "energy": 0.19997,
     "exhausted": false,
     "proposed": "approach",
     "status": "success"
@@ -8899,64 +8849,8 @@
     "status": "success"
    },
    {
-    "tick": 372,
-    "energy": 0.18741,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 373,
-    "energy": 0.18112,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 374,
-    "energy": 0.17484,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 375,
-    "energy": 0.16856,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
     "tick": 376,
     "energy": 0.16228,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 377,
-    "energy": 0.156,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 378,
-    "energy": 0.14972,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 379,
-    "energy": 0.14344,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 380,
-    "energy": 0.13716,
     "exhausted": false,
     "proposed": "approach",
     "status": "success"
@@ -8969,64 +8863,8 @@
     "status": "success"
    },
    {
-    "tick": 382,
-    "energy": 0.12459,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 383,
-    "energy": 0.11831,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 384,
-    "energy": 0.11203,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 385,
-    "energy": 0.10575,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
     "tick": 386,
     "energy": 0.09947,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 387,
-    "energy": 0.09319,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 388,
-    "energy": 0.08691,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 389,
-    "energy": 0.08062,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 390,
-    "energy": 0.07434,
     "exhausted": false,
     "proposed": "approach",
     "status": "success"
@@ -9039,64 +8877,8 @@
     "status": "success"
    },
    {
-    "tick": 392,
-    "energy": 0.06178,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 393,
-    "energy": 0.0555,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 394,
-    "energy": 0.05372,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 395,
-    "energy": 0.05194,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
     "tick": 396,
     "energy": 0.05016,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 397,
-    "energy": 0.04837,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 398,
-    "energy": 0.04659,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 399,
-    "energy": 0.04481,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 400,
-    "energy": 0.04303,
     "exhausted": false,
     "proposed": "approach",
     "status": "physiological_rest"
@@ -9109,64 +8891,8 @@
     "status": "physiological_rest"
    },
    {
-    "tick": 402,
-    "energy": 0.03947,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 403,
-    "energy": 0.03769,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 404,
-    "energy": 0.03591,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 405,
-    "energy": 0.03412,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
     "tick": 406,
     "energy": 0.03234,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 407,
-    "energy": 0.03056,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 408,
-    "energy": 0.02878,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 409,
-    "energy": 0.027,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 410,
-    "energy": 0.02522,
     "exhausted": false,
     "proposed": "approach",
     "status": "physiological_rest"
@@ -9179,60 +8905,11 @@
     "status": "physiological_rest"
    },
    {
-    "tick": 412,
-    "energy": 0.02166,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 413,
-    "energy": 0.01987,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 414,
-    "energy": 0.01809,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 415,
-    "energy": 0.01631,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
     "tick": 416,
     "energy": 0.01453,
     "exhausted": false,
     "proposed": "approach",
     "status": "physiological_rest"
-   },
-   {
-    "tick": 417,
-    "energy": 0.01275,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 418,
-    "energy": 0.01097,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 419,
-    "energy": 0.00469,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
    },
    {
     "tick": 420,
@@ -9249,64 +8926,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 422,
-    "energy": 0.00244,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 423,
-    "energy": 0.00366,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 424,
-    "energy": 0.00488,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 425,
-    "energy": 0.00609,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 426,
     "energy": 0.00731,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 427,
-    "energy": 0.00853,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 428,
-    "energy": 0.00975,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 429,
-    "energy": 0.01097,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 430,
-    "energy": 0.01219,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9319,64 +8940,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 432,
-    "energy": 0.01463,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 433,
-    "energy": 0.01584,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 434,
-    "energy": 0.01706,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 435,
-    "energy": 0.01828,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 436,
     "energy": 0.0195,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 437,
-    "energy": 0.02072,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 438,
-    "energy": 0.02194,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 439,
-    "energy": 0.02316,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 440,
-    "energy": 0.02438,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9389,64 +8954,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 442,
-    "energy": 0.02681,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 443,
-    "energy": 0.02803,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 444,
-    "energy": 0.02925,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 445,
-    "energy": 0.03047,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 446,
     "energy": 0.03169,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 447,
-    "energy": 0.03291,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 448,
-    "energy": 0.03413,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 449,
-    "energy": 0.03534,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 450,
-    "energy": 0.03656,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9459,64 +8968,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 452,
-    "energy": 0.039,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 453,
-    "energy": 0.04022,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 454,
-    "energy": 0.04144,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 455,
-    "energy": 0.04266,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 456,
     "energy": 0.04387,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 457,
-    "energy": 0.04509,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 458,
-    "energy": 0.04631,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 459,
-    "energy": 0.04753,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 460,
-    "energy": 0.04875,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9529,64 +8982,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 462,
-    "energy": 0.05119,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 463,
-    "energy": 0.05241,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 464,
-    "energy": 0.05362,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 465,
-    "energy": 0.05484,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 466,
     "energy": 0.05606,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 467,
-    "energy": 0.05728,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 468,
-    "energy": 0.0585,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 469,
-    "energy": 0.05972,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 470,
-    "energy": 0.06094,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9599,64 +8996,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 472,
-    "energy": 0.06337,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 473,
-    "energy": 0.06459,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 474,
-    "energy": 0.06581,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 475,
-    "energy": 0.06703,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 476,
     "energy": 0.06825,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 477,
-    "energy": 0.06947,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 478,
-    "energy": 0.07069,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 479,
-    "energy": 0.07191,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 480,
-    "energy": 0.07312,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9669,64 +9010,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 482,
-    "energy": 0.07556,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 483,
-    "energy": 0.07678,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 484,
-    "energy": 0.078,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 485,
-    "energy": 0.07922,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 486,
     "energy": 0.08044,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 487,
-    "energy": 0.08166,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 488,
-    "energy": 0.08288,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 489,
-    "energy": 0.08409,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 490,
-    "energy": 0.08531,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9739,64 +9024,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 492,
-    "energy": 0.08775,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 493,
-    "energy": 0.08897,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 494,
-    "energy": 0.09019,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 495,
-    "energy": 0.09141,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 496,
     "energy": 0.09263,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 497,
-    "energy": 0.09384,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 498,
-    "energy": 0.09506,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 499,
-    "energy": 0.09628,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 500,
-    "energy": 0.0975,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9809,64 +9038,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 502,
-    "energy": 0.09994,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 503,
-    "energy": 0.10116,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 504,
-    "energy": 0.10238,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 505,
-    "energy": 0.10359,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 506,
     "energy": 0.10481,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 507,
-    "energy": 0.10603,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 508,
-    "energy": 0.10725,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 509,
-    "energy": 0.10847,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 510,
-    "energy": 0.10969,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9879,64 +9052,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 512,
-    "energy": 0.11213,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 513,
-    "energy": 0.11334,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 514,
-    "energy": 0.11456,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 515,
-    "energy": 0.11578,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 516,
     "energy": 0.117,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 517,
-    "energy": 0.11822,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 518,
-    "energy": 0.11944,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 519,
-    "energy": 0.12066,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 520,
-    "energy": 0.12188,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -9949,64 +9066,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 522,
-    "energy": 0.12431,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 523,
-    "energy": 0.12553,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 524,
-    "energy": 0.12675,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 525,
-    "energy": 0.12797,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 526,
     "energy": 0.12919,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 527,
-    "energy": 0.13041,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 528,
-    "energy": 0.13163,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 529,
-    "energy": 0.13284,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 530,
-    "energy": 0.13406,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10019,64 +9080,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 532,
-    "energy": 0.1365,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 533,
-    "energy": 0.13772,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 534,
-    "energy": 0.13894,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 535,
-    "energy": 0.14016,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 536,
     "energy": 0.14138,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 537,
-    "energy": 0.14259,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 538,
-    "energy": 0.14381,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 539,
-    "energy": 0.14503,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 540,
-    "energy": 0.14625,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10089,64 +9094,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 542,
-    "energy": 0.14869,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 543,
-    "energy": 0.14991,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 544,
-    "energy": 0.15112,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 545,
-    "energy": 0.15234,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 546,
     "energy": 0.15356,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 547,
-    "energy": 0.15478,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 548,
-    "energy": 0.156,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 549,
-    "energy": 0.15722,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 550,
-    "energy": 0.15844,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10159,64 +9108,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 552,
-    "energy": 0.16087,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 553,
-    "energy": 0.16209,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 554,
-    "energy": 0.16331,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 555,
-    "energy": 0.16453,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 556,
     "energy": 0.16575,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 557,
-    "energy": 0.16697,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 558,
-    "energy": 0.16819,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 559,
-    "energy": 0.16941,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 560,
-    "energy": 0.17062,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10229,64 +9122,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 562,
-    "energy": 0.17306,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 563,
-    "energy": 0.17428,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 564,
-    "energy": 0.1755,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 565,
-    "energy": 0.17672,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 566,
     "energy": 0.17794,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 567,
-    "energy": 0.17916,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 568,
-    "energy": 0.18037,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 569,
-    "energy": 0.18159,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 570,
-    "energy": 0.18281,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10299,64 +9136,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 572,
-    "energy": 0.18525,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 573,
-    "energy": 0.18647,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 574,
-    "energy": 0.18769,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 575,
-    "energy": 0.18891,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 576,
     "energy": 0.19012,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 577,
-    "energy": 0.19134,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 578,
-    "energy": 0.19256,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 579,
-    "energy": 0.19378,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 580,
-    "energy": 0.195,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10369,64 +9150,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 582,
-    "energy": 0.19744,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 583,
-    "energy": 0.19866,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 584,
-    "energy": 0.19987,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 585,
-    "energy": 0.20109,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 586,
     "energy": 0.20231,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 587,
-    "energy": 0.20353,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 588,
-    "energy": 0.20475,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 589,
-    "energy": 0.20597,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 590,
-    "energy": 0.20719,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10439,64 +9164,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 592,
-    "energy": 0.20962,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 593,
-    "energy": 0.21084,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 594,
-    "energy": 0.21206,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 595,
-    "energy": 0.21328,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 596,
     "energy": 0.2145,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 597,
-    "energy": 0.21572,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 598,
-    "energy": 0.21694,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 599,
-    "energy": 0.21816,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 600,
-    "energy": 0.21937,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10509,64 +9178,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 602,
-    "energy": 0.22181,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 603,
-    "energy": 0.22303,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 604,
-    "energy": 0.22425,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 605,
-    "energy": 0.22547,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 606,
     "energy": 0.22669,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 607,
-    "energy": 0.22791,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 608,
-    "energy": 0.22912,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 609,
-    "energy": 0.23034,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 610,
-    "energy": 0.23156,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10579,34 +9192,6 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 612,
-    "energy": 0.234,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 613,
-    "energy": 0.23522,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 614,
-    "energy": 0.23644,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 615,
-    "energy": 0.23766,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 616,
     "energy": 0.23887,
     "exhausted": true,
@@ -10614,64 +9199,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 617,
-    "energy": 0.24009,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 618,
-    "energy": 0.24131,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 619,
-    "energy": 0.24253,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 620,
-    "energy": 0.24375,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 621,
     "energy": 0.24497,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 622,
-    "energy": 0.24619,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 623,
-    "energy": 0.24741,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 624,
-    "energy": 0.24862,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 625,
-    "energy": 0.24984,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -10691,57 +9220,8 @@
     "status": "success"
    },
    {
-    "tick": 628,
-    "energy": 0.2385,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 629,
-    "energy": 0.23222,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 630,
-    "energy": 0.22594,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
     "tick": 631,
     "energy": 0.21966,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 632,
-    "energy": 0.21337,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 633,
-    "energy": 0.20709,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 634,
-    "energy": 0.20081,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 635,
-    "energy": 0.19453,
     "exhausted": false,
     "proposed": "approach",
     "status": "success"
@@ -10754,64 +9234,8 @@
     "status": "success"
    },
    {
-    "tick": 637,
-    "energy": 0.18197,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 638,
-    "energy": 0.17569,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 639,
-    "energy": 0.16941,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 640,
-    "energy": 0.16312,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
     "tick": 641,
     "energy": 0.15684,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 642,
-    "energy": 0.15056,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 643,
-    "energy": 0.14428,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 644,
-    "energy": 0.138,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 645,
-    "energy": 0.13172,
     "exhausted": false,
     "proposed": "approach",
     "status": "success"
@@ -10824,64 +9248,8 @@
     "status": "success"
    },
    {
-    "tick": 647,
-    "energy": 0.11916,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 648,
-    "energy": 0.11287,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 649,
-    "energy": 0.10659,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 650,
-    "energy": 0.10031,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
     "tick": 651,
     "energy": 0.09403,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 652,
-    "energy": 0.08775,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 653,
-    "energy": 0.08147,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 654,
-    "energy": 0.07519,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 655,
-    "energy": 0.06891,
     "exhausted": false,
     "proposed": "approach",
     "status": "success"
@@ -10894,64 +9262,8 @@
     "status": "success"
    },
    {
-    "tick": 657,
-    "energy": 0.06084,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 658,
-    "energy": 0.05906,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 659,
-    "energy": 0.05728,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 660,
-    "energy": 0.0555,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
     "tick": 661,
     "energy": 0.05372,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 662,
-    "energy": 0.05194,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 663,
-    "energy": 0.05016,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 664,
-    "energy": 0.04837,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 665,
-    "energy": 0.04659,
     "exhausted": false,
     "proposed": "approach",
     "status": "physiological_rest"
@@ -10964,64 +9276,8 @@
     "status": "physiological_rest"
    },
    {
-    "tick": 667,
-    "energy": 0.04303,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 668,
-    "energy": 0.04125,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 669,
-    "energy": 0.03947,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 670,
-    "energy": 0.03769,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
     "tick": 671,
     "energy": 0.03591,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 672,
-    "energy": 0.03412,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 673,
-    "energy": 0.03234,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 674,
-    "energy": 0.03056,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 675,
-    "energy": 0.02878,
     "exhausted": false,
     "proposed": "approach",
     "status": "physiological_rest"
@@ -11034,53 +9290,11 @@
     "status": "physiological_rest"
    },
    {
-    "tick": 677,
-    "energy": 0.02522,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 678,
-    "energy": 0.02344,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 679,
-    "energy": 0.02166,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
-    "tick": 680,
-    "energy": 0.01987,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "physiological_rest"
-   },
-   {
     "tick": 681,
     "energy": 0.01809,
     "exhausted": false,
     "proposed": "approach",
     "status": "physiological_rest"
-   },
-   {
-    "tick": 682,
-    "energy": 0.01181,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
-   },
-   {
-    "tick": 683,
-    "energy": 0.00553,
-    "exhausted": false,
-    "proposed": "approach",
-    "status": "success"
    },
    {
     "tick": 684,
@@ -11104,64 +9318,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 687,
-    "energy": 0.00366,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 688,
-    "energy": 0.00488,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 689,
-    "energy": 0.00609,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 690,
-    "energy": 0.00731,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 691,
     "energy": 0.00853,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 692,
-    "energy": 0.00975,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 693,
-    "energy": 0.01097,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 694,
-    "energy": 0.01219,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 695,
-    "energy": 0.01341,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -11174,64 +9332,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 697,
-    "energy": 0.01584,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 698,
-    "energy": 0.01706,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 699,
-    "energy": 0.01828,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 700,
-    "energy": 0.0195,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 701,
     "energy": 0.02072,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 702,
-    "energy": 0.02194,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 703,
-    "energy": 0.02316,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 704,
-    "energy": 0.02438,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 705,
-    "energy": 0.02559,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -11244,64 +9346,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 707,
-    "energy": 0.02803,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 708,
-    "energy": 0.02925,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 709,
-    "energy": 0.03047,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 710,
-    "energy": 0.03169,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 711,
     "energy": 0.03291,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 712,
-    "energy": 0.03413,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 713,
-    "energy": 0.03534,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 714,
-    "energy": 0.03656,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 715,
-    "energy": 0.03778,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -11314,64 +9360,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 717,
-    "energy": 0.04022,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 718,
-    "energy": 0.04144,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 719,
-    "energy": 0.04266,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 720,
-    "energy": 0.04387,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 721,
     "energy": 0.04509,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 722,
-    "energy": 0.04631,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 723,
-    "energy": 0.04753,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 724,
-    "energy": 0.04875,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 725,
-    "energy": 0.04997,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -11384,64 +9374,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 727,
-    "energy": 0.05241,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 728,
-    "energy": 0.05362,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 729,
-    "energy": 0.05484,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 730,
-    "energy": 0.05606,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 731,
     "energy": 0.05728,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 732,
-    "energy": 0.0585,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 733,
-    "energy": 0.05972,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 734,
-    "energy": 0.06094,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 735,
-    "energy": 0.06216,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -11454,64 +9388,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 737,
-    "energy": 0.06459,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 738,
-    "energy": 0.06581,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 739,
-    "energy": 0.06703,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 740,
-    "energy": 0.06825,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 741,
     "energy": 0.06947,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 742,
-    "energy": 0.07069,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 743,
-    "energy": 0.07191,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 744,
-    "energy": 0.07312,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 745,
-    "energy": 0.07434,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"
@@ -11524,34 +9402,6 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 747,
-    "energy": 0.07678,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 748,
-    "energy": 0.078,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 749,
-    "energy": 0.07922,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 750,
-    "energy": 0.08044,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 751,
     "energy": 0.08166,
     "exhausted": true,
@@ -11559,64 +9409,8 @@
     "status": "physiological_exhaustion"
    },
    {
-    "tick": 752,
-    "energy": 0.08288,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 753,
-    "energy": 0.08409,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 754,
-    "energy": 0.08531,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 755,
-    "energy": 0.08653,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
     "tick": 756,
     "energy": 0.08775,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 757,
-    "energy": 0.08897,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 758,
-    "energy": 0.09019,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 759,
-    "energy": 0.09141,
-    "exhausted": true,
-    "proposed": "approach",
-    "status": "physiological_exhaustion"
-   },
-   {
-    "tick": 760,
-    "energy": 0.09263,
     "exhausted": true,
     "proposed": "approach",
     "status": "physiological_exhaustion"

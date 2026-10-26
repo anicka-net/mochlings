@@ -40,7 +40,10 @@ def feeding_offer(habitat, creature, mochling_id, *, care_profile: str = 'legacy
         'active': exhausted,
         'enabled': exhaustion_gate,
         'ticks': int(getattr(creature, 'exhausted_ticks', 0)) if exhaustion_gate else 0,
-        'recovery_energy_per_tick': EXHAUSTION_RECOVERY_ENERGY if exhaustion_gate else 0.0,
+        # GROSS authored credit, before basal metabolism and WAIT costs. The net
+        # gain is that value minus the ordinary expenses the same tick pays, so it
+        # must never be presented to a player as "energy recovered per decision".
+        'gross_recovery_energy_per_decision': EXHAUSTION_RECOVERY_ENERGY if exhaustion_gate else 0.0,
         'exit_energy': EXHAUSTION_EXIT_ENERGY if exhaustion_gate else 0.0,
         'warning_energy': EXHAUSTION_WARNING_ENERGY if exhaustion_gate else 0.0,
         'source': 'physiology' if exhaustion_gate else 'none',
@@ -66,9 +69,13 @@ def feeding_offer(habitat, creature, mochling_id, *, care_profile: str = 'legacy
                              if exhausted else
                              'Place food within reach of the selected Mochling and hand')
     if exhausted:
+        # Plain player language, deliberately without a numeric rate: the authored
+        # gross credit (0.0030) is not what a body actually gains once its own
+        # metabolism and WAIT cost are paid, and the true net rate varies with the
+        # creature's expressed physiology. Quoting the gross number here overstated
+        # the visible recovery by roughly 2x.
         row['warning'] = ('Energy exhausted: the body cannot act and recovers slowly '
-                          f'on its own ({EXHAUSTION_RECOVERY_ENERGY:.4f} energy per '
-                          f'decision) until {EXHAUSTION_EXIT_ENERGY:.2f}. Feeding helps.')
+                          'on its own. Hand-feeding is faster.')
     elif exhaustion_gate and creature.body_state.energy <= EXHAUSTION_WARNING_ENERGY:
         row['warning'] = ('Energy critically low: at 0% this Mochling will become '
                           'exhausted and stop acting until it recovers or is fed.')

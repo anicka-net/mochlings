@@ -297,6 +297,38 @@ def test_hand_feed_rescues_an_exhausted_mochling_through_the_real_resource_path(
     assert audit['executed_action']['source'] == 'controller'
 
 
+def test_player_warning_never_presents_gross_recovery_as_the_net_rate():
+    """The card shows this text verbatim, so it must not overstate recovery."""
+    import re as _re
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    offer = feeding_offer(runtime.habitat, actor.state, actor.id,
+                          care_profile=CARE_PROFILE_COZY_V2)
+    warning = offer['warning']
+    assert 'hand-feeding is faster' in warning.lower()
+    # No numeric rate and no "energy per decision": the gross authored credit is
+    # not the net gain once the body pays its own metabolism and WAIT cost.
+    assert not _re.search(r'\d+\.\d{2,}', warning), warning
+    assert 'energy per decision' not in warning.lower()
+    assert 'until 0.25' not in warning.lower()
+    # The machine-readable row labels the gross value as gross...
+    gross = offer['exhaustion']['gross_recovery_energy_per_decision']
+    assert gross == pytest.approx(EXHAUSTION_RECOVERY_ENERGY)
+    assert 'gross_recovery_energy_per_decision' in offer['exhaustion']
+    assert 'recovery_energy_per_tick' not in offer['exhaustion']
+    # ...and the true net gain is strictly smaller than it, by arithmetic.
+    engine = PhysiologyEngine()
+    body = BodyState(energy=0.5, hunger=0.5, fatigue=0.2, curiosity=0.5)
+    for in_nest, expected_net in ((False, 0.00125), (True, 0.0015)):
+        after, deltas = engine.step(
+            body, 'wait', in_nest=in_nest,
+            expense_scale=CARE_EXPENSE_SCALES[CARE_PROFILE_COZY_V2],
+            recovery_energy=gross)
+        assert deltas['delta_energy_recovery'] == pytest.approx(gross)
+        assert deltas['delta_energy'] == pytest.approx(expected_net, abs=5e-5)
+        assert deltas['delta_energy'] < gross, 'net must never equal the gross credit'
+
+
 def test_care_panel_explains_exhaustion_and_warns_before_zero():
     runtime = _exhausted_runtime(energy=0.10)
     actor = runtime.actors[0]
@@ -668,6 +700,7 @@ def test_real_cpu_family_recovery_trace(tmp_path):
     rows = []
     entered_at = None
     released_at = None
+    release_snapshot = None
     for _ in range(400):
         session.step(force_step=True)
         audit = session.runtime.last_step_audits[child.id]
@@ -677,7 +710,23 @@ def test_real_cpu_family_recovery_trace(tmp_path):
         elif entered_at is not None and released_at is None \
                 and not audit['body_gates']['exhaustion']['active']:
             released_at = audit['tick']
+            # Release-time energy is SNAPSHOTTED here, at the event, and never
+            # re-read from the live body afterwards (reading it later records a
+            # different quantity: the energy at the end of the follow-up).
+            release_snapshot = {
+                'gate_energy_before_release_action': round(
+                    float(audit['outcome']['body_state_after']['energy'])
+                    - float(audit['outcome']['deltas']['delta_energy']), 6),
+                'energy_after_release_action': round(
+                    float(audit['outcome']['body_state_after']['energy']), 6),
+            }
             break
+    release_snapshot_copy = dict(release_snapshot)
+    # Regenerate the terminal-energy reading the old harness used to report as
+    # "release energy", so the regression is explicit rather than asserted blind.
+    for _ in range(20):
+        session.step(force_step=True)
+    terminal_energy = round(float(child.state.body_state.energy), 6)
     (tmp_path / 'real-cpu-exhaustion-trace.json').write_text(json.dumps({
         'checkpoint': getattr(child.cognition.brain, 'checkpoint_identity', None),
         'care_profile': session.runtime.family.care_profile,
@@ -685,7 +734,8 @@ def test_real_cpu_family_recovery_trace(tmp_path):
         'recovery_decisions': None if released_at is None else released_at - entered_at,
         'recovery_sim_seconds': None if released_at is None else
             round((released_at - entered_at) * session.runtime.interval, 2),
-        'energy_at_release': round(child.state.body_state.energy, 4),
+        'release_energy': release_snapshot,
+        'energy_at_end_of_followup': terminal_energy,
         'rows': [{k: row[k] for k in ('tick', 'proposed_action', 'executed_action',
                                       'body_gates')} for row in rows],
     }, indent=1))
@@ -701,9 +751,19 @@ def test_real_cpu_family_recovery_trace(tmp_path):
         assert row['outcome']['deltas']['delta_energy'] > 0
     # The neural controller really kept deciding throughout.
     assert all(row['proposed_action']['verb'] for row in while_exhausted)
-    # Energy at release, minus the ordinary expense of the release decision
-    # itself (the gate reads the pre-action body).
-    assert child.state.body_state.energy >= EXHAUSTION_EXIT_ENERGY - 0.01
+    # The recorded release energy is the value captured at the release event: it
+    # cannot be overwritten by later trajectory changes, and it is not the
+    # end-of-follow-up value.
+    assert release_snapshot == release_snapshot_copy, 'snapshot mutated after capture'
+    assert release_snapshot['energy_after_release_action'] >= EXHAUSTION_EXIT_ENERGY - 0.01
+    assert release_snapshot['energy_after_release_action'] \
+        == pytest.approx(EXHAUSTION_EXIT_ENERGY, abs=0.01)
+    assert release_snapshot['gate_energy_before_release_action'] >= EXHAUSTION_EXIT_ENERGY
+    # Regression for the measurement defect: the post-release loop changes energy,
+    # so a value read after it (0.09 in the real trace) is a DIFFERENT quantity.
+    assert terminal_energy != release_snapshot['energy_after_release_action'], \
+        'the follow-up window must have changed energy for this check to be meaningful'
+    assert terminal_energy < release_snapshot['energy_after_release_action']
 
 
 # --------------------------------------------------------------------------
@@ -719,7 +779,7 @@ def test_legacy_and_cozy_v1_care_views_never_promise_exhaustion():
         offer = feeding_offer(runtime.habitat, actor.state, actor.id, care_profile=profile)
         assert offer['exhaustion']['enabled'] is False
         assert offer['exhaustion']['active'] is False
-        assert offer['exhaustion']['recovery_energy_per_tick'] == 0.0
+        assert offer['exhaustion']['gross_recovery_energy_per_decision'] == 0.0
         assert 'warning' not in offer
         assert 'Exhausted' not in offer['reason']
     runtime = _runtime(profile=CARE_PROFILE_COZY_V2)
@@ -753,6 +813,11 @@ def test_exhausted_descendant_survives_a_world_reset_return_save_and_load(tmp_pa
             break
     descendant = next(a for a in session.actors if a.id == 'mochi-3')
     assert descendant.id not in session.runtime.family.founder_ids
+    # Give the child a real history first so memory/identity preservation is a
+    # meaningful assertion rather than a comparison of two empty banks.
+    for _ in range(12):
+        session.step(force_step=True)
+    assert len(descendant.cognition.memory_bank) > 0
     descendant.state.position = Vec2D(15.0, 10.0)
     descendant.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.5, curiosity=0.5)
     session.step(force_step=True)
@@ -772,12 +837,24 @@ def test_exhausted_descendant_survives_a_world_reset_return_save_and_load(tmp_pa
         "the archived descendant must survive the world reset"
     assert carried > session.habitat.tick, "precondition: counter exceeds the new world"
 
+    entry_before = copy.deepcopy(session.runtime.archive[descendant.id])
+    record_before = entry_before['record']
     returned = session.dispatch_command(dict(command='restore_mochling',
                                               mochling_id=descendant.id))
     assert returned.get('status') == 'ok', returned
     back = next(a for a in session.actors if a.id == descendant.id)
     assert back.state.is_exhausted is True
     assert back.state.exhausted_ticks == carried, "the carried episode must be preserved"
+    # Identity, genome and memories survive the archive/reset/return cycle: the
+    # creature is the same individual, not a rebuilt shell.
+    assert back.id == descendant.id
+    assert back.name == record_before['name']
+    assert back.life.genome.to_dict() == entry_before['life']['genome']
+    archived_engrams = record_before['cognition']['memory_bank']['engrams']
+    assert archived_engrams, 'the archived record must carry real engrams'
+    assert len(back.cognition.memory_bank) == len(archived_engrams)
+    assert [e.id for e in back.cognition.memory_bank.engrams] == [e['id'] for e in archived_engrams]
+    assert back.state.body_state.to_dict() == record_before['physical']['body_state']
 
     path = tmp_path / 'carried.json'
     saved = session.dispatch_command(dict(command='save_world', filepath=str(path)))
@@ -788,6 +865,12 @@ def test_exhausted_descendant_survives_a_world_reset_return_save_and_load(tmp_pa
     assert loaded.get('status') == 'ok', loaded
     twin = next(a for a in clone.actors if a.id == descendant.id)
     assert twin.state.is_exhausted is True and twin.state.exhausted_ticks == carried
+    # Deterministic continuation after the cross-reset return: the live session
+    # and a fresh session loaded from its save agree for several decisions.
+    for _ in range(5):
+        session.step(force_step=True)
+        clone.step(force_step=True)
+        assert _without_latency(saved_state(session)) == _without_latency(saved_state(clone))
 
     # Re-archive and re-return the same carried episode.
     again = session.dispatch_command(dict(command='archive_mochling',
@@ -796,6 +879,20 @@ def test_exhausted_descendant_survives_a_world_reset_return_save_and_load(tmp_pa
     record = session.runtime.archive[descendant.id]['record']['physical']
     assert record['is_exhausted'] is True
     assert record['exhausted_ticks'] >= carried
+    # The archive validator runs on LOAD, so a save of the re-archived carried
+    # episode must also load into a fresh, younger world.
+    path2 = tmp_path / 'rearchived.json'
+    saved2 = session.dispatch_command(dict(command='save_world', filepath=str(path2)))
+    assert saved2.get('status') == 'ok', saved2
+    clone2 = PopulationSession(seed=11, count=2, habitat_profile='layered_habitat',
+                               family_demo=True)
+    loaded2 = clone2.dispatch_command(dict(command='load_world', filepath=str(path2)))
+    assert loaded2.get('status') == 'ok', loaded2
+    archived_twin = clone2.runtime.archive[descendant.id]['record']['physical']
+    assert archived_twin['is_exhausted'] is True
+    assert archived_twin['exhausted_ticks'] >= carried
+    assert clone2.habitat.tick < archived_twin['exhausted_ticks'], \
+        'the load must work even though the counter exceeds the new world tick'
     once_more = session.dispatch_command(dict(command='restore_mochling',
                                               mochling_id=descendant.id))
     assert once_more.get('status') == 'ok', once_more

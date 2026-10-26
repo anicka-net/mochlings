@@ -51,6 +51,25 @@ def _row(audit):
     }
 
 
+def _sample_post_rows(rows, stride=5):
+    """Compress the follow-up windows without losing the transition evidence.
+
+    Every gated decision of the primary episode is kept verbatim elsewhere; this
+    only compacts the post-release observation, keeping every row adjacent to an
+    `exhausted` state change (the actual episodes) plus a fixed stride sample.
+    The summary statistics are computed from the FULL list, never the sample.
+    """
+    keep = set()
+    for index, row in enumerate(rows):
+        changed = (index == 0
+                   or row['exhausted'] != rows[index - 1]['exhausted']
+                   or (index > 0 and index + 1 < len(rows)
+                       and rows[index + 1]['exhausted'] != row['exhausted']))
+        if changed or index % stride == 0:
+            keep.add(index)
+    return [rows[i] for i in sorted(keep)]
+
+
 def real_cpu_trace():
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
@@ -68,6 +87,11 @@ def real_cpu_trace():
             break
     child = next(a for a in session.actors if a.id == 'mochi-3')
     rows, entered, released = [], None, None
+    # Energy at the release event must be SNAPSHOTTED here, before any further
+    # decisions run. Reading it after the post-release follow-up loop records the
+    # terminal energy of that loop instead (0.09 rather than 0.2493), which is a
+    # different quantity with a different name.
+    release_energy = None
     for _ in range(500):
         session.step(force_step=True)
         audit = session.runtime.last_step_audits[child.id]
@@ -77,6 +101,15 @@ def real_cpu_trace():
         elif entered is not None and released is None \
                 and not audit['body_gates']['exhaustion']['active']:
             released = audit['tick']
+            after_action = float(audit['outcome']['body_state_after']['energy'])
+            spent = float(audit['outcome']['deltas']['delta_energy'])
+            release_energy = {
+                # What the gate saw on the pre-action body when it released.
+                'gate_energy_before_release_action': round(after_action - spent, 6),
+                # What the body actually holds once it acts again.
+                'energy_after_release_action': round(after_action, 6),
+            }
+            release_snapshot_copy = dict(release_energy)
             break
     gated = [r for r in rows if entered is not None and entered <= r['tick'] < (released or 0)]
     # Post-release behaviour: does an unassisted release immediately collapse back?
@@ -99,6 +132,16 @@ def real_cpu_trace():
                      'exhausted': active,
                      'proposed': audit['proposed_action']['verb'],
                      'status': audit['executed_action']['status']})
+    # Integrity guard: the follow-up loop must not be able to change the release
+    # snapshot. Re-read it after 400 more decisions and insist it is byte-identical
+    # to the value captured at the event.
+    assert release_energy is not None, 'release event was never captured'
+    assert release_energy == release_snapshot_copy, 'release snapshot was mutated'
+    terminal_energy = round(float(child.state.body_state.energy), 6)
+    if terminal_energy == release_energy['energy_after_release_action']:
+        print('[note] terminal energy happens to equal the release energy; '
+              'the snapshot is still taken at the event, not read afterwards')
+
     return {
         'checkpoint': getattr(child.cognition.brain, 'checkpoint_identity', None),
         'care_profile': session.runtime.family.care_profile,
@@ -109,8 +152,9 @@ def real_cpu_trace():
         'gated_decisions': len(gated),
         'recovery_sim_seconds': None if released is None else
             round((released - entered) * session.runtime.interval, 2),
-        'energy_at_release': None if released is None else
-            round(child.state.body_state.energy, 4),
+        # Release-time quantities, each named for the moment it describes.
+        'release_energy': release_energy,
+        'energy_at_end_of_followup': terminal_energy,
         'proposals_while_gated': sorted({r['proposed']['verb'] for r in gated}),
         'executed_while_gated': sorted({r['executed']['verb'] for r in gated}),
         'sources_while_gated': sorted({r['executed']['source'] for r in gated}),
@@ -123,7 +167,10 @@ def real_cpu_trace():
             'exhaustion_episodes': episodes,
             'min_energy': min(r['energy'] for r in post),
             'max_energy': max(r['energy'] for r in post),
-            'rows': post,
+            'sampling': ('transition-adjacent rows plus every 5th row; summary '
+                         'statistics use the full 400-decision window'),
+            'full_rows_observed': len(post),
+            'rows': _sample_post_rows(post),
         },
     }
 
@@ -174,6 +221,8 @@ def main():
         'released_at_tick': trace['released_at_tick'],
         'gated_decisions': trace['gated_decisions'],
         'recovery_sim_seconds': trace['recovery_sim_seconds'],
+        'release_energy': trace['release_energy'],
+        'energy_at_end_of_followup': trace['energy_at_end_of_followup'],
         'proposals': trace['proposals_while_gated'],
         'executed': trace['executed_while_gated'],
         'sources': trace['sources_while_gated'],

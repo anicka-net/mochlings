@@ -211,7 +211,7 @@ func _payload(state: Dictionary, warning: String, profile: String = "cozy-v1") -
 			"ticks": int(state.get("rest_ticks", 0)), "minimum_ticks": 25},
 		"exhaustion": {"active": bool(state.get("is_exhausted", false)),
 			"ticks": int(state.get("exhausted_ticks", 0)),
-			"recovery_energy_per_tick": 0.003, "exit_energy": 0.25,
+			"gross_recovery_energy_per_decision": 0.003, "exit_energy": 0.25,
 			"warning_energy": 0.15, "source": "physiology"},
 		"warning": warning,
 	}]
