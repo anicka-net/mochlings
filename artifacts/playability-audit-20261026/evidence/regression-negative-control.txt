@@ -1,0 +1,26 @@
+# SUPERSEDED / NOT REPRODUCED (2026-10-25 23:5x)
+# This run recorded the press-time failure of Test 5 against the pre-fix
+# terrarium_view.gd. Re-running the same committed test against the same commit
+# of terrarium_view.gd later did NOT reproduce it (see
+# regression-negative-control-echo.txt and the report section 6): in this
+# headless/Xvfb environment Godot's GUI arrow-key focus navigation does not
+# consume the event, so the press reaches _unhandled_input and the camera pans
+# even without the fix. The load-bearing before/after evidence for the press case
+# is the live-client transcripts (camera-before.txt / camera-after.txt). The
+# reproducible headless gate is the held-key echo assertion.
+# Original output follows unchanged.
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+
+====================================================================
+ PAIRING VISUALS & FREE CAMERA VALIDATOR
+====================================================================
+[RUN] Test 1: Pairing Ceremony Visual State & Reset Clearing...
+  [PASS] Pairing ceremony state tracking and clean reset clearing.
+[RUN] Test 2: Bounded Birth Cue...
+  [PASS] Authoritative birth cue bounded strictly to recent sim_time.
+[RUN] Test 3: Coordinate Roundtrip Exactness...
+  [PASS] sim_to_screen and screen_to_sim roundtrip exact.
+[RUN] Test 4: Manual Pan, Clamping, Selection Independence & Z Follow...
+  [PASS] Free camera manual panning, arrow keys, focus guard, clamping and Z restore.
+[RUN] Test 5: Arrow pan survives a clicked toolbar button (real input pipeline)...
+[FAIL] Right arrow must pan the camera after a toolbar click left focus on the button (was 200.0, got 200.0)

@@ -1,0 +1,16 @@
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+
+====================================================================
+ PAIRING VISUALS & FREE CAMERA VALIDATOR
+====================================================================
+[RUN] Test 1: Pairing Ceremony Visual State & Reset Clearing...
+  [PASS] Pairing ceremony state tracking and clean reset clearing.
+[RUN] Test 2: Bounded Birth Cue...
+  [PASS] Authoritative birth cue bounded strictly to recent sim_time.
+[RUN] Test 3: Coordinate Roundtrip Exactness...
+  [PASS] sim_to_screen and screen_to_sim roundtrip exact.
+[RUN] Test 4: Manual Pan, Clamping, Selection Independence & Z Follow...
+  [PASS] Free camera manual panning, arrow keys, focus guard, clamping and Z restore.
+[RUN] Test 5: Arrow pan survives a clicked toolbar button (real input pipeline)...
+  [PASS] Arrow keys pan with a focused toolbar button and stay off text fields.
+[ALL PASS] PAIRING VISUALS & FREE CAMERA VALIDATOR

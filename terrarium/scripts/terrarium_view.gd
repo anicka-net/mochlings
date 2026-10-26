@@ -392,6 +392,20 @@ func toggle_input_telemetry() -> void:
 		input_telemetry_label.visible = not input_telemetry_label.visible
 
 
+func _input(event: InputEvent) -> void:
+	# The caretaker's arrow-key pan is a world control, not UI focus navigation.
+	# Godot's GUI pass consumes ui_left/ui_right for focus navigation when any
+	# Control holds focus, and BaseButton grabs that focus on click. So after the
+	# player clicked Pause/Step/a creature chip, every arrow press silently moved
+	# toolbar focus instead of panning and the documented control looked broken.
+	# Handling the arrows here (before the GUI pass) keeps them on the camera; the
+	# text-field guard still lets LineEdit/TextEdit keep arrows for the caret.
+	if _apply_arrow_pan(event):
+		var viewport := get_viewport()
+		if viewport:
+			viewport.set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F4:
@@ -405,38 +419,53 @@ func _unhandled_input(event: InputEvent) -> void:
 				camera_mode = "overview" if camera_mode == "follow" else "follow"
 			queue_redraw()
 			return
-		elif _is_arrow_key(event.keycode):
-			if is_dragging or is_dragging_shelf_item or is_caretaker_touching:
-				return
-			# Arrow key camera panning (only when text input does not have focus)
-			var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
-			if not (focus_owner is LineEdit or focus_owner is TextEdit):
-				var pan_step := 40.0
-				if event.keycode == KEY_LEFT:
-					_switch_to_manual_pan()
-					target_camera_scroll_x -= pan_step
-					_clamp_manual_scroll()
-					get_viewport().set_input_as_handled()
-					return
-				elif event.keycode == KEY_RIGHT:
-					_switch_to_manual_pan()
-					target_camera_scroll_x += pan_step
-					_clamp_manual_scroll()
-					get_viewport().set_input_as_handled()
-					return
-				elif event.keycode == KEY_UP:
-					_switch_to_manual_pan()
-					target_camera_scroll_y -= pan_step
-					_clamp_manual_scroll()
-					get_viewport().set_input_as_handled()
-					return
-				elif event.keycode == KEY_DOWN:
-					_switch_to_manual_pan()
-					target_camera_scroll_y += pan_step
-					_clamp_manual_scroll()
-					get_viewport().set_input_as_handled()
-					return
+		elif _apply_arrow_pan(event):
+			var viewport := get_viewport()
+			if viewport:
+				viewport.set_input_as_handled()
+			return
 	_handle_input_event(event)
+
+
+func _apply_arrow_pan(event: InputEvent) -> bool:
+	# Shared arrow-pan rule. Returns true only when the camera actually moved, so
+	# callers know whether the event belongs to the world or to whatever consumed
+	# it (text caret movement, dragging, or no arrow key at all).
+	# Key-repeat echoes are handled the same way as the initial press: a held arrow
+	# keeps panning, and (because _input consumes it) it can never fall through to
+	# Godot's GUI focus navigation.
+	if not (event is InputEventKey) or not event.pressed:
+		return false
+	if not _is_arrow_key(event.keycode):
+		return false
+	if is_dragging or is_dragging_shelf_item or is_caretaker_touching:
+		return false
+	# Text editing keeps the arrow keys for caret movement.
+	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
+	if focus_owner is LineEdit or focus_owner is TextEdit:
+		return false
+	var pan_step := 40.0
+	if event.keycode == KEY_LEFT:
+		_switch_to_manual_pan()
+		target_camera_scroll_x -= pan_step
+		_clamp_manual_scroll()
+		return true
+	if event.keycode == KEY_RIGHT:
+		_switch_to_manual_pan()
+		target_camera_scroll_x += pan_step
+		_clamp_manual_scroll()
+		return true
+	if event.keycode == KEY_UP:
+		_switch_to_manual_pan()
+		target_camera_scroll_y -= pan_step
+		_clamp_manual_scroll()
+		return true
+	if event.keycode == KEY_DOWN:
+		_switch_to_manual_pan()
+		target_camera_scroll_y += pan_step
+		_clamp_manual_scroll()
+		return true
+	return false
 
 
 func _gui_input(event: InputEvent) -> void:
