@@ -275,13 +275,14 @@ def test_hand_feed_rescues_an_exhausted_mochling_through_the_real_resource_path(
     berry.position = actor.state.position.copy() if hasattr(actor.state.position, 'copy') \
         else Vec2D(actor.state.position.x + 0.4, actor.state.position.y)
     world.caretaker_pos = Vec2D(actor.state.position.x, actor.state.position.y)
-    offer = feeding_offer(world, actor.state, actor.id)
+    offer = feeding_offer(world, actor.state, actor.id, care_profile=CARE_PROFILE_COZY_V2)
     assert offer['exhaustion']['active'] is True
     assert offer['can_feed'] is True
     assert 'hand-feed' in offer['hint']
     energy_before, hunger_before = actor.state.body_state.energy, actor.state.body_state.hunger
     nutrition = berry.affordances.nutrition
-    result = hand_feed(world, actor.state, actor.id, berry.id, 1, regrow_at_origin=False)
+    result = hand_feed(world, actor.state, actor.id, berry.id, 1, regrow_at_origin=False,
+                       care_profile=CARE_PROFILE_COZY_V2)
     assert result['status'] == 'ok'
     assert actor.state.body_state.energy > energy_before
     assert actor.state.body_state.energy >= EXHAUSTION_EXIT_ENERGY
@@ -300,13 +301,15 @@ def test_care_panel_explains_exhaustion_and_warns_before_zero():
     runtime = _exhausted_runtime(energy=0.10)
     actor = runtime.actors[0]
     # Early warning fires while the body is still fully operational.
-    offer = feeding_offer(runtime.habitat, actor.state, actor.id)
+    offer = feeding_offer(runtime.habitat, actor.state, actor.id,
+                          care_profile=CARE_PROFILE_COZY_V2)
     assert offer['exhaustion']['active'] is False
     assert 'critically low' in offer['warning']
     assert actor.state.body_state.energy <= EXHAUSTION_WARNING_ENERGY
     actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.0, curiosity=0.5)
     _enter_exhaustion(runtime)
-    offer = feeding_offer(runtime.habitat, actor.state, actor.id)
+    offer = feeding_offer(runtime.habitat, actor.state, actor.id,
+                          care_profile=CARE_PROFILE_COZY_V2)
     assert offer['exhaustion']['active'] is True
     assert 'exhausted' in offer['warning'].lower()
     assert offer['exhaustion']['exit_energy'] == EXHAUSTION_EXIT_ENERGY
@@ -494,8 +497,8 @@ def test_invalid_exhaustion_save_is_rejected_without_partial_live_mutation(
            'exhausted_ticks must be a non-negative integer')
     reject(lambda d: primary_day_cycle(d).update(is_exhausted=False, exhausted_ticks=3),
            'Inactive body exhaustion must have zero exhausted_ticks')
-    reject(lambda d: primary_day_cycle(d).update(is_exhausted=True, exhausted_ticks=10 ** 9),
-           'Exhaustion counter cannot exceed world ticks')
+    reject(lambda d: primary_day_cycle(d).update(is_exhausted=True, exhausted_ticks=0),
+           'An exhausted body must have at least one gated tick')
     reject(lambda d: primary_day_cycle(d).update(is_exhausted=True, is_resting=True),
            'Exhaustion supersedes body rest')
     reject(lambda d: secondary_physical(d).update(is_exhausted='yes'),
@@ -701,3 +704,152 @@ def test_real_cpu_family_recovery_trace(tmp_path):
     # Energy at release, minus the ordinary expense of the release decision
     # itself (the gate reads the pre-action body).
     assert child.state.body_state.energy >= EXHAUSTION_EXIT_ENERGY - 0.01
+
+
+# --------------------------------------------------------------------------
+# 19-21. Review findings: profile honesty, carried counters, legacy fallback
+# --------------------------------------------------------------------------
+
+def test_legacy_and_cozy_v1_care_views_never_promise_exhaustion():
+    """A world without the gate must not warn about it or advertise a rescue."""
+    for profile in (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1):
+        runtime = _runtime(profile=profile)
+        actor = runtime.actors[0]
+        actor.state.body_state = BodyState(energy=0.02, hunger=0.6, fatigue=0.0, curiosity=0.5)
+        offer = feeding_offer(runtime.habitat, actor.state, actor.id, care_profile=profile)
+        assert offer['exhaustion']['enabled'] is False
+        assert offer['exhaustion']['active'] is False
+        assert offer['exhaustion']['recovery_energy_per_tick'] == 0.0
+        assert 'warning' not in offer
+        assert 'Exhausted' not in offer['reason']
+    runtime = _runtime(profile=CARE_PROFILE_COZY_V2)
+    actor = runtime.actors[0]
+    actor.state.body_state = BodyState(energy=0.02, hunger=0.6, fatigue=0.0, curiosity=0.5)
+    offer = feeding_offer(runtime.habitat, actor.state, actor.id,
+                          care_profile=CARE_PROFILE_COZY_V2)
+    assert offer['exhaustion']['enabled'] is True
+    assert 'critically low' in offer['warning']
+
+
+def test_exhausted_descendant_survives_a_world_reset_return_save_and_load(tmp_path):
+    """Episode counters are not world-age-bounded: a carried episode must restore.
+
+    The bug this covers: an exhausted descendant archived by `reset_world()` keeps
+    its gated-tick count while the world tick restarts at zero, so a world-tick
+    bound would reject the return, its save and its re-archive.
+    """
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.set_paused(True)
+    session.step(force_step=True)
+    session.step(force_step=True)
+    pairing = session.dispatch_command(dict(command='pair_mochlings',
+                                            parent_a='mochi-1', parent_b='mochi-2'))
+    assert pairing.get('status') == 'ok', pairing
+    for _ in range(40):
+        session.step(force_step=True)
+        if any(a.id == 'mochi-3' for a in session.actors):
+            break
+    descendant = next(a for a in session.actors if a.id == 'mochi-3')
+    assert descendant.id not in session.runtime.family.founder_ids
+    descendant.state.position = Vec2D(15.0, 10.0)
+    descendant.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.5, curiosity=0.5)
+    session.step(force_step=True)
+    session.step(force_step=True)
+    for _ in range(30):
+        session.step(force_step=True)
+    assert descendant.state.is_exhausted
+    carried = descendant.state.exhausted_ticks
+    assert carried >= 30
+    # The player archives the exhausted descendant, then resets the world.
+    archived = session.dispatch_command(dict(command='archive_mochling',
+                                              mochling_id=descendant.id))
+    assert archived.get('status') == 'ok', archived
+    session.reset_world(seed=42)
+    assert session.habitat.tick == 0
+    assert descendant.id in session.runtime.archive, \
+        "the archived descendant must survive the world reset"
+    assert carried > session.habitat.tick, "precondition: counter exceeds the new world"
+
+    returned = session.dispatch_command(dict(command='restore_mochling',
+                                              mochling_id=descendant.id))
+    assert returned.get('status') == 'ok', returned
+    back = next(a for a in session.actors if a.id == descendant.id)
+    assert back.state.is_exhausted is True
+    assert back.state.exhausted_ticks == carried, "the carried episode must be preserved"
+
+    path = tmp_path / 'carried.json'
+    saved = session.dispatch_command(dict(command='save_world', filepath=str(path)))
+    assert saved.get('status') == 'ok', saved
+    clone = PopulationSession(seed=7, count=2, habitat_profile='layered_habitat',
+                              family_demo=True)
+    loaded = clone.dispatch_command(dict(command='load_world', filepath=str(path)))
+    assert loaded.get('status') == 'ok', loaded
+    twin = next(a for a in clone.actors if a.id == descendant.id)
+    assert twin.state.is_exhausted is True and twin.state.exhausted_ticks == carried
+
+    # Re-archive and re-return the same carried episode.
+    again = session.dispatch_command(dict(command='archive_mochling',
+                                          mochling_id=descendant.id))
+    assert again.get('status') == 'ok', again
+    record = session.runtime.archive[descendant.id]['record']['physical']
+    assert record['is_exhausted'] is True
+    assert record['exhausted_ticks'] >= carried
+    once_more = session.dispatch_command(dict(command='restore_mochling',
+                                              mochling_id=descendant.id))
+    assert once_more.get('status') == 'ok', once_more
+
+
+def test_historical_save_without_day_cycle_clears_live_exhaustion(tmp_path):
+    """Loading an old save into an exhausted session must not inherit the gate."""
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.set_paused(True)
+    actor = session.actors[0]
+    actor.state.position = Vec2D(15.0, 10.0)
+    actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.5, curiosity=0.5)
+    session.step(force_step=True)
+    session.step(force_step=True)
+    assert actor.state.is_exhausted
+    # The historical fixture carries a legacy profile and no day_cycle block.
+    result = session.dispatch_command(dict(command='load_world', filepath=str(
+        ROOT / 'artifacts/family-demo-20261022/newborn-family.json')))
+    assert result.get('status') == 'ok', result
+    assert session.runtime.family.care_profile == CARE_PROFILE_LEGACY
+    assert all(not a.state.is_exhausted and a.state.exhausted_ticks == 0
+               for a in session.actors)
+    for _ in range(3):
+        session.step(force_step=True)
+        for a in session.actors:
+            assert not a.state.is_exhausted
+
+
+def test_recovered_from_exhaustion_is_derived_from_the_audit_not_from_energy():
+    """The panel's release transition is authoritative, not a low energy number."""
+    from mochi.terrarium.session import build_mochling_state_view
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    view = build_mochling_state_view(runtime.habitat, actor.state, actor.cognition)
+    assert view.is_exhausted is True
+    assert view.recovered_from_exhaustion is False
+    # Low energy, never exhausted: not a recovery.
+    plain = _runtime()
+    plain_actor = plain.actors[0]
+    plain_actor.state.body_state = BodyState(energy=0.02, hunger=0.6, fatigue=0.0, curiosity=0.5)
+    plain.step()
+    plain_view = build_mochling_state_view(plain.habitat, plain_actor.state,
+                                           plain_actor.cognition)
+    assert plain_view.is_exhausted is False
+    assert plain_view.recovered_from_exhaustion is False
+    # A player rescue releases the body: this exact frame is a release transition.
+    actor.state.body_state = BodyState(energy=0.45, hunger=0.2, fatigue=0.0, curiosity=0.5)
+    runtime.step()
+    released = build_mochling_state_view(runtime.habitat, actor.state, actor.cognition)
+    assert released.is_exhausted is False
+    assert released.recovered_from_exhaustion is True
+    runtime.step()
+    later = build_mochling_state_view(runtime.habitat, actor.state, actor.cognition)
+    assert later.recovered_from_exhaustion is False, "the release label lasts one decision"
+    assert later.is_exhausted is False

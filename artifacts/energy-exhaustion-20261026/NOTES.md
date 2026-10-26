@@ -20,6 +20,10 @@ Headline numbers (re-derivable from the rows):
 - engram writes while gated: 0
 - energy strictly increasing on every gated decision
 
+- **post-release, 400 decisions**: re-entry after 61 decisions (~24 s), 2 exhaustion
+  episodes, energy range 0.0–0.251 — the unassisted starvation cycle, recorded
+  rather than assumed (see the design note's honesty statement).
+
 Regenerate with `harness/measure.py` (see its docstring for the exact command).
 
 ## `profile-comparison.json`

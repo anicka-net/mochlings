@@ -59,6 +59,7 @@ func _init() -> void:
 		"body": {"energy": 0.243, "hunger": 0.6, "fatigue": 0.3, "curiosity": 0.4},
 		"is_sleeping": false, "is_resting": false,
 		"is_exhausted": false, "exhausted_ticks": 0, "motor_mode": "walking",
+		"recovered_from_exhaustion": true,
 	}, ""))
 	var motor_b: String = card_b.get_motor_text()
 	if motor_b.find("recovering") == -1:
@@ -71,6 +72,21 @@ func _init() -> void:
 		_fail("(b) no warning text should be invented when the backend sends none")
 		return
 	print("  [PASS] (b) recovering state, no invented warning.")
+	# A merely low-energy body that was never exhausted must NOT read as recovery.
+	card_b.update_care_card(_payload({
+		"body": {"energy": 0.10, "hunger": 0.6, "fatigue": 0.3, "curiosity": 0.4},
+		"is_sleeping": false, "is_resting": false,
+		"is_exhausted": false, "exhausted_ticks": 0, "motor_mode": "walking",
+		"recovered_from_exhaustion": false,
+	}, ""))
+	var motor_b2: String = card_b.get_motor_text()
+	if motor_b2.find("recovering") != -1:
+		_fail("(b2) low energy alone must not claim recovery, got: " + motor_b2)
+		return
+	if motor_b2.find("walking") == -1:
+		_fail("(b2) an ordinary low-energy body keeps its motor label, got: " + motor_b2)
+		return
+	print("  [PASS] (b2) low energy without a release transition stays an ordinary label.")
 	card_b.queue_free()
 	await process_frame
 
@@ -215,6 +231,7 @@ func _payload(state: Dictionary, warning: String, profile: String = "cozy-v1") -
 			"rest_ticks": int(state.get("rest_ticks", 0)),
 			"is_exhausted": bool(state.get("is_exhausted", false)),
 			"exhausted_ticks": int(state.get("exhausted_ticks", 0)),
+			"recovered_from_exhaustion": bool(state.get("recovered_from_exhaustion", false)),
 			"execution_source": "physiology" if state.get("is_exhausted", false) else "controller",
 			"executed_action": {"verb": "wait"} if state.get("is_exhausted", false) else null,
 		},

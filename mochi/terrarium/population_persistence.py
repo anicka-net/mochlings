@@ -1060,8 +1060,12 @@ class PopulationSaveManager:
                     raise ValueError('A resting body must have a stopped motor and no route')
                 if state.is_exhausted and care_profile != CARE_PROFILE_COZY_V2:
                     raise ValueError('Only the cozy-v2 care profile can have exhaustion state')
-                if state.exhausted_ticks > staged_habitat.tick:
-                    raise ValueError('Exhaustion counter cannot exceed world ticks')
+                # The counter measures the CURRENT episode, not world age: an
+                # exhausted descendant carried through a world reset legitimately
+                # holds more ticks than the fresh world has. Requiring at least
+                # one tick is the real invariant (an active gate has fired).
+                if state.is_exhausted and state.exhausted_ticks < 1:
+                    raise ValueError('An exhausted body must have at least one gated tick')
                 if state.is_exhausted and (state.motor_mode != 'stopped' or state.motor_velocity.norm() > 0
                                            or state.current_waypoints):
                     raise ValueError('An exhausted body must have a stopped motor and no route')

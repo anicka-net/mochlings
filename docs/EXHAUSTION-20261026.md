@@ -157,9 +157,12 @@ status was `physiological_exhaustion` with `source: physiology`.
 
 ![Actual client: rescued by hand-feeding](images/20261026-exhausted-rescued.png)
 
-One hand-feed and one decision later: energy 40.0%, `State: stopped`, warning
-cleared, `Hand-fed at 50.8s`, and the body is acting again
-(`executed_status: success`, `source: controller`).
+One hand-feed and one decision later: energy 40.0%,
+`State: recovering from exhaustion (40%)`, warning cleared, `Hand-fed at 50.8s`,
+and the body is acting again (`executed_status: success`,
+`source: controller`). The release label is derived from the audited decision
+history, not from the energy number: a merely low-energy actor that was never
+exhausted keeps its ordinary motor label.
 
 The hand-feed panel surfaces the backend hint (`Exhausted — hand-feed to help this
 Mochling recover`) together with the offered food cue, and keeps its disabled
@@ -181,6 +184,23 @@ Real CPU controller, frozen `mvp-0.11` bridge, seed 42, 2 Hz decision cadence
 - energy strictly monotone increasing across every gated decision (net gain per
   decision measured at `+0.00122`, slightly below the nominal `+0.00125` because
   this newborn's own `metabolic_rate` allele is 1.05).
+
+**Post-release behaviour, measured rather than assumed.** Continuing the same
+trace for 400 decisions after the release:
+
+- release energy `0.2493` (`25%`);
+- re-entry into exhaustion after **61 decisions ≈ 24 simulated seconds**;
+- **2 exhaustion episodes in those 400 decisions**;
+- energy range over the window: `0.0` – `0.251`.
+
+So an **unassisted** starving creature does cycle: ~82 s gated, ~24 s active,
+~82 s gated. That is the honest result, and it is not a property of the gate alone
+— the frozen controller does not reliably eat (playability-audit Finding 2), so
+nothing replenishes energy once the body can move again. The intended loop is the
+player's care: one hand-feed restores energy to ~0.45, which is ~72 active
+decisions (≈29 s) at ordinary costs, so feeding roughly every half minute keeps a
+creature going. This is the same assistance cadence the cozy-v1 demo already
+assumes (11 hand-feeds per 600 s).
 
 Profile comparison, same zero-energy fixture
 (`artifacts/energy-exhaustion-20261026/profile-comparison.json`):
@@ -226,15 +246,23 @@ audit (locomotion net-zero travel) remains open and is not addressed here.
 - The client playthrough was driven by a scripted caretaker probe, not by a human
   with a mouse: it exercises the real input events and the real backend, but it
   does not measure whether a person finds the warning legible at a glance.
-- No human ten-minute playtest. Whether repeated collapse cycles feel acceptable in
-  a longer session is not established here; the gate is slow enough that a player
-  who ignores the warning sees one episode per starvation, not a loop.
+- No human ten-minute playtest, so whether the required care cadence feels
+  acceptable over a longer session is not established. What IS established is the
+  measured behaviour above: an ignored creature cycles between exhaustion and
+  short active windows (2 episodes per 400 decisions), and recovery (82 s) is much
+  longer than the active buffer (24 s), so an unassisted animal spends most of its
+  time gated. The gate cannot fix that on its own — see the next section.
 
 ## 11. Recommended next investigation (not implemented)
 
-Give the **fatigue** gate the same treatment in reverse: measure whether the
-fatigue-rest reflex currently fires at a rate that reads as "tired" to a player or
-as an unexplained stop. The cheapest decisive test is a multi-seed family demo
-recording fatigue, rest and exhaustion episodes per creature, with the state line
-labelled, and asking whether the three stop-causes are distinguishable from the
-panel alone.
+**Find the cheapest change that stops the unassisted starvation cycle, without
+touching the frozen controller's decisions.** The measured cycle above is driven
+by the frozen policy not reliably reaching food, not by the gate. Three candidate
+levers, in increasing cost: (a) raise the release threshold so the active buffer
+is longer (also lengthens recovery proportionally — probably not decisive);
+(b) continue a reduced authored recovery for a bounded stabilisation band after
+release (a second body rule, more state, needs its own precedence and persistence);
+(c) fix the real cause, locomotion efficiency (playability-audit Finding 2), which
+needs training or a motor-commitment rule and would invalidate the recorded replay
+fixtures. The decisive measurement is a multi-seed family demo recording episodes
+per creature plus a human care session, before choosing any of them.

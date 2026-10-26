@@ -202,6 +202,9 @@ func update_care_card(projected_state: Dictionary) -> void:
 	var is_resting: bool = bool(m_state.get("is_resting", false))
 	var is_exhausted: bool = bool(m_state.get("is_exhausted", false))
 	var exhausted_ticks: int = int(m_state.get("exhausted_ticks", 0))
+	# Authoritative release transition from the backend decision history. A merely
+	# low energy number (or a legacy profile with no gate) is NOT recovery.
+	var released: bool = bool(m_state.get("recovered_from_exhaustion", false))
 	var motor_mode: String = str(m_state.get("motor_mode", "idle"))
 	var rest_ticks: int = int(m_state.get("rest_ticks", 0))
 	_is_exhausted_state = is_exhausted
@@ -230,11 +233,12 @@ func update_care_card(projected_state: Dictionary) -> void:
 			_lbl_motor.text = "State: %s (%s)" % [rest_txt, motor_mode]
 	elif is_sleeping:
 		_lbl_motor.text = "State: sleeping (%s)" % motor_mode
-	elif (raw_energy is float or raw_energy is int) and float(raw_energy) < 0.25:
-		# Released from exhaustion but still below the release threshold: the body
-		# acts again, and this is the honest "recovering" window.
+	elif released:
+		var rec_pct := 0.0
+		if raw_energy is float or raw_energy is int:
+			rec_pct = float(raw_energy) * 100.0
 		_lbl_motor.text = "State: recovering from exhaustion (%.0f%%) (%s)" % [
-			float(raw_energy) * 100.0, motor_mode]
+			rec_pct, motor_mode]
 	else:
 		_lbl_motor.text = "State: %s" % motor_mode
 
