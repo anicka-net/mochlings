@@ -51,7 +51,8 @@ from mochi.memory.engram import Engram
 from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.creature import CreatureState
-from mochi.terrarium.day_cycle import CARE_PROFILE_LEGACY, CARE_PROFILES
+from mochi.terrarium.day_cycle import (
+    CARE_PROFILE_COZY_V2, CARE_PROFILE_LEGACY, CARE_PROFILES)
 from mochi.terrarium.genetics import (
     Genome,
     LifeRecord,
@@ -125,6 +126,8 @@ def _serialize_actor_record(actor) -> Dict[str, Any]:
             "sleep_consolidation_due": bool(state.sleep_consolidation_due),
             "is_resting": bool(state.is_resting),
             "rest_ticks": int(state.rest_ticks),
+            "is_exhausted": bool(state.is_exhausted),
+            "exhausted_ticks": int(state.exhausted_ticks),
         },
         "cognition": {
             "cognition_interval": cognition.cognition_interval,
@@ -332,6 +335,21 @@ def _restore_actor_record(record: Dict[str, Any], state: CreatureState,
     state.is_resting = raw_resting
     if not state.is_resting and state.rest_ticks != 0:
         raise ValueError(f'Actor {label} inactive body rest must have zero rest_ticks')
+
+    # Nonlethal energy exhaustion state: strict types and internal consistency,
+    # staged before the commit so a malformed record rejects the whole save
+    # without touching live actors.
+    raw_exhausted = physical.get("is_exhausted", False)
+    if not isinstance(raw_exhausted, bool):
+        raise ValueError(f"Actor {label} is_exhausted must be a boolean")
+    state.is_exhausted = raw_exhausted
+    raw_exhausted_ticks = physical.get("exhausted_ticks", 0)
+    if (not isinstance(raw_exhausted_ticks, int) or isinstance(raw_exhausted_ticks, bool)
+            or raw_exhausted_ticks < 0):
+        raise ValueError(f"Actor {label} exhausted_ticks must be a non-negative integer")
+    state.exhausted_ticks = raw_exhausted_ticks
+    if not state.is_exhausted and state.exhausted_ticks != 0:
+        raise ValueError(f'Actor {label} inactive body exhaustion must have zero exhausted_ticks')
 
     # Cognition: cadence/scheduling, utterances, counters, memory, brain.
     try:
@@ -1040,6 +1058,15 @@ class PopulationSaveManager:
                 if state.is_resting and (state.motor_mode != 'stopped' or state.motor_velocity.norm() > 0
                                          or state.current_waypoints):
                     raise ValueError('A resting body must have a stopped motor and no route')
+                if state.is_exhausted and care_profile != CARE_PROFILE_COZY_V2:
+                    raise ValueError('Only the cozy-v2 care profile can have exhaustion state')
+                if state.exhausted_ticks > staged_habitat.tick:
+                    raise ValueError('Exhaustion counter cannot exceed world ticks')
+                if state.is_exhausted and (state.motor_mode != 'stopped' or state.motor_velocity.norm() > 0
+                                           or state.current_waypoints):
+                    raise ValueError('An exhausted body must have a stopped motor and no route')
+                if state.is_exhausted and state.is_resting:
+                    raise ValueError('Exhaustion supersedes body rest; both cannot be active')
         except Exception:
             random.setstate(ambient_python)
             torch.set_rng_state(ambient_torch)

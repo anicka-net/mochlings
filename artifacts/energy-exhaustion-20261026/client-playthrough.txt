@@ -1,0 +1,31 @@
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.2, 256 bits)
+
+[birth] child appeared after 21 steps
+=== child selected, fed normally (tick=27 sim=10.8) ===
+  card: actor='Zaemuzu [mochi-3]' E=54.8% H=75.2% F=0.0% state='State: stopped' warning=''
+  feed: disabled=true reason='Move hand within 1.5m of the selected Mochling' last=''
+  Rezishae(mochi-1) proposed=approach->green_herb executed_status=success src=controller E=0.936 exhausted=false ticks=0.0
+  Maeni(mochi-2) proposed=eat->red_berry_3 executed_status=success src=controller E=1.000 exhausted=false ticks=0.0
+  Zaemuzu(mochi-3) proposed=push->nest executed_status=rejected_not_movable src=controller E=0.548 exhausted=false ticks=0.0
+[shot] 01_child_selected  Selected newborn while paused (tick=27)
+[exhaustion] entered after 100 further decisions (tick=127)
+=== exhausted (tick=127 sim=50.9) ===
+  card: actor='Zaemuzu [mochi-3]' E=0.1% H=94.4% F=64.5% state='State: exhausted — body stopped, recovering [1 tick]' warning='Energy exhausted: the body cannot act and recovers slowly on its own (0.0030 energy per decision) until 0.25. Feeding helps.'
+  feed: disabled=true reason='Exhausted — move the hand within 1.5m to hand-feed' last=''
+  Rezishae(mochi-1) proposed=approach->red_berry_4 executed_status=success src=controller E=0.868 exhausted=false ticks=0.0
+  Maeni(mochi-2) proposed=eat->red_berry_10 executed_status=physiological_rest src=physiology E=0.931 exhausted=false ticks=0.0
+  Zaemuzu(mochi-3) proposed=retreat->mochi-1 executed_status=physiological_exhaustion src=physiology E=0.001 exhausted=true ticks=1.0
+[shot] 02_exhausted  Care card: exhausted, body stopped, recovery warning (tick=127)
+[feed] reason: Nearby: red circle · Exhausted — hand-feed to help this Mochling recover
+=== after hand-feed (tick=128 sim=51.2) ===
+  card: actor='Zaemuzu [mochi-3]' E=40.0% H=34.6% F=46.1% state='State: stopped' warning=''
+  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 50.8s'
+  Rezishae(mochi-1) proposed=approach->green_herb executed_status=success src=controller E=0.862 exhausted=false ticks=0.0
+  Maeni(mochi-2) proposed=approach->green_herb executed_status=physiological_rest src=physiology E=0.929 exhausted=false ticks=0.0
+  Zaemuzu(mochi-3) proposed=wait-><null> executed_status=success src=controller E=0.400 exhausted=false ticks=0.0
+[shot] 03_rescued  Hand-fed: body released, acting again (tick=128)
+[SUMMARY] exhaustion + rescue reproduced in the real client
+

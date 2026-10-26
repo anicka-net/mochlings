@@ -1,0 +1,19 @@
+Godot presentation negative control + fixed run.
+
+Same environment both times: Godot 4.6.2.stable.openSUSE (headless), a copied
+terrarium/ project with .godot and saves excluded, XDG dirs redirected to temp,
+validator `res://scripts/exhaustion_presentation_tests.gd`.
+
+Command:
+  godot --headless --path <project> -s res://scripts/exhaustion_presentation_tests.gd
+
+PRE-FIX: care_card.gd and hand_feed_control.gd taken from git HEAD (5b2a6a8)
+         validator from the branch (the validator must be able to run)
+  exit=1
+  [FAIL] (a) state line must say exhausted, got: State: stopped
+
+AFTER FIX:
+  exit=0
+  [ALL PASS] exhaustion presentation validator
+
+Full transcripts: godot-before-after-pre-fix.txt, godot-after-fix.txt

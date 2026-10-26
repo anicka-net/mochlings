@@ -72,22 +72,28 @@ def test_hysteresis_waits_for_actual_fatigue_recovery_after_minimum():
 
 
 def test_daytime_rest_is_not_sleep_and_legacy_has_no_fatigue_gate():
-    for profile in ('legacy', 'cozy-v1'):
+    # The fatigue reflex is a cozy-family body gate: legacy has none, cozy-v1 and
+    # its successor cozy-v2 both keep it.
+    for profile in ('legacy', 'cozy-v1', 'cozy-v2'):
+        rest_enabled = profile != 'legacy'
         runtime = scripted_population(Action(ActionVerb.LOOK, 'red_berry'))
         runtime.family.care_profile = profile
         actor = runtime.actors[0]
         actor.state.body_state = BodyState(fatigue=.95)
         audit = runtime.step()[actor.id]
-        assert actor.state.is_resting == (profile == 'cozy-v1')
+        assert actor.state.is_resting == rest_enabled
+        assert not actor.state.is_exhausted
         assert not actor.state.is_sleeping
         assert actor.cognition.sleep_consolidation_count == 0
-        assert audit['executed_action']['source'] == ('physiology' if profile == 'cozy-v1' else 'controller')
+        assert audit['executed_action']['source'] == ('physiology' if rest_enabled else 'controller')
 
 
 def test_original_saved_newborn_stays_legacy_and_matches_twelve_recorded_decisions():
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat', family_demo=True)
-    assert session.runtime.family.care_profile == 'cozy-v1'
+    # A fresh family demo selects the successor profile; the historical save
+    # below must still restore its OWN recorded profile rather than upgrade.
+    assert session.runtime.family.care_profile == 'cozy-v2'
     session.dispatch_command(dict(command='load_world', filepath=str(
         ROOT / 'artifacts/family-demo-20261022/newborn-family.json')))
     assert session.runtime.family.care_profile == 'legacy'
@@ -137,5 +143,5 @@ def test_primary_and_secondary_mid_sleep_save_continue_once_and_reset(tmp_path):
     assert all(a.state.sleep_episode_count == 1 for a in session.actors)
     assert all(not a.state.is_resting and a.state.rest_ticks == 0 for a in session.actors)
     session.reset_world(seed=42)
-    assert session.runtime.family.care_profile == 'cozy-v1'
+    assert session.runtime.family.care_profile == 'cozy-v2'
     assert all(not a.state.is_resting and a.state.rest_ticks == 0 for a in session.actors)

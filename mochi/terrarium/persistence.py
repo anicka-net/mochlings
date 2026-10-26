@@ -186,6 +186,8 @@ class TerrariumSaveManager:
                 "sleep_consolidation_due": bool(getattr(habitat, "sleep_consolidation_due", False)),
                 "rest_ticks": int(getattr(habitat, "rest_ticks", 0)),
                 "is_resting": bool(getattr(habitat, "is_resting", False)),
+                "is_exhausted": bool(getattr(habitat, "is_exhausted", False)),
+                "exhausted_ticks": int(getattr(habitat, "exhausted_ticks", 0)),
             },
             "sleep_consolidation_count": int(sleep_consolidation_count),
             "rng_state": rng_state,
@@ -307,6 +309,8 @@ class TerrariumSaveManager:
             meta = cls._restore_decoded(data, staged_habitat, staged_bank, staged_brain)
             if staged_habitat is not None and staged_habitat.is_resting and not allow_body_rest:
                 raise ValueError('Body rest requires a cozy population care profile')
+            if staged_habitat is not None and staged_habitat.is_exhausted and not allow_body_rest:
+                raise ValueError('Body exhaustion requires a cozy-v2 population care profile')
             restored_python, restored_torch = random.getstate(), torch.get_rng_state()
         finally:
             random.setstate(python_rng)
@@ -660,6 +664,27 @@ class TerrariumSaveManager:
                     is_resting = False
                 if not is_resting and rest_ticks != 0:
                     raise ValueError('Inactive body rest must have zero rest_ticks')
+                # Nonlethal energy exhaustion (cozy-v2 only). Old saves and every
+                # single-creature legacy save carry no exhaustion keys and restore
+                # the defaults; a present value is validated strictly, and the
+                # population loader below rejects it for non-cozy-v2 profiles.
+                if "exhausted_ticks" in dc:
+                    exhausted_ticks = dc["exhausted_ticks"]
+                    if type(exhausted_ticks) is not int or exhausted_ticks < 0:
+                        raise ValueError(
+                            "day_cycle exhausted_ticks must be a non-negative integer")
+                else:
+                    exhausted_ticks = 0
+                if "is_exhausted" in dc:
+                    is_exhausted = dc["is_exhausted"]
+                    if type(is_exhausted) is not bool:
+                        raise ValueError("day_cycle is_exhausted must be a boolean")
+                else:
+                    is_exhausted = False
+                if not is_exhausted and exhausted_ticks != 0:
+                    raise ValueError('Inactive body exhaustion must have zero exhausted_ticks')
+                if is_exhausted and is_resting:
+                    raise ValueError('Exhaustion supersedes body rest')
                 habitat.day_length = day_length
                 habitat.sim_clock = sim_clock
                 habitat.sleep_ticks = sleep_ticks
@@ -669,6 +694,8 @@ class TerrariumSaveManager:
                 habitat.is_sleeping = sleep_ticks > 0
                 habitat.rest_ticks = rest_ticks
                 habitat.is_resting = is_resting
+                habitat.exhausted_ticks = exhausted_ticks
+                habitat.is_exhausted = is_exhausted
             else:
                 habitat.sim_clock = 0.0
                 habitat.sleep_ticks = 0

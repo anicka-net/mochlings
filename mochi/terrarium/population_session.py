@@ -336,6 +336,8 @@ class PopulationSession:
         state.sleep_consolidation_due = False
         state.is_resting = False
         state.rest_ticks = 0
+        state.is_exhausted = False
+        state.exhausted_ticks = 0
 
     # --- Load bookkeeping ------------------------------------------------------
 

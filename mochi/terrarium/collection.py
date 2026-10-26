@@ -91,6 +91,16 @@ def validate_archive(entries, runtime, active_ids, topology, *, sim_time, tick, 
         if state.rest_ticks > at_tick or (state.is_resting and (care_profile == 'legacy'
                 or state.motor_mode != 'stopped' or state.motor_velocity.norm() > 0 or state.current_waypoints)):
             raise ValueError('Invalid archived body rest state')
+        # Nonlethal energy exhaustion is per-creature archived state: it must be
+        # cozy-v2, consistent with its counter, stopped, and never overlap rest.
+        if state.is_exhausted and (care_profile != 'cozy-v2'
+                                   or state.motor_mode != 'stopped'
+                                   or state.motor_velocity.norm() > 0
+                                   or state.current_waypoints
+                                   or state.is_resting):
+            raise ValueError('Invalid archived body exhaustion state')
+        if state.exhausted_ticks > at_tick:
+            raise ValueError('Invalid archived body exhaustion counter')
         from mochi.terrarium.genetics import check_expressed_consistency
         check_expressed_consistency(life, cognition.appearance, vars(state.physiology))
         parsed[aid] = copy.deepcopy(entry)

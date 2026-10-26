@@ -144,6 +144,8 @@ def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
         is_sleeping=creature.is_sleeping,
         is_resting=creature.is_resting,
         rest_ticks=creature.rest_ticks,
+        is_exhausted=creature.is_exhausted,
+        exhausted_ticks=creature.exhausted_ticks,
         execution_source=last_row.get("execution_source", "controller") if last_row else "controller",
         executed_action=copy.deepcopy(last_row.get("executed_action")) if last_row else None,
     )
