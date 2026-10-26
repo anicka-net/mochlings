@@ -131,25 +131,41 @@ def quartile_bins(values: list[float], labels: list[str]) -> list[str]:
 
 def analyze_actor(rows: list[dict], rng) -> dict:
     all_records = to_records(rows)
-    # M5 is about the whole policy/embodiment relationship, so it must count the
-    # body-gate overrides too: it uses warm-up-excluded decisions only, and never
-    # the override-excluded set (which would make the override count trivially 0).
+    # Three pre-registered samples (protocol §5):
+    #   proposals  -> M1/M4: warm-up excluded and empty scenes dropped, but body-gate
+    #                 decisions KEPT, because the neural proposal exists on those
+    #                 decisions even when the body refuses to execute it;
+    #   execution  -> M2/M3: additionally excludes body-gate / non-controller
+    #                 executions, because the outcome-conditional comparison needs an
+    #                 outcome that the proposal actually caused;
+    #   raw        -> M5: warm-up excluded only, gates included, because this metric
+    #                 quantifies how often the body overrides the proposal.
     raw_records = metrics.exclude_warmup_only(all_records, WARMUP)
+    proposals = [r for r in raw_records if r["entity_count"] > 0]
     records = metrics.exclude_warmup_and_overrides(all_records, WARMUP)
     execution_records = [r for r in records
                          if r["status"] not in metrics.WORLD_OVERRIDE_STATUSES
                          and r.get("source") in (None, "controller")]
-    result: dict = {"n_records": len(records), "n_execution_records": len(execution_records)}
+    result: dict = {
+        "n_records": len(records),
+        "n_execution_records": len(execution_records),
+        "n_proposal_records": len(proposals),
+        "n_raw_records": len(raw_records),
+        "body_gate_proposals_retained_in_M1_M4": sum(
+            1 for r in proposals if r["status"] in metrics.WORLD_OVERRIDE_STATUSES),
+    }
 
-    # M1 persistence
-    counts = metrics.target_marginal(records)
-    observed = metrics.mean_run_length(records)
+    # M1 persistence (proposals sample: gate decisions retained)
+    counts = metrics.target_marginal(proposals)
+    observed = metrics.mean_run_length(proposals)
     null = metrics.null_mean_run_length(counts)
     result["M1"] = {
         "commitments": sum(counts.values()),
         "distinct_targets": len(counts),
         "observed_mean_run": observed,
-        "strict_mean_run": metrics.mean_run_length(records, strict=True),
+        "strict_mean_run": metrics.mean_run_length(proposals, strict=True),
+        "sample": "proposals",
+        "records": len(proposals),
         "independent_mean_run": null,
         "permutation_null": metrics.permutation_mean_run_length(counts, rng=rng, n=2000),
         "ratio": (observed / null) if null else None,
@@ -178,9 +194,9 @@ def analyze_actor(rows: list[dict], rng) -> dict:
     result["M1"]["permutation_p"] = (exceed + 1) / (trials + 1)
     # Within-trajectory selector ablation: if persistence were an artefact of the
     # selector's rare exploration draws, removing those decisions would collapse it.
-    no_explore = [r for r in records if not r.get("explore")]
+    no_explore = [r for r in proposals if not r.get("explore")]
     result["M1"]["excluding_exploration_fired"] = {
-        "decisions_removed": len(records) - len(no_explore),
+        "decisions_removed": len(proposals) - len(no_explore),
         "mean_run": metrics.mean_run_length(no_explore),
         "permutation_p": None,
     }
@@ -223,55 +239,41 @@ def analyze_actor(rows: list[dict], rng) -> dict:
         "cue_breakdown": cue_outcome_breakdown(execution_records),
     }
 
-    # M3 stratified outcome sensitivity
-    identity_support = strata_with_both_outcomes(
-        execution_records, key=lambda r: (r["proposed_verb"], r["proposed_target"]))
-    cue_support = strata_with_both_outcomes(
+    # M3 stratified outcome sensitivity (actor level; the registered verdict is
+    # assessed at seed level, see seed_level_metrics)
+    actor_table = metrics.stratum_counts(execution_records)
+    cue_table = metrics.stratum_counts(
         execution_records, key=lambda r: (r["proposed_verb"], r["pt_cue"]))
-    strata = metrics.odds_ratio_stratified(execution_records)
-    supported = strata["strata_used"] >= MIN_SUPPORTED_STRATA
+    strata = metrics.odds_ratio_from_strata(actor_table)
+    supported = strata["strata_with_both_exposures"] >= MIN_SUPPORTED_STRATA
     result["M3"] = {
         "mantel_haenszel_or": strata["mantel_haenszel_or"],
-        "strata_used": strata["strata_used"],
-        "identity_strata_with_both_outcomes": len(identity_support),
+        "estimable": strata["estimable"],
+        "strata_with_both_exposures": strata["strata_with_both_exposures"],
+        "contributing_strata": strata["contributing_strata"],
         "support_precondition_met": supported,
-        "determined": supported and strata["mantel_haenszel_or"] is not None,
+        "determined": bool(supported and strata["estimable"]),
         "p_value": None,
     }
     result["M3b"] = {
-        "mantel_haenszel_or": metrics.odds_ratio_stratified(
-            execution_records, key=lambda r: (r["proposed_verb"], r["pt_cue"]))["mantel_haenszel_or"],
-        "cue_strata_with_both_outcomes": len(cue_support),
+        "mantel_haenszel_or": metrics.odds_ratio_from_strata(cue_table)["mantel_haenszel_or"],
+        "cue_strata_with_both_exposures":
+            metrics.strata_with_both_exposures(cue_table),
         "label": "secondary, partially confounded by identity",
     }
-    # Stratified permutation: shuffle failure/neutral labels inside strata.
-    strata_map: dict[tuple[str, str], list[dict]] = {}
-    for record in execution_records:
-        if record.get("status") not in metrics.FAILURE_STATUSES | metrics.NEUTRAL_STATUSES:
-            continue
-        if not metrics.is_commitment(record):
-            continue
-        strata_map.setdefault((record["proposed_verb"], record["proposed_target"]), []).append(record)
     observed_or = strata["mantel_haenszel_or"]
     exceed = 0
     trials = 2000
-    for _ in range(trials):
-        shuffled_records = []
-        for bucket in strata_map.values():
-            copy_bucket = list(bucket)
-            labels = [r["status"] for r in copy_bucket]
-            rng.shuffle(labels)
-            for record, label in zip(copy_bucket, labels):
-                shuffled_records.append({**record, "status": label})
-        shuffled_records.sort(key=lambda r: r["tick"])
-        candidate = metrics.odds_ratio_stratified(shuffled_records)["mantel_haenszel_or"]
-        if candidate is None or observed_or is None:
-            continue
-        if abs(candidate - 1.0) >= abs(observed_or - 1.0):
-            exceed += 1
-    if supported:
-        result["M3"]["p_value"] = ((exceed + 1) / (trials + 1)
-                                   if observed_or is not None else None)
+    if observed_or is not None:
+        for _ in range(trials):
+            candidate = metrics.odds_ratio_from_strata(
+                metrics.stratum_counts(_shuffle_labels(execution_records, rng)))
+            if candidate["mantel_haenszel_or"] is None:
+                continue
+            if abs(candidate["mantel_haenszel_or"] - 1.0) >= abs(observed_or - 1.0):
+                exceed += 1
+    if supported and observed_or is not None:
+        result["M3"]["p_value"] = (exceed + 1) / (trials + 1)
     else:
         result["M3"]["p_value"] = None
         result["M3"]["note"] = (
@@ -279,12 +281,18 @@ def analyze_actor(rows: list[dict], rng) -> dict:
             "neutral outcome for a stratified comparison")
 
     # M4 internal-state dependence (amendment A2: tick-block stratified primary)
-    commitments = metrics.commitments(records)
+    commitments = metrics.commitments(proposals)
     pairs_by_drive = {}
     if len(commitments) >= 20:
         cues = [r["pt_cue"] for r in commitments]
-        blocks = [min(9, int(10 * index / len(commitments)))
-                  for index in range(len(commitments))]
+        # Time control on TICKS, as the amendment registered: deciles of the
+        # analysed episode's tick range, so commitments separated by long WAIT/rest
+        # stretches cannot be lumped into the same block just because they are
+        # adjacent in the commitment index.
+        ticks = [r["tick"] for r in commitments]
+        first, last = min(ticks), max(ticks)
+        span = max(1, last - first + 1)
+        blocks = [min(9, int(10 * (tick - first) / span)) for tick in ticks]
         for drive in DRIVES:
             values = [float(r[drive]) for r in commitments]
             bins = quartile_bins(values, cues)
@@ -319,69 +327,197 @@ def analyze_actor(rows: list[dict], rng) -> dict:
     result["movement"] = {"path": metrics.path_efficiency(records),
                           "reversals": metrics.reversal_rate(records),
                           "two_cycles": metrics.two_cycles(records)}
+    # Pooling inputs for the seed-level analysis; stripped before serialisation.
+    result["_strata"] = metrics.stratum_counts(execution_records)
+    result["_records"] = execution_records
     return result
 
 
-def categorize(actor: dict) -> dict:
-    """Pre-registered category assignment (protocol §7)."""
-    m1 = actor["M1"]
-    ratio = m1["ratio"]
-    above_chance = (ratio is not None and ratio > 1.0
-                    and m1["permutation_p"] <= 0.05)
-    difference = actor["M2"]["difference"]
-    flexible = (difference["low"] is not None and difference["low"] > 0.0
-                and actor["M3"].get("determined") is True
-                and actor["M3"]["p_value"] is not None and actor["M3"]["p_value"] <= 0.05)
-    state_dependent = any(v.get("tick_block_stratified_p") is not None
-                          and v["tick_block_stratified_p"] <= 0.05
-                          for v in actor["M4"].values())
-    if not above_chance and (actor["M3"]["p_value"] is None or actor["M3"]["p_value"] > 0.05):
+def seed_level_metrics(payload: dict, rng) -> dict:
+    """Pool a seed's actors into the seed-level metric set that §7 classifies on.
+
+    Pooling rules, so nothing is silently mixed:
+      - M1: ratio = median of the actors' ratios, with a bootstrap interval over
+        actors (protocol §4 M1's "per-seed ratio with a bootstrap interval over
+        actors");
+      - M2: binomial trials are pooled (switches and trials summed across actors),
+        which is legitimate for a proportion;
+      - M3: the per-(verb,target) switch/stay TABLES are merged and the
+        Mantel-Haenszel odds ratio recomputed from the merged table. The actor
+        record sequences are never concatenated, which would fabricate cross-actor
+        pairs;
+      - M4: D is flagged when a majority of the seed's actors show at least one
+        drive surviving the tick-block time control.
+    """
+    per_actor = {}
+    ratios = []
+    failure_switches = failure_trials = 0
+    neutral_switches = neutral_trials = 0
+    tables = []
+    state_dependent_actors = 0
+    for actor, stream in payload["streams"].items():
+        analyzed = analyze_actor(stream, rng)
+        per_actor[actor] = analyzed
+        if analyzed["M1"]["ratio"] is not None:
+            ratios.append(analyzed["M1"]["ratio"])
+        failure_switches += analyzed["M2"]["after_failure"]["switches"]
+        failure_trials += analyzed["M2"]["after_failure"]["trials"]
+        neutral_switches += analyzed["M2"]["after_neutral"]["switches"]
+        neutral_trials += analyzed["M2"]["after_neutral"]["trials"]
+        tables.append(analyzed["_strata"])
+        if any(value.get("tick_block_stratified_p") is not None
+               and value["tick_block_stratified_p"] <= 0.05
+               for value in analyzed["M4"].values()):
+            state_dependent_actors += 1
+
+    merged = metrics.merge_strata(*tables)
+    m3 = metrics.odds_ratio_from_strata(merged)
+    support = m3["strata_with_both_exposures"]
+    m3["support_precondition_met"] = support >= MIN_SUPPORTED_STRATA
+
+    # Stratified permutation at seed level: shuffle the failure/neutral label inside
+    # each stratum of each actor, merge the tables, recompute OR_MH.
+    observed_or = m3["mantel_haenszel_or"]
+    exceed = 0
+    trials = 2000
+    if observed_or is not None:
+        for _ in range(trials):
+            shuffled_tables = []
+            for analyzed in per_actor.values():
+                shuffled_tables.append(
+                    metrics.stratum_counts(_shuffle_labels(analyzed["_records"], rng)))
+            candidate = metrics.odds_ratio_from_strata(
+                metrics.merge_strata(*shuffled_tables))["mantel_haenszel_or"]
+            if candidate is None:
+                continue
+            if abs(candidate - 1.0) >= abs(observed_or - 1.0):
+                exceed += 1
+    m3["p_value"] = ((exceed + 1) / (trials + 1)
+                     if observed_or is not None else None)
+    m3["determined"] = bool(m3["support_precondition_met"] and observed_or is not None)
+
+    after_failure = {"switches": failure_switches, "trials": failure_trials,
+                     "rate": failure_switches / failure_trials if failure_trials else 0.0}
+    after_neutral = {"switches": neutral_switches, "trials": neutral_trials,
+                     "rate": neutral_switches / neutral_trials if neutral_trials else 0.0}
+    for block in (after_failure, after_neutral):
+        low, high = metrics._wilson(block["switches"], block["trials"])
+        block["wilson_low"], block["wilson_high"] = low, high
+    difference = metrics.two_proportion_difference(after_failure, after_neutral)
+
+    state_dependent = state_dependent_actors * 2 > len(per_actor)
+    result = {
+        "actors": per_actor,
+        # Actor-level pattern labels are DESCRIPTIVE ONLY (protocol §7 classifies
+        # per seed); they are printed with an explicit "exploratory" marker.
+        "actor_patterns_exploratory": {
+            actor: _actor_pattern(analyzed) for actor, analyzed in per_actor.items()},
+        "seed_actors": len(per_actor),
+        "M1": {"ratio": median(ratios) if ratios else None,
+               "bootstrap_over_actors": bootstrap_seed_ratio(ratios, rng),
+               "actor_ratios": ratios},
+        "M2": {"after_failure": after_failure, "after_neutral": after_neutral,
+               "difference": difference},
+        "M3": m3,
+        "M4": {"state_dependent_actors": state_dependent_actors,
+               "state_dependent": state_dependent,
+               "actor_drives": {actor: {drive: analyzed["M4"][drive]["tick_block_stratified_p"]
+                                        for drive in analyzed["M4"]}
+                                for actor, analyzed in per_actor.items()}},
+    }
+    result["category"] = categorize_seed(result)
+    return result
+
+
+def _actor_pattern(analyzed: dict) -> dict:
+    """Descriptive per-actor pattern, never a registered category."""
+    ratio = analyzed["M1"]["ratio"]
+    above = bool(ratio is not None and ratio > 1.0
+                 and analyzed["M1"]["permutation_p"] <= 0.05)
+    m3 = analyzed["M3"]
+    determined = bool(m3.get("determined"))
+    significant = determined and m3.get("p_value") is not None \
+        and m3["p_value"] <= 0.05
+    pattern = ("persistent" if above else "not-persistent-above-chance")
+    return {"pattern": pattern,
+            "m3_determined": determined,
+            "m3_significant": significant,
+            "registered": False,
+            "label": "exploratory"}
+
+
+def _shuffle_labels(records: list[dict], rng) -> list[dict]:
+    """Shuffle failure/neutral labels among the exposure decisions of one actor."""
+    exposure_indexes = [i for i, r in enumerate(records)
+                        if r.get("status") in metrics.FAILURE_STATUSES
+                        or r.get("status") in metrics.NEUTRAL_STATUSES]
+    labels = [records[i]["status"] for i in exposure_indexes]
+    rng.shuffle(labels)
+    shuffled = list(records)
+    for position, label in zip(exposure_indexes, labels):
+        shuffled[position] = {**shuffled[position], "status": label}
+    return shuffled
+
+
+def categorize_seed(seed: dict) -> dict:
+    """The registered §7 predicates, applied at seed level, with no fallback.
+
+    A: M1 ratio interval includes 1 AND M3 p > 0.05.
+    B: M1 interval excludes 1 (above), M2 interval includes 0, M3 p > 0.05.
+    C: M1 interval excludes 1 (above), M2 interval excludes 0 with a higher switch
+       rate after failure, M3 support met and p <= 0.05.
+    Anything else is `unclassified`. In particular an undetermined M3 (support
+    pre-condition unmet) cannot yield B or C: B is not a consolation prize for
+    failing to establish C, it is a distinct registered predicate that requires a
+    *determined* null outcome-sensitivity test.
+    """
+    interval = seed["M1"]["bootstrap_over_actors"]
+    low, high = interval["low"], interval["high"]
+    m1_includes_one = (low is None or high is None or low <= 1.0 <= high)
+    m1_above_one = (low is not None and low > 1.0)
+    difference = seed["M2"]["difference"]
+    m2_includes_zero = (difference["low"] <= 0.0 <= difference["high"])
+    m2_above_zero = difference["low"] > 0.0
+    m3 = seed["M3"]
+    m3_determined = bool(m3["determined"])
+    m3_significant = m3_determined and m3["p_value"] is not None and m3["p_value"] <= 0.05
+    m3_null = m3_determined and m3["p_value"] is not None and m3["p_value"] > 0.05
+
+    if m1_includes_one and (not m3_determined or m3_null):
         base = "A"
-    elif above_chance and not flexible:
+        basis = "M1 interval includes 1 and M3 is not significant"
+    elif m1_above_one and m2_includes_zero and m3_null:
         base = "B"
-    elif above_chance and flexible:
+        basis = "M1 interval above 1, M2 interval includes 0, M3 determined and null"
+    elif m1_above_one and m2_above_zero and m3_significant and m3["support_precondition_met"]:
         base = "C"
+        basis = "M1 above 1, M2 above 0, M3 determined, significant and supported"
     else:
-        base = "A"
-    return {"base": base, "above_chance": above_chance,
-            "flexible": flexible, "state_dependent": state_dependent}
+        base = "unclassified"
+        basis = ("registered predicates unmet: "
+                 f"M1 interval [{low}, {high}], M2 interval "
+                 f"[{difference['low']}, {difference['high']}], "
+                 f"M3 determined={m3_determined}, support="
+                 f"{m3['strata_with_both_exposures']}")
+    return {"base": base, "basis": basis, "m1_above_one": m1_above_one,
+            "m1_includes_one": m1_includes_one, "m2_includes_zero": m2_includes_zero,
+            "m3_determined": m3_determined, "m3_significant": m3_significant,
+            "state_dependent": seed["M4"]["state_dependent"]}
 
 
-def analyse_seed_set(seeds, rng) -> dict:
-    """Analyse one pre-registered seed set; never mixes pilot with confirmation."""
-    per_seed = {}
-    category_counts: dict[str, int] = {}
-    state_counts = {"state_dependent": 0, "not_state_dependent": 0}
-    for seed in seeds:
-        path = TRAJECTORY_DIR / f"seed-{seed}.json"
-        if not path.exists():
-            continue
-        payload = json.loads(path.read_text())
-        per_actor = {}
-        seed_categories = []
-        ratios = []
-        for actor, stream in payload["streams"].items():
-            analyzed = analyze_actor(stream, rng)
-            category = categorize(analyzed)
-            analyzed["category"] = category
-            per_actor[actor] = analyzed
-            seed_categories.append(category["base"])
-            category_counts[category["base"]] = category_counts.get(category["base"], 0) + 1
-            state_counts["state_dependent" if category["state_dependent"]
-                         else "not_state_dependent"] += 1
-            if analyzed["M1"]["ratio"] is not None:
-                ratios.append(analyzed["M1"]["ratio"])
-        per_seed[str(seed)] = {
-            "birth_tick": payload["birth"]["birth_tick"],
-            "actors": per_actor,
-            "seed_category": (max(set(seed_categories), key=seed_categories.count)
-                              if seed_categories else None),
-            "persistence_ratio_bootstrap_over_actors": bootstrap_seed_ratio(ratios, rng),
-        }
-    return {"seeds": per_seed, "category_counts": category_counts,
-            "state_dependence_counts": state_counts,
-            "seed_categories": {seed: data["seed_category"]
-                                for seed, data in per_seed.items()}}
+def median(values: list[float]) -> float:
+    """Correct sample median (mean of the two middle values when n is even).
+
+    An earlier version used ordered[n // 2], which for the 30-stream aggregate
+    reported the 16th order statistic as a "median".
+    """
+    ordered = sorted(values)
+    size = len(ordered)
+    if size == 0:
+        return 0.0
+    if size % 2:
+        return ordered[size // 2]
+    return (ordered[size // 2 - 1] + ordered[size // 2]) / 2
 
 
 def bootstrap_seed_ratio(ratios: list[float], rng, *, n: int = 2000) -> dict:
@@ -392,14 +528,66 @@ def bootstrap_seed_ratio(ratios: list[float], rng, *, n: int = 2000) -> dict:
     """
     if not ratios:
         return {"ratio": None, "low": None, "high": None, "units": 0}
-    point = sorted(ratios)[len(ratios) // 2]
+    point = median(ratios)
     samples = []
     for _ in range(n):
         draw = [rng.choice(ratios) for _ in range(len(ratios))]
-        samples.append(sorted(draw)[len(draw) // 2])
+        samples.append(median(draw))
     samples.sort()
     return {"ratio": point, "low": samples[int(0.025 * len(samples))],
             "high": samples[int(0.975 * len(samples)) - 1], "units": len(ratios)}
+
+
+def _strip_private(value):
+    """Remove pooling inputs (keys starting with _) before serialisation."""
+    if isinstance(value, dict):
+        return {k: _strip_private(v) for k, v in value.items() if not k.startswith("_")}
+    if isinstance(value, list):
+        return [_strip_private(v) for v in value]
+    return value
+
+
+def load_seed_payload(seeds, *, required: bool) -> dict:
+    """Load the seed payloads, failing loudly when a required file is missing.
+
+    The stopping rule requires exactly the pre-registered confirmatory seeds; a
+    silently shortened set would produce a headline over an unreported subset. So a
+    missing confirmatory trajectory is a hard error, not a skip. Pilot files are
+    optional (they are excluded from confirmation and only reported separately).
+    """
+    payloads = {}
+    for seed in seeds:
+        path = TRAJECTORY_DIR / f"seed-{seed}.json"
+        if not path.exists():
+            if required:
+                raise SystemExit(
+                    f"missing required confirmatory trajectory {path} - the "
+                    f"pre-registered confirmatory set is {list(CONFIRMATORY_SEEDS)}")
+            continue
+        payloads[seed] = json.loads(path.read_text())
+    return payloads
+
+
+def analyse_seed_set(seeds, rng, *, required: bool) -> dict:
+    """Analyse one pre-registered seed set; never mixes pilot with confirmation."""
+    payloads = load_seed_payload(seeds, required=required)
+    per_seed = {}
+    category_counts: dict[str, int] = {}
+    state_counts = {"state_dependent": 0, "not_state_dependent": 0}
+    for seed, payload in payloads.items():
+        analyzed = seed_level_metrics(payload, rng)
+        per_seed[str(seed)] = {
+            "birth_tick": payload["birth"]["birth_tick"],
+            **_strip_private(analyzed),
+        }
+        category = analyzed["category"]["base"]
+        category_counts[category] = category_counts.get(category, 0) + 1
+        state_counts["state_dependent" if analyzed["M4"]["state_dependent"]
+                     else "not_state_dependent"] += 1
+    return {"seeds": per_seed, "category_counts": category_counts,
+            "state_dependence_counts": state_counts,
+            "seed_categories": {seed: data["category"]["base"]
+                                for seed, data in per_seed.items()}}
 
 
 def main() -> None:
@@ -408,57 +596,72 @@ def main() -> None:
               "warmup_excluded": WARMUP,
               "pilot_seeds": list(PILOT_SEEDS),
               "confirmatory_seeds": list(CONFIRMATORY_SEEDS),
-              "skipped_scenarios": list(SKIPPED_SCENARIOS)}
-    confirmatory = analyse_seed_set(CONFIRMATORY_SEEDS, rng)
+              "skipped_scenarios": list(SKIPPED_SCENARIOS),
+              "category_unit": "seed (protocol §7); actor-level patterns are descriptive"}
+    confirmatory = analyse_seed_set(CONFIRMATORY_SEEDS, rng, required=True)
     output["seeds"] = confirmatory["seeds"]
-    output["category_counts"] = confirmatory["category_counts"]
+    output["seed_category_counts"] = confirmatory["category_counts"]
     output["state_dependence_counts"] = confirmatory["state_dependence_counts"]
     output["seed_categories"] = confirmatory["seed_categories"]
-    # Pilot numbers are reported as exploratory provenance only, in a separate
-    # block, never merged into the confirmatory counts.
-    output["pilot_exploratory"] = analyse_seed_set(
-        [seed for seed in PILOT_SEEDS
-         if (TRAJECTORY_DIR / f"seed-{seed}.json").exists()], rng)
+    output["pilot_exploratory"] = _strip_private(
+        analyse_seed_set([seed for seed in PILOT_SEEDS
+                          if (TRAJECTORY_DIR / f"seed-{seed}.json").exists()],
+                         rng, required=False))
     output["aggregate"] = aggregate_effect_sizes(output["seeds"])
-    stable = [cat for cat, count in output["category_counts"].items() if count >= 7]
+    total_seeds = len(output["seeds"])
+    stable = [category for category, count in output["seed_category_counts"].items()
+              if count >= 7]
     output["headline"] = {
         "stable_category": stable[0] if len(stable) == 1 else None,
-        "note": ("stable requires the same category in >=7 of the analysed actor "
-                 "streams across the confirmatory seeds"),
+        "classified_seeds": sum(count for category, count in
+                                output["seed_category_counts"].items()
+                                if category != "unclassified"),
+        "unclassified_seeds": output["seed_category_counts"].get("unclassified", 0),
+        "confirmatory_seeds_analysed": total_seeds,
+        "note": ("stable requires the same REGISTERED category in >=7 of the "
+                 f"{total_seeds} confirmatory seeds (protocol §7); unclassified "
+                 "seeds have no registered category because a predicate was unmet"),
     }
     common.write_json(common.ARTIFACT_DIR / "results.json", output)
-    print(json.dumps({k: output[k] for k in ("category_counts", "seed_categories",
+    print(json.dumps({k: output[k] for k in ("seed_category_counts", "seed_categories",
                                              "state_dependence_counts", "headline",
                                              "aggregate")}, indent=1))
 
 
 def aggregate_effect_sizes(seeds: dict) -> dict:
-    """Distribution-level effect sizes across all confirmatory actor streams."""
-    ratios, m2_diffs, m2_trials, m3_support, m4_hits = [], [], [], [], 0
+    """Distribution-level effect sizes across the confirmatory actor streams."""
+    ratios, m2_diffs, m3_support, m4_hits, failures_total = [], [], [], 0, 0
     streams = 0
-    failures_total = 0
     for data in seeds.values():
         for actor in data["actors"].values():
             streams += 1
             if actor["M1"]["ratio"] is not None:
                 ratios.append(actor["M1"]["ratio"])
             m2_diffs.append(actor["M2"]["difference"]["difference"])
-            m2_trials.append(actor["M2"]["after_failure"]["trials"])
             failures_total += actor["M2"]["after_failure"]["trials"]
-            m3_support.append(actor["M3"]["identity_strata_with_both_outcomes"])
-            m4_hits += 1 if actor["category"]["state_dependent"] else 0
+            m3_support.append(actor["M3"]["strata_with_both_exposures"])
+            if any(value.get("tick_block_stratified_p") is not None
+                   and value["tick_block_stratified_p"] <= 0.05
+                   for value in actor["M4"].values()):
+                m4_hits += 1
+
     def stats(values):
-        ordered = sorted(values)
-        return {"min": ordered[0], "median": ordered[len(ordered) // 2],
-                "max": ordered[-1], "n": len(ordered)}
+        return {"min": min(values), "median": median(values),
+                "max": max(values), "n": len(values)}
+
     return {
         "actor_streams": streams,
         "persistence_ratio": stats(ratios),
         "failure_decision_total": failures_total,
         "m2_difference": stats(m2_diffs),
-        "m3_identity_strata_with_both_outcomes": stats(m3_support),
-        "m3_determined_streams": sum(1 for v in m3_support if v >= 5),
+        "m3_strata_with_both_exposures": stats(m3_support),
+        "m3_determined_streams": sum(1 for value in m3_support if value >= MIN_SUPPORTED_STRATA),
         "state_dependent_streams": m4_hits,
+        "seed_persistence_ratio": stats([seed["M1"]["ratio"]
+                                         for seed in seeds.values()
+                                         if seed["M1"]["ratio"] is not None]),
+        "seed_m2_difference": stats([seed["M2"]["difference"]["difference"]
+                                     for seed in seeds.values()]),
     }
 
 

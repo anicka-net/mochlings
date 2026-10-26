@@ -99,7 +99,8 @@ def capture_and_probe(seed: int, actor_limit: int = PROBE_ACTORS) -> dict:
                     "index": index,
                     "observation": audit["observation"],
                     "proposed": audit["proposed_action"],
-                    "probe": probe_frame(brains[actor], audit["observation"]),
+                    "probe": probe_frame(brains[actor], audit["observation"],
+                                         audit["model_inputs"]),
                 })
     stored = json.loads(
         (common.ARTIFACT_DIR / "trajectories" / f"seed-{seed}.json").read_text())
@@ -113,31 +114,103 @@ def capture_and_probe(seed: int, actor_limit: int = PROBE_ACTORS) -> dict:
             "checkpoint": session.actors[0].cognition.brain.checkpoint_identity}
 
 
-def probe_frame(brain, observation_dict: dict) -> dict:
-    """Run every frozen-snapshot probe against one frozen observation."""
+KL_FLOOR = 5e-5   # half of the 4-decimal quantization step used by
+                  # `get_action_probabilities`, i.e. the midpoint of the interval a
+                  # rounded zero stands for.
+
+
+def quantized_kl(first: dict[str, float], second: dict[str, float],
+                 floor: float = KL_FLOOR) -> float:
+    """KL over the QUANTIZED distributions actually returned by the brain.
+
+    `MochiCausalBrain.get_action_probabilities` rounds every target probability to
+    four decimals, so a "zero" in that dict means "below 0.00005". A naive KL with a
+    1e-12 floor therefore measures the floor, not the model, and can inflate the
+    result by orders of magnitude. This function uses the quantization midpoint as
+    the floor and the result is labelled a quantized approximation everywhere it is
+    reported. The discrete metrics (selected action changes) are the primary evidence.
+    """
+    total = 0.0
+    for key in set(first) | set(second):
+        p = max(float(first.get(key, 0.0)), floor)
+        q = max(float(second.get(key, 0.0)), floor)
+        total += p * math.log(p / q)
+    return max(0.0, total)
+
+
+def replay_memories(brain, audit_inputs: dict) -> dict:
+    """Fetch the engrams the brain actually retrieved on the audited decision.
+
+    Probing happens after `session.step()` has already written that decision's
+    experience engram, so a plain `memory_mode=full` baseline would retrieve one
+    engram more than the recorded proposal saw. To keep every scoring path on the
+    same memory set, the audited retrieval list is replayed explicitly.
+    """
+    audited_ids = [m.get("id") for m in (audit_inputs.get("memories_retrieved") or [])]
+    bank = getattr(brain, "memory_bank", None)
+    engrams = []
+    missing = []
+    for memory_id in audited_ids:
+        match = next((e for e in getattr(bank, "engrams", []) if e.id == memory_id), None)
+        if match is None:
+            missing.append(memory_id)
+        else:
+            engrams.append(match)
+    return {"audited_ids": audited_ids, "replayed": len(engrams), "missing": missing,
+            "bank_size": len(bank) if bank is not None else 0}
+
+
+def probe_frame(brain, observation_dict: dict, audit_inputs: dict) -> dict:
+    """Run every frozen-snapshot probe against one frozen observation.
+
+    Scoring always passes the audited pre-decision memory set explicitly, so the
+    memory-on baseline is the same memory the recorded proposal saw. The primary
+    outcome measure is the SELECTED (verb, target) — the proposal the selector emits
+    after validity masking — not the raw pointer argmax, which is reported separately
+    as a neural-input effect.
+    """
     from mochi.perception.observation import Observation
 
     observation = Observation.from_dict(observation_dict)
     slots = slot_mapping(brain, observation)
+    memory_info = replay_memories(brain, audit_inputs)
+    replayed = [engram for engram in getattr(getattr(brain, "memory_bank", None),
+                                             "engrams", [])
+                if engram.id in memory_info["audited_ids"]]
 
-    baseline = distribution_over_ids(brain.get_action_probabilities(observation), slots)
-    baseline_repeat = distribution_over_ids(
-        brain.get_action_probabilities(observation), slots)
+    def score(obs=None, **kwargs):
+        target = observation if obs is None else obs
+        return brain.get_action_probabilities(target, explicit_memories=replayed, **kwargs)
 
-    # 2. memory ablation
-    memory_off = distribution_over_ids(
-        brain.get_action_probabilities(observation, memory_mode="none"), slots)
+    def selection(result):
+        return (result.get("selected_verb"), result.get("selected_target_id"))
+
+    baseline_result = score(memory_mode="full")
+    baseline = distribution_over_ids(baseline_result, slots)
+    repeat = distribution_over_ids(score(memory_mode="full"), slots)
+
+    # 2. memory ablation (both neural prefix and external gating off)
+    memory_off_result = score(memory_mode="none")
+    memory_off = distribution_over_ids(memory_off_result, slots)
 
     # 3. rolling-context ablation, with a positive control proving the path exists
     token_backup = list(brain.context.token_ids)
     brain.context.clear()
-    context_off = distribution_over_ids(brain.get_action_probabilities(observation), slots)
+    context_off_result = score(memory_mode="full")
+    context_off = distribution_over_ids(context_off_result, slots)
     brain.context.token_ids = [101, 102, 103]
-    context_injected = distribution_over_ids(
-        brain.get_action_probabilities(observation), slots)
+    context_injected_result = score(memory_mode="full")
+    context_injected = distribution_over_ids(context_injected_result, slots)
     brain.context.token_ids = token_backup
-    context_restored = distribution_over_ids(
-        brain.get_action_probabilities(observation), slots)
+    context_restored = distribution_over_ids(score(memory_mode="full"), slots)
+
+    def compare(result, distribution) -> dict:
+        return {
+            "kl_quantized": quantized_kl(baseline, distribution),
+            "selected_changed": selection(result) != selection(baseline_result),
+            "raw_pointer_argmax_changed":
+                top_target(distribution) != top_target(baseline),
+        }
 
     # 4. cue counterfactual: swap the observable cues of the two most-favoured ids
     ranking = sorted(((k, v) for k, v in baseline.items() if k != "<null>"),
@@ -161,17 +234,18 @@ def probe_frame(brain, observation_dict: dict) -> dict:
                     if e.id == second_id else e
                     for e in observation.perceived_entities],
             )
-            swapped = distribution_over_ids(
-                brain.get_action_probabilities(modified), slots)
+            swapped_result = score(obs=modified, memory_mode="full")
+            swapped = distribution_over_ids(swapped_result, slots)
             cue_swap = {
                 "swapped_ids": [first_id, second_id],
                 "before": {"first": baseline.get(first_id, 0.0),
                            "second": baseline.get(second_id, 0.0)},
                 "after": {"first": swapped.get(first_id, 0.0),
                           "second": swapped.get(second_id, 0.0)},
-                "kl": kl_divergence(baseline, swapped),
-                "top_before": top_target(baseline),
-                "top_after": top_target(swapped),
+                "kl_quantized": quantized_kl(baseline, swapped),
+                "selected_before": selection(baseline_result),
+                "selected_after": selection(swapped_result),
+                "selected_changed": selection(swapped_result) != selection(baseline_result),
                 "mass_moved_with_cue": bool(
                     swapped.get(second_id, 0.0) > baseline.get(second_id, 0.0)),
             }
@@ -185,27 +259,28 @@ def probe_frame(brain, observation_dict: dict) -> dict:
             body_state=dataclasses.replace(observation.body_state,
                                            energy=energy, hunger=hunger),
         )
-        perturbed = distribution_over_ids(
-            brain.get_action_probabilities(modified), slots)
-        drive_results[label] = {
-            "kl": kl_divergence(baseline, perturbed),
-            "top_before": top_target(baseline),
-            "top_after": top_target(perturbed),
-            "changed": top_target(baseline) != top_target(perturbed),
-        }
+        perturbed_result = score(obs=modified, memory_mode="full")
+        perturbed = distribution_over_ids(perturbed_result, slots)
+        drive_results[label] = {**compare(perturbed_result, perturbed),
+                                "selected_before": selection(baseline_result),
+                                "selected_after": selection(perturbed_result)}
 
     return {
-        "deterministic": baseline == baseline_repeat,
-        "baseline_top": top_target(baseline),
+        "deterministic": baseline == repeat,
+        "memory_replay": memory_info,
+        "baseline_selected": selection(baseline_result),
+        "baseline_raw_argmax": top_target(baseline),
         "baseline_distribution": {k: round(v, 5) for k, v in baseline.items()},
-        "memory": {"kl": kl_divergence(baseline, memory_off),
-                   "changed": top_target(baseline) != top_target(memory_off)},
+        "memory": {**compare(memory_off_result, memory_off),
+                   "selected_before": selection(baseline_result),
+                   "selected_after": selection(memory_off_result)},
         "context": {
             "tokens_before": len(token_backup),
-            "kl_ablated": kl_divergence(baseline, context_off),
-            "changed_ablated": top_target(baseline) != top_target(context_off),
-            "positive_control_kl": kl_divergence(baseline, context_injected),
-            "positive_control_changed": top_target(baseline) != top_target(context_injected),
+            "kl_quantized_ablated": quantized_kl(baseline, context_off),
+            "selected_changed_ablated": selection(context_off_result) != selection(baseline_result),
+            "kl_quantized_positive_control": quantized_kl(baseline, context_injected),
+            "selected_changed_positive_control":
+                selection(context_injected_result) != selection(baseline_result),
             "restored_exactly": context_restored == baseline,
         },
         "cue_counterfactual": cue_swap,
@@ -213,20 +288,43 @@ def probe_frame(brain, observation_dict: dict) -> dict:
     }
 
 
-def trajectory_probe(seed: int) -> dict:
-    """Selector ablation: the same seed with bounded exploration disabled."""
-    baseline = json.loads(
-        (common.ARTIFACT_DIR / "trajectories" / f"seed-{seed}.json").read_text())
-    session = common.make_session(seed, care_profile=common.BASELINE_PROFILE)
+def _disable_exploration(session) -> None:
+    """Zero the selector for EVERY current actor, including newborns.
+
+    A newborn is constructed mid-episode with fresh selector defaults, so applying
+    the intervention once at the start silently re-enables exploration for later
+    actors. This runs before every decision and is asserted by the telemetry check.
+    """
     for actor in session.actors:
         selector = actor.cognition.brain.action_selector
         selector.p_max = 0.0
         selector.p_base = 0.0
         selector.w_curiosity = 0.0
         selector.w_hunger = 0.0
+
+
+def trajectory_probe(seed: int) -> dict:
+    """Selector ablation: the same seed with bounded exploration disabled."""
+    baseline = json.loads(
+        (common.ARTIFACT_DIR / "trajectories" / f"seed-{seed}.json").read_text())
+    session = common.make_session(seed, care_profile=common.BASELINE_PROFILE)
+    _disable_exploration(session)
     common.prepare_family(session)
-    actors = [a.id for a in session.actors]
-    records = common.collect(session, DECISIONS, actors)
+    baseline_actors = sorted(baseline["streams"])
+    records: dict[str, list[dict]] = {}
+    for _ in range(DECISIONS):
+        _disable_exploration(session)   # newborns get the intervention too
+        # force_step is required: without it a paused session does not advance and
+        # `last_step_audits` replays the same decision, which silently produced
+        # duplicate rows and zero shared ticks in an earlier version.
+        session.step(force_step=True)
+        for actor, audit in session.runtime.last_step_audits.items():
+            records.setdefault(actor, []).append(common.decision_record(audit))
+    actors = [actor for actor in baseline_actors if actor in records]
+    exploration_fired = sum(1 for stream in records.values()
+                            for row in stream if row["exploration_fired"])
+    duplicate_ticks = {actor: len(stream) - len({row["tick"] for row in stream})
+                       for actor, stream in records.items()}
     import analyze  # local import: analyze imports metrics/common only
 
     def full_record(row: dict) -> dict:
@@ -251,27 +349,42 @@ def trajectory_probe(seed: int) -> dict:
 
     comparison = {}
     for actor in actors:
-        base_stream = baseline["streams"][actor]
-        base_records = metrics.exclude_warmup_and_overrides(
-            analyze.to_records(base_stream), analyze.WARMUP)
-        probe_records = metrics.exclude_warmup_and_overrides(
-            [full_record(r) for r in records[actor]], analyze.WARMUP)
-        base_targets = [r["proposed_target"] for r in base_records]
-        probe_targets = [r["proposed_target"] for r in probe_records]
-        same = sum(1 for a, b in zip(base_targets, probe_targets) if a == b)
+        base_records = analyze.to_records(baseline["streams"][actor])
+        probe_records = [full_record(r) for r in records[actor]]
+        # Compare proposals on the SAME ticks, from the UNFILTERED streams, and on
+        # (verb, target) pairs rather than targets alone. The previous zipped
+        # comparison ran after independent filtering of the two streams, so it could
+        # line up different decisions and still report a "same rate".
+        base_by_tick = {r["tick"]: (r["proposed_verb"], r["proposed_target"])
+                        for r in base_records}
+        probe_by_tick = {r["tick"]: (r["proposed_verb"], r["proposed_target"])
+                         for r in probe_records}
+        shared_ticks = sorted(set(base_by_tick) & set(probe_by_tick))
+        same = sum(1 for tick in shared_ticks
+                   if base_by_tick[tick] == probe_by_tick[tick])
+        base_exec = metrics.exclude_warmup_and_overrides(base_records, analyze.WARMUP)
+        probe_exec = metrics.exclude_warmup_and_overrides(probe_records, analyze.WARMUP)
         comparison[actor] = {
-            "baseline": {"mean_run": metrics.mean_run_length(base_records),
+            "baseline": {"mean_run": metrics.mean_run_length(base_exec),
                          "exploration_fired": sum(1 for r in base_records if r["explore"]),
                          "switch_after_failure": metrics.switch_rate_after(
-                             base_records, metrics.FAILURE_STATUSES)},
-            "no_exploration": {"mean_run": metrics.mean_run_length(probe_records),
-                               "exploration_fired_expected": 0,
+                             base_exec, metrics.FAILURE_STATUSES)},
+            "no_exploration": {"mean_run": metrics.mean_run_length(probe_exec),
+                               "exploration_fired": sum(1 for r in probe_records
+                                                        if r["explore"]),
                                "switch_after_failure": metrics.switch_rate_after(
-                                   probe_records, metrics.FAILURE_STATUSES)},
-            "proposals_same_rate": same / len(base_targets) if base_targets else None,
-            "proposals_identical": base_targets == probe_targets,
+                                   probe_exec, metrics.FAILURE_STATUSES)},
+            "ticks_compared": len(shared_ticks),
+            "proposals_same_rate_on_shared_ticks":
+                same / len(shared_ticks) if shared_ticks else None,
+            "proposals_identical_on_shared_ticks":
+                all(base_by_tick[t] == probe_by_tick[t] for t in shared_ticks),
         }
-    return {"seed": seed, "actors": comparison}
+    return {"seed": seed,
+            "duplicate_ticks": duplicate_ticks,
+            "exploration_fired_total": exploration_fired,
+            "intervention_verified": exploration_fired == 0,
+            "actors": comparison}
 
 
 def main() -> None:
@@ -297,51 +410,73 @@ def main() -> None:
     common.write_json(common.ARTIFACT_DIR / "causal-probes.json", output)
 
 
+def _mean(values: list[float]) -> float:
+    return round(sum(values) / max(1, len(values)), 5)
+
+
 def summarize_seed(frame_results: dict, trajectory: dict) -> dict:
     frames = [frame["probe"] for actor_frames in frame_results.values()
               for frame in actor_frames]
     cue_frames = [probe["cue_counterfactual"] for probe in frames
                   if probe["cue_counterfactual"] is not None]
-    memory_changed = sum(1 for probe in frames if probe["memory"]["changed"])
-    context_changed = sum(1 for probe in frames if probe["context"]["changed_ablated"])
-    drive_changed = {
-        label: sum(1 for probe in frames if probe["drive"][label]["changed"])
-        for label in ("starving", "sated")
-    }
     return {
         "frames": len(frames),
         "deterministic_all": all(probe["deterministic"] for probe in frames),
-        "memory_kl_mean": round(sum(p["memory"]["kl"] for p in frames) / max(1, len(frames)), 5),
-        "memory_argmax_changed": memory_changed,
+        "memory_replay_missing_total": sum(len(p["memory_replay"]["missing"])
+                                           for p in frames),
+        "memory_replay_sizes": sorted({p["memory_replay"]["replayed"] for p in frames}),
+        "memory_kl_quantized_mean": _mean([p["memory"]["kl_quantized"] for p in frames]),
+        "memory_selected_changed": sum(1 for p in frames if p["memory"]["selected_changed"]),
+        "memory_raw_argmax_changed": sum(
+            1 for p in frames if p["memory"]["raw_pointer_argmax_changed"]),
         "context_tokens_observed": sorted({p["context"]["tokens_before"] for p in frames}),
-        "context_ablation_kl_mean": round(
-            sum(p["context"]["kl_ablated"] for p in frames) / max(1, len(frames)), 5),
-        "context_argmax_changed": context_changed,
-        "context_positive_control_kl_mean": round(
-            sum(p["context"]["positive_control_kl"] for p in frames) / max(1, len(frames)), 5),
-        "context_positive_control_changed": sum(
-            1 for p in frames if p["context"]["positive_control_changed"]),
+        "context_ablation_kl_quantized_mean": _mean(
+            [p["context"]["kl_quantized_ablated"] for p in frames]),
+        "context_selected_changed_ablated": sum(
+            1 for p in frames if p["context"]["selected_changed_ablated"]),
+        "context_positive_control_kl_quantized_mean": _mean(
+            [p["context"]["kl_quantized_positive_control"] for p in frames]),
+        "context_positive_control_selected_changed": sum(
+            1 for p in frames if p["context"]["selected_changed_positive_control"]),
         "context_restored_exactly_all": all(p["context"]["restored_exactly"] for p in frames),
         "cue_swap_frames": len(cue_frames),
-        "cue_swap_kl_mean": round(
-            sum(c["kl"] for c in cue_frames) / max(1, len(cue_frames)), 5),
-        "cue_swap_argmax_changed": sum(
-            1 for c in cue_frames if c["top_before"] != c["top_after"]),
+        "cue_swap_kl_quantized_mean": _mean([c["kl_quantized"] for c in cue_frames]),
+        "cue_swap_selected_changed": sum(
+            1 for c in cue_frames if c["selected_changed"]),
+        "cue_swap_raw_argmax_changed": sum(
+            1 for c in cue_frames if c["before"] != c["after"]
+            and max(c["after"].values()) != max(c["before"].values())),
         "cue_swap_mass_followed_cue": sum(
             1 for c in cue_frames if c["mass_moved_with_cue"]),
-        "drive_argmax_changed": drive_changed,
+        "drive_selected_changed": {
+            label: sum(1 for p in frames if p["drive"][label]["selected_changed"])
+            for label in ("starving", "sated")},
+        "drive_raw_argmax_changed": {
+            label: sum(1 for p in frames
+                       if p["drive"][label]["raw_pointer_argmax_changed"])
+            for label in ("starving", "sated")},
         "trajectory_probe": {
-            actor: {
-                "proposals_identical": detail["proposals_identical"],
-                "proposals_same_rate": round(detail["proposals_same_rate"], 3),
-                "baseline_mean_run": round(detail["baseline"]["mean_run"], 3),
-                "no_exploration_mean_run": round(detail["no_exploration"]["mean_run"], 3),
-                "baseline_exploration_fired": detail["baseline"]["exploration_fired"],
-                "baseline_switch_after_failure": round(
-                    detail["baseline"]["switch_after_failure"]["rate"], 3),
-                "no_exploration_switch_after_failure": round(
-                    detail["no_exploration"]["switch_after_failure"]["rate"], 3),
-            } for actor, detail in trajectory["actors"].items()
+            "intervention_verified": trajectory["intervention_verified"],
+            "exploration_fired_total": trajectory["exploration_fired_total"],
+            "actors": {
+                actor: {
+                    "ticks_compared": detail["ticks_compared"],
+                    "proposals_identical_on_shared_ticks":
+                        detail["proposals_identical_on_shared_ticks"],
+                    "proposals_same_rate_on_shared_ticks": (
+                        round(detail["proposals_same_rate_on_shared_ticks"], 3)
+                        if detail["proposals_same_rate_on_shared_ticks"] is not None
+                        else None),
+                    "baseline_mean_run": round(detail["baseline"]["mean_run"], 3),
+                    "no_exploration_mean_run": round(detail["no_exploration"]["mean_run"], 3),
+                    "baseline_exploration_fired": detail["baseline"]["exploration_fired"],
+                    "no_exploration_exploration_fired":
+                        detail["no_exploration"]["exploration_fired"],
+                    "baseline_switch_after_failure": round(
+                        detail["baseline"]["switch_after_failure"]["rate"], 3),
+                    "no_exploration_switch_after_failure": round(
+                        detail["no_exploration"]["switch_after_failure"]["rate"], 3),
+                } for actor, detail in trajectory["actors"].items()},
         },
     }
 

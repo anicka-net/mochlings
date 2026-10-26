@@ -186,18 +186,16 @@ def switch_rate_after(records: Sequence[dict[str, Any]],
             "wilson_low": low, "wilson_high": high}
 
 
-def odds_ratio_stratified(records: Sequence[dict[str, Any]],
-                          key=None) -> dict[str, Any]:
-    """Mantel-Haenszel odds ratio for switch | failure vs switch | neutral.
+def stratum_counts(records: Sequence[dict[str, Any]], key=None) -> dict[tuple, dict]:
+    """Switch/stay counts per stratum per exposure.
 
-    Strata default to (proposed verb, proposed target) so the comparison is not
-    confounded by which verb or target the controller happened to propose. A `key`
-    callable may substitute a different (deliberately weaker) stratification; such
-    a variant must be reported as partially confounded.
+    Each stratum is `{"failure": [switched, stayed], "neutral": [switched, stayed]}`.
+    Exposing the table lets a caller pool strata across actors (seed-level analysis)
+    without concatenating actor sequences, which would fabricate cross-actor pairs.
     """
     if key is None:
         key = lambda r: (r["proposed_verb"], r["proposed_target"])
-    strata: dict[tuple[str, str], dict[str, list[int]]] = {}
+    strata: dict[tuple, dict[str, list[int]]] = {}
     sequence = list(records)
     for index in range(len(sequence) - 1):
         record = sequence[index]
@@ -211,27 +209,82 @@ def odds_ratio_stratified(records: Sequence[dict[str, Any]],
             continue
         exposure = "failure" if status in FAILURE_STATUSES else "neutral"
         switched = int(following["proposed_target"] != record["proposed_target"])
-        stratum = key(record)
-        bucket = strata.setdefault(stratum, {"failure": [0, 0], "neutral": [0, 0]})
+        bucket = strata.setdefault(key(record), {"failure": [0, 0], "neutral": [0, 0]})
         bucket[exposure][0] += switched
-        bucket[exposure][1] += 1
+        bucket[exposure][1] += 1 - switched
+    return strata
 
-    num = 0.0
-    den = 0.0
+
+def merge_strata(*tables: dict[tuple, dict]) -> dict[tuple, dict]:
+    """Add several stratum tables together (e.g. one per actor)."""
+    merged: dict[tuple, dict] = {}
+    for table in tables:
+        for stratum, bucket in table.items():
+            target = merged.setdefault(stratum, {"failure": [0, 0], "neutral": [0, 0]})
+            for exposure in ("failure", "neutral"):
+                target[exposure][0] += bucket[exposure][0]
+                target[exposure][1] += bucket[exposure][1]
+    return merged
+
+
+def strata_with_both_exposures(table: dict[tuple, dict]) -> int:
+    """Strata that contain at least one failure trial and one neutral trial."""
+    return sum(1 for bucket in table.values()
+               if sum(bucket["failure"]) > 0 and sum(bucket["neutral"]) > 0)
+
+
+def odds_ratio_from_strata(strata: dict[tuple, dict]) -> dict[str, Any]:
+    """Mantel-Haenszel odds ratio from a (possibly pooled) stratum table.
+
+    Per stratum the 2x2 table is
+
+                     switched   stayed
+        failure         a          b
+        neutral         c          d
+
+    and the estimator is OR_MH = sum(a_i d_i / n_i) / sum(b_i c_i / n_i). An earlier
+    implementation used a *risk ratio*, which disagrees whenever the two exposure
+    groups differ in size (6/4 vs 3/7 gives 2.0 instead of 3.5).
+    """
+    numerator = 0.0
+    denominator = 0.0
     used_strata = 0
+    contributing_strata = 0
     for bucket in strata.values():
-        a, n1 = bucket["failure"]
-        c, n0 = bucket["neutral"]
-        total = n1 + n0
-        if n1 == 0 or n0 == 0 or total == 0:
+        a, b = bucket["failure"]
+        c, d = bucket["neutral"]
+        total = a + b + c + d
+        if total == 0:
             continue
         used_strata += 1
-        num += a * n0 / total
-        den += c * n1 / total
-    if den == 0.0:
-        return {"mantel_haenszel_or": None, "strata_used": used_strata,
-                "note": "no stratum had both a failure and a neutral comparison"}
-    return {"mantel_haenszel_or": num / den, "strata_used": used_strata}
+        if a * d or b * c:
+            contributing_strata += 1
+        numerator += a * d / total
+        denominator += b * c / total
+    base = {"strata_used": used_strata, "contributing_strata": contributing_strata,
+            "strata_with_both_exposures": strata_with_both_exposures(strata)}
+    if denominator == 0.0 and numerator == 0.0:
+        return {**base, "mantel_haenszel_or": None, "estimable": False,
+                "infinite": False,
+                "note": "no stratum contributed both a failure and a neutral switch/stay pair"}
+    if denominator == 0.0:
+        return {**base, "mantel_haenszel_or": None, "estimable": False,
+                "infinite": True,
+                "note": "every stratum had zero stays after failure or zero switches after neutral"}
+    return {**base, "mantel_haenszel_or": numerator / denominator,
+            "estimable": True, "infinite": False}
+
+
+def odds_ratio_stratified(records: Sequence[dict[str, Any]],
+                          key=None) -> dict[str, Any]:
+    """Mantel-Haenszel odds ratio for switch | failure vs switch | neutral.
+
+    Strata default to (proposed verb, proposed target) so the comparison is not
+    confounded by which verb or target the controller happened to propose. A `key`
+    callable may substitute a different (deliberately weaker) stratification; such
+    a variant must be reported as partially confounded.
+    """
+    return odds_ratio_from_strata(stratum_counts(records, key))
 
 
 def cramers_v(pairs: Sequence[tuple[str, str]]) -> dict[str, Any]:

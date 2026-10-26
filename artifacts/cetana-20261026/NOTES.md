@@ -15,7 +15,7 @@ are the ones on `main`.
 | `results.json` | every metric per actor and per seed, the confirmatory/pilot split, the seed-level bootstrap, and the aggregate effect sizes |
 | `causal-probes.json` | frozen-snapshot and trajectory probes plus the integrity checks that the probing did not disturb the trajectory |
 | `harness/common.py` | session construction, authored family preparation, audit→record flattening, care-profile pin |
-| `harness/metrics.py` | pure metric functions (run lengths, nulls, permutation tests, stratified odds ratio, Cramér's V, Wilson/Newcombe intervals, movement metrics). Unit-tested in `tests/terrarium/test_cetana_metrics.py` |
+| `harness/metrics.py` | pure metric functions (run lengths, nulls, permutation tests, per-stratum switch/stay tables + Mantel–Haenszel odds ratio, Cramér's V, Wilson/Newcombe intervals, movement metrics). Unit-tested in `tests/terrarium/test_cetana_metrics.py` |
 | `harness/reproduce_baseline.py` | the reproduction gate |
 | `harness/collect_trajectories.py` | decision-stream collection |
 | `harness/analyze.py` | metrics, categories, aggregates |
@@ -50,6 +50,16 @@ export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE
 Determinism: `baseline-reproduction.json` and `results.json` are byte-identical on
 re-run, and the decision streams are exactly reproduced (the probe integrity check
 asserts all 200 proposals per actor). `causal-probes.json` is *not* byte-identical
-across runs: 387 of 8,326 floats differ by at most `7.1e-15` absolute / `9.5e-15`
-relative, because the CPU torch probability reductions do not sum in a fixed order.
-Discrete conclusions (argmax changes, distribution equality) are unchanged.
+across runs: 448 float values differ by at most `3.6e-15` absolute / `1.8e-14`
+relative, with zero non-float differences, because the CPU torch probability
+reductions do not sum in a fixed order. Discrete conclusions (selection changes,
+distribution equality, integrity checks) are unchanged.
+
+## Revision r2 (post-review)
+
+Fourteen review findings, all real, all fixed; see report §12. The conclusions that
+changed: M1/M4 now use the registered proposal sample (median run 2.40, not 1.91),
+M4 blocks are tick deciles (per-drive hits 21/17/18/7, not 14/16/22/8), the
+Mantel–Haenszel estimator is a real odds ratio, and **no registered §7 category is
+assignable** (9 of 10 seeds `unclassified`, 1 `A`) because M3 is undetermined
+everywhere. The r1 headline "B, stable in 30/30 streams" is withdrawn.
