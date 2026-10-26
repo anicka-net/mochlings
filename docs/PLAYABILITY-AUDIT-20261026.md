@@ -280,12 +280,13 @@ harness run (`saves/population_seed42.json` kept its pre-run mtime).
   gate that CI exercises. The load-bearing before/after evidence for the press
   case is the live Xvfb client transcripts (`camera-before.txt` /
   `camera-after.txt`), not the headless validator.
-- CI on PR #19 (`CPU Test Suite`, run
-  [40235472243](https://github.com/anicka-net/mochlings/actions/runs/40235472243)):
-  **Python CPU tests** — 659 passed, 20 skipped, 4 xfailed in 119.46 s;
-  **Godot terrarium tests** (4.6.3-stable) — 28 passed in 123.71 s. Both green.
-- Copilot code review was requested on PR #19; its findings and my triage are
-  recorded in the PR discussion.
+- CI on PR #19 after the review fixes (`CPU Test Suite`, run
+  [40244595912](https://github.com/anicka-net/mochlings/actions/runs/40244595912),
+  commit `e31e6b4`): **Python CPU tests** — 659 passed, 20 skipped, 4 xfailed in
+  99.53 s; **Godot terrarium tests** (4.6.3-stable) — 28 passed in 128.46 s. Both
+  green. The same two jobs were also green on the first push (run 40235472243).
+- Copilot code review on PR #19 returned five findings; all were fixed and are
+  mapped to their resolutions in section 9 and in the PR discussion.
 - Unrelated-behaviour check: the client fix mutates only local camera variables
   and marks arrow events handled; it sends no protocol command. The existing
   validator still asserts that manual panning emits zero world interaction
