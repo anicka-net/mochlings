@@ -43,7 +43,14 @@ success while the regression is present.
 - `evidence/camera-after.txt`: the same probe after the fix.
 - `evidence/interaction-session.txt` / `evidence/interaction-session-after-fix.txt`:
   full caretaker session transcripts (pair, birth, select, drag, hand-feed,
-  archive dialog, camera, F1/F2/F3) before and after the fix.
+  archive dialog, camera, F1/F2/F3) before and after the fix. The pre-fix file was
+  restored from the original run after review flagged that the previously
+  committed file of that name was actually an after-fix focus probe; that probe
+  now lives in `evidence/focus-probe-after-fix.txt`. The restored pre-fix
+  transcript shows the camera stuck at `Cam: follow (scroll: 45, 418)` after two
+  right pans, `[save] exists=false`, and the archive search finding only
+  `@Button@11:Rename` in the care card — the two harness defects the first review
+  caught, visible in the same run.
 - `evidence/keyboard-probe.txt`: `Space`, arrow and `Z` behaviour with focused
   buttons (Space and Z are unaffected by the defect).
 - `evidence/regression-negative-control.txt`: **superseded, not reproduced.** This

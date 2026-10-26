@@ -10,6 +10,8 @@ var ui: Node
 var out_dir: String = ""
 var port: int = 8765
 var state: Dictionary = {}
+# A later quit() must never downgrade a failure that was already recorded.
+var _failed := false
 var shots: Array = []
 
 func _init() -> void:
@@ -27,6 +29,7 @@ func _init() -> void:
 
 func _fail(reason: String) -> void:
 	print("[AUDIT FAIL] " + reason)
+	_failed = true
 	quit(1)
 
 func _wait_state(seconds: float) -> void:
@@ -158,4 +161,4 @@ func _run() -> void:
 		_status_line("live step %d" % _i)
 		await _capture("07_live_%d" % _i, "Live child position sample %d" % _i)
 
-	quit(0)
+	quit(1 if _failed else 0)
