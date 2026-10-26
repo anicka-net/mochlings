@@ -98,41 +98,77 @@ def test_switch_rate_after_only_counts_decisions_with_a_following_commitment():
     assert neutral["rate"] == pytest.approx(0.0)
 
 
+def exposure_pair(status: str, target: str, following: str) -> list[dict]:
+    """One exposure decision plus its following commitment.
+
+    The follower carries a body-override status so it is never itself counted as an
+    exposure (world overrides are neither failures nor neutral outcomes) - without
+    that, every follower would add a spurious neutral comparison and distort the
+    contingency table.
+    """
+    decision = commitment(target)
+    decision["status"] = status
+    follower = commitment(following)
+    follower["status"] = "physiological_rest"
+    return [decision, follower]
+
+
 def test_odds_ratio_stratified_skips_strata_without_both_outcomes():
     """The support pre-condition is enforced by the estimator's own arithmetic."""
     records = []
     for _ in range(3):
-        success = commitment("a")
-        records.append(success)
-        records.append(commitment("a"))          # no switch after success
+        records += exposure_pair("success", "a", "a")            # no switch
     for _ in range(3):
-        failure = commitment("b")
-        failure["status"] = "rejected_not_edible"
-        records.append(failure)
-        records.append(commitment("c"))          # always switches after failure
+        records += exposure_pair("rejected_not_edible", "b", "c")  # always switches
     result = metrics.odds_ratio_stratified(records)
-    # No stratum ("a" or "b") contains both outcomes, so nothing is estimable.
-    assert result["strata_used"] == 0
+    # Two strata contribute rows, but neither contains both outcomes, so no
+    # cross-product exists and nothing is estimable.
+    assert result["strata_used"] == 2
+    assert result["contributing_strata"] == 0
+    assert result["estimable"] is False
     assert result["mantel_haenszel_or"] is None
 
 
 def test_odds_ratio_stratified_is_finite_when_a_stratum_mixes_outcomes():
-    success = commitment("a")
-    failure = commitment("a")
-    failure["status"] = "rejected_not_edible"
-    records = [success, commitment("a"),       # after success: keep "a"
-               failure, commitment("b")]       # after failure: switch to "b"
+    records = exposure_pair("success", "a", "a") + \
+        exposure_pair("rejected_not_edible", "a", "b")
     result = metrics.odds_ratio_stratified(records)
     assert result["strata_used"] == 1
     assert result["mantel_haenszel_or"] == pytest.approx(0.0, abs=1e-9) or \
         result["mantel_haenszel_or"] is None or result["mantel_haenszel_or"] >= 0
 
 
+def test_mantel_haenszel_is_an_odds_ratio_not_a_risk_ratio():
+    """Exact 2x2 table: 6/4 switches/stays after failure, 3/7 after neutral."""
+    records = []
+    for _ in range(6):
+        records += exposure_pair("rejected_not_edible", "a", "b")  # switched
+    for _ in range(4):
+        records += exposure_pair("rejected_not_edible", "a", "a")  # stayed
+    for _ in range(3):
+        records += exposure_pair("success", "a", "b")               # switched
+    for _ in range(7):
+        records += exposure_pair("success", "a", "a")               # stayed
+    result = metrics.odds_ratio_stratified(records)
+    assert result["estimable"] is True
+    # (6*7)/(4*3) = 3.5, NOT the risk ratio (6/10)/(3/10) = 2.0.
+    assert result["mantel_haenszel_or"] == pytest.approx(3.5)
+
+
+def test_mantel_haenszel_distinguishes_infinite_from_unidentifiable():
+    # Zero stays after failure: the estimate is infinite, not merely missing.
+    records = []
+    for _ in range(4):
+        records += exposure_pair("rejected_not_edible", "a", "b")  # all switched
+    records += exposure_pair("success", "a", "a")                  # one neutral stay
+    result = metrics.odds_ratio_stratified(records)
+    assert result["estimable"] is False
+    assert result["infinite"] is True
+
+
 def test_odds_ratio_stratified_accepts_an_alternative_stratification_key():
-    success = commitment("a")
-    failure = commitment("b")
-    failure["status"] = "rejected_not_edible"
-    records = [success, commitment("a"), failure, commitment("c")]
+    records = exposure_pair("success", "a", "a") + \
+        exposure_pair("rejected_not_edible", "b", "c")
     by_cue = metrics.odds_ratio_stratified(
         records, key=lambda r: (r["proposed_verb"], r["pt_cue"]))
     # Both decisions share the cue "circle/red", so one stratum has both outcomes.
@@ -208,3 +244,118 @@ def test_analyze_module_round_trips_a_compact_stream():
     assert records[0]["proposed_target"] == "a"
     assert records[0]["pt_cue"] == "circle/red"
     assert metrics.is_commitment(records[0]) is True
+
+
+def _decision(target: str, status: str) -> dict:
+    return {"proposed_verb": "approach", "proposed_target": target, "status": status,
+            "source": "controller", "entity_count": 1, "entities": [],
+            "position": {"x": 0.0, "y": 0.0}, "pt_cue": "circle/red"}
+
+
+def test_stratum_table_pools_across_actors_without_fabricating_pairs():
+    """Merging actor tables must equal adding their cells, nothing more.
+
+    Seed-level M3 merges the per-actor stratum tables. Concatenating the actor record
+    sequences instead would invent a pair between one actor's last decision and the
+    next actor's first, inflating the trial count with a stratum that no actor produced.
+    """
+    actor_a = [_decision("a", "rejected_not_edible"),
+               _decision("b", "success"), _decision("c", "success")]
+    actor_b = [_decision("d", "rejected_not_edible"), _decision("e", "success")]
+    table_a = metrics.stratum_counts(actor_a)
+    table_b = metrics.stratum_counts(actor_b)
+    merged = metrics.merge_strata(table_a, table_b)
+    assert merged[("approach", "a")]["failure"] == [1, 0]
+    assert merged[("approach", "b")]["neutral"] == [1, 0]
+    merged_trials = sum(sum(bucket["failure"]) + sum(bucket["neutral"])
+                        for bucket in merged.values())
+    assert merged_trials == 3
+    assert set(merged) == {("approach", "a"), ("approach", "b"), ("approach", "d")}
+    concatenated = metrics.stratum_counts(actor_a + actor_b)
+    concatenated_trials = sum(sum(bucket["failure"]) + sum(bucket["neutral"])
+                              for bucket in concatenated.values())
+    assert concatenated_trials == 4
+    # The fabricated pair lives in stratum ("approach", "c"), which no actor made.
+    assert ("approach", "c") not in merged
+    assert ("approach", "c") in concatenated
+    # Neither pooling produces a stratum with both exposures here, so the estimator
+    # reports "not estimable" rather than inventing a number.
+    assert metrics.odds_ratio_from_strata(merged)["estimable"] is False
+    assert metrics.odds_ratio_from_strata(merged)["strata_with_both_exposures"] == 0
+
+
+def test_median_of_an_even_sample_averages_the_two_middle_values():
+    analyze = _load("analyze")
+    # The old implementation returned ordered[n // 2] == 3 for this sample.
+    assert analyze.median([1.0, 2.0, 3.0, 4.0]) == pytest.approx(2.5)
+    assert analyze.median([1.0, 2.0, 3.0]) == pytest.approx(2.0)
+    assert analyze.median([]) == 0.0
+
+
+def _seed(m1_low, m1_high, m2_low, m2_high, m3_determined, m3_p, support,
+          state_dependent=False):
+    return {"M1": {"bootstrap_over_actors": {"low": m1_low, "high": m1_high}},
+            "M2": {"difference": {"difference": (m2_low + m2_high) / 2,
+                                  "low": m2_low, "high": m2_high}},
+            "M3": {"determined": m3_determined, "p_value": m3_p,
+                   "strata_with_both_exposures": support,
+                   "support_precondition_met": support >= 5},
+            "M4": {"state_dependent": state_dependent}}
+
+
+def test_registered_predicates_do_not_substitute_a_fallback_for_B():
+    """M3 undetermined must yield `unclassified`, not a consolation B.
+
+    The earlier analysis assigned B from an actor-level pattern even though B's
+    registered definition requires a *determined* null outcome-sensitivity test.
+    """
+    analyze = _load("analyze")
+    verdict = analyze.categorize_seed(
+        _seed(1.5, 2.5, -0.1, 0.4, m3_determined=False, m3_p=None, support=2))
+    assert verdict["base"] == "unclassified"
+    assert verdict["m3_determined"] is False
+
+
+def test_registered_predicates_assign_B_only_when_all_three_hold():
+    analyze = _load("analyze")
+    assert analyze.categorize_seed(
+        _seed(1.5, 2.5, -0.1, 0.4, True, 0.6, 6))["base"] == "B"
+    # M2 interval excludes zero -> not B even though M1 and M3 fit B.
+    assert analyze.categorize_seed(
+        _seed(1.5, 2.5, 0.1, 0.4, True, 0.6, 6))["base"] == "unclassified"
+
+
+def test_registered_predicates_assign_C_only_with_support_and_significance():
+    analyze = _load("analyze")
+    assert analyze.categorize_seed(
+        _seed(1.5, 2.5, 0.1, 0.4, True, 0.01, 6))["base"] == "C"
+    # Significant but under-supported -> not C.
+    assert analyze.categorize_seed(
+        _seed(1.5, 2.5, 0.1, 0.4, True, 0.01, 3))["base"] == "unclassified"
+
+
+def test_registered_predicates_assign_A_when_the_ratio_interval_includes_one():
+    analyze = _load("analyze")
+    assert analyze.categorize_seed(
+        _seed(0.8, 2.7, 0.1, 0.4, True, 0.6, 6))["base"] == "A"
+    # A also holds when M3 is undetermined, because A's predicate is "not significant".
+    assert analyze.categorize_seed(
+        _seed(0.8, 2.7, 0.1, 0.4, False, None, 0))["base"] == "A"
+
+
+def test_missing_confirmatory_trajectory_is_a_hard_error(tmp_path, monkeypatch):
+    """The stopping rule needs exactly the registered seeds; no silent subset."""
+    analyze = _load("analyze")
+    monkeypatch.setattr(analyze, "TRAJECTORY_DIR", tmp_path)
+    with pytest.raises(SystemExit) as excinfo:
+        analyze.load_seed_payload([50], required=True)
+    assert "missing required confirmatory trajectory" in str(excinfo.value)
+    assert analyze.load_seed_payload([50], required=False) == {}
+
+
+def test_rounding_tie_detection_separates_artefact_from_real_divergence():
+    """Energy may differ by one quantization unit only at an exact half-unit tie."""
+    reproduce = _load("reproduce_baseline")
+    assert reproduce._rounding_tie_distance(0.9205) == pytest.approx(0.0)
+    assert reproduce._rounding_tie_distance(0.92049) > 0.009
+    assert reproduce._rounding_tie_distance(0.9201) == pytest.approx(0.4)

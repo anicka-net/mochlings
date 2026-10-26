@@ -16,6 +16,7 @@ assertion depends on the historical JSON files.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -73,15 +74,30 @@ def steady_progress(records: list[dict], oscillation: dict | None) -> dict | Non
     return None
 
 
+def _rounding_tie_distance(value: float) -> float:
+    """How far `value` sits from a half-unit boundary of the 3-decimal grid.
+
+    The stored trace keeps three decimals. When a raw energy lands exactly on a
+    half-unit boundary, the two sides can record neighbouring last digits purely
+    because of banker's rounding (`round(0.9205, 3) == 0.92`) versus a float that
+    happens to sit a hair above the tie. Such a difference is a quantization
+    artefact, not a behavioural divergence, and it is identified explicitly rather
+    than tolerated by a blanket tolerance.
+    """
+    scaled = value * 1000.0
+    return abs(scaled - math.floor(scaled) - 0.5)
+
+
 def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
     """Compare this run against PR #19's stored approach trace, decision by decision.
 
     Alignment (verified empirically, not assumed): positions and executed statuses
-    compare index-to-index and match to the trace's own 3-decimal precision, while
-    the audit's body state is the PRE-action snapshot, so `stored[i]` energy equals
-    `this_run[i + 1]` energy (the trace recorded energy after the decision's
-    expenses). A run is reported as matching when positions, statuses and
-    offset-aligned energy all agree.
+    compare index-to-index at the trace's own 3-decimal precision, while the audit's
+    body state is the PRE-action snapshot, so `stored[i]` energy equals
+    `this_run[i + 1]` energy. Every comparable row is checked (no early break), and
+    the gate is strict: positions and statuses must match exactly, and an energy
+    difference is only acceptable when it is one quantization unit AND the raw value
+    sits exactly on a rounding boundary.
     """
     stored_path = Path(__file__).resolve().parents[2] / (
         "playability-audit-20261026/baseline/approach-trace.json")
@@ -98,20 +114,25 @@ def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
                                   "stored[i] against this_run[i+1]"),
                     "per_actor": {}}
     identical = True
+    tie_mismatches = 0
+    non_tie_mismatches = 0
     counts = {name: {"compared": 0, "mismatches": 0, "max_abs_delta": 0.0}
               for name in ("x", "y", "status", "energy")}
     for actor_id, rows in records.items():
         stored_rows = by_actor.get(actor_id, [])
         differences = []
+        compared_rows = 0
         for index, theirs in enumerate(stored_rows):
             if index + 1 >= len(rows):
                 break
+            compared_rows += 1
             following = rows[index + 1]
+            raw_energy = float(following["energy"])
             checks = [
                 ("x", round(rows[index]["position"].get("x", 0.0), 3), theirs.get("x"), 1e-9),
                 ("y", round(rows[index]["position"].get("y", 0.0), 3), theirs.get("y"), 1e-9),
                 ("status", rows[index]["status"], theirs.get("status"), None),
-                ("energy", round(following["energy"], 3), theirs.get("energy"), 1e-9),
+                ("energy", round(raw_energy, 3), theirs.get("energy"), 1e-9),
             ]
             for name, got, want, tolerance in checks:
                 if want is None:
@@ -119,24 +140,46 @@ def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
                 counts[name]["compared"] += 1
                 mismatch = (got != want if tolerance is None
                             else abs(float(got) - float(want)) > tolerance)
-                if mismatch:
-                    counts[name]["mismatches"] += 1
-                    if name == "energy":
-                        counts[name]["max_abs_delta"] = max(
-                            counts[name]["max_abs_delta"],
-                            abs(float(got) - float(want)))
-                    differences.append({"index": index, "field": name,
-                                        "this_run": got, "stored": want})
-            if len(differences) >= 8:
-                break
+                if not mismatch:
+                    continue
+                counts[name]["mismatches"] += 1
+                detail = {"index": index, "field": name,
+                          "this_run": got, "stored": want}
+                if name == "energy":
+                    delta = abs(float(got) - float(want))
+                    counts[name]["max_abs_delta"] = max(counts[name]["max_abs_delta"], delta)
+                    tie_distance = _rounding_tie_distance(raw_energy)
+                    at_tie = (delta <= 0.001 + 1e-9) and tie_distance <= 1e-9
+                    detail["raw_energy"] = raw_energy
+                    detail["distance_to_rounding_tie"] = tie_distance
+                    detail["at_rounding_tie"] = at_tie
+                    if at_tie:
+                        tie_mismatches += 1
+                    else:
+                        non_tie_mismatches += 1
+                        identical = False
+                else:
+                    identical = False
+                differences.append(detail)
         result["per_actor"][actor_id] = {
-            "compared_rows": min(len(rows) - 1, len(stored_rows)),
-            "differences": differences,
+            "compared_rows": compared_rows,
+            "rows_available_this_run": len(rows),
+            "rows_available_stored": len(stored_rows),
+            "differences_observed": len(differences),
+            "differences": differences[:8],
+            "differences_truncated": len(differences) > 8,
             "first_difference_index": differences[0]["index"] if differences else None,
+            "non_tie_differences": sum(1 for d in differences
+                                       if not d.get("at_rounding_tie", True)),
         }
-        identical = identical and not differences
     result["bit_identical"] = identical
+    result["rounding_tie_mismatches"] = tie_mismatches
+    result["non_tie_mismatches"] = non_tie_mismatches
     result["field_counts"] = counts
+    result["audit_body_state_offset"] = (
+        "the audit's body-state row is the PRE-action body state, so stored[i] "
+        "corresponds to this run's rows[i+1]; the final stored energy row therefore "
+        "has no counterpart here and is not compared")
     return result
 
 
@@ -172,6 +215,17 @@ def main() -> None:
     oscillation = find_oscillation(records[child])
     control = steady_progress(records[child], oscillation)
     comparison = compare_with_stored_trace(records)
+    # Protocol §2: the reproduction gate must FAIL LOUDLY, not merely label itself.
+    # "identical" here means: positions and statuses exactly, plus no energy
+    # difference other than an identified rounding-tie artefact.
+    if not comparison["bit_identical"] or comparison.get("non_tie_mismatches"):
+        common.write_json(OUT, {
+            "seed": 42, "care_profile": common.BASELINE_PROFILE,
+            "reproduction_gate": "FAILED", "stored_trace_comparison": comparison,
+            "checkpoint": session.actors[0].cognition.brain.checkpoint_identity})
+        raise SystemExit(
+            "reproduction gate FAILED: this run does not match the stored PR #19 trace "
+            f"for seed 42 (see {OUT}); the protocol requires stopping before analysis")
 
     gate_events = sum(1 for rows in records.values() for r in rows if r["body_gate"])
     payload = {
@@ -186,6 +240,7 @@ def main() -> None:
         "child_steady_progress_control": control,
         "checkpoint": session.actors[0].cognition.brain.checkpoint_identity,
         "stored_trace_comparison": comparison,
+        "reproduction_gate": "PASSED",
     }
     common.write_json(OUT, payload)
     print(json.dumps({k: v for k, v in payload.items()

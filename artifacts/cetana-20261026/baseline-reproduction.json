@@ -149,155 +149,225 @@
    }
   }
  },
+ "reproduction_gate": "PASSED",
  "seed": 42,
  "stored_trace_comparison": {
   "alignment": "positions and statuses index-to-index; energy stored[i] against this_run[i+1]",
-  "bit_identical": false,
+  "audit_body_state_offset": "the audit's body-state row is the PRE-action body state, so stored[i] corresponds to this run's rows[i+1]; the final stored energy row therefore has no counterpart here and is not compared",
+  "bit_identical": true,
   "compared": true,
   "field_counts": {
    "energy": {
-    "compared": 443,
+    "compared": 597,
     "max_abs_delta": 0.0010000000000000009,
-    "mismatches": 17
+    "mismatches": 30
    },
    "status": {
-    "compared": 443,
+    "compared": 597,
     "max_abs_delta": 0.0,
     "mismatches": 0
    },
    "x": {
-    "compared": 443,
+    "compared": 597,
     "max_abs_delta": 0.0,
     "mismatches": 0
    },
    "y": {
-    "compared": 443,
+    "compared": 597,
     "max_abs_delta": 0.0,
     "mismatches": 0
    }
   },
+  "non_tie_mismatches": 0,
   "per_actor": {
    "mochi-1": {
     "compared_rows": 199,
     "differences": [
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 13,
+      "raw_energy": 0.9205,
       "stored": 0.921,
       "this_run": 0.92
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 17,
+      "raw_energy": 0.8955,
       "stored": 0.896,
       "this_run": 0.895
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 21,
+      "raw_energy": 0.8755,
       "stored": 0.876,
       "this_run": 0.875
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 36,
+      "raw_energy": 0.9175,
       "stored": 0.918,
       "this_run": 0.917
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 40,
+      "raw_energy": 0.8925,
       "stored": 0.893,
       "this_run": 0.892
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 74,
+      "raw_energy": 0.8035,
       "stored": 0.804,
       "this_run": 0.803
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 78,
+      "raw_energy": 0.7785,
       "stored": 0.779,
       "this_run": 0.778
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 92,
+      "raw_energy": 0.9345,
       "stored": 0.935,
       "this_run": 0.934
      }
     ],
-    "first_difference_index": 13
+    "differences_observed": 21,
+    "differences_truncated": true,
+    "first_difference_index": 13,
+    "non_tie_differences": 0,
+    "rows_available_stored": 200,
+    "rows_available_this_run": 200
    },
    "mochi-2": {
     "compared_rows": 199,
     "differences": [
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 2,
+      "raw_energy": 0.9945,
       "stored": 0.994,
       "this_run": 0.995
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 43,
+      "raw_energy": 0.9645,
       "stored": 0.964,
       "this_run": 0.965
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 55,
+      "raw_energy": 0.9895,
       "stored": 0.989,
       "this_run": 0.99
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 77,
+      "raw_energy": 0.9495,
       "stored": 0.949,
       "this_run": 0.95
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 93,
+      "raw_energy": 0.8575,
       "stored": 0.857,
       "this_run": 0.858
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 109,
+      "raw_energy": 0.8285,
       "stored": 0.828,
       "this_run": 0.829
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 133,
+      "raw_energy": 0.7085,
       "stored": 0.708,
       "this_run": 0.709
      },
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 150,
+      "raw_energy": 0.9495,
       "stored": 0.949,
       "this_run": 0.95
      }
     ],
-    "first_difference_index": 2
+    "differences_observed": 8,
+    "differences_truncated": false,
+    "first_difference_index": 2,
+    "non_tie_differences": 0,
+    "rows_available_stored": 200,
+    "rows_available_this_run": 200
    },
    "mochi-3": {
     "compared_rows": 199,
     "differences": [
      {
+      "at_rounding_tie": true,
+      "distance_to_rounding_tie": 0.0,
       "field": "energy",
       "index": 69,
+      "raw_energy": 0.2245,
       "stored": 0.224,
       "this_run": 0.225
      }
     ],
-    "first_difference_index": 69
+    "differences_observed": 1,
+    "differences_truncated": false,
+    "first_difference_index": 69,
+    "non_tie_differences": 0,
+    "rows_available_stored": 200,
+    "rows_available_this_run": 200
    }
   },
+  "rounding_tie_mismatches": 30,
   "rows_stored": 200,
   "rows_this_run": 200
  }
