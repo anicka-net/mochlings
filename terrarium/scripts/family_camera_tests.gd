@@ -8,6 +8,8 @@ extends SceneTree
 # 2. Free camera & manual panning:
 #    - Middle mouse drag switches to manual mode
 #    - Arrow keys pan camera when not editing text
+#    - Arrow keys (and their held-key echoes) still pan after a real button click
+#      holds keyboard focus, without moving UI focus
 #    - Clamps to habitat bounds on both axes
 #    - Selection switch updates inspectors without recentering manual camera
 #    - Z resumes follow mode
@@ -295,5 +297,95 @@ func _init() -> void:
 		_fail("Disconnect/reset interaction clearing left camera dragging active")
 		return
 	print("  [PASS] Free camera manual panning, arrow keys, focus guard, clamping and Z restore.")
+
+	# -------------------------------------------------------------
+	# TEST 5: Arrow pan survives a clicked UI button (real pipeline)
+	# -------------------------------------------------------------
+	# The test above drove the arrow branch by calling _unhandled_input
+	# directly, which hid a real player experience: BaseButton grabs keyboard
+	# focus when clicked, and Godot's GUI pass consumes ui_left/ui_right for
+	# focus navigation before _unhandled_input ever runs. A caretaker who
+	# clicked Pause/Step (or a creature chip) then found the documented arrow
+	# pan dead. This test follows the player path instead: a real mouse click
+	# that leaves focus on the button, then a real KEY_RIGHT delivered through
+	# Input.parse_input_event.
+	print("[RUN] Test 5: Arrow pan survives a clicked toolbar button (real input pipeline)...")
+	terr.camera_mode = "manual"
+	terr.meter_to_pixels = 85.0
+	terr.terrarium_origin = Vector2(320.0, 28.0)
+	terr.target_camera_scroll_x = 200.0
+	terr.camera_scroll_x = 200.0
+	terr.target_camera_scroll_y = 200.0
+	terr.camera_scroll_y = 200.0
+	await process_frame
+
+	var step_button: Button = main.get_node_or_null("UIController/TopBar/HBox/BtnStep")
+	if step_button == null:
+		_fail("TopBar BtnStep control missing")
+		return
+	# A real mouse click on this button grabs keyboard focus (verified against the
+	# live Xvfb client, docs/PLAYABILITY-AUDIT-20261026.md). Focus is set directly
+	# here so the check is deterministic in headless CI too; what this test owns
+	# is the arrow-key behaviour in that focused state, not Godot's click focus.
+	step_button.grab_focus()
+	await process_frame
+	var focus_owner = root.gui_get_focus_owner()
+	if focus_owner != step_button:
+		_fail("Toolbar button could not hold keyboard focus (regression setup), got: %s" % str(focus_owner))
+		return
+
+	var pan_x_before: float = terr.target_camera_scroll_x
+	var arrow_down := InputEventKey.new()
+	arrow_down.keycode = KEY_RIGHT
+	arrow_down.pressed = true
+	Input.parse_input_event(arrow_down)
+	await process_frame
+	var arrow_up := InputEventKey.new()
+	arrow_up.keycode = KEY_RIGHT
+	arrow_up.pressed = false
+	Input.parse_input_event(arrow_up)
+	await process_frame
+	if terr.target_camera_scroll_x <= pan_x_before:
+		_fail("Right arrow must pan the camera after a toolbar click left focus on the button (was %.1f, got %.1f)" % [pan_x_before, terr.target_camera_scroll_x])
+		return
+	if root.gui_get_focus_owner() != step_button:
+		_fail("A world camera arrow press must not move UI keyboard focus")
+		return
+
+	# A held arrow repeats with echo = true. Those events must be consumed by the
+	# camera as well: otherwise key-repeat reaches Godot's GUI focus navigation
+	# and the focus walks across the toolbar while the arrow is still held.
+	var echo_x_before: float = terr.target_camera_scroll_x
+	var arrow_echo := InputEventKey.new()
+	arrow_echo.keycode = KEY_RIGHT
+	arrow_echo.pressed = true
+	arrow_echo.echo = true
+	Input.parse_input_event(arrow_echo)
+	await process_frame
+	if terr.target_camera_scroll_x <= echo_x_before:
+		_fail("Held-arrow echo must keep panning the camera (was %.1f, got %.1f)" % [echo_x_before, terr.target_camera_scroll_x])
+		return
+	if root.gui_get_focus_owner() != step_button:
+		_fail("Held-arrow echo must not move UI keyboard focus")
+		return
+
+	# A text field still owns its arrows; the world must not pan behind the caret.
+	var caret_field := LineEdit.new()
+	root.add_child(caret_field)
+	caret_field.grab_focus()
+	await process_frame
+	var guarded_x: float = terr.target_camera_scroll_x
+	var caret_arrow := InputEventKey.new()
+	caret_arrow.keycode = KEY_LEFT
+	caret_arrow.pressed = true
+	Input.parse_input_event(caret_arrow)
+	await process_frame
+	if terr.target_camera_scroll_x != guarded_x:
+		_fail("Arrow keys must not pan the camera while a text field holds focus (%.1f -> %.1f)" % [guarded_x, terr.target_camera_scroll_x])
+		return
+	caret_field.queue_free()
+	await process_frame
+	print("  [PASS] Arrow keys pan with a focused toolbar button and stay off text fields.")
+
 	print("[ALL PASS] PAIRING VISUALS & FREE CAMERA VALIDATOR")
 	quit(0)
