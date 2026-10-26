@@ -1,0 +1,703 @@
+"""Nonlethal energy exhaustion and passive recovery (cozy-v2 care profile).
+
+Authored physiology, not a learned policy, reward, sleep or death penalty. These
+tests pin the exact timing rule, the net (not relabelled) recovery, the
+precedence against the fatigue reflex and the nesting ceremony, the honest
+proposal/execution audit, and save/archive/reset safety.
+"""
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from mochi.actions.schema import Action, ActionVerb
+from mochi.core.geometry import Vec2D
+from mochi.core.physiology import BodyState, PhysiologyEngine
+from mochi.terrarium.care import feeding_offer, hand_feed
+from mochi.terrarium.day_cycle import (
+    CARE_EXPENSE_SCALES,
+    CARE_PROFILE_COZY_V1,
+    CARE_PROFILE_COZY_V2,
+    CARE_PROFILE_LEGACY,
+    EXHAUSTION_ENTER_ENERGY,
+    EXHAUSTION_EXIT_ENERGY,
+    EXHAUSTION_MINIMUM_TICKS,
+    EXHAUSTION_RECOVERY_ENERGY,
+    EXHAUSTION_RESCUE_ENERGY,
+    EXHAUSTION_WARNING_ENERGY,
+)
+from mochi.terrarium.population import SharedWorldRuntime
+from tests.terrarium.test_family_transport import saved_state
+from tests.terrarium.test_population import scripted_population
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _runtime(profile=CARE_PROFILE_COZY_V2, action=Action(ActionVerb.APPROACH, 'red_berry')):
+    runtime = scripted_population(action)
+    runtime.family.care_profile = profile
+    return runtime
+
+
+def _enter_exhaustion(runtime):
+    """Two boundaries: the spending decision, then the gate firing."""
+    actor = runtime.actors[0]
+    runtime.step()
+    assert actor.state.body_state.energy == 0.0
+    runtime.step()
+    assert actor.state.is_exhausted and actor.state.exhausted_ticks == 1
+    return actor
+
+
+def _exhausted_runtime(action=Action(ActionVerb.APPROACH, 'red_berry'), energy=0.05):
+    """Actor 0 starts just above zero; one tick of movement takes it to 0."""
+    runtime = _runtime(action=action)
+    actor = runtime.actors[0]
+    actor.state.position = Vec2D(15.0, 10.0)  # outside the nest: no nest bonus
+    actor.state.body_state = BodyState(energy=energy, hunger=0.6, fatigue=0.0, curiosity=0.5)
+    return runtime
+
+
+# --------------------------------------------------------------------------
+# 1. Transition timing
+# --------------------------------------------------------------------------
+
+def test_energy_reaching_zero_still_executes_then_exhausts_on_next_boundary():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = runtime.actors[0]
+    # Decision that spends the last energy: ordinary validation, normal source.
+    first = runtime.step()[actor.id]
+    assert actor.state.body_state.energy == 0.0
+    assert first['executed_action']['source'] == 'controller'
+    assert not first['body_gates']['exhaustion']['active']
+    assert first['executed_action']['status'] != 'physiological_exhaustion'
+    # Next boundary: the gate fires on the pre-action body.
+    second = runtime.step()[actor.id]
+    assert second['body_gates']['exhaustion']['active']
+    assert second['executed_action']['status'] == 'physiological_exhaustion'
+    assert actor.state.is_exhausted and actor.state.exhausted_ticks == 1
+
+
+def test_enter_threshold_is_the_documented_constant():
+    engine = PhysiologyEngine()
+    # A WAIT with the cozy-v2 expense scale costs 0.00175 outside the nest
+    # (base 0.005 + wait 0.002, scaled by 0.25) and 0.0015 inside it.
+    assert EXHAUSTION_ENTER_ENERGY == 0.0
+    outside, outside_deltas = engine.step(
+        BodyState(energy=0.001), 'wait', expense_scale=CARE_EXPENSE_SCALES[CARE_PROFILE_COZY_V2])
+    assert outside.energy == 0.0
+    assert outside_deltas['delta_energy_expense'] == pytest.approx(-0.00175)
+    inside, inside_deltas = engine.step(
+        BodyState(energy=0.001), 'wait', in_nest=True,
+        expense_scale=CARE_EXPENSE_SCALES[CARE_PROFILE_COZY_V2])
+    assert inside.energy == 0.0
+    assert inside_deltas['delta_energy_expense'] == pytest.approx(-0.0015)
+
+
+# --------------------------------------------------------------------------
+# 2. Physically stopped motor, including outstanding routes
+# --------------------------------------------------------------------------
+
+def test_exhaustion_stops_the_body_and_clears_outstanding_route():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = runtime.actors[0]
+    actor.state.motor_mode = 'walking'
+    actor.state.motor_target_id = 'red_berry'
+    actor.state.motor_velocity = Vec2D(0.8, 0.0)
+    actor.state.current_waypoints = [('ground', Vec2D(14.5, 10.0)), ('ground', Vec2D(14.0, 10.0))]
+    actor.state.current_waypoint_idx = 1
+    runtime.step()  # spends the last energy
+    start = actor.state.position
+    audit = runtime.step()[actor.id]
+    assert audit['body_gates']['exhaustion']['active']
+    assert actor.state.motor_mode == 'stopped'
+    assert actor.state.motor_target_id is None
+    assert actor.state.motor_velocity.norm() == 0
+    assert actor.state.current_waypoints == [] and actor.state.current_waypoint_idx == 0
+    assert actor.state.position == start
+
+
+# --------------------------------------------------------------------------
+# 3. The neural controller keeps proposing; the audit stays faithful
+# --------------------------------------------------------------------------
+
+def test_neural_proposals_continue_and_are_audited_next_to_the_physiological_wait():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    baseline = len(actor.cognition.brain.observations)
+    for index in range(3):
+        audit = runtime.step()[actor.id]
+        # The brain still decided, at the ordinary cadence: one real inference
+        # per decision, never fabricated and never skipped.
+        assert len(actor.cognition.brain.observations) == baseline + index + 1
+        assert audit['proposed_action']['verb'] == 'approach'
+        assert audit['proposed_action']['target_id'] == 'red_berry'
+        # The body executed a typed WAIT with honest provenance.
+        assert audit['executed_action']['verb'] == 'wait'
+        assert audit['executed_action']['status'] == 'physiological_exhaustion'
+        assert audit['executed_action']['source'] == 'physiology'
+        # It is never described as a successful learned response.
+        assert audit['executed_action']['status'] != 'success'
+        assert audit['outcome']['status'] == 'physiological_exhaustion'
+
+
+# --------------------------------------------------------------------------
+# 4. No experience write, no reward from the overridden proposal
+# --------------------------------------------------------------------------
+
+def test_overridden_action_writes_no_engram_and_carries_no_reward_or_nutrition():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    bank_size = len(actor.cognition.memory_bank)
+    for _ in range(10):
+        audit = runtime.step()[actor.id]
+        assert audit['outcome']['memory_written'] is None
+        assert audit['outcome']['reward'] == 0.0
+        assert audit['outcome']['nutrition_gained'] == 0.0
+        assert audit['outcome']['displacement'] == 0.0
+        assert len(actor.cognition.memory_bank) == bank_size
+
+
+# --------------------------------------------------------------------------
+# 5. Genuine net recovery (not a relabelled WAIT)
+# --------------------------------------------------------------------------
+
+def test_recovery_is_net_positive_after_all_expenses():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    previous = actor.state.body_state.energy
+    assert previous == pytest.approx(EXHAUSTION_RECOVERY_ENERGY - 0.00175)
+    for _ in range(20):
+        audit = runtime.step()[actor.id]
+        deltas = audit['outcome']['deltas']
+        assert actor.state.body_state.energy > previous
+        assert deltas['delta_energy_recovery'] == pytest.approx(EXHAUSTION_RECOVERY_ENERGY)
+        assert deltas['delta_energy_expense'] < 0
+        assert deltas['delta_energy'] > 0
+        previous = actor.state.body_state.energy
+    # 20 decisions of pure WAIT would have driven energy to 0 and stayed there
+    # without the authored recovery; verify the raw arithmetic explicitly.
+    engine = PhysiologyEngine()
+    no_recovery, _ = engine.step(BodyState(energy=0.0), 'wait',
+                                 expense_scale=CARE_EXPENSE_SCALES[CARE_PROFILE_COZY_V2])
+    assert no_recovery.energy == 0.0
+    with_recovery, deltas = engine.step(BodyState(energy=0.0), 'wait',
+                                        expense_scale=CARE_EXPENSE_SCALES[CARE_PROFILE_COZY_V2],
+                                        recovery_energy=EXHAUSTION_RECOVERY_ENERGY)
+    # Net = 0.003 gross - 0.00175 ordinary WAIT expense outside the nest.
+    assert with_recovery.energy == pytest.approx(0.00125)
+
+
+def test_recovery_parameter_is_validated_and_defaults_to_zero():
+    engine = PhysiologyEngine()
+    baseline, deltas = engine.step(BodyState(energy=0.4), 'wait')
+    explicit, explicit_deltas = engine.step(BodyState(energy=0.4), 'wait', recovery_energy=0.0)
+    assert baseline == explicit and deltas == explicit_deltas
+    assert deltas['delta_energy_recovery'] == 0.0
+    for bad in (-0.001, float('nan'), float('inf')):
+        with pytest.raises(ValueError):
+            engine.step(BodyState(energy=0.4), 'wait', recovery_energy=bad)
+
+
+# --------------------------------------------------------------------------
+# 6. Finite release, hysteresis, no chattering
+# --------------------------------------------------------------------------
+
+def test_unassisted_release_is_finite_and_uses_the_hysteresis_band():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    ticks = 0
+    while actor.state.is_exhausted and ticks < 400:
+        runtime.step()
+        ticks += 1
+    assert not actor.state.is_exhausted, 'a Mochling must never be trapped at zero energy'
+    # The release decision itself executes normally (the gate reads the
+    # pre-action body), so the post-decision energy is slightly below the exit
+    # threshold by exactly one ordinary action expense.
+    assert actor.state.body_state.energy >= EXHAUSTION_EXIT_ENERGY - 0.01
+    assert ticks >= EXHAUSTION_MINIMUM_TICKS
+    # Measured release time: net +0.00125/tick outside the nest, exit at 0.25.
+    # The entry tick already banked one recovery step, so 199 more are needed.
+    expected = (EXHAUSTION_EXIT_ENERGY - (EXHAUSTION_RECOVERY_ENERGY - 0.00175)) \
+        / (EXHAUSTION_RECOVERY_ENERGY - 0.00175)
+    assert ticks == pytest.approx(expected, abs=2)
+    simulated_seconds = ticks * runtime.interval
+    assert 30 <= simulated_seconds <= 120, (
+        f'recovery took {simulated_seconds:.1f} simulated seconds, which is outside the '
+        'one-to-several-minutes design target')
+    # The body is immediately capable again: the next decision executes normally.
+    audit = runtime.step()[actor.id]
+    assert audit['executed_action']['source'] == 'controller'
+    assert not actor.state.is_exhausted
+
+
+def test_release_never_chatters_back_and_forth():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    transitions = []
+    previous = actor.state.is_exhausted
+    for _ in range(260):
+        runtime.step()
+        if actor.state.is_exhausted != previous:
+            transitions.append((runtime.habitat.tick, actor.state.is_exhausted))
+            previous = actor.state.is_exhausted
+    # One release, and no re-entry oscillation inside this window.
+    assert transitions and transitions[0][1] is False
+    assert len(transitions) <= 2
+
+
+def test_minimum_exhaustion_duration_is_enforced_independently_of_energy():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    # A fixture above the energy exit threshold but below the player-rescue
+    # level: the minimum episode length must still hold.
+    actor.state.body_state = BodyState(energy=0.30, hunger=0.1, fatigue=0.0, curiosity=0.5)
+    audit = runtime.step()[actor.id]
+    assert actor.state.is_exhausted and audit['body_gates']['exhaustion']['active']
+    assert actor.state.exhausted_ticks == 2
+    for _ in range(EXHAUSTION_MINIMUM_TICKS):
+        runtime.step()
+    assert not actor.state.is_exhausted and actor.state.exhausted_ticks == 0
+
+
+# --------------------------------------------------------------------------
+# 7. Player rescue by real hand-feeding
+# --------------------------------------------------------------------------
+
+def test_hand_feed_rescues_an_exhausted_mochling_through_the_real_resource_path():
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = _enter_exhaustion(runtime)
+    world = runtime.habitat
+    berry = world.entities['red_berry']
+    # Put a real berry within reach of both the body and the caretaker hand.
+    berry.position = actor.state.position.copy() if hasattr(actor.state.position, 'copy') \
+        else Vec2D(actor.state.position.x + 0.4, actor.state.position.y)
+    world.caretaker_pos = Vec2D(actor.state.position.x, actor.state.position.y)
+    offer = feeding_offer(world, actor.state, actor.id)
+    assert offer['exhaustion']['active'] is True
+    assert offer['can_feed'] is True
+    assert 'hand-feed' in offer['hint']
+    energy_before, hunger_before = actor.state.body_state.energy, actor.state.body_state.hunger
+    nutrition = berry.affordances.nutrition
+    result = hand_feed(world, actor.state, actor.id, berry.id, 1, regrow_at_origin=False)
+    assert result['status'] == 'ok'
+    assert actor.state.body_state.energy > energy_before
+    assert actor.state.body_state.energy >= EXHAUSTION_EXIT_ENERGY
+    assert actor.state.body_state.hunger < hunger_before
+    assert actor.state.body_state.energy == pytest.approx(min(1.0, energy_before + nutrition))
+    assert actor.state.body_state.energy >= EXHAUSTION_RESCUE_ENERGY
+    # A rescue of this size releases immediately at the next boundary, without
+    # waiting out the minimum episode length.
+    assert actor.state.is_exhausted
+    audit = runtime.step()[actor.id]
+    assert not actor.state.is_exhausted
+    assert audit['executed_action']['source'] == 'controller'
+
+
+def test_care_panel_explains_exhaustion_and_warns_before_zero():
+    runtime = _exhausted_runtime(energy=0.10)
+    actor = runtime.actors[0]
+    # Early warning fires while the body is still fully operational.
+    offer = feeding_offer(runtime.habitat, actor.state, actor.id)
+    assert offer['exhaustion']['active'] is False
+    assert 'critically low' in offer['warning']
+    assert actor.state.body_state.energy <= EXHAUSTION_WARNING_ENERGY
+    actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.0, curiosity=0.5)
+    _enter_exhaustion(runtime)
+    offer = feeding_offer(runtime.habitat, actor.state, actor.id)
+    assert offer['exhaustion']['active'] is True
+    assert 'exhausted' in offer['warning'].lower()
+    assert offer['exhaustion']['exit_energy'] == EXHAUSTION_EXIT_ENERGY
+
+
+# --------------------------------------------------------------------------
+# 8. Independent creatures in one shared world
+# --------------------------------------------------------------------------
+
+def test_two_creatures_hold_independent_exhaustion_states():
+    runtime = _exhausted_runtime(energy=0.005)
+    a, b = runtime.actors
+    b.state.body_state = BodyState(energy=0.9, hunger=0.1, fatigue=0.0, curiosity=0.5)
+    _enter_exhaustion(runtime)
+    for _ in range(10):
+        audit = runtime.step()
+        assert audit[a.id]['body_gates']['exhaustion']['active']
+        assert not audit[b.id]['body_gates']['exhaustion']['active']
+        assert audit[b.id]['executed_action']['source'] == 'controller'
+    assert a.state.is_exhausted and not b.state.is_exhausted
+    assert b.state.body_state.energy > 0.0
+
+
+# --------------------------------------------------------------------------
+# 9-10. Precedence and the sleep boundary
+# --------------------------------------------------------------------------
+
+def test_ceremony_outranks_exhaustion_and_exhaustion_outranks_fatigue_rest():
+    runtime = _exhausted_runtime(energy=0.005)
+    a = runtime.actors[0]
+    a.state.body_state = BodyState(energy=0.0, hunger=0.6, fatigue=0.95, curiosity=0.5)
+    audit = runtime.step()[a.id]
+    assert audit['executed_action']['status'] == 'physiological_exhaustion'
+    assert not a.state.is_resting and a.state.rest_ticks == 0
+
+    # A nesting ceremony wins over both body gates.
+    runtime.family.pending = {
+        'id': 'p1', 'parent_ids': [a.id, runtime.actors[1].id], 'ceremony': True,
+        'due_at_sim': 999.0, 'gestation_seconds': 10.0}
+    audit = runtime.step()[a.id]
+    assert audit['executed_action']['status'] == 'family_ceremony'
+    runtime.family.pending = None
+
+    # A rested, non-exhausted actor still gets the fatigue reflex.
+    b = runtime.actors[1]
+    b.state.body_state = BodyState(energy=0.6, hunger=0.5, fatigue=0.95, curiosity=0.5)
+    audit = runtime.step()[b.id]
+    assert audit['body_gates']['fatigue_rest']['active']
+    assert audit['executed_action']['status'] == 'physiological_rest'
+
+
+def test_exhaustion_never_becomes_sleep_or_memory_consolidation_at_night():
+    runtime = _exhausted_runtime(energy=0.005)
+    world = runtime.habitat
+    actor = runtime.actors[0]
+    world.sim_clock = 110.0  # night
+    actor.state.position = Vec2D(world.nest_pos.x, world.nest_pos.y)  # inside the nest
+    actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.2, curiosity=0.5)
+    _enter_exhaustion(runtime)
+    for _ in range(40):  # well past SLEEP_CONSOLIDATION_TICKS (25)
+        runtime.step()
+        assert not actor.state.is_sleeping
+        assert actor.state.sleep_ticks == 0
+    assert actor.cognition.sleep_consolidation_count == 0
+    assert actor.state.sleep_episode_count == 0
+    assert actor.cognition.consolidation_events == []
+
+
+def test_a_genuine_night_sleeper_still_consolidates_normally():
+    """Control: the sleep guard is specific to exhaustion, not a blanket disable."""
+    runtime = _runtime(action=Action(ActionVerb.WAIT))
+    world = runtime.habitat
+    actor = runtime.actors[0]
+    world.sim_clock = 110.0
+    actor.state.position = Vec2D(world.nest_pos.x, world.nest_pos.y)
+    actor.state.body_state = BodyState(energy=0.8, hunger=0.2, fatigue=0.5, curiosity=0.5)
+    for _ in range(26):
+        runtime.step()
+    assert actor.state.sleep_ticks == 26
+    assert actor.cognition.sleep_consolidation_count == 1
+    assert not actor.state.is_exhausted
+
+
+# --------------------------------------------------------------------------
+# 11. Pausing advances neither recovery nor counters
+# --------------------------------------------------------------------------
+
+def test_pause_advances_neither_recovery_nor_exhaustion_counters():
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    actor = session.actors[0]
+    actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.5, curiosity=0.5)
+    actor.state.position = Vec2D(15.0, 10.0)
+    session.set_paused(True)
+    session.step()  # paused: must not advance anything
+    assert not actor.state.is_exhausted and actor.state.exhausted_ticks == 0
+    assert actor.state.body_state.energy == pytest.approx(0.005)
+    session.step(force_step=True)
+    assert actor.state.body_state.energy == 0.0
+    assert not actor.state.is_exhausted
+    session.step(force_step=True)
+    assert actor.state.is_exhausted and actor.state.exhausted_ticks == 1
+    energy = actor.state.body_state.energy
+    ticks = actor.state.exhausted_ticks
+    for _ in range(5):
+        session.step()  # still paused
+    assert actor.state.exhausted_ticks == ticks
+    assert actor.state.body_state.energy == pytest.approx(energy)
+
+
+# --------------------------------------------------------------------------
+# 12-14. Persistence, archive/return, birth, reset, invalid saves
+# --------------------------------------------------------------------------
+
+@pytest.fixture()
+def exhausted_family_session():
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.set_paused(True)
+    actor = session.actors[0]
+    actor.state.position = Vec2D(15.0, 10.0)
+    actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.5, curiosity=0.5)
+    session.step(force_step=True)
+    session.step(force_step=True)
+    assert actor.state.is_exhausted and actor.state.exhausted_ticks >= 1
+    return session
+
+
+def _without_latency(value):
+    if isinstance(value, dict):
+        return {k: _without_latency(v) for k, v in value.items() if k != 'last_decision_latency_ms'}
+    if isinstance(value, list):
+        return [_without_latency(v) for v in value]
+    return value
+
+
+def test_save_load_mid_exhaustion_is_deterministic(exhausted_family_session, tmp_path):
+    from mochi.terrarium.population_session import PopulationSession
+    session = exhausted_family_session
+    path = tmp_path / 'exhausted.json'
+    session.dispatch_command(dict(command='save_world', filepath=str(path)))
+    clone = PopulationSession(seed=77, count=2, habitat_profile='layered_habitat',
+                              family_demo=True)
+    clone.dispatch_command(dict(command='load_world', filepath=str(path)))
+    assert clone.runtime.family.care_profile == CARE_PROFILE_COZY_V2
+    for actor, twin in zip(session.actors, clone.actors):
+        assert actor.state.is_exhausted == twin.state.is_exhausted
+        assert actor.state.exhausted_ticks == twin.state.exhausted_ticks
+    for _ in range(6):
+        session.step(force_step=True)
+        clone.step(force_step=True)
+        assert _without_latency(saved_state(session)) == _without_latency(saved_state(clone))
+
+
+def test_invalid_exhaustion_save_is_rejected_without_partial_live_mutation(
+        exhausted_family_session, tmp_path):
+    session = exhausted_family_session
+    path = tmp_path / 'good.json'
+    session.dispatch_command(dict(command='save_world', filepath=str(path)))
+    before = _without_latency(saved_state(session))
+
+    def reject(mutate, reason):
+        data = json.loads(path.read_text())
+        mutate(data)
+        bad = tmp_path / 'bad.json'
+        bad.write_text(json.dumps(data))
+        with pytest.raises(ValueError, match=reason):
+            session.dispatch_command(dict(command='load_world', filepath=str(bad)))
+        assert _without_latency(saved_state(session)) == before, 'live world must be untouched'
+
+    # The primary creature is serialized through the legacy single-creature path
+    # (top-level 'creature'/'day_cycle'); additional actors use population
+    # 'physical' blocks. Both paths are exercised.
+    def primary_day_cycle(data):
+        return data['day_cycle']
+
+    def secondary_physical(data):
+        return data['population']['actors'][0]['physical']
+
+    reject(lambda d: primary_day_cycle(d).update(is_exhausted='yes'),
+           'is_exhausted must be a boolean')
+    reject(lambda d: primary_day_cycle(d).update(exhausted_ticks=-1),
+           'exhausted_ticks must be a non-negative integer')
+    reject(lambda d: primary_day_cycle(d).update(is_exhausted=False, exhausted_ticks=3),
+           'Inactive body exhaustion must have zero exhausted_ticks')
+    reject(lambda d: primary_day_cycle(d).update(is_exhausted=True, exhausted_ticks=10 ** 9),
+           'Exhaustion counter cannot exceed world ticks')
+    reject(lambda d: primary_day_cycle(d).update(is_exhausted=True, is_resting=True),
+           'Exhaustion supersedes body rest')
+    reject(lambda d: secondary_physical(d).update(is_exhausted='yes'),
+           'is_exhausted must be a boolean')
+    reject(lambda d: secondary_physical(d).update(is_exhausted=True, exhausted_ticks=-3),
+           'exhausted_ticks must be a non-negative integer')
+    reject(lambda d: secondary_physical(d).update(is_exhausted=False, exhausted_ticks=4),
+           'inactive body exhaustion must have zero exhausted_ticks')
+    reject(lambda d: secondary_physical(d).update(is_exhausted=True, exhausted_ticks=1,
+                                                  motor_mode='walking'),
+           'exhausted body must have a stopped motor')
+
+
+def test_exhaustion_is_refused_by_the_legacy_and_cozy_v1_profiles(tmp_path):
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.set_paused(True)
+    path = tmp_path / 'good.json'
+    session.dispatch_command(dict(command='save_world', filepath=str(path)))
+    data = json.loads(path.read_text())
+    data['family']['scenario']['care_profile'] = CARE_PROFILE_COZY_V1
+    data['population']['primary']['physical'] = None  # primary state is in day_cycle
+    data['day_cycle'].update(is_exhausted=True, exhausted_ticks=1, is_resting=False,
+                             rest_ticks=0)
+    bad = tmp_path / 'v1-exhausted.json'
+    bad.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match='cozy-v2 care profile can have exhaustion'):
+        session.dispatch_command(dict(command='load_world', filepath=str(bad)))
+
+
+def test_archive_round_trip_keeps_the_creature_actual_exhaustion_state(tmp_path):
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.set_paused(True)
+    # The first founder anchors the habitat, so archive a non-primary actor.
+    actor = session.actors[1]
+    actor.state.position = Vec2D(15.0, 10.0)
+    actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.5, curiosity=0.5)
+    session.step(force_step=True)
+    session.step(force_step=True)
+    assert actor.state.is_exhausted and actor.state.exhausted_ticks >= 1
+    result = session.dispatch_command(dict(command='archive_mochling', mochling_id=actor.id))
+    assert result.get('status') == 'ok', result
+    archived = session.runtime.archive[actor.id]
+    physical = archived['record']['physical']
+    assert physical['is_exhausted'] is True and physical['exhausted_ticks'] >= 1
+    energy = actor.state.body_state.energy
+    restored = session.dispatch_command(dict(command='restore_mochling', mochling_id=actor.id))
+    assert restored.get('status') == 'ok', restored
+    back = next(a for a in session.actors if a.id == actor.id)
+    assert back.state.is_exhausted is True
+    assert back.state.exhausted_ticks == physical['exhausted_ticks']
+    assert back.state.body_state.energy == pytest.approx(energy)
+    # The restored body is still the same individual: memories and identity intact.
+    assert back.name == actor.name
+
+
+def test_birth_starts_fresh_and_reset_clears_exhaustion(exhausted_family_session):
+    session = exhausted_family_session
+    actor = session.actors[0]
+    assert actor.state.is_exhausted
+    session.reset_world(seed=42)
+    assert all(not a.state.is_exhausted and a.state.exhausted_ticks == 0 for a in session.actors)
+    assert session.runtime.family.care_profile == CARE_PROFILE_COZY_V2
+
+
+# --------------------------------------------------------------------------
+# 15-17. Old profiles unchanged, no model changes
+# --------------------------------------------------------------------------
+
+def test_legacy_and_cozy_v1_keep_zero_energy_inert_and_unexhausted():
+    for profile in (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1):
+        runtime = _runtime(profile=profile)
+        actor = runtime.actors[0]
+        actor.state.position = Vec2D(15.0, 10.0)
+        actor.state.body_state = BodyState(energy=0.0, hunger=0.6, fatigue=0.0, curiosity=0.5)
+        for _ in range(5):
+            audit = runtime.step()[actor.id]
+            assert not actor.state.is_exhausted
+            assert actor.state.exhausted_ticks == 0
+            assert not audit['body_gates']['exhaustion']['active']
+            assert audit['executed_action']['source'] == 'controller'
+        assert actor.state.body_state.energy == 0.0
+
+
+def test_historical_saves_restore_their_own_profile_and_replay_unchanged():
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.dispatch_command(dict(command='load_world', filepath=str(
+        ROOT / 'artifacts/family-demo-20261022/newborn-family.json')))
+    assert session.runtime.family.care_profile == CARE_PROFILE_LEGACY
+    expected = json.loads(
+        (ROOT / 'artifacts/care-demo-20261022/newborn-replay.json').read_text())['records']
+    for row in expected:
+        session.step(force_step=True)
+        actor = session.actors[-1]
+        audit = session.runtime.last_step_audits[actor.id]
+        assert audit['proposed_action'] == row['proposed_action']
+        assert {k: audit['executed_action'][k] for k in row['executed_action']} == row['executed_action']
+        assert actor.state.body_state.to_dict() == row['body_after']
+        assert not actor.state.is_exhausted
+
+
+def test_cozy_v1_fixture_save_still_restores_as_cozy_v1(tmp_path):
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.runtime.family.care_profile = CARE_PROFILE_COZY_V1
+    path = tmp_path / 'v1.json'
+    session.dispatch_command(dict(command='save_world', filepath=str(path)))
+    clone = PopulationSession(seed=9, count=2, habitat_profile='layered_habitat',
+                              family_demo=True)
+    clone.dispatch_command(dict(command='load_world', filepath=str(path)))
+    assert clone.runtime.family.care_profile == CARE_PROFILE_COZY_V1
+    assert all(not a.state.is_exhausted for a in clone.actors)
+
+
+def test_exhaustion_pipeline_leaves_the_model_untouched():
+    """No weights, encoder, selector or checkpoint identity change under the gate."""
+    runtime = _exhausted_runtime(energy=0.005)
+    actor = runtime.actors[0]
+    brain = actor.cognition.brain
+    identity = getattr(brain, 'checkpoint_identity', None)
+    weights_before = [p.detach().clone() for p in brain.parameters()] \
+        if hasattr(brain, 'parameters') else None
+    selector_state = copy.deepcopy(brain.action_selector.rng.getstate())
+    _enter_exhaustion(runtime)
+    runtime.step()
+    assert getattr(brain, 'checkpoint_identity', None) == identity
+    if weights_before is not None:
+        for before, after in zip(weights_before, brain.parameters()):
+            assert (before == after.detach()).all()
+    # Each decision consumes selector RNG exactly once, as before the gate.
+    assert brain.action_selector.rng.getstate() != selector_state
+
+
+# --------------------------------------------------------------------------
+# 18. Real CPU controller integration
+# --------------------------------------------------------------------------
+
+def test_real_cpu_family_recovery_trace(tmp_path):
+    """Drive a real prepared family until a real controller body is exhausted.
+
+    Uses the frozen mvp-0.11 bridge and the real decision pipeline: the newborn
+    starves in the prepared seed-42 scenario, and the gate must stop the body,
+    keep the brain proposing, and release it on its own within the design window.
+    """
+    from mochi.terrarium.population_session import PopulationSession
+    session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
+                                family_demo=True)
+    session.set_paused(True)
+    assert session.runtime.family.care_profile == CARE_PROFILE_COZY_V2
+    session.step(force_step=True)
+    session.step(force_step=True)
+    pairing = session.dispatch_command(dict(command='pair_mochlings',
+                                            parent_a='mochi-1', parent_b='mochi-2'))
+    assert pairing.get('status') == 'ok', pairing
+    for _ in range(60):
+        session.step(force_step=True)
+        if any(a.id == 'mochi-3' for a in session.actors):
+            break
+    assert any(a.id == 'mochi-3' for a in session.actors), 'child was not born'
+    child = next(a for a in session.actors if a.id == 'mochi-3')
+    rows = []
+    entered_at = None
+    released_at = None
+    for _ in range(400):
+        session.step(force_step=True)
+        audit = session.runtime.last_step_audits[child.id]
+        rows.append(audit)
+        if entered_at is None and audit['body_gates']['exhaustion']['active']:
+            entered_at = audit['tick']
+        elif entered_at is not None and released_at is None \
+                and not audit['body_gates']['exhaustion']['active']:
+            released_at = audit['tick']
+            break
+    (tmp_path / 'real-cpu-exhaustion-trace.json').write_text(json.dumps({
+        'checkpoint': getattr(child.cognition.brain, 'checkpoint_identity', None),
+        'care_profile': session.runtime.family.care_profile,
+        'entered_at_tick': entered_at, 'released_at_tick': released_at,
+        'recovery_decisions': None if released_at is None else released_at - entered_at,
+        'recovery_sim_seconds': None if released_at is None else
+            round((released_at - entered_at) * session.runtime.interval, 2),
+        'energy_at_release': round(child.state.body_state.energy, 4),
+        'rows': [{k: row[k] for k in ('tick', 'proposed_action', 'executed_action',
+                                      'body_gates')} for row in rows],
+    }, indent=1))
+    assert entered_at is not None, 'the real newborn never hit zero energy'
+    assert released_at is not None, 'the real newborn was never released'
+    while_exhausted = [r for r in rows
+                       if entered_at <= r['tick'] < released_at]
+    assert while_exhausted, 'no exhausted decisions captured'
+    for row in while_exhausted:
+        assert row['executed_action']['verb'] == 'wait'
+        assert row['executed_action']['source'] == 'physiology'
+        assert row['outcome']['memory_written'] is None
+        assert row['outcome']['deltas']['delta_energy'] > 0
+    # The neural controller really kept deciding throughout.
+    assert all(row['proposed_action']['verb'] for row in while_exhausted)
+    # Energy at release, minus the ordinary expense of the release decision
+    # itself (the gate reads the pre-action body).
+    assert child.state.body_state.energy >= EXHAUSTION_EXIT_ENERGY - 0.01

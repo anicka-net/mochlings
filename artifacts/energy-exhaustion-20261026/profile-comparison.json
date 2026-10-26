@@ -1,0 +1,153 @@
+{
+ "legacy": [
+  {
+   "tick": 1,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 2,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 3,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 4,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 5,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  }
+ ],
+ "cozy-v1": [
+  {
+   "tick": 1,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 2,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 3,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 4,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  },
+  {
+   "tick": 5,
+   "proposed": "approach",
+   "executed": "approach",
+   "status": "success",
+   "source": "controller",
+   "energy": 0.0,
+   "exhausted": false
+  }
+ ],
+ "cozy-v2": [
+  {
+   "tick": 1,
+   "proposed": "approach",
+   "executed": "wait",
+   "status": "physiological_exhaustion",
+   "source": "physiology",
+   "energy": 0.00125,
+   "exhausted": true
+  },
+  {
+   "tick": 2,
+   "proposed": "approach",
+   "executed": "wait",
+   "status": "physiological_exhaustion",
+   "source": "physiology",
+   "energy": 0.0025,
+   "exhausted": true
+  },
+  {
+   "tick": 3,
+   "proposed": "approach",
+   "executed": "wait",
+   "status": "physiological_exhaustion",
+   "source": "physiology",
+   "energy": 0.00375,
+   "exhausted": true
+  },
+  {
+   "tick": 4,
+   "proposed": "approach",
+   "executed": "wait",
+   "status": "physiological_exhaustion",
+   "source": "physiology",
+   "energy": 0.005,
+   "exhausted": true
+  },
+  {
+   "tick": 5,
+   "proposed": "approach",
+   "executed": "wait",
+   "status": "physiological_exhaustion",
+   "source": "physiology",
+   "energy": 0.00625,
+   "exhausted": true
+  }
+ ],
+ "summary": {
+  "legacy_energy_stays_zero": true,
+  "cozy_v1_energy_stays_zero": true,
+  "legacy_and_v1_sources": [
+   "controller"
+  ],
+  "cozy_v2_recovers": true,
+  "cozy_v2_gated": true,
+  "cozy_v2_exit_energy": 0.25
+ }
+}

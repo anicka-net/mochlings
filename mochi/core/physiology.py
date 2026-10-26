@@ -76,6 +76,7 @@ class PhysiologyEngine:
         novel_stimuli_count: int = 0,
         in_nest: bool = False,
         expense_scale: float = 1.0,
+        recovery_energy: float = 0.0,
     ) -> Tuple[BodyState, Dict[str, float]]:
         """Advance physiological state by one cognitive tick.
 
@@ -90,6 +91,13 @@ class PhysiologyEngine:
                 increase only. Nutrition benefits, fatigue dynamics and
                 curiosity stay unscaled. Must be finite with 0 < scale <= 1;
                 the default 1.0 reproduces the baseline exactly.
+            recovery_energy: Authored passive recovery granted by an active
+                body gate (currently only the cozy-v2 nonlethal energy
+                exhaustion state). It is added AFTER every ordinary energy
+                expense, so it is a genuine net gain, not a relabelling of the
+                WAIT cost. Gross value is reported separately in the deltas as
+                'delta_energy_recovery'; the default 0.0 reproduces the
+                baseline exactly and every existing profile passes 0.0.
 
         Returns:
             Tuple of (new_body_state, delta_dictionary).
@@ -97,19 +105,22 @@ class PhysiologyEngine:
         if not math.isfinite(expense_scale) or not 0.0 < expense_scale <= 1.0:
             raise ValueError(
                 f"expense_scale must be finite with 0 < scale <= 1, got {expense_scale!r}")
+        if not math.isfinite(recovery_energy) or recovery_energy < 0.0:
+            raise ValueError(
+                f"recovery_energy must be finite and non-negative, got {recovery_energy!r}")
 
         # Energy dynamics
-        energy_delta = -self.base_metabolism * expense_scale
+        energy_expense = self.base_metabolism * expense_scale
         if action_verb in ("approach", "retreat"):
-            energy_delta -= self.movement_energy_cost * expense_scale
+            energy_expense += self.movement_energy_cost * expense_scale
         elif action_verb == "push":
-            energy_delta -= self.movement_energy_cost * 1.25 * expense_scale
+            energy_expense += self.movement_energy_cost * 1.25 * expense_scale
         elif action_verb == "wait":
-            energy_delta -= self.wait_energy_cost * (0.5 if in_nest else 1.0) * expense_scale
+            energy_expense += self.wait_energy_cost * (0.5 if in_nest else 1.0) * expense_scale
         elif action_verb == "eat":
-            energy_delta -= self.wait_energy_cost * expense_scale
+            energy_expense += self.wait_energy_cost * expense_scale
 
-        energy_delta += nutrition_gained
+        energy_delta = -energy_expense + nutrition_gained + recovery_energy
         new_energy = max(0.0, min(1.0, current.energy + energy_delta))
 
         # Hunger dynamics (tightly coupled to metabolic energy)
@@ -147,6 +158,8 @@ class PhysiologyEngine:
 
         deltas = {
             "delta_energy": new_state.energy - current.energy,
+            "delta_energy_expense": -energy_expense,
+            "delta_energy_recovery": recovery_energy,
             "delta_hunger": new_state.hunger - current.hunger,
             "delta_fatigue": new_state.fatigue - current.fatigue,
             "delta_curiosity": new_state.curiosity - current.curiosity,

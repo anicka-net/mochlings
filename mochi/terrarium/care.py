@@ -6,11 +6,23 @@ import copy
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.actions.validator import ActionValidator
 from mochi.core.physiology import BodyState
-from mochi.terrarium.day_cycle import CARE_EXPENSE_SCALES, CARE_PROFILES, REST_MINIMUM_TICKS
+from mochi.terrarium.day_cycle import (
+    CARE_EXPENSE_SCALES,
+    CARE_PROFILES,
+    EXHAUSTION_EXIT_ENERGY,
+    EXHAUSTION_RECOVERY_ENERGY,
+    EXHAUSTION_WARNING_ENERGY,
+    REST_MINIMUM_TICKS,
+)
 
 
 def feeding_offer(habitat, creature, mochling_id):
-    """Player-only affordance; never pass this view to a brain or encoder."""
+    """Player-only affordance; never pass this view to a brain or encoder.
+
+    The exhaustion row is authored physiology state (per-creature body gate), not
+    controller inference. It exists so the care panel can explain why a body
+    stopped and whether hand-feeding helps.
+    """
     row = dict(mochling_id=mochling_id, can_feed=False, reason="", entity_id=None, cue="")
     row['rest'] = {
         'active': bool(creature.is_resting),
@@ -18,10 +30,20 @@ def feeding_offer(habitat, creature, mochling_id):
         'minimum_ticks': REST_MINIMUM_TICKS,
         'source': 'physiology' if creature.is_resting else 'none',
     }
+    exhausted = bool(getattr(creature, 'is_exhausted', False))
+    row['exhaustion'] = {
+        'active': exhausted,
+        'ticks': int(getattr(creature, 'exhausted_ticks', 0)),
+        'recovery_energy_per_tick': EXHAUSTION_RECOVERY_ENERGY,
+        'exit_energy': EXHAUSTION_EXIT_ENERGY,
+        'warning_energy': EXHAUSTION_WARNING_ENERGY,
+        'source': 'physiology',
+    }
     if creature.body_state.energy >= .95 and creature.body_state.hunger <= .05:
         row['reason'] = 'This Mochling is already full'
     elif creature.position.distance_to(habitat.caretaker_pos) > 1.5:
-        row['reason'] = 'Move hand within 1.5m of the selected Mochling'
+        row['reason'] = ('Exhausted \u2014 move the hand within 1.5m to hand-feed'
+                         if exhausted else 'Move hand within 1.5m of the selected Mochling')
     else:
         candidates = [e for e in habitat.entities.values()
                       if e.affordances.is_edible and e.affordances.nutrition > 0
@@ -31,8 +53,19 @@ def feeding_offer(habitat, creature, mochling_id):
             entity = min(candidates, key=lambda e: (e.position.distance_to(creature.position), e.id))
             row.update(can_feed=True, entity_id=entity.id,
                        cue=f'{entity.color.value} {entity.shape.value}')
+            if exhausted:
+                row['hint'] = 'Exhausted \u2014 hand-feed to help this Mochling recover'
         else:
-            row['reason'] = 'Place food within reach of the selected Mochling and hand'
+            row['reason'] = ('Exhausted \u2014 place food within reach and hand'
+                             if exhausted else
+                             'Place food within reach of the selected Mochling and hand')
+    if exhausted:
+        row['warning'] = ('Energy exhausted: the body cannot act and recovers slowly '
+                          f'on its own ({EXHAUSTION_RECOVERY_ENERGY:.4f} energy per '
+                          f'decision) until {EXHAUSTION_EXIT_ENERGY:.2f}. Feeding helps.')
+    elif creature.body_state.energy <= EXHAUSTION_WARNING_ENERGY:
+        row['warning'] = ('Energy critically low: at 0% this Mochling will become '
+                          'exhausted and stop acting until it recovers or is fed.')
     return row
 
 

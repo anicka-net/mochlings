@@ -259,3 +259,40 @@ def test_pairing_visuals_and_free_camera_headless_validator(tmp_path):
     assert "SCRIPT ERROR" not in output, output
     assert "[FAIL]" not in output, output
     assert "[ALL PASS] PAIRING VISUALS & FREE CAMERA VALIDATOR" in output, output
+
+
+EXHAUSTION_VALIDATOR = REPO_ROOT / "terrarium" / "scripts" / "exhaustion_presentation_tests.gd"
+
+
+def test_exhaustion_presentation_static_contracts():
+    """Exhaustion presentation names the body gate, not a controller guess."""
+    card = (REPO_ROOT / "terrarium" / "scripts" / "care_card.gd").read_text(encoding="utf-8")
+    assert "is_exhausted" in card and "exhausted_ticks" in card
+    assert "nonlethal exhaustion" in card, "cozy-v2 must be identified in the care pace label"
+    # The panel never invents the reason: the warning text comes from the view.
+    assert 'row.get("warning"' in card
+    feed = (REPO_ROOT / "terrarium" / "scripts" / "hand_feed_control.gd").read_text(encoding="utf-8")
+    assert 'matched_row.get("hint"' in feed, "hand-feed must surface the backend rescue hint"
+
+
+def test_exhaustion_presentation_headless_validator(tmp_path):
+    """Distinct state labels (hungry/tired/sleeping/exhausted/recovering) render."""
+    godot = shutil.which("godot")
+    if not godot:
+        pytest.skip("godot executable not found on PATH")
+    assert EXHAUSTION_VALIDATOR.exists()
+    project = tmp_path / "terrarium"
+    shutil.copytree(REPO_ROOT / "terrarium", project,
+                    ignore=shutil.ignore_patterns(".godot", "saves"))
+    env = dict(os.environ,
+               XDG_DATA_HOME=str(tmp_path / "data"),
+               XDG_CONFIG_HOME=str(tmp_path / "config"),
+               XDG_CACHE_HOME=str(tmp_path / "cache"))
+    result = subprocess.run(
+        [godot, "--headless", "--path", str(project), "-s",
+         "res://scripts/exhaustion_presentation_tests.gd"],
+        env=env, capture_output=True, text=True, timeout=120)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    assert "[FAIL]" not in output, output
+    assert "[ALL PASS]" in output, output

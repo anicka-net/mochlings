@@ -38,13 +38,20 @@ from mochi.terrarium.cognition import CognitionState
 from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import (
     CARE_EXPENSE_SCALES,
-    CARE_PROFILE_COZY_V1,
+    CARE_PROFILE_COZY_V2,
     CARE_PROFILE_LEGACY,
     CARE_PROFILES,
     DAY_LENGTH_SECONDS,
+    EXHAUSTION_ENTER_ENERGY,
+    EXHAUSTION_RESCUE_ENERGY,
+    EXHAUSTION_EXIT_ENERGY,
+    EXHAUSTION_MINIMUM_TICKS,
+    EXHAUSTION_RECOVERY_ENERGY,
     REST_ENTER_FATIGUE,
     REST_EXIT_FATIGUE,
     REST_MINIMUM_TICKS,
+    profile_has_energy_exhaustion,
+    profile_has_fatigue_rest,
 )
 from mochi.terrarium.genetics import (
     ADULT_BODY_SCALE,
@@ -386,16 +393,42 @@ class SharedWorldRuntime:
             inputs[actor.id]['memories_retrieved'] = copy.deepcopy([
                 e.to_dict() for e in actor.cognition.memory_bank.engrams if e.id in retrieved_ids])
             inputs[actor.id]['selection_telemetry'] = telemetry[actor.id]
-        # Cozy-v1 body fatigue rest gate: deterministic world physiology, not a
-        # learned policy and not a neural input. Evaluated per actor on the
-        # pre-action body, after every controller has proposed; the hysteresis
-        # (enter >= REST_ENTER_FATIGUE, exit only after REST_MINIMUM_TICKS
-        # ticks AND fatigue <= REST_EXIT_FATIGUE) prevents short chatter.
-        cozy = self.family.care_profile == CARE_PROFILE_COZY_V1
+        # Body gates: deterministic world physiology, not learned policies and not
+        # neural inputs. Evaluated per actor on the PRE-ACTION body, after every
+        # controller has proposed, so a decision that spends the last energy still
+        # executes normally and the gate fires on the next boundary.
+        #
+        # Precedence (explicit and tested):
+        #   1. family nesting ceremony (world rule, unchanged)
+        #   2. energy exhaustion (cozy-v2)
+        #   3. fatigue rest reflex (cozy-v1, cozy-v2)
+        #   4. ordinary controller execution
+        # Exhaustion is NOT sleep: entering it ends any fatigue-rest episode, and
+        # the exhaustion tick never counts toward sleep or consolidation.
+        fatigue_rest_enabled = profile_has_fatigue_rest(self.family.care_profile)
+        exhaustion_enabled = profile_has_energy_exhaustion(self.family.care_profile)
         resting = {}
+        exhausted = {}
         for actor in self.actors:
             state = actor.state
-            if cozy:
+            if exhaustion_enabled:
+                if state.is_exhausted:
+                    rescued = state.body_state.energy >= EXHAUSTION_RESCUE_ENERGY
+                    if state.body_state.energy >= EXHAUSTION_EXIT_ENERGY \
+                            and (rescued or state.exhausted_ticks >= EXHAUSTION_MINIMUM_TICKS):
+                        state.is_exhausted = False
+                        state.exhausted_ticks = 0
+                elif state.body_state.energy <= EXHAUSTION_ENTER_ENERGY:
+                    state.is_exhausted = True
+                    state.exhausted_ticks = 0
+                    # Exhaustion supersedes an in-progress fatigue-rest episode.
+                    # A fresh rest episode can begin after recovery.
+                    state.is_resting = False
+                    state.rest_ticks = 0
+            else:
+                state.is_exhausted = False
+                state.exhausted_ticks = 0
+            if fatigue_rest_enabled and not state.is_exhausted:
                 if state.is_resting and state.rest_ticks >= REST_MINIMUM_TICKS \
                         and state.body_state.fatigue <= REST_EXIT_FATIGUE:
                     state.is_resting = False
@@ -403,16 +436,20 @@ class SharedWorldRuntime:
                 if not state.is_resting and state.body_state.fatigue >= REST_ENTER_FATIGUE:
                     state.is_resting = True
                     state.rest_ticks = 0
-            else:
+            elif not fatigue_rest_enabled:
                 state.is_resting = False
                 state.rest_ticks = 0
+            # While exhausted the fatigue episode is frozen (it was cleared on
+            # entry); rest_ticks advances only on an actual rest tick below.
             resting[actor.id] = state.is_resting
+            exhausted[actor.id] = state.is_exhausted
         # No action has been committed while any other controller was deciding.
         offset = world.tick % len(self.actors)
         order = self.actors[offset:] + self.actors[:offset]
         ceremony = set(self.family.pending['parent_ids']) if self.family.pending and self.family.pending.get('ceremony', False) else set()
         sources = {a.id: 'family' if a.id in ceremony else
-                   'physiology' if resting[a.id] else 'controller' for a in self.actors}
+                   'physiology' if (exhausted[a.id] or resting[a.id]) else 'controller'
+                   for a in self.actors}
         results = {}
         for actor in order:
             if actor.id in ceremony:
@@ -421,6 +458,9 @@ class SharedWorldRuntime:
                     proposed_action=proposals[actor.id], executed_action=Action(ActionVerb.WAIT),
                     status=ActionStatus.FAMILY_CEREMONY, message='Player-requested nesting ceremony'),
                     {'reward': 0.0, 'nutrition_gained': 0.0, 'displacement': 0.0})
+                continue
+            if exhausted[actor.id]:
+                results[actor.id] = self._apply_exhaustion_tick(actor, proposals[actor.id])
                 continue
             if resting[actor.id]:
                 results[actor.id] = self._apply_rest_tick(actor, proposals[actor.id])
@@ -432,14 +472,28 @@ class SharedWorldRuntime:
         for actor in self.actors:
             state = actor.state
             outcome, deltas = results[actor.id]
+            # Passive recovery is granted only by the exhaustion body gate and is
+            # applied on top of every ordinary expense; every other actor and
+            # profile passes 0.0, reproducing the historical balance exactly.
+            recovery_energy = EXHAUSTION_RECOVERY_ENERGY if exhausted[actor.id] else 0.0
             state.body_state, physiology = state.physiology.step(
                 current=state.body_state, action_verb=outcome.executed_action.verb.value,
                 nutrition_gained=outcome.nutrition_gained,
                 novel_stimuli_count=world.count_novel_stimuli(
                     state, extra_targets=peer_targets[actor.id]),
                 in_nest=world.is_in_nest(state),
-                expense_scale=expense_scale)
+                expense_scale=expense_scale,
+                recovery_energy=recovery_energy)
             deltas.update(physiology)
+            # A body with no energy left refuses to keep walking on the route it
+            # committed to before it ran dry. The exhaustion STATE starts on the
+            # next decision boundary (the audit attributes that WAIT to
+            # physiology); stopping the motor here means the interval in between
+            # has no residual glide, so "the motor stops" is physically true
+            # rather than true only from the next boundary onwards.
+            if exhaustion_enabled and not exhausted[actor.id] \
+                    and state.body_state.energy <= EXHAUSTION_ENTER_ENERGY:
+                self._stop_motor(state)
         world.sim_clock += self.interval
         world.tick += 1
         audits = {}
@@ -448,9 +502,15 @@ class SharedWorldRuntime:
             action, before = proposals[actor.id], observations[actor.id]
             outcome, deltas = results[actor.id]
             pending = state.sleep_consolidation_due
+            # Exhaustion must not manufacture sleep or memory consolidation: the
+            # exhaustion tick is never sleep-eligible, even at night in the nest,
+            # and it resets the consecutive-sleep streak so a mixed streak can
+            # never trip SLEEP_CONSOLIDATION_TICKS. Genuine independent sleep for
+            # a non-exhausted actor is unaffected.
             world.apply_circadian_rest(outcome.executed_action.verb.value, deltas,
                                       world.sim_clock, creature=state,
-                                      resting_in_place=cozy and resting[actor.id])
+                                      resting_in_place=fatigue_rest_enabled and resting[actor.id],
+                                      sleep_eligible=not exhausted[actor.id])
             if pending or state.sleep_consolidation_due:
                 state.sleep_consolidation_due = False
                 cognition.sleep_consolidation_count += 1
@@ -526,6 +586,10 @@ class SharedWorldRuntime:
                 'model_inputs': inputs[actor.id], 'proposed_action': action.to_dict(),
                 'executed_action': {**outcome.executed_action.to_dict(), 'status': outcome.status.value,
                                     'source': sources[actor.id]},
+                'body_gates': {'exhaustion': {'active': bool(exhausted[actor.id]),
+                                              'ticks': int(state.exhausted_ticks)},
+                               'fatigue_rest': {'active': bool(resting[actor.id]),
+                                                'ticks': int(state.rest_ticks)}},
                 'outcome': {**outcome.to_dict(), 'deltas': dict(deltas),
                             'body_state_after': state.body_state.to_dict(),
                             'memory_written': engram.id if wrote and engram else None},
@@ -565,7 +629,31 @@ class SharedWorldRuntime:
             proposed_action=proposal,
             executed_action=Action(ActionVerb.WAIT),
             status=ActionStatus.PHYSIOLOGICAL_REST,
-            message='Body fatigue rest (cozy-v1)',
+            message='Body fatigue rest (cozy-v1, cozy-v2)',
+        )
+        return outcome, {"reward": 0.0, "nutrition_gained": 0.0, "displacement": 0.0}
+
+    def _apply_exhaustion_tick(self, actor: CreatureActor, proposal: Action):
+        """Execute one nonlethal exhaustion tick: typed WAIT, zero reward/nutrition.
+
+        This is a body CAPACITY limit, not a learned policy, preference, sleep or
+        penalty. The neural controller still produced its ordinary typed proposal
+        at the ordinary cadence and it stays unmodified and fully audited; the
+        body gate only replaces world execution. The motor is stopped, including
+        every outstanding waypoint, so no physics microstep can move an exhausted
+        body. The creature keeps its identity, memories, brain context and
+        lineage. `exhausted_ticks` advances exactly once per cognitive boundary;
+        the passive recovery itself is applied by PhysiologyEngine.step() with
+        recovery_energy, after all ordinary expenses.
+        """
+        state = actor.state
+        self._stop_motor(state)
+        state.exhausted_ticks += 1
+        outcome = ActionOutcome(
+            proposed_action=proposal,
+            executed_action=Action(ActionVerb.WAIT),
+            status=ActionStatus.PHYSIOLOGICAL_EXHAUSTION,
+            message='Body energy exhaustion (cozy-v2): nonlethal passive recovery',
         )
         return outcome, {"reward": 0.0, "nutrition_gained": 0.0, "displacement": 0.0}
 
@@ -898,7 +986,7 @@ def create_founders(*, seed: int = 42, count: int = 2,
     # non-family or single-creature scenario stays legacy.
     runtime = SharedWorldRuntime(
         world, actors,
-        care_profile=CARE_PROFILE_COZY_V1 if family_demo else CARE_PROFILE_LEGACY)
+        care_profile=CARE_PROFILE_COZY_V2 if family_demo else CARE_PROFILE_LEGACY)
     # Births construct the exact same trained checkpoint on CPU; no fallback.
     runtime.family.checkpoint_path = str(checkpoint)
     runtime.family.ancestor_name = ancestor_name

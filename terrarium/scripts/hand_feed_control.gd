@@ -186,8 +186,13 @@ func update_care(projected_state: Dictionary, selected_id: String) -> void:
 
 		if can_feed:
 			_btn_feed.disabled = false
-			if not cue.is_empty():
+			var hint = str(matched_row.get("hint", "")).strip_edges()
+			if not cue.is_empty() and not hint.is_empty():
+				_lbl_reason.text = "Nearby: %s \u00b7 %s" % [cue, hint]
+			elif not cue.is_empty():
 				_lbl_reason.text = "Nearby: %s" % cue
+			elif not hint.is_empty():
+				_lbl_reason.text = hint
 			else:
 				_lbl_reason.text = "Ready to feed"
 		else:

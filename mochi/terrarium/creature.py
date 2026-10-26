@@ -68,3 +68,11 @@ class CreatureState:
     # (ActionStatus.PHYSIOLOGICAL_REST) regardless of the neural proposal.
     is_resting: bool = False
     rest_ticks: int = 0
+
+    # Nonlethal energy exhaustion (cozy-v2 care profile only). `is_exhausted` is
+    # a functional body-capacity label: while True the world executes typed
+    # WAIT (ActionStatus.PHYSIOLOGICAL_EXHAUSTION) regardless of the neural
+    # proposal, and the body gains a slow authored passive recovery. The
+    # creature keeps its identity, memory bank, brain context and lineage.
+    is_exhausted: bool = False
+    exhausted_ticks: int = 0

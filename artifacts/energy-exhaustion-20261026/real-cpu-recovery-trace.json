@@ -1,0 +1,8817 @@
+{
+ "checkpoint": {
+  "checkpoint_id": "mvp-0.11",
+  "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+ },
+ "care_profile": "cozy-v2",
+ "seed": 42,
+ "child_born_at_tick": 22,
+ "entered_at_tick": 154,
+ "released_at_tick": 360,
+ "gated_decisions": 206,
+ "recovery_sim_seconds": 82.4,
+ "energy_at_release": 0.2493,
+ "proposals_while_gated": [
+  "approach",
+  "push",
+  "retreat"
+ ],
+ "executed_while_gated": [
+  "wait"
+ ],
+ "sources_while_gated": [
+  "physiology"
+ ],
+ "engram_writes_while_gated": 0,
+ "energy_monotone_while_gated": true,
+ "rows": [
+  {
+   "tick": 23,
+   "proposed": {
+    "verb": "push",
+    "target_id": "nest"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_movable",
+    "source": "controller"
+   },
+   "energy_delta": -0.001531249999999984,
+   "recovery": 0.0,
+   "expense": -0.0015312499999999998,
+   "memory_written": "eng_00000000",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 24,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_movable",
+    "source": "controller"
+   },
+   "energy_delta": -0.001531249999999984,
+   "recovery": 0.0,
+   "expense": -0.0015312499999999998,
+   "memory_written": "eng_00000001",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 25,
+   "proposed": {
+    "verb": "eat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_edible",
+    "source": "controller"
+   },
+   "energy_delta": -0.001531249999999984,
+   "recovery": 0.0,
+   "expense": -0.0015312499999999998,
+   "memory_written": "eng_00000002",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 26,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 27,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 28,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 29,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 30,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 31,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 32,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 33,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 34,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 35,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 36,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 37,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 38,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 39,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 40,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 41,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 42,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 43,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 44,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 45,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 46,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 47,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 48,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 49,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 50,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 51,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 52,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 53,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 54,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 55,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 56,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 1
+    }
+   }
+  },
+  {
+   "tick": 57,
+   "proposed": {
+    "verb": "look",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 2
+    }
+   }
+  },
+  {
+   "tick": 58,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 3
+    }
+   }
+  },
+  {
+   "tick": 59,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 4
+    }
+   }
+  },
+  {
+   "tick": 60,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 5
+    }
+   }
+  },
+  {
+   "tick": 61,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 6
+    }
+   }
+  },
+  {
+   "tick": 62,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 7
+    }
+   }
+  },
+  {
+   "tick": 63,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 8
+    }
+   }
+  },
+  {
+   "tick": 64,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 9
+    }
+   }
+  },
+  {
+   "tick": 65,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 10
+    }
+   }
+  },
+  {
+   "tick": 66,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 11
+    }
+   }
+  },
+  {
+   "tick": 67,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 12
+    }
+   }
+  },
+  {
+   "tick": 68,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 13
+    }
+   }
+  },
+  {
+   "tick": 69,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 14
+    }
+   }
+  },
+  {
+   "tick": 70,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 15
+    }
+   }
+  },
+  {
+   "tick": 71,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 16
+    }
+   }
+  },
+  {
+   "tick": 72,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_6"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 17
+    }
+   }
+  },
+  {
+   "tick": 73,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 18
+    }
+   }
+  },
+  {
+   "tick": 74,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 19
+    }
+   }
+  },
+  {
+   "tick": 75,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 20
+    }
+   }
+  },
+  {
+   "tick": 76,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 21
+    }
+   }
+  },
+  {
+   "tick": 77,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 22
+    }
+   }
+  },
+  {
+   "tick": 78,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 23
+    }
+   }
+  },
+  {
+   "tick": 79,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 24
+    }
+   }
+  },
+  {
+   "tick": 80,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 25
+    }
+   }
+  },
+  {
+   "tick": 81,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 82,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 83,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "red_berry_9"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 84,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_9"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 85,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "red_berry_9"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 86,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_9"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 87,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "red_berry_9"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 88,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 89,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000016,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 90,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 91,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 92,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 93,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 94,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 95,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 96,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 97,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 98,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 99,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 100,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 101,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 102,
+   "proposed": {
+    "verb": "look",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "look",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.0012812500000000115,
+   "recovery": 0.0,
+   "expense": -0.0012812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 103,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 104,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 105,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "retreat",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 106,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 107,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 108,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 109,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 110,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "green_herb"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281249999999988,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 111,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 112,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 1
+    }
+   }
+  },
+  {
+   "tick": 113,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 2
+    }
+   }
+  },
+  {
+   "tick": 114,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 3
+    }
+   }
+  },
+  {
+   "tick": 115,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 4
+    }
+   }
+  },
+  {
+   "tick": 116,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 5
+    }
+   }
+  },
+  {
+   "tick": 117,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 6
+    }
+   }
+  },
+  {
+   "tick": 118,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 7
+    }
+   }
+  },
+  {
+   "tick": 119,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 8
+    }
+   }
+  },
+  {
+   "tick": 120,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 9
+    }
+   }
+  },
+  {
+   "tick": 121,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 10
+    }
+   }
+  },
+  {
+   "tick": 122,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 11
+    }
+   }
+  },
+  {
+   "tick": 123,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 12
+    }
+   }
+  },
+  {
+   "tick": 124,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 13
+    }
+   }
+  },
+  {
+   "tick": 125,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 14
+    }
+   }
+  },
+  {
+   "tick": 126,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 15
+    }
+   }
+  },
+  {
+   "tick": 127,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 16
+    }
+   }
+  },
+  {
+   "tick": 128,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 17
+    }
+   }
+  },
+  {
+   "tick": 129,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 18
+    }
+   }
+  },
+  {
+   "tick": 130,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 19
+    }
+   }
+  },
+  {
+   "tick": 131,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 20
+    }
+   }
+  },
+  {
+   "tick": 132,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 21
+    }
+   }
+  },
+  {
+   "tick": 133,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 22
+    }
+   }
+  },
+  {
+   "tick": 134,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 23
+    }
+   }
+  },
+  {
+   "tick": 135,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 24
+    }
+   }
+  },
+  {
+   "tick": 136,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_rest",
+    "source": "physiology"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": true,
+     "ticks": 25
+    }
+   }
+  },
+  {
+   "tick": 137,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 138,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_movable",
+    "source": "controller"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": "eng_00000003",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 139,
+   "proposed": {
+    "verb": "eat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_edible",
+    "source": "controller"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": "eng_00000004",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 140,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_movable",
+    "source": "controller"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": "eng_00000005",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 141,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_movable",
+    "source": "controller"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": "eng_00000006",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 142,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_movable",
+    "source": "controller"
+   },
+   "energy_delta": -0.0017812499999999981,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": "eng_00000007",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 143,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 144,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 145,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 146,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 147,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 148,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 149,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.006281250000000002,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 150,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.00628125,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 151,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.00628125,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 152,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.00628125,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 153,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "approach",
+    "status": "success",
+    "source": "controller"
+   },
+   "energy_delta": -0.00018749999999942944,
+   "recovery": 0.0,
+   "expense": -0.00628125,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 154,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000002,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 1
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 155,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000002,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 2
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 156,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000002,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 3
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 157,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000002,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 4
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 158,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000002,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 5
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 159,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000002,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 6
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 160,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999993,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 7
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 161,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 8
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 162,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 9
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 163,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 10
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 164,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 11
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 165,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 12
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 166,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "yellow_rock_2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 13
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 167,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 14
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 168,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 15
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 169,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 16
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 170,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 17
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 171,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 18
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 172,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 19
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 173,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 20
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 174,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 21
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 175,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 22
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 176,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 23
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 177,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 24
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 178,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 25
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 179,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.001218750000000001,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 26
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 180,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 27
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 181,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 28
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 182,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 29
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 183,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 30
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 184,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 31
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 185,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 32
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 186,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 33
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 187,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 34
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 188,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 35
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 189,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 36
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 190,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 37
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 191,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 38
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 192,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 39
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 193,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 40
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 194,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 41
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 195,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 42
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 196,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 43
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 197,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 44
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 198,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 45
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 199,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 46
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 200,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 47
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 201,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 48
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 202,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 49
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 203,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 50
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 204,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 51
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 205,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999976,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 52
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 206,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 53
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 207,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 54
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 208,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 55
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 209,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 56
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 210,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 57
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 211,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 58
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 212,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 59
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 213,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 60
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 214,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 61
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 215,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 62
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 216,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 63
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 217,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 64
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 218,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 65
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 219,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 66
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 220,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 67
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 221,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 68
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 222,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 69
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 223,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 70
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 224,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 71
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 225,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 72
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 226,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 73
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 227,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 74
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 228,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 75
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 229,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 76
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 230,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 77
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 231,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 78
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 232,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 79
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 233,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 80
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 234,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 81
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 235,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 82
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 236,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 83
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 237,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 84
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 238,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 85
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 239,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "blue_star"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 86
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 240,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 87
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 241,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 88
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 242,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 89
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 243,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 90
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 244,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 91
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 245,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 92
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 246,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 93
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 247,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 94
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 248,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 95
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 249,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 96
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 250,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 97
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 251,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 98
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 252,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 99
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 253,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 100
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 254,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 101
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 255,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000046,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 102
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 256,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 103
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 257,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 104
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 258,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 105
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 259,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 106
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 260,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 107
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 261,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 108
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 262,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 109
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 263,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 110
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 264,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 111
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 265,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 112
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 266,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 113
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 267,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 114
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 268,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 115
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 269,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 116
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 270,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 117
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 271,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 118
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 272,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 119
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 273,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 120
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 274,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 121
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 275,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 122
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 276,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 123
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 277,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 124
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 278,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 125
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 279,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 126
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 280,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 127
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 281,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 128
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 282,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 129
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 283,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 130
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 284,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 131
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 285,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 132
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 286,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 133
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 287,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 134
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 288,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 135
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 289,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 136
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 290,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 137
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 291,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 138
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 292,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 139
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 293,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 140
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 294,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 141
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 295,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 142
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 296,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 143
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 297,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 144
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 298,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 145
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 299,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 146
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 300,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 147
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 301,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 148
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 302,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 149
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 303,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 150
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 304,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 151
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 305,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 152
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 306,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 153
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 307,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 154
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 308,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 155
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 309,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 156
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 310,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 157
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 311,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 158
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 312,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 159
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 313,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 160
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 314,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 161
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 315,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 162
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 316,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 163
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 317,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 164
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 318,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 165
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 319,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 166
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 320,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 167
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 321,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 168
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 322,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 169
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 323,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 170
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 324,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 171
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 325,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "red_berry_10"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 172
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 326,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 173
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 327,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 174
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 328,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 175
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 329,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 176
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 330,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 177
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 331,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 178
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 332,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 179
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 333,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 180
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 334,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 181
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 335,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 182
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 336,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 183
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 337,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 184
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 338,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 185
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 339,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 186
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 340,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 187
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 341,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 188
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 342,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 189
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 343,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 190
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 344,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 191
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 345,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 192
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 346,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 193
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 347,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 194
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 348,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 195
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 349,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 196
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 350,
+   "proposed": {
+    "verb": "retreat",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 197
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 351,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 198
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 352,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 199
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 353,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 200
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 354,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 201
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 355,
+   "proposed": {
+    "verb": "approach",
+    "target_id": "mochi-1"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 202
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 356,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 203
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 357,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 204
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 358,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187499999999907,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 205
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 359,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "physiological_exhaustion",
+    "source": "physiology"
+   },
+   "energy_delta": 0.0012187500000000184,
+   "recovery": 0.003,
+   "expense": -0.0017812499999999998,
+   "memory_written": null,
+   "gates": {
+    "exhaustion": {
+     "active": true,
+     "ticks": 206
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  },
+  {
+   "tick": 360,
+   "proposed": {
+    "verb": "push",
+    "target_id": "mochi-2"
+   },
+   "executed": {
+    "verb": "wait",
+    "status": "rejected_not_movable",
+    "source": "controller"
+   },
+   "energy_delta": -0.001781250000000012,
+   "recovery": 0.0,
+   "expense": -0.0017812499999999998,
+   "memory_written": "eng_00000008",
+   "gates": {
+    "exhaustion": {
+     "active": false,
+     "ticks": 0
+    },
+    "fatigue_rest": {
+     "active": false,
+     "ticks": 0
+    }
+   }
+  }
+ ]
+}
