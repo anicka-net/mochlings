@@ -17,6 +17,8 @@ var _lbl_motor: Label = null
 var _lbl_memories: Label = null
 var _lbl_ecology: Label = null
 var _lbl_profile: Label = null
+var _lbl_warning: Label = null
+var _is_exhausted_state: bool = false
 
 var _cached_actor_id: String = ""
 var _actor_name: String = ""
@@ -84,6 +86,16 @@ func _init() -> void:
 	_lbl_motor.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(_lbl_motor)
 
+	# Body-gate warning: explains low energy and nonlethal exhaustion. Text comes
+	# from the authoritative care view; the card never infers a reason itself.
+	_lbl_warning = Label.new()
+	_lbl_warning.name = "LblWarning"
+	_lbl_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_warning.add_theme_color_override("font_color", Color(0.93, 0.76, 0.42))
+	_lbl_warning.add_theme_font_size_override("font_size", 11)
+	_lbl_warning.visible = false
+	vbox.add_child(_lbl_warning)
+
 	_lbl_memories = Label.new()
 	_lbl_memories.name = "LblMemories"
 	_lbl_memories.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
@@ -133,6 +145,9 @@ func clear_card() -> void:
 	_lbl_ecology.text = ""
 	_lbl_profile.visible = false
 	_lbl_profile.text = ""
+	_lbl_warning.visible = false
+	_lbl_warning.text = ""
+	_is_exhausted_state = false
 
 
 func update_care_card(projected_state: Dictionary) -> void:
@@ -185,25 +200,45 @@ func update_care_card(projected_state: Dictionary) -> void:
 
 	var is_sleeping: bool = bool(m_state.get("is_sleeping", false))
 	var is_resting: bool = bool(m_state.get("is_resting", false))
+	var is_exhausted: bool = bool(m_state.get("is_exhausted", false))
+	var exhausted_ticks: int = int(m_state.get("exhausted_ticks", 0))
+	# Authoritative release transition from the backend decision history. A merely
+	# low energy number (or a legacy profile with no gate) is NOT recovery.
+	var released: bool = bool(m_state.get("recovered_from_exhaustion", false))
 	var motor_mode: String = str(m_state.get("motor_mode", "idle"))
 	var rest_ticks: int = int(m_state.get("rest_ticks", 0))
+	_is_exhausted_state = is_exhausted
 
 	var family = projected_state.get("family", {})
 	var pending = family.get("pending_birth", null) if family is Dictionary else null
 	var nesting: bool = pending is Dictionary and bool(pending.get("ceremony", false)) and actor_id in pending.get("parent_ids", [])
 	# Current ceremony state is separate from the last executed action receipt.
+	# Precedence mirrors the runtime body gates: ceremony, then nonlethal energy
+	# exhaustion, then the fatigue-rest reflex, then ordinary motor state. Each
+	# label is distinct so hungry/tired/sleeping/exhausted/recovering never blur.
 	if nesting:
 		_lbl_motor.text = "State: nesting ceremony" + (" · sleeping" if is_sleeping else "")
+	elif is_exhausted:
+		var exh_txt := "exhausted \u2014 body stopped, recovering"
+		if exhausted_ticks > 0:
+			exh_txt += " [%d tick%s]" % [exhausted_ticks, "" if exhausted_ticks == 1 else "s"]
+		_lbl_motor.text = "State: %s" % exh_txt
 	elif is_resting:
 		var rest_txt := "resting (body reflex)"
 		if rest_ticks > 0:
-			rest_txt += " [%d ticks, min 25]" % rest_ticks
+			rest_txt += " [%d tick%s, min 25]" % [rest_ticks, "" if rest_ticks == 1 else "s"]
 		if is_sleeping:
 			_lbl_motor.text = "State: sleeping · %s" % rest_txt
 		else:
 			_lbl_motor.text = "State: %s (%s)" % [rest_txt, motor_mode]
 	elif is_sleeping:
 		_lbl_motor.text = "State: sleeping (%s)" % motor_mode
+	elif released:
+		var rec_pct := 0.0
+		if raw_energy is float or raw_energy is int:
+			rec_pct = float(raw_energy) * 100.0
+		_lbl_motor.text = "State: recovering from exhaustion (%.0f%%) (%s)" % [
+			rec_pct, motor_mode]
 	else:
 		_lbl_motor.text = "State: %s" % motor_mode
 
@@ -215,8 +250,9 @@ func update_care_card(projected_state: Dictionary) -> void:
 	# Optional top-level ecology regrowth countdown
 	_update_ecology(projected_state.get("ecology", null))
 
-	# Optional care profile
+	# Optional care profile and body-gate warning
 	_update_profile(projected_state.get("care", null))
+	_update_care_warning(projected_state.get("care", null), actor_id)
 
 
 func _update_profile(care_val) -> void:
@@ -232,7 +268,10 @@ func _update_profile(care_val) -> void:
 		return
 
 	var prof_name: String = str(prof.get("name", ""))
-	if prof_name == "cozy-v1":
+	if prof_name == "cozy-v2":
+		_lbl_profile.text = "Care pace: relaxed \u00b7 nonlethal exhaustion"
+		_lbl_profile.visible = true
+	elif prof_name == "cozy-v1":
 		_lbl_profile.text = "Care pace: relaxed"
 		_lbl_profile.visible = true
 	elif prof_name == "legacy":
@@ -244,6 +283,31 @@ func _update_profile(care_val) -> void:
 	else:
 		_lbl_profile.visible = false
 		_lbl_profile.text = ""
+
+
+func _update_care_warning(care_val, actor_id: String) -> void:
+	if not (care_val is Dictionary):
+		_lbl_warning.visible = false
+		_lbl_warning.text = ""
+		return
+	var rows = care_val.get("actors", [])
+	if not (rows is Array):
+		_lbl_warning.visible = false
+		_lbl_warning.text = ""
+		return
+	var row: Dictionary = {}
+	for entry in rows:
+		if entry is Dictionary and str(entry.get("mochling_id", "")) == actor_id:
+			row = entry
+			break
+	# Legacy single-creature snapshots use the "primary" placeholder id, while
+	# the care view always names actors explicitly; fall back to the first row.
+	if row.is_empty() and actor_id == "primary" and not rows.is_empty() \
+			and rows[0] is Dictionary:
+		row = rows[0]
+	var warn := str(row.get("warning", "")).strip_edges()
+	_lbl_warning.text = warn
+	_lbl_warning.visible = not warn.is_empty()
 
 
 func _update_ecology(eco_val) -> void:
@@ -295,6 +359,18 @@ func get_hunger_text() -> String:
 
 func get_fatigue_text() -> String:
 	return _lbl_fatigue.text if _lbl_fatigue else ""
+
+
+func get_warning_text() -> String:
+	return _lbl_warning.text if _lbl_warning else ""
+
+
+func is_warning_visible() -> bool:
+	return _lbl_warning.visible if _lbl_warning else false
+
+
+func is_exhausted_state() -> bool:
+	return _is_exhausted_state
 
 
 func get_motor_text() -> String:

@@ -38,17 +38,20 @@ SLEEP_RECOVERY_NIGHT_BONUS: float = 3.0
 # inputs, and expressed genotype physiology parameters stay untouched.
 CARE_PROFILE_LEGACY: str = "legacy"
 CARE_PROFILE_COZY_V1: str = "cozy-v1"
-CARE_PROFILES: tuple = (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1)
+CARE_PROFILE_COZY_V2: str = "cozy-v2"
+CARE_PROFILES: tuple = (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1, CARE_PROFILE_COZY_V2)
 
 # Per-profile multiplier on energy EXPENSES and basal hunger increase only
 # (PhysiologyEngine.step expense_scale). Nutrition benefits, fatigue and
-# curiosity dynamics stay unscaled.
+# curiosity dynamics stay unscaled. cozy-v2 deliberately keeps cozy-v1's
+# economics unchanged so the profile difference is ONLY the exhaustion gate.
 CARE_EXPENSE_SCALES: dict = {
     CARE_PROFILE_LEGACY: 1.0,
     CARE_PROFILE_COZY_V1: 0.25,
+    CARE_PROFILE_COZY_V2: 0.25,
 }
 
-# --- Deterministic fatigue rest reflex (cozy-v1 only) ----------------------
+# --- Deterministic fatigue rest reflex (cozy-v1, cozy-v2) ------------------
 # A body-gated rest episode: enters at fatigue >= REST_ENTER_FATIGUE, holds at
 # least REST_MINIMUM_TICKS cognitive ticks AND until fatigue <=
 # REST_EXIT_FATIGUE, then normal validation resumes. The reflex is explicit
@@ -56,6 +59,49 @@ CARE_EXPENSE_SCALES: dict = {
 REST_ENTER_FATIGUE: float = 0.90
 REST_EXIT_FATIGUE: float = 0.25
 REST_MINIMUM_TICKS: int = 25
+
+# --- Nonlethal energy exhaustion + passive recovery (cozy-v2 only) ---------
+# Authored world physiology, never a neural input or a learned policy. Mochlings
+# do not die: at zero energy the body stops acting and recovers slowly on its
+# own, keeping identity, memories, context and lineage. This gate is a body
+# CAPACITY limit, not a preference, reward, sleep or penalty.
+#
+# Timing rule (deterministic, one boundary): the gate is evaluated per actor on
+# the PRE-ACTION body at the start of cognition, exactly like the fatigue
+# reflex. A body whose physiology brought energy to 0.0 during tick N therefore
+# executes its tick N+1 decision as a physiological WAIT. The decision that
+# actually spent the last energy still executed normally.
+EXHAUSTION_ENTER_ENERGY: float = 0.0
+# Release needs both the energy exit threshold and the minimum episode length,
+# so the creature cannot chatter between exhausted and active every decision.
+EXHAUSTION_EXIT_ENERGY: float = 0.25
+EXHAUSTION_MINIMUM_TICKS: int = 25
+# Gross authored recovery per exhausted decision, BEFORE the ordinary basal
+# metabolism and WAIT costs. Under cozy-v2 a WAIT tick costs 0.00175 energy
+# outside the nest (base 0.005 + wait 0.002, scaled by 0.25) and 0.0015 inside it
+# (wait cost halves in the nest). The net gain is therefore +0.00125/tick outside
+# the nest (0.25 energy needs 200 decisions = 80 simulated seconds) and
+# +0.0015/tick inside it (167 decisions = 67 s). Slow enough that hand-feeding
+# stays clearly better, finite so nobody is trapped.
+EXHAUSTION_RECOVERY_ENERGY: float = 0.0030
+# Player-visible early warning threshold, shown before the body shuts down.
+EXHAUSTION_WARNING_ENERGY: float = 0.15
+# A hand-feed restores energy in one visible jump, far above the passive
+# recovery curve. Reaching this level releases the body immediately, without
+# waiting out the minimum episode length: the player's rescue must actually feel
+# like a rescue. Below it (a small morsel, or natural recovery) the ordinary
+# hysteresis floor still applies.
+EXHAUSTION_RESCUE_ENERGY: float = 0.40
+
+
+def profile_has_fatigue_rest(care_profile: str) -> bool:
+    """True when the named profile enables the body fatigue-rest reflex."""
+    return care_profile in (CARE_PROFILE_COZY_V1, CARE_PROFILE_COZY_V2)
+
+
+def profile_has_energy_exhaustion(care_profile: str) -> bool:
+    """True when the named profile enables nonlethal energy exhaustion."""
+    return care_profile == CARE_PROFILE_COZY_V2
 
 
 def day_phase(sim_time: float, day_length: float = DAY_LENGTH_SECONDS) -> float:

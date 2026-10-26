@@ -110,6 +110,15 @@ def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
     # controller inference runs on this snapshot; without a row (startup or
     # cleared history) the additive fields keep their non-data defaults.
     last_row = cognition.decision_history[-1] if cognition.decision_history else None
+    # Release is a real transition, not a low number. The gate releases the body
+    # BEFORE execution, so the release decision itself runs as an ordinary action:
+    # the evidence is one frame wide -- this frame is not gated and the decision
+    # immediately before it was executed by the exhaustion gate.
+    prior_row = cognition.decision_history[-2] if len(cognition.decision_history) > 1 else None
+    recovered_from_exhaustion = bool(
+        prior_row is not None
+        and not getattr(creature, 'is_exhausted', False)
+        and prior_row.get('action_status') == ActionStatus.PHYSIOLOGICAL_EXHAUSTION.value)
     return MochlingStateView(
         position={"x": round(creature.position.x, 3), "y": round(creature.position.y, 3)},
         heading=round(creature.heading, 3),
@@ -144,6 +153,9 @@ def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
         is_sleeping=creature.is_sleeping,
         is_resting=creature.is_resting,
         rest_ticks=creature.rest_ticks,
+        is_exhausted=creature.is_exhausted,
+        exhausted_ticks=creature.exhausted_ticks,
+        recovered_from_exhaustion=recovered_from_exhaustion,
         execution_source=last_row.get("execution_source", "controller") if last_row else "controller",
         executed_action=copy.deepcopy(last_row.get("executed_action")) if last_row else None,
     )
