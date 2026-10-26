@@ -3,15 +3,76 @@ WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by 
      at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
 OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.2, 256 bits)
 
-before any click: camera_mode=follow scroll=(0,418) target=(0,418) focus=none
-after RIGHT (no click yet): camera_mode=manual scroll=(39,418) target=(40,418) focus=none
-after clicking Pause: camera_mode=manual scroll=(39,418) target=(40,418) focus=BtnPlayPause
-after RIGHT (Pause clicked): camera_mode=manual scroll=(79,418) target=(80,418) focus=BtnPlayPause
-after clicking Step: camera_mode=manual scroll=(79,418) target=(80,418) focus=BtnStep
-after RIGHT (Step clicked): camera_mode=manual scroll=(119,418) target=(120,418) focus=BtnStep
-after RIGHT with focus released: camera_mode=manual scroll=(159,418) target=(160,418) focus=none
-after clicking 4x: camera_mode=manual scroll=(159,418) target=(160,418) focus=BtnSpeed4
-after Z with button focused: camera_mode=follow scroll=(167,418) target=(167,418) focus=BtnSpeed4
-after second Z: camera_mode=overview scroll=(0,0) target=(0,0) focus=BtnSpeed4
-after Z with focus released: camera_mode=follow scroll=(167,418) target=(167,418) focus=none
-after middle drag: camera_mode=manual scroll=(0,418) target=(0,418) focus=none
+[pair] after 13 steps: 'Mochlings ready to pair' disabled=false
+[shot] 10_pair_ready  Paused with 'Mochlings ready to pair' (tick=23)
+[pair] clicked: 'Birth pending...'
+[shot] 11_paired  Nesting ceremony after Pair (tick=23)
+[birth] child appeared after 21 further steps
+=== birth (tick=44 sim=17.6) ===
+  card: actor='Rezishae [mochi-1]' E=83.9% H=15.7% F=3.0% state='State: walking' mem=Memories: 3
+  feed: disabled=true reason='Move hand within 1.5m of the selected Mochling' last='' err=''
+  statusbar: Tick: 44 (17.6s) | Model: mvp-0.11 (03b754aa) | Action: APPROACH -> green_herb
+  pointer: Local: (8.00, 6.00)m | Backend: (18.00, 7.00)m | Seq: sent=0 ack=36 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [success] src=controller E=0.84 H=0.16 F=0.03 pos=(5.38,12.20) motor=walking mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.78 H=0.24 F=0.03 pos=(5.42,12.20) motor=walking mem=3
+  Zaemuzu(mochi-3) push->nest [rejected_not_movable] src=controller E=0.55 H=0.75 F=0.00 pos=(3.50,12.20) motor=stopped mem=1
+[shot] 12_birth  Newborn in the nest (tick=44)
+=== child selected (tick=44 sim=17.6) ===
+  card: actor='Zaemuzu [mochi-3]' E=54.8% H=75.2% F=0.0% state='State: stopped' mem=Memories: 1
+  feed: disabled=true reason='Move hand within 1.5m of the selected Mochling' last='' err=''
+  statusbar: Tick: 44 (17.6s) | Model: mvp-0.11 (03b754aa) | Action: PUSH -> nest
+  pointer: Local: (8.00, 6.00)m | Backend: (18.00, 7.00)m | Seq: sent=0 ack=36 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [success] src=controller E=0.84 H=0.16 F=0.03 pos=(5.38,12.20) motor=walking mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.78 H=0.24 F=0.03 pos=(5.42,12.20) motor=walking mem=3
+  Zaemuzu(mochi-3) push->nest [rejected_not_movable] src=controller E=0.55 H=0.75 F=0.00 pos=(3.50,12.20) motor=stopped mem=1
+[shot] 13_child_selected  Child selected while paused (tick=44)
+[drag] nearest red circle red_berry_4 at { "x": 3.0, "y": 12.2 }, 0.50m away
+=== after drag (tick=44 sim=17.6) ===
+  card: actor='Zaemuzu [mochi-3]' E=54.8% H=75.2% F=0.0% state='State: stopped' mem=Memories: 1
+  feed: disabled=false reason='Nearby: red circle' last='' err=''
+  statusbar: Tick: 44 (17.6s) | Model: mvp-0.11 (03b754aa) | Action: PUSH -> nest
+  pointer: Local: (3.95, 12.20)m | Backend: (3.95, 12.20)m | Seq: sent=47 ack=47 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [success] src=controller E=0.84 H=0.16 F=0.03 pos=(5.38,12.20) motor=walking mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.78 H=0.24 F=0.03 pos=(5.42,12.20) motor=walking mem=3
+  Zaemuzu(mochi-3) push->nest [rejected_not_movable] src=controller E=0.55 H=0.75 F=0.00 pos=(3.50,12.20) motor=stopped mem=1
+[shot] 14_after_drag  Berry dragged next to the child (tick=44)
+=== hand beside child (tick=44 sim=17.6) ===
+  card: actor='Zaemuzu [mochi-3]' E=54.8% H=75.2% F=0.0% state='State: stopped' mem=Memories: 1
+  feed: disabled=false reason='Nearby: red circle' last='' err=''
+  statusbar: Tick: 44 (17.6s) | Model: mvp-0.11 (03b754aa) | Action: PUSH -> nest
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=48 ack=48 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [success] src=controller E=0.84 H=0.16 F=0.03 pos=(5.38,12.20) motor=walking mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.78 H=0.24 F=0.03 pos=(5.42,12.20) motor=walking mem=3
+  Zaemuzu(mochi-3) push->nest [rejected_not_movable] src=controller E=0.55 H=0.75 F=0.00 pos=(3.50,12.20) motor=stopped mem=1
+=== after F6 (tick=44 sim=17.6) ===
+  card: actor='Zaemuzu [mochi-3]' E=99.8% H=7.7% F=0.0% state='State: stopped' mem=Memories: 1
+  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 17.6s' err=''
+  statusbar: Tick: 44 (17.6s) | Model: mvp-0.11 (03b754aa) | Action: PUSH -> nest
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=48 ack=49 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [success] src=controller E=0.84 H=0.16 F=0.03 pos=(5.38,12.20) motor=walking mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.78 H=0.24 F=0.03 pos=(5.42,12.20) motor=walking mem=3
+  Zaemuzu(mochi-3) push->nest [rejected_not_movable] src=controller E=1.00 H=0.08 F=0.00 pos=(3.50,12.20) motor=stopped mem=1
+[shot] 15_after_feed  Hand-feed result on the care panel (tick=44)
+[archive] care card buttons: ["@Button@11:Rename"]
+[archive] collection buttons: ["@Button@36:Archive selected", "@Button@37:Collection (0)", "@Button@44:Cancel", "@Button@42:Archive safely", "@Button@51:Close", "@Button@62:OK"]
+=== after archive attempt (tick=44 sim=17.6) ===
+  card: actor='Zaemuzu [mochi-3]' E=99.8% H=7.7% F=0.0% state='State: stopped' mem=Memories: 1
+  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 17.6s' err=''
+  statusbar: Tick: 44 (17.6s) | Model: mvp-0.11 (03b754aa) | Action: PUSH -> nest
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=48 ack=49 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+  Rezishae(mochi-1) approach->green_herb [success] src=controller E=0.84 H=0.16 F=0.03 pos=(5.38,12.20) motor=walking mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.78 H=0.24 F=0.03 pos=(5.42,12.20) motor=walking mem=3
+  Zaemuzu(mochi-3) push->nest [rejected_not_movable] src=controller E=1.00 H=0.08 F=0.00 pos=(3.50,12.20) motor=stopped mem=1
+[shot] 16_after_archive  After archive attempt (tick=44)
+[camera] after two right pans: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=48 ack=49 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+[shot] 17_panned  Camera panned right by the player (tick=44)
+[camera] after Z: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=48 ack=49 | Drag: none | Cam: follow (scroll: 45, 418) [F4 toggle]
+[F1] visible=true
+[shot] 18_science  Science overlay F1 (tick=44)
+[F2] visible=true
+[shot] 19_memories  Memory viewer F2 (tick=44)
+[F3] visible=true
+[shot] 20_learning  Learning plane F3 (tick=44)
+[save] exists=false
+[shot] 21_saved  After Ctrl+S (tick=44)
+

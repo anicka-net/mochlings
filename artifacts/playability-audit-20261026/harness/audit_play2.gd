@@ -11,6 +11,8 @@ var terr: Control
 var ui: Node
 var out_dir: String = ""
 var state: Dictionary = {}
+# A later quit() must never downgrade a failure that was already recorded.
+var _failed := false
 
 func _init() -> void:
 	out_dir = OS.get_environment("MOCHI_HARNESS_OUT")
@@ -27,6 +29,7 @@ func _init() -> void:
 
 func _fail(reason: String) -> void:
 	print("[AUDIT FAIL] " + reason)
+	_failed = true
 	quit(1)
 
 func _wait(seconds: float) -> void:
@@ -327,4 +330,4 @@ func _run() -> void:
 	print("[save] ack ok: saved_path=%s resolved=%s status=%s" % [saved_path, resolved, str(save_ack.get("status", ""))])
 	await _capture("21_saved", "After Ctrl+S")
 
-	quit(0)
+	quit(1 if _failed else 0)

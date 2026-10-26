@@ -236,7 +236,10 @@ earlier in the session) and reports:
 
 The before-fix session of the same script (`evidence/interaction-session.txt`)
 printed `Cam: follow (scroll: 45, 418)` unchanged after the same two arrow presses,
-with no error and no feedback — the player-facing failure.
+with no error and no feedback — the player-facing failure. (This transcript was
+restored from the original run after review pointed out that the file previously
+committed under that name was an after-fix focus probe; that probe is now
+`evidence/focus-probe-after-fix.txt`.)
 
 That same session also verified, after the review fixes, the adjacent behaviours
 it had only claimed before:
@@ -354,3 +357,16 @@ verified against the code and fixed; none was dismissed.
 Two of these (2 and 4) were cases of the report claiming more than the harness had
 actually exercised. The claims were not defended; the harness was made to do what
 the report said it did, and the report now quotes the real output.
+
+## 10. Second review pass and what it changed
+
+A second Copilot review marked all five previous findings resolved and raised two
+things that had been missed in code that had not changed.
+
+| # | finding | resolution |
+| --- | --- | --- |
+| 1 | `_capture()` calls `_fail()`, which requests `quit(1)`, but the run continues and its final `quit(0)` could replace the failure exit code, so a missing screenshot could still be reported as success | The probes now carry a `_failed` flag; `_fail()` sets it, and every normal end of run uses `quit(1 if _failed else 0)`. Verified by pointing `MOCHI_AUDIT_OUT` at a shots directory that cannot be written: the run prints `[AUDIT FAIL] save failed ...` and exits 1. Instrumented control on the previous code shows why this was defensive rather than a reproduced bug: after `quit(1)` the awaited run never reaches the final `quit(0)` in Godot 4.6.2, so the old code already exited 1. The flag removes the reliance on that ordering rather than depending on it. |
+| 2 | The report quoted `Cam: follow (scroll: 45, 418)` from `evidence/interaction-session.txt`, but the file committed under that name was an after-fix focus probe showing successful post-click panning, so the full-session before/after comparison was unsupported | Real, and my mistake. The original pre-fix transcript was still on disk from the pre-fix run and has been restored as `evidence/interaction-session.txt`; it contains the quoted unchanged camera line, plus `[save] exists=false` and the archive search that only found `@Button@11:Rename` in the care card — the two harness defects the first review caught, visible in the same pre-fix run. The mislabeled file is now `evidence/focus-probe-after-fix.txt`, and the report says so. |
+
+Both changes are in the harness and the report only; no product code moved in this
+pass. The client fix and its regression test are unchanged from `e31e6b4`.
