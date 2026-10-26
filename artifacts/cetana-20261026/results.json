@@ -1,0 +1,6848 @@
+{
+ "aggregate": {
+  "actor_streams": 30,
+  "failure_decision_total": 295,
+  "m2_difference": {
+   "max": 0.788135593220339,
+   "median": 0.3714285714285715,
+   "min": -0.33957219251336895,
+   "n": 30
+  },
+  "m3_determined_streams": 0,
+  "m3_identity_strata_with_both_outcomes": {
+   "max": 2,
+   "median": 0,
+   "min": 0,
+   "n": 30
+  },
+  "persistence_ratio": {
+   "max": 3.746258018531717,
+   "median": 1.4892418032786883,
+   "min": 0.8106260575296108,
+   "n": 30
+  },
+  "state_dependent_streams": 27
+ },
+ "category_counts": {
+  "A": 1,
+  "B": 29
+ },
+ "confirmatory_seeds": [
+  50,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60
+ ],
+ "headline": {
+  "note": "stable requires the same category in >=7 of the analysed actor streams across the confirmatory seeds",
+  "stable_category": "B"
+ },
+ "pilot_exploratory": {
+  "category_counts": {
+   "B": 6
+  },
+  "seed_categories": {
+   "42": "B",
+   "43": "B"
+  },
+  "seeds": {
+   "42": {
+    "actors": {
+     "mochi-1": {
+      "M1": {
+       "commitments": 122,
+       "distinct_targets": 13,
+       "excluding_exploration_fired": {
+        "decisions_removed": 2,
+        "independent_mean_run": 1.2131423757371524,
+        "mean_run": 2.2222222222222223,
+        "permutation_p": 0.000999000999000999
+       },
+       "independent_mean_run": 1.2071370640713706,
+       "observed_mean_run": 2.1785714285714284,
+       "permutation_null": {
+        "max": 1.3863636363636365,
+        "mean": 1.1955840223914362,
+        "p05": 1.1296296296296295,
+        "p95": 1.2708333333333333,
+        "samples": 2000
+       },
+       "permutation_p": 0.0004997501249375312,
+       "ratio": 1.8047423887587821,
+       "strict_mean_run": 2.1785714285714284
+      },
+      "M2": {
+       "after_failure": {
+        "rate": 1.0,
+        "switches": 5,
+        "trials": 5,
+        "wilson_high": 1.0,
+        "wilson_low": 0.5655085052479191
+       },
+       "after_neutral": {
+        "rate": 0.43103448275862066,
+        "switches": 50,
+        "trials": 116,
+        "wilson_high": 0.5219375763916257,
+        "wilson_low": 0.34455285764797317
+       },
+       "cue_breakdown": {
+        "circle/green": {
+         "failure": 3,
+         "neutral": 29
+        },
+        "circle/red": {
+         "failure": 1,
+         "neutral": 53
+        },
+        "circle/yellow": {
+         "failure": 1,
+         "neutral": 0
+        },
+        "square/yellow": {
+         "failure": 0,
+         "neutral": 11
+        },
+        "triangle/green": {
+         "failure": 0,
+         "neutral": 24
+        }
+       },
+       "difference": {
+        "difference": 0.5689655172413793,
+        "high": 0.6554471423520268,
+        "low": 0.12506661946853237
+       },
+       "distance_delta_after_failure": {
+        "mean_delta": 4.8002,
+        "n": 5
+       },
+       "distance_delta_after_neutral": {
+        "mean_delta": -0.17150862068965517,
+        "n": 116
+       }
+      },
+      "M3": {
+       "determined": false,
+       "identity_strata_with_both_outcomes": 0,
+       "mantel_haenszel_or": null,
+       "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+       "p_value": null,
+       "strata_used": 0,
+       "support_precondition_met": false
+      },
+      "M3b": {
+       "cue_strata_with_both_outcomes": 1,
+       "label": "secondary, partially confounded by identity",
+       "mantel_haenszel_or": 1.0
+      },
+      "M4": {
+       "curiosity": {
+        "cramers_v": 0.3474228353199005,
+        "naive": {
+         "chi2": 44.177161299629034,
+         "cols": 5,
+         "cramers_v": 0.3474228353199005,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.2538730634682659,
+        "tick_blocks": 10
+       },
+       "energy": {
+        "cramers_v": 0.3644217425949246,
+        "naive": {
+         "chi2": 48.605973570187274,
+         "cols": 5,
+         "cramers_v": 0.3644217425949246,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       },
+       "fatigue": {
+        "cramers_v": 0.4073001850105364,
+        "naive": {
+         "chi2": 60.71699929971989,
+         "cols": 5,
+         "cramers_v": 0.4073001850105364,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       },
+       "hunger": {
+        "cramers_v": 0.3619889001343301,
+        "naive": {
+         "chi2": 47.9591627582891,
+         "cols": 5,
+         "cramers_v": 0.3619889001343301,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       }
+      },
+      "M5": {
+       "analysed_after_override_exclusion": 122,
+       "body_gate_overrode": 75,
+       "decisions": 197,
+       "decisions_after_warmup_including_overrides": 197,
+       "executed_equals_proposal": 117,
+       "executed_equals_proposal_rate": 0.5939086294416244,
+       "exploration_fired": 3,
+       "physics_rejected": 5
+      },
+      "category": {
+       "above_chance": true,
+       "base": "B",
+       "flexible": false,
+       "state_dependent": true
+      },
+      "movement": {
+       "path": {
+        "efficiency": 0.10461600426054428,
+        "net": 3.6084922058943123,
+        "path": 34.492735900211095
+       },
+       "reversals": {
+        "rate": 0.3211009174311927,
+        "reversals": 35,
+        "walking": 109
+       },
+       "two_cycles": {
+        "alternations": 9,
+        "opportunities": 119,
+        "rate": 0.07563025210084033
+       }
+      },
+      "n_execution_records": 122,
+      "n_records": 122
+     },
+     "mochi-2": {
+      "M1": {
+       "commitments": 146,
+       "distinct_targets": 12,
+       "excluding_exploration_fired": {
+        "decisions_removed": 8,
+        "independent_mean_run": 1.1812430219575734,
+        "mean_run": 1.9166666666666667,
+        "permutation_p": 0.000999000999000999
+       },
+       "independent_mean_run": 1.1735300594582692,
+       "observed_mean_run": 1.896103896103896,
+       "permutation_null": {
+        "max": 1.3035714285714286,
+        "mean": 1.1655199877890192,
+        "p05": 1.106060606060606,
+        "p95": 1.226890756302521,
+        "samples": 2000
+       },
+       "permutation_p": 0.0004997501249375312,
+       "ratio": 1.61572673901441,
+       "strict_mean_run": 1.896103896103896
+      },
+      "M2": {
+       "after_failure": {
+        "rate": 0.8,
+        "switches": 12,
+        "trials": 15,
+        "wilson_high": 0.9295257935638959,
+        "wilson_low": 0.5481406466534955
+       },
+       "after_neutral": {
+        "rate": 0.49230769230769234,
+        "switches": 64,
+        "trials": 130,
+        "wilson_high": 0.5772279312839617,
+        "wilson_low": 0.40782903157362527
+       },
+       "cue_breakdown": {
+        "circle/blue": {
+         "failure": 6,
+         "neutral": 11
+        },
+        "circle/green": {
+         "failure": 8,
+         "neutral": 8
+        },
+        "circle/red": {
+         "failure": 0,
+         "neutral": 73
+        },
+        "circle/yellow": {
+         "failure": 1,
+         "neutral": 1
+        },
+        "square/yellow": {
+         "failure": 0,
+         "neutral": 21
+        },
+        "star/blue": {
+         "failure": 0,
+         "neutral": 1
+        },
+        "triangle/green": {
+         "failure": 0,
+         "neutral": 16
+        }
+       },
+       "difference": {
+        "difference": 0.3076923076923077,
+        "high": 0.46233245551226604,
+        "low": 0.04190182468754294
+       },
+       "distance_delta_after_failure": {
+        "mean_delta": 0.6958666666666666,
+        "n": 15
+       },
+       "distance_delta_after_neutral": {
+        "mean_delta": -0.10220769230769232,
+        "n": 130
+       }
+      },
+      "M3": {
+       "determined": false,
+       "identity_strata_with_both_outcomes": 0,
+       "mantel_haenszel_or": null,
+       "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+       "p_value": null,
+       "strata_used": 0,
+       "support_precondition_met": false
+      },
+      "M3b": {
+       "cue_strata_with_both_outcomes": 0,
+       "label": "secondary, partially confounded by identity",
+       "mantel_haenszel_or": null
+      },
+      "M4": {
+       "curiosity": {
+        "cramers_v": 0.33545729595427887,
+        "naive": {
+         "chi2": 32.85922644341534,
+         "cols": 7,
+         "cramers_v": 0.33545729595427887,
+         "n": 146,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 3
+        },
+        "tick_block_stratified_p": 0.7086456771614192,
+        "tick_blocks": 10
+       },
+       "energy": {
+        "cramers_v": 0.44234512776094653,
+        "naive": {
+         "chi2": 85.70311487958548,
+         "cols": 7,
+         "cramers_v": 0.44234512776094653,
+         "n": 146,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       },
+       "fatigue": {
+        "cramers_v": 0.3298159683332205,
+        "naive": {
+         "chi2": 47.6450149598,
+         "cols": 7,
+         "cramers_v": 0.3298159683332205,
+         "n": 146,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.22688655672163918,
+        "tick_blocks": 10
+       },
+       "hunger": {
+        "cramers_v": 0.2960368231770332,
+        "naive": {
+         "chi2": 38.38535669641652,
+         "cols": 7,
+         "cramers_v": 0.2960368231770332,
+         "n": 146,
+         "p_value": 0.001999000499750125,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.00849575212393803,
+        "tick_blocks": 10
+       }
+      },
+      "M5": {
+       "analysed_after_override_exclusion": 147,
+       "body_gate_overrode": 50,
+       "decisions": 197,
+       "decisions_after_warmup_including_overrides": 197,
+       "executed_equals_proposal": 132,
+       "executed_equals_proposal_rate": 0.6700507614213198,
+       "exploration_fired": 8,
+       "physics_rejected": 15
+      },
+      "category": {
+       "above_chance": true,
+       "base": "B",
+       "flexible": false,
+       "state_dependent": true
+      },
+      "movement": {
+       "path": {
+        "efficiency": 0.01868891346692029,
+        "net": 0.5999999999999996,
+        "path": 32.104595115281064
+       },
+       "reversals": {
+        "rate": 0.4854368932038835,
+        "reversals": 50,
+        "walking": 103
+       },
+       "two_cycles": {
+        "alternations": 21,
+        "opportunities": 143,
+        "rate": 0.14685314685314685
+       }
+      },
+      "n_execution_records": 147,
+      "n_records": 147
+     },
+     "mochi-3": {
+      "M1": {
+       "commitments": 122,
+       "distinct_targets": 8,
+       "excluding_exploration_fired": {
+        "decisions_removed": 12,
+        "independent_mean_run": 1.3166485310119695,
+        "mean_run": 1.6923076923076923,
+        "permutation_p": 0.000999000999000999
+       },
+       "independent_mean_run": 1.3204400283889284,
+       "observed_mean_run": 1.8484848484848484,
+       "permutation_null": {
+        "max": 1.6486486486486487,
+        "mean": 1.3074977113434425,
+        "p05": 1.2079207920792079,
+        "p95": 1.4186046511627908,
+        "samples": 2000
+       },
+       "permutation_p": 0.0004997501249375312,
+       "ratio": 1.3999006458022851,
+       "strict_mean_run": 1.8484848484848484
+      },
+      "M2": {
+       "after_failure": {
+        "rate": 0.2,
+        "switches": 1,
+        "trials": 5,
+        "wilson_high": 0.6244717358814613,
+        "wilson_low": 0.03622316096978745
+       },
+       "after_neutral": {
+        "rate": 0.5517241379310345,
+        "switches": 64,
+        "trials": 116,
+        "wilson_high": 0.6391216855206745,
+        "wilson_low": 0.4610104889496263
+       },
+       "cue_breakdown": {
+        "circle/blue": {
+         "failure": 5,
+         "neutral": 34
+        },
+        "circle/red": {
+         "failure": 0,
+         "neutral": 53
+        },
+        "square/yellow": {
+         "failure": 0,
+         "neutral": 2
+        },
+        "star/blue": {
+         "failure": 0,
+         "neutral": 4
+        },
+        "triangle/green": {
+         "failure": 0,
+         "neutral": 24
+        }
+       },
+       "difference": {
+        "difference": -0.35172413793103446,
+        "high": 0.08233256421022173,
+        "low": -0.5373613764566373
+       },
+       "distance_delta_after_failure": {
+        "mean_delta": 0.7582000000000001,
+        "n": 5
+       },
+       "distance_delta_after_neutral": {
+        "mean_delta": -0.06360344827586208,
+        "n": 116
+       }
+      },
+      "M3": {
+       "determined": false,
+       "identity_strata_with_both_outcomes": 0,
+       "mantel_haenszel_or": null,
+       "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+       "p_value": null,
+       "strata_used": 0,
+       "support_precondition_met": false
+      },
+      "M3b": {
+       "cue_strata_with_both_outcomes": 0,
+       "label": "secondary, partially confounded by identity",
+       "mantel_haenszel_or": null
+      },
+      "M4": {
+       "curiosity": {
+        "cramers_v": 0.31663247584284043,
+        "naive": {
+         "chi2": 36.69374166156229,
+         "cols": 5,
+         "cramers_v": 0.31663247584284043,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.017491254372813594,
+        "tick_blocks": 10
+       },
+       "energy": {
+        "cramers_v": 0.3107498658948483,
+        "naive": {
+         "chi2": 35.34296537024183,
+         "cols": 5,
+         "cramers_v": 0.3107498658948483,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.038980509745127435,
+        "tick_blocks": 10
+       },
+       "fatigue": {
+        "cramers_v": 0.3214693007477652,
+        "naive": {
+         "chi2": 37.8233591443121,
+         "cols": 5,
+         "cramers_v": 0.3214693007477652,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       },
+       "hunger": {
+        "cramers_v": 0.35442493009379505,
+        "naive": {
+         "chi2": 30.650555581565932,
+         "cols": 5,
+         "cramers_v": 0.35442493009379505,
+         "n": 122,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 3
+        },
+        "tick_block_stratified_p": 0.2773613193403298,
+        "tick_blocks": 10
+       }
+      },
+      "M5": {
+       "analysed_after_override_exclusion": 122,
+       "body_gate_overrode": 75,
+       "decisions": 197,
+       "decisions_after_warmup_including_overrides": 197,
+       "executed_equals_proposal": 118,
+       "executed_equals_proposal_rate": 0.5989847715736041,
+       "exploration_fired": 16,
+       "physics_rejected": 5
+      },
+      "category": {
+       "above_chance": true,
+       "base": "B",
+       "flexible": false,
+       "state_dependent": true
+      },
+      "movement": {
+       "path": {
+        "efficiency": 0.054134899238495716,
+        "net": 1.9399999999999995,
+        "path": 35.83640179051911
+       },
+       "reversals": {
+        "rate": 0.6194690265486725,
+        "reversals": 70,
+        "walking": 113
+       },
+       "two_cycles": {
+        "alternations": 31,
+        "opportunities": 119,
+        "rate": 0.2605042016806723
+       }
+      },
+      "n_execution_records": 122,
+      "n_records": 122
+     }
+    },
+    "birth_tick": 24,
+    "persistence_ratio_bootstrap_over_actors": {
+     "high": 1.8047423887587821,
+     "low": 1.3999006458022851,
+     "ratio": 1.61572673901441,
+     "units": 3
+    },
+    "seed_category": "B"
+   },
+   "43": {
+    "actors": {
+     "mochi-1": {
+      "M1": {
+       "commitments": 130,
+       "distinct_targets": 13,
+       "excluding_exploration_fired": {
+        "decisions_removed": 1,
+        "independent_mean_run": 1.157232267037552,
+        "mean_run": 2.1864406779661016,
+        "permutation_p": 0.000999000999000999
+       },
+       "independent_mean_run": 1.154687072970757,
+       "observed_mean_run": 2.2033898305084745,
+       "permutation_null": {
+        "max": 1.3402061855670102,
+        "mean": 1.1471556472635553,
+        "p05": 1.0924369747899159,
+        "p95": 1.2149532710280373,
+        "samples": 2000
+       },
+       "permutation_p": 0.0004997501249375312,
+       "ratio": 1.9082138200782268,
+       "strict_mean_run": 2.1311475409836067
+      },
+      "M2": {
+       "after_failure": {
+        "rate": 1.0,
+        "switches": 5,
+        "trials": 5,
+        "wilson_high": 1.0,
+        "wilson_low": 0.5655085052479191
+       },
+       "after_neutral": {
+        "rate": 0.4274193548387097,
+        "switches": 53,
+        "trials": 124,
+        "wilson_high": 0.5153842848298212,
+        "wilson_low": 0.343816476111844
+       },
+       "cue_breakdown": {
+        "circle/green": {
+         "failure": 3,
+         "neutral": 32
+        },
+        "circle/red": {
+         "failure": 1,
+         "neutral": 50
+        },
+        "circle/yellow": {
+         "failure": 1,
+         "neutral": 0
+        },
+        "square/yellow": {
+         "failure": 0,
+         "neutral": 29
+        },
+        "triangle/green": {
+         "failure": 0,
+         "neutral": 14
+        }
+       },
+       "difference": {
+        "difference": 0.5725806451612903,
+        "high": 0.6561835238881559,
+        "low": 0.12927410571004472
+       },
+       "distance_delta_after_failure": {
+        "mean_delta": 4.9424,
+        "n": 5
+       },
+       "distance_delta_after_neutral": {
+        "mean_delta": -0.14103225806451614,
+        "n": 124
+       }
+      },
+      "M3": {
+       "determined": false,
+       "identity_strata_with_both_outcomes": 1,
+       "mantel_haenszel_or": null,
+       "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+       "p_value": null,
+       "strata_used": 1,
+       "support_precondition_met": false
+      },
+      "M3b": {
+       "cue_strata_with_both_outcomes": 1,
+       "label": "secondary, partially confounded by identity",
+       "mantel_haenszel_or": 3.0
+      },
+      "M4": {
+       "curiosity": {
+        "cramers_v": 0.4300822056296274,
+        "naive": {
+         "chi2": 72.13857440370559,
+         "cols": 5,
+         "cramers_v": 0.4300822056296274,
+         "n": 130,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.384807596201899,
+        "tick_blocks": 10
+       },
+       "energy": {
+        "cramers_v": 0.4133278000046766,
+        "naive": {
+         "chi2": 66.62754940011533,
+         "cols": 5,
+         "cramers_v": 0.4133278000046766,
+         "n": 130,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.009495252373813094,
+        "tick_blocks": 10
+       },
+       "fatigue": {
+        "cramers_v": 0.31905025770118056,
+        "naive": {
+         "chi2": 39.699296106283995,
+         "cols": 5,
+         "cramers_v": 0.31905025770118056,
+         "n": 130,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       },
+       "hunger": {
+        "cramers_v": 0.32115906936772526,
+        "naive": {
+         "chi2": 40.22582765648591,
+         "cols": 5,
+         "cramers_v": 0.32115906936772526,
+         "n": 130,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.41579210394802596,
+        "tick_blocks": 10
+       }
+      },
+      "M5": {
+       "analysed_after_override_exclusion": 133,
+       "body_gate_overrode": 64,
+       "decisions": 197,
+       "decisions_after_warmup_including_overrides": 197,
+       "executed_equals_proposal": 128,
+       "executed_equals_proposal_rate": 0.649746192893401,
+       "exploration_fired": 7,
+       "physics_rejected": 5
+      },
+      "category": {
+       "above_chance": true,
+       "base": "B",
+       "flexible": false,
+       "state_dependent": true
+      },
+      "movement": {
+       "path": {
+        "efficiency": 0.19355655015207465,
+        "net": 6.802618319441419,
+        "path": 35.14537903313888
+       },
+       "reversals": {
+        "rate": 0.3783783783783784,
+        "reversals": 42,
+        "walking": 111
+       },
+       "two_cycles": {
+        "alternations": 14,
+        "opportunities": 127,
+        "rate": 0.11023622047244094
+       }
+      },
+      "n_execution_records": 133,
+      "n_records": 133
+     },
+     "mochi-2": {
+      "M1": {
+       "commitments": 169,
+       "distinct_targets": 11,
+       "excluding_exploration_fired": {
+        "decisions_removed": 9,
+        "independent_mean_run": 1.7110012030477209,
+        "mean_run": 4.444444444444445,
+        "permutation_p": 0.000999000999000999
+       },
+       "independent_mean_run": 1.713934229476716,
+       "observed_mean_run": 4.333333333333333,
+       "permutation_null": {
+        "max": 1.9651162790697674,
+        "mean": 1.7008716748802546,
+        "p05": 1.5943396226415094,
+        "p95": 1.8172043010752688,
+        "samples": 2000
+       },
+       "permutation_p": 0.0004997501249375312,
+       "ratio": 2.5282961614322566,
+       "strict_mean_run": 4.121951219512195
+      },
+      "M2": {
+       "after_failure": {
+        "rate": 0.8,
+        "switches": 12,
+        "trials": 15,
+        "wilson_high": 0.9295257935638959,
+        "wilson_low": 0.5481406466534955
+       },
+       "after_neutral": {
+        "rate": 0.16993464052287582,
+        "switches": 26,
+        "trials": 153,
+        "wilson_high": 0.23735150668696917,
+        "wilson_low": 0.11868668726157514
+       },
+       "cue_breakdown": {
+        "circle/blue": {
+         "failure": 5,
+         "neutral": 1
+        },
+        "circle/green": {
+         "failure": 9,
+         "neutral": 97
+        },
+        "circle/red": {
+         "failure": 0,
+         "neutral": 27
+        },
+        "circle/yellow": {
+         "failure": 1,
+         "neutral": 2
+        },
+        "square/yellow": {
+         "failure": 0,
+         "neutral": 15
+        },
+        "star/blue": {
+         "failure": 0,
+         "neutral": 1
+        },
+        "triangle/green": {
+         "failure": 0,
+         "neutral": 11
+        }
+       },
+       "difference": {
+        "difference": 0.6300653594771242,
+        "high": 0.7693610303065846,
+        "low": 0.3693391281318552
+       },
+       "distance_delta_after_failure": {
+        "mean_delta": 0.6958666666666666,
+        "n": 15
+       },
+       "distance_delta_after_neutral": {
+        "mean_delta": -0.03191503267973855,
+        "n": 153
+       }
+      },
+      "M3": {
+       "determined": false,
+       "identity_strata_with_both_outcomes": 0,
+       "mantel_haenszel_or": null,
+       "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+       "p_value": null,
+       "strata_used": 0,
+       "support_precondition_met": false
+      },
+      "M3b": {
+       "cue_strata_with_both_outcomes": 0,
+       "label": "secondary, partially confounded by identity",
+       "mantel_haenszel_or": null
+      },
+      "M4": {
+       "curiosity": {
+        "cramers_v": 0.41706900866940166,
+        "naive": {
+         "chi2": 58.793936601457375,
+         "cols": 7,
+         "cramers_v": 0.41706900866940166,
+         "n": 169,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 3
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       },
+       "energy": {
+        "cramers_v": 0.4273011714393291,
+        "naive": {
+         "chi2": 92.57124959450543,
+         "cols": 7,
+         "cramers_v": 0.4273011714393291,
+         "n": 169,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.02048975512243878,
+        "tick_blocks": 10
+       },
+       "fatigue": {
+        "cramers_v": 0.5881120140607046,
+        "naive": {
+         "chi2": 116.90600048589798,
+         "cols": 7,
+         "cramers_v": 0.5881120140607046,
+         "n": 169,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 3
+        },
+        "tick_block_stratified_p": 0.0004997501249375312,
+        "tick_blocks": 10
+       },
+       "hunger": {
+        "cramers_v": 0.3269350896486827,
+        "naive": {
+         "chi2": 54.19148229170124,
+         "cols": 7,
+         "cramers_v": 0.3269350896486827,
+         "n": 169,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.09395302348825588,
+        "tick_blocks": 10
+       }
+      },
+      "M5": {
+       "analysed_after_override_exclusion": 173,
+       "body_gate_overrode": 24,
+       "decisions": 197,
+       "decisions_after_warmup_including_overrides": 197,
+       "executed_equals_proposal": 158,
+       "executed_equals_proposal_rate": 0.8020304568527918,
+       "exploration_fired": 9,
+       "physics_rejected": 15
+      },
+      "category": {
+       "above_chance": true,
+       "base": "B",
+       "flexible": false,
+       "state_dependent": true
+      },
+      "movement": {
+       "path": {
+        "efficiency": 0.14618009726748643,
+        "net": 2.4544033898281676,
+        "path": 16.790270602549935
+       },
+       "reversals": {
+        "rate": 0.2777777777777778,
+        "reversals": 15,
+        "walking": 54
+       },
+       "two_cycles": {
+        "alternations": 7,
+        "opportunities": 166,
+        "rate": 0.04216867469879518
+       }
+      },
+      "n_execution_records": 173,
+      "n_records": 173
+     },
+     "mochi-3": {
+      "M1": {
+       "commitments": 121,
+       "distinct_targets": 15,
+       "excluding_exploration_fired": {
+        "decisions_removed": 4,
+        "independent_mean_run": 1.1132075471698113,
+        "mean_run": 2.4583333333333335,
+        "permutation_p": 0.000999000999000999
+       },
+       "independent_mean_run": 1.1147403685092128,
+       "observed_mean_run": 2.5208333333333335,
+       "permutation_null": {
+        "max": 1.2346938775510203,
+        "mean": 1.1046582565764154,
+        "p05": 1.0521739130434782,
+        "p95": 1.1523809523809523,
+        "samples": 2000
+       },
+       "permutation_p": 0.0004997501249375312,
+       "ratio": 2.2613636363636362,
+       "strict_mean_run": 2.4693877551020407
+      },
+      "M2": {
+       "after_failure": {
+        "rate": 1.0,
+        "switches": 1,
+        "trials": 1,
+        "wilson_high": 1.0,
+        "wilson_low": 0.20654329147389294
+       },
+       "after_neutral": {
+        "rate": 0.3865546218487395,
+        "switches": 46,
+        "trials": 119,
+        "wilson_high": 0.47629001215835715,
+        "wilson_low": 0.3039147393264819
+       },
+       "cue_breakdown": {
+        "circle/blue": {
+         "failure": 0,
+         "neutral": 7
+        },
+        "circle/green": {
+         "failure": 0,
+         "neutral": 17
+        },
+        "circle/red": {
+         "failure": 0,
+         "neutral": 71
+        },
+        "circle/yellow": {
+         "failure": 1,
+         "neutral": 3
+        },
+        "square/yellow": {
+         "failure": 0,
+         "neutral": 4
+        },
+        "star/blue": {
+         "failure": 0,
+         "neutral": 2
+        },
+        "triangle/green": {
+         "failure": 0,
+         "neutral": 16
+        }
+       },
+       "difference": {
+        "difference": 0.6134453781512605,
+        "high": 0.6960852606735182,
+        "low": -0.18506948619323182
+       },
+       "distance_delta_after_failure": {
+        "mean_delta": 4.566,
+        "n": 1
+       },
+       "distance_delta_after_neutral": {
+        "mean_delta": -0.06807563025210085,
+        "n": 119
+       }
+      },
+      "M3": {
+       "determined": false,
+       "identity_strata_with_both_outcomes": 0,
+       "mantel_haenszel_or": null,
+       "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+       "p_value": null,
+       "strata_used": 0,
+       "support_precondition_met": false
+      },
+      "M3b": {
+       "cue_strata_with_both_outcomes": 0,
+       "label": "secondary, partially confounded by identity",
+       "mantel_haenszel_or": null
+      },
+      "M4": {
+       "curiosity": {
+        "cramers_v": 0.44963902115961357,
+        "naive": {
+         "chi2": 73.38961551382327,
+         "cols": 7,
+         "cramers_v": 0.44963902115961357,
+         "n": 121,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.06596701649175413,
+        "tick_blocks": 10
+       },
+       "energy": {
+        "cramers_v": 0.3952787445111845,
+        "naive": {
+         "chi2": 56.71703876802879,
+         "cols": 7,
+         "cramers_v": 0.3952787445111845,
+         "n": 121,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0069965017491254375,
+        "tick_blocks": 10
+       },
+       "fatigue": {
+        "cramers_v": 0.3455865691280952,
+        "naive": {
+         "chi2": 43.35311786450717,
+         "cols": 7,
+         "cramers_v": 0.3455865691280952,
+         "n": 121,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.0034982508745627187,
+        "tick_blocks": 10
+       },
+       "hunger": {
+        "cramers_v": 0.4118794779404174,
+        "naive": {
+         "chi2": 61.5810276784949,
+         "cols": 7,
+         "cramers_v": 0.4118794779404174,
+         "n": 121,
+         "p_value": 0.0004997501249375312,
+         "permutations": 2000,
+         "rows": 4
+        },
+        "tick_block_stratified_p": 0.03248375812093953,
+        "tick_blocks": 10
+       }
+      },
+      "M5": {
+       "analysed_after_override_exclusion": 122,
+       "body_gate_overrode": 75,
+       "decisions": 197,
+       "decisions_after_warmup_including_overrides": 197,
+       "executed_equals_proposal": 122,
+       "executed_equals_proposal_rate": 0.6192893401015228,
+       "exploration_fired": 5,
+       "physics_rejected": 1
+      },
+      "category": {
+       "above_chance": true,
+       "base": "B",
+       "flexible": false,
+       "state_dependent": true
+      },
+      "movement": {
+       "path": {
+        "efficiency": 0.032113244055433816,
+        "net": 1.08,
+        "path": 33.630984092909024
+       },
+       "reversals": {
+        "rate": 0.411214953271028,
+        "reversals": 44,
+        "walking": 107
+       },
+       "two_cycles": {
+        "alternations": 8,
+        "opportunities": 118,
+        "rate": 0.06779661016949153
+       }
+      },
+      "n_execution_records": 122,
+      "n_records": 122
+     }
+    },
+    "birth_tick": 24,
+    "persistence_ratio_bootstrap_over_actors": {
+     "high": 2.5282961614322566,
+     "low": 1.9082138200782268,
+     "ratio": 2.2613636363636362,
+     "units": 3
+    },
+    "seed_category": "B"
+   }
+  },
+  "state_dependence_counts": {
+   "not_state_dependent": 0,
+   "state_dependent": 6
+  }
+ },
+ "pilot_seeds": [
+  42,
+  43
+ ],
+ "protocol": "docs/CETANA-PROTOCOL-20261026.md",
+ "seed_categories": {
+  "50": "B",
+  "52": "B",
+  "53": "B",
+  "54": "B",
+  "55": "B",
+  "56": "B",
+  "57": "B",
+  "58": "B",
+  "59": "B",
+  "60": "B"
+ },
+ "seeds": {
+  "50": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 127,
+      "distinct_targets": 14,
+      "excluding_exploration_fired": {
+       "decisions_removed": 0,
+       "independent_mean_run": 1.2127067669172933,
+       "mean_run": 1.5119047619047619,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.2127067669172933,
+      "observed_mean_run": 1.5119047619047619,
+      "permutation_null": {
+       "max": 1.3655913978494623,
+       "mean": 1.2024871542997806,
+       "p05": 1.1339285714285714,
+       "p95": 1.2828282828282829,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.2467191601049867,
+      "strict_mean_run": 1.5119047619047619
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 4,
+       "trials": 4,
+       "wilson_high": 1.0,
+       "wilson_low": 0.5100999795960008
+      },
+      "after_neutral": {
+       "rate": 0.6475409836065574,
+       "switches": 79,
+       "trials": 122,
+       "wilson_high": 0.7266286754439827,
+       "wilson_low": 0.5594452460573333
+      },
+      "cue_breakdown": {
+       "circle/green": {
+        "failure": 4,
+        "neutral": 54
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 42
+       },
+       "circle/yellow": {
+        "failure": 0,
+        "neutral": 2
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 25
+       }
+      },
+      "difference": {
+       "difference": 0.35245901639344257,
+       "high": 0.44055475394266674,
+       "low": -0.1437837598683488
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.18175,
+       "n": 4
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.10011475409836067,
+       "n": 122
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.27530644821228056,
+       "naive": {
+        "chi2": 28.87737700278648,
+        "cols": 4,
+        "cramers_v": 0.27530644821228056,
+        "n": 127,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.2938530734632684,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.19781610299562377,
+       "naive": {
+        "chi2": 14.908991240266964,
+        "cols": 4,
+        "cramers_v": 0.19781610299562377,
+        "n": 127,
+        "p_value": 0.07646176911544228,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.12993503248375812,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.3151268061493956,
+       "naive": {
+        "chi2": 37.83516840644304,
+        "cols": 4,
+        "cramers_v": 0.3151268061493956,
+        "n": 127,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.02148925537231384,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.21334014907938978,
+       "naive": {
+        "chi2": 17.340841318711394,
+        "cols": 4,
+        "cramers_v": 0.21334014907938978,
+        "n": 127,
+        "p_value": 0.03398300849575212,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.07296351824087956,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 128,
+      "body_gate_overrode": 69,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 124,
+      "executed_equals_proposal_rate": 0.6294416243654822,
+      "exploration_fired": 0,
+      "physics_rejected": 4
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.06464973068123905,
+       "net": 2.04,
+       "path": 31.554655812232102
+      },
+      "reversals": {
+       "rate": 0.48148148148148145,
+       "reversals": 52,
+       "walking": 108
+      },
+      "two_cycles": {
+       "alternations": 11,
+       "opportunities": 124,
+       "rate": 0.08870967741935484
+      }
+     },
+     "n_execution_records": 128,
+     "n_records": 128
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 169,
+      "distinct_targets": 20,
+      "excluding_exploration_fired": {
+       "decisions_removed": 2,
+       "independent_mean_run": 1.0869514381479461,
+       "mean_run": 1.815217391304348,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.0858870047905103,
+      "observed_mean_run": 1.8172043010752688,
+      "permutation_null": {
+       "max": 1.1736111111111112,
+       "mean": 1.0796497375983607,
+       "p05": 1.0432098765432098,
+       "p95": 1.119205298013245,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.673474581663167,
+      "strict_mean_run": 1.7604166666666667
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 10,
+       "trials": 10,
+       "wilson_high": 1.0,
+       "wilson_low": 0.7224598312333834
+      },
+      "after_neutral": {
+       "rate": 0.5189873417721519,
+       "switches": 82,
+       "trials": 158,
+       "wilson_high": 0.595516140182602,
+       "wilson_low": 0.44155714629009724
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 4,
+        "neutral": 17
+       },
+       "circle/green": {
+        "failure": 1,
+        "neutral": 26
+       },
+       "circle/red": {
+        "failure": 3,
+        "neutral": 102
+       },
+       "circle/yellow": {
+        "failure": 2,
+        "neutral": 4
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 10
+       }
+      },
+      "difference": {
+       "difference": 0.4810126582278481,
+       "high": 0.5584428537099028,
+       "low": 0.1931147557256775
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.0164,
+       "n": 10
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.1261012658227848,
+       "n": 158
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 1,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 1,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 3,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.7982490021887474
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.3148491940029642,
+       "naive": {
+        "chi2": 50.2589175869083,
+        "cols": 5,
+        "cramers_v": 0.3148491940029642,
+        "n": 169,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.006496751624187906,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.23838298862246665,
+       "naive": {
+        "chi2": 28.811009777141585,
+        "cols": 5,
+        "cramers_v": 0.23838298862246665,
+        "n": 169,
+        "p_value": 0.001999000499750125,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.13193403298350825,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.26650050193976266,
+       "naive": {
+        "chi2": 36.008416389811735,
+        "cols": 5,
+        "cramers_v": 0.26650050193976266,
+        "n": 169,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.00849575212393803,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.3717229108533462,
+       "naive": {
+        "chi2": 70.05620668381538,
+        "cols": 5,
+        "cramers_v": 0.3717229108533462,
+        "n": 169,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 172,
+      "body_gate_overrode": 25,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 162,
+      "executed_equals_proposal_rate": 0.8223350253807107,
+      "exploration_fired": 2,
+      "physics_rejected": 10
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.01632208922742113,
+       "net": 0.6000000000000005,
+       "path": 36.75999999999999
+      },
+      "reversals": {
+       "rate": 0.4444444444444444,
+       "reversals": 56,
+       "walking": 126
+      },
+      "two_cycles": {
+       "alternations": 21,
+       "opportunities": 166,
+       "rate": 0.12650602409638553
+      }
+     },
+     "n_execution_records": 172,
+     "n_records": 172
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 122,
+      "distinct_targets": 9,
+      "excluding_exploration_fired": {
+       "decisions_removed": 28,
+       "independent_mean_run": 1.416025641025641,
+       "mean_run": 4.086956521739131,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.4159056316590564,
+      "observed_mean_run": 5.304347826086956,
+      "permutation_null": {
+       "max": 1.6712328767123288,
+       "mean": 1.405084454333399,
+       "p05": 1.297872340425532,
+       "p95": 1.525,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 3.746258018531717,
+      "strict_mean_run": 5.304347826086956
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.6666666666666666,
+       "switches": 4,
+       "trials": 6,
+       "wilson_high": 0.9032306674407831,
+       "wilson_low": 0.29998832134152864
+      },
+      "after_neutral": {
+       "rate": 0.1565217391304348,
+       "switches": 18,
+       "trials": 115,
+       "wilson_high": 0.23388913635904512,
+       "wilson_low": 0.10136047320528253
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 1,
+        "neutral": 33
+       },
+       "circle/green": {
+        "failure": 1,
+        "neutral": 0
+       },
+       "circle/red": {
+        "failure": 2,
+        "neutral": 28
+       },
+       "circle/yellow": {
+        "failure": 2,
+        "neutral": 0
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 2
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 53
+       }
+      },
+      "difference": {
+       "difference": 0.5101449275362319,
+       "high": 0.7530549761565422,
+       "low": 0.13539337906136467
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 1.7590000000000001,
+       "n": 6
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.03172173913043478,
+       "n": 115
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 2,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 2,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 2,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 9.333333333333332
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.4754578015870769,
+       "naive": {
+        "chi2": 82.73800431894591,
+        "cols": 6,
+        "cramers_v": 0.4754578015870769,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.20239880059970014,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.4662394137828538,
+       "naive": {
+        "chi2": 79.56078389303596,
+        "cols": 6,
+        "cramers_v": 0.4662394137828538,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.2813593203398301,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.3511193626558439,
+       "naive": {
+        "chi2": 45.12223930045566,
+        "cols": 6,
+        "cramers_v": 0.3511193626558439,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.005997001499250375,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.5322126467285614,
+       "naive": {
+        "chi2": 69.11307352642821,
+        "cols": 6,
+        "cramers_v": 0.5322126467285614,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.45377311344327836,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 116,
+      "executed_equals_proposal_rate": 0.5888324873096447,
+      "exploration_fired": 57,
+      "physics_rejected": 6
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.017543859649122816,
+       "net": 0.6400000000000001,
+       "path": 36.47999999999999
+      },
+      "reversals": {
+       "rate": 0.7631578947368421,
+       "reversals": 87,
+       "walking": 114
+      },
+      "two_cycles": {
+       "alternations": 0,
+       "opportunities": 119,
+       "rate": 0.0
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 3.746258018531717,
+    "low": 1.2467191601049867,
+    "ratio": 1.673474581663167,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "52": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 145,
+      "distinct_targets": 22,
+      "excluding_exploration_fired": {
+       "decisions_removed": 1,
+       "independent_mean_run": 1.1258551417091975,
+       "mean_run": 2.2857142857142856,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.1240911035072711,
+      "observed_mean_run": 2.3015873015873014,
+      "permutation_null": {
+       "max": 1.218487394957983,
+       "mean": 1.1166233630627729,
+       "p05": 1.0740740740740742,
+       "p95": 1.1693548387096775,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 2.0475095785440613,
+      "strict_mean_run": 2.3015873015873014
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 2,
+       "trials": 2,
+       "wilson_high": 1.0,
+       "wilson_low": 0.34237195288961925
+      },
+      "after_neutral": {
+       "rate": 0.4225352112676056,
+       "switches": 60,
+       "trials": 142,
+       "wilson_high": 0.5047712399628493,
+       "wilson_low": 0.34438016814018835
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 0,
+        "neutral": 26
+       },
+       "circle/green": {
+        "failure": 1,
+        "neutral": 27
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 82
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 1
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 7
+       }
+      },
+      "difference": {
+       "difference": 0.5774647887323944,
+       "high": 0.6556198318598117,
+       "low": -0.08528509830024644
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.3845,
+       "n": 2
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.05343661971830987,
+       "n": 142
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.30073598410800095,
+       "naive": {
+        "chi2": 39.3423274797724,
+        "cols": 5,
+        "cramers_v": 0.30073598410800095,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.04697651174412794,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.24988312247533023,
+       "naive": {
+        "chi2": 27.162085080639088,
+        "cols": 5,
+        "cramers_v": 0.24988312247533023,
+        "n": 145,
+        "p_value": 0.009495252373813094,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.019490254872563718,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.32543243189048504,
+       "naive": {
+        "chi2": 46.06922646087751,
+        "cols": 5,
+        "cramers_v": 0.32543243189048504,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.04847576211894053,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.2861693346329367,
+       "naive": {
+        "chi2": 35.6234063166521,
+        "cols": 5,
+        "cramers_v": 0.2861693346329367,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 146,
+      "executed_equals_proposal_rate": 0.7411167512690355,
+      "exploration_fired": 1,
+      "physics_rejected": 2
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.04837622417394507,
+       "net": 1.7199999999999998,
+       "path": 35.55465581223211
+      },
+      "reversals": {
+       "rate": 0.24107142857142858,
+       "reversals": 27,
+       "walking": 112
+      },
+      "two_cycles": {
+       "alternations": 2,
+       "opportunities": 142,
+       "rate": 0.014084507042253521
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 140,
+      "distinct_targets": 15,
+      "excluding_exploration_fired": {
+       "decisions_removed": 1,
+       "independent_mean_run": 1.3166825678070055,
+       "mean_run": 1.904109589041096,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.3110367892976589,
+      "observed_mean_run": 1.917808219178082,
+      "permutation_null": {
+       "max": 1.5217391304347827,
+       "mean": 1.3016533512471482,
+       "p05": 1.2173913043478262,
+       "p95": 1.386138613861386,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.4628180039138943,
+      "strict_mean_run": 1.8666666666666667
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 5,
+       "trials": 5,
+       "wilson_high": 1.0,
+       "wilson_low": 0.5655085052479191
+      },
+      "after_neutral": {
+       "rate": 0.5,
+       "switches": 67,
+       "trials": 134,
+       "wilson_high": 0.5834710588983965,
+       "wilson_low": 0.4165289411016035
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 2,
+        "neutral": 86
+       },
+       "circle/red": {
+        "failure": 3,
+        "neutral": 37
+       },
+       "circle/yellow": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 10
+       }
+      },
+      "difference": {
+       "difference": 0.5,
+       "high": 0.5834710588983965,
+       "low": 0.05756325120361311
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.0148,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.04454477611940298,
+       "n": 134
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 2,
+      "mantel_haenszel_or": 3.166666666666667,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 2,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 2,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.6967213114754098
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.22723512812500027,
+       "naive": {
+        "chi2": 21.68703745067382,
+        "cols": 5,
+        "cramers_v": 0.22723512812500027,
+        "n": 140,
+        "p_value": 0.01249375312343828,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.7706146926536732,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.27472222340233704,
+       "naive": {
+        "chi2": 31.6983660130719,
+        "cols": 5,
+        "cramers_v": 0.27472222340233704,
+        "n": 140,
+        "p_value": 0.0009995002498750624,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.27478407591040543,
+       "naive": {
+        "chi2": 31.71264111705289,
+        "cols": 5,
+        "cramers_v": 0.27478407591040543,
+        "n": 140,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.01899050474762619,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.25881872659669203,
+       "naive": {
+        "chi2": 28.134595959595952,
+        "cols": 5,
+        "cramers_v": 0.25881872659669203,
+        "n": 140,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 143,
+      "body_gate_overrode": 54,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 138,
+      "executed_equals_proposal_rate": 0.700507614213198,
+      "exploration_fired": 1,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.07463756095634734,
+       "net": 2.9711842756719076,
+       "path": 39.80816411470948
+      },
+      "reversals": {
+       "rate": 0.44,
+       "reversals": 55,
+       "walking": 125
+      },
+      "two_cycles": {
+       "alternations": 13,
+       "opportunities": 137,
+       "rate": 0.0948905109489051
+      }
+     },
+     "n_execution_records": 143,
+     "n_records": 143
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 122,
+      "distinct_targets": 10,
+      "excluding_exploration_fired": {
+       "decisions_removed": 1,
+       "independent_mean_run": 1.3235400470077743,
+       "mean_run": 2.240740740740741,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.3296408790423442,
+      "observed_mean_run": 2.259259259259259,
+      "permutation_null": {
+       "max": 1.5061728395061729,
+       "mean": 1.3164740074160304,
+       "p05": 1.2323232323232323,
+       "p95": 1.4022988505747127,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.6991499696417727,
+      "strict_mean_run": 2.259259259259259
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.2857142857142857,
+       "switches": 2,
+       "trials": 7,
+       "wilson_high": 0.6410709098517873,
+       "wilson_low": 0.0822171657090155
+      },
+      "after_neutral": {
+       "rate": 0.4473684210526316,
+       "switches": 51,
+       "trials": 114,
+       "wilson_high": 0.5388759718717641,
+       "wilson_low": 0.3592924168805951
+      },
+      "cue_breakdown": {
+       "circle/green": {
+        "failure": 7,
+        "neutral": 0
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 47
+       },
+       "circle/yellow": {
+        "failure": 0,
+        "neutral": 3
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 56
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 9
+       }
+      },
+      "difference": {
+       "difference": -0.16165413533834588,
+       "high": 0.20445474577397316,
+       "low": -0.3847790100326647
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 3.3122857142857143,
+       "n": 7
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.20307017543859648,
+       "n": 114
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.3420639080529718,
+       "naive": {
+        "chi2": 42.82482449244473,
+        "cols": 5,
+        "cramers_v": 0.3420639080529718,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.568215892053973,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.344609431708314,
+       "naive": {
+        "chi2": 43.46457171457172,
+        "cols": 5,
+        "cramers_v": 0.344609431708314,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.31084457771114443,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.27342294519382426,
+       "naive": {
+        "chi2": 27.3621991467982,
+        "cols": 5,
+        "cramers_v": 0.27342294519382426,
+        "n": 122,
+        "p_value": 0.0069965017491254375,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.00849575212393803,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.40192947586166816,
+       "naive": {
+        "chi2": 39.41754207021021,
+        "cols": 5,
+        "cramers_v": 0.40192947586166816,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.6256871564217891,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 119,
+      "executed_equals_proposal_rate": 0.6040609137055838,
+      "exploration_fired": 11,
+      "physics_rejected": 7
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.136683540702301,
+       "net": 4.765452339495172,
+       "path": 34.86485874604614
+      },
+      "reversals": {
+       "rate": 0.3761467889908257,
+       "reversals": 41,
+       "walking": 109
+      },
+      "two_cycles": {
+       "alternations": 19,
+       "opportunities": 119,
+       "rate": 0.15966386554621848
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 2.0475095785440613,
+    "low": 1.4628180039138943,
+    "ratio": 1.6991499696417727,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "53": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 140,
+      "distinct_targets": 9,
+      "excluding_exploration_fired": {
+       "decisions_removed": 5,
+       "independent_mean_run": 1.3982660733466319,
+       "mean_run": 1.9285714285714286,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.3673782614762102,
+      "observed_mean_run": 1.8918918918918919,
+      "permutation_null": {
+       "max": 1.6091954022988506,
+       "mean": 1.3587829611198363,
+       "p05": 1.2612612612612613,
+       "p95": 1.4736842105263157,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.3835907335907338,
+      "strict_mean_run": 1.627906976744186
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.7142857142857143,
+       "switches": 5,
+       "trials": 7,
+       "wilson_high": 0.9177828342909844,
+       "wilson_low": 0.35892909014821267
+      },
+      "after_neutral": {
+       "rate": 0.5151515151515151,
+       "switches": 68,
+       "trials": 132,
+       "wilson_high": 0.5987687951529936,
+       "wilson_low": 0.4306772655530051
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 2,
+        "neutral": 0
+       },
+       "circle/green": {
+        "failure": 4,
+        "neutral": 6
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 48
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 5
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 51
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 23
+       }
+      },
+      "difference": {
+       "difference": 0.19913419913419916,
+       "high": 0.4194679838692476,
+       "low": -0.16592768580210482
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.195,
+       "n": 7
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.08768181818181818,
+       "n": 132
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.24186851678526566,
+       "naive": {
+        "chi2": 24.57015935299982,
+        "cols": 6,
+        "cramers_v": 0.24186851678526566,
+        "n": 140,
+        "p_value": 0.053973013493253376,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.16691654172913542,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.32740190985702966,
+       "naive": {
+        "chi2": 45.02064444277285,
+        "cols": 6,
+        "cramers_v": 0.32740190985702966,
+        "n": 140,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0009995002498750624,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.24021054231895772,
+       "naive": {
+        "chi2": 24.23446394929047,
+        "cols": 6,
+        "cramers_v": 0.24021054231895772,
+        "n": 140,
+        "p_value": 0.050474762618690654,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.12493753123438281,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.2782782498256781,
+       "naive": {
+        "chi2": 32.524289416937854,
+        "cols": 6,
+        "cramers_v": 0.2782782498256781,
+        "n": 140,
+        "p_value": 0.001999000499750125,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.04897551224387806,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 169,
+      "body_gate_overrode": 28,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 162,
+      "executed_equals_proposal_rate": 0.8223350253807107,
+      "exploration_fired": 5,
+      "physics_rejected": 7
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.05694001728375862,
+       "net": 2.24,
+       "path": 39.33964383672448
+      },
+      "reversals": {
+       "rate": 0.44715447154471544,
+       "reversals": 55,
+       "walking": 123
+      },
+      "two_cycles": {
+       "alternations": 29,
+       "opportunities": 137,
+       "rate": 0.2116788321167883
+      }
+     },
+     "n_execution_records": 169,
+     "n_records": 169
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 122,
+      "distinct_targets": 11,
+      "excluding_exploration_fired": {
+       "decisions_removed": 0,
+       "independent_mean_run": 1.297646033129904,
+       "mean_run": 1.90625,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.297646033129904,
+      "observed_mean_run": 1.90625,
+      "permutation_null": {
+       "max": 1.525,
+       "mean": 1.2860937477014978,
+       "p05": 1.2079207920792079,
+       "p95": 1.3707865168539326,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.4690061475409837,
+      "strict_mean_run": 1.90625
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 2,
+       "trials": 2,
+       "wilson_high": 1.0,
+       "wilson_low": 0.34237195288961925
+      },
+      "after_neutral": {
+       "rate": 0.5126050420168067,
+       "switches": 61,
+       "trials": 119,
+       "wilson_high": 0.6006042006338974,
+       "wilson_low": 0.42381749364556476
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 2,
+        "neutral": 60
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 48
+       },
+       "circle/yellow": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 11
+       }
+      },
+      "difference": {
+       "difference": 0.4873949579831933,
+       "high": 0.5761825063544352,
+       "low": -0.17609468041632925
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 4.1899999999999995,
+       "n": 2
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.11150420168067227,
+       "n": 119
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.18960622609106645,
+       "naive": {
+        "chi2": 13.157890675933757,
+        "cols": 4,
+        "cramers_v": 0.18960622609106645,
+        "n": 122,
+        "p_value": 0.1294352823588206,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.5907046476761619,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.20676033664280893,
+       "naive": {
+        "chi2": 15.646440271965051,
+        "cols": 4,
+        "cramers_v": 0.20676033664280893,
+        "n": 122,
+        "p_value": 0.050474762618690654,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.05997001499250375,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.2609359502190268,
+       "naive": {
+        "chi2": 24.920050662714555,
+        "cols": 4,
+        "cramers_v": 0.2609359502190268,
+        "n": 122,
+        "p_value": 0.001999000499750125,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.001999000499750125,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.20706255922173902,
+       "naive": {
+        "chi2": 15.69221465591296,
+        "cols": 4,
+        "cramers_v": 0.20706255922173902,
+        "n": 122,
+        "p_value": 0.047476261869065464,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.06046976511744128,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 120,
+      "executed_equals_proposal_rate": 0.6091370558375635,
+      "exploration_fired": 0,
+      "physics_rejected": 2
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.016641558715125945,
+       "net": 0.5599999999999996,
+       "path": 33.650693999655275
+      },
+      "reversals": {
+       "rate": 0.4205607476635514,
+       "reversals": 45,
+       "walking": 107
+      },
+      "two_cycles": {
+       "alternations": 13,
+       "opportunities": 119,
+       "rate": 0.1092436974789916
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 145,
+      "distinct_targets": 8,
+      "excluding_exploration_fired": {
+       "decisions_removed": 19,
+       "independent_mean_run": 1.2566091499129333,
+       "mean_run": 2.0,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.2459997629489155,
+      "observed_mean_run": 2.1323529411764706,
+      "permutation_null": {
+       "max": 1.4356435643564356,
+       "mean": 1.235220821734987,
+       "p05": 1.16,
+       "p95": 1.3181818181818181,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.7113590263691685,
+      "strict_mean_run": 2.1323529411764706
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.20588235294117646,
+       "switches": 7,
+       "trials": 34,
+       "wilson_high": 0.3679871610821398,
+       "wilson_low": 0.1034939602235132
+      },
+      "after_neutral": {
+       "rate": 0.5454545454545454,
+       "switches": 60,
+       "trials": 110,
+       "wilson_high": 0.6354024488112651,
+       "wilson_low": 0.4524389026806324
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 3,
+        "neutral": 21
+       },
+       "circle/green": {
+        "failure": 30,
+        "neutral": 0
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 37
+       },
+       "circle/yellow": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 10
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 4
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 38
+       }
+      },
+      "difference": {
+       "difference": -0.33957219251336895,
+       "high": -0.15267682439777674,
+       "low": -0.47585868590716135
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 0.8512352941176471,
+       "n": 34
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.2805818181818182,
+       "n": 110
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 1,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 1,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.5217391304347827
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.41122858560991854,
+       "naive": {
+        "chi2": 73.56239308588933,
+        "cols": 7,
+        "cramers_v": 0.41122858560991854,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.5442278860569715,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.4611341692767373,
+       "naive": {
+        "chi2": 92.50045410242777,
+        "cols": 7,
+        "cramers_v": 0.4611341692767373,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.06546726636681659,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.33551931266931023,
+       "naive": {
+        "chi2": 48.96934599072757,
+        "cols": 7,
+        "cramers_v": 0.33551931266931023,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0034982508745627187,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.4901314927608564,
+       "naive": {
+        "chi2": 69.66637525683578,
+        "cols": 7,
+        "cramers_v": 0.4901314927608564,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.7031484257871065,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 113,
+      "executed_equals_proposal_rate": 0.5736040609137056,
+      "exploration_fired": 20,
+      "physics_rejected": 34
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.07250078606041784,
+       "net": 2.5484514906115043,
+       "path": 35.1506739318354
+      },
+      "reversals": {
+       "rate": 0.6454545454545455,
+       "reversals": 71,
+       "walking": 110
+      },
+      "two_cycles": {
+       "alternations": 17,
+       "opportunities": 142,
+       "rate": 0.11971830985915492
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 1.7113590263691685,
+    "low": 1.3835907335907338,
+    "ratio": 1.4690061475409837,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "54": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 124,
+      "distinct_targets": 16,
+      "excluding_exploration_fired": {
+       "decisions_removed": 2,
+       "independent_mean_run": 1.2083130378308167,
+       "mean_run": 1.564102564102564,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.201062334010311,
+      "observed_mean_run": 1.5897435897435896,
+      "permutation_null": {
+       "max": 1.3478260869565217,
+       "mean": 1.1913082001787345,
+       "p05": 1.1272727272727272,
+       "p95": 1.2653061224489797,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.323614557485525,
+      "strict_mean_run": 1.5897435897435896
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 5,
+       "trials": 5,
+       "wilson_high": 1.0,
+       "wilson_low": 0.5655085052479191
+      },
+      "after_neutral": {
+       "rate": 0.6101694915254238,
+       "switches": 72,
+       "trials": 118,
+       "wilson_high": 0.6933662479382441,
+       "wilson_low": 0.5200255656951949
+      },
+      "cue_breakdown": {
+       "circle/green": {
+        "failure": 3,
+        "neutral": 58
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 43
+       },
+       "circle/yellow": {
+        "failure": 2,
+        "neutral": 0
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 6
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 12
+       }
+      },
+      "difference": {
+       "difference": 0.38983050847457623,
+       "high": 0.47997443430480513,
+       "low": -0.052554571845173814
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.8708,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.13183050847457625,
+       "n": 118
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.3182821869042591,
+       "naive": {
+        "chi2": 37.68492078620747,
+        "cols": 5,
+        "cramers_v": 0.3182821869042591,
+        "n": 124,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.5087456271864068,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.22310509127997757,
+       "naive": {
+        "chi2": 18.516628012877533,
+        "cols": 5,
+        "cramers_v": 0.22310509127997757,
+        "n": 124,
+        "p_value": 0.09145427286356822,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.01999000499750125,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.32324231137443105,
+       "naive": {
+        "chi2": 38.86864017291869,
+        "cols": 5,
+        "cramers_v": 0.32324231137443105,
+        "n": 124,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.015492253873063468,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.24832673256123144,
+       "naive": {
+        "chi2": 22.9398137908879,
+        "cols": 5,
+        "cramers_v": 0.24832673256123144,
+        "n": 124,
+        "p_value": 0.01649175412293853,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.00849575212393803,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 124,
+      "body_gate_overrode": 73,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 119,
+      "executed_equals_proposal_rate": 0.6040609137055838,
+      "exploration_fired": 2,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.14923630496556498,
+       "net": 4.326413757374575,
+       "path": 28.990356993714492
+      },
+      "reversals": {
+       "rate": 0.43564356435643564,
+       "reversals": 44,
+       "walking": 101
+      },
+      "two_cycles": {
+       "alternations": 8,
+       "opportunities": 121,
+       "rate": 0.06611570247933884
+      }
+     },
+     "n_execution_records": 124,
+     "n_records": 124
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 154,
+      "distinct_targets": 14,
+      "excluding_exploration_fired": {
+       "decisions_removed": 9,
+       "independent_mean_run": 1.1848804891606448,
+       "mean_run": 1.972972972972973,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.1915192926045015,
+      "observed_mean_run": 1.9493670886075949,
+      "permutation_null": {
+       "max": 1.3162393162393162,
+       "mean": 1.1836067034515398,
+       "p05": 1.1240875912408759,
+       "p95": 1.2520325203252032,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.6360348512247247,
+      "strict_mean_run": 1.9012345679012346
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.9230769230769231,
+       "switches": 12,
+       "trials": 13,
+       "wilson_high": 0.9862899336203037,
+       "wilson_low": 0.6668546607175265
+      },
+      "after_neutral": {
+       "rate": 0.4714285714285714,
+       "switches": 66,
+       "trials": 140,
+       "wilson_high": 0.5537733063007483,
+       "wilson_low": 0.39060995973633705
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 5,
+        "neutral": 8
+       },
+       "circle/green": {
+        "failure": 6,
+        "neutral": 19
+       },
+       "circle/red": {
+        "failure": 2,
+        "neutral": 48
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 26
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 40
+       }
+      },
+      "difference": {
+       "difference": 0.4516483516483517,
+       "high": 0.5542521171631597,
+       "low": 0.1825191947557241
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 4.071076923076923,
+       "n": 13
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.35070714285714283,
+       "n": 140
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 1,
+      "mantel_haenszel_or": 3.0,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 1,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 2,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.45
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.3585054183774266,
+       "naive": {
+        "chi2": 59.37907437275985,
+        "cols": 5,
+        "cramers_v": 0.3585054183774266,
+        "n": 154,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.05247376311844078,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.37443152754869696,
+       "naive": {
+        "chi2": 64.77192359597218,
+        "cols": 5,
+        "cramers_v": 0.37443152754869696,
+        "n": 154,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.03698150924537731,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.3045682387612367,
+       "naive": {
+        "chi2": 42.855957172700215,
+        "cols": 5,
+        "cramers_v": 0.3045682387612367,
+        "n": 154,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.6656671664167916,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.3286079781331728,
+       "naive": {
+        "chi2": 49.888239921260556,
+        "cols": 5,
+        "cramers_v": 0.3286079781331728,
+        "n": 154,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.02348825587206397,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 158,
+      "body_gate_overrode": 39,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 145,
+      "executed_equals_proposal_rate": 0.7360406091370558,
+      "exploration_fired": 9,
+      "physics_rejected": 13
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.11302154642997224,
+       "net": 3.0905947647661605,
+       "path": 27.34518206828007
+      },
+      "reversals": {
+       "rate": 0.3793103448275862,
+       "reversals": 33,
+       "walking": 87
+      },
+      "two_cycles": {
+       "alternations": 15,
+       "opportunities": 151,
+       "rate": 0.09933774834437085
+      }
+     },
+     "n_execution_records": 158,
+     "n_records": 158
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 121,
+      "distinct_targets": 9,
+      "excluding_exploration_fired": {
+       "decisions_removed": 21,
+       "independent_mean_run": 1.2616704516780217,
+       "mean_run": 2.380952380952381,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.2539397053785544,
+      "observed_mean_run": 2.5208333333333335,
+      "permutation_null": {
+       "max": 1.4404761904761905,
+       "mean": 1.245155220176958,
+       "p05": 1.1634615384615385,
+       "p95": 1.3444444444444446,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 2.010330578512397,
+      "strict_mean_run": 2.4693877551020407
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.375,
+       "switches": 3,
+       "trials": 8,
+       "wilson_high": 0.6942621454161981,
+       "wilson_low": 0.13684175946152105
+      },
+      "after_neutral": {
+       "rate": 0.39285714285714285,
+       "switches": 44,
+       "trials": 112,
+       "wilson_high": 0.48541905556880116,
+       "wilson_low": 0.3074014855839453
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 7,
+        "neutral": 23
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 34
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 0
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 20
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 35
+       }
+      },
+      "difference": {
+       "difference": -0.01785714285714285,
+       "high": 0.31264397190005105,
+       "low": -0.27337045996845244
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 0.5675000000000001,
+       "n": 8
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.043392857142857136,
+       "n": 112
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 1,
+      "mantel_haenszel_or": 5.000000000000001,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 1,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.6
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.46066001590667005,
+       "naive": {
+        "chi2": 77.03137704261347,
+        "cols": 5,
+        "cramers_v": 0.46066001590667005,
+        "n": 121,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.21039480259870064,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.5069484977668676,
+       "naive": {
+        "chi2": 93.28983091787438,
+        "cols": 5,
+        "cramers_v": 0.5069484977668676,
+        "n": 121,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.17641179410294852,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.27244531222801316,
+       "naive": {
+        "chi2": 26.944200680272107,
+        "cols": 5,
+        "cramers_v": 0.27244531222801316,
+        "n": 121,
+        "p_value": 0.001999000499750125,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.004497751124437781,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.4932610380041213,
+       "naive": {
+        "chi2": 58.880161290322576,
+        "cols": 5,
+        "cramers_v": 0.4932610380041213,
+        "n": 121,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.051974012993503245,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 113,
+      "executed_equals_proposal_rate": 0.5736040609137056,
+      "exploration_fired": 39,
+      "physics_rejected": 9
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.12389635135698014,
+       "net": 4.326413757374577,
+       "path": 34.919622006534844
+      },
+      "reversals": {
+       "rate": 0.6818181818181818,
+       "reversals": 75,
+       "walking": 110
+      },
+      "two_cycles": {
+       "alternations": 16,
+       "opportunities": 118,
+       "rate": 0.13559322033898305
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 2.010330578512397,
+    "low": 1.323614557485525,
+    "ratio": 1.6360348512247247,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "55": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 146,
+      "distinct_targets": 14,
+      "excluding_exploration_fired": {
+       "decisions_removed": 0,
+       "independent_mean_run": 1.2339932847053374,
+       "mean_run": 2.6545454545454548,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.2339932847053374,
+      "observed_mean_run": 2.6545454545454548,
+      "permutation_null": {
+       "max": 1.3773584905660377,
+       "mean": 1.2248903501553752,
+       "p05": 1.1587301587301588,
+       "p95": 1.2920353982300885,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 2.151183063511831,
+      "strict_mean_run": 2.607142857142857
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.75,
+       "switches": 3,
+       "trials": 4,
+       "wilson_high": 0.9544139373553637,
+       "wilson_low": 0.3006360524426366
+      },
+      "after_neutral": {
+       "rate": 0.3617021276595745,
+       "switches": 51,
+       "trials": 141,
+       "wilson_high": 0.4437083076825558,
+       "wilson_low": 0.2870320321093272
+      },
+      "cue_breakdown": {
+       "circle/green": {
+        "failure": 3,
+        "neutral": 36
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 88
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 0
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 17
+       }
+      },
+      "difference": {
+       "difference": 0.3882978723404255,
+       "high": 0.6059229649988909,
+       "low": -0.06848760348635519
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 1.91175,
+       "n": 4
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.044560283687943264,
+       "n": 141
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.39664491236627836,
+       "naive": {
+        "chi2": 68.90930768965106,
+        "cols": 5,
+        "cramers_v": 0.39664491236627836,
+        "n": 146,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.09395302348825588,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.39552163318801575,
+       "naive": {
+        "chi2": 68.51956469603529,
+        "cols": 5,
+        "cramers_v": 0.39552163318801575,
+        "n": 146,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.40525910614315436,
+       "naive": {
+        "chi2": 71.93490508303341,
+        "cols": 5,
+        "cramers_v": 0.40525910614315436,
+        "n": 146,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.3940134958675645,
+       "naive": {
+        "chi2": 67.99802609749132,
+        "cols": 5,
+        "cramers_v": 0.3940134958675645,
+        "n": 146,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 147,
+      "executed_equals_proposal_rate": 0.7461928934010152,
+      "exploration_fired": 0,
+      "physics_rejected": 4
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.12811981310921813,
+       "net": 2.8595454184188087,
+       "path": 22.319306819321817
+      },
+      "reversals": {
+       "rate": 0.5333333333333333,
+       "reversals": 40,
+       "walking": 75
+      },
+      "two_cycles": {
+       "alternations": 11,
+       "opportunities": 143,
+       "rate": 0.07692307692307693
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 197,
+      "distinct_targets": 10,
+      "excluding_exploration_fired": {
+       "decisions_removed": 4,
+       "independent_mean_run": 1.6320101647388716,
+       "mean_run": 1.3129251700680271,
+       "permutation_p": 1.0
+      },
+      "independent_mean_run": 1.6201469483176087,
+      "observed_mean_run": 1.3133333333333332,
+      "permutation_null": {
+       "max": 1.9504950495049505,
+       "mean": 1.6122927912761618,
+       "p05": 1.4924242424242424,
+       "p95": 1.7433628318584071,
+       "samples": 2000
+      },
+      "permutation_p": 1.0,
+      "ratio": 0.8106260575296108,
+      "strict_mean_run": 1.3133333333333332
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.8072289156626506,
+       "switches": 67,
+       "trials": 83,
+       "wilson_high": 0.8777120082930856,
+       "wilson_low": 0.7095641358590259
+      },
+      "after_neutral": {
+       "rate": 0.7256637168141593,
+       "switches": 82,
+       "trials": 113,
+       "wilson_high": 0.7994870693508433,
+       "wilson_low": 0.6370013046529361
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 8,
+        "neutral": 44
+       },
+       "circle/green": {
+        "failure": 76,
+        "neutral": 30
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 9
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 30
+       }
+      },
+      "difference": {
+       "difference": 0.08156519884849134,
+       "high": 0.1948298874191005,
+       "low": -0.040861500011871804
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.7544819277108434,
+       "n": 83
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -2.061336283185841,
+       "n": 113
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.2861004201946745,
+       "naive": {
+        "chi2": 32.25025947161432,
+        "cols": 4,
+        "cramers_v": 0.2861004201946745,
+        "n": 197,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.5642178910544727,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.16388416119924631,
+       "naive": {
+        "chi2": 15.873088810560505,
+        "cols": 4,
+        "cramers_v": 0.16388416119924631,
+        "n": 197,
+        "p_value": 0.06046976511744128,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.6876561719140429,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.3081397082928045,
+       "naive": {
+        "chi2": 18.70516572587461,
+        "cols": 4,
+        "cramers_v": 0.3081397082928045,
+        "n": 197,
+        "p_value": 0.0009995002498750624,
+        "permutations": 2000,
+        "rows": 2
+       },
+       "tick_block_stratified_p": 0.4877561219390305,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.18335821254947954,
+       "naive": {
+        "chi2": 19.86955835862001,
+        "cols": 4,
+        "cramers_v": 0.18335821254947954,
+        "n": 197,
+        "p_value": 0.021989005497251374,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.5812093953023488,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 197,
+      "body_gate_overrode": 0,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 113,
+      "executed_equals_proposal_rate": 0.5736040609137056,
+      "exploration_fired": 4,
+      "physics_rejected": 84
+     },
+     "category": {
+      "above_chance": false,
+      "base": "A",
+      "flexible": false,
+      "state_dependent": false
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.18181818181818185,
+       "net": 1.2800000000000002,
+       "path": 7.04
+      },
+      "reversals": {
+       "rate": 0.45454545454545453,
+       "reversals": 10,
+       "walking": 22
+      },
+      "two_cycles": {
+       "alternations": 94,
+       "opportunities": 194,
+       "rate": 0.4845360824742268
+      }
+     },
+     "n_execution_records": 197,
+     "n_records": 197
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 126,
+      "distinct_targets": 8,
+      "excluding_exploration_fired": {
+       "decisions_removed": 23,
+       "independent_mean_run": 1.2896912229516169,
+       "mean_run": 4.12,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.303448275862069,
+      "observed_mean_run": 3.7058823529411766,
+      "permutation_null": {
+       "max": 1.5365853658536586,
+       "mean": 1.292247653203479,
+       "p05": 1.2,
+       "p95": 1.4,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 2.843137254901961,
+      "strict_mean_run": 3.7058823529411766
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 5,
+       "trials": 5,
+       "wilson_high": 1.0,
+       "wilson_low": 0.5655085052479191
+      },
+      "after_neutral": {
+       "rate": 0.23333333333333334,
+       "switches": 28,
+       "trials": 120,
+       "wilson_high": 0.31655611609893264,
+       "wilson_low": 0.16665469513089648
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 1,
+        "neutral": 34
+       },
+       "circle/green": {
+        "failure": 0,
+        "neutral": 7
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 36
+       },
+       "circle/yellow": {
+        "failure": 3,
+        "neutral": 0
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 44
+       }
+      },
+      "difference": {
+       "difference": 0.7666666666666666,
+       "high": 0.8333453048691035,
+       "low": 0.32427669098554013
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 1.9693999999999998,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.10346666666666667,
+       "n": 120
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 1,
+      "mantel_haenszel_or": 3.0,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 1,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 8.0
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.3658187749759042,
+       "naive": {
+        "chi2": 50.58523617520133,
+        "cols": 5,
+        "cramers_v": 0.3658187749759042,
+        "n": 126,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.895552223888056,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.4192903359388542,
+       "naive": {
+        "chi2": 66.4540578368291,
+        "cols": 5,
+        "cramers_v": 0.4192903359388542,
+        "n": 126,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.03398300849575212,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.30229334050757645,
+       "naive": {
+        "chi2": 34.54211768435677,
+        "cols": 5,
+        "cramers_v": 0.30229334050757645,
+        "n": 126,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.4605045012902142,
+       "naive": {
+        "chi2": 53.440227718554326,
+        "cols": 5,
+        "cramers_v": 0.4605045012902142,
+        "n": 126,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.02348825587206397,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 126,
+      "body_gate_overrode": 71,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 121,
+      "executed_equals_proposal_rate": 0.6142131979695431,
+      "exploration_fired": 43,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.022364217252396172,
+       "net": 0.8400000000000003,
+       "path": 37.56
+      },
+      "reversals": {
+       "rate": 0.8220338983050848,
+       "reversals": 97,
+       "walking": 118
+      },
+      "two_cycles": {
+       "alternations": 0,
+       "opportunities": 123,
+       "rate": 0.0
+      }
+     },
+     "n_execution_records": 126,
+     "n_records": 126
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 2.843137254901961,
+    "low": 0.8106260575296108,
+    "ratio": 2.151183063511831,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "56": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 145,
+      "distinct_targets": 18,
+      "excluding_exploration_fired": {
+       "decisions_removed": 3,
+       "independent_mean_run": 1.1179862497227766,
+       "mean_run": 1.7317073170731707,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.1178753721820502,
+      "observed_mean_run": 1.7469879518072289,
+      "permutation_null": {
+       "max": 1.228813559322034,
+       "mean": 1.1104009677176143,
+       "p05": 1.0661764705882353,
+       "p95": 1.1693548387096775,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.5627752388865808,
+      "strict_mean_run": 1.7261904761904763
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.8,
+       "switches": 4,
+       "trials": 5,
+       "wilson_high": 0.9637768390302125,
+       "wilson_low": 0.3755282641185388
+      },
+      "after_neutral": {
+       "rate": 0.5611510791366906,
+       "switches": 78,
+       "trials": 139,
+       "wilson_high": 0.6409046738240254,
+       "wilson_low": 0.4781082747847831
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 2,
+        "neutral": 2
+       },
+       "circle/green": {
+        "failure": 1,
+        "neutral": 18
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 92
+       },
+       "circle/yellow": {
+        "failure": 2,
+        "neutral": 3
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 3
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 22
+       }
+      },
+      "difference": {
+       "difference": 0.23884892086330944,
+       "high": 0.42247615293240454,
+       "low": -0.19305024610482985
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 3.8432000000000004,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.09344604316546763,
+       "n": 139
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.328356973952852,
+       "naive": {
+        "chi2": 46.90096151941117,
+        "cols": 6,
+        "cramers_v": 0.328356973952852,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.5962018990504747,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.24241158844503607,
+       "naive": {
+        "chi2": 25.56206952241381,
+        "cols": 6,
+        "cramers_v": 0.24241158844503607,
+        "n": 145,
+        "p_value": 0.03948025987006497,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.16441779110444776,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.31816726522635735,
+       "naive": {
+        "chi2": 44.03522776780437,
+        "cols": 6,
+        "cramers_v": 0.31816726522635735,
+        "n": 145,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.04047976011994003,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.23389760834186277,
+       "naive": {
+        "chi2": 23.79801966679889,
+        "cols": 6,
+        "cramers_v": 0.23389760834186277,
+        "n": 145,
+        "p_value": 0.06846576711644178,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.26636681659170414,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 143,
+      "executed_equals_proposal_rate": 0.7258883248730964,
+      "exploration_fired": 3,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.005428653868730268,
+       "net": 0.20000000000000018,
+       "path": 36.84154577473164
+      },
+      "reversals": {
+       "rate": 0.4745762711864407,
+       "reversals": 56,
+       "walking": 118
+      },
+      "two_cycles": {
+       "alternations": 33,
+       "opportunities": 142,
+       "rate": 0.2323943661971831
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 144,
+      "distinct_targets": 16,
+      "excluding_exploration_fired": {
+       "decisions_removed": 2,
+       "independent_mean_run": 1.1862572067302035,
+       "mean_run": 1.2678571428571428,
+       "permutation_p": 0.01998001998001998
+      },
+      "independent_mean_run": 1.1814038286235187,
+      "observed_mean_run": 1.263157894736842,
+      "permutation_null": {
+       "max": 1.3457943925233644,
+       "mean": 1.1740109392086475,
+       "p05": 1.1162790697674418,
+       "p95": 1.2413793103448276,
+       "samples": 2000
+      },
+      "permutation_p": 0.01649175412293853,
+      "ratio": 1.0692007797270955,
+      "strict_mean_run": 1.2521739130434784
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.8,
+       "switches": 4,
+       "trials": 5,
+       "wilson_high": 0.9637768390302125,
+       "wilson_low": 0.3755282641185388
+      },
+      "after_neutral": {
+       "rate": 0.7898550724637681,
+       "switches": 109,
+       "trials": 138,
+       "wilson_high": 0.8495109772236581,
+       "wilson_low": 0.7144984530140154
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 3,
+        "neutral": 66
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 61
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 4
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 8
+       }
+      },
+      "difference": {
+       "difference": 0.010144927536231974,
+       "high": 0.19042657690083858,
+       "low": -0.4184983758465948
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 3.1155999999999997,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.10665217391304348,
+       "n": 138
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.0
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.4131361874930776,
+       "naive": {
+        "chi2": 73.73441206784825,
+        "cols": 4,
+        "cramers_v": 0.4131361874930776,
+        "n": 144,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.00399800099950025,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.39510922012027677,
+       "naive": {
+        "chi2": 67.44007979599102,
+        "cols": 4,
+        "cramers_v": 0.39510922012027677,
+        "n": 144,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0014992503748125937,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.26438372897058254,
+       "naive": {
+        "chi2": 30.19626265437667,
+        "cols": 4,
+        "cramers_v": 0.26438372897058254,
+        "n": 144,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.015992003998001,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.40319942759611765,
+       "naive": {
+        "chi2": 70.23014427477756,
+        "cols": 4,
+        "cramers_v": 0.40319942759611765,
+        "n": 144,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0034982508745627187,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 143,
+      "executed_equals_proposal_rate": 0.7258883248730964,
+      "exploration_fired": 2,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.031359977858489235,
+       "net": 1.1600000000000001,
+       "path": 36.98982203477497
+      },
+      "reversals": {
+       "rate": 0.752,
+       "reversals": 94,
+       "walking": 125
+      },
+      "two_cycles": {
+       "alternations": 47,
+       "opportunities": 141,
+       "rate": 0.3333333333333333
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 122,
+      "distinct_targets": 9,
+      "excluding_exploration_fired": {
+       "decisions_removed": 22,
+       "independent_mean_run": 1.617076326002587,
+       "mean_run": 4.545454545454546,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.6042250485018321,
+      "observed_mean_run": 4.206896551724138,
+      "permutation_null": {
+       "max": 1.9365079365079365,
+       "mean": 1.5882822263626806,
+       "p05": 1.4698795180722892,
+       "p95": 1.7183098591549295,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 2.622385528547202,
+      "strict_mean_run": 4.206896551724138
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 3,
+       "trials": 3,
+       "wilson_high": 1.0,
+       "wilson_low": 0.43849391955098227
+      },
+      "after_neutral": {
+       "rate": 0.211864406779661,
+       "switches": 25,
+       "trials": 118,
+       "wilson_high": 0.29407409722066336,
+       "wilson_low": 0.14782423635341962
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 1,
+        "neutral": 7
+       },
+       "circle/green": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 33
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 0
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 5
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 3
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 70
+       }
+      },
+      "difference": {
+       "difference": 0.788135593220339,
+       "high": 0.8521757636465803,
+       "low": 0.22064329231782964
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 3.313,
+       "n": 3
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.0475508474576271,
+       "n": 118
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 1,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 1,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.46953513777399686,
+       "naive": {
+        "chi2": 80.6895478912273,
+        "cols": 7,
+        "cramers_v": 0.46953513777399686,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.3918040979510245,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.5052550624022025,
+       "naive": {
+        "chi2": 93.43346017839762,
+        "cols": 7,
+        "cramers_v": 0.5052550624022025,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.20739630184907545,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.2981010366542546,
+       "naive": {
+        "chi2": 32.524307467888896,
+        "cols": 7,
+        "cramers_v": 0.2981010366542546,
+        "n": 122,
+        "p_value": 0.008995502248875561,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.12243878060969515,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.5864323282923577,
+       "naive": {
+        "chi2": 83.91230166260054,
+        "cols": 7,
+        "cramers_v": 0.5864323282923577,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.19940029985007496,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 119,
+      "executed_equals_proposal_rate": 0.6040609137055838,
+      "exploration_fired": 23,
+      "physics_rejected": 3
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": false
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.02407757513129675,
+       "net": 0.8999999999999999,
+       "path": 37.37917938547528
+      },
+      "reversals": {
+       "rate": 0.6752136752136753,
+       "reversals": 79,
+       "walking": 117
+      },
+      "two_cycles": {
+       "alternations": 2,
+       "opportunities": 119,
+       "rate": 0.01680672268907563
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 2.622385528547202,
+    "low": 1.0692007797270955,
+    "ratio": 1.5627752388865808,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "57": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 122,
+      "distinct_targets": 13,
+      "excluding_exploration_fired": {
+       "decisions_removed": 1,
+       "independent_mean_run": 1.1849303981871158,
+       "mean_run": 1.704225352112676,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.1840891010342085,
+      "observed_mean_run": 1.7183098591549295,
+      "permutation_null": {
+       "max": 1.3406593406593406,
+       "mean": 1.1754275346514595,
+       "p05": 1.1090909090909091,
+       "p95": 1.2448979591836735,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.451166012468252,
+      "strict_mean_run": 1.7183098591549295
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.8,
+       "switches": 4,
+       "trials": 5,
+       "wilson_high": 0.9637768390302125,
+       "wilson_low": 0.3755282641185388
+      },
+      "after_neutral": {
+       "rate": 0.5689655172413793,
+       "switches": 66,
+       "trials": 116,
+       "wilson_high": 0.6554471423520268,
+       "wilson_low": 0.47806242360837425
+      },
+      "cue_breakdown": {
+       "circle/green": {
+        "failure": 4,
+        "neutral": 35
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 54
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 0
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 17
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 11
+       }
+      },
+      "difference": {
+       "difference": 0.2310344827586207,
+       "high": 0.41834765750823355,
+       "low": -0.20215753707092277
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 3.4194000000000004,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.13967241379310347,
+       "n": 116
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.39286673480354334,
+       "naive": {
+        "chi2": 56.49000330136234,
+        "cols": 5,
+        "cramers_v": 0.39286673480354334,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.43778110944527737,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.38148775376812893,
+       "naive": {
+        "chi2": 53.265043696669245,
+        "cols": 5,
+        "cramers_v": 0.38148775376812893,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.3875883156716668,
+       "naive": {
+        "chi2": 54.98224109494306,
+        "cols": 5,
+        "cramers_v": 0.3875883156716668,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.3845333504946983,
+       "naive": {
+        "chi2": 54.11891853722032,
+        "cols": 5,
+        "cramers_v": 0.3845333504946983,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 117,
+      "executed_equals_proposal_rate": 0.5939086294416244,
+      "exploration_fired": 7,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.07079518009693653,
+       "net": 2.3943341454358453,
+       "path": 33.82058131863491
+      },
+      "reversals": {
+       "rate": 0.45794392523364486,
+       "reversals": 49,
+       "walking": 107
+      },
+      "two_cycles": {
+       "alternations": 22,
+       "opportunities": 119,
+       "rate": 0.18487394957983194
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 142,
+      "distinct_targets": 14,
+      "excluding_exploration_fired": {
+       "decisions_removed": 9,
+       "independent_mean_run": 1.2051369396375529,
+       "mean_run": 2.180327868852459,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.2055482482362787,
+      "observed_mean_run": 2.1194029850746268,
+      "permutation_null": {
+       "max": 1.3653846153846154,
+       "mean": 1.1974392249242578,
+       "p05": 1.136,
+       "p95": 1.2678571428571428,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.7580407820054658,
+      "strict_mean_run": 2.1194029850746268
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.8,
+       "switches": 12,
+       "trials": 15,
+       "wilson_high": 0.9295257935638959,
+       "wilson_low": 0.5481406466534955
+      },
+      "after_neutral": {
+       "rate": 0.42857142857142855,
+       "switches": 54,
+       "trials": 126,
+       "wilson_high": 0.5158329846189462,
+       "wilson_low": 0.34553656104284475
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 5,
+        "neutral": 1
+       },
+       "circle/green": {
+        "failure": 8,
+        "neutral": 22
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 52
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 2
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 35
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 2
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 13
+       }
+      },
+      "difference": {
+       "difference": 0.3714285714285715,
+       "high": 0.5252847394032303,
+       "low": 0.10488080266665989
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 0.9006,
+       "n": 15
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.06312698412698411,
+       "n": 126
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.0
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.41599406622470037,
+       "naive": {
+        "chi2": 73.71975289515234,
+        "cols": 7,
+        "cramers_v": 0.41599406622470037,
+        "n": 142,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0009995002498750624,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.4633780500384133,
+       "naive": {
+        "chi2": 91.47038655165338,
+        "cols": 7,
+        "cramers_v": 0.4633780500384133,
+        "n": 142,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.38542889700302024,
+       "naive": {
+        "chi2": 63.284615158754995,
+        "cols": 7,
+        "cramers_v": 0.38542889700302024,
+        "n": 142,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.021989005497251374,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.28781136344328834,
+       "naive": {
+        "chi2": 35.287872274938046,
+        "cols": 7,
+        "cramers_v": 0.28781136344328834,
+        "n": 142,
+        "p_value": 0.0029985007496251873,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0014992503748125937,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 142,
+      "body_gate_overrode": 55,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 127,
+      "executed_equals_proposal_rate": 0.6446700507614214,
+      "exploration_fired": 9,
+      "physics_rejected": 15
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.07643609074896024,
+       "net": 2.4544033898281676,
+       "path": 32.110530062155945
+      },
+      "reversals": {
+       "rate": 0.39215686274509803,
+       "reversals": 40,
+       "walking": 102
+      },
+      "two_cycles": {
+       "alternations": 8,
+       "opportunities": 139,
+       "rate": 0.05755395683453238
+      }
+     },
+     "n_execution_records": 142,
+     "n_records": 142
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 124,
+      "distinct_targets": 7,
+      "excluding_exploration_fired": {
+       "decisions_removed": 2,
+       "independent_mean_run": 1.3028711484593836,
+       "mean_run": 2.033333333333333,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.2938404577583305,
+      "observed_mean_run": 2.066666666666667,
+      "permutation_null": {
+       "max": 1.5121951219512195,
+       "mean": 1.2870962141303839,
+       "p05": 1.1923076923076923,
+       "p95": 1.3932584269662922,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.5973118279569896,
+      "strict_mean_run": 1.7714285714285714
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 1,
+       "trials": 1,
+       "wilson_high": 1.0,
+       "wilson_low": 0.20654329147389294
+      },
+      "after_neutral": {
+       "rate": 0.47540983606557374,
+       "switches": 58,
+       "trials": 122,
+       "wilson_high": 0.5634182907325843,
+       "wilson_low": 0.38890272235052964
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 0,
+        "neutral": 13
+       },
+       "circle/green": {
+        "failure": 1,
+        "neutral": 2
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 49
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 40
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 2
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 17
+       }
+      },
+      "difference": {
+       "difference": 0.5245901639344263,
+       "high": 0.6110972776494703,
+       "low": -0.2737324753524468
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 11.328000000000001,
+       "n": 1
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.05877868852459018,
+       "n": 122
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.4675108463582922,
+       "naive": {
+        "chi2": 81.30669762410459,
+        "cols": 6,
+        "cramers_v": 0.4675108463582922,
+        "n": 124,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.00399800099950025,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.44049644822262274,
+       "naive": {
+        "chi2": 72.18180897358943,
+        "cols": 6,
+        "cramers_v": 0.44049644822262274,
+        "n": 124,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.00399800099950025,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.2949408489397138,
+       "naive": {
+        "chi2": 32.36031882685981,
+        "cols": 6,
+        "cramers_v": 0.2949408489397138,
+        "n": 124,
+        "p_value": 0.0034982508745627187,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.05697151424287856,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.43911461526415585,
+       "naive": {
+        "chi2": 71.7296520659546,
+        "cols": 6,
+        "cramers_v": 0.43911461526415585,
+        "n": 124,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.05297351324337831,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 146,
+      "executed_equals_proposal_rate": 0.7411167512690355,
+      "exploration_fired": 2,
+      "physics_rejected": 1
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.10757537899862048,
+       "net": 4.166813650740815,
+       "path": 38.733897008108606
+      },
+      "reversals": {
+       "rate": 0.5245901639344263,
+       "reversals": 64,
+       "walking": 122
+      },
+      "two_cycles": {
+       "alternations": 18,
+       "opportunities": 121,
+       "rate": 0.1487603305785124
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 1.7580407820054658,
+    "low": 1.451166012468252,
+    "ratio": 1.5973118279569896,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "58": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 136,
+      "distinct_targets": 7,
+      "excluding_exploration_fired": {
+       "decisions_removed": 5,
+       "independent_mean_run": 1.370905895510465,
+       "mean_run": 1.7012987012987013,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.3463386227980783,
+      "observed_mean_run": 1.7,
+      "permutation_null": {
+       "max": 1.6,
+       "mean": 1.3346391373678208,
+       "p05": 1.2363636363636363,
+       "p95": 1.431578947368421,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.2626838235294118,
+      "strict_mean_run": 1.4945054945054945
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.75,
+       "switches": 6,
+       "trials": 8,
+       "wilson_high": 0.9285223111419724,
+       "wilson_low": 0.40926987910258916
+      },
+      "after_neutral": {
+       "rate": 0.5748031496062992,
+       "switches": 73,
+       "trials": 127,
+       "wilson_high": 0.6573459396484561,
+       "wilson_low": 0.48786781499838405
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 2,
+        "neutral": 0
+       },
+       "circle/green": {
+        "failure": 5,
+        "neutral": 6
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 30
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 14
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 56
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 22
+       }
+      },
+      "difference": {
+       "difference": 0.1751968503937008,
+       "high": 0.3737616206296653,
+       "low": -0.17538884166276036
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.374375,
+       "n": 8
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.09425984251968504,
+       "n": 127
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.3243582345373991,
+       "naive": {
+        "chi2": 42.924971839385115,
+        "cols": 6,
+        "cramers_v": 0.3243582345373991,
+        "n": 136,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.7961019490254873,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.3072130909750395,
+       "naive": {
+        "chi2": 38.50699237270666,
+        "cols": 6,
+        "cramers_v": 0.3072130909750395,
+        "n": 136,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.9740129935032483,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.31688466541029353,
+       "naive": {
+        "chi2": 40.969683598255024,
+        "cols": 6,
+        "cramers_v": 0.31688466541029353,
+        "n": 136,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.07896051974012994,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.33127754918271124,
+       "naive": {
+        "chi2": 44.77588435374149,
+        "cols": 6,
+        "cramers_v": 0.33127754918271124,
+        "n": 136,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.013993003498250875,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 172,
+      "body_gate_overrode": 25,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 164,
+      "executed_equals_proposal_rate": 0.8324873096446701,
+      "exploration_fired": 5,
+      "physics_rejected": 8
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.18916103910262447,
+       "net": 7.322148318628897,
+       "path": 38.70854354239645
+      },
+      "reversals": {
+       "rate": 0.5289256198347108,
+       "reversals": 64,
+       "walking": 121
+      },
+      "two_cycles": {
+       "alternations": 30,
+       "opportunities": 133,
+       "rate": 0.22556390977443608
+      }
+     },
+     "n_execution_records": 172,
+     "n_records": 172
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 122,
+      "distinct_targets": 11,
+      "excluding_exploration_fired": {
+       "decisions_removed": 0,
+       "independent_mean_run": 1.349166062364032,
+       "mean_run": 1.9365079365079365,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.349166062364032,
+      "observed_mean_run": 1.9365079365079365,
+      "permutation_null": {
+       "max": 1.564102564102564,
+       "mean": 1.339493180132923,
+       "p05": 1.2448979591836735,
+       "p95": 1.4523809523809523,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.4353369763205828,
+      "strict_mean_run": 1.9365079365079365
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 2,
+       "trials": 2,
+       "wilson_high": 1.0,
+       "wilson_low": 0.34237195288961925
+      },
+      "after_neutral": {
+       "rate": 0.5042016806722689,
+       "switches": 60,
+       "trials": 119,
+       "wilson_high": 0.5924878347503404,
+       "wilson_low": 0.41565273000948033
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 2,
+        "neutral": 63
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 51
+       },
+       "circle/yellow": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 5
+       }
+      },
+      "difference": {
+       "difference": 0.4957983193277311,
+       "high": 0.5843472699905197,
+       "low": -0.16772944448333216
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 4.1899999999999995,
+       "n": 2
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.1041764705882353,
+       "n": 119
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.21075208538837523,
+       "naive": {
+        "chi2": 16.256417587370933,
+        "cols": 4,
+        "cramers_v": 0.21075208538837523,
+        "n": 122,
+        "p_value": 0.04247876061969016,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.19540229885057472,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.29103024056922583,
+       "naive": {
+        "chi2": 30.999687938836015,
+        "cols": 4,
+        "cramers_v": 0.29103024056922583,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.27722328482085934,
+       "naive": {
+        "chi2": 28.12810637075343,
+        "cols": 4,
+        "cramers_v": 0.27722328482085934,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0024987506246876563,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.30401631256936074,
+       "naive": {
+        "chi2": 33.82788610082727,
+        "cols": 4,
+        "cramers_v": 0.30401631256936074,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 120,
+      "executed_equals_proposal_rate": 0.6091370558375635,
+      "exploration_fired": 0,
+      "physics_rejected": 2
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.04269437955266147,
+       "net": 1.4323861211279592,
+       "path": 33.5497584491462
+      },
+      "reversals": {
+       "rate": 0.44339622641509435,
+       "reversals": 47,
+       "walking": 106
+      },
+      "two_cycles": {
+       "alternations": 15,
+       "opportunities": 119,
+       "rate": 0.12605042016806722
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 122,
+      "distinct_targets": 8,
+      "excluding_exploration_fired": {
+       "decisions_removed": 7,
+       "independent_mean_run": 1.2785189481825212,
+       "mean_run": 1.8253968253968254,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.280013759889921,
+      "observed_mean_run": 1.90625,
+      "permutation_null": {
+       "max": 1.4698795180722892,
+       "mean": 1.2674141307147855,
+       "p05": 1.1844660194174756,
+       "p95": 1.3707865168539326,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.4892418032786883,
+      "strict_mean_run": 1.90625
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.3125,
+       "switches": 5,
+       "trials": 16,
+       "wilson_high": 0.5559606813326594,
+       "wilson_low": 0.14164435051961052
+      },
+      "after_neutral": {
+       "rate": 0.5523809523809524,
+       "switches": 58,
+       "trials": 105,
+       "wilson_high": 0.6439688022338187,
+       "wilson_low": 0.4570954967107025
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 0,
+        "neutral": 16
+       },
+       "circle/green": {
+        "failure": 15,
+        "neutral": 0
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 44
+       },
+       "circle/yellow": {
+        "failure": 0,
+        "neutral": 1
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 11
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 2
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 32
+       }
+      },
+      "difference": {
+       "difference": -0.23988095238095242,
+       "high": 0.021562007779098336,
+       "low": -0.433736535741445
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 1.7486875,
+       "n": 16
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.22344761904761903,
+       "n": 105
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 1,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 1,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.6363636363636365
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.40179308111219886,
+       "naive": {
+        "chi2": 59.086190890846055,
+        "cols": 7,
+        "cramers_v": 0.40179308111219886,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.23788105947026486,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.44805330449448794,
+       "naive": {
+        "chi2": 73.47514550264549,
+        "cols": 7,
+        "cramers_v": 0.44805330449448794,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.9365317341329336,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.3700995244383405,
+       "naive": {
+        "chi2": 50.13235882415179,
+        "cols": 7,
+        "cramers_v": 0.3700995244383405,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.7536231884057971,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.4406839255996971,
+       "naive": {
+        "chi2": 47.38536663679809,
+        "cols": 7,
+        "cramers_v": 0.4406839255996971,
+        "n": 122,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.5882058970514743,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 109,
+      "executed_equals_proposal_rate": 0.5532994923857868,
+      "exploration_fired": 21,
+      "physics_rejected": 16
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": false
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.10396316387890933,
+       "net": 3.488921896517605,
+       "path": 33.559212382005924
+      },
+      "reversals": {
+       "rate": 0.638095238095238,
+       "reversals": 67,
+       "walking": 105
+      },
+      "two_cycles": {
+       "alternations": 17,
+       "opportunities": 119,
+       "rate": 0.14285714285714285
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 1.4892418032786883,
+    "low": 1.2626838235294118,
+    "ratio": 1.4353369763205828,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "59": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 135,
+      "distinct_targets": 8,
+      "excluding_exploration_fired": {
+       "decisions_removed": 5,
+       "independent_mean_run": 1.477014507953155,
+       "mean_run": 1.911764705882353,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.4409392789373814,
+      "observed_mean_run": 1.875,
+      "permutation_null": {
+       "max": 1.7088607594936709,
+       "mean": 1.4289413207864532,
+       "p05": 1.3235294117647058,
+       "p95": 1.5517241379310345,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.3012345679012345,
+      "strict_mean_run": 1.8
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.6363636363636364,
+       "switches": 7,
+       "trials": 11,
+       "wilson_high": 0.8483377638586862,
+       "wilson_low": 0.35379677689163724
+      },
+      "after_neutral": {
+       "rate": 0.5203252032520326,
+       "switches": 64,
+       "trials": 123,
+       "wilson_high": 0.6066550966367011,
+       "wilson_low": 0.4327641475229436
+      },
+      "cue_breakdown": {
+       "circle/green": {
+        "failure": 10,
+        "neutral": 3
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 46
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 0
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 56
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 19
+       }
+      },
+      "difference": {
+       "difference": 0.11603843311160378,
+       "high": 0.3453852648047411,
+       "low": -0.17942202204894175
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.6392727272727274,
+       "n": 11
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.16591869918699184,
+       "n": 123
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.4750558520934463,
+       "naive": {
+        "chi2": 60.93307690422219,
+        "cols": 5,
+        "cramers_v": 0.4750558520934463,
+        "n": 135,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.33833083458270863,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.21826066932827196,
+       "naive": {
+        "chi2": 19.293276509128237,
+        "cols": 5,
+        "cramers_v": 0.21826066932827196,
+        "n": 135,
+        "p_value": 0.06296851574212893,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.8315842078960519,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.4094294495879962,
+       "naive": {
+        "chi2": 67.89115204692146,
+        "cols": 5,
+        "cramers_v": 0.4094294495879962,
+        "n": 135,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0014992503748125937,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.3017490845401635,
+       "naive": {
+        "chi2": 36.876266558434835,
+        "cols": 5,
+        "cramers_v": 0.3017490845401635,
+        "n": 135,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0009995002498750624,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 143,
+      "executed_equals_proposal_rate": 0.7258883248730964,
+      "exploration_fired": 5,
+      "physics_rejected": 11
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.15976861017578178,
+       "net": 5.723867224176326,
+       "path": 35.82598119792599
+      },
+      "reversals": {
+       "rate": 0.44642857142857145,
+       "reversals": 50,
+       "walking": 112
+      },
+      "two_cycles": {
+       "alternations": 30,
+       "opportunities": 132,
+       "rate": 0.22727272727272727
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 139,
+      "distinct_targets": 7,
+      "excluding_exploration_fired": {
+       "decisions_removed": 1,
+       "independent_mean_run": 1.4606534744592727,
+       "mean_run": 2.0294117647058822,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.4537998495109106,
+      "observed_mean_run": 2.0441176470588234,
+      "permutation_null": {
+       "max": 1.7375,
+       "mean": 1.4436577346052928,
+       "p05": 1.3365384615384615,
+       "p95": 1.5795454545454546,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.4060516292848073,
+      "strict_mean_run": 1.7375
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.6,
+       "switches": 3,
+       "trials": 5,
+       "wilson_high": 0.8823817688407467,
+       "wilson_low": 0.23071993220883708
+      },
+      "after_neutral": {
+       "rate": 0.48120300751879697,
+       "switches": 64,
+       "trials": 133,
+       "wilson_high": 0.5654486389354527,
+       "wilson_low": 0.39801276461434487
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 1,
+        "neutral": 5
+       },
+       "circle/green": {
+        "failure": 4,
+        "neutral": 9
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 51
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 56
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 13
+       }
+      },
+      "difference": {
+       "difference": 0.11879699248120301,
+       "high": 0.41317783405913355,
+       "low": -0.25997087162640165
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 1.7716,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.0011578947368421047,
+       "n": 133
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.42364152778173725,
+       "naive": {
+        "chi2": 49.89325604902596,
+        "cols": 5,
+        "cramers_v": 0.42364152778173725,
+        "n": 139,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.31868771791054656,
+       "naive": {
+        "chi2": 42.35129626511238,
+        "cols": 5,
+        "cramers_v": 0.31868771791054656,
+        "n": 139,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.22138930534732634,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.4195453789137771,
+       "naive": {
+        "chi2": 73.3996415116163,
+        "cols": 5,
+        "cramers_v": 0.4195453789137771,
+        "n": 139,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.2817262126144951,
+       "naive": {
+        "chi2": 33.09714775050291,
+        "cols": 5,
+        "cramers_v": 0.2817262126144951,
+        "n": 139,
+        "p_value": 0.0014992503748125937,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.6021989005497251,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 172,
+      "body_gate_overrode": 25,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 167,
+      "executed_equals_proposal_rate": 0.8477157360406091,
+      "exploration_fired": 1,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.09516409974538971,
+       "net": 3.887592571245089,
+       "path": 40.85146165041535
+      },
+      "reversals": {
+       "rate": 0.4375,
+       "reversals": 56,
+       "walking": 128
+      },
+      "two_cycles": {
+       "alternations": 20,
+       "opportunities": 136,
+       "rate": 0.14705882352941177
+      }
+     },
+     "n_execution_records": 172,
+     "n_records": 172
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 120,
+      "distinct_targets": 7,
+      "excluding_exploration_fired": {
+       "decisions_removed": 6,
+       "independent_mean_run": 1.3881649220252081,
+       "mean_run": 1.5405405405405406,
+       "permutation_p": 0.029970029970029972
+      },
+      "independent_mean_run": 1.3779904306220097,
+      "observed_mean_run": 1.6,
+      "permutation_null": {
+       "max": 1.6216216216216217,
+       "mean": 1.3654039886792577,
+       "p05": 1.263157894736842,
+       "p95": 1.4814814814814814,
+       "samples": 2000
+      },
+      "permutation_p": 0.0024987506246876563,
+      "ratio": 1.1611111111111112,
+      "strict_mean_run": 1.5789473684210527
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.6,
+       "switches": 3,
+       "trials": 5,
+       "wilson_high": 0.8823817688407467,
+       "wilson_low": 0.23071993220883708
+      },
+      "after_neutral": {
+       "rate": 0.6228070175438597,
+       "switches": 71,
+       "trials": 114,
+       "wilson_high": 0.70640660989193,
+       "wilson_low": 0.5312004830192322
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 5,
+        "neutral": 18
+       },
+       "circle/green": {
+        "failure": 0,
+        "neutral": 8
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 55
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 24
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 2
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 8
+       }
+      },
+      "difference": {
+       "difference": -0.02280701754385972,
+       "high": 0.27406201172871475,
+       "low": -0.4014317133953182
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 4.909999999999999,
+       "n": 5
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.12935087719298244,
+       "n": 114
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.41727517383460727,
+       "naive": {
+        "chi2": 62.68268545153261,
+        "cols": 6,
+        "cramers_v": 0.41727517383460727,
+        "n": 120,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.014992503748125937,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.3732725936333246,
+       "naive": {
+        "chi2": 50.15967449678966,
+        "cols": 6,
+        "cramers_v": 0.3732725936333246,
+        "n": 120,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.14942528735632185,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.33962288607339275,
+       "naive": {
+        "chi2": 41.52373370813545,
+        "cols": 6,
+        "cramers_v": 0.33962288607339275,
+        "n": 120,
+        "p_value": 0.0009995002498750624,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0004997501249375312,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.3874828400996688,
+       "naive": {
+        "chi2": 36.03430832920932,
+        "cols": 6,
+        "cramers_v": 0.3874828400996688,
+        "n": 120,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.35132433783108447,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 122,
+      "body_gate_overrode": 75,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 117,
+      "executed_equals_proposal_rate": 0.5939086294416244,
+      "exploration_fired": 6,
+      "physics_rejected": 5
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.09689963171180795,
+       "net": 3.4291479991391447,
+       "path": 35.38865874472955
+      },
+      "reversals": {
+       "rate": 0.6396396396396397,
+       "reversals": 71,
+       "walking": 111
+      },
+      "two_cycles": {
+       "alternations": 36,
+       "opportunities": 117,
+       "rate": 0.3076923076923077
+      }
+     },
+     "n_execution_records": 122,
+     "n_records": 122
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 1.4060516292848073,
+    "low": 1.1611111111111112,
+    "ratio": 1.3012345679012345,
+    "units": 3
+   },
+   "seed_category": "B"
+  },
+  "60": {
+   "actors": {
+    "mochi-1": {
+     "M1": {
+      "commitments": 140,
+      "distinct_targets": 13,
+      "excluding_exploration_fired": {
+       "decisions_removed": 10,
+       "independent_mean_run": 1.2488532110091743,
+       "mean_run": 1.7837837837837838,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.2546408910510818,
+      "observed_mean_run": 1.8421052631578947,
+      "permutation_null": {
+       "max": 1.4285714285714286,
+       "mean": 1.2441319361705707,
+       "p05": 1.1666666666666667,
+       "p95": 1.3333333333333333,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.468233082706767,
+      "strict_mean_run": 1.7721518987341771
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.6666666666666666,
+       "switches": 4,
+       "trials": 6,
+       "wilson_high": 0.9032306674407831,
+       "wilson_low": 0.29998832134152864
+      },
+      "after_neutral": {
+       "rate": 0.5338345864661654,
+       "switches": 71,
+       "trials": 133,
+       "wilson_high": 0.6164735999990845,
+       "wilson_low": 0.44929587361127976
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 1,
+        "neutral": 7
+       },
+       "circle/green": {
+        "failure": 3,
+        "neutral": 17
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 52
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 2
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 22
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 34
+       }
+      },
+      "difference": {
+       "difference": 0.1328320802005012,
+       "high": 0.3840477652868767,
+       "low": -0.2430431856631562
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.318166666666667,
+       "n": 6
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.07280451127819548,
+       "n": 133
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.95
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.2861658061218987,
+       "naive": {
+        "chi2": 34.39416480922636,
+        "cols": 6,
+        "cramers_v": 0.2861658061218987,
+        "n": 140,
+        "p_value": 0.0034982508745627187,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.14842578710644677,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.32568994759115355,
+       "naive": {
+        "chi2": 44.551055624009905,
+        "cols": 6,
+        "cramers_v": 0.32568994759115355,
+        "n": 140,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.010494752623688156,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.21720237622243155,
+       "naive": {
+        "chi2": 19.814286339401693,
+        "cols": 6,
+        "cramers_v": 0.21720237622243155,
+        "n": 140,
+        "p_value": 0.16391804097951024,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.20389805097451275,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.34859562772941716,
+       "naive": {
+        "chi2": 51.037942902267886,
+        "cols": 6,
+        "cramers_v": 0.34859562772941716,
+        "n": 140,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.017491254372813594,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 145,
+      "body_gate_overrode": 52,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 139,
+      "executed_equals_proposal_rate": 0.7055837563451777,
+      "exploration_fired": 10,
+      "physics_rejected": 6
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.10555413597846602,
+       "net": 3.7280901276659075,
+       "path": 35.31922357288274
+      },
+      "reversals": {
+       "rate": 0.40707964601769914,
+       "reversals": 46,
+       "walking": 113
+      },
+      "two_cycles": {
+       "alternations": 15,
+       "opportunities": 137,
+       "rate": 0.10948905109489052
+      }
+     },
+     "n_execution_records": 145,
+     "n_records": 145
+    },
+    "mochi-2": {
+     "M1": {
+      "commitments": 146,
+      "distinct_targets": 14,
+      "excluding_exploration_fired": {
+       "decisions_removed": 1,
+       "independent_mean_run": 1.2984807312252964,
+       "mean_run": 1.5934065934065933,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.293917688478815,
+      "observed_mean_run": 1.6043956043956045,
+      "permutation_null": {
+       "max": 1.489795918367347,
+       "mean": 1.2858521370012683,
+       "p05": 1.2066115702479339,
+       "p95": 1.3773584905660377,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 1.239951828992925,
+      "strict_mean_run": 1.6043956043956045
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 1.0,
+       "switches": 4,
+       "trials": 4,
+       "wilson_high": 1.0,
+       "wilson_low": 0.5100999795960008
+      },
+      "after_neutral": {
+       "rate": 0.6099290780141844,
+       "switches": 86,
+       "trials": 141,
+       "wilson_high": 0.6865035849742422,
+       "wilson_low": 0.5275233244219533
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 2,
+        "neutral": 73
+       },
+       "circle/red": {
+        "failure": 1,
+        "neutral": 62
+       },
+       "circle/yellow": {
+        "failure": 1,
+        "neutral": 1
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 6
+       }
+      },
+      "difference": {
+       "difference": 0.3900709219858156,
+       "high": 0.47247667557804673,
+       "low": -0.10577752775262489
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 3.1195,
+       "n": 4
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.09868085106382979,
+       "n": 141
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 1,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": 1.0
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.27518781311180457,
+       "naive": {
+        "chi2": 33.169009628542774,
+        "cols": 4,
+        "cramers_v": 0.27518781311180457,
+        "n": 146,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.02498750624687656,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.23040933259006874,
+       "naive": {
+        "chi2": 23.2527457185352,
+        "cols": 4,
+        "cramers_v": 0.23040933259006874,
+        "n": 146,
+        "p_value": 0.0024987506246876563,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.021989005497251374,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.2394034201590254,
+       "naive": {
+        "chi2": 25.10353094172142,
+        "cols": 4,
+        "cramers_v": 0.2394034201590254,
+        "n": 146,
+        "p_value": 0.0024987506246876563,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.04147926036981509,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.22227081095886927,
+       "naive": {
+        "chi2": 21.639089271089272,
+        "cols": 4,
+        "cramers_v": 0.22227081095886927,
+        "n": 146,
+        "p_value": 0.005997001499250375,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.010994502748625687,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 147,
+      "body_gate_overrode": 50,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 143,
+      "executed_equals_proposal_rate": 0.7258883248730964,
+      "exploration_fired": 1,
+      "physics_rejected": 4
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.052369824147742654,
+       "net": 2.018841499474389,
+       "path": 38.54970934748516
+      },
+      "reversals": {
+       "rate": 0.5039370078740157,
+       "reversals": 64,
+       "walking": 127
+      },
+      "two_cycles": {
+       "alternations": 27,
+       "opportunities": 143,
+       "rate": 0.1888111888111888
+      }
+     },
+     "n_execution_records": 147,
+     "n_records": 147
+    },
+    "mochi-3": {
+     "M1": {
+      "commitments": 132,
+      "distinct_targets": 7,
+      "excluding_exploration_fired": {
+       "decisions_removed": 10,
+       "independent_mean_run": 1.3546740687679084,
+       "mean_run": 3.075,
+       "permutation_p": 0.000999000999000999
+      },
+      "independent_mean_run": 1.3380433113193058,
+      "observed_mean_run": 3.0,
+      "permutation_null": {
+       "max": 1.5529411764705883,
+       "mean": 1.325685612565604,
+       "p05": 1.233644859813084,
+       "p95": 1.4193548387096775,
+       "samples": 2000
+      },
+      "permutation_p": 0.0004997501249375312,
+      "ratio": 2.2420798898071626,
+      "strict_mean_run": 2.933333333333333
+     },
+     "M2": {
+      "after_failure": {
+       "rate": 0.7777777777777778,
+       "switches": 7,
+       "trials": 9,
+       "wilson_high": 0.9367762376877727,
+       "wilson_low": 0.4525833436728054
+      },
+      "after_neutral": {
+       "rate": 0.29508196721311475,
+       "switches": 36,
+       "trials": 122,
+       "wilson_high": 0.38126918926969533,
+       "wilson_low": 0.2214059197562548
+      },
+      "cue_breakdown": {
+       "circle/blue": {
+        "failure": 6,
+        "neutral": 21
+       },
+       "circle/green": {
+        "failure": 3,
+        "neutral": 0
+       },
+       "circle/red": {
+        "failure": 0,
+        "neutral": 58
+       },
+       "square/yellow": {
+        "failure": 0,
+        "neutral": 25
+       },
+       "star/blue": {
+        "failure": 0,
+        "neutral": 6
+       },
+       "triangle/green": {
+        "failure": 0,
+        "neutral": 13
+       }
+      },
+      "difference": {
+       "difference": 0.48269581056466304,
+       "high": 0.6579347052844591,
+       "low": 0.1462739664185322
+      },
+      "distance_delta_after_failure": {
+       "mean_delta": 2.9503333333333335,
+       "n": 9
+      },
+      "distance_delta_after_neutral": {
+       "mean_delta": -0.1840983606557377,
+       "n": 122
+      }
+     },
+     "M3": {
+      "determined": false,
+      "identity_strata_with_both_outcomes": 0,
+      "mantel_haenszel_or": null,
+      "note": "undetermined: too few identity strata contain both a failure and a neutral outcome for a stratified comparison",
+      "p_value": null,
+      "strata_used": 0,
+      "support_precondition_met": false
+     },
+     "M3b": {
+      "cue_strata_with_both_outcomes": 0,
+      "label": "secondary, partially confounded by identity",
+      "mantel_haenszel_or": null
+     },
+     "M4": {
+      "curiosity": {
+       "cramers_v": 0.36869890246173825,
+       "naive": {
+        "chi2": 53.83179674789019,
+        "cols": 6,
+        "cramers_v": 0.36869890246173825,
+        "n": 132,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.55872063968016,
+       "tick_blocks": 10
+      },
+      "energy": {
+       "cramers_v": 0.390572466240841,
+       "naive": {
+        "chi2": 60.40855314863935,
+        "cols": 6,
+        "cramers_v": 0.390572466240841,
+        "n": 132,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.07646176911544228,
+       "tick_blocks": 10
+      },
+      "fatigue": {
+       "cramers_v": 0.3341144293576945,
+       "naive": {
+        "chi2": 44.20645095438706,
+        "cols": 6,
+        "cramers_v": 0.3341144293576945,
+        "n": 132,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 4
+       },
+       "tick_block_stratified_p": 0.0024987506246876563,
+       "tick_blocks": 10
+      },
+      "hunger": {
+       "cramers_v": 0.4464237769171709,
+       "naive": {
+        "chi2": 52.613665789605875,
+        "cols": 6,
+        "cramers_v": 0.4464237769171709,
+        "n": 132,
+        "p_value": 0.0004997501249375312,
+        "permutations": 2000,
+        "rows": 3
+       },
+       "tick_block_stratified_p": 0.29185407296351823,
+       "tick_blocks": 10
+      }
+     },
+     "M5": {
+      "analysed_after_override_exclusion": 135,
+      "body_gate_overrode": 62,
+      "decisions": 197,
+      "decisions_after_warmup_including_overrides": 197,
+      "executed_equals_proposal": 126,
+      "executed_equals_proposal_rate": 0.6395939086294417,
+      "exploration_fired": 10,
+      "physics_rejected": 9
+     },
+     "category": {
+      "above_chance": true,
+      "base": "B",
+      "flexible": false,
+      "state_dependent": true
+     },
+     "movement": {
+      "path": {
+       "efficiency": 0.10697508225596851,
+       "net": 3.911521443121589,
+       "path": 36.564790235563024
+      },
+      "reversals": {
+       "rate": 0.5391304347826087,
+       "reversals": 62,
+       "walking": 115
+      },
+      "two_cycles": {
+       "alternations": 4,
+       "opportunities": 129,
+       "rate": 0.031007751937984496
+      }
+     },
+     "n_execution_records": 135,
+     "n_records": 135
+    }
+   },
+   "birth_tick": 24,
+   "persistence_ratio_bootstrap_over_actors": {
+    "high": 2.2420798898071626,
+    "low": 1.239951828992925,
+    "ratio": 1.468233082706767,
+    "units": 3
+   },
+   "seed_category": "B"
+  }
+ },
+ "skipped_scenarios": [
+  51
+ ],
+ "state_dependence_counts": {
+  "not_state_dependent": 3,
+  "state_dependent": 27
+ },
+ "warmup_excluded": 3
+}
