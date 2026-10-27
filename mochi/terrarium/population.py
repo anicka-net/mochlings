@@ -587,7 +587,9 @@ class SharedWorldRuntime:
                 'memory_written': engram.id if wrote and engram else None})
             del cognition.decision_history[:-32]
             audits[actor.id] = {
-                'mochling_id': actor.id, 'timeline_epoch': 1, 'tick': world.tick,
+                'mochling_id': actor.id,
+                'timeline_epoch': int(getattr(self, 'timeline_epoch', 1)),
+                'tick': world.tick,
                 'world_state': copy.deepcopy(world_before),
                 'observation': before.to_dict(), 'body_state': before.body_state.to_dict(),
                 'model_inputs': inputs[actor.id], 'proposed_action': action.to_dict(),

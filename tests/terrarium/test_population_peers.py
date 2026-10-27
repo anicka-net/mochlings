@@ -438,7 +438,20 @@ def test_real_two_brain_save_continuation_with_peer_motor_target(tmp_path):
     for _ in range(3):
         first.step()
         second.step()
-    assert first.last_step_audits == second.last_step_audits
+    # The audits must be identical in everything the simulation produced. The one
+    # intended difference is `timeline_epoch`: restoring a save starts a new timeline
+    # in the receiving session, so its audits carry the bumped epoch. That field is
+    # session metadata (it also keys the telemetry dedupe), not world state, so it is
+    # compared separately rather than excluded silently.
+    def _without_epoch(audits):
+        return {actor: {key: value for key, value in audit.items()
+                        if key != 'timeline_epoch'}
+                for actor, audit in audits.items()}
+    assert _without_epoch(first.last_step_audits) == _without_epoch(second.last_step_audits)
+    first_epochs = {a['timeline_epoch'] for a in first.last_step_audits.values()}
+    second_epochs = {a['timeline_epoch'] for a in second.last_step_audits.values()}
+    assert len(first_epochs) == 1 and len(second_epochs) == 1
+    assert second_epochs.pop() == first_epochs.pop() + 1
     for a, b in zip(first.actors, second.actors):
         assert a.state.position == b.state.position
         assert a.state.motor_target_id == b.state.motor_target_id
