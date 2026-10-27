@@ -35,6 +35,7 @@ from __future__ import annotations
 import copy
 import json
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -136,11 +137,31 @@ class PopulationSession:
         self.log_session = log_session
         self.log_file: Optional[Path] = None
         self._logged_tick: Optional[int] = None
+        self._logged_epoch: Optional[int] = None
         if log_session:
             log_path = Path(log_dir)
             log_path.mkdir(parents=True, exist_ok=True)
-            self.session_id = f"terrarium_{int(time.time())}_seed_{runtime.habitat.seed}"
-            self.log_file = log_path / f"{self.session_id}.jsonl"
+            # Two sessions with the same seed started in the same second must not
+            # append to the same file. The name therefore carries a UUID4 nonce (from
+            # os.urandom, so no simulation or Torch stream is touched) and the file is
+            # created exclusively; if the name still collides, a suffix is added until
+            # an exclusive create succeeds.
+            nonce = uuid.uuid4().hex[:12]
+            self.session_id = (f"terrarium_{int(time.time())}_{nonce}_"
+                               f"seed_{runtime.habitat.seed}")
+            base = log_path / f"{self.session_id}.jsonl"
+            attempt = 0
+            while True:
+                candidate = base if attempt == 0 else base.with_name(
+                    f"{base.stem}-{attempt}{base.suffix}")
+                try:
+                    with candidate.open("x", encoding="utf-8"):
+                        pass
+                except FileExistsError:
+                    attempt += 1
+                    continue
+                self.log_file = candidate
+                break
         self.habitat_profile = runtime.habitat.profile
         self.seed = runtime.habitat.seed
         # Kept so a 1.5 load can construct fresh actor owners (same trained
@@ -154,6 +175,7 @@ class PopulationSession:
         self.last_applied_player_seq: int = 0
         self._last_say_ack: Optional[Dict[str, Any]] = None
         self.timeline_epoch: int = 1
+        self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync: bool = False
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
@@ -215,10 +237,17 @@ class PopulationSession:
         audits = self.runtime.last_step_audits
         if not audits:
             return
-        tick = next(iter(audits.values())).get("tick")
-        if tick is not None and tick == self._logged_tick:
+        first = next(iter(audits.values()))
+        tick = first.get("tick")
+        epoch = first.get("timeline_epoch", self.timeline_epoch)
+        # Tick numbers restart after `reset_world` and after `load_world`, so a tick
+        # alone is not an identity: deduplicating on it would silently suppress the
+        # first decisions of the new timeline. The key is (timeline epoch, tick).
+        if (epoch is not None and epoch == self._logged_epoch
+                and tick is not None and tick == self._logged_tick):
             return
         self._logged_tick = tick
+        self._logged_epoch = epoch
         rows = []
         for actor_id, audit in audits.items():
             executed = audit.get("executed_action") or {}
@@ -247,6 +276,7 @@ class PopulationSession:
             })
         line = json.dumps({
             "sim_time": round(float(self.simulation_time), 6),
+            "timeline_epoch": self.timeline_epoch,
             "world_tick": self.habitat.tick,
             "player_seq": self.last_applied_player_seq,
             "actors": rows,
@@ -381,6 +411,7 @@ class PopulationSession:
         self.last_applied_player_seq = 0
         self._last_say_ack = None
         self.timeline_epoch += 1
+        self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync = True
 
     def _reset_secondary_state(self, actor: CreatureActor, index: int) -> None:
@@ -453,6 +484,7 @@ class PopulationSession:
         # Structural world replacement: advance the timeline epoch and flag
         # the presentation sync like the single-creature session.
         self.timeline_epoch += 1
+        self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync = True
 
     # --- Command dispatch ------------------------------------------------------

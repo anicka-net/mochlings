@@ -166,9 +166,97 @@ def test_audited_memories_follow_retrieval_rank(tmp_path: Path):
                 continue
             checked += 1
             assert [m.get("id") for m in audited] == [m.get("id") for m in retrieved]
-            bank_order = [e.id for e in session.runtime.actors[0].cognition.memory_bank.engrams]
+            own_bank = next(a for a in session.runtime.actors if a.id == audit["mochling_id"])
+            bank_order = [e.id for e in own_bank.cognition.memory_bank.engrams]
             if [m.get("id") for m in audited] != [i for i in bank_order
                                                    if i in {m.get("id") for m in audited}]:
                 differing += 1
     assert checked > 0
     assert differing > 0, "test never observed an insertion/retrieval order difference"
+
+
+def test_reset_world_does_not_suppress_logged_decisions(tmp_path: Path):
+    """Tick numbers restart on reset, so a tick-only key silently drops a decision.
+
+    The collision this test forces: log boundary tick 1, reset the world, and the
+    first boundary of the new timeline is tick 1 again. A key of `tick` alone sees
+    "same tick as last time" and skips it; the key must include the timeline epoch.
+    """
+    session = _session(tmp_path, log_session=True)
+    session.step(force_step=True)          # first boundary of timeline 1: tick 1
+    lines = [json.loads(line) for line in session.log_file.read_text().splitlines()]
+    assert lines[-1]["world_tick"] == 1
+    epoch_before = lines[-1]["timeline_epoch"]
+
+    session.reset_world(seed=81)
+    session.step(force_step=True)          # first boundary of timeline 2: tick 1 again
+
+    after = [json.loads(line) for line in session.log_file.read_text().splitlines()]
+    assert len(after) == len(lines) + 1, "the post-reset boundary was suppressed"
+    assert after[-1]["world_tick"] == 1, "the collision was not reproduced"
+    assert after[-1]["timeline_epoch"] == epoch_before + 1
+    keys = [(line["timeline_epoch"], line["world_tick"]) for line in after]
+    assert len(keys) == len(set(keys)), "a boundary was logged twice"
+
+
+def test_load_world_does_not_suppress_logged_decisions(tmp_path: Path):
+    """The same collision through save/load: the loaded world replays a logged tick."""
+    session = _session(tmp_path, log_session=True)
+    session.step(force_step=True)          # tick 1
+    session.step(force_step=True)          # tick 2
+    save_path = tmp_path / "world.json"
+    session.step(force_step=True)          # tick 3
+    ack = session.dispatch_command({"command": "save_world", "player_seq": 100,
+                                    "filepath": str(save_path)})
+    assert ack.get("status") == "ok", ack
+    session.step(force_step=True)          # tick 4
+    lines_before = [json.loads(line) for line in session.log_file.read_text().splitlines()]
+    assert lines_before[-1]["world_tick"] == 4
+    epoch_before = lines_before[-1]["timeline_epoch"]
+
+    ack = session.dispatch_command({"command": "load_world", "player_seq": 101,
+                                    "filepath": str(save_path)})
+    assert ack.get("status") == "ok", ack
+    session.step(force_step=True)          # tick 4 again
+    session.step(force_step=True)          # tick 5
+
+    after = [json.loads(line) for line in session.log_file.read_text().splitlines()]
+    new_lines = after[len(lines_before):]
+    assert [line["world_tick"] for line in new_lines] == [4, 5], (
+        "a post-load decision was suppressed", [line["world_tick"] for line in new_lines])
+    assert new_lines[0]["timeline_epoch"] == epoch_before + 1
+
+
+def test_two_sessions_with_the_same_seed_in_the_same_second_write_different_files(
+        tmp_path: Path, monkeypatch):
+    """A time-only session id collides when two sessions start in the same second.
+
+    `time.time()` is frozen so the collision is deterministic rather than dependent on
+    how long a session takes to construct.
+    """
+    import mochi.terrarium.population_session as session_module
+    monkeypatch.setattr(session_module.time, "time", lambda: 1_800_000_000)
+    first = _session(tmp_path, log_session=True)
+    second = _session(tmp_path, log_session=True)
+    assert first.log_file != second.log_file
+    _prepare(first)
+    _prepare(second)
+    assert _decisions(first) == _decisions(second)
+    first_lines = first.log_file.read_text().splitlines()
+    second_lines = second.log_file.read_text().splitlines()
+    assert len(first_lines) == len(second_lines)
+    assert json.loads(first_lines[-1])["actors"] == json.loads(second_lines[-1])["actors"]
+
+
+def test_colliding_session_ids_get_a_suffixed_file(tmp_path: Path, monkeypatch):
+    """Even with a forced nonce collision, the exclusive create finds a free name."""
+    import uuid as uuid_module
+
+    import mochi.terrarium.population_session as session_module
+    monkeypatch.setattr(session_module.time, "time", lambda: 1_800_000_000)
+    monkeypatch.setattr(session_module.uuid, "uuid4",
+                        lambda: uuid_module.UUID(int=0))
+    first = _session(tmp_path, log_session=True)
+    second = _session(tmp_path, log_session=True)
+    assert first.log_file != second.log_file
+    assert second.log_file.exists() and first.log_file.exists()
