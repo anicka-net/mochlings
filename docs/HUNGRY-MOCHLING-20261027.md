@@ -145,7 +145,8 @@ newborn-side numbers are exact to 1e-3.
 4. **Nothing repairs it.** Without a successful meal the memory set contains no success,
    and without a success the eat head stays at ~1e-4. The loop only opens by luck: two of
    the ten newborns got exactly one meal late in the run (ticks 365 and 412) and their
-   `eat` probability with a positive memory then rose to 0.89 and 0.96 — but the run ended
+   median `eat` probability on decisions where a successful-eat engram was
+   retrieved rose to 0.892 and 0.965 (over very few decisions) — but the run ended
    before the recovery could be measured.
 
 ## 4. What does *not* explain the failure
