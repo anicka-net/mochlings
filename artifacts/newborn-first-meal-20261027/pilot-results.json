@@ -1,0 +1,909 @@
+{
+ "by_arm": {
+  "food_at_child": {
+   "carry_steps_applied": 3763,
+   "carry_steps_total": 4800,
+   "non_controller_meals": 0,
+   "runs": 8,
+   "seeds_with_a_meal": [
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118
+   ],
+   "seeds_without_a_meal": [],
+   "total_contact_opportunities": 3258,
+   "total_eat_on_food_at_contact": 186,
+   "total_eat_rank1_at_contact": 1778,
+   "total_meals": 197
+  },
+  "food_elsewhere": {
+   "carry_steps_applied": 4800,
+   "carry_steps_total": 4800,
+   "non_controller_meals": 0,
+   "runs": 8,
+   "seeds_with_a_meal": [],
+   "seeds_without_a_meal": [
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118
+   ],
+   "total_contact_opportunities": 7,
+   "total_eat_on_food_at_contact": 0,
+   "total_eat_rank1_at_contact": 0,
+   "total_meals": 0
+  }
+ },
+ "per_run": {
+  "food_at_child/seed-111": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 322,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 31,
+   "contact_eat_proposals": 119,
+   "contact_eat_rank1": 118,
+   "contact_opportunities": 223,
+   "contact_winner_counts": {
+    "approach": 21,
+    "eat": 118,
+    "look": 58,
+    "push": 8,
+    "retreat": 15,
+    "wait": 3
+   },
+   "decisions": 600,
+   "eat_engram_writes": 37,
+   "energy_first": 0.546938,
+   "energy_last": 0.843781,
+   "energy_max": 1.0,
+   "energy_min": 0.221937,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": "fatigue_rest",
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": false,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 37,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 28,
+   "meals_on_regrowth": 9,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.5091,
+     "t": 317,
+     "target": "red_berry_48"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 2,
+   "rows_with_positive_eat_memory_retrieved": 231,
+   "seed": 111
+  },
+  "food_at_child/seed-112": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 543,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 22,
+   "contact_eat_proposals": 259,
+   "contact_eat_rank1": 261,
+   "contact_opportunities": 494,
+   "contact_winner_counts": {
+    "eat": 261,
+    "look": 213,
+    "retreat": 16,
+    "wait": 4
+   },
+   "decisions": 600,
+   "eat_engram_writes": 22,
+   "energy_first": 0.546938,
+   "energy_last": 0.998719,
+   "energy_max": 1.0,
+   "energy_min": 0.546938,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": null,
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": false,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 22,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 6,
+   "meals_on_regrowth": 16,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.7348,
+     "t": 159,
+     "target": "green_herb_15"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.6352,
+     "t": 270,
+     "target": "red_berry_41"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.7053,
+     "t": 278,
+     "target": "red_berry_42"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9839,
+     "t": 282,
+     "target": "red_berry_43"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9832,
+     "t": 290,
+     "target": "red_berry_44"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9821,
+     "t": 294,
+     "target": "red_berry_45"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9832,
+     "t": 302,
+     "target": "red_berry_46"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 13,
+   "rows_with_positive_eat_memory_retrieved": 170,
+   "seed": 112
+  },
+  "food_at_child/seed-113": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 403,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 58,
+   "contact_eat_proposals": 132,
+   "contact_eat_rank1": 132,
+   "contact_opportunities": 412,
+   "contact_winner_counts": {
+    "eat": 132,
+    "look": 262,
+    "retreat": 15,
+    "wait": 3
+   },
+   "decisions": 600,
+   "eat_engram_writes": 56,
+   "energy_first": 0.546938,
+   "energy_last": 0.975813,
+   "energy_max": 1.0,
+   "energy_min": 0.546938,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": null,
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": false,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 56,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 35,
+   "meals_on_regrowth": 21,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 2,
+     "mem_eat_pos": 0,
+     "post_eat": 0.3611,
+     "t": 367,
+     "target": "red_berry_19"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 2,
+   "rows_with_positive_eat_memory_retrieved": 250,
+   "seed": 113
+  },
+  "food_at_child/seed-114": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 554,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 7,
+   "contact_eat_proposals": 187,
+   "contact_eat_rank1": 187,
+   "contact_opportunities": 436,
+   "contact_winner_counts": {
+    "approach": 5,
+    "eat": 187,
+    "look": 209,
+    "retreat": 25,
+    "wait": 10
+   },
+   "decisions": 600,
+   "eat_engram_writes": 9,
+   "energy_first": 0.546938,
+   "energy_last": 0.837625,
+   "energy_max": 1.0,
+   "energy_min": 0.546938,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": null,
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": true,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 9,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 5,
+   "meals_on_regrowth": 4,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9721,
+     "t": 211,
+     "target": "green_herb_13"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.3624,
+     "t": 455,
+     "target": "red_berry_36"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.993,
+     "t": 563,
+     "target": "green_herb_33"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 4,
+   "rows_with_positive_eat_memory_retrieved": 217,
+   "seed": 114
+  },
+  "food_at_child/seed-115": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 503,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 23,
+   "contact_eat_proposals": 250,
+   "contact_eat_rank1": 251,
+   "contact_opportunities": 426,
+   "contact_winner_counts": {
+    "approach": 3,
+    "eat": 251,
+    "look": 159,
+    "push": 1,
+    "retreat": 12
+   },
+   "decisions": 600,
+   "eat_engram_writes": 25,
+   "energy_first": 0.546938,
+   "energy_last": 0.966313,
+   "energy_max": 1.0,
+   "energy_min": 0.546938,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": null,
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": false,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 25,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 6,
+   "meals_on_regrowth": 19,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.6192,
+     "t": 196,
+     "target": "red_berry_33"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.4039,
+     "t": 270,
+     "target": "red_berry_45"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.5017,
+     "t": 274,
+     "target": "green_herb_44"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.7295,
+     "t": 353,
+     "target": "red_berry_60"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.8478,
+     "t": 375,
+     "target": "red_berry_64"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.7292,
+     "t": 411,
+     "target": "red_berry_69"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.8271,
+     "t": 439,
+     "target": "red_berry_72"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 12,
+   "rows_with_positive_eat_memory_retrieved": 134,
+   "seed": 115
+  },
+  "food_at_child/seed-116": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 518,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 22,
+   "contact_eat_proposals": 335,
+   "contact_eat_rank1": 341,
+   "contact_opportunities": 470,
+   "contact_winner_counts": {
+    "approach": 1,
+    "eat": 341,
+    "look": 115,
+    "retreat": 9,
+    "wait": 4
+   },
+   "decisions": 600,
+   "eat_engram_writes": 23,
+   "energy_first": 0.546938,
+   "energy_last": 0.892031,
+   "energy_max": 1.0,
+   "energy_min": 0.546938,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": null,
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": false,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 23,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 20,
+   "meals_on_regrowth": 3,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9374,
+     "t": 354,
+     "target": "red_berry_36"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9938,
+     "t": 356,
+     "target": "green_herb_17"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.5511,
+     "t": 552,
+     "target": "red_berry_60"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 4,
+   "rows_with_positive_eat_memory_retrieved": 205,
+   "seed": 116
+  },
+  "food_at_child/seed-117": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 443,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 18,
+   "contact_eat_proposals": 235,
+   "contact_eat_rank1": 235,
+   "contact_opportunities": 384,
+   "contact_winner_counts": {
+    "approach": 25,
+    "eat": 235,
+    "look": 100,
+    "retreat": 16,
+    "wait": 8
+   },
+   "decisions": 600,
+   "eat_engram_writes": 19,
+   "energy_first": 0.546938,
+   "energy_last": 0.974875,
+   "energy_max": 1.0,
+   "energy_min": 0.058687,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": null,
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": true,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 19,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 15,
+   "meals_on_regrowth": 4,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.6094,
+     "t": 321,
+     "target": "green_herb_52"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.6164,
+     "t": 360,
+     "target": "red_berry_59"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.4905,
+     "t": 515,
+     "target": "red_berry_73"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.7752,
+     "t": 599,
+     "target": "green_herb_75"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 5,
+   "rows_with_positive_eat_memory_retrieved": 181,
+   "seed": 117
+  },
+  "food_at_child/seed-118": {
+   "arm": "food_at_child",
+   "carry_steps_applied": 477,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 5,
+   "contact_eat_proposals": 251,
+   "contact_eat_rank1": 253,
+   "contact_opportunities": 413,
+   "contact_winner_counts": {
+    "approach": 12,
+    "eat": 253,
+    "look": 137,
+    "retreat": 5,
+    "wait": 6
+   },
+   "decisions": 600,
+   "eat_engram_writes": 6,
+   "energy_first": 0.546938,
+   "energy_last": 0.842781,
+   "energy_max": 1.0,
+   "energy_min": 0.546938,
+   "exhaustion_gated_decisions": 0,
+   "final_gate": null,
+   "first_meal_detail": {
+    "d_food": 0.0,
+    "eat_rank": 1,
+    "explore": true,
+    "mem_eat_pos": 0,
+    "nutrition": 0.35,
+    "post_eat": 0.9849,
+    "reward": 1.7,
+    "target": "green_herb"
+   },
+   "first_meal_tick": 25,
+   "meals": 6,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 4,
+   "meals_on_regrowth": 2,
+   "meals_without_positive_memory_detail": [
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.9849,
+     "t": 25,
+     "target": "green_herb"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.5804,
+     "t": 161,
+     "target": "red_berry_25"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.8886,
+     "t": 296,
+     "target": "green_herb_50"
+    },
+    {
+     "eat_rank": 1,
+     "mem_eat_pos": 0,
+     "post_eat": 0.4027,
+     "t": 528,
+     "target": "red_berry_73"
+    }
+   ],
+   "meals_without_positive_memory_retrieved": 4,
+   "rows_with_positive_eat_memory_retrieved": 114,
+   "seed": 118
+  },
+  "food_elsewhere/seed-111": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 1,
+   "contact_winner_counts": {
+    "retreat": 1
+   },
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.232219,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 412,
+   "final_gate": null,
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 111
+  },
+  "food_elsewhere/seed-112": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 0,
+   "contact_winner_counts": {},
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.067562,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 389,
+   "final_gate": "exhaustion",
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 112
+  },
+  "food_elsewhere/seed-113": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 1,
+   "contact_winner_counts": {
+    "retreat": 1
+   },
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.041125,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 371,
+   "final_gate": "exhaustion",
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 113
+  },
+  "food_elsewhere/seed-114": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 1,
+   "contact_winner_counts": {
+    "retreat": 1
+   },
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.232219,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 412,
+   "final_gate": null,
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 114
+  },
+  "food_elsewhere/seed-115": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 1,
+   "contact_winner_counts": {
+    "retreat": 1
+   },
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.068906,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 412,
+   "final_gate": null,
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 115
+  },
+  "food_elsewhere/seed-116": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 1,
+   "contact_winner_counts": {
+    "retreat": 1
+   },
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.144281,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 412,
+   "final_gate": null,
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 116
+  },
+  "food_elsewhere/seed-117": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 1,
+   "contact_winner_counts": {
+    "retreat": 1
+   },
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.010969,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 352,
+   "final_gate": "exhaustion",
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 117
+  },
+  "food_elsewhere/seed-118": {
+   "arm": "food_elsewhere",
+   "carry_steps_applied": 600,
+   "carry_steps_total": 600,
+   "contact_eat_on_food": 0,
+   "contact_eat_proposals": 0,
+   "contact_eat_rank1": 0,
+   "contact_opportunities": 1,
+   "contact_winner_counts": {
+    "retreat": 1
+   },
+   "decisions": 600,
+   "eat_engram_writes": 0,
+   "energy_first": 0.546938,
+   "energy_last": 0.232219,
+   "energy_max": 0.546938,
+   "energy_min": 0.0,
+   "exhaustion_gated_decisions": 412,
+   "final_gate": null,
+   "first_meal_detail": null,
+   "first_meal_tick": null,
+   "meals": 0,
+   "meals_non_controller_source": 0,
+   "meals_on_carried_entity": 0,
+   "meals_on_regrowth": 0,
+   "meals_without_positive_memory_detail": [],
+   "meals_without_positive_memory_retrieved": 0,
+   "rows_with_positive_eat_memory_retrieved": 0,
+   "seed": 118
+  }
+ },
+ "primary_outcome": {
+  "food_at_child": [
+   111,
+   112,
+   113,
+   114,
+   115,
+   116,
+   117,
+   118
+  ],
+  "food_elsewhere": []
+ }
+}
