@@ -389,9 +389,16 @@ class SharedWorldRuntime:
             telemetry[actor.id] = copy.deepcopy(brain.get_last_selection_telemetry() or {})
             memories[actor.id] = copy.deepcopy(brain.get_last_memory_state() or {})
             inputs[actor.id]['memory_state'] = memories[actor.id]
-            retrieved_ids = {m['id'] for m in memories[actor.id].get('engrams_retrieved', [])}
+            # The brain consumes `retrieve()` output in similarity-ranked order and
+            # the causal transformer is order-sensitive, so the audited engrams must
+            # follow that rank, not the bank's insertion order. Filtering the bank by
+            # membership silently re-orders the memory tokens and makes a faithful
+            # replay impossible.
+            retrieved_order = [m.get('id') for m in
+                               memories[actor.id].get('engrams_retrieved', [])]
+            bank_by_id = {e.id: e for e in actor.cognition.memory_bank.engrams}
             inputs[actor.id]['memories_retrieved'] = copy.deepcopy([
-                e.to_dict() for e in actor.cognition.memory_bank.engrams if e.id in retrieved_ids])
+                bank_by_id[mid].to_dict() for mid in retrieved_order if mid in bank_by_id])
             inputs[actor.id]['selection_telemetry'] = telemetry[actor.id]
         # Body gates: deterministic world physiology, not learned policies and not
         # neural inputs. Evaluated per actor on the PRE-ACTION body, after every

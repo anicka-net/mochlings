@@ -89,45 +89,49 @@ input channel — the retrieved memory set — is replaced.
 
 | rows | own memories | a founder's successful-eat set | no memories |
 | --- | --- | --- | --- |
-| **44 newborn decisions** at contact with food or eating (seeds 81/82/85) | median **0.000033**, **0 of 44 above 0.001** | median **0.9997** | median 0.155 |
-| **40 founder decisions** where the founder's own `eat` prob > 0.3 | median **0.686** | median 0.299 | median **0.000052**, **39 of 40 below 0.01** |
+| **44 newborn decisions** at contact with food or eating (seeds 81/82/85) | median **0.000014**, max replay error 5e-5, **0 of 44 above 0.001** | median **0.9982** | median 0.155 |
+| **43 founder decisions** where the founder's own `eat` prob > 0.3 | median **0.654** | median 0.184 | median **0.000050**, **42 of 43 below 0.01** |
 
 Two rows in full:
 
 | observation | memory set | `eat` probability |
 | --- | --- | --- |
-| newborn at a berry (d = 0.02, seed 81, tick 34) | its own 3 engrams | **0.000061** |
-| newborn at a berry (d = 0.02) | a founder's successful-eat engrams | **0.9997** |
+| newborn at a berry (d = 0.02, seed 81, tick 34) | its own 3 engrams | **0.00007** |
+| newborn at a berry (d = 0.02) | a founder's successful-eat engrams | **0.9999** |
 | newborn at a berry (d = 0.02) | none | 0.2287 |
-| founder eating (d = 0.736, seed 81, tick 236) | its own memories | **0.5956** |
-| founder eating (d = 0.736) | a newborn-style set | 0.7953 |
-| founder eating (d = 0.736) | none | **0.00061** |
+| founder eating (d = 0.736, seed 81, tick 236) | its own memories | **0.6546** |
+| founder eating (d = 0.736) | a newborn-style set | 0.184 |
+| founder eating (d = 0.736) | none | **0.0006** |
 
 Same observation, same body, same hunger. **The memory set alone takes `eat` from
-0.00006 to 0.9997 in one case and from 0.60 to 0.0006 in the other.** For the founders the
-direction is unambiguous: strip the memories and eating stops, in 39 of 40 rows.
+0.00007 to 0.9999 in one case and from 0.65 to 0.0006 in the other.** For the founders the
+direction is unambiguous: strip the memories and eating stops, in 42 of 43 rows.
 
 **Composition sweep** (newborn rows; replace *n* of its retrieved engrams with
 successful-eat engrams, forward pass only):
 
 | positive engrams in the set | 0 | 1 | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- | --- |
-| tick 34 (3 slots) | 0.00006 | 0.0033 | 0.0615 | **0.99999** | — |
-| tick 55 (4 slots) | 0.00005 | 0.0022 | 0.0456 | **0.743** | 0.999 |
-| tick 309 (seed 82) | 0.00001 | 0.0032 | 0.128 | **0.916** | 0.99999 |
+| seed 81, tick 34 (3 slots) | 0.00007 | 0.0208 | **0.9914** | 0.9999 | — |
+| seed 81, tick 55 (4 slots) | 0.00004 | 0.00165 | 0.0175 | **0.484** | 0.997 |
+| seed 82, tick 309 (4 slots) | 0.00001 | 0.00004 | 0.00032 | 0.00172 | **0.99995** |
 
-A *single* positive engram among failed/non-eating memories is not enough (§4): the head
-behaves as if it reads the composition of the retrieved set, and needs two to three
-successes out of four before `eat` becomes the greedy choice.
+A *single* positive engram among failed/non-eating memories is never enough: it moves `eat`
+by at most two orders of magnitude below the level at which it wins the argmax. The flip
+happens somewhere between the second and the fourth positive engram, and it is
+row-dependent (seed 81 flips at 2, seed 82 only at 4). The head behaves as if it reads the
+composition of the retrieved set rather than the presence of a single success.
 
-**Replay fidelity — disclosed, not smoothed over.** A separate replay check on 46 further
-rows (`probe-replay.json`) reproduced the recorded probabilities with **0** mismatches. On
-the crossover rows the largest absolute replay error is **0.0009** for the newborn rows
-quoted above, but reaches **0.127** on one founder row and **0.44** on some founder meal
-rows in `probe-ablation.json`, where the reconstructed memory tensors were approximate.
-The founder-side numbers in this section should therefore be read as approximate
-(39-of-40 and the medians are robust to that error; individual rows are not). The
-newborn-side numbers are exact to 1e-3.
+**Replay fidelity — now exact, and it was not before.** An earlier version of this
+report disclosed replay errors up to **0.44** on founder rows and called individual founder
+numbers approximate. That error was a real defect, not noise: the audit stored retrieved
+engrams in memory-bank **insertion order** while the brain consumed them in
+**similarity-ranked order**, and the causal transformer is order-sensitive. Fixing the audit
+to follow retrieval rank (plus a regression test that only passes if some row's two orders
+actually differ) brings the replay to **maximum absolute error 0.00005 over all 87 crossover
+rows and 0 rows above 1e-3 over the 33 ablation rows** — the previous 0.44 error is gone.
+Every number in this section is from the corrected replay, and a separate replay check
+(`probe-replay.json`) reproduces recorded probabilities exactly.
 
 ### 3.3 Why the newborn never gets there
 
@@ -176,10 +180,6 @@ a newborn eating food it is already touching.
 
 ## 5. What remains uncertain
 
-- **Replay fidelity in places.** The probe rebuilds recorded tensors from the audit; 14 of
-  33 ablated founder rows reproduce the recorded probabilities only to 0.003–0.44. The
-  direction and size of the memory effect survive that, but individual founder rows in
-  §3.2 are approximate.
 - **Mechanism inside the network.** The probe shows the memory block dominates the eat
   head, both directions. It cannot say whether that dependence is a learned association
   (the checkpoint was trained on sequences where eating followed remembered eating) or an
@@ -212,14 +212,21 @@ energy runs out**, or whether the newborn needs to be handed them.
 
 So the single next step is one bounded experiment, in this order:
 
-1. **Counterfactual rollout (read-only, cheap).** Replay each newborn's recorded 500
+1. **Counterfactual policy measurement (read-only, cheap).** Replay each newborn's recorded
    decisions under a memory-substitution rule that mimics "had eaten successfully twice
-   already", and measure the change in meals per seed and in exhaustion ticks. The replay
-   machinery already exists; this is a forward-pass experiment on recorded inputs, no new
-   simulation needed, minutes of CPU.
-2. **Only if (1) shows recovery:** extend seeds 86 and 88 — the two where a newborn got
-   exactly one meal by luck, at ticks 365 and 412 — to 1,500 decisions and count how often
-   one success grows into sustained eating. Observational; no intervention.
+   already" and measure the change in the **policy output**: how often `eat` becomes the
+   greedy choice at eat opportunities. That is all a forward pass on fixed recorded inputs
+   can measure — the recorded gates, rewards and body states belong to the original run, so
+   meals and exhaustion ticks are not available from it. The replay machinery already
+   exists; minutes of CPU.
+2. **Only if (1) shows the policy would eat:** a *forked simulation* rollout with the same
+   substitution, in which the substituted memory actually changes actions and therefore
+   food consumption, body state and later observations. That is a real experiment against the
+   live runtime, not a replay, and it needs a scenario-level decision — it changes what the
+   organism starts with.
+3. **Independent check:** extend seeds 86 and 88 — the two where a newborn got exactly one
+   meal by luck, at ticks 365 and 412 — to 1,500 decisions and count how often one success
+   grows into sustained eating. Purely observational.
 
 **Not** proposed, and explicitly out of scope: scripted eating, an automatic feeder, an
 edibility label in the observation, movement hysteresis, a retrained checkpoint, or any
@@ -237,8 +244,9 @@ change, and it needs her decision, not mine.
 - results: `results.json` (aggregate, per-seed, memory mechanism, dose–response),
   `funnel-per-acting.json`, `examples.json`;
 - probes: `probe/captured-seed-{81,82,85}.json.gz`, `probe-replay.json`,
-  `probe-crossover.json` (§3.2, recomputed from the capture with `--crossover`),
-  `probe-ablation.json`, `probe-priming.json`, `probe-composition.json`;
+  `probe-crossover.json` (§3.2 — crossover, composition sweep and per-row replay error,
+  recomputed from the capture with `--crossover`), `probe-ablation.json` (single-channel
+  ablations and input sweeps);
 - human playtest guide: `docs/HUMAN-PLAYTEST-20261027.md`.
 
 Every number in this report is reproducible from those files with

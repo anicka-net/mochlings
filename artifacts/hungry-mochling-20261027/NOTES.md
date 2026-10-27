@@ -21,7 +21,7 @@ commands, no training, no gameplay change.
 | `probe-replay.json` | replay check on 46 rows, 0 mismatches |
 | `probe-crossover.json` | the §3.2 table recomputed from the captures |
 | `probe-ablation.json` | single-channel ablations + body/working sweeps on founder rows (includes replay error per row) |
-| `probe-priming.json`, `probe-composition.json` | one-engram addition vs composition sweep (ad-hoc runs, superseded in the report by `probe-crossover.json`) |
+| `probe-crossover.json` (continued) | also carries the per-row composition sweep; the former ad-hoc `probe-priming.json` / `probe-composition.json` were deleted because they were computed before the memory-order fix |
 
 ## Key numbers (all from the files above)
 
@@ -30,10 +30,10 @@ commands, no training, no gameplay change.
 - Eat opportunities (food ≤ 1.0 m, `eat` mask-valid, no gate): founders **1,932** → **329**
   meals (**17.0 %**); newborns **423** → **2** meals (**0.47 %**).
 - Every actor that ate (22/30) had a positive eat engram; **none** of the 8 that never ate
-  did. Newborn `eat` probability at contact with food: median **0.000033**, 0/44 above 0.001.
-- Stripping memories from a founder drops `eat` from median 0.686 to median **0.000052**
-  (39/40 rows below 0.01). Supplying founder-style memories to a newborn raises it to
-  median **0.9997**.
+  did. Newborn `eat` probability at contact with food: median **0.000014**, 0/44 above 0.001.
+- Stripping memories from a founder drops `eat` from median 0.654 to median **0.000050**
+  (42/43 rows below 0.01). Supplying founder-style memories to a newborn raises it to
+  median **0.9982**. These are the retrieval-ranked numbers; see the trap below.
 - Newborns: 3,124 exhaustion ticks (62.9 % of newborn decisions); net energy −1.25…−1.39 per seed.
   Founders: net positive in 10/10 seeds.
 - The newborn's first decision is an `eat` proposal on a **sibling** (approach masked by the
@@ -72,9 +72,13 @@ this study is not behavioural.
   sign depends on the retrieved set's valence.
 - **`--reanalyse`/`--analyse` reads gzipped captures now** — the glob was `.json` only at
   first and silently produced an empty report.
-- **Replay error is row-dependent.** 46 checked rows reproduce exactly; individual founder
-  meal rows reach 0.44 because their reconstructed memory tensors are approximate. Quote
-  medians, not single founder rows.
+- **The audit used to store memories in insertion order.** `retrieve()` returns
+  similarity-ranked engrams and the causal transformer is order-sensitive, so filtering the
+  bank by membership re-ordered the memory tokens: replay error reached 0.44. Fixed in
+  `mochi/terrarium/population.py` (order now follows `memory_state.engrams_retrieved`), with a
+  regression test that fails unless some row's insertion and retrieval orders differ. After
+  the fix the replay error is 0.00005 across 87 crossover rows and 0 of 33 ablation rows
+  exceed 1e-3. Any probe artefact captured before this fix is stale.
 - **Actors are not replicates.** Three actors share one world and compete for the same
   berries; the ten seeds are the unit.
 - **No fallback metric.** Where a construct cannot answer the question, the report says so.
