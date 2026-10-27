@@ -54,6 +54,12 @@ client, so "back at tick 0" is asserted from IPC, not from the image.
 
 Final report: `passed: true`, Godot exit 0.
 
+Alongside this smoke run, the repository suites were green on the same tree:
+**783 passed, 4 xfailed** (Python CPU) and **30 passed** (Godot terrarium group).
+The smoke test exercises the client and the backend together, which the suites do
+not; the suites exercise the simulation and the presentation units, which the smoke
+test does not.
+
 ## Two gaps found and closed during the run
 
 1. **The care profile was printed empty.** The IPC `state.care.profile` did not carry the
