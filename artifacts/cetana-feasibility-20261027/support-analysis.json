@@ -1,0 +1,132 @@
+{
+ "available_entity_radii": {
+  "food": 0.4,
+  "obstacle": 0.8,
+  "toy": 0.5
+ },
+ "confirmatory_streams": {
+  "decisions_on_food_targets": 3294,
+  "max_eat_distance": 0.98,
+  "max_push_distance": 0.76,
+  "note": "the natural distribution is confounded by the creature's own movement: it eats when it has already walked close, so this table describes where the policy acts, not what it would do if teleported",
+  "seeds": [
+   50,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60
+  ],
+  "source": "artifacts/cetana-20261026/trajectories (PR #21 confirmatory streams)",
+  "table": {
+   "0.0-0.4": {
+    "decisions": 151,
+    "eat": 78,
+    "push": 19,
+    "reach_requiring": 97,
+    "reach_requiring_rate": 0.6423841059602649
+   },
+   "0.4-0.8": {
+    "decisions": 197,
+    "eat": 127,
+    "push": 5,
+    "reach_requiring": 132,
+    "reach_requiring_rate": 0.6700507614213198
+   },
+   "0.8-1.0": {
+    "decisions": 108,
+    "eat": 58,
+    "push": 0,
+    "reach_requiring": 58,
+    "reach_requiring_rate": 0.5370370370370371
+   },
+   "1.0-1.2": {
+    "decisions": 121,
+    "eat": 0,
+    "push": 0,
+    "reach_requiring": 0,
+    "reach_requiring_rate": 0.0
+   },
+   "1.2-1.4": {
+    "decisions": 60,
+    "eat": 0,
+    "push": 0,
+    "reach_requiring": 0,
+    "reach_requiring_rate": 0.0
+   },
+   "1.4-3.0": {
+    "decisions": 944,
+    "eat": 0,
+    "push": 0,
+    "reach_requiring": 0,
+    "reach_requiring_rate": 0.0
+   },
+   "3.0-9.0": {
+    "decisions": 1713,
+    "eat": 0,
+    "push": 0,
+    "reach_requiring": 0,
+    "reach_requiring_rate": 0.0
+   }
+  }
+ },
+ "diagnostic_trials": {
+  "interpretation": "the delivered entity never keeps a reach-requiring verb beyond reach, so no matched contrast exists",
+  "same_entity_reach_requiring_in_reach": 19,
+  "same_entity_reach_requiring_out_of_reach": 0,
+  "table": {
+   "0.0-0.7": {
+    "other_entity_other_verb": 24,
+    "other_entity_reach_requiring": 8,
+    "same_entity_other_verb": 13,
+    "same_entity_reach_requiring": 11
+   },
+   "0.7-1.0": {
+    "other_entity_other_verb": 20,
+    "other_entity_reach_requiring": 5,
+    "same_entity_other_verb": 13,
+    "same_entity_reach_requiring": 8
+   },
+   "1.0-1.4": {
+    "other_entity_other_verb": 29,
+    "other_entity_reach_requiring": 24,
+    "same_entity_other_verb": 47,
+    "same_entity_reach_requiring": 0
+   },
+   "1.4-2.0": {
+    "other_entity_other_verb": 2,
+    "other_entity_reach_requiring": 20,
+    "same_entity_other_verb": 13,
+    "same_entity_reach_requiring": 0
+   }
+  }
+ },
+ "frozen_protocol_trials": {
+  "interpretation": "the delivered entity never keeps a reach-requiring verb beyond reach, so no matched contrast exists",
+  "same_entity_reach_requiring_in_reach": 0,
+  "same_entity_reach_requiring_out_of_reach": 0,
+  "table": {
+   "1.0-1.4": {
+    "other_entity_other_verb": 4,
+    "other_entity_reach_requiring": 0,
+    "same_entity_other_verb": 0,
+    "same_entity_reach_requiring": 0
+   },
+   "1.4-2.0": {
+    "other_entity_other_verb": 15,
+    "other_entity_reach_requiring": 8,
+    "same_entity_other_verb": 0,
+    "same_entity_reach_requiring": 0
+   }
+  }
+ },
+ "reach_thresholds": {
+  "food(radius 0.4)": 1.4,
+  "obstacle(radius 0.8)": 1.8,
+  "toy(radius 0.5)": 1.5
+ }
+}
