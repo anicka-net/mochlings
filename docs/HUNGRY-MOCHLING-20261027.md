@@ -42,16 +42,16 @@ denominator: **food within 1.0 m, `eat` mask-valid, no body gate active**.
 
 | stage | founders (20 actors) | newborns (10 actors) |
 | --- | --- | --- |
-| decisions analysed (warm-up excluded) | 9,940 | 4,970 |
-| food in world and perceived (distance ≤ 12) | 99.4 % | 99.4 % |
-| an edible entity selected as the target | 56.6 % | 62.0 % |
+| decisions after warm-up | 9,940 | 4,970 |
+| food in the world and perceived (distance ≤ 12) | 99.84 % | 99.84 % |
+| an edible entity selected as the target (of the *non-gated* decisions, 7,280 / 1,280) | 56.6 % | **62.0 %** |
 | …with a reach-requiring or inspecting verb (`look`/`approach`/`eat`/`push`) | 56.4 % | 46.7 % |
 | **eat opportunities** | **1,932** | **423** |
 | **meals from those opportunities** | **329** | **2** |
 | **conversion** | **17.0 %** | **0.47 %** |
 | opportunities at contact with food (≤ 0.25 m) | 508 | 140 |
 | opportunities with a positive eat engram retrieved | 1,664 (86.1 %) | 1 (0.24 %) |
-| exhaustion ticks | 126 | 3,124 (63 % of analysed life) |
+| exhaustion ticks | 126 (1.3 %) | 3,124 (62.9 % of newborn decisions) |
 | net energy balance per seed | positive in 10/10 (median +7.75) | −1.25 … −1.39 each |
 | mask-gap decisions (1.0 < d ≤ 1.4, non-gated) | 916 | 117 |
 | of those, the network preferred `eat` | 217 | 0 |
@@ -150,7 +150,7 @@ newborn-side numbers are exact to 1e-3.
 
 ## 4. What does *not* explain the failure
 
-- **Perception.** Food was perceived in 99.4 % of decisions for both groups; the
+- **Perception.** Food was perceived in 99.84 % of decisions for both groups; the
   observation carried continuous distances and observable shape/colour only.
 - **Selection.** Newborns selected food as a target in **62.0 %** of non-gated decisions —
   *more often* than founders (56.6 %).

@@ -34,7 +34,7 @@ commands, no training, no gameplay change.
 - Stripping memories from a founder drops `eat` from median 0.686 to median **0.000052**
   (39/40 rows below 0.01). Supplying founder-style memories to a newborn raises it to
   median **0.9997**.
-- Newborns: 3,124 exhaustion ticks (63 % of analysed life); net energy −1.25…−1.39 per seed.
+- Newborns: 3,124 exhaustion ticks (62.9 % of newborn decisions); net energy −1.25…−1.39 per seed.
   Founders: net positive in 10/10 seeds.
 - The newborn's first decision is an `eat` proposal on a **sibling** (approach masked by the
   contact rule while the network preferred approach at 0.99); 29/30 first eat proposals
