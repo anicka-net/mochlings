@@ -162,6 +162,12 @@ history) **and** raises the per-opportunity probability of `eat` being the top v
 meal has happened, the probability jumps again: within arm A, `eat` is top at **86.5 %** of contact
 decisions when a positive eat engram was retrieved and **38.2 %** when none was.
 
+**Where the eaten food came from.** Of arm A's 197 meals, **119 were on the entity the caretaker had
+just carried and 78 were on food that regrew at the origin where a previous meal was eaten** (the
+runtime's 4-second regrowth-at-origin rule). The loop is therefore caretaker-seeded and
+world-sustained: the caretaker only has to create the first one or two opportunities before the
+regrowth rule keeps putting food back under the animal.
+
 ### 3.4 Two controls that were run after the primary block (declared as diagnostics)
 
 Both used seeds 97–99, **outside** the pilot set, 300 decisions, and are reported separately:
@@ -213,6 +219,10 @@ Naming this gap matters because the design recommendation in
   placed near a newborn would work as well as continuous herding.
 - The herding is a maximal-scaffolding intervention no player could sustain; the meals per
   opportunity it produces must not be quoted as a natural feeding rate.
+
+**Not authorised, therefore not done:** a third arm C (peers archived before the first decision).
+The protocol declared it as a follow-up that may only run if arm A produced **zero** meals; arm A
+produced meals in every seed, so the rule forbade it and it was not run.
 
 **Not tested:**
 - One-shot intervention (a berry placed once at birth and never moved) — the honest next

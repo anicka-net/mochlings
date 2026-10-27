@@ -80,12 +80,12 @@ episodes per seed, and 27–74 % of decisions spent gated. The gate does what `c
 repeatedly. *(measured)*
 
 **6. Do meals come from active foraging or from food that arrives nearby?** Mostly the latter.
-Classifying each meal by the preceding six decisions: 14 meals were preceded by an approach toward
-*another* target, 10 had no approach at all (food was beside the animal when it happened to look),
-9 were preceded by an approach on the eaten target itself. Only seed 86 shows real
-approach-then-eat behaviour (6 of its 17). The rest are opportunistic meals at food that regrew
-where the animal happened to be — which is exactly the regrowth-at-origin rule the founders rely
-on. *(measured, with a coarse classification)*
+Classifying each of the 36 meals by the preceding six decisions: **20** were preceded by an approach
+toward *another* target, **7** had no approach at all (food was beside the animal when it happened to
+look), and **9** were preceded by an approach on the eaten target itself. Only seed 86 shows real
+approach-then-eat behaviour (6 of its 17 meals), and seed 83 (2 of 8). The rest are opportunistic
+meals at food that regrew where the animal happened to be — which is exactly the regrowth-at-origin
+rule the founders rely on. *(measured, with a coarse classification)*
 
 ## 4. The strongest safe claim
 
