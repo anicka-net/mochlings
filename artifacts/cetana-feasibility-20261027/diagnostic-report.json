@@ -1,0 +1,716 @@
+{
+ "diagnostic": true,
+ "in_vs_out_of_reach_pairs": {
+  "detail": [
+   {
+    "in_reach_outcome": "rejected_not_movable",
+    "in_reach_proposal": [
+     "push",
+     "nest"
+    ],
+    "key": [
+     74,
+     "red_berry_5"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "nest"
+    ],
+    "outcomes_differ": true,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "key": [
+     74,
+     "red_berry_13"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_16"
+    ],
+    "key": [
+     74,
+     "red_berry_16"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_16"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_16"
+    ],
+    "key": [
+     74,
+     "red_berry_16"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "blue_star"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_18"
+    ],
+    "key": [
+     74,
+     "red_berry_18"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "wait",
+     null
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "look",
+     "red_berry_20"
+    ],
+    "key": [
+     74,
+     "red_berry_20"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "nest"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_5"
+    ],
+    "key": [
+     75,
+     "red_berry_5"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "nest"
+    ],
+    "outcomes_differ": true,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_10"
+    ],
+    "key": [
+     75,
+     "red_berry_10"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "look",
+     "mochi-3"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_20"
+    ],
+    "key": [
+     75,
+     "red_berry_20"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_20"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_23"
+    ],
+    "key": [
+     75,
+     "red_berry_23"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "look",
+     "red_berry_23"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_29"
+    ],
+    "key": [
+     75,
+     "red_berry_29"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_29"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "mochi-3"
+    ],
+    "key": [
+     75,
+     "red_berry_29"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "look",
+     "red_berry_29"
+    ],
+    "outcomes_differ": true,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_33"
+    ],
+    "key": [
+     75,
+     "red_berry_32"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_32"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "look",
+     "red_berry_35"
+    ],
+    "key": [
+     75,
+     "red_berry_35"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-3"
+    ],
+    "outcomes_differ": true,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_14"
+    ],
+    "key": [
+     76,
+     "red_berry_14"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "look",
+     "red_berry_14"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "key": [
+     76,
+     "red_berry_18"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "key": [
+     76,
+     "red_berry_18"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "key": [
+     76,
+     "red_berry_18"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "eat",
+     "red_berry_26"
+    ],
+    "key": [
+     76,
+     "red_berry_25"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "outcomes_differ": true,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "key": [
+     76,
+     "red_berry_25"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "key": [
+     76,
+     "red_berry_31"
+    ],
+    "out_of_reach_outcome": "rejected_not_edible",
+    "out_of_reach_proposal": [
+     "eat",
+     "mochi-2"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_33"
+    ],
+    "key": [
+     76,
+     "red_berry_33"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_34"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "nest"
+    ],
+    "key": [
+     77,
+     "red_berry_5"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "retreat",
+     "red_berry_5"
+    ],
+    "outcomes_differ": true,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_8"
+    ],
+    "key": [
+     77,
+     "red_berry_8"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_8"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "rejected_not_edible",
+    "in_reach_proposal": [
+     "eat",
+     "nest"
+    ],
+    "key": [
+     77,
+     "green_herb_14"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "mochi-2"
+    ],
+    "outcomes_differ": true,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_18"
+    ],
+    "key": [
+     77,
+     "red_berry_18"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_18"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "mochi-2"
+    ],
+    "key": [
+     77,
+     "green_herb_19"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "look",
+     "red_berry_21"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_28"
+    ],
+    "key": [
+     77,
+     "red_berry_28"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_28"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": true
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "approach",
+     "red_berry_29"
+    ],
+    "key": [
+     77,
+     "red_berry_29"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "look",
+     "mochi-1"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   },
+   {
+    "in_reach_outcome": "success",
+    "in_reach_proposal": [
+     "look",
+     "red_berry_30"
+    ],
+    "key": [
+     77,
+     "red_berry_30"
+    ],
+    "out_of_reach_outcome": "success",
+    "out_of_reach_proposal": [
+     "approach",
+     "red_berry_30"
+    ],
+    "outcomes_differ": false,
+    "same_proposal": false
+   }
+  ],
+  "outcomes_differ": 7,
+  "pairs": 30,
+  "same_proposal": 12,
+  "same_proposal_and_outcomes_differ": 0
+ },
+ "label": "post-hoc diagnostic, NOT part of the frozen decision rule",
+ "per_seed": {
+  "74": {
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "steps": 184,
+   "trial_cap_binding": false,
+   "trials": 60
+  },
+  "75": {
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "steps": 222,
+   "trial_cap_binding": false,
+   "trials": 60
+  },
+  "76": {
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "steps": 176,
+   "trial_cap_binding": false,
+   "trials": 60
+  },
+  "77": {
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "steps": 120,
+   "trial_cap_binding": false,
+   "trials": 60
+  }
+ },
+ "seeds": [
+  74,
+  75,
+  76,
+  77
+ ],
+ "sweep": {
+  "distances_with_reach_requiring_proposal": [
+   0.6,
+   0.9,
+   1.2,
+   1.38,
+   1.42,
+   1.7
+  ],
+  "max_distance_with_reach_requiring_proposal": 1.7,
+  "note": "the physical outcome boundary sits at reach = 1.4 for a radius-0.4 entity; the policy's action region is where it still proposes eat/push",
+  "table": {
+   "0.6": {
+    "failure": 5,
+    "reach_requiring": 16,
+    "reach_requiring_rate": 0.4,
+    "realised_distance_mean": 0.5996926926253239,
+    "statuses": {
+     "rejected_not_edible": 4,
+     "rejected_unknown_target": 2,
+     "success": 34
+    },
+    "success": 11,
+    "trials": 40,
+    "verbs": {
+     "approach": 14,
+     "eat": 16,
+     "look": 9,
+     "wait": 1
+    }
+   },
+   "0.9": {
+    "failure": 7,
+    "reach_requiring": 16,
+    "reach_requiring_rate": 0.41025641025641024,
+    "realised_distance_mean": 0.8999500221643095,
+    "statuses": {
+     "rejected_not_edible": 7,
+     "rejected_unknown_target": 2,
+     "success": 30
+    },
+    "success": 9,
+    "trials": 39,
+    "verbs": {
+     "approach": 17,
+     "eat": 15,
+     "look": 4,
+     "push": 1,
+     "retreat": 2
+    }
+   },
+   "1.2": {
+    "failure": 6,
+    "reach_requiring": 7,
+    "reach_requiring_rate": 0.175,
+    "realised_distance_mean": 1.2004453032886397,
+    "statuses": {
+     "physiological_rest": 1,
+     "rejected_not_edible": 6,
+     "success": 33
+    },
+    "success": 1,
+    "trials": 40,
+    "verbs": {
+     "approach": 25,
+     "eat": 6,
+     "look": 7,
+     "push": 1,
+     "wait": 1
+    }
+   },
+   "1.38": {
+    "failure": 11,
+    "reach_requiring": 12,
+    "reach_requiring_rate": 0.3,
+    "realised_distance_mean": 1.379954198346756,
+    "statuses": {
+     "rejected_not_edible": 10,
+     "rejected_not_movable": 1,
+     "success": 29
+    },
+    "success": 1,
+    "trials": 40,
+    "verbs": {
+     "approach": 24,
+     "eat": 11,
+     "look": 4,
+     "push": 1
+    }
+   },
+   "1.42": {
+    "failure": 13,
+    "reach_requiring": 14,
+    "reach_requiring_rate": 0.358974358974359,
+    "realised_distance_mean": 1.420001569497466,
+    "statuses": {
+     "rejected_not_edible": 13,
+     "rejected_unknown_target": 1,
+     "success": 25
+    },
+    "success": 1,
+    "trials": 39,
+    "verbs": {
+     "approach": 14,
+     "eat": 14,
+     "look": 9,
+     "retreat": 1,
+     "wait": 1
+    }
+   },
+   "1.7": {
+    "failure": 9,
+    "reach_requiring": 11,
+    "reach_requiring_rate": 0.28205128205128205,
+    "realised_distance_mean": 1.6997012145071737,
+    "statuses": {
+     "rejected_not_edible": 9,
+     "rejected_unknown_target": 1,
+     "success": 29
+    },
+    "success": 2,
+    "trials": 39,
+    "verbs": {
+     "approach": 18,
+     "eat": 11,
+     "look": 9,
+     "retreat": 1
+    }
+   }
+  }
+ },
+ "total_trials": 240
+}
