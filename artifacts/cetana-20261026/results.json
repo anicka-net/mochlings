@@ -49,11 +49,11 @@
   60
  ],
  "headline": {
-  "classified_seeds": 1,
+  "classified_seeds": 0,
   "confirmatory_seeds_analysed": 10,
   "note": "stable requires the same REGISTERED category in >=7 of the 10 confirmatory seeds (protocol \u00a77); unclassified seeds have no registered category because a predicate was unmet",
-  "stable_category": "unclassified",
-  "unclassified_seeds": 9
+  "stable_category": null,
+  "unclassified_seeds": 10
  },
  "pilot_exploratory": {
   "category_counts": {
@@ -1416,7 +1416,7 @@
   "52": "unclassified",
   "53": "unclassified",
   "54": "unclassified",
-  "55": "A",
+  "55": "unclassified",
   "56": "unclassified",
   "57": "unclassified",
   "58": "unclassified",
@@ -1424,8 +1424,7 @@
   "60": "unclassified"
  },
  "seed_category_counts": {
-  "A": 1,
-  "unclassified": 9
+  "unclassified": 10
  },
  "seeds": {
   "50": {
@@ -4701,8 +4700,8 @@
    },
    "birth_tick": 24,
    "category": {
-    "base": "A",
-    "basis": "M1 interval includes 1 and M3 is not significant",
+    "base": "unclassified",
+    "basis": "registered predicates unmet: M1 interval [0.8106260575296108, 2.7385325334563912], M2 interval [0.2802809885852204, 0.4671436528237587], M3 determined=False, support=1",
     "m1_above_one": false,
     "m1_includes_one": true,
     "m2_includes_zero": false,

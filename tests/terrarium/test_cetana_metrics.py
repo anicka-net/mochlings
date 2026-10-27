@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import math
 import random
+import statistics
 import sys
 from pathlib import Path
 
@@ -334,13 +335,17 @@ def test_registered_predicates_assign_C_only_with_support_and_significance():
         _seed(1.5, 2.5, 0.1, 0.4, True, 0.01, 3))["base"] == "unclassified"
 
 
-def test_registered_predicates_assign_A_when_the_ratio_interval_includes_one():
+def test_registered_predicates_assign_A_only_with_a_determined_null_M3():
     analyze = _load("analyze")
     assert analyze.categorize_seed(
         _seed(0.8, 2.7, 0.1, 0.4, True, 0.6, 6))["base"] == "A"
-    # A also holds when M3 is undetermined, because A's predicate is "not significant".
+    # Missing evidence is not evidence for the null: an undetermined M3 satisfies
+    # none of A, B or C (protocol §7 says "M3 p > 0.05", not "M3 untested").
     assert analyze.categorize_seed(
-        _seed(0.8, 2.7, 0.1, 0.4, False, None, 0))["base"] == "A"
+        _seed(0.8, 2.7, 0.1, 0.4, False, None, 0))["base"] == "unclassified"
+    # Neither can an M3 that is supported but whose p-value is unavailable.
+    assert analyze.categorize_seed(
+        _seed(0.8, 2.7, 0.1, 0.4, True, None, 6))["base"] == "unclassified"
 
 
 def test_missing_confirmatory_trajectory_is_a_hard_error(tmp_path, monkeypatch):
@@ -359,3 +364,87 @@ def test_rounding_tie_detection_separates_artefact_from_real_divergence():
     assert reproduce._rounding_tie_distance(0.9205) == pytest.approx(0.0)
     assert reproduce._rounding_tie_distance(0.92049) > 0.009
     assert reproduce._rounding_tie_distance(0.9201) == pytest.approx(0.4)
+
+
+def _exposure_records(strata: dict[tuple, tuple[int, int, int, int]]) -> list[dict]:
+    """Build an exposure stream from (fail_switch, fail_stay, neut_switch, neut_stay).
+
+    Each trial is an exposure decision plus its following commitment, and a *switch*
+    is real: the follower points at a different target. Without that, every stratum
+    would contribute only "stay" cells and the odds ratio would be degenerate.
+    """
+    records = []
+    for (verb, target), (fail_switch, fail_stay, neut_switch, neut_stay) in strata.items():
+        for _ in range(fail_switch):
+            records += exposure_pair("rejected_not_edible", target, f"{target}-new")
+        for _ in range(fail_stay):
+            records += exposure_pair("rejected_not_edible", target, target)
+        for _ in range(neut_switch):
+            records += exposure_pair("success", target, f"{target}-new")
+        for _ in range(neut_stay):
+            records += exposure_pair("success", target, target)
+    return records
+
+
+def test_stratified_permutation_preserves_exposure_counts_within_each_stratum():
+    analyze = _load("analyze")
+    rng = random.Random(7)
+    records = _exposure_records({("approach", "a"): (4, 2, 1, 5),
+                                 ("approach", "b"): (1, 6, 4, 1)})
+    for _ in range(50):
+        shuffled = analyze._shuffle_labels(records, rng)
+        for key in (("approach", "a"), ("approach", "b")):
+            original = sorted(r["status"] for r in records
+                              if (r["proposed_verb"], r["proposed_target"]) == key)
+            after = sorted(r["status"] for r in shuffled
+                           if (r["proposed_verb"], r["proposed_target"]) == key)
+            assert after == original
+
+
+def _global_shuffle(stream: list[dict], rng) -> list[dict]:
+    """The WRONG null: shuffle exposure labels across the whole actor stream."""
+    copy = [dict(record) for record in stream]
+    labels = [record["status"] for record in copy]
+    rng.shuffle(labels)
+    for record, label in zip(copy, labels):
+        record["status"] = label
+    return copy
+
+
+def _permuted_ors(stream, shuffle, rng, trials=300) -> list[float]:
+    values = []
+    for _ in range(trials):
+        candidate = metrics.odds_ratio_stratified(shuffle(stream, rng))["mantel_haenszel_or"]
+        if candidate is not None:
+            values.append(candidate)
+    return values
+
+
+def _permutation_p(stream, shuffle, rng, trials=300) -> float:
+    observed = metrics.odds_ratio_stratified(stream)["mantel_haenszel_or"]
+    values = _permuted_ors(stream, shuffle, rng, trials)
+    exceed = sum(1 for v in values if abs(v - 1.0) >= abs(observed - 1.0))
+    return (exceed + 1) / (trials + 1)
+
+
+def test_stratified_permutation_reaches_a_different_null_than_a_global_shuffle():
+    """The two nulls are demonstrably different, not merely labelled differently.
+
+    A global shuffle moves failure/neutral labels between strata, so its null
+    includes odds ratios that no within-stratum permutation can reach (here it
+    spreads further), and the resulting p-value differs for identical data and
+    identical draw counts.
+    """
+    analyze = _load("analyze")
+    records = _exposure_records({("approach", "a"): (10, 2, 2, 10),
+                                 ("approach", "b"): (1, 5, 5, 1)})
+    stratified = _permuted_ors(records, analyze._shuffle_labels, random.Random(13))
+    globalised = _permuted_ors(records, _global_shuffle, random.Random(13))
+    # Within-stratum permutations cannot reallocate exposures, so their null is
+    # strictly narrower than a whole-stream shuffle of the same labels.
+    assert statistics.pstdev(stratified) < statistics.pstdev(globalised)
+    assert max(stratified) < max(globalised)
+    stratified_p = _permutation_p(records, analyze._shuffle_labels, random.Random(13))
+    global_p = _permutation_p(records, _global_shuffle, random.Random(13))
+    assert stratified_p < global_p
+    assert global_p - stratified_p >= 0.10
