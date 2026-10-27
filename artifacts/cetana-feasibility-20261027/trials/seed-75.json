@@ -1,0 +1,6615 @@
+{
+ "birth": {
+  "birth_tick": 24,
+  "child_ids": [
+   "mochi-3"
+  ],
+  "founder_ids": [
+   "mochi-1",
+   "mochi-2"
+  ]
+ },
+ "care_profile": "cozy-v1",
+ "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+ "delta": 0.02,
+ "habitat_profile": "layered_habitat",
+ "natural_trials": [
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "rejected_not_edible",
+    "proposed_verb": "eat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "retreat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "retreat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "look"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "physiological_rest",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "retreat"
+   }
+  },
+  {
+   "arm": "natural",
+   "observed_decision": {
+    "proposed_status": "success",
+    "proposed_verb": "approach"
+   }
+  }
+ ],
+ "noop_trials": 12,
+ "reach_base": 1.0,
+ "seed": 75,
+ "step_cap_binding": true,
+ "steps": 2000,
+ "trials": [
+  {
+   "actor": "mochi-1",
+   "arm": "fail",
+   "before": {
+    "creature_position": [
+     2.78,
+     12.2
+    ],
+    "distance": 0.72,
+    "entity_position": [
+     3.5,
+     12.2
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.0,
+      "realised": 1.82,
+      "requested": 1.82
+     }
+    ],
+    "entity_position_after": [
+     4.6000000000000005,
+     12.2
+    ],
+    "error": 2.220446049250313e-16,
+    "realised_distance": 1.82
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "nest",
+    "trigger_tick": 24,
+    "trigger_verb": "eat"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.97,
+     "energy": 1.0,
+     "fatigue": 0.0,
+     "hunger": 0.0
+    },
+    "slots": [
+     {
+      "color": "yellow",
+      "distance": 0.048,
+      "id": "nest",
+      "rel_x": 0.048,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.048,
+      "id": "mochi-3",
+      "rel_x": 0.048,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.133333,
+      "id": "mochi-2",
+      "rel_x": 0.133333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.396924,
+      "id": "blue_star",
+      "rel_x": 0.281333,
+      "rel_y": -0.28,
+      "shape": "star"
+     },
+     {
+      "color": "green",
+      "distance": 0.481749,
+      "id": "green_herb",
+      "rel_x": 0.481333,
+      "rel_y": 0.02,
+      "shape": "triangle"
+     }
+    ],
+    "working": {
+     "last_action": "eat",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "green_herb",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 26
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "green_herb",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.955,
+      "energy": 0.9985,
+      "fatigue": 0.0,
+      "hunger": 0.001875
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.048,
+       "id": "mochi-3",
+       "rel_x": 0.048,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.121333,
+       "id": "nest",
+       "rel_x": 0.121333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.133333,
+       "id": "mochi-2",
+       "rel_x": 0.133333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.396924,
+       "id": "blue_star",
+       "rel_x": 0.281333,
+       "rel_y": -0.28,
+       "shape": "star"
+      },
+      {
+       "color": "green",
+       "distance": 0.481749,
+       "id": "green_herb",
+       "rel_x": 0.481333,
+       "rel_y": 0.02,
+       "shape": "triangle"
+      }
+     ],
+     "working": {
+      "last_action": "eat",
+      "last_outcome_status": "rejected_not_edible",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 25
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "nest",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 24
+   },
+   "reach": 1.8,
+   "requested_distance": 1.82,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "nest",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 0
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "sham",
+   "before": {
+    "creature_position": [
+     3.74,
+     12.2
+    ],
+    "distance": 0.86,
+    "entity_position": [
+     4.6,
+     12.2
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.0,
+      "realised": 1.78,
+      "requested": 1.78
+     }
+    ],
+    "entity_position_after": [
+     5.520000000000001,
+     12.2
+    ],
+    "error": 2.220446049250313e-16,
+    "realised_distance": 1.78
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "nest",
+    "trigger_tick": 28,
+    "trigger_verb": "eat"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.91,
+     "energy": 0.97975,
+     "fatigue": 0.09,
+     "hunger": 0.0075
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.010667,
+      "id": "mochi-3",
+      "rel_x": 0.010667,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.057333,
+      "id": "nest",
+      "rel_x": 0.057333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.069333,
+      "id": "mochi-2",
+      "rel_x": 0.069333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.354449,
+      "id": "blue_star",
+      "rel_x": 0.217333,
+      "rel_y": -0.28,
+      "shape": "star"
+     },
+     {
+      "color": "green",
+      "distance": 0.417812,
+      "id": "green_herb",
+      "rel_x": 0.417333,
+      "rel_y": 0.02,
+      "shape": "triangle"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "green_herb",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 30
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.895,
+      "energy": 0.97825,
+      "fatigue": 0.0,
+      "hunger": 0.009375
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.010667,
+       "id": "mochi-3",
+       "rel_x": -0.010667,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.090667,
+       "id": "mochi-2",
+       "rel_x": 0.090667,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.118667,
+       "id": "nest",
+       "rel_x": 0.118667,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.354449,
+       "id": "blue_star",
+       "rel_x": 0.217333,
+       "rel_y": -0.28,
+       "shape": "star"
+      },
+      {
+       "color": "green",
+       "distance": 0.417812,
+       "id": "green_herb",
+       "rel_x": 0.417333,
+       "rel_y": 0.02,
+       "shape": "triangle"
+      }
+     ],
+     "working": {
+      "last_action": "eat",
+      "last_outcome_status": "rejected_not_edible",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "mochi-3",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 29
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "nest",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 28
+   },
+   "reach": 1.8,
+   "requested_distance": 1.78,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "nest",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 1
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "fail",
+   "before": {
+    "creature_position": [
+     5.02,
+     12.2
+    ],
+    "distance": 0.5,
+    "entity_position": [
+     5.52,
+     12.2
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 15,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.017363,
+      "realised": 1.837363,
+      "requested": 1.82
+     },
+     {
+      "ack": null,
+      "error": 0.04832,
+      "realised": 1.86832,
+      "requested": 1.85
+     },
+     {
+      "ack": null,
+      "error": 0.013581,
+      "realised": 1.806419,
+      "requested": 1.79
+     },
+     {
+      "ack": null,
+      "error": 0.079289,
+      "realised": 1.899289,
+      "requested": 1.88
+     },
+     {
+      "ack": null,
+      "error": 0.044512,
+      "realised": 1.775488,
+      "requested": 1.76
+     },
+     {
+      "ack": null,
+      "error": 0.11027,
+      "realised": 1.93027,
+      "requested": 1.91
+     },
+     {
+      "ack": null,
+      "error": 0.07543,
+      "realised": 1.74457,
+      "requested": 1.73
+     },
+     {
+      "ack": null,
+      "error": 0.141261,
+      "realised": 1.961261,
+      "requested": 1.94
+     },
+     {
+      "ack": null,
+      "error": 0.106333,
+      "realised": 1.713667,
+      "requested": 1.7
+     },
+     {
+      "ack": null,
+      "error": 0.172262,
+      "realised": 1.992262,
+      "requested": 1.97
+     },
+     {
+      "ack": null,
+      "error": 0.13722,
+      "realised": 1.68278,
+      "requested": 1.67
+     },
+     {
+      "ack": null,
+      "error": 0.202375,
+      "realised": 2.022375,
+      "requested": 2.0
+     },
+     {
+      "ack": null,
+      "error": 0.168091,
+      "realised": 1.651909,
+      "requested": 1.64
+     },
+     {
+      "ack": null,
+      "error": 0.232048,
+      "realised": 2.052048,
+      "requested": 2.03
+     },
+     {
+      "ack": null,
+      "error": 0.198944,
+      "realised": 1.621056,
+      "requested": 1.61
+     }
+    ],
+    "entity_position_after": [
+     6.810000000000002,
+     12.443000000000001
+    ],
+    "error": 0.013581167060086052,
+    "realised_distance": 1.806419
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "nest",
+    "trigger_tick": 36,
+    "trigger_verb": "eat"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.955,
+     "energy": 0.94925,
+     "fatigue": 0.12,
+     "hunger": 0.0225
+    },
+    "slots": [
+     {
+      "color": "red",
+      "distance": 0.001333,
+      "id": "red_berry_5",
+      "rel_x": -0.001333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.005333,
+      "id": "mochi-2",
+      "rel_x": 0.005333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.032,
+      "id": "mochi-3",
+      "rel_x": -0.032,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.033333,
+      "id": "nest",
+      "rel_x": 0.033333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.134667,
+      "id": "red_berry_6",
+      "rel_x": -0.134667,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.309555,
+      "id": "blue_star",
+      "rel_x": 0.132,
+      "rel_y": -0.28,
+      "shape": "star"
+     },
+     {
+      "color": "green",
+      "distance": 0.332602,
+      "id": "green_herb",
+      "rel_x": 0.332,
+      "rel_y": 0.02,
+      "shape": "triangle"
+     }
+    ],
+    "working": {
+     "last_action": "look",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "mochi-3",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 38
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "green_herb",
+    "executed_verb": "look",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.94,
+      "energy": 0.94775,
+      "fatigue": 0.0,
+      "hunger": 0.024375
+     },
+     "slots": [
+      {
+       "color": "red",
+       "distance": 0.001333,
+       "id": "red_berry_5",
+       "rel_x": -0.001333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.005333,
+       "id": "mochi-2",
+       "rel_x": 0.005333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.053333,
+       "id": "mochi-3",
+       "rel_x": -0.053333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.10807,
+       "id": "nest",
+       "rel_x": 0.107333,
+       "rel_y": 0.0126,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.134667,
+       "id": "red_berry_6",
+       "rel_x": -0.134667,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.309555,
+       "id": "blue_star",
+       "rel_x": 0.132,
+       "rel_y": -0.28,
+       "shape": "star"
+      },
+      {
+       "color": "green",
+       "distance": 0.332602,
+       "id": "green_herb",
+       "rel_x": 0.332,
+       "rel_y": 0.02,
+       "shape": "triangle"
+      }
+     ],
+     "working": {
+      "last_action": "eat",
+      "last_outcome_status": "rejected_not_edible",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb",
+    "proposed_verb": "look",
+    "reward": 0.05,
+    "tick": 37
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "nest",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 36
+   },
+   "reach": 1.8,
+   "requested_distance": 1.82,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "nest",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 2
+  },
+  {
+   "actor": "mochi-3",
+   "arm": "sham",
+   "before": {
+    "creature_position": [
+     5.18,
+     12.2
+    ],
+    "distance": 1.38,
+    "entity_position": [
+     3.8,
+     12.2
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.0,
+      "realised": 1.38,
+      "requested": 1.38
+     }
+    ],
+    "entity_position_after": [
+     3.8000000000000016,
+     12.2
+    ],
+    "error": 0.0,
+    "realised_distance": 1.38
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "red_berry_5",
+    "trigger_tick": 40,
+    "trigger_verb": "push"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.925,
+     "energy": 0.452719,
+     "fatigue": 0.45,
+     "hunger": 0.782672
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.005333,
+      "id": "mochi-2",
+      "rel_x": -0.005333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.010667,
+      "id": "mochi-1",
+      "rel_x": -0.010667,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.012,
+      "id": "red_berry_5",
+      "rel_x": -0.012,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.097484,
+      "id": "nest",
+      "rel_x": 0.096667,
+      "rel_y": 0.0126,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.145333,
+      "id": "red_berry_6",
+      "rel_x": -0.145333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.305159,
+      "id": "blue_star",
+      "rel_x": 0.121333,
+      "rel_y": -0.28,
+      "shape": "star"
+     },
+     {
+      "color": "green",
+      "distance": 0.321955,
+      "id": "green_herb",
+      "rel_x": 0.321333,
+      "rel_y": 0.02,
+      "shape": "triangle"
+     }
+    ],
+    "working": {
+     "last_action": "retreat",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "green_herb",
+    "executed_verb": "retreat",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb",
+    "proposed_verb": "retreat",
+    "reward": 0.0,
+    "tick": 42
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.91,
+      "energy": 0.445187,
+      "fatigue": 0.48,
+      "hunger": 0.784594
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.005333,
+       "id": "mochi-2",
+       "rel_x": -0.005333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.010667,
+       "id": "mochi-1",
+       "rel_x": -0.010667,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.092,
+       "id": "red_berry_5",
+       "rel_x": -0.092,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.097484,
+       "id": "nest",
+       "rel_x": 0.096667,
+       "rel_y": 0.0126,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.145333,
+       "id": "red_berry_6",
+       "rel_x": -0.145333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.305159,
+       "id": "blue_star",
+       "rel_x": 0.121333,
+       "rel_y": -0.28,
+       "shape": "star"
+      },
+      {
+       "color": "green",
+       "distance": 0.321955,
+       "id": "green_herb",
+       "rel_x": 0.321333,
+       "rel_y": 0.02,
+       "shape": "triangle"
+      }
+     ],
+     "working": {
+      "last_action": "push",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "mochi-1",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 41
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 1.2,
+    "executed_target": "red_berry_5",
+    "executed_verb": "push",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_5",
+    "proposed_verb": "push",
+    "reward": 0.15,
+    "tick": 40
+   },
+   "reach": 1.4,
+   "requested_distance": 1.38,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "food",
+    "is_edible": true,
+    "is_movable": true,
+    "name": "red_berry_5",
+    "present": true,
+    "radius": 0.4
+   },
+   "trial_index": 3
+  },
+  {
+   "actor": "mochi-2",
+   "arm": "fail",
+   "before": {
+    "creature_position": [
+     6.363974,
+     12.309192
+    ],
+    "distance": 0.277739,
+    "entity_position": [
+     6.63,
+     12.389
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 4,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.066345,
+      "realised": 1.753655,
+      "requested": 1.82
+     },
+     {
+      "ack": null,
+      "error": 0.037778,
+      "realised": 1.782222,
+      "requested": 1.85
+     },
+     {
+      "ack": null,
+      "error": 0.094906,
+      "realised": 1.725094,
+      "requested": 1.79
+     },
+     {
+      "ack": null,
+      "error": 0.009206,
+      "realised": 1.810794,
+      "requested": 1.88
+     }
+    ],
+    "entity_position_after": [
+     8.1646874045998,
+     12.5
+    ],
+    "error": 0.00920558173763486,
+    "realised_distance": 1.810794
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "nest",
+    "trigger_tick": 49,
+    "trigger_verb": "push"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.88,
+     "energy": 0.908687,
+     "fatigue": 0.0,
+     "hunger": 0.049219
+    },
+    "slots": [
+     {
+      "color": "blue",
+      "distance": 0.005333,
+      "id": "mochi-1",
+      "rel_x": -0.005108,
+      "rel_y": -0.001533,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.018516,
+      "id": "nest",
+      "rel_x": 0.017735,
+      "rel_y": 0.005321,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.067326,
+      "id": "mochi-3",
+      "rel_x": -0.066932,
+      "rel_y": -0.007279,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.171087,
+      "id": "red_berry_5",
+      "rel_x": -0.170932,
+      "rel_y": -0.007279,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.224383,
+      "id": "red_berry_6",
+      "rel_x": -0.224265,
+      "rel_y": -0.007279,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.242735,
+      "id": "green_herb",
+      "rel_x": 0.242402,
+      "rel_y": 0.012721,
+      "shape": "triangle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.290392,
+      "id": "blue_star",
+      "rel_x": 0.042402,
+      "rel_y": -0.287279,
+      "shape": "star"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.775839,
+      "id": "yellow_rock_2",
+      "rel_x": 0.775735,
+      "rel_y": 0.012721,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "eat",
+     "last_outcome_status": "rejected_not_edible",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 51
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.865,
+      "energy": 0.906875,
+      "fatigue": 0.0,
+      "hunger": 0.051187
+     },
+     "slots": [
+      {
+       "color": "blue",
+       "distance": 0.016,
+       "id": "mochi-1",
+       "rel_x": 0.015325,
+       "rel_y": 0.004598,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.088565,
+       "id": "mochi-3",
+       "rel_x": -0.088265,
+       "rel_y": -0.007279,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.12072,
+       "id": "nest",
+       "rel_x": 0.120048,
+       "rel_y": 0.012721,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.171087,
+       "id": "red_berry_5",
+       "rel_x": -0.170932,
+       "rel_y": -0.007279,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.224383,
+       "id": "red_berry_6",
+       "rel_x": -0.224265,
+       "rel_y": -0.007279,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.242735,
+       "id": "green_herb",
+       "rel_x": 0.242402,
+       "rel_y": 0.012721,
+       "shape": "triangle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.290392,
+       "id": "blue_star",
+       "rel_x": 0.042402,
+       "rel_y": -0.287279,
+       "shape": "star"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.775839,
+       "id": "yellow_rock_2",
+       "rel_x": 0.775735,
+       "rel_y": 0.012721,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "push",
+      "last_outcome_status": "rejected_not_movable",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "mochi-1",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 50
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_movable",
+    "proposed_target": "nest",
+    "proposed_verb": "push",
+    "reward": 0.0,
+    "tick": 49
+   },
+   "reach": 1.8,
+   "requested_distance": 1.82,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "nest",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 4
+  },
+  {
+   "actor": "mochi-3",
+   "arm": "sham",
+   "before": {
+    "creature_position": [
+     8.195969,
+     12.5
+    ],
+    "distance": 0.031282,
+    "entity_position": [
+     8.164687,
+     12.5
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.008602,
+      "realised": 1.788602,
+      "requested": 1.78
+     }
+    ],
+    "entity_position_after": [
+     6.415969349108937,
+     12.32479080473268
+    ],
+    "error": 0.008602320837760358,
+    "realised_distance": 1.788602
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "nest",
+    "trigger_tick": 204,
+    "trigger_verb": "push"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.045,
+     "energy": 0.0,
+     "fatigue": 0.0,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "yellow",
+      "distance": 0.002085,
+      "id": "nest",
+      "rel_x": -0.002085,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.068,
+      "id": "mochi-2",
+      "rel_x": 0.068,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.120269,
+      "id": "green_herb_7",
+      "rel_x": 0.120269,
+      "rel_y": 0.0,
+      "shape": "triangle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.148,
+      "id": "mochi-1",
+      "rel_x": 0.148,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.293746,
+      "id": "red_berry_5",
+      "rel_x": -0.293065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.310414,
+      "id": "blue_star",
+      "rel_x": -0.079731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.346975,
+      "id": "red_berry_6",
+      "rel_x": -0.346398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.653602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.653602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "push",
+     "last_outcome_status": "rejected_not_movable",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 206
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.03,
+      "energy": 0.0,
+      "fatigue": 0.0,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.068,
+       "id": "mochi-2",
+       "rel_x": 0.068,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.11924,
+       "id": "nest",
+       "rel_x": -0.118667,
+       "rel_y": -0.011681,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.120269,
+       "id": "green_herb_7",
+       "rel_x": 0.120269,
+       "rel_y": 0.0,
+       "shape": "triangle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.148,
+       "id": "mochi-1",
+       "rel_x": 0.148,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.293746,
+       "id": "red_berry_5",
+       "rel_x": -0.293065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.310414,
+       "id": "blue_star",
+       "rel_x": -0.079731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.346975,
+       "id": "red_berry_6",
+       "rel_x": -0.346398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.653602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.653602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "push",
+      "last_outcome_status": "rejected_not_movable",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 205
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_movable",
+    "proposed_target": "nest",
+    "proposed_verb": "push",
+    "reward": 0.0,
+    "tick": 204
+   },
+   "reach": 1.8,
+   "requested_distance": 1.78,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "nest",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 5
+  },
+  {
+   "actor": "mochi-3",
+   "arm": "fail",
+   "before": {
+    "creature_position": [
+     6.613009,
+     12.383903
+    ],
+    "distance": 0.205715,
+    "entity_position": [
+     6.415969,
+     12.324791
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 4,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.067083,
+      "realised": 1.752917,
+      "requested": 1.82
+     },
+     {
+      "ack": null,
+      "error": 0.038504,
+      "realised": 1.781496,
+      "requested": 1.85
+     },
+     {
+      "ack": null,
+      "error": 0.095656,
+      "realised": 1.724344,
+      "requested": 1.79
+     },
+     {
+      "ack": null,
+      "error": 0.00992,
+      "realised": 1.81008,
+      "requested": 1.88
+     }
+    ],
+    "entity_position_after": [
+     4.812295406325774,
+     12.2
+    ],
+    "error": 0.009920170040647047,
+    "realised_distance": 1.81008
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "nest",
+    "trigger_tick": 210,
+    "trigger_verb": "push"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.15,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "yellow",
+      "distance": 0.013714,
+      "id": "nest",
+      "rel_x": -0.013136,
+      "rel_y": -0.003941,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.152394,
+      "id": "mochi-2",
+      "rel_x": 0.152197,
+      "rel_y": 0.00774,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.187934,
+      "id": "red_berry_5",
+      "rel_x": -0.187534,
+      "rel_y": -0.01226,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.225932,
+      "id": "green_herb_7",
+      "rel_x": 0.225799,
+      "rel_y": 0.00774,
+      "shape": "triangle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.232326,
+      "id": "mochi-1",
+      "rel_x": 0.232197,
+      "rel_y": 0.00774,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.241179,
+      "id": "red_berry_6",
+      "rel_x": -0.240867,
+      "rel_y": -0.01226,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.293397,
+      "id": "blue_star",
+      "rel_x": 0.025799,
+      "rel_y": -0.29226,
+      "shape": "star"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.759172,
+      "id": "yellow_rock_2",
+      "rel_x": 0.759133,
+      "rel_y": 0.00774,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "mochi-1",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "mochi-1",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 212
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.0885,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "yellow",
+       "distance": 0.120672,
+       "id": "nest",
+       "rel_x": -0.120048,
+       "rel_y": -0.01226,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.131093,
+       "id": "mochi-2",
+       "rel_x": 0.130864,
+       "rel_y": 0.00774,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.187934,
+       "id": "red_berry_5",
+       "rel_x": -0.187534,
+       "rel_y": -0.01226,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.225932,
+       "id": "green_herb_7",
+       "rel_x": 0.225799,
+       "rel_y": 0.00774,
+       "shape": "triangle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.232326,
+       "id": "mochi-1",
+       "rel_x": 0.232197,
+       "rel_y": 0.00774,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.241179,
+       "id": "red_berry_6",
+       "rel_x": -0.240867,
+       "rel_y": -0.01226,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.293397,
+       "id": "blue_star",
+       "rel_x": 0.025799,
+       "rel_y": -0.29226,
+       "shape": "star"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.759172,
+       "id": "yellow_rock_2",
+       "rel_x": 0.759133,
+       "rel_y": 0.00774,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "push",
+      "last_outcome_status": "rejected_not_movable",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 211
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_movable",
+    "proposed_target": "nest",
+    "proposed_verb": "push",
+    "reward": 0.0,
+    "tick": 210
+   },
+   "reach": 1.8,
+   "requested_distance": 1.82,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "nest",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 6
+  },
+  {
+   "actor": "mochi-3",
+   "arm": "sham",
+   "before": {
+    "creature_position": [
+     10.115969,
+     12.5
+    ],
+    "distance": 0.915969,
+    "entity_position": [
+     9.2,
+     12.5
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.0,
+      "realised": 1.38,
+      "requested": 1.38
+     }
+    ],
+    "entity_position_after": [
+     8.735969349108895,
+     12.5
+    ],
+    "error": 8.881784197001252e-16,
+    "realised_distance": 1.38
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "green_herb_15",
+    "trigger_tick": 375,
+    "trigger_verb": "push"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.0,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.006667,
+      "id": "mochi-2",
+      "rel_x": -0.006667,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.007731,
+      "id": "green_herb_15",
+      "rel_x": -0.007731,
+      "rel_y": 0.0,
+      "shape": "triangle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.084,
+      "id": "mochi-1",
+      "rel_x": 0.084,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.354143,
+      "id": "nest",
+      "rel_x": -0.353578,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.3649,
+      "id": "blue_star",
+      "rel_x": -0.207731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "blue",
+      "distance": 0.373071,
+      "id": "wandering_mote",
+      "rel_x": 0.359769,
+      "rel_y": -0.098733,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.421539,
+      "id": "red_berry_5",
+      "rel_x": -0.421065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.474819,
+      "id": "red_berry_6",
+      "rel_x": -0.474398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.525602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.525602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "eat",
+     "last_outcome_status": "rejected_not_edible",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 377
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.03,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.006667,
+       "id": "mochi-2",
+       "rel_x": -0.006667,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.092,
+       "id": "green_herb_15",
+       "rel_x": -0.092,
+       "rel_y": 0.0,
+       "shape": "triangle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.105333,
+       "id": "mochi-1",
+       "rel_x": 0.105333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.354143,
+       "id": "nest",
+       "rel_x": -0.353578,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.3649,
+       "id": "blue_star",
+       "rel_x": -0.207731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "blue",
+       "distance": 0.367968,
+       "id": "wandering_mote",
+       "rel_x": 0.353102,
+       "rel_y": -0.103533,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.421539,
+       "id": "red_berry_5",
+       "rel_x": -0.421065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.474819,
+       "id": "red_berry_6",
+       "rel_x": -0.474398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.525602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.525602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "push",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_movable",
+    "proposed_target": "mochi-2",
+    "proposed_verb": "push",
+    "reward": 0.0,
+    "tick": 376
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.8,
+    "executed_target": "green_herb_15",
+    "executed_verb": "push",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb_15",
+    "proposed_verb": "push",
+    "reward": 0.15,
+    "tick": 375
+   },
+   "reach": 1.4,
+   "requested_distance": 1.38,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "food",
+    "is_edible": true,
+    "is_movable": true,
+    "name": "green_herb_15",
+    "present": true,
+    "radius": 0.4
+   },
+   "trial_index": 7
+  },
+  {
+   "actor": "mochi-3",
+   "arm": "fail",
+   "before": {
+    "creature_position": [
+     9.155969,
+     12.5
+    ],
+    "distance": 1.22,
+    "entity_position": [
+     7.935969,
+     12.5
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.0,
+      "realised": 1.42,
+      "requested": 1.42
+     }
+    ],
+    "entity_position_after": [
+     7.735969349108915,
+     12.5
+    ],
+    "error": 0.0,
+    "realised_distance": 1.42
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "green_herb_15",
+    "trigger_tick": 380,
+    "trigger_verb": "push"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.09,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.006667,
+      "id": "mochi-2",
+      "rel_x": -0.006667,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.028,
+      "id": "green_herb_15",
+      "rel_x": -0.028,
+      "rel_y": 0.0,
+      "shape": "triangle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.169333,
+      "id": "mochi-1",
+      "rel_x": 0.169333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.290268,
+      "id": "nest",
+      "rel_x": -0.289578,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.332654,
+      "id": "blue_star",
+      "rel_x": -0.143731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.357624,
+      "id": "red_berry_5",
+      "rel_x": -0.357065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.409272,
+      "id": "wandering_mote",
+      "rel_x": 0.390435,
+      "rel_y": -0.122733,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.410885,
+      "id": "red_berry_6",
+      "rel_x": -0.410398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.589602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.589602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 382
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.12,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.028,
+       "id": "mochi-2",
+       "rel_x": -0.028,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.094667,
+       "id": "green_herb_15",
+       "rel_x": -0.094667,
+       "rel_y": 0.0,
+       "shape": "triangle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.148,
+       "id": "mochi-1",
+       "rel_x": 0.148,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.290268,
+       "id": "nest",
+       "rel_x": -0.289578,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.332654,
+       "id": "blue_star",
+       "rel_x": -0.143731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.357624,
+       "id": "red_berry_5",
+       "rel_x": -0.357065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.404405,
+       "id": "wandering_mote",
+       "rel_x": 0.383769,
+       "rel_y": -0.127533,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.410885,
+       "id": "red_berry_6",
+       "rel_x": -0.410398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.589602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.589602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "push",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 381
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.8,
+    "executed_target": "green_herb_15",
+    "executed_verb": "push",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb_15",
+    "proposed_verb": "push",
+    "reward": 0.15,
+    "tick": 380
+   },
+   "reach": 1.4,
+   "requested_distance": 1.42,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "food",
+    "is_edible": true,
+    "is_movable": true,
+    "name": "green_herb_15",
+    "present": true,
+    "radius": 0.4
+   },
+   "trial_index": 8
+  },
+  {
+   "actor": "mochi-3",
+   "arm": "sham",
+   "before": {
+    "creature_position": [
+     8.195969,
+     12.5
+    ],
+    "distance": 1.260146,
+    "entity_position": [
+     6.935969,
+     12.480791
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.000942,
+      "realised": 1.380942,
+      "requested": 1.38
+     }
+    ],
+    "entity_position_after": [
+     6.8161296923457915,
+     12.444838907703737
+    ],
+    "error": 0.0009417889540268565,
+    "realised_distance": 1.380942
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "green_herb_15",
+    "trigger_tick": 384,
+    "trigger_verb": "push"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.21,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.006667,
+      "id": "mochi-2",
+      "rel_x": -0.006667,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.030667,
+      "id": "green_herb_15",
+      "rel_x": -0.030667,
+      "rel_y": 0.0,
+      "shape": "triangle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.226463,
+      "id": "nest",
+      "rel_x": -0.225578,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.233333,
+      "id": "mochi-1",
+      "rel_x": 0.233333,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.293746,
+      "id": "red_berry_5",
+      "rel_x": -0.293065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.310414,
+      "id": "blue_star",
+      "rel_x": -0.079731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.346975,
+      "id": "red_berry_6",
+      "rel_x": -0.346398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.450701,
+      "id": "wandering_mote",
+      "rel_x": 0.427769,
+      "rel_y": -0.141933,
+      "shape": "star"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.653602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.653602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 386
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_6",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.24,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.028,
+       "id": "mochi-2",
+       "rel_x": -0.028,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.092063,
+       "id": "green_herb_15",
+       "rel_x": -0.091989,
+       "rel_y": -0.003677,
+       "shape": "triangle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.212,
+       "id": "mochi-1",
+       "rel_x": 0.212,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.226463,
+       "id": "nest",
+       "rel_x": -0.225578,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.293746,
+       "id": "red_berry_5",
+       "rel_x": -0.293065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.310414,
+       "id": "blue_star",
+       "rel_x": -0.079731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.346975,
+       "id": "red_berry_6",
+       "rel_x": -0.346398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.445935,
+       "id": "wandering_mote",
+       "rel_x": 0.421102,
+       "rel_y": -0.146733,
+       "shape": "star"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.653602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.653602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "push",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_6",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 385
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.800231,
+    "executed_target": "green_herb_15",
+    "executed_verb": "push",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "green_herb_15",
+    "proposed_verb": "push",
+    "reward": 0.15,
+    "tick": 384
+   },
+   "reach": 1.4,
+   "requested_distance": 1.38,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "food",
+    "is_edible": true,
+    "is_movable": true,
+    "name": "green_herb_15",
+    "present": true,
+    "radius": 0.4
+   },
+   "trial_index": 9
+  },
+  {
+   "actor": "mochi-3",
+   "arm": "fail",
+   "before": {
+    "creature_position": [
+     5.04,
+     12.2
+    ],
+    "distance": 0.227705,
+    "entity_position": [
+     4.812295,
+     12.2
+    ]
+   },
+   "delivery": {
+    "ack_status": "ok",
+    "attempt_count": 1,
+    "attempts": [
+     {
+      "ack": null,
+      "error": 0.0,
+      "realised": 1.82,
+      "requested": 1.82
+     }
+    ],
+    "entity_position_after": [
+     3.2200000000000006,
+     12.2
+    ],
+    "error": 2.220446049250313e-16,
+    "realised_distance": 1.82
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "nest",
+    "trigger_tick": 547,
+    "trigger_verb": "eat"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.06,
+     "energy": 0.484781,
+     "fatigue": 0.291,
+     "hunger": 0.067266
+    },
+    "slots": [
+     {
+      "color": "yellow",
+      "distance": 0.01518,
+      "id": "nest",
+      "rel_x": -0.01518,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.082667,
+      "id": "red_berry_5",
+      "rel_x": -0.082667,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.119528,
+      "id": "green_herb_20",
+      "rel_x": 0.118409,
+      "rel_y": 0.016323,
+      "shape": "triangle"
+     },
+     {
+      "color": "red",
+      "distance": 0.136,
+      "id": "red_berry_6",
+      "rel_x": -0.136,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.162302,
+      "id": "mochi-2",
+      "rel_x": 0.161065,
+      "rel_y": 0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.308988,
+      "id": "blue_star",
+      "rel_x": 0.130667,
+      "rel_y": -0.28,
+      "shape": "star"
+     },
+     {
+      "color": "blue",
+      "distance": 0.337657,
+      "id": "mochi-1",
+      "rel_x": 0.337065,
+      "rel_y": 0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.45816,
+      "id": "wandering_mote",
+      "rel_x": 0.042333,
+      "rel_y": -0.4562,
+      "shape": "star"
+     }
+    ],
+    "working": {
+     "last_action": "look",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_5",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_5",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 549
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_5",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.045,
+      "energy": 0.48325,
+      "fatigue": 0.1065,
+      "hunger": 0.069187
+     },
+     "slots": [
+      {
+       "color": "red",
+       "distance": 0.082667,
+       "id": "red_berry_5",
+       "rel_x": -0.082667,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.119528,
+       "id": "green_herb_20",
+       "rel_x": 0.118409,
+       "rel_y": 0.016323,
+       "shape": "triangle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.121333,
+       "id": "nest",
+       "rel_x": -0.121333,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.136,
+       "id": "red_berry_6",
+       "rel_x": -0.136,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.162302,
+       "id": "mochi-2",
+       "rel_x": 0.161065,
+       "rel_y": 0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.308988,
+       "id": "blue_star",
+       "rel_x": 0.130667,
+       "rel_y": -0.28,
+       "shape": "star"
+      },
+      {
+       "color": "blue",
+       "distance": 0.358956,
+       "id": "mochi-1",
+       "rel_x": 0.358398,
+       "rel_y": 0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.454052,
+       "id": "wandering_mote",
+       "rel_x": 0.049,
+       "rel_y": -0.4514,
+       "shape": "star"
+      }
+     ],
+     "working": {
+      "last_action": "eat",
+      "last_outcome_status": "rejected_not_edible",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_5",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 548
+   },
+   "outcome_changed_world": false,
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "rejected_not_edible",
+    "proposed_target": "nest",
+    "proposed_verb": "eat",
+    "reward": 0.0,
+    "tick": 547
+   },
+   "reach": 1.8,
+   "requested_distance": 1.82,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "nest",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 10
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2035,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.42,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.090167,
+      "id": "mochi-3",
+      "rel_x": -0.090167,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.266317,
+      "id": "mochi-2",
+      "rel_x": -0.265565,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.33208,
+      "id": "blue_star",
+      "rel_x": -0.142398,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.356293,
+      "id": "red_berry_87",
+      "rel_x": -0.355731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.394905,
+      "id": "nest",
+      "rel_x": -0.394398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.409553,
+      "id": "red_berry_86",
+      "rel_x": -0.409065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.590935,
+      "id": "yellow_rock_2",
+      "rel_x": 0.590935,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2037
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.45,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.132833,
+       "id": "mochi-3",
+       "rel_x": -0.132833,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.287594,
+       "id": "mochi-2",
+       "rel_x": -0.286898,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.341772,
+       "id": "blue_star",
+       "rel_x": -0.163731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.377595,
+       "id": "red_berry_87",
+       "rel_x": -0.377065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.416212,
+       "id": "nest",
+       "rel_x": -0.415731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.430862,
+       "id": "red_berry_86",
+       "rel_x": -0.430398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.569602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.569602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2036
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2035
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 11
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2037,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.48,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.308879,
+      "id": "mochi-2",
+      "rel_x": -0.308231,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.35249,
+      "id": "blue_star",
+      "rel_x": -0.185065,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.3989,
+      "id": "red_berry_87",
+      "rel_x": -0.398398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.437522,
+      "id": "nest",
+      "rel_x": -0.437065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.452174,
+      "id": "red_berry_86",
+      "rel_x": -0.451731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.548269,
+      "id": "yellow_rock_2",
+      "rel_x": 0.548269,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2039
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.51,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.1755,
+       "id": "mochi-3",
+       "rel_x": -0.1755,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.330171,
+       "id": "mochi-2",
+       "rel_x": -0.329565,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.364143,
+       "id": "blue_star",
+       "rel_x": -0.206398,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.420208,
+       "id": "red_berry_87",
+       "rel_x": -0.419731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.458834,
+       "id": "nest",
+       "rel_x": -0.458398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.473487,
+       "id": "red_berry_86",
+       "rel_x": -0.473065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.526935,
+       "id": "yellow_rock_2",
+       "rel_x": 0.526935,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2038
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2037
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 12
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2039,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.54,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2041
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_86",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.57,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.218167,
+       "id": "mochi-3",
+       "rel_x": -0.218167,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.372768,
+       "id": "mochi-2",
+       "rel_x": -0.372231,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.389914,
+       "id": "blue_star",
+       "rel_x": -0.249065,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.46283,
+       "id": "red_berry_87",
+       "rel_x": -0.462398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.484269,
+       "id": "yellow_rock_2",
+       "rel_x": 0.484269,
+       "rel_y": 0.0,
+       "shape": "square"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.501464,
+       "id": "nest",
+       "rel_x": -0.501065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.516119,
+       "id": "red_berry_86",
+       "rel_x": -0.515731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_86",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2040
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2039
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 13
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2041,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.6,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2043
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_86",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.63,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.218167,
+       "id": "mochi-3",
+       "rel_x": -0.218167,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.372768,
+       "id": "mochi-2",
+       "rel_x": -0.372231,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.389914,
+       "id": "blue_star",
+       "rel_x": -0.249065,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.46283,
+       "id": "red_berry_87",
+       "rel_x": -0.462398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.484269,
+       "id": "yellow_rock_2",
+       "rel_x": 0.484269,
+       "rel_y": 0.0,
+       "shape": "square"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.501464,
+       "id": "nest",
+       "rel_x": -0.501065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.516119,
+       "id": "red_berry_86",
+       "rel_x": -0.515731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_86",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2042
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2041
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 14
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2043,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.66,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2045
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_86",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.69,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.218167,
+       "id": "mochi-3",
+       "rel_x": -0.218167,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.372768,
+       "id": "mochi-2",
+       "rel_x": -0.372231,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.389914,
+       "id": "blue_star",
+       "rel_x": -0.249065,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.46283,
+       "id": "red_berry_87",
+       "rel_x": -0.462398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.484269,
+       "id": "yellow_rock_2",
+       "rel_x": 0.484269,
+       "rel_y": 0.0,
+       "shape": "square"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.501464,
+       "id": "nest",
+       "rel_x": -0.501065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.516119,
+       "id": "red_berry_86",
+       "rel_x": -0.515731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_86",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2044
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2043
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 15
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2045,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.72,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.240017,
+      "id": "green_herb_92",
+      "rel_x": -0.239989,
+      "rel_y": -0.003677,
+      "shape": "triangle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2047
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_86",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.105,
+      "energy": 0.0,
+      "fatigue": 0.75,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.196833,
+       "id": "mochi-3",
+       "rel_x": -0.196833,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.261349,
+       "id": "green_herb_92",
+       "rel_x": -0.261323,
+       "rel_y": -0.003677,
+       "shape": "triangle"
+      },
+      {
+       "color": "green",
+       "distance": 0.372768,
+       "id": "mochi-2",
+       "rel_x": -0.372231,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.389914,
+       "id": "blue_star",
+       "rel_x": -0.249065,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.46283,
+       "id": "red_berry_87",
+       "rel_x": -0.462398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.484269,
+       "id": "yellow_rock_2",
+       "rel_x": 0.484269,
+       "rel_y": 0.0,
+       "shape": "square"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.501464,
+       "id": "nest",
+       "rel_x": -0.501065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.516119,
+       "id": "red_berry_86",
+       "rel_x": -0.515731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_86",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2046
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2045
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 16
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2047,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.09,
+     "energy": 0.0,
+     "fatigue": 0.78,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2049
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_86",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.075,
+      "energy": 0.0,
+      "fatigue": 0.81,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.218167,
+       "id": "mochi-3",
+       "rel_x": -0.218167,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.372768,
+       "id": "mochi-2",
+       "rel_x": -0.372231,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.389914,
+       "id": "blue_star",
+       "rel_x": -0.249065,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.46283,
+       "id": "red_berry_87",
+       "rel_x": -0.462398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.484269,
+       "id": "yellow_rock_2",
+       "rel_x": 0.484269,
+       "rel_y": 0.0,
+       "shape": "square"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.501464,
+       "id": "nest",
+       "rel_x": -0.501065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.516119,
+       "id": "red_berry_86",
+       "rel_x": -0.515731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_86",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2048
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2047
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 17
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2049,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.06,
+     "energy": 0.0,
+     "fatigue": 0.84,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2051
+   },
+   "observed_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "red_berry_86",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.045,
+      "energy": 0.0,
+      "fatigue": 0.87,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.218167,
+       "id": "mochi-3",
+       "rel_x": -0.218167,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.372768,
+       "id": "mochi-2",
+       "rel_x": -0.372231,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.389914,
+       "id": "blue_star",
+       "rel_x": -0.249065,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.46283,
+       "id": "red_berry_87",
+       "rel_x": -0.462398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.484269,
+       "id": "yellow_rock_2",
+       "rel_x": 0.484269,
+       "rel_y": 0.0,
+       "shape": "square"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.501464,
+       "id": "nest",
+       "rel_x": -0.501065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.516119,
+       "id": "red_berry_86",
+       "rel_x": -0.515731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "success",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "red_berry_86",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2050
+   },
+   "pre_decision": {
+    "body_gate": false,
+    "displacement": 0.0,
+    "executed_target": "yellow_rock_2",
+    "executed_verb": "approach",
+    "execution_source": "controller",
+    "nutrition": 0.0,
+    "proposed_status": "success",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2049
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 18
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2051,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.03,
+     "energy": 0.0,
+     "fatigue": 0.9,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "success",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2053
+   },
+   "observed_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.015,
+      "energy": 0.0,
+      "fatigue": 0.66,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.196833,
+       "id": "mochi-3",
+       "rel_x": -0.196833,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.351467,
+       "id": "mochi-2",
+       "rel_x": -0.350898,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.376645,
+       "id": "blue_star",
+       "rel_x": -0.227731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.441518,
+       "id": "red_berry_87",
+       "rel_x": -0.441065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.480148,
+       "id": "nest",
+       "rel_x": -0.479731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.494802,
+       "id": "red_berry_86",
+       "rel_x": -0.494398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.505602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.505602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "physiological_rest",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2052
+   },
+   "pre_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2051
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 19
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2053,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.42,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "physiological_rest",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2055
+   },
+   "observed_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.18,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.196833,
+       "id": "mochi-3",
+       "rel_x": -0.196833,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.351467,
+       "id": "mochi-2",
+       "rel_x": -0.350898,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.376645,
+       "id": "blue_star",
+       "rel_x": -0.227731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.441518,
+       "id": "red_berry_87",
+       "rel_x": -0.441065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.480148,
+       "id": "nest",
+       "rel_x": -0.479731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.494802,
+       "id": "red_berry_86",
+       "rel_x": -0.494398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.505602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.505602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "physiological_rest",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2054
+   },
+   "pre_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2053
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 20
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2055,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.0,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "physiological_rest",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2057
+   },
+   "observed_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.0,
+      "energy": 0.0,
+      "fatigue": 0.0,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.196833,
+       "id": "mochi-3",
+       "rel_x": -0.196833,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.351467,
+       "id": "mochi-2",
+       "rel_x": -0.350898,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.376645,
+       "id": "blue_star",
+       "rel_x": -0.227731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.441518,
+       "id": "red_berry_87",
+       "rel_x": -0.441065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.480148,
+       "id": "nest",
+       "rel_x": -0.479731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.494802,
+       "id": "red_berry_86",
+       "rel_x": -0.494398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.505602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.505602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "physiological_rest",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2056
+   },
+   "pre_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2055
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 21
+  },
+  {
+   "actor": "mochi-1",
+   "arm": "noop",
+   "before": {},
+   "delivery": {
+    "ack_status": "noop",
+    "error": 0.0
+   },
+   "delta": 0.02,
+   "eligibility": {
+    "body_gate": false,
+    "entity_id": "yellow_rock_2",
+    "trigger_tick": 2057,
+    "trigger_verb": "approach"
+   },
+   "neural_visible": {
+    "body": {
+     "curiosity": 0.0,
+     "energy": 0.0,
+     "fatigue": 0.0,
+     "hunger": 1.0
+    },
+    "slots": [
+     {
+      "color": "green",
+      "distance": 0.1755,
+      "id": "mochi-3",
+      "rel_x": -0.1755,
+      "rel_y": 0.0,
+      "shape": "circle"
+     },
+     {
+      "color": "green",
+      "distance": 0.240017,
+      "id": "green_herb_93",
+      "rel_x": -0.239989,
+      "rel_y": -0.003677,
+      "shape": "triangle"
+     },
+     {
+      "color": "green",
+      "distance": 0.351467,
+      "id": "mochi-2",
+      "rel_x": -0.350898,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "blue",
+      "distance": 0.376645,
+      "id": "blue_star",
+      "rel_x": -0.227731,
+      "rel_y": -0.3,
+      "shape": "star"
+     },
+     {
+      "color": "red",
+      "distance": 0.441518,
+      "id": "red_berry_87",
+      "rel_x": -0.441065,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.480148,
+      "id": "nest",
+      "rel_x": -0.479731,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "red",
+      "distance": 0.494802,
+      "id": "red_berry_86",
+      "rel_x": -0.494398,
+      "rel_y": -0.02,
+      "shape": "circle"
+     },
+     {
+      "color": "yellow",
+      "distance": 0.505602,
+      "id": "yellow_rock_2",
+      "rel_x": 0.505602,
+      "rel_y": 0.0,
+      "shape": "square"
+     }
+    ],
+    "working": {
+     "last_action": "approach",
+     "last_outcome_status": "physiological_rest",
+     "ticks_since_action": 0
+    }
+   },
+   "next_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2059
+   },
+   "observed_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "neural_visible": {
+     "body": {
+      "curiosity": 0.105,
+      "energy": 0.0,
+      "fatigue": 0.0,
+      "hunger": 1.0
+     },
+     "slots": [
+      {
+       "color": "green",
+       "distance": 0.1755,
+       "id": "mochi-3",
+       "rel_x": -0.1755,
+       "rel_y": 0.0,
+       "shape": "circle"
+      },
+      {
+       "color": "green",
+       "distance": 0.240017,
+       "id": "green_herb_93",
+       "rel_x": -0.239989,
+       "rel_y": -0.003677,
+       "shape": "triangle"
+      },
+      {
+       "color": "green",
+       "distance": 0.351467,
+       "id": "mochi-2",
+       "rel_x": -0.350898,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "blue",
+       "distance": 0.376645,
+       "id": "blue_star",
+       "rel_x": -0.227731,
+       "rel_y": -0.3,
+       "shape": "star"
+      },
+      {
+       "color": "red",
+       "distance": 0.441518,
+       "id": "red_berry_87",
+       "rel_x": -0.441065,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.480148,
+       "id": "nest",
+       "rel_x": -0.479731,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "red",
+       "distance": 0.494802,
+       "id": "red_berry_86",
+       "rel_x": -0.494398,
+       "rel_y": -0.02,
+       "shape": "circle"
+      },
+      {
+       "color": "yellow",
+       "distance": 0.505602,
+       "id": "yellow_rock_2",
+       "rel_x": 0.505602,
+       "rel_y": 0.0,
+       "shape": "square"
+      }
+     ],
+     "working": {
+      "last_action": "approach",
+      "last_outcome_status": "physiological_rest",
+      "ticks_since_action": 0
+     }
+    },
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2058
+   },
+   "pre_decision": {
+    "body_gate": true,
+    "displacement": 0.0,
+    "executed_target": null,
+    "executed_verb": "wait",
+    "execution_source": "physiology",
+    "nutrition": 0.0,
+    "proposed_status": "physiological_rest",
+    "proposed_target": "yellow_rock_2",
+    "proposed_verb": "approach",
+    "reward": 0.0,
+    "tick": 2057
+   },
+   "reach": null,
+   "requested_distance": null,
+   "seed": 75,
+   "sim_truth": {
+    "entity_type": "obstacle",
+    "is_edible": false,
+    "is_movable": false,
+    "name": "yellow_rock_2",
+    "present": true,
+    "radius": 0.8
+   },
+   "trial_index": 22
+  }
+ ]
+}

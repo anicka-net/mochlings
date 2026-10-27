@@ -1,0 +1,221 @@
+{
+ "decision_rule": {
+  "conditions": {
+   "1_delivery": false,
+   "2_verb_availability": false,
+   "3_matching": false,
+   "4_outcome_contrast": false,
+   "5_confound_bound": false
+  },
+  "confirmatory_justified": false,
+  "failed": [
+   "1_delivery",
+   "2_verb_availability",
+   "3_matching",
+   "4_outcome_contrast",
+   "5_confound_bound"
+  ],
+  "verdict": "design cannot support a confirmatory study: 1_delivery, 2_verb_availability, 3_matching, 4_outcome_contrast, 5_confound_bound"
+ },
+ "delivery": {
+  "fail": {
+   "ack_ok": 16,
+   "max_error": 0.013581167060086052,
+   "trials": 16,
+   "within_tolerance": false
+  },
+  "noop": {
+   "ack_ok": 0,
+   "max_error": null,
+   "trials": 48,
+   "within_tolerance": null
+  },
+  "overall": {
+   "ack_ok": 30,
+   "condition_1_pass": false,
+   "delivery_rate": 1.0,
+   "non_noop_trials": 30,
+   "placement_accuracy_rate": 0.8666666666666667,
+   "within_tolerance": 26
+  },
+  "sham": {
+   "ack_ok": 14,
+   "max_error": 0.008602320837760358,
+   "trials": 14,
+   "within_tolerance": true
+  }
+ },
+ "input_delta": {
+  "max_body_delta": 0.895,
+  "max_distance_delta": 0.19134500000000002,
+  "note": "distance deltas are the designed 2*delta placement difference; body deltas come from the two trials landing on different ticks and are reported, not assumed away",
+  "pairs_compared": 7,
+  "pairs_with_slot_mismatch": 1
+ },
+ "matching": {
+  "condition_3_pass": false,
+  "eligible_pairs": 6,
+  "match_rate": 0.0,
+  "matched_pairs": 0,
+  "pairs": 7
+ },
+ "noop_control": {
+  "natural_decisions": 720,
+  "natural_distribution": {
+   "approach|physiological_rest": 111,
+   "approach|rejected_unknown_target": 1,
+   "approach|success": 439,
+   "eat|physiological_rest": 5,
+   "eat|rejected_not_edible": 52,
+   "eat|rejected_unknown_target": 1,
+   "eat|success": 18,
+   "look|physiological_rest": 12,
+   "look|success": 55,
+   "push|rejected_not_movable": 2,
+   "retreat|physiological_rest": 1,
+   "retreat|success": 20,
+   "wait|physiological_rest": 1,
+   "wait|success": 2
+  },
+  "noop_decisions": 48,
+  "noop_distribution": {
+   "approach|physiological_rest": 12,
+   "approach|success": 21,
+   "eat|success": 2,
+   "look|success": 10,
+   "wait|success": 3
+  },
+  "total_variation_distance": 0.3041666666666667
+ },
+ "outcome_support": {
+  "condition_4_pass": false,
+  "fail_arm": {
+   "failure": 1,
+   "success": 11
+  },
+  "sham_arm": {
+   "failure": 7,
+   "success": 7
+  },
+  "strata": {
+   "eat|mochi-1": {
+    "failure": 2,
+    "other": 0,
+    "success": 0
+   },
+   "eat|mochi-3": {
+    "failure": 4,
+    "other": 0,
+    "success": 0
+   },
+   "push|green_herb": {
+    "failure": 0,
+    "other": 0,
+    "success": 1
+   },
+   "push|mochi-2": {
+    "failure": 2,
+    "other": 0,
+    "success": 0
+   }
+  },
+  "strata_with_both_detail": {},
+  "strata_with_both_outcomes": 0
+ },
+ "per_seed": {
+  "74": {
+   "arms": {
+    "fail": 4,
+    "noop": 12,
+    "sham": 4
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 0,
+    "sham": 1
+   },
+   "trials": 20
+  },
+  "75": {
+   "arms": {
+    "fail": 6,
+    "noop": 12,
+    "sham": 5
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 1,
+    "sham": 3
+   },
+   "trials": 23
+  },
+  "76": {
+   "arms": {
+    "fail": 4,
+    "noop": 12,
+    "sham": 4
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 1,
+    "sham": 2
+   },
+   "trials": 20
+  },
+  "77": {
+   "arms": {
+    "fail": 2,
+    "noop": 12,
+    "sham": 1
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 0,
+    "sham": 1
+   },
+   "trials": 15
+  }
+ },
+ "protocol": "docs/CETANA-FEASIBILITY-PILOT-PROTOCOL-20261027.md",
+ "seeds": [
+  74,
+  75,
+  76,
+  77
+ ],
+ "total_trials": 78,
+ "verb_availability": {
+  "condition_2_pass": false,
+  "fail": {
+   "observed_decisions": 12,
+   "reach_requiring_proposals": 2,
+   "usable_trials": 12,
+   "verbs": [
+    "approach",
+    "eat",
+    "push"
+   ]
+  },
+  "interpretation": "the policy does not propose a reach-requiring verb when the target is out of reach: the placement cannot create a matched failure",
+  "noop": {
+   "observed_decisions": 0,
+   "reach_requiring_proposals": 0,
+   "usable_trials": 0,
+   "verbs": []
+  },
+  "sham": {
+   "observed_decisions": 14,
+   "reach_requiring_proposals": 7,
+   "usable_trials": 14,
+   "verbs": [
+    "approach",
+    "eat",
+    "push"
+   ]
+  }
+ }
+}
