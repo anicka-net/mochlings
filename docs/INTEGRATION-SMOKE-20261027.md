@@ -10,8 +10,23 @@ legibility or latency. A passing run means the wiring works; it says nothing abo
 whether the game is pleasant to play.
 
 Harness: `artifacts/integration-smoke-20261027/harness/{smoke_client.gd,run_client_smoke.py}`,
-derived from the playability-audit harness. Screenshots:
-`artifacts/integration-smoke-20261027/shots/`. Machine report: `smoke-report.json`.
+derived from the playability-audit harness. Machine report: `smoke-report.json`. All six
+stage screenshots are in `artifacts/integration-smoke-20261027/shots/`; three are reproduced
+here:
+
+| | |
+|---|---|
+| ![birth](images/20261027-smoke-birth.png) | ![hand-feed](images/20261027-smoke-hand-feed.png) |
+
+![after reset](images/20261027-smoke-after-reset.png)
+
+The birth still shows the newborn (blue) between the two founders and the family panel's
+`[10.8s] Birth: mochi-3` line. The hand-feed still shows the newborn selected
+(`Zaemuzu [mochi-3]`), its inherited-allele panel, the care pace line and
+`Hand-fed at 12.8s`. The reset still shows the reset world: the two authored founders back in
+the nest band, the newborn gone from the selector (`Rezishae`, `Maeni` only), the family
+panel cleared, and the care card on a fresh founder. The tick counter is not drawn in the
+client, so "back at tick 0" is asserted from IPC, not from the image.
 
 ## What was run
 
