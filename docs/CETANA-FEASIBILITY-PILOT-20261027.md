@@ -117,22 +117,29 @@ teleported. That is why the intervention was also run.
 Teleporting a committed-to edible target to the sweep distances and recording the next
 decision (240 trials, 4 seeds):
 
-| placement (m) | trials | reach-requiring proposals | of which on the **delivered** entity | outcome of delivered-entity proposals |
-| --- | --- | --- | --- | --- |
-| 0.60 | 40 | 16 | **10** | success (eat, in reach) |
-| 0.90 | 39 | 16 | **9** | success (eat, in reach) |
-| 1.20 | 40 | 7 | **0** | — (all `approach`) |
-| 1.38 | 40 | 12 | **0** | — (all `approach`/`look`) |
-| 1.42 | 39 | 14 | **0** | — (all `approach`/`look`) |
-| 1.70 | 39 | 11 | **0** | — (all `approach`) |
+| placement (m) | trials | proposals about the **delivered** entity | | proposals about **other** entities | | delivered-entity outcomes |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | `eat`/`push` | other verb | `eat`/`push` | other verb | |
+| 0.60 | 40 | **10** | 8 | 6 | 16 | 9 `success`, 1 `rejected_unknown_target` |
+| 0.90 | 40 | **9** | 10 | 7 | 14 | 9 `success` |
+| 1.20 | 40 | **0** | 16 | 7 | 17 | — (all `approach`/`look`) |
+| 1.38 | 40 | **0** | 20 | 12 | 8 | — (all `approach`/`look`) |
+| 1.42 | 40 | **0** | 14 | 14 | 12 | — (all `approach`/`look`) |
+| 1.70 | 40 | **0** | 18 | 12 | 10 | — (all `approach`/`look`) |
 
-The cell split (`support-analysis.json` → `delivered_entity_cells`) is the decisive one:
-**19** trials kept a reach-requiring verb on the delivered entity *inside* reach, and
-**0** trials kept one *beyond* reach. The apparent "reach-requiring proposals at 1.42" are
-proposals about *other* entities — mostly peers — whose `eat` outcome is
+The cell split (`support-analysis.json` → `delivered_entity_cells`) is the decisive
+measurement: **19** trials kept a reach-requiring verb on the delivered entity *inside*
+reach, and **0** trials kept one *beyond* reach. The apparent "reach-requiring proposals at
+1.42" are proposals about *other* entities — mostly peers — whose `eat` outcome is
 `rejected_not_edible` at every distance. Those are identity-bound failures wearing a
-geometric costume; counting them as outcome contrast would be exactly the confound the
-pilot was built to detect.
+geometric costume, and they are why a naive failure count looks high at *every* distance
+including 0.60 m (6 of 40 trials rejected there, none of them about the moved entity):
+counting them as outcome contrast would be exactly the confound the pilot was built to
+detect.
+
+The one non-success on a delivered entity is `rejected_unknown_target` — the berry had been
+consumed by a sibling before the decision executed — which is the same confound in another
+form and is why the deletion route is excluded in §3.3.
 
 So the placement does not flip an outcome; it changes a verb. Where the creature still
 proposes `eat`, the target is in reach and `eat` succeeds; where the target is out of
