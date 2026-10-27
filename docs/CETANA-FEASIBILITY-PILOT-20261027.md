@@ -229,7 +229,7 @@ of them, and the stop condition applies.
   although actor ids restart at `mochi-1` in every seed. Pairing is now on
   `(seed, actor, observed tick)`.
   **Result: 0 of 48 NOOP decisions have a matched counterpart.** The fresh reference covers
-  ~132 ticks; the intervened session's NOOP decisions sit around tick 2,000. There is
+  ticks 25–156; the intervened session's NOOP decisions sit at ticks 2028–2062. There is
   therefore **no time-matched comparison to report**: `total_variation_distance` is `null`,
   `unmatched_noop` is 48, `conclusive` is `false`, and `equivalence_claim` is `null`.
   What remains is descriptive only: the NOOP arm's own `verb|status` distribution. N2 cannot
