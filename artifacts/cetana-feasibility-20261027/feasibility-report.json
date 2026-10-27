@@ -1,0 +1,327 @@
+{
+ "decision_rule": {
+  "conditions": {
+   "1_delivery": false,
+   "2_verb_availability": false,
+   "3_matching": false,
+   "4_outcome_contrast": false,
+   "5_confound_bound": false
+  },
+  "confirmatory_justified": false,
+  "failed": [
+   "1_delivery",
+   "2_verb_availability",
+   "3_matching",
+   "4_outcome_contrast",
+   "5_confound_bound"
+  ],
+  "verdict": "design cannot support a confirmatory study: 1_delivery, 2_verb_availability, 3_matching, 4_outcome_contrast, 5_confound_bound"
+ },
+ "delivery": {
+  "fail": {
+   "ack_ok": 18,
+   "max_error": 0.013892108544899973,
+   "trials": 18,
+   "within_tolerance": false
+  },
+  "noop": {
+   "ack_ok": 0,
+   "max_error": null,
+   "trials": 48,
+   "within_tolerance": null
+  },
+  "overall": {
+   "ack_ok": 34,
+   "condition_1_pass": false,
+   "delivery_rate": 1.0,
+   "non_noop_trials": 34,
+   "placement_accuracy_rate": 0.7941176470588235,
+   "within_tolerance": 27
+  },
+  "sham": {
+   "ack_ok": 16,
+   "max_error": 0.013779843479210685,
+   "trials": 16,
+   "within_tolerance": false
+  }
+ },
+ "input_delta": {
+  "forbidden_difference_examples": [
+   [
+    "slot_order_or_identity",
+    "distance:mochi-3",
+    "rel_x:mochi-3",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:mochi-2",
+    "rel_x:mochi-2",
+    "rel_y:mochi-2"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:mochi-3",
+    "rel_x:mochi-3",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:mochi-3",
+    "rel_x:mochi-3",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ]
+  ],
+  "max_body_delta": 0.895,
+  "max_delivered_distance_delta": 0.0027810000000000057,
+  "note": "the only permitted difference is the delivered slot's distance channel; body deltas are reported separately and are not asserted to be zero",
+  "pairs_compared": 5,
+  "pairs_with_forbidden_difference": 5
+ },
+ "matching": {
+  "condition_3_pass": false,
+  "eligible_pairs": 5,
+  "match_rate": 0.0,
+  "matched_pairs": 0,
+  "pairs": 5
+ },
+ "noop_control": {
+  "equivalence_claim": null,
+  "matched_exploratory": {
+   "conclusive": false,
+   "exploratory": true,
+   "limitation": "even a tick-matched pair is a different session state (the intervened session's body and world have drifted); this is a post-hoc diagnostic and cannot support an equivalence claim",
+   "matching": "same seed, same actor, same observed tick in a fresh session",
+   "natural_distribution": {},
+   "noop_distribution": {},
+   "pairs": 0,
+   "reason": "the fresh reference covers fewer ticks than the intervened session, so no NOOP decision has a matched counterpart",
+   "total_variation_distance": null,
+   "unmatched_noop": 48
+  },
+  "note": "no equivalence claim is made; see docs/CETANA-FEASIBILITY-PILOT-20261027.md section 4 for what this control can and cannot show",
+  "unmatched_inconclusive": {
+   "conclusive": false,
+   "natural_distribution": {
+    "approach|physiological_rest": 312,
+    "approach|rejected_unknown_target": 5,
+    "approach|success": 811,
+    "eat|physiological_rest": 66,
+    "eat|rejected_not_edible": 108,
+    "eat|rejected_unknown_target": 1,
+    "eat|success": 41,
+    "look|physiological_rest": 18,
+    "look|success": 130,
+    "push|physiological_rest": 3,
+    "push|rejected_not_movable": 5,
+    "push|success": 2,
+    "retreat|physiological_rest": 4,
+    "retreat|success": 66,
+    "wait|physiological_rest": 1,
+    "wait|success": 11
+   },
+   "noop_distribution": {
+    "approach|physiological_rest": 5,
+    "approach|success": 31,
+    "eat|rejected_not_edible": 3,
+    "wait|success": 9
+   },
+   "reason": "NOOP decisions come from the already-intervened session while the natural reference comes from the first decisions of a fresh session; treatment history, elapsed time and actor composition differ",
+   "total_variation_distance": 0.3143939393939394
+  }
+ },
+ "outcome_support": {
+  "condition_4_pass": false,
+  "fail_arm": {
+   "rejected_out_of_range": 0
+  },
+  "sham_arm": {
+   "success": 0
+  },
+  "strata": {},
+  "strata_with_both_detail": [],
+  "strata_with_both_outcomes": 0
+ },
+ "per_seed": {
+  "74": {
+   "arms": {
+    "fail": 3,
+    "noop": 12,
+    "sham": 3
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 0,
+    "sham": 2
+   },
+   "trials": 18
+  },
+  "75": {
+   "arms": {
+    "fail": 8,
+    "noop": 12,
+    "sham": 7
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 1,
+    "sham": 1
+   },
+   "trials": 27
+  },
+  "76": {
+   "arms": {
+    "fail": 5,
+    "noop": 12,
+    "sham": 5
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 2,
+    "sham": 1
+   },
+   "trials": 22
+  },
+  "77": {
+   "arms": {
+    "fail": 2,
+    "noop": 12,
+    "sham": 1
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 0,
+    "sham": 1
+   },
+   "trials": 15
+  }
+ },
+ "post_hoc_diagnostics": {
+  "delivered_entity_composition": {
+   "fail": {
+    "entity_type_food": 1,
+    "entity_type_obstacle": 17,
+    "is_edible_False": 17,
+    "is_edible_True": 1,
+    "is_movable_False": 17,
+    "is_movable_True": 1,
+    "name_nest": 17,
+    "name_red_berry_7": 1
+   },
+   "noop": {
+    "entity_type_None": 12,
+    "entity_type_food": 21,
+    "entity_type_obstacle": 15,
+    "is_edible_False": 15,
+    "is_edible_None": 12,
+    "is_edible_True": 21,
+    "is_movable_False": 15,
+    "is_movable_None": 12,
+    "is_movable_True": 21,
+    "name_None": 12,
+    "name_nest": 1,
+    "name_red_berry_114": 2,
+    "name_red_berry_167": 4,
+    "name_red_berry_47": 7,
+    "name_red_berry_6": 8,
+    "name_yellow_rock_2": 14
+   },
+   "sham": {
+    "entity_type_food": 4,
+    "entity_type_obstacle": 12,
+    "is_edible_False": 12,
+    "is_edible_True": 4,
+    "is_movable_False": 12,
+    "is_movable_True": 4,
+    "name_green_herb": 1,
+    "name_green_herb_33": 1,
+    "name_nest": 12,
+    "name_red_berry_11": 1,
+    "name_red_berry_5": 1
+   }
+  },
+  "observed_distance_by_arm": {
+   "fail": {
+    "max": 1.833892,
+    "median": 1.82,
+    "min": 1.42,
+    "n": 18
+   },
+   "noop": {
+    "max": 10.70403,
+    "median": 6.323085,
+    "min": 0.640005,
+    "n": 39
+   },
+   "sham": {
+    "max": 1.789818,
+    "median": 1.78,
+    "min": 1.38,
+    "n": 16
+   }
+  }
+ },
+ "protocol": "docs/CETANA-FEASIBILITY-PILOT-PROTOCOL-20261027.md",
+ "seeds": [
+  74,
+  75,
+  76,
+  77
+ ],
+ "total_trials": 82,
+ "verb_availability": {
+  "condition_2_pass": false,
+  "fail": {
+   "observed_decisions": 13,
+   "reach_requiring_on_other_entities": 3,
+   "reach_requiring_proposals": 0,
+   "usable_trials": 13,
+   "verbs": [
+    "approach",
+    "eat",
+    "push",
+    "retreat"
+   ]
+  },
+  "interpretation": "the policy does not propose a reach-requiring verb when the target is out of reach: the placement cannot create a matched failure",
+  "noop": {
+   "observed_decisions": 0,
+   "reach_requiring_on_other_entities": 0,
+   "reach_requiring_proposals": 0,
+   "usable_trials": 0,
+   "verbs": []
+  },
+  "sham": {
+   "observed_decisions": 14,
+   "reach_requiring_on_other_entities": 5,
+   "reach_requiring_proposals": 0,
+   "usable_trials": 14,
+   "verbs": [
+    "approach",
+    "eat",
+    "push",
+    "retreat"
+   ]
+  }
+ }
+}
