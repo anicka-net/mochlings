@@ -279,12 +279,18 @@ def load_captures() -> List[Dict[str, Any]]:
     """Load every capture, plain or gzipped."""
     import gzip
     captures: Dict[int, Dict[str, Any]] = {}
+    # A fresh `--capture` writes the plain `.json`; the checked-in original is the
+    # gzipped one. Sorted by name alone the `.json` comes first and the `.gz` then
+    # overwrote it ("last wins"), so every re-capture was silently ignored. Load the
+    # plain file first and let the gzipped copy only fill seeds that have no plain one.
     paths = sorted((ARTIFACT_DIR / "probe").glob("captured-seed-*.json*"),
                    key=lambda p: (p.name.endswith(".gz"), p.name))
     for path in paths:
         raw = gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
         payload = json.loads(raw)
-        captures[payload["seed"]] = payload   # one capture per seed, last wins
+        # one capture per seed; the plain `.json` sorts first, and `setdefault` keeps
+        # it, so the gzipped original can only fill a seed that has no plain capture
+        captures.setdefault(payload["seed"], payload)
     return [captures[seed] for seed in sorted(captures)]
 
 

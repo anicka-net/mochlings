@@ -549,7 +549,13 @@ class PopulationSession:
             self.runtime.actors, self.runtime.archive = staged.actors, staged.archive
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
             self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            # Archiving or restoring an actor is a timeline event like reset and load:
+            # the population changes, so the audit epoch must advance in step with the
+            # session's own epoch. Without this line the runtime kept publishing the old
+            # epoch while the IPC state and the JSONL envelope carried the new one, so a
+            # dedupe key built from (epoch, tick) disagreed with itself.
             self.timeline_epoch += 1
+            self.runtime.timeline_epoch = self.timeline_epoch
             self._pending_presentation_sync = True
             return {'type': 'player_ack', 'status': 'ok', 'command': cmd.command,
                     'mochling_id': cmd.mochling_id, 'saved_path': path,

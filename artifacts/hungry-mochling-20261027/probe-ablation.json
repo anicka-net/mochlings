@@ -3087,189 +3087,189 @@
     "ablations": {
      "body_vector": {
       "argmax": "approach",
-      "eat": 9e-06
+      "eat": 6e-06
      },
      "caretaker_vector": {
       "argmax": "approach",
-      "eat": 4.9e-05
+      "eat": 4e-05
      },
      "color_ids": {
       "argmax": "approach",
-      "eat": 4.3e-05
+      "eat": 2.2e-05
      },
      "entity_mask": {
       "argmax": "retreat",
-      "eat": 0.053526
+      "eat": 0.01943
      },
      "memories": {
       "argmax": "approach",
-      "eat": 0.004852
+      "eat": 0.008586
      },
      "shape_ids": {
       "argmax": "approach",
-      "eat": 4e-05
+      "eat": 2.2e-05
      },
      "spatial_features": {
       "argmax": "approach",
-      "eat": 5.9e-05
+      "eat": 2.8e-05
      },
      "working_vector": {
       "argmax": "approach",
-      "eat": 1.7e-05
+      "eat": 7e-06
      }
     },
     "actor": "mochi-3",
-    "baseline_eat": 3.8e-05,
+    "baseline_eat": 2.1e-05,
     "body_sweeps": {
      "0": [
       {
-       "eat": 6.1e-05,
+       "eat": 4.2e-05,
        "value": 0.0
       },
       {
-       "eat": 5.3e-05,
+       "eat": 3.7e-05,
        "value": 0.1
       },
       {
-       "eat": 4.6e-05,
+       "eat": 3.2e-05,
        "value": 0.2
       },
       {
-       "eat": 4.1e-05,
+       "eat": 2.7e-05,
        "value": 0.3
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.4e-05,
        "value": 0.4
       },
       {
-       "eat": 3.2e-05,
+       "eat": 2.1e-05,
        "value": 0.5
       },
       {
-       "eat": 2.8e-05,
+       "eat": 1.8e-05,
        "value": 0.6
       },
       {
-       "eat": 2.5e-05,
+       "eat": 1.6e-05,
        "value": 0.7
       },
       {
-       "eat": 2.2e-05,
+       "eat": 1.4e-05,
        "value": 0.8
       },
       {
-       "eat": 1.9e-05,
+       "eat": 1.3e-05,
        "value": 0.9
       },
       {
-       "eat": 1.7e-05,
+       "eat": 1.1e-05,
        "value": 1.0
       }
      ],
      "1": [
       {
-       "eat": 3.8e-05,
+       "eat": 5e-06,
        "value": 0.0
       },
       {
-       "eat": 4e-05,
+       "eat": 9e-06,
        "value": 0.1
       },
       {
-       "eat": 1.9e-05,
+       "eat": 1.3e-05,
        "value": 0.2
       },
       {
-       "eat": 8e-06,
+       "eat": 1.6e-05,
        "value": 0.3
       },
       {
-       "eat": 1.4e-05,
+       "eat": 1.7e-05,
        "value": 0.4
       },
       {
-       "eat": 2.7e-05,
+       "eat": 1.8e-05,
        "value": 0.5
       },
       {
-       "eat": 3.4e-05,
+       "eat": 2e-05,
        "value": 0.6
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.7
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.8
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.2e-05,
        "value": 0.9
       },
       {
-       "eat": 3.9e-05,
+       "eat": 2.3e-05,
        "value": 1.0
       }
      ],
      "2": [
       {
-       "eat": 3.6e-05,
+       "eat": 2.2e-05,
        "value": 0.0
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.2e-05,
        "value": 0.1
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.2
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.3
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.4
       },
       {
-       "eat": 3.7e-05,
+       "eat": 2.1e-05,
        "value": 0.5
       },
       {
-       "eat": 3.7e-05,
+       "eat": 2e-05,
        "value": 0.6
       },
       {
-       "eat": 3.8e-05,
+       "eat": 1.9e-05,
        "value": 0.7
       },
       {
-       "eat": 3.7e-05,
+       "eat": 1.6e-05,
        "value": 0.8
       },
       {
-       "eat": 3.3e-05,
+       "eat": 1e-05,
        "value": 0.9
       },
       {
-       "eat": 2.1e-05,
+       "eat": 6e-06,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 1.9e-05,
+       "eat": 1.7e-05,
        "value": 0.0
       },
       {
-       "eat": 1.3e-05,
+       "eat": 1.8e-05,
        "value": 0.1
       },
       {
-       "eat": 1.3e-05,
+       "eat": 1.9e-05,
        "value": 0.2
       },
       {
@@ -3277,113 +3277,103 @@
        "value": 0.3
       },
       {
-       "eat": 2.9e-05,
+       "eat": 2e-05,
        "value": 0.4
       },
       {
-       "eat": 3.4e-05,
+       "eat": 2.1e-05,
        "value": 0.5
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.6
       },
       {
-       "eat": 3.7e-05,
+       "eat": 2.1e-05,
        "value": 0.7
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.8
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.9
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 1.0
       }
      ]
     },
     "d_food": 0.02,
-    "recorded_selected": "retreat",
-    "replay_max_abs_error": 3.8e-05,
-    "tick": 55,
+    "recorded_selected": "approach",
+    "replay_max_abs_error": 3.7e-05,
+    "tick": 36,
     "working_sweeps": {
      "0": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 0.000151,
+       "eat": 6.8e-05,
        "value": 1.0
       }
      ],
      "1": [
       {
-       "eat": 3.6e-05,
+       "eat": 3.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 1.0
       }
      ],
      "2": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3e-05,
+       "eat": 1.5e-05,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 4.2e-05,
+       "eat": 2.3e-05,
        "value": 1.0
       }
      ],
      "4": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.1e-05,
+       "eat": 1.7e-05,
        "value": 1.0
       }
      ],
      "5": [
       {
-       "eat": 4.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 1.9e-05,
        "value": 1.0
       }
      ],
      "6": [
       {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 7.3e-05,
-       "value": 1.0
-      }
-     ],
-     "7": [
-      {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
@@ -3391,89 +3381,59 @@
        "value": 1.0
       }
      ],
+     "7": [
+      {
+       "eat": 1.5e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
      "8": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 5.4e-05,
-       "value": 1.0
-      }
-     ],
-     "9": [
-      {
-       "eat": 2.9e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 3.8e-05,
-       "value": 1.0
-      }
-     ],
-     "10": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 4.6e-05,
-       "value": 1.0
-      }
-     ],
-     "11": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 3.4e-05,
-       "value": 1.0
-      }
-     ],
-     "12": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 2.7e-05,
-       "value": 1.0
-      }
-     ],
-     "13": [
       {
        "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.5e-05,
        "value": 1.0
       }
      ],
-     "14": [
+     "9": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 2.8e-05,
+       "eat": 3.7e-05,
        "value": 1.0
       }
      ],
-     "15": [
+     "10": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 4.5e-05,
+       "eat": 2.4e-05,
        "value": 1.0
       }
      ],
-     "16": [
+     "11": [
       {
-       "eat": 3.8e-05,
+       "eat": 1.8e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
+     "12": [
+      {
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
@@ -3481,43 +3441,83 @@
        "value": 1.0
       }
      ],
-     "17": [
+     "13": [
       {
-       "eat": 3.8e-05,
+       "eat": 1.3e-05,
        "value": 0.0
       },
       {
-       "eat": 3e-05,
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
+     "14": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.9e-05,
+       "value": 1.0
+      }
+     ],
+     "15": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.8e-05,
+       "value": 1.0
+      }
+     ],
+     "16": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.1e-05,
+       "value": 1.0
+      }
+     ],
+     "17": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.9e-05,
        "value": 1.0
       }
      ],
      "18": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.6e-05,
+       "eat": 1.9e-05,
        "value": 1.0
       }
      ],
      "19": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 7.6e-05,
+       "eat": 4e-05,
        "value": 1.0
       }
      ],
      "20": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 7.4e-05,
+       "eat": 7.5e-05,
        "value": 1.0
       }
      ]
@@ -3527,11 +3527,11 @@
     "ablations": {
      "body_vector": {
       "argmax": "approach",
-      "eat": 9e-06
+      "eat": 0.000205
      },
      "caretaker_vector": {
       "argmax": "approach",
-      "eat": 4.6e-05
+      "eat": 0.000125
      },
      "color_ids": {
       "argmax": "approach",
@@ -3539,35 +3539,127 @@
      },
      "entity_mask": {
       "argmax": "retreat",
-      "eat": 0.035542
+      "eat": 0.16687
      },
      "memories": {
       "argmax": "approach",
-      "eat": 0.011562
+      "eat": 0.105691
      },
      "shape_ids": {
       "argmax": "approach",
-      "eat": 4.7e-05
+      "eat": 5e-05
      },
      "spatial_features": {
       "argmax": "approach",
-      "eat": 6.3e-05
+      "eat": 6.2e-05
      },
      "working_vector": {
       "argmax": "approach",
-      "eat": 2.1e-05
+      "eat": 7e-06
      }
     },
     "actor": "mochi-3",
-    "baseline_eat": 4.4e-05,
+    "baseline_eat": 4.6e-05,
     "body_sweeps": {
      "0": [
       {
-       "eat": 6.1e-05,
+       "eat": 0.000103,
        "value": 0.0
       },
       {
-       "eat": 5.4e-05,
+       "eat": 8.7e-05,
+       "value": 0.1
+      },
+      {
+       "eat": 7.3e-05,
+       "value": 0.2
+      },
+      {
+       "eat": 6.1e-05,
+       "value": 0.3
+      },
+      {
+       "eat": 5.1e-05,
+       "value": 0.4
+      },
+      {
+       "eat": 4.4e-05,
+       "value": 0.5
+      },
+      {
+       "eat": 3.7e-05,
+       "value": 0.6
+      },
+      {
+       "eat": 3.2e-05,
+       "value": 0.7
+      },
+      {
+       "eat": 2.7e-05,
+       "value": 0.8
+      },
+      {
+       "eat": 2.4e-05,
+       "value": 0.9
+      },
+      {
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
+     "1": [
+      {
+       "eat": 3.5e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 2.9e-05,
+       "value": 0.1
+      },
+      {
+       "eat": 4.6e-05,
+       "value": 0.2
+      },
+      {
+       "eat": 4.8e-05,
+       "value": 0.3
+      },
+      {
+       "eat": 4.4e-05,
+       "value": 0.4
+      },
+      {
+       "eat": 4.3e-05,
+       "value": 0.5
+      },
+      {
+       "eat": 4.3e-05,
+       "value": 0.6
+      },
+      {
+       "eat": 4.5e-05,
+       "value": 0.7
+      },
+      {
+       "eat": 4.6e-05,
+       "value": 0.8
+      },
+      {
+       "eat": 4.7e-05,
+       "value": 0.9
+      },
+      {
+       "eat": 4.8e-05,
+       "value": 1.0
+      }
+     ],
+     "2": [
+      {
+       "eat": 5e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 4.9e-05,
        "value": 0.1
       },
       {
@@ -3575,103 +3667,11 @@
        "value": 0.2
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.6e-05,
        "value": 0.3
-      },
-      {
-       "eat": 3.7e-05,
-       "value": 0.4
-      },
-      {
-       "eat": 3.2e-05,
-       "value": 0.5
-      },
-      {
-       "eat": 2.8e-05,
-       "value": 0.6
-      },
-      {
-       "eat": 2.5e-05,
-       "value": 0.7
-      },
-      {
-       "eat": 2.3e-05,
-       "value": 0.8
-      },
-      {
-       "eat": 2.1e-05,
-       "value": 0.9
-      },
-      {
-       "eat": 1.9e-05,
-       "value": 1.0
-      }
-     ],
-     "1": [
-      {
-       "eat": 2.3e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 3.1e-05,
-       "value": 0.1
-      },
-      {
-       "eat": 3.4e-05,
-       "value": 0.2
-      },
-      {
-       "eat": 3.5e-05,
-       "value": 0.3
-      },
-      {
-       "eat": 3.6e-05,
-       "value": 0.4
-      },
-      {
-       "eat": 3.7e-05,
-       "value": 0.5
-      },
-      {
-       "eat": 3.9e-05,
-       "value": 0.6
-      },
-      {
-       "eat": 4.1e-05,
-       "value": 0.7
-      },
-      {
-       "eat": 4.3e-05,
-       "value": 0.8
-      },
-      {
-       "eat": 4.4e-05,
-       "value": 0.9
       },
       {
        "eat": 4.5e-05,
-       "value": 1.0
-      }
-     ],
-     "2": [
-      {
-       "eat": 4.4e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 4.4e-05,
-       "value": 0.1
-      },
-      {
-       "eat": 4.3e-05,
-       "value": 0.2
-      },
-      {
-       "eat": 4.3e-05,
-       "value": 0.3
-      },
-      {
-       "eat": 4.3e-05,
        "value": 0.4
       },
       {
@@ -3683,49 +3683,49 @@
        "value": 0.6
       },
       {
-       "eat": 4.1e-05,
+       "eat": 4.5e-05,
        "value": 0.7
       },
       {
-       "eat": 3.4e-05,
+       "eat": 4.7e-05,
        "value": 0.8
       },
       {
-       "eat": 1.5e-05,
+       "eat": 4e-05,
        "value": 0.9
       },
       {
-       "eat": 9e-06,
+       "eat": 2.3e-05,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 4.5e-05,
+       "eat": 4e-05,
        "value": 0.0
       },
       {
-       "eat": 4.5e-05,
+       "eat": 4.2e-05,
        "value": 0.1
       },
       {
-       "eat": 4.5e-05,
+       "eat": 4.2e-05,
        "value": 0.2
       },
       {
-       "eat": 4.5e-05,
+       "eat": 4.1e-05,
        "value": 0.3
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.1e-05,
        "value": 0.4
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.1e-05,
        "value": 0.5
       },
       {
-       "eat": 4.3e-05,
+       "eat": 4.2e-05,
        "value": 0.6
       },
       {
@@ -3733,231 +3733,231 @@
        "value": 0.7
       },
       {
-       "eat": 4.3e-05,
+       "eat": 4.4e-05,
        "value": 0.8
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.5e-05,
        "value": 0.9
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ]
     },
     "d_food": 0.02,
-    "recorded_selected": "retreat",
-    "replay_max_abs_error": 4.4e-05,
-    "tick": 90,
+    "recorded_selected": "approach",
+    "replay_max_abs_error": 4.6e-05,
+    "tick": 38,
     "working_sweeps": {
      "0": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 0.000154,
+       "eat": 0.000171,
        "value": 1.0
       }
      ],
      "1": [
       {
-       "eat": 4.9e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 3.7e-05,
        "value": 1.0
       }
      ],
      "2": [
       {
-       "eat": 4.4e-05,
+       "eat": 8e-05,
        "value": 0.0
       },
       {
-       "eat": 3.9e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.1e-05,
+       "eat": 5.6e-05,
        "value": 1.0
       }
      ],
      "4": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "5": [
       {
-       "eat": 5.6e-05,
+       "eat": 6.9e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "6": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 8e-05,
+       "eat": 8.4e-05,
        "value": 1.0
       }
      ],
      "7": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.4e-05,
+       "eat": 7.7e-05,
        "value": 1.0
       }
      ],
      "8": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.7e-05,
+       "eat": 6.1e-05,
        "value": 1.0
       }
      ],
      "9": [
       {
-       "eat": 3.5e-05,
+       "eat": 4.9e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "10": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.4e-05,
+       "eat": 6.5e-05,
        "value": 1.0
       }
      ],
      "11": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.3e-05,
+       "eat": 4e-05,
        "value": 1.0
       }
      ],
      "12": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 4.5e-05,
        "value": 1.0
       }
      ],
      "13": [
       {
-       "eat": 2.4e-05,
+       "eat": 1.9e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "14": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 3e-05,
+       "eat": 5.2e-05,
        "value": 1.0
       }
      ],
      "15": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.2e-05,
+       "eat": 7.1e-05,
        "value": 1.0
       }
      ],
      "16": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 2.6e-05,
+       "eat": 2.5e-05,
        "value": 1.0
       }
      ],
      "17": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 3.5e-05,
+       "eat": 2e-05,
        "value": 1.0
       }
      ],
      "18": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.1e-05,
+       "eat": 3.1e-05,
        "value": 1.0
       }
      ],
      "19": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 7.8e-05,
+       "eat": 7.5e-05,
        "value": 1.0
       }
      ],
      "20": [
       {
-       "eat": 4.4e-05,
+       "eat": 1.6e-05,
        "value": 0.0
       },
       {
-       "eat": 9e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ]
@@ -12783,189 +12783,189 @@
     "ablations": {
      "body_vector": {
       "argmax": "approach",
-      "eat": 9e-06
+      "eat": 6e-06
      },
      "caretaker_vector": {
       "argmax": "approach",
-      "eat": 4.9e-05
+      "eat": 4e-05
      },
      "color_ids": {
       "argmax": "approach",
-      "eat": 4.3e-05
+      "eat": 2.2e-05
      },
      "entity_mask": {
       "argmax": "retreat",
-      "eat": 0.053526
+      "eat": 0.01943
      },
      "memories": {
       "argmax": "approach",
-      "eat": 0.004852
+      "eat": 0.008586
      },
      "shape_ids": {
       "argmax": "approach",
-      "eat": 4e-05
+      "eat": 2.2e-05
      },
      "spatial_features": {
       "argmax": "approach",
-      "eat": 5.9e-05
+      "eat": 2.8e-05
      },
      "working_vector": {
       "argmax": "approach",
-      "eat": 1.7e-05
+      "eat": 7e-06
      }
     },
     "actor": "mochi-3",
-    "baseline_eat": 3.8e-05,
+    "baseline_eat": 2.1e-05,
     "body_sweeps": {
      "0": [
       {
-       "eat": 6.1e-05,
+       "eat": 4.2e-05,
        "value": 0.0
       },
       {
-       "eat": 5.3e-05,
+       "eat": 3.7e-05,
        "value": 0.1
       },
       {
-       "eat": 4.6e-05,
+       "eat": 3.2e-05,
        "value": 0.2
       },
       {
-       "eat": 4.1e-05,
+       "eat": 2.7e-05,
        "value": 0.3
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.4e-05,
        "value": 0.4
       },
       {
-       "eat": 3.2e-05,
+       "eat": 2.1e-05,
        "value": 0.5
       },
       {
-       "eat": 2.8e-05,
+       "eat": 1.8e-05,
        "value": 0.6
       },
       {
-       "eat": 2.5e-05,
+       "eat": 1.6e-05,
        "value": 0.7
       },
       {
-       "eat": 2.2e-05,
+       "eat": 1.4e-05,
        "value": 0.8
       },
       {
-       "eat": 1.9e-05,
+       "eat": 1.3e-05,
        "value": 0.9
       },
       {
-       "eat": 1.7e-05,
+       "eat": 1.1e-05,
        "value": 1.0
       }
      ],
      "1": [
       {
-       "eat": 3.8e-05,
+       "eat": 5e-06,
        "value": 0.0
       },
       {
-       "eat": 4e-05,
+       "eat": 9e-06,
        "value": 0.1
       },
       {
-       "eat": 1.9e-05,
+       "eat": 1.3e-05,
        "value": 0.2
       },
       {
-       "eat": 8e-06,
+       "eat": 1.6e-05,
        "value": 0.3
       },
       {
-       "eat": 1.4e-05,
+       "eat": 1.7e-05,
        "value": 0.4
       },
       {
-       "eat": 2.7e-05,
+       "eat": 1.8e-05,
        "value": 0.5
       },
       {
-       "eat": 3.4e-05,
+       "eat": 2e-05,
        "value": 0.6
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.7
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.8
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.2e-05,
        "value": 0.9
       },
       {
-       "eat": 3.9e-05,
+       "eat": 2.3e-05,
        "value": 1.0
       }
      ],
      "2": [
       {
-       "eat": 3.6e-05,
+       "eat": 2.2e-05,
        "value": 0.0
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.2e-05,
        "value": 0.1
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.2
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.3
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.4
       },
       {
-       "eat": 3.7e-05,
+       "eat": 2.1e-05,
        "value": 0.5
       },
       {
-       "eat": 3.7e-05,
+       "eat": 2e-05,
        "value": 0.6
       },
       {
-       "eat": 3.8e-05,
+       "eat": 1.9e-05,
        "value": 0.7
       },
       {
-       "eat": 3.7e-05,
+       "eat": 1.6e-05,
        "value": 0.8
       },
       {
-       "eat": 3.3e-05,
+       "eat": 1e-05,
        "value": 0.9
       },
       {
-       "eat": 2.1e-05,
+       "eat": 6e-06,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 1.9e-05,
+       "eat": 1.7e-05,
        "value": 0.0
       },
       {
-       "eat": 1.3e-05,
+       "eat": 1.8e-05,
        "value": 0.1
       },
       {
-       "eat": 1.3e-05,
+       "eat": 1.9e-05,
        "value": 0.2
       },
       {
@@ -12973,113 +12973,103 @@
        "value": 0.3
       },
       {
-       "eat": 2.9e-05,
+       "eat": 2e-05,
        "value": 0.4
       },
       {
-       "eat": 3.4e-05,
+       "eat": 2.1e-05,
        "value": 0.5
       },
       {
-       "eat": 3.6e-05,
+       "eat": 2.1e-05,
        "value": 0.6
       },
       {
-       "eat": 3.7e-05,
+       "eat": 2.1e-05,
        "value": 0.7
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.8
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.9
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 1.0
       }
      ]
     },
     "d_food": 0.02,
-    "recorded_selected": "retreat",
-    "replay_max_abs_error": 3.8e-05,
-    "tick": 55,
+    "recorded_selected": "approach",
+    "replay_max_abs_error": 3.7e-05,
+    "tick": 36,
     "working_sweeps": {
      "0": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 0.000151,
+       "eat": 6.8e-05,
        "value": 1.0
       }
      ],
      "1": [
       {
-       "eat": 3.6e-05,
+       "eat": 3.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 1.0
       }
      ],
      "2": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3e-05,
+       "eat": 1.5e-05,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 4.2e-05,
+       "eat": 2.3e-05,
        "value": 1.0
       }
      ],
      "4": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.1e-05,
+       "eat": 1.7e-05,
        "value": 1.0
       }
      ],
      "5": [
       {
-       "eat": 4.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 1.9e-05,
        "value": 1.0
       }
      ],
      "6": [
       {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 7.3e-05,
-       "value": 1.0
-      }
-     ],
-     "7": [
-      {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
@@ -13087,89 +13077,59 @@
        "value": 1.0
       }
      ],
+     "7": [
+      {
+       "eat": 1.5e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
      "8": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 5.4e-05,
-       "value": 1.0
-      }
-     ],
-     "9": [
-      {
-       "eat": 2.9e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 3.8e-05,
-       "value": 1.0
-      }
-     ],
-     "10": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 4.6e-05,
-       "value": 1.0
-      }
-     ],
-     "11": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 3.4e-05,
-       "value": 1.0
-      }
-     ],
-     "12": [
-      {
-       "eat": 3.8e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 2.7e-05,
-       "value": 1.0
-      }
-     ],
-     "13": [
       {
        "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 2.5e-05,
        "value": 1.0
       }
      ],
-     "14": [
+     "9": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 2.8e-05,
+       "eat": 3.7e-05,
        "value": 1.0
       }
      ],
-     "15": [
+     "10": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 4.5e-05,
+       "eat": 2.4e-05,
        "value": 1.0
       }
      ],
-     "16": [
+     "11": [
       {
-       "eat": 3.8e-05,
+       "eat": 1.8e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
+     "12": [
+      {
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
@@ -13177,43 +13137,83 @@
        "value": 1.0
       }
      ],
-     "17": [
+     "13": [
       {
-       "eat": 3.8e-05,
+       "eat": 1.3e-05,
        "value": 0.0
       },
       {
-       "eat": 3e-05,
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
+     "14": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.9e-05,
+       "value": 1.0
+      }
+     ],
+     "15": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.8e-05,
+       "value": 1.0
+      }
+     ],
+     "16": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.1e-05,
+       "value": 1.0
+      }
+     ],
+     "17": [
+      {
+       "eat": 2.1e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 1.9e-05,
        "value": 1.0
       }
      ],
      "18": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 3.6e-05,
+       "eat": 1.9e-05,
        "value": 1.0
       }
      ],
      "19": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 7.6e-05,
+       "eat": 4e-05,
        "value": 1.0
       }
      ],
      "20": [
       {
-       "eat": 3.8e-05,
+       "eat": 2.1e-05,
        "value": 0.0
       },
       {
-       "eat": 7.4e-05,
+       "eat": 7.5e-05,
        "value": 1.0
       }
      ]
@@ -13223,11 +13223,11 @@
     "ablations": {
      "body_vector": {
       "argmax": "approach",
-      "eat": 9e-06
+      "eat": 0.000205
      },
      "caretaker_vector": {
       "argmax": "approach",
-      "eat": 4.6e-05
+      "eat": 0.000125
      },
      "color_ids": {
       "argmax": "approach",
@@ -13235,35 +13235,127 @@
      },
      "entity_mask": {
       "argmax": "retreat",
-      "eat": 0.035542
+      "eat": 0.16687
      },
      "memories": {
       "argmax": "approach",
-      "eat": 0.011562
+      "eat": 0.105691
      },
      "shape_ids": {
       "argmax": "approach",
-      "eat": 4.7e-05
+      "eat": 5e-05
      },
      "spatial_features": {
       "argmax": "approach",
-      "eat": 6.3e-05
+      "eat": 6.2e-05
      },
      "working_vector": {
       "argmax": "approach",
-      "eat": 2.1e-05
+      "eat": 7e-06
      }
     },
     "actor": "mochi-3",
-    "baseline_eat": 4.4e-05,
+    "baseline_eat": 4.6e-05,
     "body_sweeps": {
      "0": [
       {
-       "eat": 6.1e-05,
+       "eat": 0.000103,
        "value": 0.0
       },
       {
-       "eat": 5.4e-05,
+       "eat": 8.7e-05,
+       "value": 0.1
+      },
+      {
+       "eat": 7.3e-05,
+       "value": 0.2
+      },
+      {
+       "eat": 6.1e-05,
+       "value": 0.3
+      },
+      {
+       "eat": 5.1e-05,
+       "value": 0.4
+      },
+      {
+       "eat": 4.4e-05,
+       "value": 0.5
+      },
+      {
+       "eat": 3.7e-05,
+       "value": 0.6
+      },
+      {
+       "eat": 3.2e-05,
+       "value": 0.7
+      },
+      {
+       "eat": 2.7e-05,
+       "value": 0.8
+      },
+      {
+       "eat": 2.4e-05,
+       "value": 0.9
+      },
+      {
+       "eat": 2.1e-05,
+       "value": 1.0
+      }
+     ],
+     "1": [
+      {
+       "eat": 3.5e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 2.9e-05,
+       "value": 0.1
+      },
+      {
+       "eat": 4.6e-05,
+       "value": 0.2
+      },
+      {
+       "eat": 4.8e-05,
+       "value": 0.3
+      },
+      {
+       "eat": 4.4e-05,
+       "value": 0.4
+      },
+      {
+       "eat": 4.3e-05,
+       "value": 0.5
+      },
+      {
+       "eat": 4.3e-05,
+       "value": 0.6
+      },
+      {
+       "eat": 4.5e-05,
+       "value": 0.7
+      },
+      {
+       "eat": 4.6e-05,
+       "value": 0.8
+      },
+      {
+       "eat": 4.7e-05,
+       "value": 0.9
+      },
+      {
+       "eat": 4.8e-05,
+       "value": 1.0
+      }
+     ],
+     "2": [
+      {
+       "eat": 5e-05,
+       "value": 0.0
+      },
+      {
+       "eat": 4.9e-05,
        "value": 0.1
       },
       {
@@ -13271,103 +13363,11 @@
        "value": 0.2
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.6e-05,
        "value": 0.3
-      },
-      {
-       "eat": 3.7e-05,
-       "value": 0.4
-      },
-      {
-       "eat": 3.2e-05,
-       "value": 0.5
-      },
-      {
-       "eat": 2.8e-05,
-       "value": 0.6
-      },
-      {
-       "eat": 2.5e-05,
-       "value": 0.7
-      },
-      {
-       "eat": 2.3e-05,
-       "value": 0.8
-      },
-      {
-       "eat": 2.1e-05,
-       "value": 0.9
-      },
-      {
-       "eat": 1.9e-05,
-       "value": 1.0
-      }
-     ],
-     "1": [
-      {
-       "eat": 2.3e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 3.1e-05,
-       "value": 0.1
-      },
-      {
-       "eat": 3.4e-05,
-       "value": 0.2
-      },
-      {
-       "eat": 3.5e-05,
-       "value": 0.3
-      },
-      {
-       "eat": 3.6e-05,
-       "value": 0.4
-      },
-      {
-       "eat": 3.7e-05,
-       "value": 0.5
-      },
-      {
-       "eat": 3.9e-05,
-       "value": 0.6
-      },
-      {
-       "eat": 4.1e-05,
-       "value": 0.7
-      },
-      {
-       "eat": 4.3e-05,
-       "value": 0.8
-      },
-      {
-       "eat": 4.4e-05,
-       "value": 0.9
       },
       {
        "eat": 4.5e-05,
-       "value": 1.0
-      }
-     ],
-     "2": [
-      {
-       "eat": 4.4e-05,
-       "value": 0.0
-      },
-      {
-       "eat": 4.4e-05,
-       "value": 0.1
-      },
-      {
-       "eat": 4.3e-05,
-       "value": 0.2
-      },
-      {
-       "eat": 4.3e-05,
-       "value": 0.3
-      },
-      {
-       "eat": 4.3e-05,
        "value": 0.4
       },
       {
@@ -13379,49 +13379,49 @@
        "value": 0.6
       },
       {
-       "eat": 4.1e-05,
+       "eat": 4.5e-05,
        "value": 0.7
       },
       {
-       "eat": 3.4e-05,
+       "eat": 4.7e-05,
        "value": 0.8
       },
       {
-       "eat": 1.5e-05,
+       "eat": 4e-05,
        "value": 0.9
       },
       {
-       "eat": 9e-06,
+       "eat": 2.3e-05,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 4.5e-05,
+       "eat": 4e-05,
        "value": 0.0
       },
       {
-       "eat": 4.5e-05,
+       "eat": 4.2e-05,
        "value": 0.1
       },
       {
-       "eat": 4.5e-05,
+       "eat": 4.2e-05,
        "value": 0.2
       },
       {
-       "eat": 4.5e-05,
+       "eat": 4.1e-05,
        "value": 0.3
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.1e-05,
        "value": 0.4
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.1e-05,
        "value": 0.5
       },
       {
-       "eat": 4.3e-05,
+       "eat": 4.2e-05,
        "value": 0.6
       },
       {
@@ -13429,231 +13429,231 @@
        "value": 0.7
       },
       {
-       "eat": 4.3e-05,
+       "eat": 4.4e-05,
        "value": 0.8
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.5e-05,
        "value": 0.9
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ]
     },
     "d_food": 0.02,
-    "recorded_selected": "retreat",
-    "replay_max_abs_error": 4.4e-05,
-    "tick": 90,
+    "recorded_selected": "approach",
+    "replay_max_abs_error": 4.6e-05,
+    "tick": 38,
     "working_sweeps": {
      "0": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 0.000154,
+       "eat": 0.000171,
        "value": 1.0
       }
      ],
      "1": [
       {
-       "eat": 4.9e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 3.7e-05,
        "value": 1.0
       }
      ],
      "2": [
       {
-       "eat": 4.4e-05,
+       "eat": 8e-05,
        "value": 0.0
       },
       {
-       "eat": 3.9e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "3": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.1e-05,
+       "eat": 5.6e-05,
        "value": 1.0
       }
      ],
      "4": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.2e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "5": [
       {
-       "eat": 5.6e-05,
+       "eat": 6.9e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "6": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 8e-05,
+       "eat": 8.4e-05,
        "value": 1.0
       }
      ],
      "7": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.4e-05,
+       "eat": 7.7e-05,
        "value": 1.0
       }
      ],
      "8": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.7e-05,
+       "eat": 6.1e-05,
        "value": 1.0
       }
      ],
      "9": [
       {
-       "eat": 3.5e-05,
+       "eat": 4.9e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "10": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 5.4e-05,
+       "eat": 6.5e-05,
        "value": 1.0
       }
      ],
      "11": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.3e-05,
+       "eat": 4e-05,
        "value": 1.0
       }
      ],
      "12": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 3.8e-05,
+       "eat": 4.5e-05,
        "value": 1.0
       }
      ],
      "13": [
       {
-       "eat": 2.4e-05,
+       "eat": 1.9e-05,
        "value": 0.0
       },
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ],
      "14": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 3e-05,
+       "eat": 5.2e-05,
        "value": 1.0
       }
      ],
      "15": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.2e-05,
+       "eat": 7.1e-05,
        "value": 1.0
       }
      ],
      "16": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 2.6e-05,
+       "eat": 2.5e-05,
        "value": 1.0
       }
      ],
      "17": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 3.5e-05,
+       "eat": 2e-05,
        "value": 1.0
       }
      ],
      "18": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 4.1e-05,
+       "eat": 3.1e-05,
        "value": 1.0
       }
      ],
      "19": [
       {
-       "eat": 4.4e-05,
+       "eat": 4.6e-05,
        "value": 0.0
       },
       {
-       "eat": 7.8e-05,
+       "eat": 7.5e-05,
        "value": 1.0
       }
      ],
      "20": [
       {
-       "eat": 4.4e-05,
+       "eat": 1.6e-05,
        "value": 0.0
       },
       {
-       "eat": 9e-05,
+       "eat": 4.6e-05,
        "value": 1.0
       }
      ]

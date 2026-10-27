@@ -30,6 +30,7 @@ HABITAT_PROFILE = "layered_habitat"
 STUDY_PROFILE = CARE_PROFILE_COZY_V2
 DECISIONS = 500
 WARMUP_STEPS_AFTER_PAIRING = 22
+CONTACT_THRESHOLD = 0.25
 EXPECTED_CHECKPOINT = "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
 
 
@@ -69,15 +70,35 @@ def prepare_family(session: PopulationSession) -> Dict[str, Any]:
     for _ in range(2):
         cmd("step")
     cmd("pair_mochlings", parent_a="mochi-1", parent_b="mochi-2")
+
+    # The child is created a few steps AFTER the pair command, not at the end of the
+    # warm-up. Record the tick it actually appears and keep every preparation decision
+    # from that tick on, so a claim about "the newborn's first decision" is supported by
+    # the recorded stream rather than by the first decision that happens to be collected.
+    founder_ids = set(session.runtime.family.founder_ids)
+    preparation_streams: Dict[str, List[Dict[str, Any]]] = {}
+    birth_tick = None
     for _ in range(WARMUP_STEPS_AFTER_PAIRING):
         cmd("step")
+        # The audit's `tick` is the decision's own tick (the pre-action world tick), so
+        # the first child audit is the child's first decision. The child can appear in
+        # `session.actors` one step before it has an audit of its own.
+        child_ticks = [audit["tick"]
+                       for actor_id, audit in session.runtime.last_step_audits.items()
+                       if actor_id not in founder_ids]
+        if child_ticks and birth_tick is None:
+            birth_tick = min(child_ticks)
+        if birth_tick is not None:
+            for actor_id, audit in session.runtime.last_step_audits.items():
+                preparation_streams.setdefault(actor_id, []).append(decision_row(audit))
     cmd("resume")
-    child_ids = [a.id for a in session.actors
-                 if a.id not in session.runtime.family.founder_ids]
+    child_ids = [a.id for a in session.actors if a.id not in founder_ids]
     assert child_ids, "the paired founders produced no child"
-    return {"birth_tick": session.habitat.tick, "child_ids": child_ids,
-            "founder_ids": sorted(session.runtime.family.founder_ids),
-            "commands": commands}
+    assert birth_tick is not None, "the child never appeared during preparation"
+    return {"birth_tick": birth_tick, "child_ids": child_ids,
+            "founder_ids": sorted(founder_ids),
+            "commands": commands,
+            "preparation_streams": preparation_streams}
 
 
 def decision_row(audit: Dict[str, Any]) -> Dict[str, Any]:
@@ -109,6 +130,10 @@ def decision_row(audit: Dict[str, Any]) -> Dict[str, Any]:
         if nearest_dist is None or distance < nearest_dist:
             nearest_id, nearest_dist = entity.get("id"), distance
     contact_id = nearest_id if (nearest_dist is not None and nearest_dist <= 0.25) else None
+    # Food contact must be derived from the food distance itself: a peer standing at
+    # 0.10 m hides a berry at 0.20 m from `nearest_id`, and the two conditions are
+    # different questions (`contact_id` stays as the nearest-entity diagnostic).
+    contact_is_food = d_food is not None and float(d_food) <= CONTACT_THRESHOLD
 
     proposed = audit.get("proposed_action") or {}
     executed = audit.get("executed_action") or {}
@@ -153,13 +178,14 @@ def decision_row(audit: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "t": audit["tick"],
         "a": actor_id,
-        "d_food": round(d_food, 4) if d_food is not None else None,
         "edible": edible,
         "perceived_edible": perceived_edible,
         "nearest_id": nearest_id,
         "nearest_dist": round(nearest_dist, 4) if nearest_dist is not None else None,
         "contact_id": contact_id,
-        "contact_is_food": contact_id in foods if contact_id else False,
+        "contact_dist": round(nearest_dist, 4) if nearest_dist is not None else None,
+        "d_food": round(d_food, 4) if d_food is not None else None,
+        "contact_is_food": contact_is_food,
         "pv": proposed.get("verb"),
         "pt": proposed_target,
         "pt_dist": round(perceived_distance[proposed_target], 4)
@@ -233,6 +259,7 @@ def run_seed(seed: int, decisions: int = DECISIONS) -> Dict[str, Any]:
         "habitat_profile": HABITAT_PROFILE,
         "decisions": decisions,
         "birth_tick": preparation["birth_tick"],
+        "preparation_streams": preparation["preparation_streams"],
         "child_ids": preparation["child_ids"],
         "founder_ids": preparation["founder_ids"],
         "commands": preparation["commands"],

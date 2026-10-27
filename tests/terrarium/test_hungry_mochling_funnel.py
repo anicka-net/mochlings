@@ -174,12 +174,46 @@ def test_trip_end_reason_meal_vs_entity_gone():
     assert funnel.extract_trips(gone_rows)[0]["end_reason"] == "entity_gone"
 
 
-def test_trip_reaching_contact_then_abandoning_is_distinguished():
+def test_trip_reasons_report_the_registered_outcome_and_the_exploratory_bucket():
+    """Protocol §2's `end_reason` is the frozen outcome; the abandonment bucket is extra.
+
+    An earlier version substituted `abandoned_after_contact` / `abandoned_before_contact`
+    for `target_switch` / `stalled`, so the reported trip outcomes were a category the
+    pre-registration never contained. Both are now reported, and the registered one is
+    decided on the closing boundary.
+    """
     records = [row(t=1, pt_dist=1.2), row(t=2, pt_dist=0.2),
                row(t=3, pv="retreat", pt="berry")]
     trip = funnel.extract_trips(records)[0]
     assert trip["reached_contact"] is True
-    assert trip["end_reason"] == "abandoned_after_contact"
+    assert trip["end_reason"] == "target_switch"
+    assert trip["end_reason_exploratory"] == "abandoned_after_contact"
+
+
+def test_trip_progress_includes_the_closing_boundary():
+    """The last `approach` moves the actor; that step is only visible in the next row.
+
+    An approach recorded at 0.30 m followed by retreat was scored as an abandonment
+    before contact, although the closing observation shows the actor had arrived.
+    """
+    records = [row(t=1, pt_dist=1.10, world_edible=[{"id": "berry", "distance": 1.10}]),
+               row(t=2, pt_dist=0.30, world_edible=[{"id": "berry", "distance": 0.30}]),
+               row(t=3, pv="retreat", pt="berry", pt_dist=0.18,
+                   world_edible=[{"id": "berry", "distance": 0.18}])]
+    trip = funnel.extract_trips(records)[0]
+    assert trip["min_distance"] == pytest.approx(0.18)
+    assert trip["progress"] == pytest.approx(1.10 - 0.18)
+    assert trip["reached_contact"] is True
+    assert trip["end_reason_exploratory"] == "abandoned_after_contact"
+
+    # When the target is genuinely absent from the closing boundary, progress is not
+    # invented from a missing endpoint.
+    gone = [row(t=1, pt_dist=1.10, world_edible=[{"id": "berry", "distance": 1.10}]),
+            row(t=2, pt_dist=0.30, world_edible=[{"id": "berry", "distance": 0.30}]),
+            row(t=3, pv="look", pt="other", world_edible=[])]
+    trip = funnel.extract_trips(gone)[0]
+    assert trip["min_distance"] == pytest.approx(0.30)
+    assert trip["end_reason"] == "entity_gone"
 
 
 # --------------------------------------------------------------------------
