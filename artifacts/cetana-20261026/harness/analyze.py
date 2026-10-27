@@ -447,15 +447,33 @@ def _actor_pattern(analyzed: dict) -> dict:
 
 
 def _shuffle_labels(records: list[dict], rng) -> list[dict]:
-    """Shuffle failure/neutral labels among the exposure decisions of one actor."""
-    exposure_indexes = [i for i, r in enumerate(records)
-                        if r.get("status") in metrics.FAILURE_STATUSES
-                        or r.get("status") in metrics.NEUTRAL_STATUSES]
-    labels = [records[i]["status"] for i in exposure_indexes]
-    rng.shuffle(labels)
+    """Permute exposure labels WITHIN each (verb, target) stratum of one actor.
+
+    The registered null (protocol §4 M3) is a stratified permutation: the
+    Mantel-Haenszel comparison holds the stratification fixed and only asks how
+    often a label assignment *within* the strata reproduces the observed
+    association. Shuffling labels across the whole stream instead changes each
+    stratum's failure/neutral counts, so it tests a different null: it can reach
+    odds ratios that no within-stratum permutation can produce, which makes the
+    test's p-value depend on between-stratum composition rather than on the
+    within-stratum association the design is about.
+
+    Exposure counts are therefore preserved per actor x stratum, not merely per
+    actor: each stratum keeps exactly its original multiset of failure/neutral
+    labels, and only their positions inside that stratum change.
+    """
+    strata: dict[tuple, list[int]] = {}
+    for index, record in enumerate(records):
+        status = record.get("status")
+        if status in metrics.FAILURE_STATUSES or status in metrics.NEUTRAL_STATUSES:
+            key = (record.get("proposed_verb"), record.get("proposed_target"))
+            strata.setdefault(key, []).append(index)
     shuffled = list(records)
-    for position, label in zip(exposure_indexes, labels):
-        shuffled[position] = {**shuffled[position], "status": label}
+    for positions in strata.values():
+        labels = [records[i]["status"] for i in positions]
+        rng.shuffle(labels)
+        for position, label in zip(positions, labels):
+            shuffled[position] = {**shuffled[position], "status": label}
     return shuffled
 
 
@@ -466,10 +484,11 @@ def categorize_seed(seed: dict) -> dict:
     B: M1 interval excludes 1 (above), M2 interval includes 0, M3 p > 0.05.
     C: M1 interval excludes 1 (above), M2 interval excludes 0 with a higher switch
        rate after failure, M3 support met and p <= 0.05.
-    Anything else is `unclassified`. In particular an undetermined M3 (support
-    pre-condition unmet) cannot yield B or C: B is not a consolation prize for
-    failing to establish C, it is a distinct registered predicate that requires a
-    *determined* null outcome-sensitivity test.
+    Anything else is `unclassified`. The protocol's `M3 p > 0.05` clause requires a
+    *determined* test: an untested or under-supported M3 is missing evidence, not
+    evidence of the null, so it satisfies none of A, B or C. B is likewise not a
+    consolation prize for failing to establish C — it too requires a determined null
+    outcome-sensitivity test.
     """
     interval = seed["M1"]["bootstrap_over_actors"]
     low, high = interval["low"], interval["high"]
@@ -483,9 +502,9 @@ def categorize_seed(seed: dict) -> dict:
     m3_significant = m3_determined and m3["p_value"] is not None and m3["p_value"] <= 0.05
     m3_null = m3_determined and m3["p_value"] is not None and m3["p_value"] > 0.05
 
-    if m1_includes_one and (not m3_determined or m3_null):
+    if m1_includes_one and m3_null:
         base = "A"
-        basis = "M1 interval includes 1 and M3 is not significant"
+        basis = "M1 interval includes 1 and M3 determined with p > 0.05"
     elif m1_above_one and m2_includes_zero and m3_null:
         base = "B"
         basis = "M1 interval above 1, M2 interval includes 0, M3 determined and null"
@@ -609,8 +628,10 @@ def main() -> None:
                          rng, required=False))
     output["aggregate"] = aggregate_effect_sizes(output["seeds"])
     total_seeds = len(output["seeds"])
+    # "Stable" can only mean a registered category; `unclassified` is the absence of
+    # an assignable category, not a verdict in its own right.
     stable = [category for category, count in output["seed_category_counts"].items()
-              if count >= 7]
+              if count >= 7 and category in ("A", "B", "C")]
     output["headline"] = {
         "stable_category": stable[0] if len(stable) == 1 else None,
         "classified_seeds": sum(count for category, count in

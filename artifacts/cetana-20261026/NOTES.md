@@ -55,9 +55,21 @@ relative, with zero non-float differences, because the CPU torch probability
 reductions do not sum in a fixed order. Discrete conclusions (selection changes,
 distribution equality, integrity checks) are unchanged.
 
+## Revision r3 (post-review)
+
+Two further findings: (a) `categorize_seed` returned A for seed 55 while its M3 was
+undetermined, but §7 requires "M3 p > 0.05" — a determined null test. Seed 55 is now
+`unclassified`, so **all 10 confirmatory seeds are unclassified and no category is
+stable**; (b) the M3 permutation null was global rather than within-stratum, which
+changes each stratum's exposure counts. It is now stratified (exposure counts preserved
+per actor × stratum); null `pstdev` 1.19 → 0.88 and maximum permuted OR 9.57 → 5.44 on
+the same data. No conclusion moved, because M3 was never determined in any seed, so no
+M3 p-value was ever used.
+
 ## Revision r2 (post-review)
 
-Fourteen review findings, all real, all fixed; see report §12. The conclusions that
+Fourteen review findings, all real, all fixed; see report §12 (and §13 for the second
+round). The conclusions that
 changed: M1/M4 now use the registered proposal sample (median run 2.40, not 1.91),
 M4 blocks are tick deciles (per-drive hits 21/17/18/7, not 14/16/22/8), the
 Mantel–Haenszel estimator is a real odds ratio, and **no registered §7 category is
