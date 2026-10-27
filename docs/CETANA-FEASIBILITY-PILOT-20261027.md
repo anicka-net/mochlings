@@ -6,6 +6,17 @@ experiment · **PR:** #21 (research-only, not merged)
 **Artefacts:** `artifacts/cetana-feasibility-20261027/` · **Subject:** frozen
 `mvp-0.11` checkpoint, CPU-only, no training, no game-rule change.
 
+> **Revision r2 (2026-10-27, post-review).** Four defects found while PR #22 was stacked on
+> this branch are fixed and every artefact regenerated: the reproduction gate compared one
+> row short; the sweep classified trials by a distance that was not the one the controller
+> saw (first the placement command's distance, then — in a partial fix — the entity's
+> position *after* the decision had moved it, and at one point the encoder's *normalised*
+> slot value read as metres); the placement recorded the best attempt's coordinates rather
+> than the position left in the world; and the NOOP control compared an intervened session
+> against an unmatchable fresh one. **The verdict is unchanged** — all five conditions
+> still fail — but the numbers moved and the §3.2 table now bands trials by the distance the
+> controller actually observed. Numeric deltas and the rechecked verdict are in §7.
+
 ## 0. Question and answer
 
 > Can the existing `move_object` caretaker command create a valid experiment in which the
@@ -36,8 +47,9 @@ Three things, kept separate throughout:
 1. **The frozen protocol** (§1 of the pre-registration): four exploratory seeds
    **74, 75, 76, 77** — disjoint from PR #21's confirmatory set (50, 52–60) and its pilot
    (42, 43) — with FAIL (`1.42 m`) / SHAM (`1.38 m`) placement of the entity the creature
-   itself had just chosen, alternating arms, plus a NOOP arm. 78 trials total
-   (30 non-NOOP + 48 NOOP) over 8,000 decision boundaries.
+   itself had just chosen, alternating arms, plus a NOOP arm. 82 trials total
+   (34 non-NOOP + 48 NOOP) over 8,000 decision boundaries, from one homogeneous run of one
+   code version (seed 74: 3 FAIL + 3 SHAM; 75: 8 + 7; 76: 5 + 5; 77: 2 + 1).
 2. **A post-hoc diagnostic**, written *after* the frozen verdict had formed and labelled as
    such: the same intervention with a **corrected trigger** and a **distance sweep**
    (`0.60, 0.90, 1.20, 1.38, 1.42, 1.70 m`). It exists only to explain the verdict, and none
@@ -48,8 +60,10 @@ Three things, kept separate throughout:
 
 The diagnostic was necessary because the frozen protocol's own eligibility rule (§3 E3:
 "the creature's previous decision proposed `(V, E)` with `V ∈ {eat, push}`") turned out to
-admit **non-edible** targets — the nest and rocks, for which `eat` is
-`rejected_not_edible` at every distance. That is a defect in *my* pre-registration, and it
+admit **non-edible** targets. In practice it admitted them almost exclusively: **17 of the
+18 FAIL trials and 12 of the 16 SHAM trials delivered the nest or a rock**, for which `eat`
+is `rejected_not_edible` and `push` `rejected_not_movable` at every distance. Only 5 of 34
+non-NOOP trials moved an edible entity. That is a defect in *my* pre-registration, and it
 is disclosed here rather than repaired in place: the protocol was frozen before any pilot
 decision was examined, so it was run as written and its verdict stands. What the defect
 means is that the frozen run cannot distinguish "the mechanics cannot do this" from "the
@@ -62,11 +76,17 @@ The pre-registered rule (protocol §7) requires **all five** conditions:
 
 | # | condition | measured | pass |
 | --- | --- | --- | --- |
-| 1 | ≥ 99 % of placements land within 0.01 m of the request | 26 / 30 (86.7 %); FAIL-arm maximum error **0.0136 m** | ✗ |
-| 2 | ≥ 5 reach-requiring proposals in the out-of-reach arm | **2** (and both were on peers, not on the delivered entity) | ✗ |
-| 3 | ≥ 80 % of arm pairs propose the same `(verb, target)` | **0 / 6** | ✗ |
-| 4 | ≥ 5 failures and ≥ 5 successes per outcome, ≥ 3 strata with both | 0 strata with both outcomes; FAIL arm 1 failure / 11 success | ✗ |
-| 5 | matched-arm input delta confined to the distance channels | maximum distance delta **0.19 m**, maximum body delta **0.895**, 1 / 7 pairs with a slot mismatch | ✗ |
+| 1 | ≥ 99 % of placements land within 0.01 m of the request | **27 / 34 (79.4 %)**, FAIL-arm maximum error **0.0139 m**, SHAM **0.0138 m** | ✗ |
+| 2 | ≥ 5 reach-requiring proposals in the out-of-reach arm | **3** reach-requiring proposals in 13 FAIL decisions — and the delivered entity was an immovable obstacle in 17 of the 18 FAIL trials | ✗ |
+| 3 | ≥ 80 % of arm pairs propose the same `(verb, target)` | **0 / 5** eligible pairs | ✗ |
+| 4 | ≥ 5 failures and ≥ 5 successes per outcome, ≥ 3 strata with both | 0 strata with both outcomes; FAIL arm 2 failures / 11 successes, SHAM 5 / 9 | ✗ |
+| 5 | matched-arm input delta confined to the distance channels | maximum distance delta **0.187 m**, maximum body delta **0.895**, 1 / 5 pairs with a slot mismatch | ✗ |
+
+**Post-hoc (not part of the rule, reported because it changes what the failures mean):** at
+the observed decision the delivered entity sat at median **1.82 m** in the FAIL arm
+(1.42–1.83) and **1.78 m** in the SHAM arm (1.38–1.79) — i.e. the placements did land where
+they were asked to, one decision of walking included. The NOOP arm's entity sat at median
+**6.32 m** (0.64–10.70), as expected for an untouched, authored spawn.
 
 **Verdict: `design cannot support a confirmatory study: 1_delivery, 2_verb_availability,
 3_matching, 4_outcome_contrast, 5_confound_bound`.**
@@ -82,9 +102,11 @@ Two of these failures are informative in themselves rather than incidental:
   onto a platform surface, which snaps its coordinate, so a requested distance is not an
   achieved distance. The harness searches for an achievable distance (14 attempts,
   `_place_to_distance`) and reports the residual honestly instead of accepting a clamped
-  placement. On the flat `surface_main` band the search hits the request exactly
-  (SHAM-arm maximum error 0.0086 m, mostly ≤ 1e−6); on ramps and cross-platform bearings it
-  cannot.
+  placement. On the flat `surface_main` band the search usually hits the request exactly
+  (median residual ≤ 1e−6); on ramps and cross-platform bearings it cannot, and the worst
+  residuals are **0.0139 m** (FAIL arm) and **0.0138 m** (SHAM arm), just over the 0.01 m
+  tolerance. 27 of 34 placements are inside tolerance; the 7 failures are recorded as
+  failures.
 
 ## 3. Why it failed — the action region ends before the outcome boundary
 
@@ -114,37 +136,53 @@ teleported. That is why the intervention was also run.
 
 ### 3.2 The post-hoc intervention diagnostic
 
-Teleporting a committed-to edible target to the sweep distances and recording the next
-decision (240 trials, 4 seeds):
+Teleporting a committed-to edible target along the existing bearing and recording the next
+decision (240 trials, 4 seeds; every delivered entity was food). The rows are banded by the
+distance **the controller actually observed at its decision**, not by the distance that was
+requested:
 
-| placement (m) | trials | proposals about the **delivered** entity | | proposals about **other** entities | | delivered-entity outcomes |
-| --- | --- | --- | --- | --- | --- | --- |
-| | | `eat`/`push` | other verb | `eat`/`push` | other verb | |
-| 0.60 | 40 | **10** | 8 | 6 | 16 | 9 `success`, 1 `rejected_unknown_target` |
-| 0.90 | 40 | **9** | 10 | 7 | 14 | 9 `success` |
-| 1.20 | 40 | **0** | 16 | 7 | 17 | — (all `approach`/`look`) |
-| 1.38 | 40 | **0** | 20 | 12 | 8 | — (all `approach`/`look`) |
-| 1.42 | 40 | **0** | 14 | 14 | 12 | — (all `approach`/`look`) |
-| 1.70 | 40 | **0** | 18 | 12 | 10 | — (all `approach`/`look`) |
+| observed distance (m) | trials | proposals about the **delivered** entity | | proposals about **other** entities | |
+| --- | --- | --- | --- | --- | --- |
+| | | `eat`/`push` | other verb | `eat`/`push` | other verb |
+| 0.0–0.7 | 56 | **11** | 13 | 8 | 24 |
+| 0.7–1.0 | 46 | **8** | 13 | 5 | 20 |
+| 1.0–1.4 | 100 | **0** | 47 | 24 | 29 |
+| 1.4–2.0 | 35 | **0** | 13 | 20 | 2 |
 
-The cell split (`support-analysis.json` → `delivered_entity_cells`) is the decisive
-measurement: **19** trials kept a reach-requiring verb on the delivered entity *inside*
-reach, and **0** trials kept one *beyond* reach. The apparent "reach-requiring proposals at
-1.42" are proposals about *other* entities — mostly peers — whose `eat` outcome is
-`rejected_not_edible` at every distance. Those are identity-bound failures wearing a
-geometric costume, and they are why a naive failure count looks high at *every* distance
-including 0.60 m (6 of 40 trials rejected there, none of them about the moved entity):
-counting them as outcome contrast would be exactly the confound the pilot was built to
-detect.
+The decisive number is unchanged and now measured at the right moment: **19** trials kept a
+reach-requiring verb on the delivered entity inside reach, and **0** kept one beyond reach.
+But the row that locates the mechanism is the third: between **1.0 and 1.4 m** the creature
+never proposes `eat` or `push` for the delivered entity (0 of 100), even though a physical
+`eat` would still *succeed* there (the validator's limit is `1.0 + radius = 1.4 m`). That is
+the 0.42 m difference between the selector's mask boundary (`reach_distance = 1.0`, applied
+without the entity radius, `mochi/brain/selection.py`) and the validator's outcome boundary.
 
-The one non-success on a delivered entity is `rejected_unknown_target` — the berry had been
-consumed by a sibling before the decision executed — which is the same confound in another
-form and is why the deletion route is excluded in §3.3.
+Two measurement corrections sit behind this table:
+
+- **Requested versus observed.** The placement is delivered while paused, one decision
+  before the observation, and the creature keeps walking during that decision: on this
+  creature ~0.3 m per decision. Requested `1.70 m` therefore appears at a median observed
+  `1.38 m`, and requested `0.60 m` at `0.60 m` (it was already close enough not to walk).
+  The sweep's own observed means are 0.45 / 0.79 / 1.02 / 1.19 / 1.25 / 1.50 m for requested
+  0.60 / 0.90 / 1.20 / 1.38 / 1.42 / 1.70 m.
+- **The recorded slot table is encoder input.** `neural_visible.slots[i].distance` is divided
+  by the encoder's `max_distance = 15.0`; reading it as metres made every trial look ~15×
+  closer (a 1.38 m trial appeared at 0.09 m). Classification now takes
+  `observed_decision.entity_distance_m`, the metre value read straight from the observation,
+  and falls back to `slot × 15`; across all 240 trials that reconstruction agrees with the
+  direct read to within 7e-6 m. Trials with no observation slot for the delivered entity are
+  excluded, never classified by another distance.
+
+The apparent "reach-requiring proposals at 1.42" in the published r1 table were proposals
+about *other* entities — mostly peers — whose `eat` outcome is `rejected_not_edible` at every
+distance. Those are identity-bound failures wearing a geometric costume, and they are why a
+naive failure count looks high at *every* distance including 0.60 m. Counting them as
+outcome contrast would be exactly the confound the pilot was built to detect.
 
 So the placement does not flip an outcome; it changes a verb. Where the creature still
-proposes `eat`, the target is in reach and `eat` succeeds; where the target is out of
-reach, the creature proposes `approach`, which succeeds too. There is no cell in which the
-same `(verb, target)` fails and succeeds.
+proposes `eat`, the target is in reach and `eat` succeeds; where the target is at or beyond
+the selector's mask boundary, the creature proposes `approach` or `look`, which succeed too.
+There is no cell in which the same `(verb, target)` fails and succeeds.
 
 ### 3.3 Why no existing command closes the gap
 
@@ -165,12 +203,27 @@ of them, and the stop condition applies.
   `03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb` in every seed of
   both runs; `git diff` against the PR #21 head contains no `mochi/` or `terrarium/` file.
 - **Delivery (N1):** every placement recorded with requested distance, realised distance,
-  error and attempt count; failures reported rather than smoothed (86.7 % within tolerance
-  in the frozen run).
-- **NOOP (N2):** 48 trials with the same pause/step cadence and no world edit. Total
-  variation distance to the natural stream (720 decisions) is **0.304**, and the direction
-  matters: the NOOP arm *under*-represents reach-requiring verbs (4.2 % `eat` vs 10.6 %
-  natural), so the harness does not manufacture the behaviour the design needs.
+  error and attempt count; failures reported rather than smoothed (79.4 % within tolerance
+  in the frozen run). The recorded position is the position the world actually holds when
+  the placement returns, asserted in code; when the search's best attempt was not the one
+  in use, the best placement is re-delivered and re-measured rather than reported as if it
+  had been left there.
+- **NOOP (N2) — equivalence claim WITHDRAWN.** r1 compared 48 NOOP trials against a fresh
+  session of the same seed and reported a total variation distance of 0.304 as evidence
+  that "the harness does not manufacture the behaviour". That comparison was not matched:
+  the intervened session's body and world have drifted by the time the NOOP trials run, so
+  any difference is confounded by time and is not attributable to the harness. The two
+  remaining numbers are reported *without* an equivalence claim:
+  - **time-and-actor-matched exploratory comparison** (same actor, same decision index in a
+    fresh session): 48 pairs, total variation distance **0.292** over the
+    `verb|status` distribution. Labelled exploratory in the artefact
+    (`noop_comparison.matched_exploratory.exploratory = true`), because the matched pair is
+    still a different session state.
+  - **unmatched NOOP trials**: declared **inconclusive** (`conclusive: false`,
+    `equivalence_claim: null`).
+  What N2 can still say is narrow: the NOOP arm does *not* show the intervened arm's
+  proposals, i.e. the harness is not producing the behaviour under test. It cannot say the
+  two sessions are equivalent, and it no longer does.
 - **Assignment (N3):** arms were fixed by trial index before each decision executed; no
   trial's arm is derivable from its outcome.
 - **Input separation (N4):** every trial keeps `neural_visible` (observable slots, body,
@@ -179,24 +232,29 @@ of them, and the stop condition applies.
   `test_analysis_module_never_references_simulator_truth`. Affordance truth is used only
   for *selection* in the diagnostic (an edible target is what the contrast requires), which
   is provenance for the design, not input to any metric.
-- **Geometry predicts the outcome where it can:** on the 18 delivered-entity `eat`
-  proposals that occurred (all inside reach), 17 / 18 matched the geometric prediction
-  (`success` iff realised distance ≤ 1.4); the exception was `rejected_unknown_target`
-  because the berry had been consumed by the time the decision executed. That is a positive
-  control for the placement path itself: when the contrast is available, the intervention
-  does produce the predicted status.
+- **Geometry predicts the outcome where it can:** of the 19 delivered-entity `eat`/`push`
+  proposals (all inside reach, observed 0.28–0.90 m), **18 / 19** matched the geometric
+  prediction (`success` iff observed distance ≤ `1.0 + radius`); the exception was
+  `rejected_unknown_target` because the berry had been consumed by a sibling before the
+  decision executed. That is a positive control for the placement path itself: when the
+  contrast is available, the intervention does produce the predicted status.
 
 ## 5. What this pilot does and does not establish
 
 **Established (measured):**
 
-- the frozen policy's reach-requiring verbs never appear at target distances ≥ 1.0 m, over
-  2,829 stored confirmatory decisions and 240 intervention trials;
+- the frozen policy's reach-requiring verbs never appear on a chosen target at observed
+  distances ≥ 1.0 m, over 2,829 stored confirmatory decisions and 240 intervention trials
+  (0 of 135 trials observed between 1.0 and 2.0 m);
 - the placement intervention changes the verb rather than the outcome for the delivered
   entity: 19 usable delivered-entity cells inside reach, 0 beyond it;
+- the frozen protocol's own eligibility admitted immovable, non-edible entities in 29 of its
+  34 non-NOOP trials, so its failure is partly an identity-bound artefact rather than a
+  geometric one — disclosed, not repaired;
 - the frozen protocol's decision rule fails on all five conditions;
-- the layered habitat's surface settling limits placement precision to ~1 cm in general and
-  worse across ramps, so "matched distance" is an approximation that must be reported.
+- the layered habitat's surface settling limits placement precision: 27 of 34 placements
+  land within 0.01 m, the worst residual is 0.0139 m on ramps and cross-platform bearings,
+  so "matched distance" is an approximation that must be reported.
 
 **Not established, and not claimed:**
 
@@ -207,7 +265,7 @@ of them, and the stop condition applies.
   scenario" to "undetermined by the scenario *and* by every constructible intervention with
   the current mechanics".
 - anything from the frozen run about edible targets: its eligibility rule admitted the nest
-  and rocks, so its 78 trials mostly test identity-bound failures.
+  and rocks, so 29 of its 34 non-NOOP trials test only identity-bound failures.
 - that a human player could not create failures: a player can, of course, move a berry away
   while the creature is approaching. What they cannot do is keep the *verb* fixed across the
   outcome flip, which is what a matched contrast needs.
@@ -232,3 +290,33 @@ implemented, and not a recommendation to change the game:
 Any of (1)–(3) is a product change to the terrarium, not a measurement; (4) is a change to
 the thing under study. All four are outside the brief, and the honest result is the negative
 one above.
+
+## 7. Revision log (r2, post-review) and what moved
+
+Four defects were reported by an independent review of this branch while PR #22 was stacked
+on it. All four are fixed, unit-tested in `tests/terrarium/test_cetana_harness_integrity.py`,
+and every artefact was regenerated from one homogeneous run.
+
+| # | defect | fix | numeric effect |
+| --- | --- | --- | --- |
+| 1 | the reproduction gate stopped one row short, so each actor's final position/status row was never compared | all stored rows are compared for `x`, `y`, `status`; only the shifted `energy` comparison stays conditional | 597 → **600** rows compared; gate still **PASSED**; a negative control that corrupts the final row's `x` or `status` now fails it |
+| 2 | classification used a distance that was not the one the controller saw | classification reads `observed_decision.entity_distance_m` (metres, from the observation), falling back to `slot × 15`; no observation slot ⇒ trial excluded | §3.2 rows rebanded by observed distance; the cell totals stay **19 in reach / 0 beyond**, but the sweep's observed means are 0.45–1.50 m rather than the requested 0.60–1.70 m |
+| 3 | `_place_to_distance` reported the best attempt's coordinates while leaving the entity elsewhere | the best attempt is re-delivered if the world holds a different position, the actual final position/distance/error is recorded, with runtime assertions | frozen run: 27 / 34 within tolerance (**79.4 %**, was 86.7 %); 82 trials (was 78) because the re-delivery changes the subsequent trajectory |
+| 4 | the NOOP control compared an intervened session against a fresh one and claimed equivalence | matched-by-actor-and-index comparison labelled exploratory, unmatched trials declared inconclusive, `equivalence_claim: null` | TVD **0.292** over 48 matched pairs (was 0.304 over an unmatched comparison); the equivalence claim is withdrawn |
+
+**The verdict was rechecked, not assumed.** It is unchanged:
+
+`design cannot support a confirmatory study: 1_delivery, 2_verb_availability,
+3_matching, 4_outcome_contrast, 5_confound_bound`
+
+Condition-by-condition movement against r1: delivery 26/30 → **27/34**; reach-requiring
+proposals in the FAIL arm 2 → **3** (still far below 5); eligible pairs 6 → **5**, matched
+pairs 0 → **0**; FAIL-arm outcomes 1 failure / 11 successes → **2 / 11**; strata with both
+outcomes 0 → **0**; maximum body delta 0.895 → **0.895**, maximum distance delta 0.19 →
+**0.187 m**. No condition moved towards a pass.
+
+What the recheck *did* change is the explanation: the frozen run's arms delivered the nest
+or a rock in **29 of 34** trials, so its failures are largely identity-bound; and the
+selector's mask boundary at 1.0 m — not the validator's outcome boundary at 1.4 m — is where
+the verb disappears (0 of 100 trials observed between 1.0 and 1.4 m proposed `eat`/`push` on
+the delivered entity). Both strengthen the same conclusion with better evidence.

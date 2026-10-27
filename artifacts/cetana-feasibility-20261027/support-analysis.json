@@ -75,50 +75,50 @@
   }
  },
  "diagnostic_trials": {
-  "interpretation": "the delivered entity never keeps a reach-requiring verb beyond reach: the placement removes the verb that could fail, so no matched contrast exists",
+  "interpretation": "the delivered entity never keeps a reach-requiring verb beyond reach, so no matched contrast exists",
   "same_entity_reach_requiring_in_reach": 19,
   "same_entity_reach_requiring_out_of_reach": 0,
   "table": {
    "0.0-0.7": {
-    "other_entity_other_verb": 16,
-    "other_entity_reach_requiring": 6,
-    "same_entity_other_verb": 8,
-    "same_entity_reach_requiring": 10
+    "other_entity_other_verb": 24,
+    "other_entity_reach_requiring": 8,
+    "same_entity_other_verb": 13,
+    "same_entity_reach_requiring": 11
    },
    "0.7-1.0": {
-    "other_entity_other_verb": 13,
-    "other_entity_reach_requiring": 7,
-    "same_entity_other_verb": 10,
-    "same_entity_reach_requiring": 9
+    "other_entity_other_verb": 20,
+    "other_entity_reach_requiring": 5,
+    "same_entity_other_verb": 13,
+    "same_entity_reach_requiring": 8
    },
    "1.0-1.4": {
-    "other_entity_other_verb": 25,
-    "other_entity_reach_requiring": 19,
-    "same_entity_other_verb": 36,
+    "other_entity_other_verb": 29,
+    "other_entity_reach_requiring": 24,
+    "same_entity_other_verb": 47,
     "same_entity_reach_requiring": 0
    },
    "1.4-2.0": {
-    "other_entity_other_verb": 21,
-    "other_entity_reach_requiring": 25,
-    "same_entity_other_verb": 32,
+    "other_entity_other_verb": 2,
+    "other_entity_reach_requiring": 20,
+    "same_entity_other_verb": 13,
     "same_entity_reach_requiring": 0
    }
   }
  },
  "frozen_protocol_trials": {
-  "interpretation": "the delivered entity never keeps a reach-requiring verb beyond reach: the placement removes the verb that could fail, so no matched contrast exists",
+  "interpretation": "the delivered entity never keeps a reach-requiring verb beyond reach, so no matched contrast exists",
   "same_entity_reach_requiring_in_reach": 0,
   "same_entity_reach_requiring_out_of_reach": 0,
   "table": {
    "1.0-1.4": {
-    "other_entity_other_verb": 3,
-    "other_entity_reach_requiring": 2,
+    "other_entity_other_verb": 4,
+    "other_entity_reach_requiring": 0,
     "same_entity_other_verb": 0,
     "same_entity_reach_requiring": 0
    },
    "1.4-2.0": {
-    "other_entity_other_verb": 14,
-    "other_entity_reach_requiring": 7,
+    "other_entity_other_verb": 15,
+    "other_entity_reach_requiring": 8,
     "same_entity_other_verb": 0,
     "same_entity_reach_requiring": 0
    }

@@ -19,9 +19,9 @@
  },
  "delivery": {
   "fail": {
-   "ack_ok": 16,
-   "max_error": 0.013581167060086052,
-   "trials": 16,
+   "ack_ok": 18,
+   "max_error": 0.013892108544899973,
+   "trials": 18,
    "within_tolerance": false
   },
   "noop": {
@@ -31,75 +31,99 @@
    "within_tolerance": null
   },
   "overall": {
-   "ack_ok": 30,
+   "ack_ok": 34,
    "condition_1_pass": false,
    "delivery_rate": 1.0,
-   "non_noop_trials": 30,
-   "placement_accuracy_rate": 0.8666666666666667,
-   "within_tolerance": 26
+   "non_noop_trials": 34,
+   "placement_accuracy_rate": 0.7941176470588235,
+   "within_tolerance": 27
   },
   "sham": {
-   "ack_ok": 14,
-   "max_error": 0.008602320837760358,
-   "trials": 14,
-   "within_tolerance": true
+   "ack_ok": 16,
+   "max_error": 0.013779843479210685,
+   "trials": 16,
+   "within_tolerance": false
   }
  },
  "input_delta": {
   "max_body_delta": 0.895,
-  "max_distance_delta": 0.19134500000000002,
+  "max_distance_delta": 0.187195,
   "note": "distance deltas are the designed 2*delta placement difference; body deltas come from the two trials landing on different ticks and are reported, not assumed away",
-  "pairs_compared": 7,
+  "pairs_compared": 5,
   "pairs_with_slot_mismatch": 1
  },
  "matching": {
   "condition_3_pass": false,
-  "eligible_pairs": 6,
+  "eligible_pairs": 5,
   "match_rate": 0.0,
   "matched_pairs": 0,
-  "pairs": 7
+  "pairs": 5
  },
  "noop_control": {
-  "natural_decisions": 720,
-  "natural_distribution": {
-   "approach|physiological_rest": 111,
-   "approach|rejected_unknown_target": 1,
-   "approach|success": 439,
-   "eat|physiological_rest": 5,
-   "eat|rejected_not_edible": 52,
-   "eat|rejected_unknown_target": 1,
-   "eat|success": 18,
-   "look|physiological_rest": 12,
-   "look|success": 55,
-   "push|rejected_not_movable": 2,
-   "retreat|physiological_rest": 1,
-   "retreat|success": 20,
-   "wait|physiological_rest": 1,
-   "wait|success": 2
+  "equivalence_claim": null,
+  "matched_exploratory": {
+   "exploratory": true,
+   "limitation": "the intervened session's body and world state have drifted, so a matched pair is not a controlled comparison; this is a post-hoc diagnostic and cannot support an equivalence claim",
+   "matching": "same actor, same decision index in a fresh session of the same seed",
+   "natural_distribution": {
+    "approach|success": 36,
+    "eat|rejected_not_edible": 4,
+    "eat|success": 4,
+    "look|success": 4
+   },
+   "noop_distribution": {
+    "approach|physiological_rest": 5,
+    "approach|success": 31,
+    "eat|rejected_not_edible": 3,
+    "wait|success": 9
+   },
+   "pairs": 48,
+   "total_variation_distance": 0.29166666666666663,
+   "unmatched_noop": 0
   },
-  "noop_decisions": 48,
-  "noop_distribution": {
-   "approach|physiological_rest": 12,
-   "approach|success": 21,
-   "eat|success": 2,
-   "look|success": 10,
-   "wait|success": 3
-  },
-  "total_variation_distance": 0.3041666666666667
+  "note": "no equivalence claim is made; see docs/CETANA-FEASIBILITY-PILOT-20261027.md section 4 for what this control can and cannot show",
+  "unmatched_inconclusive": {
+   "conclusive": false,
+   "natural_distribution": {
+    "approach|physiological_rest": 32,
+    "approach|rejected_unknown_target": 1,
+    "approach|success": 242,
+    "eat|physiological_rest": 44,
+    "eat|rejected_not_edible": 12,
+    "eat|success": 10,
+    "look|physiological_rest": 4,
+    "look|success": 20,
+    "push|physiological_rest": 3,
+    "push|rejected_not_movable": 4,
+    "push|success": 1,
+    "retreat|physiological_rest": 3,
+    "retreat|success": 13,
+    "wait|physiological_rest": 1,
+    "wait|success": 6
+   },
+   "noop_distribution": {
+    "approach|physiological_rest": 5,
+    "approach|success": 31,
+    "eat|rejected_not_edible": 3,
+    "wait|success": 9
+   },
+   "reason": "NOOP decisions come from the already-intervened session while the natural reference comes from the first decisions of a fresh session; treatment history, elapsed time and actor composition differ",
+   "total_variation_distance": 0.26262626262626254
+  }
  },
  "outcome_support": {
   "condition_4_pass": false,
   "fail_arm": {
-   "failure": 1,
+   "failure": 2,
    "success": 11
   },
   "sham_arm": {
-   "failure": 7,
-   "success": 7
+   "failure": 5,
+   "success": 9
   },
   "strata": {
-   "eat|mochi-1": {
-    "failure": 2,
+   "eat|mochi-2": {
+    "failure": 1,
     "other": 0,
     "success": 0
    },
@@ -108,7 +132,7 @@
     "other": 0,
     "success": 0
    },
-   "push|green_herb": {
+   "eat|red_berry_63": {
     "failure": 0,
     "other": 0,
     "success": 1
@@ -125,45 +149,45 @@
  "per_seed": {
   "74": {
    "arms": {
-    "fail": 4,
+    "fail": 3,
     "noop": 12,
-    "sham": 4
+    "sham": 3
    },
    "birth_tick": 24,
    "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
    "reach_requiring_proposals": {
     "fail": 0,
-    "sham": 1
+    "sham": 2
    },
-   "trials": 20
+   "trials": 18
   },
   "75": {
    "arms": {
-    "fail": 6,
+    "fail": 8,
+    "noop": 12,
+    "sham": 7
+   },
+   "birth_tick": 24,
+   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+   "reach_requiring_proposals": {
+    "fail": 1,
+    "sham": 1
+   },
+   "trials": 27
+  },
+  "76": {
+   "arms": {
+    "fail": 5,
     "noop": 12,
     "sham": 5
    },
    "birth_tick": 24,
    "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
    "reach_requiring_proposals": {
-    "fail": 1,
-    "sham": 3
+    "fail": 2,
+    "sham": 1
    },
-   "trials": 23
-  },
-  "76": {
-   "arms": {
-    "fail": 4,
-    "noop": 12,
-    "sham": 4
-   },
-   "birth_tick": 24,
-   "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
-   "reach_requiring_proposals": {
-    "fail": 1,
-    "sham": 2
-   },
-   "trials": 20
+   "trials": 22
   },
   "77": {
    "arms": {
@@ -180,6 +204,71 @@
    "trials": 15
   }
  },
+ "post_hoc_diagnostics": {
+  "delivered_entity_composition": {
+   "fail": {
+    "entity_type_food": 1,
+    "entity_type_obstacle": 17,
+    "is_edible_False": 17,
+    "is_edible_True": 1,
+    "is_movable_False": 17,
+    "is_movable_True": 1,
+    "name_nest": 17,
+    "name_red_berry_7": 1
+   },
+   "noop": {
+    "entity_type_None": 12,
+    "entity_type_food": 21,
+    "entity_type_obstacle": 15,
+    "is_edible_False": 15,
+    "is_edible_None": 12,
+    "is_edible_True": 21,
+    "is_movable_False": 15,
+    "is_movable_None": 12,
+    "is_movable_True": 21,
+    "name_None": 12,
+    "name_nest": 1,
+    "name_red_berry_114": 2,
+    "name_red_berry_167": 4,
+    "name_red_berry_47": 7,
+    "name_red_berry_6": 8,
+    "name_yellow_rock_2": 14
+   },
+   "sham": {
+    "entity_type_food": 4,
+    "entity_type_obstacle": 12,
+    "is_edible_False": 12,
+    "is_edible_True": 4,
+    "is_movable_False": 12,
+    "is_movable_True": 4,
+    "name_green_herb": 1,
+    "name_green_herb_33": 1,
+    "name_nest": 12,
+    "name_red_berry_11": 1,
+    "name_red_berry_5": 1
+   }
+  },
+  "observed_distance_by_arm": {
+   "fail": {
+    "max": 1.833892,
+    "median": 1.82,
+    "min": 1.42,
+    "n": 18
+   },
+   "noop": {
+    "max": 10.70403,
+    "median": 6.323085,
+    "min": 0.640005,
+    "n": 39
+   },
+   "sham": {
+    "max": 1.789818,
+    "median": 1.78,
+    "min": 1.38,
+    "n": 16
+   }
+  }
+ },
  "protocol": "docs/CETANA-FEASIBILITY-PILOT-PROTOCOL-20261027.md",
  "seeds": [
   74,
@@ -187,17 +276,18 @@
   76,
   77
  ],
- "total_trials": 78,
+ "total_trials": 82,
  "verb_availability": {
   "condition_2_pass": false,
   "fail": {
-   "observed_decisions": 12,
-   "reach_requiring_proposals": 2,
-   "usable_trials": 12,
+   "observed_decisions": 13,
+   "reach_requiring_proposals": 3,
+   "usable_trials": 13,
    "verbs": [
     "approach",
     "eat",
-    "push"
+    "push",
+    "retreat"
    ]
   },
   "interpretation": "the policy does not propose a reach-requiring verb when the target is out of reach: the placement cannot create a matched failure",
@@ -209,12 +299,13 @@
   },
   "sham": {
    "observed_decisions": 14,
-   "reach_requiring_proposals": 7,
+   "reach_requiring_proposals": 5,
    "usable_trials": 14,
    "verbs": [
     "approach",
     "eat",
-    "push"
+    "push",
+    "retreat"
    ]
   }
  }

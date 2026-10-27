@@ -88,7 +88,8 @@ def _rounding_tie_distance(value: float) -> float:
     return abs(scaled - math.floor(scaled) - 0.5)
 
 
-def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
+def compare_with_stored_trace(records: dict[str, list[dict]],
+                             stored: list[dict] | None = None) -> dict:
     """Compare this run against PR #19's stored approach trace, decision by decision.
 
     Alignment (verified empirically, not assumed): positions and executed statuses
@@ -101,9 +102,10 @@ def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
     """
     stored_path = Path(__file__).resolve().parents[2] / (
         "playability-audit-20261026/baseline/approach-trace.json")
-    if not stored_path.exists():
-        return {"compared": False, "reason": f"missing {stored_path}"}
-    stored = json.loads(stored_path.read_text())
+    if stored is None:
+        if not stored_path.exists():
+            return {"compared": False, "reason": f"missing {stored_path}"}
+        stored = json.loads(stored_path.read_text())
     by_actor: dict[str, list[dict]] = {}
     for row in stored:
         for actor_row in row["rows"]:
@@ -123,17 +125,26 @@ def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
         differences = []
         compared_rows = 0
         for index, theirs in enumerate(stored_rows):
-            if index + 1 >= len(rows):
+            if index >= len(rows):
                 break
             compared_rows += 1
-            following = rows[index + 1]
-            raw_energy = float(following["energy"])
+            # Positions and statuses are compared for EVERY stored row, including the
+            # final one: they align index-to-index, so the last decision must be
+            # checked too. Only the energy comparison depends on the shifted
+            # alignment, so only it is conditional on a following row existing. An
+            # earlier version broke out of the loop one row early and therefore
+            # reported "all rows compared" while never inspecting each actor's final
+            # decision.
             checks = [
                 ("x", round(rows[index]["position"].get("x", 0.0), 3), theirs.get("x"), 1e-9),
                 ("y", round(rows[index]["position"].get("y", 0.0), 3), theirs.get("y"), 1e-9),
                 ("status", rows[index]["status"], theirs.get("status"), None),
-                ("energy", round(raw_energy, 3), theirs.get("energy"), 1e-9),
             ]
+            raw_energy = None
+            if index + 1 < len(rows):
+                raw_energy = float(rows[index + 1]["energy"])
+                checks.append(("energy", round(raw_energy, 3),
+                               theirs.get("energy"), 1e-9))
             for name, got, want, tolerance in checks:
                 if want is None:
                     continue
@@ -159,6 +170,9 @@ def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
                         non_tie_mismatches += 1
                         identical = False
                 else:
+                    # A position or status difference is never a rounding artefact, so
+                    # it counts as a non-tie difference as well as breaking identity.
+                    non_tie_mismatches += 1
                     identical = False
                 differences.append(detail)
         result["per_actor"][actor_id] = {
@@ -178,8 +192,9 @@ def compare_with_stored_trace(records: dict[str, list[dict]]) -> dict:
     result["field_counts"] = counts
     result["audit_body_state_offset"] = (
         "the audit's body-state row is the PRE-action body state, so stored[i] "
-        "corresponds to this run's rows[i+1]; the final stored energy row therefore "
-        "has no counterpart here and is not compared")
+        "corresponds to this run's rows[i+1]. Only the ENERGY comparison is therefore "
+        "shifted, and only the final stored energy row has no counterpart. Positions "
+        "and statuses are compared for all rows, including the final decision.")
     return result
 
 

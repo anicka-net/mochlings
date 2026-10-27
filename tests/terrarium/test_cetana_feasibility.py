@@ -44,6 +44,7 @@ def trial(*, arm="fail", verb="eat", status="success", target="red_berry_1",
         "observed_decision": {
             "proposed_verb": verb, "proposed_target": target,
             "proposed_status": status,
+            "entity_distance_m": distance,
             "neural_visible": {"slots": slots or [], "body": body or {}},
         },
         "next_decision": {"proposed_verb": "approach", "proposed_target": "red_berry_2"},
@@ -188,17 +189,22 @@ def test_sweep_summary_separates_action_region_from_outcome_boundary():
     assert sweep["max_distance_with_reach_requiring_proposal"] == pytest.approx(1.42)
 
 
-def test_noop_comparison_reports_total_variation_distance():
-    natural = [{"arm": "natural",
-                "observed_decision": {"proposed_verb": "approach",
-                                      "proposed_status": "success"}}
-               for _ in range(10)]
-    noop = [trial(arm="noop", verb="approach", status="success", index=i) for i in range(10)]
-    result = analysis.noop_comparison(noop, natural)
-    assert result["total_variation_distance"] == pytest.approx(0.0)
-    different = [trial(arm="noop", verb="eat", status="success", index=i) for i in range(10)]
-    assert analysis.noop_comparison(different, natural)["total_variation_distance"] == \
-        pytest.approx(1.0)
+def test_noop_comparison_is_exploratory_and_makes_no_equivalence_claim():
+    """The NOOP arm is matched by actor and decision index; that is not equivalence."""
+    natural_by_actor = {"mochi-1": [{"proposed_verb": "approach",
+                                     "proposed_status": "success", "tick": 50}
+                                    for _ in range(10)]}
+    noop = [dict(trial(arm="noop", verb="approach", status="success", index=i),
+                 noop_index=i) for i in range(10)]
+    result = analysis.noop_comparison(noop, natural_by_actor)
+    assert result["equivalence_claim"] is None
+    assert result["matched_exploratory"]["exploratory"] is True
+    assert result["matched_exploratory"]["pairs"] == 10
+    assert result["matched_exploratory"]["total_variation_distance"] == pytest.approx(0.0)
+    different = [dict(trial(arm="noop", verb="eat", status="success", index=i),
+                      noop_index=i) for i in range(10)]
+    assert analysis.noop_comparison(different, natural_by_actor)[
+        "matched_exploratory"]["total_variation_distance"] == pytest.approx(1.0)
 
 
 def test_analysis_module_never_references_simulator_truth():
