@@ -52,7 +52,11 @@ def confirmatory_verb_by_distance() -> dict[str, Any]:
         for _actor, stream in payload["streams"].items():
             for record in stream:
                 target = record.get("pt") or ""
-                if target.startswith("red_berry") or target == "green_herb":
+                # Both food families, including their replenished instances:
+                # `_spawn_replenished_entity()` creates `red_berry_<n>` and
+                # `green_herb_<n>`, and both are food. Matching only the bare
+                # `green_herb` id dropped 26 herb decisions across seeds 53, 54, 57, 59.
+                if target.startswith("red_berry") or target.startswith("green_herb"):
                     if record.get("pt_dist") is not None:
                         rows.append((float(record["pt_dist"]), record["pv"], record["st"]))
     table = {}

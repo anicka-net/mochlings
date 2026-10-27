@@ -119,7 +119,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.029437254833309594,
+        "kl_quantized_positive_control": 0.02943725483330959,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -134,8 +134,9 @@
          "first": 0.7652,
          "second": 0.1887
         },
-        "kl_quantized": 0.4610174079393117,
+        "kl_quantized": 0.46101740793931173,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -153,7 +154,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0013449212537321202,
+         "kl_quantized": 0.001344921253732121,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -166,7 +167,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.002141618579999279,
+         "kl_quantized": 0.0021416185799992796,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -361,6 +362,7 @@
         },
         "kl_quantized": 1.0816877295201082,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -378,7 +380,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0006164679635645768,
+         "kl_quantized": 0.0006164679635645765,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -391,7 +393,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.031949196937631166,
+         "kl_quantized": 0.03194919693763115,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -557,7 +559,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.053621630316845706,
+        "kl_quantized_positive_control": 0.0536216303168457,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -572,8 +574,9 @@
          "first": 0.6518,
          "second": 0.3288
         },
-        "kl_quantized": 1.5396942833450173,
+        "kl_quantized": 1.5396942833450176,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -591,7 +594,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.05528597447005945,
+         "kl_quantized": 0.05528597447005946,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -604,7 +607,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.2015356725593984,
+         "kl_quantized": 0.20153567255939836,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -618,7 +621,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 9.167476612395339,
+        "kl_quantized": 9.167476612395337,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -772,8 +775,9 @@
          "first": 0.8921,
          "second": 0.0418
         },
-        "kl_quantized": 1.3707475264590998,
+        "kl_quantized": 1.3707475264591,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "nest"
@@ -985,8 +989,9 @@
          "first": 0.4564,
          "second": 0.4116
         },
-        "kl_quantized": 0.12463618476344437,
+        "kl_quantized": 0.12463618476344436,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_9"
@@ -1004,7 +1009,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0007500445869934903,
+         "kl_quantized": 0.0007500445869934892,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -1031,7 +1036,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.721677733650084,
+        "kl_quantized": 8.721677733650086,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "push",
@@ -1196,7 +1201,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.541015519750974,
+        "kl_quantized_positive_control": 1.5410155197509743,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -1211,8 +1216,9 @@
          "first": 0.4521,
          "second": 0.2946
         },
-        "kl_quantized": 0.011488044679711304,
+        "kl_quantized": 0.01148804467971131,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_9"
@@ -1230,7 +1236,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0036997208110908474,
+         "kl_quantized": 0.0036997208110908456,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -1409,7 +1415,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.06010553015636874,
+        "kl_quantized_positive_control": 0.060105530156368756,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -1426,6 +1432,7 @@
         },
         "kl_quantized": 0.2944426746380627,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -1456,7 +1463,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.11394195572241791,
+         "kl_quantized": 0.1139419557224179,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -1637,8 +1644,9 @@
          "first": 0.6019,
          "second": 0.3711
         },
-        "kl_quantized": 1.8032953177263358,
+        "kl_quantized": 1.8032953177263356,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -1656,7 +1664,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.4206044224840117,
+         "kl_quantized": 0.42060442248401186,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -1669,7 +1677,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.3020240232888638,
+         "kl_quantized": 0.30202402328886374,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -1852,6 +1860,7 @@
         },
         "kl_quantized": 0.06974339165004603,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_12"
@@ -1869,7 +1878,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0704027130937486,
+         "kl_quantized": 0.07040271309374858,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -2048,7 +2057,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.24889024130692447,
+        "kl_quantized_positive_control": 0.24889024130692444,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -2065,6 +2074,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-2"
@@ -2082,7 +2092,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 8.901878411393584e-05,
+         "kl_quantized": 8.901878411393606e-05,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -2095,7 +2105,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 2.164833882212102,
+         "kl_quantized": 2.1648338822121014,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -2265,6 +2275,7 @@
         },
         "kl_quantized": 2.954331697986586,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -2282,7 +2293,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0006684195609588436,
+         "kl_quantized": 0.0006684195609588432,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -2474,7 +2485,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.23656700560925917,
+        "kl_quantized_positive_control": 0.2365670056092592,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -2491,6 +2502,7 @@
         },
         "kl_quantized": 3.8436216983010842,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -2508,7 +2520,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0003730870311846221,
+         "kl_quantized": 0.00037308703118462257,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -2700,7 +2712,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.31337515076755684,
+        "kl_quantized_positive_control": 0.31337515076755673,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -2717,6 +2729,7 @@
         },
         "kl_quantized": 0.11287214263925835,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -2734,7 +2747,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0015097866593767493,
+         "kl_quantized": 0.001509786659376749,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -2747,7 +2760,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.14969197100646803,
+         "kl_quantized": 0.149691971006468,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -2943,6 +2956,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "eat",
          "red_berry_16"
@@ -2960,7 +2974,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0011095742506617157,
+         "kl_quantized": 0.0011095742506617165,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -2973,7 +2987,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.5977940878031575,
+         "kl_quantized": 0.5977940878031576,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -3152,7 +3166,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.07649412741936795,
+        "kl_quantized_positive_control": 0.07649412741936797,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -3167,8 +3181,9 @@
          "first": 0.6113,
          "second": 0.241
         },
-        "kl_quantized": 0.1011694427649702,
+        "kl_quantized": 0.10116944276497021,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -3199,7 +3214,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.610518903831677,
+         "kl_quantized": 0.6105189038316767,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -3364,7 +3379,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.08871369166671325,
+        "kl_quantized_positive_control": 0.08871369166671327,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -3379,8 +3394,9 @@
          "first": 0.3785,
          "second": 0.341
         },
-        "kl_quantized": 0.11009732702697028,
+        "kl_quantized": 0.11009732702697027,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -3398,7 +3414,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00015422052568042155,
+         "kl_quantized": 0.00015422052568042112,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -3411,7 +3427,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 2.209649619761336,
+         "kl_quantized": 2.2096496197613353,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -3425,7 +3441,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.923492121610356,
+        "kl_quantized": 5.923492121610357,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -3564,7 +3580,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.03317690859398183,
+        "kl_quantized_positive_control": 0.03317690859398182,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -3581,6 +3597,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -3598,7 +3615,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0008485778850410653,
+         "kl_quantized": 0.0008485778850410646,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -3790,7 +3807,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.1279299144206832,
+        "kl_quantized_positive_control": 0.12792991442068316,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -3807,6 +3824,7 @@
         },
         "kl_quantized": 1.0435796709023841,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -3824,7 +3842,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.01948115690020534,
+         "kl_quantized": 0.01948115690020533,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -3837,7 +3855,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.146759355836821,
+         "kl_quantized": 0.14675935583682104,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -4003,7 +4021,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.22334814038673662,
+        "kl_quantized_positive_control": 0.2233481403867366,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -4020,6 +4038,7 @@
         },
         "kl_quantized": 4.024911887598273,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -4037,7 +4056,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.000414790025134192,
+         "kl_quantized": 0.00041479002513419155,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -4229,7 +4248,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.0042403515255309675,
+        "kl_quantized_positive_control": 0.004240351525530967,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -4246,6 +4265,7 @@
         },
         "kl_quantized": 0.7195710422574468,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_20"
@@ -4276,7 +4296,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.008692203685289467,
+         "kl_quantized": 0.008692203685289463,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -4448,6 +4468,7 @@
         },
         "kl_quantized": 0.058569454724637204,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "look",
          "nest"
@@ -4672,6 +4693,7 @@
         },
         "kl_quantized": 1.375614483229783,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "eat",
          "red_berry_5"
@@ -4689,7 +4711,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00017855100725796711,
+         "kl_quantized": 0.0001785510072579675,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -4702,7 +4724,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.02413045899943351,
+         "kl_quantized": 0.024130458999433523,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "eat",
@@ -4868,7 +4890,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.1385175204569992,
+        "kl_quantized_positive_control": 0.13851752045699917,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -4883,8 +4905,9 @@
          "first": 0.517,
          "second": 0.3991
         },
-        "kl_quantized": 1.3038804892589435,
+        "kl_quantized": 1.3038804892589437,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -4902,7 +4925,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.001629768622709117,
+         "kl_quantized": 0.001629768622709118,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -4915,7 +4938,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.1971966058815477,
+         "kl_quantized": 0.19719660588154772,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -4929,7 +4952,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.916184346316072,
+        "kl_quantized": 8.916184346316074,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -5068,7 +5091,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.09320169252508059,
+        "kl_quantized_positive_control": 0.09320169252508058,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -5085,6 +5108,7 @@
         },
         "kl_quantized": 0.023399971966361885,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -5129,7 +5153,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.28800038848399,
+        "kl_quantized": 8.288000388483988,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -5296,8 +5320,9 @@
          "first": 0.4636,
          "second": 0.347
         },
-        "kl_quantized": 0.20990696723481278,
+        "kl_quantized": 0.2099069672348128,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "look",
          "mochi-1"
@@ -5315,7 +5340,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00091650096919022,
+         "kl_quantized": 0.000916500969190221,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -5328,7 +5353,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.631336279828799,
+         "kl_quantized": 4.6313362798288,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -5507,7 +5532,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.822221087875572,
+        "kl_quantized_positive_control": 1.8222210878755718,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -5524,6 +5549,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_10"
@@ -5541,7 +5567,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.004251338091110571,
+         "kl_quantized": 0.004251338091110566,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -5554,7 +5580,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.280024705129979,
+         "kl_quantized": 4.2800247051299785,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -5720,7 +5746,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.473718478165324,
+        "kl_quantized_positive_control": 1.4737184781653243,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -5735,8 +5761,9 @@
          "first": 0.6693,
          "second": 0.2467
         },
-        "kl_quantized": 0.3312219353745132,
+        "kl_quantized": 0.3312219353745133,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "look",
          "mochi-1"
@@ -5754,7 +5781,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0003841048399653926,
+         "kl_quantized": 0.00038410483996539294,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -5781,7 +5808,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.996619066406989,
+        "kl_quantized": 7.99661906640699,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -5933,7 +5960,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.4521969582627701,
+        "kl_quantized_positive_control": 0.45219695826277007,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -5950,6 +5977,7 @@
         },
         "kl_quantized": 1.6563667840323488,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "look",
          "mochi-3"
@@ -6163,6 +6191,7 @@
         },
         "kl_quantized": 1.8239660098880108,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -6180,7 +6209,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00015271480241768208,
+         "kl_quantized": 0.0001527148024176822,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -6193,7 +6222,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.358248958077729,
+         "kl_quantized": 4.35824895807773,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -6207,7 +6236,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.541202702108336,
+        "kl_quantized": 6.541202702108337,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -6359,7 +6388,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.11595996378316634,
+        "kl_quantized_positive_control": 0.11595996378316635,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -6374,8 +6403,9 @@
          "first": 0.4627,
          "second": 0.2737
         },
-        "kl_quantized": 1.5421627196765355,
+        "kl_quantized": 1.5421627196765353,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -6393,7 +6423,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.007631291614023103,
+         "kl_quantized": 0.007631291614023102,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -6574,8 +6604,9 @@
          "first": 0.602,
          "second": 0.3285
         },
-        "kl_quantized": 0.08569961268235737,
+        "kl_quantized": 0.08569961268235736,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -6593,7 +6624,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00011119545141530533,
+         "kl_quantized": 0.00011119545141530521,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -6620,7 +6651,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.060720541831778,
+        "kl_quantized": 5.0607205418317776,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -6785,7 +6816,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3565054118886774,
+        "kl_quantized_positive_control": 0.35650541188867746,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -6802,6 +6833,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_16"
@@ -6819,7 +6851,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.005306121341153009,
+         "kl_quantized": 0.005306121341153013,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -7011,7 +7043,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.18518463850795036,
+        "kl_quantized_positive_control": 0.1851846385079504,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -7028,6 +7060,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -7045,7 +7078,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.04505247416253576,
+         "kl_quantized": 0.045052474162535744,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -7072,7 +7105,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.030282815878278,
+        "kl_quantized": 6.030282815878279,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -7252,8 +7285,9 @@
          "first": 0.3263,
          "second": 0.2403
         },
-        "kl_quantized": 0.274053885025075,
+        "kl_quantized": 0.27405388502507505,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -7298,7 +7332,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.734349176499407,
+        "kl_quantized": 6.734349176499408,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -7463,7 +7497,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3514844452011334,
+        "kl_quantized_positive_control": 0.3514844452011335,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -7480,6 +7514,7 @@
         },
         "kl_quantized": 0.2565132029046233,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -7497,7 +7532,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.2045562081845165,
+         "kl_quantized": 0.20455620818451653,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -7510,7 +7545,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 3.063453723927467,
+         "kl_quantized": 3.0634537239274673,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -7524,7 +7559,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.078569715617831,
+        "kl_quantized": 7.0785697156178315,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -7691,8 +7726,9 @@
          "first": 0.4368,
          "second": 0.3742
         },
-        "kl_quantized": 1.6402051516074445,
+        "kl_quantized": 1.6402051516074447,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -7710,7 +7746,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.25504439070566387,
+         "kl_quantized": 0.2550443907056639,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -7723,7 +7759,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 5.210472555956103,
+         "kl_quantized": 5.210472555956104,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -7876,7 +7912,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.019761890879610767,
+        "kl_quantized_positive_control": 0.01976189087961077,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -7891,8 +7927,9 @@
          "first": 0.7068,
          "second": 0.2595
         },
-        "kl_quantized": 0.17084477042832383,
+        "kl_quantized": 0.17084477042832386,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -7910,7 +7947,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00013466496253667758,
+         "kl_quantized": 0.0001346649625366778,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -7923,7 +7960,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 2.2191781873898515,
+         "kl_quantized": 2.219178187389852,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -8119,6 +8156,7 @@
         },
         "kl_quantized": 1.595270607143663,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "look",
          "red_berry_18"
@@ -8149,7 +8187,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 5.98672992906972,
+         "kl_quantized": 5.986729929069721,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -8315,7 +8353,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.08185222832582587,
+        "kl_quantized_positive_control": 0.08185222832582585,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -8332,6 +8370,7 @@
         },
         "kl_quantized": 0.7311063182378804,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -8349,7 +8388,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0019168086224794374,
+         "kl_quantized": 0.0019168086224794353,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -8362,7 +8401,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.56380968890618,
+         "kl_quantized": 4.563809688906179,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -8376,7 +8415,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.958396044586251,
+        "kl_quantized": 6.95839604458625,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -8541,7 +8580,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.175425548474548,
+        "kl_quantized_positive_control": 0.17542554847454803,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -8556,8 +8595,9 @@
          "first": 0.4707,
          "second": 0.3634
         },
-        "kl_quantized": 0.09361851873248994,
+        "kl_quantized": 0.09361851873248993,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -8575,7 +8615,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.008288333853488277,
+         "kl_quantized": 0.008288333853488282,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -8602,7 +8642,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 4.897167733137167,
+        "kl_quantized": 4.8971677331371675,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -8758,8 +8798,9 @@
          "first": 0.8303,
          "second": 0.1382
         },
-        "kl_quantized": 0.988103504951175,
+        "kl_quantized": 0.9881035049511752,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "mochi-1"
@@ -8777,7 +8818,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.003974234589505507,
+         "kl_quantized": 0.003974234589505509,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -8804,7 +8845,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 1.1503575221062916,
+        "kl_quantized": 1.1503575221062918,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -8967,7 +9008,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.1470941378175548,
+        "kl_quantized_positive_control": 1.147094137817555,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -8982,8 +9023,9 @@
          "first": 0.3723,
          "second": 0.2337
         },
-        "kl_quantized": 1.4823888163046022,
+        "kl_quantized": 1.482388816304602,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "mochi-2"
@@ -9014,7 +9056,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.01722782351838341,
+         "kl_quantized": 0.017227823518383412,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -9180,7 +9222,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.8922800688404593,
+        "kl_quantized_positive_control": 0.8922800688404592,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -9197,6 +9239,7 @@
         },
         "kl_quantized": 7.146097461202847,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -9241,7 +9284,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.429767269041392,
+        "kl_quantized": 6.429767269041393,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -9380,7 +9423,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.24447867955585964,
+        "kl_quantized_positive_control": 0.24447867955585967,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -9397,6 +9440,7 @@
         },
         "kl_quantized": 1.0448170556358947,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -9414,7 +9458,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 4.193247180402096,
+         "kl_quantized": 4.193247180402095,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -9427,7 +9471,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.02209660721521137,
+         "kl_quantized": 0.022096607215211367,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -9593,7 +9637,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.07380739598032551,
+        "kl_quantized_positive_control": 0.07380739598032553,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -9610,6 +9654,7 @@
         },
         "kl_quantized": 0.5613223611658619,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -9640,7 +9685,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.010658707134453754,
+         "kl_quantized": 0.010658707134453757,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -9654,7 +9699,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 1.017345359654085,
+        "kl_quantized": 1.0173453596540847,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "wait",
@@ -9836,6 +9881,7 @@
         },
         "kl_quantized": 1.0992327290718829,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "red_berry_10"
@@ -9853,7 +9899,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0599278300910598,
+         "kl_quantized": 0.059927830091059814,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -9866,7 +9912,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.039491351802475816,
+         "kl_quantized": 0.03949135180247582,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "retreat",
@@ -9880,7 +9926,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.301228855967768,
+        "kl_quantized": 8.30122885596777,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "push",
@@ -10032,7 +10078,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.1950939765822035,
+        "kl_quantized_positive_control": 1.1950939765822033,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -10047,8 +10093,9 @@
          "first": 0.8717,
          "second": 0.0599
         },
-        "kl_quantized": 3.6562912784564565,
+        "kl_quantized": 3.656291278456457,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "blue_star"
@@ -10066,7 +10113,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.048122894148976574,
+         "kl_quantized": 0.04812289414897658,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -10262,6 +10309,7 @@
         },
         "kl_quantized": 0.6357563146590856,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_11"
@@ -10292,7 +10340,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.03151678837650397,
+         "kl_quantized": 0.031516788376503964,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -10475,6 +10523,7 @@
         },
         "kl_quantized": 4.914708354813841,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -10519,7 +10568,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.959458567073957,
+        "kl_quantized": 7.959458567073956,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -10671,7 +10720,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.657135511675266,
+        "kl_quantized_positive_control": 0.6571355116752661,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -10688,6 +10737,7 @@
         },
         "kl_quantized": 3.44235660519496,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -10718,7 +10768,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.000729268652486674,
+         "kl_quantized": 0.0007292686524866733,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -10886,8 +10936,9 @@
          "first": 0.4819,
          "second": 0.471
         },
-        "kl_quantized": 2.2322149427439184,
+        "kl_quantized": 2.232214942743919,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -10905,7 +10956,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 3.5364167064024756,
+         "kl_quantized": 3.536416706402476,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -10918,7 +10969,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0002558740789574505,
+         "kl_quantized": 0.00025587407895744964,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -11097,7 +11148,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.9592252026900808,
+        "kl_quantized_positive_control": 0.9592252026900809,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -11114,6 +11165,7 @@
         },
         "kl_quantized": 5.576157221741472,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -11131,7 +11183,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 2.128677766880781,
+         "kl_quantized": 2.1286777668807813,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "look",
@@ -11144,7 +11196,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.00041165425225834704,
+         "kl_quantized": 0.0004116542522583494,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -11339,6 +11391,7 @@
         },
         "kl_quantized": 2.2025654311002163,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -11356,7 +11409,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 1.512670568447723,
+         "kl_quantized": 1.5126705684477233,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "look",
@@ -11383,7 +11436,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.948539205024231,
+        "kl_quantized": 5.94853920502423,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "push",
@@ -11565,6 +11618,7 @@
         },
         "kl_quantized": 0.8977812722097762,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -11595,7 +11649,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0003161114418003012,
+         "kl_quantized": 0.0003161114418003014,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -11773,7 +11827,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.7732254617715297,
+        "kl_quantized_positive_control": 0.7732254617715298,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -11788,8 +11842,9 @@
          "first": 0.6187,
          "second": 0.3216
         },
-        "kl_quantized": 4.202254874694664,
+        "kl_quantized": 4.202254874694663,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -11807,7 +11862,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 1.0018648153012513,
+         "kl_quantized": 1.001864815301251,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "look",
@@ -11820,7 +11875,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0010702759168120662,
+         "kl_quantized": 0.001070275916812068,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -11834,7 +11889,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.883602847665233,
+        "kl_quantized": 5.883602847665234,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -12003,6 +12058,7 @@
         },
         "kl_quantized": 7.020138488500627,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -12201,8 +12257,9 @@
          "first": 0.6894,
          "second": 0.259
         },
-        "kl_quantized": 2.1423098517971515,
+        "kl_quantized": 2.142309851797151,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -12220,7 +12277,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.09169389712040915,
+         "kl_quantized": 0.09169389712040914,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -12233,7 +12290,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.00011882254248826805,
+         "kl_quantized": 0.00011882254248826843,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -12427,8 +12484,9 @@
          "first": 0.6657,
          "second": 0.2535
         },
-        "kl_quantized": 4.803866585838987,
+        "kl_quantized": 4.803866585838986,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -12459,7 +12517,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0009474205750922365,
+         "kl_quantized": 0.0009474205750922385,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -12625,7 +12683,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.25019402772386823,
+        "kl_quantized_positive_control": 0.2501940277238683,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -12640,8 +12698,9 @@
          "first": 0.8028,
          "second": 0.1334
         },
-        "kl_quantized": 0.35281135216595905,
+        "kl_quantized": 0.3528113521659591,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -12672,7 +12731,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0010514546441493765,
+         "kl_quantized": 0.0010514546441493752,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -12686,7 +12745,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.350687053650416,
+        "kl_quantized": 6.350687053650417,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "push",
@@ -12867,6 +12926,7 @@
         },
         "kl_quantized": 1.9632688601540744,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "push",
          "mochi-2"
@@ -12884,7 +12944,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.9824815056996474,
+         "kl_quantized": 0.9824815056996473,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -12897,7 +12957,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 6.538077846066385e-05,
+         "kl_quantized": 6.538077846066407e-05,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "retreat",
@@ -12968,7 +13028,7 @@
     "cue_swap_frames": 60,
     "cue_swap_kl_quantized_mean": 1.48673,
     "cue_swap_mass_followed_cue": 31,
-    "cue_swap_raw_argmax_changed": 54,
+    "cue_swap_raw_argmax_changed": 31,
     "cue_swap_selected_changed": 29,
     "deterministic_all": true,
     "drive_raw_argmax_changed": {
@@ -13271,6 +13331,7 @@
         },
         "kl_quantized": 0.005496308101406639,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "eat",
          "nest"
@@ -13478,7 +13539,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.02323151848781597,
+        "kl_quantized_positive_control": 0.023231518487815985,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -13495,6 +13556,7 @@
         },
         "kl_quantized": 0.5319160639455829,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "look",
          "mochi-2"
@@ -13512,7 +13574,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00018445161400953064,
+         "kl_quantized": 0.00018445161400953113,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -13525,7 +13587,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 8.936221037486165,
+         "kl_quantized": 8.936221037486163,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "eat",
@@ -13539,7 +13601,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 0.41847320766076124,
+        "kl_quantized": 0.4184732076607612,
         "raw_pointer_argmax_changed": false,
         "selected_after": [
          "look",
@@ -13690,7 +13752,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.1965500290695057,
+        "kl_quantized_positive_control": 0.19655002906950572,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -13707,6 +13769,7 @@
         },
         "kl_quantized": 0.40337339712959686,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-2"
@@ -13737,7 +13800,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 2.702856976947796,
+         "kl_quantized": 2.7028569769477957,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -13890,7 +13953,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.06228646206807613,
+        "kl_quantized_positive_control": 0.06228646206807615,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -13907,6 +13970,7 @@
         },
         "kl_quantized": 1.36418503822956,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -13924,7 +13988,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00022591004060979218,
+         "kl_quantized": 0.00022591004060979174,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -13951,7 +14015,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.367325812156604,
+        "kl_quantized": 5.367325812156605,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -14103,7 +14167,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.2660768518939698,
+        "kl_quantized_positive_control": 1.2660768518939696,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -14118,8 +14182,9 @@
          "first": 0.873,
          "second": 0.0706
         },
-        "kl_quantized": 4.062662519697852,
+        "kl_quantized": 4.062662519697851,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -14137,7 +14202,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 2.3835349935577305e-05,
+         "kl_quantized": 2.3835349935577603e-05,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -14150,7 +14215,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.15866512445799083,
+         "kl_quantized": 0.15866512445799086,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -14346,6 +14411,7 @@
         },
         "kl_quantized": 0.887762985232509,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_10"
@@ -14555,7 +14621,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.00021314354917227076,
+        "kl_quantized_positive_control": 0.00021314354917227078,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -14570,8 +14636,9 @@
          "first": 0.9983,
          "second": 0.0008
         },
-        "kl_quantized": 0.9352216595470301,
+        "kl_quantized": 0.93522165954703,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_10"
@@ -14783,8 +14850,9 @@
          "first": 0.6844,
          "second": 0.2441
         },
-        "kl_quantized": 0.1263468754893236,
+        "kl_quantized": 0.12634687548932363,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-2"
@@ -14802,7 +14870,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.004460735168968718,
+         "kl_quantized": 0.004460735168968721,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -14815,7 +14883,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 1.855188737207456,
+         "kl_quantized": 1.8551887372074558,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -14981,7 +15049,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.0014665498905012397,
+        "kl_quantized_positive_control": 0.0014665498905012393,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -14996,8 +15064,9 @@
          "first": 0.992,
          "second": 0.004
         },
-        "kl_quantized": 2.1081232746467418,
+        "kl_quantized": 2.1081232746467413,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_11"
@@ -15042,7 +15111,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 0.007814008760951504,
+        "kl_quantized": 0.007814008760951502,
         "raw_pointer_argmax_changed": false,
         "selected_after": [
          "approach",
@@ -15194,7 +15263,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.052730117112948005,
+        "kl_quantized_positive_control": 0.05273011711294801,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -15209,8 +15278,9 @@
          "first": 0.8758,
          "second": 0.0824
         },
-        "kl_quantized": 1.1893548938699208,
+        "kl_quantized": 1.189354893869921,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-2"
@@ -15411,6 +15481,7 @@
         },
         "kl_quantized": 0.3180287656058689,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -15428,7 +15499,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 4.8969963337967826e-05,
+         "kl_quantized": 4.8969963337968476e-05,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -15455,7 +15526,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 4.5491480526474675,
+        "kl_quantized": 4.549148052647467,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -15607,7 +15678,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3791300127652276,
+        "kl_quantized_positive_control": 0.3791300127652277,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -15624,6 +15695,7 @@
         },
         "kl_quantized": 0.5103210725502995,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -15668,7 +15740,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.90520495311616,
+        "kl_quantized": 6.905204953116161,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -15850,6 +15922,7 @@
         },
         "kl_quantized": 1.6145581213806117,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_16"
@@ -15880,7 +15953,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.015462568118377396,
+         "kl_quantized": 0.015462568118377392,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -16076,6 +16149,7 @@
         },
         "kl_quantized": 1.8401856670461239,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_16"
@@ -16272,7 +16346,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.041271365763136364,
+        "kl_quantized_positive_control": 0.04127136576313636,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -16289,6 +16363,7 @@
         },
         "kl_quantized": 1.5492620184120605,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-2"
@@ -16319,7 +16394,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.3977835662420059,
+         "kl_quantized": 0.39778356624200595,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -16502,6 +16577,7 @@
         },
         "kl_quantized": 1.2759015140593892,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-2"
@@ -16698,7 +16774,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.09543111448595391,
+        "kl_quantized_positive_control": 0.09543111448595393,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -16715,6 +16791,7 @@
         },
         "kl_quantized": 2.835936650020521,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "look",
          "mochi-3"
@@ -16732,7 +16809,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0002964968277081037,
+         "kl_quantized": 0.00029649682770810305,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -16911,7 +16988,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.16183128278198197,
+        "kl_quantized_positive_control": 0.161831282781982,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -16926,8 +17003,9 @@
          "first": 0.4707,
          "second": 0.2947
         },
-        "kl_quantized": 0.8844815625972784,
+        "kl_quantized": 0.8844815625972782,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -16945,7 +17023,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.002293520127558131,
+         "kl_quantized": 0.002293520127558129,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -17124,7 +17202,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.07413262585117328,
+        "kl_quantized_positive_control": 0.0741326258511733,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -17141,6 +17219,7 @@
         },
         "kl_quantized": 0.6316232102241136,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-2"
@@ -17185,7 +17264,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 2.7573776659717355,
+        "kl_quantized": 2.757377665971736,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -17324,7 +17403,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.10488056891012851,
+        "kl_quantized_positive_control": 0.10488056891012847,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -17339,8 +17418,9 @@
          "first": 0.5763,
          "second": 0.3582
         },
-        "kl_quantized": 0.38046701747187694,
+        "kl_quantized": 0.380467017471877,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -17358,7 +17438,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0003877041549640928,
+         "kl_quantized": 0.00038770415496409147,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -17543,6 +17623,7 @@
         },
         "kl_quantized": 0.06251146552899946,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": false,
         "selected_after": [
          "look",
          "nest"
@@ -17573,7 +17654,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.011279358409849814,
+         "kl_quantized": 0.011279358409849812,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "wait",
@@ -17750,7 +17831,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.20593912333499428,
+        "kl_quantized_positive_control": 0.20593912333499434,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -17767,6 +17848,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -17784,7 +17866,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.006151019053933512,
+         "kl_quantized": 0.006151019053933514,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -17797,7 +17879,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 1.288329857513208,
+         "kl_quantized": 1.2883298575132078,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -17811,7 +17893,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.880917897727647,
+        "kl_quantized": 7.880917897727646,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -17963,7 +18045,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.40189869436022085,
+        "kl_quantized_positive_control": 0.4018986943602207,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -17980,6 +18062,7 @@
         },
         "kl_quantized": 2.8113111151126358,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -18163,7 +18246,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.017758449365269727,
+        "kl_quantized_positive_control": 0.01775844936526972,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -18180,6 +18263,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -18389,7 +18473,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.597993286376087,
+        "kl_quantized_positive_control": 1.5979932863760873,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -18404,8 +18488,9 @@
          "first": 0.6993,
          "second": 0.1914
         },
-        "kl_quantized": 0.6462477956432904,
+        "kl_quantized": 0.6462477956432905,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_9"
@@ -18423,7 +18508,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0001537047887520209,
+         "kl_quantized": 0.0001537047887520207,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -18436,7 +18521,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.846522631682411,
+         "kl_quantized": 4.84652263168241,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -18450,7 +18535,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.4629758459837054,
+        "kl_quantized": 6.462975845983706,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -18615,7 +18700,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.000907099763279044,
+        "kl_quantized_positive_control": 0.0009070997632790439,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -18632,6 +18717,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "look",
          "red_berry_10"
@@ -18649,7 +18735,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0002835729631940724,
+         "kl_quantized": 0.00028357296319407246,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -18676,7 +18762,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 0.001391647861332853,
+        "kl_quantized": 0.0013916478613328527,
         "raw_pointer_argmax_changed": false,
         "selected_after": [
          "approach",
@@ -18841,7 +18927,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.10458711834362869,
+        "kl_quantized_positive_control": 0.10458711834362867,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -18858,6 +18944,7 @@
         },
         "kl_quantized": 1.323678113985378,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_9"
@@ -18875,7 +18962,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.11009811874511398,
+         "kl_quantized": 0.11009811874511395,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -19054,7 +19141,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.21935955511982308,
+        "kl_quantized_positive_control": 0.21935955511982302,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -19071,6 +19158,7 @@
         },
         "kl_quantized": 0.7135470929214143,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -19088,7 +19176,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.3196487195590117,
+         "kl_quantized": 0.31964871955901175,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -19101,7 +19189,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 1.1212412633706195,
+         "kl_quantized": 1.1212412633706197,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -19267,7 +19355,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.0057302702346977135,
+        "kl_quantized_positive_control": 0.005730270234697713,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -19282,8 +19370,9 @@
          "first": 0.9987,
          "second": 0.0009
         },
-        "kl_quantized": 3.9234743986187346,
+        "kl_quantized": 3.923474398618734,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_11"
@@ -19314,7 +19403,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 2.2627909329460802,
+         "kl_quantized": 2.26279093294608,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -19328,7 +19417,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 0.00038476022275954144,
+        "kl_quantized": 0.00038476022275954133,
         "raw_pointer_argmax_changed": false,
         "selected_after": [
          "approach",
@@ -19497,6 +19586,7 @@
         },
         "kl_quantized": 0.4049835168427744,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_12"
@@ -19514,7 +19604,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.05001436050614452,
+         "kl_quantized": 0.050014360506144516,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -19541,7 +19631,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.885057940378701,
+        "kl_quantized": 6.8850579403787,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -19680,7 +19770,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.46879442322369247,
+        "kl_quantized_positive_control": 0.4687944232236924,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -19697,6 +19787,7 @@
         },
         "kl_quantized": 4.870015345416657,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "nest"
@@ -19714,7 +19805,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 2.5834644753727374e-05,
+         "kl_quantized": 2.5834644753727483e-05,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -19727,7 +19818,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 3.1767051824220616,
+         "kl_quantized": 3.176705182422061,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -19921,8 +20012,9 @@
          "first": 0.6109,
          "second": 0.2619
         },
-        "kl_quantized": 0.4823223491028619,
+        "kl_quantized": 0.48232234910286187,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -19940,7 +20032,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.010735289568602632,
+         "kl_quantized": 0.010735289568602636,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -20145,7 +20237,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.7993840621340798,
+        "kl_quantized_positive_control": 0.7993840621340799,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -20160,8 +20252,9 @@
          "first": 0.6406,
          "second": 0.1981
         },
-        "kl_quantized": 0.6637730232526332,
+        "kl_quantized": 0.6637730232526331,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -20179,7 +20272,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.008306227779348262,
+         "kl_quantized": 0.008306227779348264,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -20206,7 +20299,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.796720076325391,
+        "kl_quantized": 7.796720076325392,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -20384,7 +20477,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.21470818393751995,
+        "kl_quantized_positive_control": 0.21470818393751998,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -20399,8 +20492,9 @@
          "first": 0.6907,
          "second": 0.2452
         },
-        "kl_quantized": 1.966539606365483,
+        "kl_quantized": 1.9665396063654834,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -20418,7 +20512,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.03201155085251612,
+         "kl_quantized": 0.03201155085251611,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -20431,7 +20525,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.635906757523109,
+         "kl_quantized": 4.6359067575231085,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -20610,7 +20704,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.13745156459364918,
+        "kl_quantized_positive_control": 0.1374515645936492,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -20625,8 +20719,9 @@
          "first": 0.6589,
          "second": 0.2792
         },
-        "kl_quantized": 1.4646708715761734,
+        "kl_quantized": 1.4646708715761732,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_15"
@@ -20644,7 +20739,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.034616803481767024,
+         "kl_quantized": 0.03461680348176702,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -20671,7 +20766,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.906467598809662,
+        "kl_quantized": 5.906467598809663,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -20823,7 +20918,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.559891269176465,
+        "kl_quantized_positive_control": 0.5598912691764649,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -20838,8 +20933,9 @@
          "first": 0.7618,
          "second": 0.0892
         },
-        "kl_quantized": 4.077889418408459,
+        "kl_quantized": 4.07788941840846,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "red_berry_17"
@@ -20857,7 +20953,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.03846753682573252,
+         "kl_quantized": 0.038467536825732535,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -20870,7 +20966,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 3.0099595048796823,
+         "kl_quantized": 3.009959504879683,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "eat",
@@ -20884,7 +20980,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 1.162263082348543,
+        "kl_quantized": 1.1622630823485427,
         "raw_pointer_argmax_changed": false,
         "selected_after": [
          "look",
@@ -21066,6 +21162,7 @@
         },
         "kl_quantized": 1.1363623965300407,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_18"
@@ -21083,7 +21180,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0010745267535604477,
+         "kl_quantized": 0.001074526753560448,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -21096,7 +21193,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 2.7488580035847012,
+         "kl_quantized": 2.7488580035847017,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -21110,7 +21207,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.701943100610083,
+        "kl_quantized": 5.701943100610085,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -21275,7 +21372,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.03152603922210663,
+        "kl_quantized_positive_control": 0.031526039222106624,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -21290,8 +21387,9 @@
          "first": 0.5864,
          "second": 0.226
         },
-        "kl_quantized": 0.7464200209046424,
+        "kl_quantized": 0.7464200209046425,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_18"
@@ -21309,7 +21407,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.02247241273537553,
+         "kl_quantized": 0.02247241273537552,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -21322,7 +21420,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 3.2835605996275983,
+         "kl_quantized": 3.2835605996275987,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -21503,8 +21601,9 @@
          "first": 0.9437,
          "second": 0.0343
         },
-        "kl_quantized": 0.9623082408535625,
+        "kl_quantized": 0.9623082408535626,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_18"
@@ -21522,7 +21621,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0038765733151473487,
+         "kl_quantized": 0.0038765733151473495,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -21535,7 +21634,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.13703368005428598,
+         "kl_quantized": 0.137033680054286,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -21716,8 +21815,9 @@
          "first": 0.5533,
          "second": 0.2767
         },
-        "kl_quantized": 5.666457192599775,
+        "kl_quantized": 5.666457192599774,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -21748,7 +21848,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.035456658615744,
+         "kl_quantized": 4.035456658615743,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -21762,7 +21862,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 3.837958153894079,
+        "kl_quantized": 3.8379581538940792,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -21918,8 +22018,9 @@
          "first": 0.6525,
          "second": 0.2833
         },
-        "kl_quantized": 0.011341176387983704,
+        "kl_quantized": 0.011341176387983706,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": false,
         "selected_after": [
          "eat",
          "nest"
@@ -21937,7 +22038,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.046508631337950274,
+         "kl_quantized": 0.04650863133795027,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -21950,7 +22051,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.028407939654595753,
+         "kl_quantized": 0.028407939654595763,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -21964,7 +22065,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 2.5648616390560974,
+        "kl_quantized": 2.564861639056097,
         "raw_pointer_argmax_changed": false,
         "selected_after": [
          "eat",
@@ -22156,6 +22257,7 @@
         },
         "kl_quantized": 2.8038527001515576,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -22173,7 +22275,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 2.137466917785928,
+         "kl_quantized": 2.1374669177859276,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -22186,7 +22288,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.09040213078609033,
+         "kl_quantized": 0.09040213078609032,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -22200,7 +22302,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.492347449117382,
+        "kl_quantized": 8.492347449117384,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -22363,7 +22465,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.46706432189933134,
+        "kl_quantized_positive_control": 0.4670643218993315,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -22380,6 +22482,7 @@
         },
         "kl_quantized": 1.1796258329339235,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -22410,7 +22513,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.01811645220851847,
+         "kl_quantized": 0.018116452208518496,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -22424,7 +22527,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.655056024184976,
+        "kl_quantized": 8.655056024184978,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -22574,7 +22677,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.717522165705913,
+        "kl_quantized_positive_control": 0.7175221657059129,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -22589,8 +22692,9 @@
          "first": 0.5458,
          "second": 0.4319
         },
-        "kl_quantized": 3.6760469625752816,
+        "kl_quantized": 3.676046962575282,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -22621,7 +22725,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.004885666977146916,
+         "kl_quantized": 0.004885666977146918,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -22635,7 +22739,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 4.393200234978887,
+        "kl_quantized": 4.393200234978886,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -22813,8 +22917,9 @@
          "first": 0.4726,
          "second": 0.4582
         },
-        "kl_quantized": 3.8523648672432573,
+        "kl_quantized": 3.852364867243258,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -22832,7 +22937,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 6.405185637018459,
+         "kl_quantized": 6.405185637018458,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -22845,7 +22950,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.015167565987271175,
+         "kl_quantized": 0.015167565987271163,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -22859,7 +22964,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.775022711641988,
+        "kl_quantized": 8.77502271164199,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -23050,8 +23155,9 @@
          "first": 0.4874,
          "second": 0.3928
         },
-        "kl_quantized": 3.058190366674833,
+        "kl_quantized": 3.0581903666748325,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -23069,7 +23175,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.02626691562044836,
+         "kl_quantized": 0.026266915620448354,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -23082,7 +23188,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.02348948511923693,
+         "kl_quantized": 0.023489485119236916,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -23096,7 +23202,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.755229919821337,
+        "kl_quantized": 8.755229919821335,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -23272,7 +23378,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.805291059648045,
+        "kl_quantized_positive_control": 0.8052910596480449,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -23287,8 +23393,9 @@
          "first": 0.4177,
          "second": 0.2754
         },
-        "kl_quantized": 1.070010306437702,
+        "kl_quantized": 1.0700103064377018,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -23513,6 +23620,7 @@
         },
         "kl_quantized": 2.588734347203733,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "push",
          "mochi-2"
@@ -23530,7 +23638,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.7236482581772845,
+         "kl_quantized": 0.7236482581772846,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "look",
@@ -23722,7 +23830,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.2076638860728455,
+        "kl_quantized_positive_control": 0.20766388607284547,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -23739,6 +23847,7 @@
         },
         "kl_quantized": 0.9887356476101717,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -23756,7 +23865,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.5650379673124855,
+         "kl_quantized": 0.5650379673124853,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -23769,7 +23878,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.025648786363172263,
+         "kl_quantized": 0.02564878636317226,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -23948,7 +24057,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3195954269719459,
+        "kl_quantized_positive_control": 0.31959542697194593,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -23965,6 +24074,7 @@
         },
         "kl_quantized": 3.4268899735877802,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -23982,7 +24092,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.30363137710016863,
+         "kl_quantized": 0.3036313771001686,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -23995,7 +24105,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.006653639367780816,
+         "kl_quantized": 0.006653639367780817,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -24009,7 +24119,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.1715838481391865,
+        "kl_quantized": 7.171583848139186,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -24161,7 +24271,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.0487552934445093,
+        "kl_quantized_positive_control": 0.04875529344450931,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -24176,8 +24286,9 @@
          "first": 0.9071,
          "second": 0.0719
         },
-        "kl_quantized": 0.5124913192270779,
+        "kl_quantized": 0.512491319227078,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -24195,7 +24306,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.030410073962162127,
+         "kl_quantized": 0.030410073962162124,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -24208,7 +24319,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.000436891245772425,
+         "kl_quantized": 0.00043689124577242445,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -24404,6 +24515,7 @@
         },
         "kl_quantized": 7.012572221685313,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "push",
          "green_herb"
@@ -24434,7 +24546,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.00010113928715473969,
+         "kl_quantized": 0.00010113928715473975,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "push",
@@ -24626,7 +24738,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.5664474268641513,
+        "kl_quantized_positive_control": 0.5664474268641512,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -24641,8 +24753,9 @@
          "first": 0.7234,
          "second": 0.1334
         },
-        "kl_quantized": 0.12337222022598947,
+        "kl_quantized": 0.12337222022598948,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": false,
         "selected_after": [
          "push",
          "green_herb"
@@ -24673,7 +24786,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.00016357967197029436,
+         "kl_quantized": 0.00016357967197029415,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "push",
@@ -24882,6 +24995,7 @@
         },
         "kl_quantized": 0.1405355778144753,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": false,
         "selected_after": [
          "push",
          "green_herb"
@@ -24912,7 +25026,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0011989587581526914,
+         "kl_quantized": 0.00119895875815269,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "push",
@@ -24926,7 +25040,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.830991340459061,
+        "kl_quantized": 7.83099134045906,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -25091,7 +25205,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.48291411563901754,
+        "kl_quantized_positive_control": 0.4829141156390176,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -25108,6 +25222,7 @@
         },
         "kl_quantized": 3.493062281060876,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -25138,7 +25253,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.0005671072436278912,
+         "kl_quantized": 0.0005671072436278906,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -25317,7 +25432,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.12716199524242616,
+        "kl_quantized_positive_control": 0.1271619952424261,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -25334,6 +25449,7 @@
         },
         "kl_quantized": 1.5491372893755537,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -25351,7 +25467,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.05723431948374455,
+         "kl_quantized": 0.05723431948374458,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -25560,6 +25676,7 @@
         },
         "kl_quantized": 6.636582212113121,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -25577,7 +25694,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.4354302982943524,
+         "kl_quantized": 0.4354302982943523,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -25604,7 +25721,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 0.7510828860110579,
+        "kl_quantized": 0.7510828860110578,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -25785,6 +25902,7 @@
         },
         "kl_quantized": 5.423717316924585,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -25815,7 +25933,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.0016405005191713817,
+         "kl_quantized": 0.00164050051917138,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -25994,7 +26112,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.7511412314107029,
+        "kl_quantized_positive_control": 0.751141231410703,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -26011,6 +26129,7 @@
         },
         "kl_quantized": 5.424630107274831,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -26028,7 +26147,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.2021108823538966,
+         "kl_quantized": 0.20211088235389665,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -26055,7 +26174,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.142515921827307,
+        "kl_quantized": 5.142515921827308,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -26207,7 +26326,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.24429168948048413,
+        "kl_quantized_positive_control": 0.2442916894804841,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -26224,6 +26343,7 @@
         },
         "kl_quantized": 0.9273871056712597,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -26241,7 +26361,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 1.1287990377108836,
+         "kl_quantized": 1.1287990377108834,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -26254,7 +26374,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0005822985761607113,
+         "kl_quantized": 0.0005822985761607109,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -26268,7 +26388,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 4.986804198043823,
+        "kl_quantized": 4.986804198043824,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -26323,7 +26443,7 @@
     "cue_swap_frames": 60,
     "cue_swap_kl_quantized_mean": 1.82128,
     "cue_swap_mass_followed_cue": 43,
-    "cue_swap_raw_argmax_changed": 57,
+    "cue_swap_raw_argmax_changed": 39,
     "cue_swap_selected_changed": 31,
     "deterministic_all": true,
     "drive_raw_argmax_changed": {
@@ -26610,7 +26730,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.03835793874325387,
+        "kl_quantized_positive_control": 0.03835793874325386,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -26627,6 +26747,7 @@
         },
         "kl_quantized": 0.4674136526304667,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -26644,7 +26765,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0011181515560045876,
+         "kl_quantized": 0.0011181515560045865,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -26835,7 +26956,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.4687355116515171,
+        "kl_quantized_positive_control": 0.46873551165151717,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -26850,8 +26971,9 @@
          "first": 0.3962,
          "second": 0.3453
         },
-        "kl_quantized": 1.0554635248513853,
+        "kl_quantized": 1.0554635248513855,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "look",
          "green_herb"
@@ -26869,7 +26991,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.019922345422487758,
+         "kl_quantized": 0.01992234542248776,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -26882,7 +27004,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.32287951337363957,
+         "kl_quantized": 0.3228795133736395,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "eat",
@@ -27035,7 +27157,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.7845801960249806,
+        "kl_quantized_positive_control": 0.7845801960249805,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -27052,6 +27174,7 @@
         },
         "kl_quantized": 0.6042995776977174,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -27069,7 +27192,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.002011035083573086,
+         "kl_quantized": 0.0020110350835730872,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -27274,7 +27397,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.10578240203747055,
+        "kl_quantized_positive_control": 0.10578240203747052,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -27289,8 +27412,9 @@
          "first": 0.6497,
          "second": 0.2728
         },
-        "kl_quantized": 2.9275506177946995,
+        "kl_quantized": 2.9275506177947004,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -27321,7 +27445,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.04914007763418436,
+         "kl_quantized": 0.04914007763418437,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -27517,6 +27641,7 @@
         },
         "kl_quantized": 1.2401636295422451,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -27534,7 +27659,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.015333890973188533,
+         "kl_quantized": 0.015333890973188526,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -27547,7 +27672,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.7175554094831784,
+         "kl_quantized": 0.7175554094831785,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -27561,7 +27686,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.585659847720343,
+        "kl_quantized": 8.585659847720345,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -27756,6 +27881,7 @@
         },
         "kl_quantized": 1.55277292850249,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -27773,7 +27899,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0195229641144221,
+         "kl_quantized": 0.01952296411442211,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -27786,7 +27912,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.1947827283702285,
+         "kl_quantized": 0.19478272837022859,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -27978,7 +28104,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.14093055122782625,
+        "kl_quantized_positive_control": 0.1409305512278262,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -27993,8 +28119,9 @@
          "first": 0.583,
          "second": 0.1953
         },
-        "kl_quantized": 0.4369669046309863,
+        "kl_quantized": 0.4369669046309865,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -28025,7 +28152,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.2700087762504628,
+         "kl_quantized": 0.2700087762504629,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -28039,7 +28166,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.797294464552564,
+        "kl_quantized": 8.797294464552563,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -28217,7 +28344,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.03864251015113243,
+        "kl_quantized_positive_control": 0.03864251015113242,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -28234,6 +28361,7 @@
         },
         "kl_quantized": 0.3389693716220419,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -28456,7 +28584,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.13972821250967343,
+        "kl_quantized_positive_control": 0.13972821250967346,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -28473,6 +28601,7 @@
         },
         "kl_quantized": 2.275473406424461,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -28682,7 +28811,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.2845600127871863,
+        "kl_quantized_positive_control": 0.28456001278718634,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -28697,8 +28826,9 @@
          "first": 0.7836,
          "second": 0.1945
         },
-        "kl_quantized": 1.3478105540826861,
+        "kl_quantized": 1.3478105540826864,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -28716,7 +28846,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.055123514342467386,
+         "kl_quantized": 0.05512351434246736,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -28729,7 +28859,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.007736771038920825,
+         "kl_quantized": 0.007736771038920828,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -28921,7 +29051,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.4538243792132104,
+        "kl_quantized_positive_control": 1.4538243792132106,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -28938,6 +29068,7 @@
         },
         "kl_quantized": 0.09117651476713463,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -29155,7 +29286,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.5708613201587783,
+        "kl_quantized_positive_control": 0.5708613201587782,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -29172,6 +29303,7 @@
         },
         "kl_quantized": 0.022310673273088145,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "look",
          "green_herb"
@@ -29189,7 +29321,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.017632852945577312,
+         "kl_quantized": 0.017632852945577315,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -29202,7 +29334,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.45564996547593245,
+         "kl_quantized": 0.45564996547593234,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -29376,7 +29508,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.10231544034704304,
+        "kl_quantized_positive_control": 0.10231544034704303,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -29393,6 +29525,7 @@
         },
         "kl_quantized": 2.2627493108322065,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -29423,7 +29556,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.03427049532686735,
+         "kl_quantized": 0.03427049532686737,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -29615,7 +29748,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.622177852569566,
+        "kl_quantized_positive_control": 0.6221778525695661,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -29630,8 +29763,9 @@
          "first": 0.4843,
          "second": 0.2776
         },
-        "kl_quantized": 0.24492848767751338,
+        "kl_quantized": 0.24492848767751335,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -29649,7 +29783,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.6703466062439647,
+         "kl_quantized": 0.6703466062439646,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -29676,7 +29810,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 3.764843957971411,
+        "kl_quantized": 3.76484395797141,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -29851,7 +29985,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.41436244729769883,
+        "kl_quantized_positive_control": 0.4143624472976988,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -29868,6 +30002,7 @@
         },
         "kl_quantized": 1.6543825916768577,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -29898,7 +30033,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.5004855209665009,
+         "kl_quantized": 0.500485520966501,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "wait",
@@ -29912,7 +30047,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 3.9931989469012033,
+        "kl_quantized": 3.9931989469012037,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -30087,7 +30222,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.45956273402614384,
+        "kl_quantized_positive_control": 0.4595627340261439,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -30104,6 +30239,7 @@
         },
         "kl_quantized": 2.0302932427582996,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -30310,7 +30446,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.011710432753566723,
+        "kl_quantized_positive_control": 0.011710432753566726,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -30327,6 +30463,7 @@
         },
         "kl_quantized": 5.13543417844787,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -30549,7 +30686,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.8940052771298702,
+        "kl_quantized_positive_control": 0.8940052771298703,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -30564,8 +30701,9 @@
          "first": 0.766,
          "second": 0.1028
         },
-        "kl_quantized": 0.1666249653489085,
+        "kl_quantized": 0.16662496534890847,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "wait",
          null
@@ -30596,7 +30734,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.6292195688792408,
+         "kl_quantized": 0.6292195688792409,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -30610,7 +30748,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 3.309861415624866,
+        "kl_quantized": 3.3098614156248654,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -30802,6 +30940,7 @@
         },
         "kl_quantized": 0.029670951645131366,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "green_herb_12"
@@ -30832,7 +30971,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 1.2961035638521996,
+         "kl_quantized": 1.2961035638521994,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "eat",
@@ -31025,6 +31164,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -31042,7 +31182,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.061262779272882234,
+         "kl_quantized": 0.06126277927288224,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -31055,7 +31195,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 3.715419713887153,
+         "kl_quantized": 3.7154197138871528,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -31225,6 +31365,7 @@
         },
         "kl_quantized": 0.06251146552899946,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": false,
         "selected_after": [
          "look",
          "nest"
@@ -31255,7 +31396,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.011279358409849814,
+         "kl_quantized": 0.011279358409849812,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "wait",
@@ -31449,6 +31590,7 @@
         },
         "kl_quantized": 1.1116887118161485,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -31466,7 +31608,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0016859047184816095,
+         "kl_quantized": 0.0016859047184816078,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -31649,6 +31791,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -31871,7 +32014,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3029807303798812,
+        "kl_quantized_positive_control": 0.30298073037988116,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -31886,8 +32029,9 @@
          "first": 0.5202,
          "second": 0.3475
         },
-        "kl_quantized": 0.3351521373899997,
+        "kl_quantized": 0.3351521373899996,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -31905,7 +32049,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.009353718974863133,
+         "kl_quantized": 0.009353718974863135,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -31918,7 +32062,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 1.8335343653191878,
+         "kl_quantized": 1.833534365319188,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -31932,7 +32076,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.624577169107345,
+        "kl_quantized": 8.624577169107342,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -32097,7 +32241,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.3046436567397584,
+        "kl_quantized_positive_control": 1.3046436567397581,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -32114,6 +32258,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-3"
@@ -32131,7 +32276,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00020825294588858021,
+         "kl_quantized": 0.00020825294588858005,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -32144,7 +32289,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 4.936697209037799,
+         "kl_quantized": 4.9366972090378,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -32158,7 +32303,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 5.285568994804969,
+        "kl_quantized": 5.285568994804968,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "push",
@@ -32338,8 +32483,9 @@
          "first": 0.4791,
          "second": 0.2432
         },
-        "kl_quantized": 0.22807194078935683,
+        "kl_quantized": 0.2280719407893568,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "look",
          "red_berry_9"
@@ -32357,7 +32503,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.007688247371211912,
+         "kl_quantized": 0.007688247371211913,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -32549,7 +32695,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 1.7241970567538076,
+        "kl_quantized_positive_control": 1.7241970567538074,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -32566,6 +32712,7 @@
         },
         "kl_quantized": 0.6106261497034846,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -32583,7 +32730,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.019870813014208177,
+         "kl_quantized": 0.01987081301420817,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -32775,7 +32922,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.4747890430057548,
+        "kl_quantized_positive_control": 0.47478904300575475,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -32792,6 +32939,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -32809,7 +32957,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.20468516926318475,
+         "kl_quantized": 0.20468516926318478,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -33001,7 +33149,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.5996410909612796,
+        "kl_quantized_positive_control": 0.5996410909612797,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -33018,6 +33166,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -33035,7 +33184,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.15918674089006613,
+         "kl_quantized": 0.15918674089006615,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -33227,7 +33376,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3294724845416679,
+        "kl_quantized_positive_control": 0.32947248454166783,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -33244,6 +33393,7 @@
         },
         "kl_quantized": 0.3527658046030288,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -33261,7 +33411,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.0002640295310196044,
+         "kl_quantized": 0.0002640295310196039,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -33466,7 +33616,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.2860943285911916,
+        "kl_quantized_positive_control": 0.28609432859119166,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -33483,6 +33633,7 @@
         },
         "kl_quantized": 0.5804234247072343,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -33500,7 +33651,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.012935285832982975,
+         "kl_quantized": 0.012935285832982972,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -33513,7 +33664,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 1.9624901786273692,
+         "kl_quantized": 1.9624901786273694,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -33527,7 +33678,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.6872861677252775,
+        "kl_quantized": 6.687286167725277,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -33720,8 +33871,9 @@
          "first": 0.5388,
          "second": 0.3399
         },
-        "kl_quantized": 0.7977167961699358,
+        "kl_quantized": 0.797716796169936,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -33752,7 +33904,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 4.346895424755183,
+         "kl_quantized": 4.346895424755182,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -33766,7 +33918,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 2.0093413327151524,
+        "kl_quantized": 2.009341332715153,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -33945,8 +34097,9 @@
          "first": 0.885,
          "second": 0.0865
         },
-        "kl_quantized": 0.6927336265128234,
+        "kl_quantized": 0.6927336265128236,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -33964,7 +34117,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.01560106944074158,
+         "kl_quantized": 0.015601069440741586,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -33991,7 +34144,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.645574342466444,
+        "kl_quantized": 8.645574342466446,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -34169,7 +34322,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.42881479157546315,
+        "kl_quantized_positive_control": 0.42881479157546304,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -34184,8 +34337,9 @@
          "first": 0.5485,
          "second": 0.2179
         },
-        "kl_quantized": 0.16795095284250908,
+        "kl_quantized": 0.16795095284250905,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -34216,7 +34370,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 1.9241292654402926,
+         "kl_quantized": 1.9241292654402928,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -34230,7 +34384,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 8.06185594422844,
+        "kl_quantized": 8.061855944228443,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -34408,7 +34562,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.26065567271617035,
+        "kl_quantized_positive_control": 0.2606556727161703,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -34423,8 +34577,9 @@
          "first": 0.4565,
          "second": 0.2543
         },
-        "kl_quantized": 0.013123870310707587,
+        "kl_quantized": 0.013123870310707591,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_10"
@@ -34469,7 +34624,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.382783912282696,
+        "kl_quantized": 6.3827839122826955,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -34662,8 +34817,9 @@
          "first": 0.9866,
          "second": 0.0111
         },
-        "kl_quantized": 0.020966902255637087,
+        "kl_quantized": 0.020966902255637083,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb_11"
@@ -34885,6 +35041,7 @@
         },
         "kl_quantized": 0.0,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -34902,7 +35059,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.00011485144805814815,
+         "kl_quantized": 0.00011485144805814823,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -34915,7 +35072,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.8120465500703455,
+         "kl_quantized": 0.8120465500703457,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -35107,7 +35264,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3321058572500235,
+        "kl_quantized_positive_control": 0.3321058572500236,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -35122,8 +35279,9 @@
          "first": 0.4886,
          "second": 0.3355
         },
-        "kl_quantized": 0.5174363734791316,
+        "kl_quantized": 0.5174363734791317,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -35168,7 +35326,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.965290611460429,
+        "kl_quantized": 6.96529061146043,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -35346,7 +35504,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.3736658696847664,
+        "kl_quantized_positive_control": 0.37366586968476634,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -35361,8 +35519,9 @@
          "first": 0.4366,
          "second": 0.2545
         },
-        "kl_quantized": 0.04784926600112691,
+        "kl_quantized": 0.0478492660011269,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "red_berry_10"
@@ -35380,7 +35539,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.009409186890524297,
+         "kl_quantized": 0.009409186890524298,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -35407,7 +35566,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.6245724680487985,
+        "kl_quantized": 6.624572468048798,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -35587,8 +35746,9 @@
          "first": 0.3462,
          "second": 0.3398
         },
-        "kl_quantized": 0.05669724835190876,
+        "kl_quantized": 0.056697248351908765,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "red_berry_7"
@@ -35606,7 +35766,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.027670684616981234,
+         "kl_quantized": 0.02767068461698124,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -35633,7 +35793,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.273442820470984,
+        "kl_quantized": 7.273442820470985,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -35789,8 +35949,9 @@
          "first": 0.8303,
          "second": 0.1382
         },
-        "kl_quantized": 0.988103504951175,
+        "kl_quantized": 0.9881035049511752,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "eat",
          "mochi-1"
@@ -35808,7 +35969,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.003974234589505507,
+         "kl_quantized": 0.003974234589505509,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "eat",
@@ -35835,7 +35996,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 1.1503575221062916,
+        "kl_quantized": 1.1503575221062918,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -35998,7 +36159,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.7242581681035477,
+        "kl_quantized_positive_control": 0.7242581681035476,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -36015,6 +36176,7 @@
         },
         "kl_quantized": 0.676533653530046,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -36032,7 +36194,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 1.7391366664016343,
+         "kl_quantized": 1.7391366664016346,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -36059,7 +36221,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.424721175420188,
+        "kl_quantized": 7.424721175420187,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -36214,6 +36376,7 @@
         },
         "kl_quantized": 1.94800282529491,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -36244,7 +36407,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.025485136462438666,
+         "kl_quantized": 0.025485136462438662,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -36258,7 +36421,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.141439525842913,
+        "kl_quantized": 7.141439525842914,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "look",
@@ -36423,7 +36586,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.5595765407858481,
+        "kl_quantized_positive_control": 0.559576540785848,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -36440,6 +36603,7 @@
         },
         "kl_quantized": 4.6324918851001,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -36457,7 +36621,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 1.216240724177642,
+         "kl_quantized": 1.2162407241776418,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "look",
@@ -36470,7 +36634,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0033464233920860002,
+         "kl_quantized": 0.003346423392085994,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -36484,7 +36648,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 7.049766606637355,
+        "kl_quantized": 7.049766606637356,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -36653,6 +36817,7 @@
         },
         "kl_quantized": 2.3538958647388633,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "green_herb"
@@ -36670,7 +36835,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 3.1370599232511864,
+         "kl_quantized": 3.1370599232511873,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -36879,6 +37044,7 @@
         },
         "kl_quantized": 4.093267408624676,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -36896,7 +37062,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.050366180448795275,
+         "kl_quantized": 0.05036618044879529,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -36909,7 +37075,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.019784652603452763,
+         "kl_quantized": 0.01978465260345276,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -37105,6 +37271,7 @@
         },
         "kl_quantized": 4.398492851366213,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -37122,7 +37289,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.6153246575523348,
+         "kl_quantized": 0.6153246575523349,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -37135,7 +37302,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.01395846764686495,
+         "kl_quantized": 0.013958467646864946,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -37329,8 +37496,9 @@
          "first": 0.7266,
          "second": 0.2282
         },
-        "kl_quantized": 5.74878839428774,
+        "kl_quantized": 5.748788394287739,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -37348,7 +37516,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.7846305582168283,
+         "kl_quantized": 0.7846305582168284,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -37557,6 +37725,7 @@
         },
         "kl_quantized": 6.72133577438507,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "retreat",
          "green_herb"
@@ -37574,7 +37743,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.8593200691956429,
+         "kl_quantized": 0.8593200691956427,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -37587,7 +37756,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.00204134927706362,
+         "kl_quantized": 0.002041349277063621,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "retreat",
@@ -37770,6 +37939,7 @@
         },
         "kl_quantized": 5.946529194640819,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -37977,7 +38147,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.9137082939976555,
+        "kl_quantized_positive_control": 0.9137082939976556,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": true,
@@ -37994,6 +38164,7 @@
         },
         "kl_quantized": 0.5252812300151137,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -38024,7 +38195,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.004014096814817701,
+         "kl_quantized": 0.004014096814817696,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -38038,7 +38209,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 0.826744370410639,
+        "kl_quantized": 0.8267443704106391,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -38217,6 +38388,7 @@
         },
         "kl_quantized": 0.8543430082180509,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "green_herb"
@@ -38234,7 +38406,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 1.5750077319386155,
+         "kl_quantized": 1.5750077319386158,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -38261,7 +38433,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 4.726452254614637,
+        "kl_quantized": 4.726452254614638,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "approach",
@@ -38428,6 +38600,7 @@
         },
         "kl_quantized": 0.3146083486679734,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -38445,7 +38618,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 1.6560747303085652,
+         "kl_quantized": 1.6560747303085654,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -38648,7 +38821,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.4764846865576578,
+        "kl_quantized_positive_control": 0.47648468655765785,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -38665,6 +38838,7 @@
         },
         "kl_quantized": 0.8705557295186309,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "push",
          "mochi-2"
@@ -38682,7 +38856,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.390192454240598,
+         "kl_quantized": 0.39019245424059795,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "look",
@@ -38695,7 +38869,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.001373317224910929,
+         "kl_quantized": 0.0013733172249109286,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "push",
@@ -38887,7 +39061,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.31823415549049305,
+        "kl_quantized_positive_control": 0.3182341554904931,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -38902,8 +39076,9 @@
          "first": 0.3995,
          "second": 0.2955
         },
-        "kl_quantized": 0.6140438141905931,
+        "kl_quantized": 0.614043814190593,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "push",
          "mochi-2"
@@ -38934,7 +39109,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0020759550835345673,
+         "kl_quantized": 0.002075955083534568,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "push",
@@ -39126,7 +39301,7 @@
        ],
        "context": {
         "kl_quantized_ablated": 0.0,
-        "kl_quantized_positive_control": 0.11317127357488305,
+        "kl_quantized_positive_control": 0.11317127357488306,
         "restored_exactly": true,
         "selected_changed_ablated": false,
         "selected_changed_positive_control": false,
@@ -39141,8 +39316,9 @@
          "first": 0.5025,
          "second": 0.2548
         },
-        "kl_quantized": 0.9883125390106029,
+        "kl_quantized": 0.9883125390106028,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -39173,7 +39349,7 @@
          "selected_changed": false
         },
         "starving": {
-         "kl_quantized": 0.0007636489177980134,
+         "kl_quantized": 0.0007636489177980135,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -39367,8 +39543,9 @@
          "first": 0.5416,
          "second": 0.2424
         },
-        "kl_quantized": 0.9173031374261998,
+        "kl_quantized": 0.9173031374261997,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "mochi-1"
@@ -39386,7 +39563,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 0.15395913135025013,
+         "kl_quantized": 0.15395913135025016,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -39608,6 +39785,7 @@
         },
         "kl_quantized": 4.535812286456924,
         "mass_moved_with_cue": true,
+        "raw_argmax_changed": true,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -39638,7 +39816,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.0004878042201661645,
+         "kl_quantized": 0.00048780422016616405,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -39847,6 +40025,7 @@
         },
         "kl_quantized": 1.8741866633750854,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "push",
          "mochi-2"
@@ -39877,7 +40056,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.00022325534919518522,
+         "kl_quantized": 0.00022325534919518457,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "push",
@@ -39891,7 +40070,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 3.033035033754773,
+        "kl_quantized": 3.0330350337547727,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -40073,6 +40252,7 @@
         },
         "kl_quantized": 2.0653620581831085,
         "mass_moved_with_cue": false,
+        "raw_argmax_changed": false,
         "selected_after": [
          "approach",
          "yellow_rock_2"
@@ -40090,7 +40270,7 @@
        "deterministic": true,
        "drive": {
         "sated": {
-         "kl_quantized": 5.1735682799161,
+         "kl_quantized": 5.1735682799161005,
          "raw_pointer_argmax_changed": true,
          "selected_after": [
           "approach",
@@ -40103,7 +40283,7 @@
          "selected_changed": true
         },
         "starving": {
-         "kl_quantized": 0.007126076591317129,
+         "kl_quantized": 0.007126076591317126,
          "raw_pointer_argmax_changed": false,
          "selected_after": [
           "approach",
@@ -40117,7 +40297,7 @@
         }
        },
        "memory": {
-        "kl_quantized": 6.8091986601885095,
+        "kl_quantized": 6.80919866018851,
         "raw_pointer_argmax_changed": true,
         "selected_after": [
          "eat",
@@ -40174,7 +40354,7 @@
     "cue_swap_frames": 60,
     "cue_swap_kl_quantized_mean": 1.34246,
     "cue_swap_mass_followed_cue": 31,
-    "cue_swap_raw_argmax_changed": 54,
+    "cue_swap_raw_argmax_changed": 28,
     "cue_swap_selected_changed": 24,
     "deterministic_all": true,
     "drive_raw_argmax_changed": {

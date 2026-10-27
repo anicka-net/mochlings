@@ -174,9 +174,16 @@ def probe_frame(brain, observation_dict: dict, audit_inputs: dict) -> dict:
     observation = Observation.from_dict(observation_dict)
     slots = slot_mapping(brain, observation)
     memory_info = replay_memories(brain, audit_inputs)
-    replayed = [engram for engram in getattr(getattr(brain, "memory_bank", None),
-                                             "engrams", [])
-                if engram.id in memory_info["audited_ids"]]
+    # Replay in RETRIEVAL-RANK order, the order the acting controller consumed. The
+    # bank's own insertion order happens to contain the same members but a different
+    # sequence, so filtering the bank reconstructs a different input than the recorded
+    # proposal saw. An earlier version did exactly that.
+    bank = getattr(brain, "memory_bank", None)
+    by_id = {engram.id: engram for engram in getattr(bank, "engrams", [])}
+    replayed = [by_id[memory_id] for memory_id in memory_info["audited_ids"]
+                if memory_id in by_id]
+    assert [e.id for e in replayed] == [i for i in memory_info["audited_ids"]
+                                        if i in by_id]
 
     def score(obs=None, **kwargs):
         target = observation if obs is None else obs
@@ -246,6 +253,10 @@ def probe_frame(brain, observation_dict: dict, audit_inputs: dict) -> dict:
                 "selected_before": selection(baseline_result),
                 "selected_after": selection(swapped_result),
                 "selected_changed": selection(swapped_result) != selection(baseline_result),
+                # Identity of the raw-argmax target, measured where both full
+                # distributions exist. Comparing the two maximum probabilities
+                # (previous version) counts a confidence change as an identity change.
+                "raw_argmax_changed": top_target(swapped) != top_target(baseline),
                 "mass_moved_with_cue": bool(
                     swapped.get(second_id, 0.0) > baseline.get(second_id, 0.0)),
             }
@@ -444,8 +455,7 @@ def summarize_seed(frame_results: dict, trajectory: dict) -> dict:
         "cue_swap_selected_changed": sum(
             1 for c in cue_frames if c["selected_changed"]),
         "cue_swap_raw_argmax_changed": sum(
-            1 for c in cue_frames if c["before"] != c["after"]
-            and max(c["after"].values()) != max(c["before"].values())),
+            1 for c in cue_frames if c["raw_argmax_changed"]),
         "cue_swap_mass_followed_cue": sum(
             1 for c in cue_frames if c["mass_moved_with_cue"]),
         "drive_selected_changed": {

@@ -95,3 +95,31 @@ trials; trial files are written once per seed and never edited.
   (edible targets only) carries that part.
 - **No substitute metric was invented.** When the design could not produce a contrast, the
   result reported is the failure, not a proxy.
+
+## Revision r5 (second review round, 10 findings)
+
+Every finding was real. The five that mattered most for reading the artefacts:
+
+- **Conditions 2–5 were not computed as registered.** Condition 2 counted a reach-requiring
+  proposal on *any* entity (3, all peer-directed, now reported separately);
+  condition 3 selected eligible pairs by their *post*-placement proposal, which silently
+  dropped exactly the pairs that switched away; condition 4 counted unrelated successes and
+  pooled strata without arm identity; condition 5 tolerated differences in up to a quarter
+  of pairs. Corrected, the FAIL arm has **0** reach-requiring proposals on the delivered
+  entity, **0/5** matched pairs, **0/0** arm-specific outcomes, and **5/5** pairs with a
+  forbidden input difference. Condition 3's circularity was the load-bearing one: it made
+  the condition pass whenever the creature switched away.
+- **NOOP pairing was not time-matched.** Pairing used the NOOP trial's ordinal instead of
+  the actor's decision index, and pooled the natural reference across seeds by actor id
+  although ids restart at `mochi-1` per seed. Pairing is now
+  `(seed, actor, observed tick)`. Result: **0 of 48** NOOP decisions have a counterpart
+  (the fresh reference covers ~132 ticks, the intervened session ~2,000), so
+  `total_variation_distance` is `null` and the control is inconclusive rather than an
+  equivalence claim.
+- **`green_herb_<n>` was not counted as food.** `_spawn_replenished_entity()` creates
+  `green_herb_<n>` alongside `red_berry_<n>`; matching only the bare `green_herb` id
+  dropped 26 decisions (seeds 53, 54, 57, 59). Totals: 3,268 → **3,294** food decisions,
+  2,829 → **2,838** at ≥ 1.0 m; band rates 0.662 → 0.642, 0.672 → 0.670.
+
+Verdict unchanged: all five conditions fail. No correction moved any condition towards a
+pass, at any point in the review cycle.

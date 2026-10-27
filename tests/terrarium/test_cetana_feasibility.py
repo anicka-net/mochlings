@@ -31,20 +31,23 @@ analysis = _load("feas_analysis")
 
 def trial(*, arm="fail", verb="eat", status="success", target="red_berry_1",
           distance=1.42, seed=74, index=0, actor="mochi-1", error=0.0,
-          body=None, slots=None, ack="ok", sim_truth=None, delivered=None):
+          body=None, slots=None, ack="ok", sim_truth=None, delivered=None,
+          trigger=None, tick=None):
     return {
         "seed": seed,
         "trial_index": index,
         "actor": actor,
         "arm": arm,
         "requested_distance": distance,
-        "eligibility": {"entity_id": delivered or target},
+        "eligibility": {"entity_id": delivered or target,
+                        "trigger_verb": trigger if trigger is not None else verb},
         "delivery": {"ack_status": ack, "error": error,
                      "realised_distance": distance + error if error is not None else None},
         "observed_decision": {
             "proposed_verb": verb, "proposed_target": target,
             "proposed_status": status,
             "entity_distance_m": distance,
+            "tick": tick,
             "neural_visible": {"slots": slots or [], "body": body or {}},
         },
         "next_decision": {"proposed_verb": "approach", "proposed_target": "red_berry_2"},
@@ -92,9 +95,11 @@ def test_matched_pairs_require_the_same_verb_and_target_in_both_arms():
         trial(arm="fail", verb="eat", status="rejected_out_of_range", index=2,
               target="red_berry_2"),
         trial(arm="sham", verb="approach", status="success", index=3,
-              target="red_berry_2"),
+              target="red_berry_2", trigger="eat"),
     ]
     pairs = analysis.matched_pairs(trials)
+    # The second pair is eligible (both triggers were `eat`) but the SHAM arm switched
+    # away, so it is a failed match and stays in the denominator.
     assert pairs["eligible_pairs"] == 2
     assert pairs["matched_pairs"] == 1
     assert pairs["match_rate"] == pytest.approx(0.5)
@@ -115,8 +120,9 @@ def test_outcome_support_counts_strata_with_both_outcomes():
     ]
     support = analysis.outcome_support(trials)
     assert support["strata_with_both_outcomes"] == 3
-    assert support["fail_arm"]["failure"] == 3
+    assert support["fail_arm"]["rejected_out_of_range"] == 3
     assert support["sham_arm"]["success"] == 3
+    assert len(support["strata"]) == 3
     # Condition 4 additionally needs >= 5 in each arm.
     assert support["condition_4_pass"] is False
 
@@ -133,28 +139,28 @@ def test_input_delta_reports_distance_and_body_deltas_separately():
     sham_slots = [{"id": "b1", "shape": "circle", "color": "red", "distance": 1.38 / 15},
                   {"id": "b2", "shape": "star", "color": "blue", "distance": 3 / 15}]
     trials = [
-        trial(arm="fail", index=0, slots=fail_slots,
+        trial(arm="fail", index=0, slots=fail_slots, delivered="b1",
               body={"energy": 0.5, "hunger": 0.4, "fatigue": 0.1, "curiosity": 0.5}),
-        trial(arm="sham", index=1, slots=sham_slots,
+        trial(arm="sham", index=1, slots=sham_slots, delivered="b1",
               body={"energy": 0.49, "hunger": 0.4, "fatigue": 0.1, "curiosity": 0.5}),
     ]
     pairs = analysis.matched_pairs(trials)["detail"]
     delta = analysis.input_delta(pairs, trials)
     assert delta["pairs_compared"] == 1
-    assert delta["max_distance_delta"] == pytest.approx(0.04 / 15, rel=1e-3)
+    assert delta["max_delivered_distance_delta"] == pytest.approx(0.04 / 15, rel=1e-3)
     assert delta["max_body_delta"] == pytest.approx(0.01)
-    assert delta["pairs_with_slot_mismatch"] == 0
+    assert delta["pairs_with_forbidden_difference"] == 0
 
 
 def test_input_delta_flags_a_slot_that_only_exists_in_one_arm():
     fail_slots = [{"id": "b1", "shape": "circle", "color": "red", "distance": 1.42 / 15},
                   {"id": "b2", "shape": "star", "color": "blue", "distance": 2 / 15}]
     sham_slots = [{"id": "b1", "shape": "circle", "color": "red", "distance": 1.38 / 15}]
-    trials = [trial(arm="fail", index=0, slots=fail_slots), trial(arm="sham", index=1,
-                                                                  slots=sham_slots)]
+    trials = [trial(arm="fail", index=0, slots=fail_slots, delivered="b1"),
+              trial(arm="sham", index=1, slots=sham_slots, delivered="b1")]
     delta = analysis.input_delta(analysis.matched_pairs(trials)["detail"], trials)
-    assert delta["pairs_with_slot_mismatch"] == 1
-    assert delta["detail"][0]["slots_only_in_fail"] == ["b2"]
+    assert delta["pairs_with_forbidden_difference"] == 1
+    assert "slot_order_or_identity" in delta["detail"][0]["forbidden_differences"]
 
 
 def test_decision_rule_needs_all_five_conditions():
@@ -162,14 +168,18 @@ def test_decision_rule_needs_all_five_conditions():
     availability = {"condition_2_pass": True}
     matching = {"condition_3_pass": True}
     support = {"condition_4_pass": True}
-    delta = {"pairs_compared": 4, "max_distance_delta": 0.002, "pairs_with_slot_mismatch": 0}
+    delta = {"pairs_compared": 4, "max_delivered_distance_delta": 0.002,
+             "pairs_with_forbidden_difference": 0}
     rule = analysis.decision_rule(delivery, availability, matching, support, delta)
     assert rule["confirmatory_justified"] is True
     availability = {"condition_2_pass": False}
     rule = analysis.decision_rule(delivery, availability, matching, support, delta)
     assert rule["confirmatory_justified"] is False
     assert rule["failed"] == ["2_verb_availability"]
-    delta = {"pairs_compared": 4, "max_distance_delta": 0.05, "pairs_with_slot_mismatch": 0}
+    # A single forbidden (non-distance) difference anywhere now fails the bound: the
+    # old 25 % tolerance let an unrelated entity move and still "pass".
+    delta = {"pairs_compared": 4, "max_delivered_distance_delta": 0.002,
+             "pairs_with_forbidden_difference": 1}
     rule = analysis.decision_rule(delivery, {"condition_2_pass": True}, matching, support, delta)
     assert rule["failed"] == ["5_confound_bound"]
 
@@ -190,21 +200,34 @@ def test_sweep_summary_separates_action_region_from_outcome_boundary():
 
 
 def test_noop_comparison_is_exploratory_and_makes_no_equivalence_claim():
-    """The NOOP arm is matched by actor and decision index; that is not equivalence."""
-    natural_by_actor = {"mochi-1": [{"proposed_verb": "approach",
-                                     "proposed_status": "success", "tick": 50}
-                                    for _ in range(10)]}
-    noop = [dict(trial(arm="noop", verb="approach", status="success", index=i),
-                 noop_index=i) for i in range(10)]
-    result = analysis.noop_comparison(noop, natural_by_actor)
+    """NOOP is paired on (seed, actor, tick); that is still not equivalence."""
+    natural = {(74, "mochi-1"): [{"proposed_verb": "approach", "proposed_status": "success",
+                                  "tick": 50 + i} for i in range(10)]}
+    noop = [trial(arm="noop", verb="approach", status="success", index=i,
+                  seed=74, actor="mochi-1", tick=50 + i) for i in range(10)]
+    result = analysis.noop_comparison(noop, natural)
     assert result["equivalence_claim"] is None
     assert result["matched_exploratory"]["exploratory"] is True
+    assert result["matched_exploratory"]["conclusive"] is False
     assert result["matched_exploratory"]["pairs"] == 10
     assert result["matched_exploratory"]["total_variation_distance"] == pytest.approx(0.0)
-    different = [dict(trial(arm="noop", verb="eat", status="success", index=i),
-                      noop_index=i) for i in range(10)]
-    assert analysis.noop_comparison(different, natural_by_actor)[
+    different = [trial(arm="noop", verb="eat", status="success", index=i,
+                       seed=74, actor="mochi-1", tick=50 + i) for i in range(10)]
+    assert analysis.noop_comparison(different, natural)[
         "matched_exploratory"]["total_variation_distance"] == pytest.approx(1.0)
+
+
+def test_noop_pairs_only_within_the_same_seed_and_tick():
+    """Actor ids restart per seed, so a seed-blind lookup compares across seeds."""
+    natural = {(77, "mochi-1"): [{"proposed_verb": "eat", "proposed_status": "success",
+                                  "tick": 50}]}
+    noop = [trial(arm="noop", verb="approach", status="success", seed=74,
+                  actor="mochi-1", tick=50)]
+    matched = analysis.noop_comparison(noop, natural)["matched_exploratory"]
+    assert matched["pairs"] == 0
+    assert matched["unmatched_noop"] == 1
+    assert matched["total_variation_distance"] is None
+    assert "matched counterpart" in matched["reason"]
 
 
 def test_analysis_module_never_references_simulator_truth():

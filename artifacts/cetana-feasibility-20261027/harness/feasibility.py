@@ -261,12 +261,17 @@ def run_seed(seed: int) -> dict[str, Any]:
     common.prepare_family(natural_session)
     natural_stream = common.collect(natural_session, MAX_TRIALS + NOOP_TRIALS, None)
     natural_trials = []
+    # Actor ids restart at `mochi-1` for every seed, so the reference is keyed by
+    # (seed, actor, tick). A dict keyed by actor alone would let one seed's rows
+    # overwrite another's and silently compare across seeds.
     natural_by_actor: dict[str, list[dict]] = {}
+    natural_by_seed: dict[str, list[dict]] = {}
     for actor, rows in natural_stream.items():
         natural_by_actor[actor] = [
             {"proposed_verb": row["proposed_verb"], "proposed_status": row["status"],
              "decision_index": index, "tick": row["tick"]}
             for index, row in enumerate(rows)]
+        natural_by_seed[f"{seed}|{actor}"] = list(natural_by_actor[actor])
         for row in natural_by_actor[actor]:
             natural_trials.append({"arm": "natural",
                                    "observed_decision": {
@@ -425,6 +430,7 @@ def run_seed(seed: int) -> dict[str, Any]:
             "delta": DELTA,
             "reach_base": reach_base,
             "natural_by_actor": natural_by_actor,
+            "natural_by_seed": natural_by_seed,
             "trials": trials,
             "natural_trials": natural_trials,
             "noop_trials": noop_trials,
@@ -458,9 +464,18 @@ def analyze(payloads: list[dict[str, Any]]) -> dict[str, Any]:
     matching = feas_analysis.matched_pairs(trials)
     support = feas_analysis.outcome_support(trials)
     delta = feas_analysis.input_delta(matching["detail"], trials)
-    noop = feas_analysis.noop_comparison(
-        trials, {actor: rows for payload in payloads
-                 for actor, rows in (payload.get("natural_by_actor") or {}).items()})
+    natural_by_seed: dict[tuple, list[dict]] = {}
+    for payload in payloads:
+        seed = int(payload["seed"])
+        for key, rows in (payload.get("natural_by_seed") or {}).items():
+            seed_text, actor = key.split("|", 1)
+            natural_by_seed[(int(seed_text), actor)] = rows
+        # Payloads written before the per-seed key existed still carry the same rows
+        # per actor; rebuild the key so re-analysis never pairs across seeds by
+        # accident (`mochi-1` exists in every seed).
+        for actor, rows in (payload.get("natural_by_actor") or {}).items():
+            natural_by_seed.setdefault((seed, actor), rows)
+    noop = feas_analysis.noop_comparison(trials, natural_by_seed)
     rule = feas_analysis.decision_rule(delivery, availability, matching, support, delta)
     post_hoc = {"observed_distance_by_arm": feas_analysis.observed_distance_by_arm(trials),
                 "delivered_entity_composition": _delivered_composition(trials)}

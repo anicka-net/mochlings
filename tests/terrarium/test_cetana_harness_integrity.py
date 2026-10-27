@@ -31,6 +31,7 @@ for path in (CETANA_HARNESS, PILOT_HARNESS):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+import causal_probes  # noqa: E402
 import feas_analysis  # noqa: E402
 import reproduce_baseline  # noqa: E402
 
@@ -186,44 +187,145 @@ def test_post_hoc_distance_table_reports_where_the_entity_was():
     assert "sim_truth" not in table["fail"]
 
 
-def test_noop_comparison_pairs_by_actor_and_decision_index():
-    natural_by_actor = {
-        "mochi-1": [
+def test_noop_comparison_pairs_by_seed_actor_and_observed_tick():
+    """Pairing on the NOOP ordinal or across seeds was the defect; ticks are the join.
+
+    Actor ids restart at `mochi-1` in every seed, so a key without the seed compares one
+    seed's NOOP decisions against another seed's reference."""
+    natural_by_seed = {
+        (74, "mochi-1"): [
             {"proposed_verb": "approach", "proposed_status": "success", "tick": 100},
             {"proposed_verb": "eat", "proposed_status": "success", "tick": 110},
         ],
-        "mochi-2": [
+        (74, "mochi-2"): [
             {"proposed_verb": "push", "proposed_status": "success", "tick": 100},
+        ],
+        (77, "mochi-1"): [
+            {"proposed_verb": "look", "proposed_status": "success", "tick": 100},
         ],
     }
     noop_trials = [
-        {"arm": "noop", "actor": "mochi-1", "noop_index": 1,
-         "observed_decision": {"proposed_verb": "eat", "proposed_status": "success"}},
-        {"arm": "noop", "actor": "mochi-2", "noop_index": 0,
-         "observed_decision": {"proposed_verb": "push", "proposed_status": "success"}},
-        # No counterpart available: must be counted, not silently dropped.
-        {"arm": "noop", "actor": "mochi-2", "noop_index": 9,
-         "observed_decision": {"proposed_verb": "look", "proposed_status": "success"}},
+        {"arm": "noop", "seed": 74, "actor": "mochi-1", "noop_index": 1,
+         "observed_decision": {"proposed_verb": "eat", "proposed_status": "success",
+                               "tick": 110}},
+        {"arm": "noop", "seed": 74, "actor": "mochi-2", "noop_index": 0,
+         "observed_decision": {"proposed_verb": "push", "proposed_status": "success",
+                               "tick": 100}},
+        # No counterpart at this tick: counted, never silently dropped.
+        {"arm": "noop", "seed": 74, "actor": "mochi-2", "noop_index": 9,
+         "observed_decision": {"proposed_verb": "look", "proposed_status": "success",
+                               "tick": 900}},
     ]
-    comparison = feas_analysis.noop_comparison(noop_trials, natural_by_actor)
+    comparison = feas_analysis.noop_comparison(noop_trials, natural_by_seed)
     matched = comparison["matched_exploratory"]
     assert matched["pairs"] == 2
     assert matched["unmatched_noop"] == 1
     assert matched["total_variation_distance"] == pytest.approx(0.0)
     assert matched["exploratory"] is True
+    assert matched["conclusive"] is False
     assert comparison["equivalence_claim"] is None
-    # The unmatched diagnostic is retained but explicitly inconclusive.
     assert comparison["unmatched_inconclusive"]["conclusive"] is False
 
 
-def test_noop_comparison_detects_a_matched_mismatch():
-    natural_by_actor = {"mochi-1": [{"proposed_verb": "approach",
-                                     "proposed_status": "success", "tick": 1}]}
-    noop_trials = [{"arm": "noop", "actor": "mochi-1", "noop_index": 0,
+def test_noop_comparison_never_pairs_across_seeds():
+    natural_by_seed = {(77, "mochi-1"): [{"proposed_verb": "eat",
+                                          "proposed_status": "success", "tick": 100}]}
+    noop_trials = [{"arm": "noop", "seed": 74, "actor": "mochi-1", "noop_index": 0,
                     "observed_decision": {"proposed_verb": "eat",
-                                          "proposed_status": "rejected_not_edible"}}]
-    matched = feas_analysis.noop_comparison(noop_trials, natural_by_actor)["matched_exploratory"]
+                                          "proposed_status": "success", "tick": 100}}]
+    matched = feas_analysis.noop_comparison(noop_trials, natural_by_seed)["matched_exploratory"]
+    assert matched["pairs"] == 0
+    assert matched["total_variation_distance"] is None
+
+
+def test_noop_comparison_detects_a_matched_mismatch():
+    natural_by_seed = {(74, "mochi-1"): [{"proposed_verb": "approach",
+                                          "proposed_status": "success", "tick": 1}]}
+    noop_trials = [{"arm": "noop", "seed": 74, "actor": "mochi-1", "noop_index": 0,
+                    "observed_decision": {"proposed_verb": "eat",
+                                          "proposed_status": "rejected_not_edible",
+                                          "tick": 1}}]
+    matched = feas_analysis.noop_comparison(noop_trials, natural_by_seed)["matched_exploratory"]
     assert matched["total_variation_distance"] == pytest.approx(1.0)
+
+
+def test_reproduction_gate_requires_a_complete_run():
+    """A matching *prefix* is not a reproduction: the gate must fail on truncation.
+
+    The old gate compared index-to-index and reported `bit_identical` whenever the
+    overlapping rows agreed, so a run that lost decisions or never spawned an actor
+    passed while reproducing less and less of the trace."""
+    store = [{"rows": [{"id": "mochi-1", "x": 0.0, "y": 0.0, "status": "success",
+                        "energy": 0.5},
+                       {"id": "mochi-1", "x": 0.1, "y": 0.0, "status": "success",
+                        "energy": 0.5},
+                       {"id": "mochi-2", "x": 1.0, "y": 1.0, "status": "success",
+                        "energy": 0.5}]}]
+    def record(x: float, y: float, energy: float = 0.5) -> dict:
+        return {"position": {"x": x, "y": y}, "status": "success", "energy": energy}
+
+    full = {
+        "mochi-1": [record(0.0, 0.0), record(0.1, 0.0), record(0.1, 0.0)],
+        "mochi-2": [record(1.0, 1.0), record(1.0, 1.0)],
+    }
+    complete = reproduce_baseline.compare_with_stored_trace(full, stored=store)
+    assert complete["complete"] is True
+    assert complete["missing_actors"] == []
+    assert complete["short_streams"] == {}
+    assert complete["bit_identical"] is True
+
+    # Every stored row is reproduced, but the run has no mochi-2 and mochi-1 stops
+    # one decision early. Both must fail the gate on their own.
+    truncated = {"mochi-1": [record(0.0, 0.0)]}
+    short = reproduce_baseline.compare_with_stored_trace(truncated, stored=store)
+    assert short["complete"] is False
+    assert short["bit_identical"] is False
+    assert short["missing_actors"] == ["mochi-2"]
+    assert short["short_streams"]["mochi-1"] == {"stored": 2, "this_run": 1}
+    # Overlapping rows agreeing must not be able to rescue it.
+    assert short["per_actor"]["mochi-1"]["differences_observed"] == 0
+
+
+def test_probe_replays_memories_in_retrieval_order_not_bank_order():
+    """The memory-ablation baseline must see the engrams the proposal actually saw.
+
+    `memory_bank.engrams` is insertion-ordered. Filtering it by membership therefore
+    rebuilds the same *set* in a different *sequence*, and the transformer is
+    order-sensitive, so an earlier version silently probed a different input. This
+    pins the replayed sequence to the audited retrieval rank.
+    """
+    class Engram:
+        def __init__(self, memory_id):
+            self.id = memory_id
+
+    class Bank:
+        def __init__(self):
+            self.engrams = [Engram("e-newest"), Engram("e-middle"), Engram("e-oldest")]
+
+        def __len__(self):
+            return len(self.engrams)
+
+    class Brain:
+        memory_bank = Bank()
+
+    brain = Brain()
+    audit_inputs = {"memories_retrieved": [{"id": "e-oldest"}, {"id": "e-newest"}]}
+    info = causal_probes.replay_memories(brain, audit_inputs)
+    assert info["audited_ids"] == ["e-oldest", "e-newest"]
+    assert info["replayed"] == 2
+    assert info["missing"] == []
+
+    by_id = {engram.id: engram for engram in brain.memory_bank.engrams}
+    replayed = [by_id[i] for i in info["audited_ids"] if i in by_id]
+    assert [engram.id for engram in replayed] == ["e-oldest", "e-newest"]
+    # The regression this guards: bank order would hand back the reverse.
+    assert [engram.id for engram in brain.memory_bank.engrams] == [
+        "e-newest", "e-middle", "e-oldest"]
+
+    # A retrieved id that has been evicted is reported, never silently dropped.
+    info = causal_probes.replay_memories(brain, {"memories_retrieved": [{"id": "gone"}]})
+    assert info["missing"] == ["gone"]
+    assert info["replayed"] == 0
 
 
 def test_placement_records_the_position_left_in_the_world():
