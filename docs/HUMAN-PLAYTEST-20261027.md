@@ -43,14 +43,28 @@ untrained brain.
 
 ## 2. First two minutes — what should happen
 
-1. **Window opens**, three levels visible, nest at the left of the common floor,
-   two founders at the nest: `mochi-1` (neutral coat), `mochi-2` (pale green coat).
+**The child does not appear by itself.** The family demo positions the founders and
+their berries, but a birth happens only after *you* pair them. This is the single
+step most likely to be missed; without it you will watch two founders eat for two
+minutes and never see the newborn that the study is about.
+
+1. **Window opens**, three levels visible, nest at the left of the common floor, two
+   founders at the nest: `mochi-1` (neutral coat), `mochi-2` (pale green coat).
 2. **Both founders start next to a berry** — the scenario places one beside each
-   founder. They usually eat it within the first few decisions.
-3. **Pairing and birth.** The family demo is already paired. A child (`mochi-3`,
-   pink coat) is born after roughly 22 decisions (~9 seconds of simulated time).
-4. **The interesting part.** The founders keep eating; the child usually does not.
-   Watch whether the *newborn* ever eats, and whether it starts to lag on energy.
+   founder. They usually eat it within the first few decisions. That authored meal is
+   why the founders begin play already knowing how to eat; the newborn does not.
+3. **Pause, then press Step twice.** In the measured seed-42 scenario both controllers
+   approach and eat their berries on those steps, which makes the pair eligible.
+4. **Click "Pair Mochlings"** in the family panel. Pairing requires both founders to be
+   known adults inside the nest, energy ≥ 0.65, hunger ≤ 0.6, fatigue ≤ 0.65, and
+   separation ≤ 2.5 m. If a condition is unmet the panel says which one; the client
+   never bypasses the rule. Accepted pairing schedules a fixed eight-second delay. Keep
+   the simulation paused if you want to step through the birth deliberately.
+5. **Advance about twenty decisions** (Step, or resume for eight simulated seconds).
+   A child (`mochi-3`, pink coat) is born in the nest with zero memories and zero
+   decisions. Select Mochling 3 to inspect its parents, stage, body values and alleles.
+6. **The interesting part.** The founders keep eating; the child usually does not.
+   Watch whether the *newborn* ever eats on its own, and whether its energy falls.
 
 ## 3. Controls
 
@@ -122,7 +136,9 @@ Verified automatically (2026-10-27, CPU-only, offline):
 - **Startup and first birth** — the family preparation sequence (`pause`,
   2 × `step`, `pair_mochlings`, 22 × `step`, `resume`) produces a live child in
   every one of the ten study seeds 81–90; the child is present from the first
-  decision after birth.
+  decision after birth. Nothing is verified about pairing *through the Godot panel*:
+  the harness sends the same `pair_mochlings` command the panel sends, but no human
+  has clicked the button in this build.
 - **Selection and feeding interaction** — the same session API the server exposes
   records proposed vs executed verbs; meals (`eat`, `success`, nutrition > 0) occur
   and are audited.

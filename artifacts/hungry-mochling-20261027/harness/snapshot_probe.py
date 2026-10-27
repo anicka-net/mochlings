@@ -278,11 +278,14 @@ def analyse_ablations(captured: Dict[str, Any], brain: MochiCausalBrain) -> Dict
 def load_captures() -> List[Dict[str, Any]]:
     """Load every capture, plain or gzipped."""
     import gzip
-    out = []
-    for path in sorted((ARTIFACT_DIR / "probe").glob("captured-seed-*.json*")):
+    captures: Dict[int, Dict[str, Any]] = {}
+    paths = sorted((ARTIFACT_DIR / "probe").glob("captured-seed-*.json*"),
+                   key=lambda p: (p.name.endswith(".gz"), p.name))
+    for path in paths:
         raw = gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
-        out.append(json.loads(raw))
-    return out
+        payload = json.loads(raw)
+        captures[payload["seed"]] = payload   # one capture per seed, last wins
+    return [captures[seed] for seed in sorted(captures)]
 
 
 def find_donor(captured: Dict[str, Any]) -> Optional[Dict[str, Any]]:

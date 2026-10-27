@@ -135,6 +135,7 @@ class PopulationSession:
         # are decision-identical (asserted in the test suite).
         self.log_session = log_session
         self.log_file: Optional[Path] = None
+        self._logged_tick: Optional[int] = None
         if log_session:
             log_path = Path(log_dir)
             log_path.mkdir(parents=True, exist_ok=True)
@@ -202,9 +203,24 @@ class PopulationSession:
         return self.get_world_state()
 
     def _log_step(self) -> None:
-        """Append one read-only telemetry line per actor for this boundary."""
+        """Append one read-only telemetry line per actor for this boundary.
+
+        `_advance` is called on every physics frame, but cognition boundaries are
+        much rarer: the live server advances 0.05 s at a time while a decision
+        needs 0.4 s, so `last_step_audits` is still `None` on the early frames and
+        holds the previous boundary's audits on the frames in between. Logging
+        unconditionally would crash on the first frame and would duplicate stale
+        rows. Emit exactly once, for the boundary whose tick has advanced.
+        """
+        audits = self.runtime.last_step_audits
+        if not audits:
+            return
+        tick = next(iter(audits.values())).get("tick")
+        if tick is not None and tick == self._logged_tick:
+            return
+        self._logged_tick = tick
         rows = []
-        for actor_id, audit in self.runtime.last_step_audits.items():
+        for actor_id, audit in audits.items():
             executed = audit.get("executed_action") or {}
             outcome = audit.get("outcome") or {}
             body = audit.get("body_state") or {}

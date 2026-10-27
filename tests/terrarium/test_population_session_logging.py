@@ -40,6 +40,10 @@ def _prepare(session: PopulationSession) -> None:
     for _ in range(22):
         seq += 1
         session.dispatch_command({"command": "step", "player_seq": seq})
+    # The wall-frame path only advances while resumed; `step` still forces.
+    seq += 1
+    ack = session.dispatch_command({"command": "resume", "player_seq": seq})
+    assert ack.get("status") == "ok", ack
 
 
 def _decisions(session: PopulationSession) -> dict[str, list[tuple]]:
@@ -115,3 +119,56 @@ def test_cli_accepts_log_session_for_the_family_demo():
     parsed = parse_args(["--family-demo", "--creatures", "2", "--log-session"])
     assert parsed.log_session is True
     assert parsed.family_demo is True
+
+
+def test_logging_survives_partial_physics_frames(tmp_path: Path):
+    """The live server advances 0.05 s at a time; cognition needs 0.4 s.
+
+    On the early frames `last_step_audits` is still None and on the frames in
+    between it holds the previous boundary's audits. Logging once per `_advance`
+    call therefore crashes on the first frame and duplicates stale rows on the
+    rest. The logger must emit exactly one line per cognition boundary.
+    """
+    session = _session(tmp_path, log_session=True)
+    _prepare(session)
+    before = len(session.log_file.read_text().splitlines())
+    # 0.05 s wall frames against a 0.4 s cognition cadence: the eighth frame
+    # crosses exactly one boundary.
+    for _ in range(8):
+        session.step_physics(0.05)
+    after = len(session.log_file.read_text().splitlines())
+    assert after == before + 1, (before, after)
+    # Frames that do not reach the next boundary must not add a line.
+    for _ in range(3):
+        session.step_physics(0.05)
+    assert len(session.log_file.read_text().splitlines()) == after
+
+
+def test_audited_memories_follow_retrieval_rank(tmp_path: Path):
+    """The audit must store engrams in the order the brain consumed them.
+
+    `retrieve()` returns similarity-ranked engrams and the causal transformer is
+    order-sensitive. Filtering the memory bank by membership re-orders the memory
+    tokens and makes a faithful replay impossible. This test bites only if some
+    row's insertion order differs from its retrieval order.
+    """
+    session = _session(tmp_path, log_session=False)
+    _prepare(session)
+    differing = 0
+    checked = 0
+    for _ in range(DECISIONS):
+        session.step(force_step=True)
+        for audit in session.runtime.last_step_audits.values():
+            inputs = audit["model_inputs"]
+            retrieved = (inputs.get("memory_state") or {}).get("engrams_retrieved") or []
+            audited = inputs.get("memories_retrieved") or []
+            if len(audited) < 2:
+                continue
+            checked += 1
+            assert [m.get("id") for m in audited] == [m.get("id") for m in retrieved]
+            bank_order = [e.id for e in session.runtime.actors[0].cognition.memory_bank.engrams]
+            if [m.get("id") for m in audited] != [i for i in bank_order
+                                                   if i in {m.get("id") for m in audited}]:
+                differing += 1
+    assert checked > 0
+    assert differing > 0, "test never observed an insertion/retrieval order difference"
