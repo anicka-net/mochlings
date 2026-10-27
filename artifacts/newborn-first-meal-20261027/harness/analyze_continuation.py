@@ -128,12 +128,20 @@ def summarize_seed(seed: int, payload: Dict[str, Any]) -> Dict[str, Any]:
     pos_opp = [o for o in opp_rows if (o["mem_eat_pos"] or 0) > 0]
     no_opp = [o for o in opp_rows if not (o["mem_eat_pos"] or 0) > 0]
 
+    # Sign convention: `delta_energy_expense` is recorded negative, `delta_energy_recovery`
+    # positive, `delta_energy` is the realised per-decision change. The net is therefore
+    # nutrition + expense + recovery (NOT nutrition - expense), and it is cross-checked
+    # against the observed first/last energy.
+    def delta_sum(subset, key):
+        return round(sum(float((r.get("deltas") or {}).get(key) or 0.0) for r in subset), 4)
+
     energy = {
         "nutrition_gained_total": round(sum(float(r.get("nutrition") or 0.0) for r in rows), 4),
-        "expense_total": round(sum(float((r.get("deltas") or {}).get("delta_energy_expense") or 0.0)
-                                   for r in rows), 4),
-        "recovery_total": round(sum(float((r.get("deltas") or {}).get("delta_energy_recovery") or 0.0)
-                                    for r in rows), 4),
+        "expense_total_negative": delta_sum(rows, "delta_energy_expense"),
+        "recovery_total_positive": delta_sum(rows, "delta_energy_recovery"),
+        "delta_energy_realised_total": delta_sum(rows, "delta_energy"),
+        "energy_change_observed": round(float(rows[-1].get("energy") or 0.0)
+                                        - float(rows[0].get("energy") or 0.0), 4),
         "energy_first": rows[0].get("energy"),
         "energy_last": rows[-1].get("energy"),
         "energy_max": max(float(r.get("energy") or 0.0) for r in rows),
@@ -141,11 +149,12 @@ def summarize_seed(seed: int, payload: Dict[str, Any]) -> Dict[str, Any]:
     }
     net_after_first = None
     if meals:
-        net_after_first = round(sum(float(r.get("nutrition") or 0.0) for r in post)
-                                - sum(float((r.get("deltas") or {}).get("delta_energy_expense") or 0.0)
-                                      for r in post)
-                                + sum(float((r.get("deltas") or {}).get("delta_energy_recovery") or 0.0)
-                                      for r in post), 4)
+        net_after_first = {
+            "nutrition": round(sum(float(r.get("nutrition") or 0.0) for r in post), 4),
+            "expense_negative": delta_sum(post, "delta_energy_expense"),
+            "recovery_positive": delta_sum(post, "delta_energy_recovery"),
+            "delta_energy_realised": delta_sum(post, "delta_energy"),
+        }
 
     episodes = funnel.exhaustion_episodes(rows)
     gated = sum(1 for r in rows if r.get("gate") == "exhaustion")
@@ -161,7 +170,7 @@ def summarize_seed(seed: int, payload: Dict[str, Any]) -> Dict[str, Any]:
         "meals_total": len(meals),
         "meals_after_first": max(0, len(meals) - 1),
         "first_meal_tick": first_meal_tick,
-        "first_meal_tick_original_window": FIRST_MEAL_TICK[seed],
+        "first_meal_tick_original_window": FIRST_MEAL_TICK.get(seed),
         "meal_rows": [{"t": m["t"], "target": m.get("et"), "nutrition": m.get("nutrition"),
                        "reward": m.get("reward"), "d_food": m.get("d_food"),
                        "mem_count": m.get("mem_count"), "mem_eat_pos": m.get("mem_eat_pos"),

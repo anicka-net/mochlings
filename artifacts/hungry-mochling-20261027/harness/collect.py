@@ -7,6 +7,7 @@ the runtime already produces and adds no instrumentation to the organism.
 Usage:
     python collect.py 81 82 ...            # run the pre-declared seeds
     python collect.py 81 --decisions 500   # single seed, explicit length
+    python collect.py 86 --decisions 1500 --out ../other-artifact-dir
 """
 
 from __future__ import annotations
@@ -273,16 +274,22 @@ def run_seed(seed: int, decisions: int = DECISIONS) -> Dict[str, Any]:
 def main() -> None:
     args = sys.argv[1:]
     decisions = DECISIONS
-    if "--decisions" in args:
-        index = args.index("--decisions")
-        decisions = int(args[index + 1])
-        del args[index:index + 2]
+    out_dir = ARTIFACT_DIR
+    for flag, cast in (("--decisions", int), ("--out", str)):
+        if flag in args:
+            index = args.index(flag)
+            value = cast(args[index + 1])
+            del args[index:index + 2]
+            if flag == "--decisions":
+                decisions = value
+            else:
+                out_dir = Path(value).resolve()
     seeds = [int(arg) for arg in args if not arg.startswith("--")]
     if not seeds:
         raise SystemExit("give at least one seed")
     for seed in seeds:
         payload = run_seed(seed, decisions)
-        write_json(ARTIFACT_DIR / "traces" / f"seed-{seed}.json", payload)
+        write_json(out_dir / "traces" / f"seed-{seed}.json", payload)
         print(f"seed {seed}: {sum(len(v) for v in payload['streams'].values())} decision rows, "
               f"{len(payload['child_ids'])} child")
 
