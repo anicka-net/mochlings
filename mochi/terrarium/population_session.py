@@ -33,6 +33,8 @@ learning plane. Shared placement, pointing and grabbing stay world-level.
 from __future__ import annotations
 
 import copy
+import json
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -109,6 +111,8 @@ class PopulationSession:
         day_length: float = DAY_LENGTH_SECONDS,
         ancestor_name: str = DEFAULT_ANCESTOR_NAME,
         family_demo: bool = False,
+        log_session: bool = False,
+        log_dir: str | Path = "logs/sessions",
     ) -> None:
         if runtime is None:
             resolved = (
@@ -125,6 +129,17 @@ class PopulationSession:
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
+        # Optional session telemetry mirror for the population runtime. It
+        # writes one JSONL line per cognition boundary and never touches
+        # world, body or controller state, so a logged run and an unlogged run
+        # are decision-identical (asserted in the test suite).
+        self.log_session = log_session
+        self.log_file: Optional[Path] = None
+        if log_session:
+            log_path = Path(log_dir)
+            log_path.mkdir(parents=True, exist_ok=True)
+            self.session_id = f"terrarium_{int(time.time())}_seed_{runtime.habitat.seed}"
+            self.log_file = log_path / f"{self.session_id}.jsonl"
         self.habitat_profile = runtime.habitat.profile
         self.seed = runtime.habitat.seed
         # Kept so a 1.5 load can construct fresh actor owners (same trained
@@ -182,7 +197,46 @@ class PopulationSession:
     def _advance(self, simulated_dt: float) -> WorldState:
         consumed = self.runtime.advance_physics(simulated_dt)
         self.simulation_time += consumed
+        if self.log_file is not None:
+            self._log_step()
         return self.get_world_state()
+
+    def _log_step(self) -> None:
+        """Append one read-only telemetry line per actor for this boundary."""
+        rows = []
+        for actor_id, audit in self.runtime.last_step_audits.items():
+            executed = audit.get("executed_action") or {}
+            outcome = audit.get("outcome") or {}
+            body = audit.get("body_state") or {}
+            after = (outcome.get("body_state_after") or {})
+            gates = audit.get("body_gates") or {}
+            proposal = audit.get("proposed_action") or {}
+            rows.append({
+                "actor": actor_id,
+                "tick": audit.get("tick"),
+                "proposed_verb": proposal.get("verb"),
+                "proposed_target": proposal.get("target_id"),
+                "executed_verb": executed.get("verb"),
+                "executed_target": executed.get("target_id"),
+                "status": executed.get("status"),
+                "source": executed.get("source"),
+                "nutrition_gained": outcome.get("nutrition_gained"),
+                "reward": outcome.get("reward"),
+                "energy_before": body.get("energy"),
+                "energy_after": after.get("energy"),
+                "hunger_before": body.get("hunger"),
+                "fatigue_before": body.get("fatigue"),
+                "exhausted": bool((gates.get("exhaustion") or {}).get("active")),
+                "resting": bool((gates.get("fatigue_rest") or {}).get("active")),
+            })
+        line = json.dumps({
+            "sim_time": round(float(self.simulation_time), 6),
+            "world_tick": self.habitat.tick,
+            "player_seq": self.last_applied_player_seq,
+            "actors": rows,
+        }, sort_keys=True)
+        with self.log_file.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
 
     # --- Frontend state -----------------------------------------------------
 

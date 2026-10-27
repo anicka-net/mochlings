@@ -191,13 +191,13 @@ def main(args=None) -> int:
             from mochi.terrarium.population_session import PopulationSession
 
             if parsed.log_session:
-                print("[!] --log-session currently supports the single-creature session only.")
-                return 2
+                print(f"[i] Session telemetry will be written to {Path('logs/sessions')}/")
             session = PopulationSession(
                 checkpoint_path=checkpoint_path,
                 ancestor_name=parsed.ancestor,
                 seed=parsed.seed,
                 count=parsed.creatures,
+                log_session=parsed.log_session,
                 family_demo=parsed.family_demo,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,
