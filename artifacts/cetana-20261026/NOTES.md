@@ -75,3 +75,23 @@ M4 blocks are tick deciles (per-drive hits 21/17/18/7, not 14/16/22/8), the
 Mantel–Haenszel estimator is a real odds ratio, and **no registered §7 category is
 assignable** (9 of 10 seeds `unclassified`, 1 `A`) because M3 is undetermined
 everywhere. The r1 headline "B, stable in 30/30 streams" is withdrawn.
+
+## Revision r3 (third review round, 5 harness findings)
+
+- **The reproduction gate passed truncated runs.** It compared index-to-index and labelled
+  any matching *prefix* `bit_identical`, so a run that lost decisions or never spawned an
+  actor passed. Completeness (actor sets, per-actor row counts) is now part of the gate.
+  Regenerated: `complete: true`; **600/600** position and status rows, 597 energy rows, 30
+  rounding ties, 0 non-tie. The document had been reporting "443 actor-decisions" — a stale
+  row that understated its own check.
+- **Memory replay used bank insertion order.** Filtering `memory_bank.engrams` rebuilds the
+  same set in a different sequence, and the transformer is order-sensitive, so the ablation
+  path scored a different input from the baseline. Replay now follows the audited retrieval
+  rank with an assertion; regeneration reproduced every published probe number exactly
+  (memory KL 6.15 / 5.17 / 5.70, selected changed 59 / 58 / 56 of 60).
+- **Cue-swap "raw argmax changed" counted probability changes.** It now compares target
+  identity (`top_target(swapped) != top_target(baseline)`): 31 / 39 / 28 of 60 frames.
+- **Replenished herbs were missing from the food filter** (§ feasibility NOTES r5).
+
+No conclusion moved. Both regenerated artefacts were produced by re-running the harness
+against the same frozen checkpoint (sha256 `03b754aa…`), not by editing the JSON.

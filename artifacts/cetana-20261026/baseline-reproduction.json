@@ -156,6 +156,7 @@
   "audit_body_state_offset": "the audit's body-state row is the PRE-action body state, so stored[i] corresponds to this run's rows[i+1]. Only the ENERGY comparison is therefore shifted, and only the final stored energy row has no counterpart. Positions and statuses are compared for all rows, including the final decision.",
   "bit_identical": true,
   "compared": true,
+  "complete": true,
   "field_counts": {
    "energy": {
     "compared": 597,
@@ -178,6 +179,7 @@
     "mismatches": 0
    }
   },
+  "missing_actors": [],
   "non_tie_mismatches": 0,
   "per_actor": {
    "mochi-1": {
@@ -369,6 +371,7 @@
   },
   "rounding_tie_mismatches": 30,
   "rows_stored": 200,
-  "rows_this_run": 200
+  "rows_this_run": 200,
+  "short_streams": {}
  }
 }

@@ -46,11 +46,53 @@
   }
  },
  "input_delta": {
+  "forbidden_difference_examples": [
+   [
+    "slot_order_or_identity",
+    "distance:mochi-3",
+    "rel_x:mochi-3",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:mochi-2",
+    "rel_x:mochi-2",
+    "rel_y:mochi-2"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:mochi-3",
+    "rel_x:mochi-3",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:mochi-3",
+    "rel_x:mochi-3",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ],
+   [
+    "slot_order_or_identity",
+    "distance:blue_star",
+    "rel_x:blue_star",
+    "distance:green_herb",
+    "rel_x:green_herb"
+   ]
+  ],
   "max_body_delta": 0.895,
-  "max_distance_delta": 0.187195,
-  "note": "distance deltas are the designed 2*delta placement difference; body deltas come from the two trials landing on different ticks and are reported, not assumed away",
+  "max_delivered_distance_delta": 0.0027810000000000057,
+  "note": "the only permitted difference is the delivered slot's distance channel; body deltas are reported separately and are not asserted to be zero",
   "pairs_compared": 5,
-  "pairs_with_slot_mismatch": 1
+  "pairs_with_forbidden_difference": 5
  },
  "matching": {
   "condition_3_pass": false,
@@ -62,44 +104,37 @@
  "noop_control": {
   "equivalence_claim": null,
   "matched_exploratory": {
+   "conclusive": false,
    "exploratory": true,
-   "limitation": "the intervened session's body and world state have drifted, so a matched pair is not a controlled comparison; this is a post-hoc diagnostic and cannot support an equivalence claim",
-   "matching": "same actor, same decision index in a fresh session of the same seed",
-   "natural_distribution": {
-    "approach|success": 36,
-    "eat|rejected_not_edible": 4,
-    "eat|success": 4,
-    "look|success": 4
-   },
-   "noop_distribution": {
-    "approach|physiological_rest": 5,
-    "approach|success": 31,
-    "eat|rejected_not_edible": 3,
-    "wait|success": 9
-   },
-   "pairs": 48,
-   "total_variation_distance": 0.29166666666666663,
-   "unmatched_noop": 0
+   "limitation": "even a tick-matched pair is a different session state (the intervened session's body and world have drifted); this is a post-hoc diagnostic and cannot support an equivalence claim",
+   "matching": "same seed, same actor, same observed tick in a fresh session",
+   "natural_distribution": {},
+   "noop_distribution": {},
+   "pairs": 0,
+   "reason": "the fresh reference covers fewer ticks than the intervened session, so no NOOP decision has a matched counterpart",
+   "total_variation_distance": null,
+   "unmatched_noop": 48
   },
   "note": "no equivalence claim is made; see docs/CETANA-FEASIBILITY-PILOT-20261027.md section 4 for what this control can and cannot show",
   "unmatched_inconclusive": {
    "conclusive": false,
    "natural_distribution": {
-    "approach|physiological_rest": 32,
-    "approach|rejected_unknown_target": 1,
-    "approach|success": 242,
-    "eat|physiological_rest": 44,
-    "eat|rejected_not_edible": 12,
-    "eat|success": 10,
-    "look|physiological_rest": 4,
-    "look|success": 20,
+    "approach|physiological_rest": 312,
+    "approach|rejected_unknown_target": 5,
+    "approach|success": 811,
+    "eat|physiological_rest": 66,
+    "eat|rejected_not_edible": 108,
+    "eat|rejected_unknown_target": 1,
+    "eat|success": 41,
+    "look|physiological_rest": 18,
+    "look|success": 130,
     "push|physiological_rest": 3,
-    "push|rejected_not_movable": 4,
-    "push|success": 1,
-    "retreat|physiological_rest": 3,
-    "retreat|success": 13,
+    "push|rejected_not_movable": 5,
+    "push|success": 2,
+    "retreat|physiological_rest": 4,
+    "retreat|success": 66,
     "wait|physiological_rest": 1,
-    "wait|success": 6
+    "wait|success": 11
    },
    "noop_distribution": {
     "approach|physiological_rest": 5,
@@ -108,42 +143,19 @@
     "wait|success": 9
    },
    "reason": "NOOP decisions come from the already-intervened session while the natural reference comes from the first decisions of a fresh session; treatment history, elapsed time and actor composition differ",
-   "total_variation_distance": 0.26262626262626254
+   "total_variation_distance": 0.3143939393939394
   }
  },
  "outcome_support": {
   "condition_4_pass": false,
   "fail_arm": {
-   "failure": 2,
-   "success": 11
+   "rejected_out_of_range": 0
   },
   "sham_arm": {
-   "failure": 5,
-   "success": 9
+   "success": 0
   },
-  "strata": {
-   "eat|mochi-2": {
-    "failure": 1,
-    "other": 0,
-    "success": 0
-   },
-   "eat|mochi-3": {
-    "failure": 4,
-    "other": 0,
-    "success": 0
-   },
-   "eat|red_berry_63": {
-    "failure": 0,
-    "other": 0,
-    "success": 1
-   },
-   "push|mochi-2": {
-    "failure": 2,
-    "other": 0,
-    "success": 0
-   }
-  },
-  "strata_with_both_detail": {},
+  "strata": {},
+  "strata_with_both_detail": [],
   "strata_with_both_outcomes": 0
  },
  "per_seed": {
@@ -281,7 +293,8 @@
   "condition_2_pass": false,
   "fail": {
    "observed_decisions": 13,
-   "reach_requiring_proposals": 3,
+   "reach_requiring_on_other_entities": 3,
+   "reach_requiring_proposals": 0,
    "usable_trials": 13,
    "verbs": [
     "approach",
@@ -293,13 +306,15 @@
   "interpretation": "the policy does not propose a reach-requiring verb when the target is out of reach: the placement cannot create a matched failure",
   "noop": {
    "observed_decisions": 0,
+   "reach_requiring_on_other_entities": 0,
    "reach_requiring_proposals": 0,
    "usable_trials": 0,
    "verbs": []
   },
   "sham": {
    "observed_decisions": 14,
-   "reach_requiring_proposals": 5,
+   "reach_requiring_on_other_entities": 5,
+   "reach_requiring_proposals": 0,
    "usable_trials": 14,
    "verbs": [
     "approach",

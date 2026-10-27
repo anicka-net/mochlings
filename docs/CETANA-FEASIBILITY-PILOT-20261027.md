@@ -28,7 +28,7 @@ experiment · **PR:** #21 (research-only, not merged)
 reason is structural rather than a matter of sample size (§3):
 
 - the frozen policy proposes a reach-requiring verb (`eat`, `push`) only while the target
-  is closer than **0.98 m**, and never at all beyond **1.0 m** — verified over **2,829**
+  is closer than **0.98 m**, and never at all beyond **1.0 m** — verified over **2,838**
   stored confirmatory decisions (PR #21) and again in this pilot's own interventions;
 - the physical outcome boundary sits at `reach = 1.0 + radius` = **1.4 m** for every entity
   the game can spawn (smallest radius 0.4);
@@ -77,10 +77,18 @@ The pre-registered rule (protocol §7) requires **all five** conditions:
 | # | condition | measured | pass |
 | --- | --- | --- | --- |
 | 1 | ≥ 99 % of placements land within 0.01 m of the request | **27 / 34 (79.4 %)**, FAIL-arm maximum error **0.0139 m**, SHAM **0.0138 m** | ✗ |
-| 2 | ≥ 5 reach-requiring proposals in the out-of-reach arm | **3** reach-requiring proposals in 13 FAIL decisions — and the delivered entity was an immovable obstacle in 17 of the 18 FAIL trials | ✗ |
-| 3 | ≥ 80 % of arm pairs propose the same `(verb, target)` | **0 / 5** eligible pairs | ✗ |
-| 4 | ≥ 5 failures and ≥ 5 successes per outcome, ≥ 3 strata with both | 0 strata with both outcomes; FAIL arm 2 failures / 11 successes, SHAM 5 / 9 | ✗ |
-| 5 | matched-arm input delta confined to the distance channels | maximum distance delta **0.187 m**, maximum body delta **0.895**, 1 / 5 pairs with a slot mismatch | ✗ |
+| 2 | ≥ 5 reach-requiring proposals **on the delivered target** in the out-of-reach arm | **0** of 13 FAIL decisions (3 reach-requiring proposals were made about *other* entities and are reported separately) | ✗ |
+| 3 | ≥ 80 % of arm pairs, among trials whose `t−1` proposal was reach-requiring, propose the same `(verb, target)` | **0 / 5** eligible pairs kept the trigger proposal in both arms | ✗ |
+| 4 | ≥ 5 FAIL `rejected_out_of_range` and ≥ 5 SHAM `success` on the same preserved `(verb, target)` strata, ≥ 3 strata with both | **0** FAIL rejections, **0** SHAM successes, **0** strata with both | ✗ |
+| 5 | matched-arm input delta confined to the delivered slot's distance channel | **5 / 5** pairs contain a forbidden difference (slot order/identity or another entity's geometry); delivered-slot distance delta max **0.0028**; body delta max **0.895** | ✗ |
+
+Conditions 2–5 are now computed exactly as registered. The r4 run had counted a
+reach-requiring proposal on *any* entity for condition 2 (3, all peer-directed), any
+success/failure for condition 4 (2/11, none on a preserved proposal), a 25 % tolerance for
+condition 5, and eligibility from the *post*-placement proposal for condition 3 — which
+removed exactly the pairs that switched away, i.e. the failures the condition exists to
+count. Every one of these corrections moves the measured values *further* from passing; none
+of them moved any condition towards a pass.
 
 **Post-hoc (not part of the rule, reported because it changes what the failures mean):** at
 the observed decision the delivered entity sat at median **1.82 m** in the FAIL arm
@@ -112,23 +120,27 @@ Two of these failures are informative in themselves rather than incidental:
 
 ### 3.1 The stored confirmatory streams (no new simulation)
 
-Across 3,268 decisions on food targets in PR #21's ten confirmatory seeds:
+Across **3,294** decisions on food targets in PR #21's ten confirmatory seeds (both food
+families, replenished instances included):
 
 | target distance (m) | decisions | reach-requiring (`eat`/`push`) | rate |
 | --- | --- | --- | --- |
-| 0.0–0.4 | 139 | 92 | **0.662** |
-| 0.4–0.8 | 192 | 129 | **0.672** |
+| 0.0–0.4 | 151 | 97 | **0.642** |
+| 0.4–0.8 | 197 | 132 | **0.670** |
 | 0.8–1.0 | 108 | 58 | **0.537** |
-| 1.0–1.2 | 120 | 0 | **0.000** |
+| 1.0–1.2 | 121 | 0 | **0.000** |
 | 1.2–1.4 | 60 | 0 | **0.000** |
-| 1.4–3.0 | 943 | 0 | **0.000** |
-| 3.0–9.0 | 1,706 | 0 | **0.000** |
+| 1.4–3.0 | 944 | 0 | **0.000** |
+| 3.0–9.0 | 1,713 | 0 | **0.000** |
 
 Maximum `eat` distance ever observed: **0.98 m**. Maximum `push`: **0.76 m**. Reach is
 **1.4 m**. Between 1.0 and 1.4 m — which is *inside* reach, i.e. where a placement could
 still succeed — the policy already proposes no reach-requiring verb at all; beyond reach
 it proposes none either. So the boundary the intervention must cross lies outside the
-policy's action region by **0.42 m**.
+policy's action region by **0.42 m**. **2,838** decisions sit at ≥ 1.0 m, and none of them
+proposes a reach-requiring verb. An earlier version of this table matched only the bare
+`green_herb` id and therefore dropped 26 `green_herb_<n>` decisions created by
+`_spawn_replenished_entity()`; the totals above include them.
 
 The natural data is confounded by the creature's own movement (it eats when it has already
 walked close), so this table describes *where the policy acts*, not what it would do if
@@ -208,22 +220,29 @@ of them, and the stop condition applies.
   the placement returns, asserted in code; when the search's best attempt was not the one
   in use, the best placement is re-delivered and re-measured rather than reported as if it
   had been left there.
-- **NOOP (N2) — equivalence claim WITHDRAWN.** r1 compared 48 NOOP trials against a fresh
-  session of the same seed and reported a total variation distance of 0.304 as evidence
-  that "the harness does not manufacture the behaviour". That comparison was not matched:
-  the intervened session's body and world have drifted by the time the NOOP trials run, so
-  any difference is confounded by time and is not attributable to the harness. The two
-  remaining numbers are reported *without* an equivalence claim:
-  - **time-and-actor-matched exploratory comparison** (same actor, same decision index in a
-    fresh session): 48 pairs, total variation distance **0.292** over the
-    `verb|status` distribution. Labelled exploratory in the artefact
-    (`noop_comparison.matched_exploratory.exploratory = true`), because the matched pair is
-    still a different session state.
-  - **unmatched NOOP trials**: declared **inconclusive** (`conclusive: false`,
-    `equivalence_claim: null`).
-  What N2 can still say is narrow: the NOOP arm does *not* show the intervened arm's
-  proposals, i.e. the harness is not producing the behaviour under test. It cannot say the
-  two sessions are equivalent, and it no longer does.
+- **NOOP (N2) — no matched comparison exists; the control is inconclusive.** r1 compared
+  48 NOOP trials against a fresh session of the same seed and reported a total variation
+  distance of 0.304 as evidence that "the harness does not manufacture the behaviour". That
+  comparison was not matched at all: the intervened session's body and world have drifted,
+  and — as an independent review then showed — the pairing used the NOOP trial's *ordinal*
+  rather than the actor's decision index, and pooled the reference across seeds by actor id,
+  although actor ids restart at `mochi-1` in every seed. Pairing is now on
+  `(seed, actor, observed tick)`.
+  **Result: 0 of 48 NOOP decisions have a matched counterpart.** The fresh reference covers
+  ~132 ticks; the intervened session's NOOP decisions sit around tick 2,000. There is
+  therefore **no time-matched comparison to report**: `total_variation_distance` is `null`,
+  `unmatched_noop` is 48, `conclusive` is `false`, and `equivalence_claim` is `null`.
+  What remains is descriptive only: the NOOP arm's own `verb|status` distribution. N2 cannot
+  say that the harness leaves behaviour unchanged, and it no longer pretends to.
+- **Condition definitions (post-review).** Conditions 2–5 are now computed exactly as the
+  frozen protocol states them: condition 2 counts reach-requiring proposals **on the
+  delivered entity** only; condition 3 takes eligibility from the pre-intervention proposal
+  and keeps switched-away pairs in the denominator; condition 4 counts FAIL
+  `rejected_out_of_range` and SHAM `success` on the same preserved `(verb, target)` strata;
+  condition 5 requires **zero** differences outside the delivered slot's distance channel.
+  The earlier implementation counted any-entity proposals, any success/failure, tolerated
+  25 % slot mismatches, and selected pairs by their post-placement proposal. All four moved
+  the measured values further from passing, not towards it.
 - **Assignment (N3):** arms were fixed by trial index before each decision executed; no
   trial's arm is derivable from its outcome.
 - **Input separation (N4):** every trial keeps `neural_visible` (observable slots, body,
@@ -244,7 +263,7 @@ of them, and the stop condition applies.
 **Established (measured):**
 
 - the frozen policy's reach-requiring verbs never appear on a chosen target at observed
-  distances ≥ 1.0 m, over 2,829 stored confirmatory decisions and 240 intervention trials
+  distances ≥ 1.0 m, over 2,838 stored confirmatory decisions and 240 intervention trials
   (0 of 135 trials observed between 1.0 and 2.0 m);
 - the placement intervention changes the verb rather than the outcome for the delivered
   entity: 19 usable delivered-entity cells inside reach, 0 beyond it;
@@ -309,11 +328,31 @@ and every artefact was regenerated from one homogeneous run.
 `design cannot support a confirmatory study: 1_delivery, 2_verb_availability,
 3_matching, 4_outcome_contrast, 5_confound_bound`
 
-Condition-by-condition movement against r1: delivery 26/30 → **27/34**; reach-requiring
-proposals in the FAIL arm 2 → **3** (still far below 5); eligible pairs 6 → **5**, matched
-pairs 0 → **0**; FAIL-arm outcomes 1 failure / 11 successes → **2 / 11**; strata with both
-outcomes 0 → **0**; maximum body delta 0.895 → **0.895**, maximum distance delta 0.19 →
-**0.187 m**. No condition moved towards a pass.
+Condition-by-condition movement against r1 (final r5 values): delivery 26/30 → **27/34**;
+reach-requiring proposals on the delivered entity in the FAIL arm 2 → **0**; eligible pairs
+6 → **5**, matched pairs 0 → **0**; FAIL rejections/SHAM successes 1/11 → **0/0**; strata with
+both outcomes 0 → **0**; maximum delivered-slot distance delta (r1 measured a different
+quantity entirely) → **0.0028**, maximum body delta 0.895 → **0.895**. No condition moved
+towards a pass at any point in the review cycle.
+
+### Second review round (10 findings, all accepted and fixed)
+
+A fresh independent review of the same branch produced ten more findings. Each is real and
+fixed; the verdict is again unchanged, and the corrections again move the numbers away from
+passing rather than towards it.
+
+| # | defect | fix | numeric effect |
+| --- | --- | --- | --- |
+| 5 | the reproduction gate could pass on an incomplete run (matching prefix, missing actor, short stream) | actor sets and per-actor row counts must match before values are compared; `complete`, `missing_actors`, `short_streams` are now part of the result | gate PASSED with `complete: true`; a shortened stream now fails it (test) |
+| 6 | the causal-probe memory replay used the bank's insertion order, not the audited retrieval-rank order | replay is built in `audited_ids` order and asserted | memory-ablation KL and selection-change counts regenerated (§6 of `CETANA-20261026.md`) |
+| 7 | condition 2 counted reach-requiring proposals on *any* entity | restricted to the delivered entity; other-entity proposals reported separately | 3 → **0** reach-requiring proposals in the FAIL arm |
+| 8 | condition 3 chose eligible pairs by their *post*-placement proposal, dropping the pairs that switched away | eligibility from the pre-intervention trigger; a pair matches only if both arms keep the trigger proposal; switched-away pairs stay in the denominator | 5 eligible pairs, **0** matched |
+| 9 | condition 4 counted unrelated successes and pooled strata without retaining arm identity | FAIL `rejected_out_of_range` and SHAM `success` on preserved proposals only, strata carry seed/actor/trial identity | 2 failures / 11 successes → **0 / 0**, 0 strata |
+| 10 | condition 5 tolerated slot/colour mismatches in up to a quarter of pairs and compared only shared ids | zero tolerated differences outside the delivered slot's distance channel; ordered slot identity and every other slot's geometry must be equal; body deltas reported separately | 1/5 mismatched pairs → **5/5** pairs with a forbidden difference; delivered distance delta max 0.0028 |
+| 11 | the NOOP comparison paired on the NOOP ordinal, not the actor's decision index | pairing on `(seed, actor, observed tick)` | 48 "matched" pairs → **0**; the comparison is now inconclusive |
+| 12 | the NOOP natural reference was pooled across seeds by actor id, though ids restart at `mochi-1` per seed | per-seed keying (`seed|actor`), rebuilt on re-analysis for older payloads | seeds 74–76 no longer compared against seed 77 |
+| 13 | the cue-swap "raw argmax changed" count compared maximum probabilities, so a confidence change counted as an identity change | record `top_target(swapped) != top_target(baseline)` in the frame and aggregate that boolean | cue-swap raw-argmax count regenerated |
+| 14 | the stored-stream re-analysis matched only the bare `green_herb` id, omitting replenished `green_herb_<n>` food | both food families' prefixes | 3,268 → **3,294** food decisions; 2,829 → **2,838** at ≥ 1.0 m; band rates 0.662 → 0.642, 0.672 → 0.670, 0.537 unchanged |
 
 What the recheck *did* change is the explanation: the frozen run's arms delivered the nest
 or a rock in **29 of 34** trials, so its failures are largely identity-bound; and the

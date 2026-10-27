@@ -28,6 +28,28 @@ BODY_OVERRIDE_STATUSES = {"physiological_rest", "physiological_exhaustion",
 DELIVERY_TOLERANCE = 0.01
 
 
+def delivered_target(trial: dict) -> str | None:
+    return (trial.get("eligibility") or {}).get("entity_id")
+
+
+def trigger_verb(trial: dict) -> str | None:
+    return (trial.get("eligibility") or {}).get("trigger_verb")
+
+
+def preserves_trigger(trial: dict) -> bool:
+    """Does the observed decision still propose the pre-intervention (verb, target)?
+
+    Eligibility and matching are defined on the proposal made at `t-1`, before any
+    placement happened. Judging them from the post-placement proposal would let a pair
+    drop out of the denominator precisely when both arms switched away, which is the
+    failure this condition is supposed to detect.
+    """
+    decision = trial.get("observed_decision") or {}
+    return (decision.get("proposed_verb") == trigger_verb(trial)
+            and decision.get("proposed_target") == delivered_target(trial)
+            and decision.get("proposed_status") not in BODY_OVERRIDE_STATUSES)
+
+
 def _usable(trial: dict) -> bool:
     """X4/X5: the delivery happened and landed where it was asked to."""
     delivery = trial.get("delivery") or {}
@@ -121,11 +143,22 @@ def verb_availability(trials: Sequence[dict]) -> dict[str, Any]:
     for arm in ("fail", "sham", "noop"):
         subset = [t for t in trials if t["arm"] == arm and _usable(t)]
         observed = [t["observed_decision"] for t in subset]
-        reach = [d for d in observed if d.get("proposed_verb") in REACH_REQUIRING_VERBS]
+        # Only proposals about the entity the harness actually moved can produce the
+        # registered contrast. A proposal about a peer (or the nest) is an
+        # identity-bound failure at every distance and must not be counted here.
+        reach = [t for t in subset
+                 if t["observed_decision"].get("proposed_verb") in REACH_REQUIRING_VERBS
+                 and t["observed_decision"].get("proposed_target") == delivered_target(t)
+                 and t["observed_decision"].get("proposed_status")
+                 not in BODY_OVERRIDE_STATUSES]
         out[arm] = {
             "usable_trials": len(subset),
             "observed_decisions": len(observed),
             "reach_requiring_proposals": len(reach),
+            "reach_requiring_on_other_entities": sum(
+                1 for t in subset
+                if t["observed_decision"].get("proposed_verb") in REACH_REQUIRING_VERBS
+                and t["observed_decision"].get("proposed_target") != delivered_target(t)),
             "verbs": sorted({d.get("proposed_verb") for d in observed if d.get("proposed_verb")}),
         }
     condition_2 = out["fail"]["reach_requiring_proposals"] >= 5
@@ -152,26 +185,35 @@ def matched_pairs(trials: Sequence[dict]) -> dict[str, Any]:
     for key, arms in grouped.items():
         fail_list, sham_list = arms["fail"], arms["sham"]
         for fail_trial, sham_trial in zip(fail_list, sham_list):
-            fail_proposal = fail_trial["observed_decision"]
-            sham_proposal = sham_trial["observed_decision"]
-            fail_pair = (fail_proposal.get("proposed_verb"), fail_proposal.get("proposed_target"))
-            sham_pair = (sham_proposal.get("proposed_verb"), sham_proposal.get("proposed_target"))
-            matched = (fail_pair == sham_pair
-                       and fail_proposal.get("proposed_status") not in BODY_OVERRIDE_STATUSES
-                       and sham_proposal.get("proposed_status") not in BODY_OVERRIDE_STATUSES)
+            eligible = (trigger_verb(fail_trial) in REACH_REQUIRING_VERBS
+                        and trigger_verb(sham_trial) in REACH_REQUIRING_VERBS)
+            if not eligible:
+                pairs.append({"key": list(key),
+                              "fail_trial": fail_trial["trial_index"],
+                              "sham_trial": sham_trial["trial_index"],
+                              "eligible": False,
+                              "reason": "pre-intervention proposal was not reach-requiring"})
+                continue
+            fail_kept = preserves_trigger(fail_trial)
+            sham_kept = preserves_trigger(sham_trial)
             pairs.append({
                 "key": list(key),
                 "fail_trial": fail_trial["trial_index"],
                 "sham_trial": sham_trial["trial_index"],
-                "fail_proposal": list(fail_pair),
-                "sham_proposal": list(sham_pair),
-                "matched": matched,
-                "fail_outcome": fail_proposal.get("proposed_status"),
-                "sham_outcome": sham_proposal.get("proposed_status"),
+                "eligible": True,
+                "trigger": [trigger_verb(fail_trial), delivered_target(fail_trial)],
+                "fail_proposal": [fail_trial["observed_decision"].get("proposed_verb"),
+                                  fail_trial["observed_decision"].get("proposed_target")],
+                "sham_proposal": [sham_trial["observed_decision"].get("proposed_verb"),
+                                  sham_trial["observed_decision"].get("proposed_target")],
+                # A pair is matched only if BOTH arms kept the trigger proposal; a pair
+                # where one or both switched away is a failed match and stays in the
+                # denominator.
+                "matched": fail_kept and sham_kept,
+                "fail_outcome": fail_trial["observed_decision"].get("proposed_status"),
+                "sham_outcome": sham_trial["observed_decision"].get("proposed_status"),
             })
-    eligible = [p for p in pairs
-                if p["fail_proposal"][0] in REACH_REQUIRING_VERBS
-                or p["sham_proposal"][0] in REACH_REQUIRING_VERBS]
+    eligible = [p for p in pairs if p.get("eligible")]
     matched = [p for p in eligible if p["matched"]]
     return {
         "pairs": len(pairs),
@@ -185,45 +227,43 @@ def matched_pairs(trials: Sequence[dict]) -> dict[str, Any]:
 
 def outcome_support(trials: Sequence[dict]) -> dict[str, Any]:
     """Condition 4: `(verb, target)` strata containing both a success and a failure."""
-    strata: dict[tuple, dict[str, int]] = {}
+    strata: dict[tuple, dict[str, set]] = {}
+    fail_rejections = 0
+    sham_successes = 0
     for trial in trials:
         if trial["arm"] == "noop" or not _usable(trial):
             continue
         decision = trial["observed_decision"]
-        verb, target = decision.get("proposed_verb"), decision.get("proposed_target")
+        if not preserves_trigger(trial):
+            continue
+        key = (trigger_verb(trial), delivered_target(trial))
         status = decision.get("proposed_status")
-        if verb not in REACH_REQUIRING_VERBS or target is None:
-            continue
-        if status in BODY_OVERRIDE_STATUSES:
-            continue
-        bucket = strata.setdefault((verb, target), {"success": 0, "failure": 0, "other": 0})
-        if status == "success":
-            bucket["success"] += 1
-        elif status in FAILURE_STATUSES:
-            bucket["failure"] += 1
+        bucket = strata.setdefault(key, {"fail_rejection": set(), "sham_success": set(),
+                                         "other": set()})
+        identity = (trial["seed"], trial["actor"], trial["trial_index"])
+        if trial["arm"] == "fail" and status == "rejected_out_of_range":
+            fail_rejections += 1
+            bucket["fail_rejection"].add(identity)
+        elif trial["arm"] == "sham" and status == "success":
+            sham_successes += 1
+            bucket["sham_success"].add(identity)
         else:
-            bucket["other"] += 1
+            bucket["other"].add(identity)
     both = {key: value for key, value in strata.items()
-            if value["success"] > 0 and value["failure"] > 0}
-    fail_successes = sum(1 for t in trials
-                         if t["arm"] == "fail" and _usable(t)
-                         and t["observed_decision"].get("proposed_status") == "success")
-    fail_failures = sum(1 for t in trials
-                        if t["arm"] == "fail" and _usable(t)
-                        and t["observed_decision"].get("proposed_status") in FAILURE_STATUSES)
-    sham_successes = sum(1 for t in trials
-                         if t["arm"] == "sham" and _usable(t)
-                         and t["observed_decision"].get("proposed_status") == "success")
-    sham_failures = sum(1 for t in trials
-                        if t["arm"] == "sham" and _usable(t)
-                        and t["observed_decision"].get("proposed_status") in FAILURE_STATUSES)
+            if value["fail_rejection"] and value["sham_success"]}
     return {
-        "strata": {f"{verb}|{target}": counts for (verb, target), counts in strata.items()},
+        "strata": {f"{verb}|{target}": {
+            "fail_rejections": len(v["fail_rejection"]),
+            "sham_successes": len(v["sham_success"]),
+            "other": len(v["other"]),
+            "identities": sorted(f"{s}/{a}/{i}" for s, a, i in
+                                 v["fail_rejection"] | v["sham_success"])}
+            for (verb, target), v in strata.items()},
         "strata_with_both_outcomes": len(both),
-        "strata_with_both_detail": {f"{v}|{t}": c for (v, t), c in both.items()},
-        "fail_arm": {"success": fail_successes, "failure": fail_failures},
-        "sham_arm": {"success": sham_successes, "failure": sham_failures},
-        "condition_4_pass": (sham_successes >= 5 and fail_failures >= 5
+        "strata_with_both_detail": sorted(f"{v}|{t}" for (v, t) in both),
+        "fail_arm": {"rejected_out_of_range": fail_rejections},
+        "sham_arm": {"success": sham_successes},
+        "condition_4_pass": (fail_rejections >= 5 and sham_successes >= 5
                              and len(both) >= 3),
     }
 
@@ -238,49 +278,72 @@ def input_delta(pairs: Sequence[dict], trials: Sequence[dict]) -> dict[str, Any]
     by_index = {(t["seed"], t["trial_index"]): t for t in trials}
     records = []
     for pair in pairs:
-        fail_trial = by_index.get(tuple(pair["key"][:1]) + (pair["fail_trial"],))
-        sham_trial = by_index.get(tuple(pair["key"][:1]) + (pair["sham_trial"],))
+        fail_trial = by_index.get((pair["key"][0], pair["fail_trial"]))
+        sham_trial = by_index.get((pair["key"][0], pair["sham_trial"]))
         if fail_trial is None or sham_trial is None:
             continue
-        # The input that produced the OBSERVED proposal, not the pre-delivery snapshot.
         fail_visible = fail_trial["observed_decision"].get("neural_visible") or {}
         sham_visible = sham_trial["observed_decision"].get("neural_visible") or {}
-        fail_slots = {s["id"]: s for s in fail_visible.get("slots") or []}
-        sham_slots = {s["id"]: s for s in sham_visible.get("slots") or []}
-        shared = set(fail_slots) & set(sham_slots)
-        distance_deltas = [abs(fail_slots[i]["distance"] - sham_slots[i]["distance"])
-                           for i in shared]
-        shape_mismatches = sum(1 for i in shared
-                               if fail_slots[i]["shape"] != sham_slots[i]["shape"]
-                               or fail_slots[i]["color"] != sham_slots[i]["color"])
+        fail_slots = fail_visible.get("slots") or []
+        sham_slots = sham_visible.get("slots") or []
+        delivered = delivered_target(fail_trial)
+
+        # The registered bound is channel-specific: the ONLY feature allowed to differ
+        # is the distance-dependent geometry of the delivered slot. Everything else —
+        # the ordered slot identities, their cues, and every other slot's geometry —
+        # must be identical. A previous version tolerated slot/colour mismatches in up
+        # to a quarter of pairs and only compared shared ids, which lets an unrelated
+        # entity change bearing and still "pass".
+        forbidden = []
+        fail_ids = [slot.get("id") for slot in fail_slots]
+        sham_ids = [slot.get("id") for slot in sham_slots]
+        if fail_ids != sham_ids:
+            forbidden.append("slot_order_or_identity")
+        for f_slot, s_slot in zip(fail_slots, sham_slots):
+            if f_slot.get("id") != s_slot.get("id"):
+                continue
+            if (f_slot.get("shape"), f_slot.get("color")) != (
+                    s_slot.get("shape"), s_slot.get("color")):
+                forbidden.append(f"cue:{f_slot.get('id')}")
+            if f_slot.get("id") == delivered:
+                continue   # the intervention's own channel
+            for channel in ("distance", "rel_x", "rel_y"):
+                if abs(float(f_slot.get(channel) or 0.0)
+                       - float(s_slot.get(channel) or 0.0)) > 1e-6:
+                    forbidden.append(f"{channel}:{f_slot.get('id')}")
+        delivered_fail = next((x for x in fail_slots if x.get("id") == delivered), None)
+        delivered_sham = next((x for x in sham_slots if x.get("id") == delivered), None)
+        distance_delta = (abs(float(delivered_fail.get("distance") or 0.0)
+                              - float(delivered_sham.get("distance") or 0.0))
+                          if delivered_fail and delivered_sham else None)
         fail_body = fail_visible.get("body") or {}
         sham_body = sham_visible.get("body") or {}
         body_deltas = {k: abs(float(fail_body.get(k, 0.0)) - float(sham_body.get(k, 0.0)))
                        for k in ("energy", "hunger", "fatigue", "curiosity")}
         records.append({
             "key": pair["key"],
-            "slots_only_in_fail": sorted(set(fail_slots) - shared),
-            "slots_only_in_sham": sorted(set(sham_slots) - shared),
-            "shared_slots": len(shared),
-            "shape_colour_mismatches": shape_mismatches,
-            "max_distance_delta": max(distance_deltas) if distance_deltas else None,
+            "delivered": delivered,
+            "slot_count_fail": len(fail_slots),
+            "slot_count_sham": len(sham_slots),
+            "forbidden_differences": forbidden,
+            "delivered_distance_delta": distance_delta,
             "body_deltas": body_deltas,
             "max_body_delta": max(body_deltas.values()) if body_deltas else None,
         })
-    max_distance = max((r["max_distance_delta"] or 0.0) for r in records) if records else None
-    max_body = max((r["max_body_delta"] or 0.0) for r in records) if records else None
-    slot_mismatch = sum(1 for r in records
-                        if r["slots_only_in_fail"] or r["slots_only_in_sham"]
-                        or r["shape_colour_mismatches"])
+    deltas = [r["delivered_distance_delta"] for r in records
+              if r["delivered_distance_delta"] is not None]
+    bodies = [r["max_body_delta"] for r in records if r["max_body_delta"] is not None]
+    forbidden_count = sum(1 for r in records if r["forbidden_differences"])
     return {
         "pairs_compared": len(records),
-        "max_distance_delta": max_distance,
-        "max_body_delta": max_body,
-        "pairs_with_slot_mismatch": slot_mismatch,
+        "max_delivered_distance_delta": max(deltas) if deltas else None,
+        "max_body_delta": max(bodies) if bodies else None,
+        "pairs_with_forbidden_difference": forbidden_count,
+        "forbidden_difference_examples": [r["forbidden_differences"] for r in records
+                                          if r["forbidden_differences"]][:5],
         "detail": records,
-        "note": ("distance deltas are the designed 2*delta placement difference; body "
-                 "deltas come from the two trials landing on different ticks and are "
-                 "reported, not assumed away"),
+        "note": ("the only permitted difference is the delivered slot's distance channel; "
+                 "body deltas are reported separately and are not asserted to be zero"),
     }
 
 
@@ -308,58 +371,59 @@ def _tvd(left: dict[str, int], right: dict[str, int]) -> float:
 
 
 def noop_comparison(noop_trials: Sequence[dict],
-                    natural_by_actor: dict[str, list[dict]]) -> dict[str, Any]:
+                    natural_by_seed: dict[tuple, list[dict]]) -> dict[str, Any]:
     """N2 diagnostic: does the NOOP arm behave like the un-intervened organism?
 
-    Two comparisons, both post-hoc and neither able to enter the frozen decision rule:
+    Pairing is on `(seed, actor, observed tick)`. The earlier version paired on the
+    NOOP trial's ordinal, which is not the actor's decision index, and it pooled the
+    natural reference across seeds by actor id — but actor ids restart at `mochi-1` for
+    every seed, so seeds 74–76 were compared against seed 77's rows. Both are fixed.
 
-    1. **Matched (exploratory).** Each NOOP decision is paired with the fresh
-       session's decision at the *same decision index for the same actor*. Actor and
-       time are therefore matched by construction; what cannot be matched is the body
-       and world state, which has drifted in the intervened session, so this is
-       labelled exploratory and is not evidence of equivalence.
-    2. **Unmatched (retained for transparency).** The old comparison of every NOOP
-       decision against every natural decision of the fresh session. It mixes
-       treatment history, elapsed time and actor composition and is reported as
-       *inconclusive*, not as evidence that the harness does not perturb behaviour.
+    A pair only exists when the fresh session's reference actually covers that tick. If
+    it does not, the NOOP trial is counted as unmatched and the comparison is declared
+    inconclusive rather than reporting a distance over pairs that were never matched.
     """
     noop_rows = [t for t in noop_trials if t["arm"] == "noop"]
     matched_noop: list[dict] = []
     matched_natural: list[dict] = []
     unmatched_noop_count = 0
     for trial in noop_rows:
-        actor = trial.get("actor")
-        index = trial.get("noop_index")
-        rows = natural_by_actor.get(actor) or []
-        if index is None or index >= len(rows):
+        key = (trial.get("seed"), trial.get("actor"))
+        tick = (trial.get("observed_decision") or {}).get("tick")
+        rows = natural_by_seed.get(key) or []
+        counterpart = next((r for r in rows if r.get("tick") == tick), None)
+        if counterpart is None:
             unmatched_noop_count += 1
             continue
-        counterpart = rows[index]
         matched_noop.append(trial)
         matched_natural.append({"observed_decision": {
             "proposed_verb": counterpart["proposed_verb"],
             "proposed_status": counterpart["proposed_status"]}})
 
+    tvd = _tvd(_distribution(matched_noop), _distribution(matched_natural)) \
+        if matched_noop else None
     matched = {
         "pairs": len(matched_noop),
         "unmatched_noop": unmatched_noop_count,
         "noop_distribution": _distribution(matched_noop),
         "natural_distribution": _distribution(matched_natural),
-        "total_variation_distance": _tvd(_distribution(matched_noop),
-                                         _distribution(matched_natural)),
-        "matching": "same actor, same decision index in a fresh session of the same seed",
+        "total_variation_distance": tvd,
+        "matching": "same seed, same actor, same observed tick in a fresh session",
         "exploratory": True,
-        "limitation": ("the intervened session's body and world state have drifted, so a "
-                       "matched pair is not a controlled comparison; this is a post-hoc "
-                       "diagnostic and cannot support an equivalence claim"),
+        "conclusive": False,
+        "limitation": ("even a tick-matched pair is a different session state (the "
+                       "intervened session's body and world have drifted); this is a "
+                       "post-hoc diagnostic and cannot support an equivalence claim"),
     }
+    if not matched_noop:
+        matched["reason"] = ("the fresh reference covers fewer ticks than the intervened "
+                             "session, so no NOOP decision has a matched counterpart")
     unmatched = {
         "noop_distribution": _distribution(noop_rows),
         "natural_distribution": _distribution(
-            [t for actor_rows in natural_by_actor.values() for t in
-             [{"observed_decision": {"proposed_verb": r["proposed_verb"],
-                                     "proposed_status": r["proposed_status"]}}
-              for r in actor_rows]]),
+            [{"observed_decision": {"proposed_verb": r["proposed_verb"],
+                                    "proposed_status": r["proposed_status"]}}
+             for rows in natural_by_seed.values() for r in rows]),
         "conclusive": False,
         "reason": ("NOOP decisions come from the already-intervened session while the "
                    "natural reference comes from the first decisions of a fresh session; "
@@ -383,8 +447,7 @@ def decision_rule(delivery: dict, availability: dict, matching: dict,
         "4_outcome_contrast": bool(support["condition_4_pass"]),
         "5_confound_bound": bool(
             delta["pairs_compared"] > 0
-            and (delta["max_distance_delta"] or 0.0) <= 0.01
-            and delta["pairs_with_slot_mismatch"] <= delta["pairs_compared"] // 4),
+            and delta["pairs_with_forbidden_difference"] == 0),
     }
     failed = [name for name, passed in conditions.items() if not passed]
     return {"conditions": conditions, "failed": failed,

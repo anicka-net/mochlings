@@ -110,12 +110,25 @@ def compare_with_stored_trace(records: dict[str, list[dict]],
     for row in stored:
         for actor_row in row["rows"]:
             by_actor.setdefault(actor_row["id"], []).append(actor_row)
+    # Completeness is part of the comparison, not a separate check: a run that lost
+    # decisions, or never created an actor, would otherwise compare a matching prefix
+    # and report `bit_identical`. Every stored actor must exist in this run with at
+    # least as many rows as it has stored rows, or the gate fails.
+    stored_actors = {actor for actor, rows in by_actor.items() if rows}
+    missing_actors = sorted(stored_actors - set(records))
+    short_streams = {actor: {"stored": len(by_actor[actor]), "this_run": len(records[actor])}
+                     for actor in sorted(stored_actors & set(records))
+                     if len(records[actor]) < len(by_actor[actor])}
+    complete = not missing_actors and not short_streams
     result: dict = {"compared": True, "rows_stored": len(stored),
                     "rows_this_run": len(next(iter(records.values()))),
+                    "complete": complete,
+                    "missing_actors": missing_actors,
+                    "short_streams": short_streams,
                     "alignment": ("positions and statuses index-to-index; energy "
                                   "stored[i] against this_run[i+1]"),
                     "per_actor": {}}
-    identical = True
+    identical = complete
     tie_mismatches = 0
     non_tie_mismatches = 0
     counts = {name: {"compared": 0, "mismatches": 0, "max_abs_delta": 0.0}
