@@ -134,6 +134,7 @@ def classify_decision(row: Dict[str, Any], *, warmed_up: bool = True) -> Dict[st
 
     return {
         "d_food": d_food,
+        "warmed_up": bool(warmed_up),
         "food_in_world": has_food,
         "food_perceived": bool(row.get("perceived_edible")),
         "food_selected": selected_food and warmed_up,
@@ -216,8 +217,8 @@ def extract_foraging_episodes(records: Sequence[Dict[str, Any]]) -> List[Dict[st
 
 def _close_episode(episode: Dict[str, Any], records: Sequence[Dict[str, Any]],
                    next_index: Optional[int]) -> Dict[str, Any]:
-    distances = [row.get("pt_dist") for row in episode["rows"]
-                 if row.get("pt_dist") is not None]
+    closing = records[next_index] if next_index is not None else None
+    distances = _progress_distances(episode["rows"], episode.get("target"), closing)
     start = distances[0] if distances else None
     minimum = min(distances) if distances else None
     reversals = 0
@@ -230,24 +231,37 @@ def _close_episode(episode: Dict[str, Any], records: Sequence[Dict[str, Any]],
     reached_eat_range = minimum is not None and minimum <= MASK_REACH
     last_row = episode["rows"][-1]
 
-    reason = "run_end"
-    if next_index is not None:
-        nxt = records[next_index]
-        if nxt.get("gate"):
-            reason = "body_gate"
-        elif nxt.get("ev") == "eat" and nxt.get("et") == episode["target"] \
-                and nxt.get("st") == "success":
-            reason = "meal"
-        elif not any(e.get("id") == episode["target"]
-                     for e in (nxt.get("world_edible") or [])):
-            reason = "entity_gone"
-        elif reached_eat_range:
-            reason = "abandoned_inside_eat_range"
-        else:
-            reason = "abandoned_outside_eat_range"
-    elif not any(e.get("id") == episode["target"]
-                 for e in (last_row.get("world_edible") or [])):
-        reason = "entity_gone"
+    # Episodes are an exploratory grouping (amendment A1); they still report the
+    # registered §2 outcome next to their own bucket, so the two can be compared.
+    mealed = gated = gone = ended = switched = False
+    if closing is None:
+        ended = True
+        gone = not any(e.get("id") == episode["target"]
+                       for e in (last_row.get("world_edible") or []))
+    else:
+        gated = bool(closing.get("gate"))
+        mealed = (closing.get("ev") == "eat" and closing.get("et") == episode["target"]
+                  and closing.get("st") == "success")
+        gone = not any(e.get("id") == episode["target"]
+                       for e in (closing.get("world_edible") or []))
+        switched = (closing.get("pv") != "approach"
+                    or closing.get("pt") != episode["target"])
+    progress = (start - minimum) if (start is not None and minimum is not None) else None
+    reason = _registered_end_reason(progress, reached_eat_range, switched, gone, gated,
+                                    ended, mealed)
+
+    if closing is None:
+        exploratory = "run_end"
+    elif gated:
+        exploratory = "body_gate"
+    elif mealed:
+        exploratory = "meal"
+    elif gone:
+        exploratory = "entity_gone"
+    elif reached_eat_range:
+        exploratory = "abandoned_inside_eat_range"
+    else:
+        exploratory = "abandoned_outside_eat_range"
 
     return {
         "target": episode["target"],
@@ -259,6 +273,8 @@ def _close_episode(episode: Dict[str, Any], records: Sequence[Dict[str, Any]],
         "reversals": reversals,
         "reached_eat_range": reached_eat_range,
         "end_reason": reason,
+        "end_reason_exploratory": exploratory,
+        "end_distance": distances[-1] if distances else None,
         "end_tick": last_row.get("t"),
     }
 
@@ -278,12 +294,80 @@ def path_efficiency(records: Sequence[Dict[str, Any]]) -> Optional[float]:
     return net / walked
 
 
+def target_distance(row: Dict[str, Any], target: Optional[str]) -> Optional[float]:
+    """Distance to `target` as this row recorded it, or None if it is not there.
+
+    `pt_dist` only exists for the entity the proposal named, so the closing boundary of
+    a trip (whose proposal has already moved on) has to be read from the world's edible
+    list. Returning None means the entity was not present in that boundary; callers
+    decide what that means rather than silently treating it as zero progress.
+    """
+    if not target:
+        return None
+    if row.get("pt") == target and row.get("pt_dist") is not None:
+        return float(row["pt_dist"])
+    for entity in (row.get("world_edible") or []):
+        if entity.get("id") == target and entity.get("distance") is not None:
+            return float(entity["distance"])
+    if row.get("contact_id") == target and row.get("contact_dist") is not None:
+        return float(row["contact_dist"])
+    return None
+
+
+def _progress_distances(rows: Sequence[Dict[str, Any]], target: Optional[str],
+                        closing: Optional[Dict[str, Any]]) -> List[float]:
+    """Distances that define a trip's progress, INCLUDING the closing boundary.
+
+    The last `approach` of a trip moves the actor, and that movement only appears in
+    the next decision's observation. Measuring progress from the trip's own rows alone
+    therefore understates progress by exactly the final step: an approach that arrives
+    at 0.30 m and then retreats is scored as an abandonment before contact.
+    """
+    distances = []
+    for row in rows:
+        distance = target_distance(row, target)
+        if distance is not None:
+            distances.append(distance)
+    if closing is not None:
+        distance = target_distance(closing, target)
+        if distance is not None:
+            distances.append(distance)
+    return distances
+
+
+def _registered_end_reason(trip_progress: Optional[float], reached_contact: bool,
+                           switched: bool, gone: bool, gated: bool, ended: bool,
+                           mealed: bool) -> str:
+    """Protocol §2's `end_reason` taxonomy, in its own precedence order.
+
+    The exploratory abandonment buckets are reported alongside this, never instead of
+    it: the pre-registered outcome stays the frozen definition.
+    """
+    if mealed:
+        return "meal"
+    if gated:
+        return "body_gate"
+    if gone:
+        return "entity_gone"
+    if ended:
+        return "run_end"
+    if switched:
+        return "target_switch"
+    # The trip definition is a maximal run of `approach` on the same target, so a trip
+    # that is still approaching can only end by the run ending; anything else is a
+    # switch. `stalled` is therefore the residual label: no switch, no meal, no gate,
+    # no disappearance and no progress.
+    progressed = trip_progress is not None and trip_progress > REVERSAL_THRESHOLD
+    return "stalled" if not progressed else "stalled"
+
+
 def _close_trip(trip: Dict[str, Any], records: Sequence[Dict[str, Any]],
                 next_index: Optional[int]) -> Dict[str, Any]:
-    distances = [row.get("pt_dist") for row in trip["rows"]
-                 if row.get("pt_dist") is not None]
+    closing = records[next_index] if next_index is not None else None
+    distances = _progress_distances(trip["rows"], trip["target"], closing)
     start = distances[0] if distances else None
     minimum = min(distances) if distances else None
+    end_distance = distances[-1] if distances else None
     reversals = 0
     running_min = start
     for distance in distances:
@@ -293,27 +377,39 @@ def _close_trip(trip: Dict[str, Any], records: Sequence[Dict[str, Any]],
             running_min = distance
     reached_contact = minimum is not None and minimum <= CONTACT_DISTANCE
     last_row = trip["rows"][-1]
+    progress = (start - minimum) if (start is not None and minimum is not None) else None
 
-    reason = "run_end"
-    if next_index is not None:
-        nxt = records[next_index]
-        if nxt.get("gate"):
-            reason = "body_gate"
-        elif nxt.get("ev") == "eat" and nxt.get("et") == trip["target"] \
-                and nxt.get("st") == "success":
-            reason = "meal"
-        elif not any(e.get("id") == trip["target"]
-                     for e in (nxt.get("world_edible") or [])):
-            reason = "entity_gone"
-        elif reached_contact:
-            reason = "abandoned_after_contact"
-        else:
-            reason = "abandoned_before_contact"
+    # Protocol §2 outcomes, decided on the closing boundary (which may be the run end).
+    mealed = gated = gone = ended = switched = False
+    if closing is None:
+        ended = True
+        gone = not any(e.get("id") == trip["target"] for e in (last_row.get("world_edible") or []))
     else:
-        # Trip ended because the run ended.
-        if not any(e.get("id") == trip["target"]
-                   for e in (last_row.get("world_edible") or [])):
-            reason = "entity_gone"
+        gated = bool(closing.get("gate"))
+        mealed = (closing.get("ev") == "eat" and closing.get("et") == trip["target"]
+                  and closing.get("st") == "success")
+        gone = not any(e.get("id") == trip["target"]
+                       for e in (closing.get("world_edible") or []))
+        # Any change of the proposed (verb, target) is a switch away from the pursuit;
+        # staying on the same approach is what keeps the trip alive.
+        switched = (closing.get("pv") != "approach"
+                    or closing.get("pt") != trip["target"])
+    reason = _registered_end_reason(progress, reached_contact, switched, gone, gated,
+                                    ended, mealed)
+
+    # Exploratory buckets (amendment disclosure, reported alongside the registered one).
+    if closing is None:
+        exploratory = "run_end"
+    elif gated:
+        exploratory = "body_gate"
+    elif mealed:
+        exploratory = "meal"
+    elif gone:
+        exploratory = "entity_gone"
+    elif reached_contact:
+        exploratory = "abandoned_after_contact"
+    else:
+        exploratory = "abandoned_before_contact"
 
     return {
         "target": trip["target"],
@@ -325,6 +421,8 @@ def _close_trip(trip: Dict[str, Any], records: Sequence[Dict[str, Any]],
         "reversals": reversals,
         "reached_contact": reached_contact,
         "end_reason": reason,
+        "end_reason_exploratory": exploratory,
+        "end_distance": end_distance,
         "end_tick": last_row.get("t"),
     }
 
@@ -352,9 +450,20 @@ def summarize_seed(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Per-seed funnel, per-actor breakdown, trips, meals, exhaustion episodes."""
     actors_out: Dict[str, Dict[str, Any]] = {}
     for actor_id, records in payload["streams"].items():
-        classified = [classify_decision(row, warmed_up=(i >= WARMUP_DECISIONS))
-                      for i, row in enumerate(records)]
-        analysed = classified[WARMUP_DECISIONS:]
+        # Protocol X1 excludes the first three decisions of each actor AFTER BIRTH OR
+        # RESET. Preparation decisions recorded from the child's birth are part of the
+        # actor's stream, so dropping the first three *collected* rows would have removed
+        # warm-up that belongs to the founders (who were already past it) and, for the
+        # child, three decisions that are not warm-up either. The full stream is used to
+        # apply X1 and to answer "first decision" questions.
+        preparation = (payload.get("preparation_streams") or {}).get(actor_id) or []
+        full_stream = list(preparation) + list(records)
+        full_classified = [classify_decision(row, warmed_up=(i >= WARMUP_DECISIONS))
+                           for i, row in enumerate(full_stream)]
+        # X1 removes a decision from the selection-based rates, but the row stays in the
+        # stream: "first decision" and memory questions need it.
+        classified = full_classified[len(preparation):]
+        analysed = [c for c in classified if c["warmed_up"]]
         gate_free = [c for c in analysed if not c["gate"]]
 
         meals = [row for row in records
@@ -368,10 +477,14 @@ def summarize_seed(payload: Dict[str, Any]) -> Dict[str, Any]:
         trips = extract_trips(records)
         episodes = extract_foraging_episodes(records)
         reasons: Dict[str, int] = {}
+        exploratory_reasons: Dict[str, int] = {}
         for trip in trips:
             reasons[trip["end_reason"]] = reasons.get(trip["end_reason"], 0) + 1
+            bucket = trip["end_reason_exploratory"]
+            exploratory_reasons[bucket] = exploratory_reasons.get(bucket, 0) + 1
 
-        analysed_rows = records[WARMUP_DECISIONS:]
+        analysed_rows = [row for i, row in enumerate(records)
+                         if (i + len(preparation)) >= WARMUP_DECISIONS]
         opportunities = []
         opportunities_scope = []
         scope_flags = []
@@ -395,8 +508,12 @@ def summarize_seed(payload: Dict[str, Any]) -> Dict[str, Any]:
         meals_rows = [row for row in records
                       if row.get("ev") == "eat" and row.get("st") == "success"
                       and float(row.get("nutrition") or 0.0) > 0.0]
+        # Finding 1 of the second review round: the collected window starts AFTER the
+        # child's birth, so the first recorded `eat` proposal is not necessarily the
+        # child's first. Preparation rows are now retained and searched first.
         first_eat_proposal = next(
-            (row for row in records if row.get("pv") == "eat"), None)
+            (row for row in full_stream if row.get("pv") == "eat"), None)
+        first_decision = full_stream[0] if full_stream else None
 
         nutrition = sum(float(row.get("nutrition") or 0.0) for row in records)
         expense = sum(abs(float((row.get("deltas") or {}).get("delta_energy_expense") or 0.0))
@@ -425,6 +542,7 @@ def summarize_seed(payload: Dict[str, Any]) -> Dict[str, Any]:
             "missed_buckets": buckets,
             "trips": len(trips),
             "trip_end_reasons": reasons,
+            "trip_end_reasons_exploratory": exploratory_reasons,
             "trips_reached_contact": sum(1 for t in trips if t["reached_contact"]),
             "trip_progress_median": _median([t["progress"] for t in trips
                                              if t["progress"] is not None]),
@@ -486,6 +604,15 @@ def summarize_seed(payload: Dict[str, Any]) -> Dict[str, Any]:
                 "mem_eat_fail": first_eat_proposal.get("mem_eat_fail", 0),
             } if first_eat_proposal else None),
             "first_positive_memory_tick": (pos_rows[0].get("t") if pos_rows else None),
+            "first_decision": ({
+                "tick": first_decision.get("t"),
+                "verb": first_decision.get("pv"),
+                "target": first_decision.get("pt"),
+                "status": first_decision.get("st"),
+                "target_is_food": bool(first_decision.get("pt_edible")),
+                "mem_count": first_decision.get("mem_count"),
+            } if first_decision else None),
+            "preparation_decisions": len(preparation),
             "exhaustion_ticks": sum(1 for c in analysed if c["gate"] == "exhaustion"),
             "fatigue_rest_ticks": sum(1 for c in analysed if c["gate"] == "fatigue_rest"),
         }
@@ -514,12 +641,15 @@ def aggregate(seed_summaries: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
 
     buckets: Dict[str, int] = {}
     reasons: Dict[str, int] = {}
+    exploratory_reasons: Dict[str, int] = {}
     for summary in seed_summaries:
         for actor in summary["actors"].values():
             for key, value in actor["missed_buckets"].items():
                 buckets[key] = buckets.get(key, 0) + value
             for key, value in actor["trip_end_reasons"].items():
                 reasons[key] = reasons.get(key, 0) + value
+            for key, value in (actor.get("trip_end_reasons_exploratory") or {}).items():
+                exploratory_reasons[key] = exploratory_reasons.get(key, 0) + value
 
     return {
         "seeds": [summary["seed"] for summary in seed_summaries],
@@ -532,6 +662,7 @@ def aggregate(seed_summaries: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         "net_balance_positive_seeds": sum(1 for value in net if value > 0),
         "missed_buckets_total": buckets,
         "trip_end_reasons_total": reasons,
+        "trip_end_reasons_exploratory_total": exploratory_reasons,
         "per_seed_missed_buckets": {
             summary["seed"]: _seed_buckets(summary) for summary in seed_summaries},
     }

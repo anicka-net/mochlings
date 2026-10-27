@@ -70,14 +70,33 @@ this study is not behavioural.
   is frequently *empty* (a founder ate at tick 139 with zero retrieved memories and
   `eat` = 0.16). "No memories" is therefore also a low-eat state, and the memory effect's
   sign depends on the retrieved set's valence.
-- **`--reanalyse`/`--analyse` reads gzipped captures now** — the glob was `.json` only at
-  first and silently produced an empty report.
+- **`--analyse` must not read the gzipped capture after the plain one.** The glob sorts
+  `.json` before `.json.gz`, so with "last wins" semantics a fresh `--capture` was always
+  overwritten by the checked-in compressed original. `load_captures()` now keeps the plain
+  file (`setdefault`), and a test pins it.
+- **Food contact is not the nearest entity.** A peer at 0.10 m hid a berry at 0.20 m, so
+  asking `nearest_entity is food` undercounted contact opportunities by ~19 %
+  (508 → 603 founder opportunities). Contact must come from `d_food`.
+- **The last `approach` of a trip moves the actor, and that only shows up in the next
+  observation.** Measuring progress from the trip's own rows understated arrival: 62 of
+  2,299 trips were scored "abandoned before contact" while the closing boundary showed food
+  inside 0.25 m. Both trip and foraging-episode metrics now include it.
+- **Preparation is not the birth.** The child first acts at tick 23, 22 steps before the old
+  collection window opened; the old `birth_tick` was the end of preparation, and the
+  newborn's first two decisions were discarded. Preparation audits are retained from the
+  real first decision, which is why "first decision" claims are now supported by data.
+- **The audit's epoch must be the session's epoch.** `archive_mochling`/`restore_mochling`
+  bumped `PopulationSession.timeline_epoch` without touching `runtime.timeline_epoch`, so
+  audits carried a stale epoch while the JSONL envelope carried the new one.
+- **Registered outcomes are not ours to rename.** Protocol §2 fixes `end_reason` at six
+  labels; the script substituted `abandoned_*`. The registered label is now decided on the
+  closing boundary and the abandonment bucket is a separate field.
 - **The audit used to store memories in insertion order.** `retrieve()` returns
   similarity-ranked engrams and the causal transformer is order-sensitive, so filtering the
   bank by membership re-ordered the memory tokens: replay error reached 0.44. Fixed in
   `mochi/terrarium/population.py` (order now follows `memory_state.engrams_retrieved`), with a
   regression test that fails unless some row's insertion and retrieval orders differ. After
-  the fix the replay error is 0.00005 across 87 crossover rows and 0 of 33 ablation rows
+  the fix the replay error is 0.00005 across 146 crossover rows and 0 of 33 ablation rows
   exceed 1e-3. Any probe artefact captured before this fix is stale.
 - **Actors are not replicates.** Three actors share one world and compete for the same
   berries; the ten seeds are the unit.

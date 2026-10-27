@@ -227,6 +227,70 @@ def test_load_world_does_not_suppress_logged_decisions(tmp_path: Path):
     assert new_lines[0]["timeline_epoch"] == epoch_before + 1
 
 
+def test_archive_restore_advances_the_audit_epoch_with_the_session(tmp_path: Path):
+    """Archiving an actor changes the population, so it is a timeline event.
+
+    `archive_mochling` / `restore_mochling` advanced `PopulationSession.timeline_epoch`
+    but left `runtime.timeline_epoch` at the old value, unlike reset and load. The
+    audits then carried the stale epoch while the IPC state and the JSONL envelope
+    carried the new one, so any `(epoch, tick)` key disagreed with itself.
+    """
+    session = _session(tmp_path, log_session=False)
+    session.step(force_step=True)
+    audit = next(iter(session.runtime.last_step_audits.values()))
+    epoch_before = session.runtime.timeline_epoch
+    assert audit["timeline_epoch"] == epoch_before
+
+    seq = session.last_applied_player_seq
+    ack = session.dispatch_command({"command": "archive_mochling", "player_seq": seq + 1,
+                                   "mochling_id": "mochi-2"})
+    assert ack.get("status") == "ok", ack
+    assert session.timeline_epoch == epoch_before + 1
+    assert session.runtime.timeline_epoch == session.timeline_epoch, (
+        "the runtime kept publishing the pre-archive epoch")
+
+    session.step(force_step=True)
+    audit = next(iter(session.runtime.last_step_audits.values()))
+    assert audit["timeline_epoch"] == session.timeline_epoch
+
+    seq = session.last_applied_player_seq
+    ack = session.dispatch_command({"command": "restore_mochling", "player_seq": seq + 1,
+                                   "mochling_id": "mochi-2"})
+    assert ack.get("status") == "ok", ack
+    assert session.runtime.timeline_epoch == session.timeline_epoch
+
+
+def test_recapture_is_not_overwritten_by_the_gzipped_original(tmp_path: Path, monkeypatch):
+    """A fresh `--capture` must win over the checked-in `.json.gz` for the same seed.
+
+    `load_captures()` sorted by name, so the plain `.json` loaded first and the
+    gzipped original silently replaced it ("last wins"): every re-capture of a seed
+    that already had a compressed capture was ignored by `--analyse`, `--ablate`
+    and `--crossover`.
+    """
+    harness = (Path(__file__).resolve().parents[2]
+               / "artifacts" / "hungry-mochling-20261027" / "harness")
+    import sys
+    if str(harness) not in sys.path:
+        sys.path.insert(0, str(harness))
+    import snapshot_probe
+
+    probe_dir = tmp_path / "probe"
+    probe_dir.mkdir()
+    (probe_dir / "captured-seed-81.json").write_text(json.dumps({"seed": 81, "fresh": True}))
+    import gzip
+    (probe_dir / "captured-seed-81.json.gz").write_bytes(
+        gzip.compress(json.dumps({"seed": 81, "fresh": False}).encode()))
+    (probe_dir / "captured-seed-82.json.gz").write_bytes(
+        gzip.compress(json.dumps({"seed": 82, "fresh": False}).encode()))
+
+    monkeypatch.setattr(snapshot_probe, "ARTIFACT_DIR", tmp_path)
+    captures = snapshot_probe.load_captures()
+    by_seed = {capture["seed"]: capture for capture in captures}
+    assert by_seed[81]["fresh"] is True, "the gzipped original overwrote the fresh capture"
+    assert by_seed[82]["fresh"] is False, "a gzip-only seed must still load"
+
+
 def test_two_sessions_with_the_same_seed_in_the_same_second_write_different_files(
         tmp_path: Path, monkeypatch):
     """A time-only session id collides when two sessions start in the same second.

@@ -217,3 +217,35 @@ across both locomotion verbs (`approach`, `retreat`), and reports the audit's
 path-efficiency metric. This is analysis-only: no new simulation, no seed change, no
 change to any other definition. The pre-registered trip numbers are reported alongside
 the amended ones so the difference is visible.
+
+### A2 — 2026-10-28, corrections of the implementation against the frozen text
+
+An independent review of PR #22 found five defects in the collection and analysis scripts.
+None of them is a change of intent: each brings the implementation back to what §2 and §3
+already said. The traces were regenerated from the same frozen checkpoint
+(`03b754aa…`) and the same pre-declared seeds; the simulation itself is unchanged.
+
+1. **"First decision" was not the first decision.** Collection began 22 steps after the
+   pair command and labelled the end of that window "birth". The child actually first acts
+   at tick 23 (seed 81), and its decisions at ticks 23–24 were discarded. Preparation
+   audits are now retained from the child's real first decision, and §2's "first decision"
+   claims are answered from the full stream.
+2. **Food contact was taken from the nearest entity.** A peer at 0.10 m hid a berry at
+   0.20 m, so `contact_is_food` was false at genuine food contact. It is now derived from
+   the food distance (`d_food ≤ 0.25`); `contact_id`/`contact_dist` remain as the
+   nearest-entity diagnostic.
+3. **Trip progress ignored the closing boundary.** The final `approach` of a trip moves
+   the actor, and that movement appears only in the next decision's observation. An
+   approach recorded at 0.30 m followed by a retreat was scored as abandonment before
+   contact even when the closing observation showed 0.18 m. Progress, `min_distance` and
+   `reached_contact` now include the closing boundary; a boundary where the target is
+   absent contributes nothing rather than a zero.
+4. **X1 was applied to the wrong decisions.** The first three *collected* rows were dropped,
+   which removed three decisions the founders had already served warm-up for, and three
+   child decisions that were not warm-up either. X1 is now applied to each actor's own
+   stream from its real birth tick.
+5. **Registered trip outcomes were replaced.** §2 fixes `end_reason` at `{meal,
+   target_switch, entity_gone, body_gate, run_end, stalled}`; the script substituted
+   `abandoned_after_contact`/`abandoned_before_contact`. The registered label is restored
+   and decided on the closing boundary; the abandonment buckets are retained as
+   `end_reason_exploratory` and reported alongside, never instead.

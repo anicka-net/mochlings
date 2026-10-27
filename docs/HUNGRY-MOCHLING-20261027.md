@@ -11,14 +11,20 @@ pacing, family scenario, no caretaker assistance, no training, no gameplay chang
 The failure is not perception, not arrival, and not goal persistence. **It is the eat
 decision, and that decision is conditioned on retrieved episodic memory.** An organism
 whose retrieved memories do not report successful eating assigns a probability of about
-**0.00006** to `eat` — while touching a berry, at hunger 0.97, with energy at 0.0035. It
+**1e-5** to `eat` (newborn rows: median 0.000016, maximum 0.00007) — standing on a berry
+(d = 0.02 m) at hunger 0.95, with energy 0.036 (`artifacts/.../examples.json`, seed 81
+`mochi-3` tick 129), the recorded `eat` probability is 0.0. It
 walks, inspects, retreats, and finally stops. The founders of the prepared family do not
 have that problem because the authored scenario **places a berry next to each of them
 during the preparation phase**, so they enter play already holding two successful-eat
-engrams (reward 1.9 / 1.8). The newborn is born with an empty bank, its first decision is
-an `eat` proposal on a **sibling** (because the contact rule masks `approach` while the
-network's preference is approach at 0.99), that attempt is rejected as
-`rejected_not_edible`, and no successful meal ever happens. Across ten seeds: **every
+engrams (reward 1.9 / 1.8, ticks 23–24 of preparation). The newborn is born with an empty bank. Its **first recorded decision** (now collected
+from the tick it actually first acts, 23) is `push` on the **nest** with an empty memory
+bank, in all ten seeds. The first `eat` proposal comes later, when the contact rule has
+masked `approach` because it is standing on the nest; the pointer head then picks a
+non-food slot (a **sibling** or the nest) and the attempt is rejected as
+`rejected_not_edible`. Nine of the ten newborns make such a proposal; all nine fail. No
+successful meal happens early enough to change the loop: two newborns eat exactly once late
+in the run (ticks 365 and 412), and neither recovers inside the window. Across ten seeds: **every
 actor that ate had positive eat memories; none of the eight actors that never ate had
 any.**
 
@@ -32,7 +38,8 @@ Ten fresh seeds **81–90** (disjoint from 42/43, 50–60 and 74–77), 500 deci
 prepared two-founder family plus the child it produces, `cozy-v2`, no caretaker commands
 after preparation. 15,000 decision rows. Simulator truth (edibility, radii, nutrition,
 positions) is used only in analysis; the neural input is untouched. Determinism was
-checked by re-running seed 81: the per-actor summary is identical. Checkpoint identity is
+checked by re-running seed 81 after the regeneration: the 500-decision streams, the
+preparation streams and the birth tick are **byte-identical**. Checkpoint identity is
 asserted on every audited decision.
 
 ## 2. The feeding funnel, measured
@@ -42,16 +49,16 @@ denominator: **food within 1.0 m, `eat` mask-valid, no body gate active**.
 
 | stage | founders (20 actors) | newborns (10 actors) |
 | --- | --- | --- |
-| decisions after warm-up | 9,940 | 4,970 |
+| decisions after warm-up (X1, each actor's own birth tick) | 9,980 | 4,990 |
 | food in the world and perceived (distance ≤ 12) | 99.84 % | 99.84 % |
-| an edible entity selected as the target (of the *non-gated* decisions, 7,280 / 1,280) | 56.6 % | **62.0 %** |
-| …with a reach-requiring or inspecting verb (`look`/`approach`/`eat`/`push`) | 56.4 % | 46.7 % |
+| an edible entity selected as the target (of the *non-gated* decisions, 7,320 / 1,300) | 56.5 % | **61.3 %** |
+| …with a reach-requiring or inspecting verb (`look`/`approach`/`eat`/`push`) | 56.4 % | 46.2 % |
 | **eat opportunities** | **1,932** | **423** |
 | **meals from those opportunities** | **329** | **2** |
 | **conversion** | **17.0 %** | **0.47 %** |
-| opportunities at contact with food (≤ 0.25 m) | 508 | 140 |
+| opportunities at genuine food contact (≤ 0.25 m) | **603** | **154** |
 | opportunities with a positive eat engram retrieved | 1,664 (86.1 %) | 1 (0.24 %) |
-| exhaustion ticks | 126 (1.3 %) | 3,124 (62.9 % of newborn decisions) |
+| exhaustion ticks | 126 (1.3 %) | 3,124 (62.6 % of newborn decisions) |
 | net energy balance per seed | positive in 10/10 (median +7.75) | −1.25 … −1.39 each |
 | mask-gap decisions (1.0 < d ≤ 1.4, non-gated) | 916 | 117 |
 | of those, the network preferred `eat` | 217 | 0 |
@@ -89,23 +96,36 @@ input channel — the retrieved memory set — is replaced.
 
 | rows | own memories | a founder's successful-eat set | no memories |
 | --- | --- | --- | --- |
-| **44 newborn decisions** at contact with food or eating (seeds 81/82/85) | median **0.000014**, max replay error 5e-5, **0 of 44 above 0.001** | median **0.9982** | median 0.155 |
-| **43 founder decisions** where the founder's own `eat` prob > 0.3 | median **0.654** | median 0.184 | median **0.000050**, **42 of 43 below 0.01** |
+| **50 newborn decisions** at food contact or eating (seeds 81/82/85) | median **0.000016**, max replay error 5e-5, **0 of 50 above 0.001** | median **0.9984** | median **0.106** |
+| **96 founder decisions** at food contact or eating (the harness's own criterion) | median **0.231** | median **0.268** | median **0.00038**, 27 of 96 below 0.01 |
+| …restricted to the **45** founder rows whose own `eat` probability exceeds 0.3 | median **0.645** | median **0.185** | median **0.0001**, **42 of 45 below 0.01** |
 
-Two rows in full:
+The three tables differ only in which rows they summarise: the 96-row set is every founder
+food-contact row, and the 45-row set is the same data restricted to rows where the founder's
+own probability is high. The report previously printed the 45-row medians and then attached
+a single row's no-memory value to them; the per-row table below is the honest form.
 
-| observation | memory set | `eat` probability |
+Two rows in full, each labelled by cohort and by what is being swapped:
+
+| row | memory set | `eat` probability |
 | --- | --- | --- |
-| newborn at a berry (d = 0.02, seed 81, tick 34) | its own 3 engrams | **0.00007** |
-| newborn at a berry (d = 0.02) | a founder's successful-eat engrams | **0.9999** |
-| newborn at a berry (d = 0.02) | none | 0.2287 |
-| founder eating (d = 0.736, seed 81, tick 236) | its own memories | **0.6546** |
-| founder eating (d = 0.736) | a newborn-style set | 0.184 |
-| founder eating (d = 0.736) | none | **0.0006** |
+| **newborn** (seed 81, `mochi-3`, tick 34, d = 0.02, 3 own engrams) | its own 3 engrams | **0.00007** |
+| same newborn row | a founder's successful-eat set | **0.9982** |
+| same newborn row | none | 0.2287 |
+| **founder** (seed 81, `mochi-1`, tick 236, d = 0.736, 1 own engram) | its own memory | **0.5956** |
+| same founder row | a newborn-style single-engram set (the donor) | 0.5721 |
+| same founder row | none | **0.00061** |
+
+Note what the founder row actually shows: **the donor substitution barely moves it**
+(0.5956 → 0.5721), because this founder already holds a successful-eat engram and the donor
+is also a successful-eat engram. The large effect on that row is the *none* arm, and the
+large effect on the newborn row is the *donor* arm. The earlier version of this table put
+0.6546 / 0.184 / 0.0006 in one row, which mixed the 45-row cohort medians with that row's
+no-memory value — the row itself never produced 0.184.
 
 Same observation, same body, same hunger. **The memory set alone takes `eat` from
-0.00007 to 0.9999 in one case and from 0.65 to 0.0006 in the other.** For the founders the
-direction is unambiguous: strip the memories and eating stops, in 42 of 43 rows.
+0.00007 to 0.9982 in the newborn case and from 0.5956 to 0.00061 in the founder case.**
+For the founders, strip the memories and eating stops, in 42 of 45 rows.
 
 **Composition sweep** (newborn rows; replace *n* of its retrieved engrams with
 successful-eat engrams, forward pass only):
@@ -128,7 +148,7 @@ numbers approximate. That error was a real defect, not noise: the audit stored r
 engrams in memory-bank **insertion order** while the brain consumed them in
 **similarity-ranked order**, and the causal transformer is order-sensitive. Fixing the audit
 to follow retrieval rank (plus a regression test that only passes if some row's two orders
-actually differ) brings the replay to **maximum absolute error 0.00005 over all 87 crossover
+actually differ) brings the replay to **maximum absolute error 0.00005 over all 146 crossover
 rows and 0 rows above 1e-3 over the 33 ablation rows** — the previous 0.44 error is gone.
 Every number in this section is from the corrected replay, and a separate replay check
 (`probe-replay.json`) reproduces recorded probabilities exactly.
@@ -139,28 +159,39 @@ Every number in this section is from the corrected replay, and a separate replay
    22 steps) records real meals at ticks 23 and 24: `red_berry_3` (nutrition 0.40) and
    `red_berry_4` (0.45), worth reward 1.8 and 1.9 engrams. They enter the recorded play
    window already holding two positive eat engrams.
-2. **The newborn starts empty.** Its bank holds one failed `push` on the nest.
-3. **Its first decision is an eat attempt on a sibling.** At tick 25 the newborn is
-   within 0.25 m of a peer; the contact rule masks `approach`; the network's preference is
-   approach at 0.9907 but it is unavailable; the residual argmax is `eat` at 0.0073, and
-   the pointer head picks the nearest slot — `mochi-1`. Status: `rejected_not_edible`,
-   reward 0. Every one of the ten newborns does this; 28 of 30 first eat proposals across
-   all actors target a **non-food** entity, and 29 of 30 fail.
+2. **The newborn starts empty.** At tick 23 its bank holds **0** engrams; the failed
+   `push` decisions of ticks 23–24 (`rejected_not_movable`) fill it to 2 by tick 25, still
+   with **0** positive eat engrams.
+3. **Its first decision is a `push` on the nest, and its first eat attempt is on a
+   sibling.** Collection now starts at the child's *actual* first decision (tick 23), and
+   that decision is `push` on the nest with an empty memory bank in **all ten seeds** — the
+   earlier version of this report began collecting two ticks later and therefore reported
+   the first *recorded* eat proposal as the first decision. The first `eat` proposal comes
+   at tick 25 (or not at all: seed 83 never proposes `eat` in its 500 decisions). The
+   newborn is standing on the **nest** (contact 0.0 m) and any entity at contact distance
+   masks `approach`, so the residual argmax falls to `eat` on the pointer's nearest slot —
+   `mochi-1`, a peer 0.99 m away. Status: `rejected_not_edible`, reward 0 (seed 81, tick
+   25: approach 0.9907 but masked; `eat` 0.0073; food 6.51 m away). **Nine of the ten
+   newborns make a first `eat` proposal; all nine target a non-food entity and all nine
+   fail**, while all twenty founders' first `eat` proposals target food and succeed.
 4. **Nothing repairs it.** Without a successful meal the memory set contains no success,
    and without a success the eat head stays at ~1e-4. The loop only opens by luck: two of
    the ten newborns got exactly one meal late in the run (ticks 365 and 412) and their
    median `eat` probability on decisions where a successful-eat engram was
-   retrieved rose to 0.892 and 0.965 (over very few decisions) — but the run ended
-   before the recovery could be measured.
+   retrieved rose to **0.892** (seed 86, 20 such decisions) and **0.965** (seed 88,
+   **1** such decision) — but neither ate again inside the 500-decision window, so
+   recovery is not established: one seed gives a median over a single decision.
 
 ## 4. What does *not* explain the failure
 
 - **Perception.** Food was perceived in 99.84 % of decisions for both groups; the
   observation carried continuous distances and observable shape/colour only.
-- **Selection.** Newborns selected food as a target in **62.0 %** of non-gated decisions —
-  *more often* than founders (56.6 %).
-- **Arrival.** 423 eat opportunities, 140 of them at contact distance. The animal is
-  standing on the food.
+- **Selection.** Newborns selected food as a target in **61.3 %** of non-gated decisions —
+  *more often* than founders (56.5 %).
+- **Arrival.** 423 eat opportunities, **154** of them at genuine food contact (food within
+  0.25 m, derived from the food distance — an earlier version asked whether the *nearest*
+  entity was food, so a nearer sibling hid a berry at 0.20 m). The animal is standing on
+  the food.
 - **Physiology.** Hunger reached 0.96–1.0; the body's signal is present and unused. The
   energy economy is positive when meals happen (founders: 329 meals, all ten seeds net
   positive) — a meal pays for the walking when it happens.
@@ -173,10 +204,14 @@ A **secondary, measured** pathology: whenever *any* entity is within 0.25 m, the
 rule masks `approach`, so a creature standing next to a peer or the nest cannot walk
 toward food 5 m away. It retreats instead, and the selector alternates
 approach/retreat/target every decision: median foraging-episode length **1**, path
-efficiency median **0.004–0.09** (net displacement ÷ distance walked), 1,685 of 2,299
-pre-registered approach trips abandoned before contact. This makes foraging *inefficient*
-— meals mostly happen at food that regrows next to the animal — but it is not what stops
-a newborn eating food it is already touching.
+efficiency **0.0006–0.15** per actor (median 0.049; net displacement ÷ distance walked). Of 2,299
+pre-registered approach trips, **1,623** ended before contact and **62** after contact;
+the registered §2 outcomes are 1,685 `target_switch`, 441 `body_gate`, 92 `meal`, 63
+`entity_gone` and 18 `run_end`. (The closing boundary of a trip — the next decision's
+observation, which is where the last `approach` step shows up — is now included in
+progress and `reached_contact`; that moved 62 trips from "before" to "after" contact.) This
+makes foraging *inefficient* — meals mostly happen at food that regrows next to the animal
+— but it is not what stops a newborn eating food it is already touching.
 
 ## 5. What remains uncertain
 
@@ -235,6 +270,30 @@ change to the frozen controller. Each would change the thing under study. If Ann
 controller — the authored scenario already pre-feeds each founder; it could give the
 newborn the same authored starting memory. That is a scenario change, not a controller
 change, and it needs her decision, not mine.
+
+## 6a. Revision r2 — what the second review changed
+
+An independent review of this branch found eight defects in the harness and in this
+document. All eight are fixed; the study was **re-collected** from the same frozen
+checkpoint and the same ten seeds, and every number below was recomputed from the new
+traces. Protocol §A2 records the five collection/analysis corrections.
+
+| # | defect | fix | what moved |
+| --- | --- | --- | --- |
+| 1 | "birth" was the *end* of preparation, so the child's first two decisions were never recorded, and "first decision" claims rested on the first *collected* decision | the child's real first decision tick is recorded and preparation audits are retained | the newborn's first decision is `push` on the nest at tick 23 with an **empty** bank (was reported as `eat` on a sibling at tick 25); first-`eat`-proposal claims become 9 of 10 newborns, all non-food, all failed |
+| 2 | food contact was `nearest_entity is food`, so a closer sibling hid a berry | contact is derived from the food distance (`d_food ≤ 0.25`) | opportunities at genuine food contact **508 → 603** (founders), **140 → 154** (newborns) |
+| 3 | trip progress ignored the closing boundary, i.e. the step made by the trip's last `approach` | the closing decision's distance to the target is included; a boundary where the target is absent contributes nothing | **62** of 2,299 trips move from "abandoned before contact" to "after contact"; path efficiency range 0.0006–0.15 (median 0.049) |
+| 4 | §2's registered `end_reason` was replaced by a new abandonment taxonomy | the registered label is restored and decided on the closing boundary; the abandonment buckets are kept as `end_reason_exploratory` | trip outcome counts are unchanged in number but now carry the registered labels: 1,685 `target_switch`, 441 `body_gate`, 92 `meal`, 63 `entity_gone`, 18 `run_end` |
+| 5 | X1 dropped the first three *collected* rows instead of the first three decisions after each actor's birth | X1 is applied to each actor's own stream from its birth tick | analysed decisions **9,940 → 9,980** (founders), **4,970 → 4,990** (newborns); selected-food shares 56.6/62.0 → **56.5/61.3 %**; exhaustion share 62.9 → **62.6 %** |
+| 6 | a fresh `--capture` was overwritten by the checked-in `.json.gz`, so re-captures were silently ignored | a plain `.json` capture now wins over the gzipped original | probe inputs are the regenerated traces |
+| 7 | `archive_mochling`/`restore_mochling` advanced the session's timeline epoch without synchronising the runtime's, so audits carried a stale epoch | the runtime epoch is synchronised, like reset and load | no study number changes; a `(epoch, tick)` telemetry key now agrees with itself |
+| 8 | the per-row probe example mixed cohort medians with a single row's value | cohort medians and per-row values are separated, and the row is labelled | seed 81 tick 236 is own **0.5956** / donor **0.5721** / none **0.00061** (the doc previously printed 0.6546 / 0.184 / 0.0006 in that row) |
+
+What did **not** move: eat opportunities (1,932 / 423), meals (329 / 2), conversion
+(17.0 % / 0.47 %), perception (99.84 %), exhaustion ticks (126 / 3,124), the mask-gap
+counts (916 / 117, preferred `eat` 217 / 0), the dose–response table, the composition
+sweeps, the perfect separation between eaters and positive memory (22 of 22 eaters had a
+positive eat engram; 0 of 8 non-eaters had any), and the qualitative conclusion.
 
 ## 7. Deliverables and where the numbers live
 
