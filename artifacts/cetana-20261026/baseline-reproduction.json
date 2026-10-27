@@ -153,7 +153,7 @@
  "seed": 42,
  "stored_trace_comparison": {
   "alignment": "positions and statuses index-to-index; energy stored[i] against this_run[i+1]",
-  "audit_body_state_offset": "the audit's body-state row is the PRE-action body state, so stored[i] corresponds to this run's rows[i+1]; the final stored energy row therefore has no counterpart here and is not compared",
+  "audit_body_state_offset": "the audit's body-state row is the PRE-action body state, so stored[i] corresponds to this run's rows[i+1]. Only the ENERGY comparison is therefore shifted, and only the final stored energy row has no counterpart. Positions and statuses are compared for all rows, including the final decision.",
   "bit_identical": true,
   "compared": true,
   "field_counts": {
@@ -163,17 +163,17 @@
     "mismatches": 30
    },
    "status": {
-    "compared": 597,
+    "compared": 600,
     "max_abs_delta": 0.0,
     "mismatches": 0
    },
    "x": {
-    "compared": 597,
+    "compared": 600,
     "max_abs_delta": 0.0,
     "mismatches": 0
    },
    "y": {
-    "compared": 597,
+    "compared": 600,
     "max_abs_delta": 0.0,
     "mismatches": 0
    }
@@ -181,7 +181,7 @@
   "non_tie_mismatches": 0,
   "per_actor": {
    "mochi-1": {
-    "compared_rows": 199,
+    "compared_rows": 200,
     "differences": [
      {
       "at_rounding_tie": true,
@@ -264,7 +264,7 @@
     "rows_available_this_run": 200
    },
    "mochi-2": {
-    "compared_rows": 199,
+    "compared_rows": 200,
     "differences": [
      {
       "at_rounding_tie": true,
@@ -347,7 +347,7 @@
     "rows_available_this_run": 200
    },
    "mochi-3": {
-    "compared_rows": 199,
+    "compared_rows": 200,
     "differences": [
      {
       "at_rounding_tie": true,

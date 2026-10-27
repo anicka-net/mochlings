@@ -137,6 +137,14 @@ def _place_to_distance(session, seq: int, entity_id: str, creature_pos, entity_p
     Each attempt is a real player command; the search is bounded and every attempt is
     recorded, and a placement that cannot land within tolerance is reported as a
     delivery failure rather than silently accepted (protocol §5 X4).
+
+    Provenance invariant: the position recorded in `entity_position_after` is the
+    position the entity actually occupies in the world when this function returns,
+    because that is the position the next decision sees. An earlier version returned
+    the best attempt's coordinates while leaving the entity at the final attempt's
+    position, so six stored searches described positions that were never used. If the
+    best attempt is not the final one, the best placement is re-delivered and
+    re-measured; whatever the world actually holds afterwards is what is recorded.
     """
     attempts = []
     best = None
@@ -164,16 +172,68 @@ def _place_to_distance(session, seq: int, entity_id: str, creature_pos, entity_p
                          "error": round(error, 6)})
         if best is None or error < best["error"]:
             best = {"error": error, "realised": realised,
-                    "position": [entity.position.x, entity.position.y]}
+                    "position": [entity.position.x, entity.position.y],
+                    "attempt_index": len(attempts) - 1}
         if error <= tolerance:
             break
+    if best is None:
+        return {"ack_status": "not_delivered", "error": None,
+                "attempts": attempts, "seq": seq}
+
+    # If the search's best attempt is not the one the world is currently holding,
+    # re-deliver it so that the recorded position is the position in use.
+    restored = False
+    entity = session.habitat.entities[entity_id]
+    current = [entity.position.x, entity.position.y]
+    if current != best["position"]:
+        seq += 1
+        ack = _deliver(session, seq, entity_id, best["position"][0], best["position"][1])
+        entity = session.habitat.entities[entity_id]
+        restored = True
+        attempts.append({"requested": round(requested, 6),
+                         "ack": ack.get("status"),
+                         "realised": round(creature_pos.distance_to(entity.position), 6),
+                         "restore_of_attempt": best["attempt_index"]})
+
+    entity = session.habitat.entities[entity_id]
+    final_position = [entity.position.x, entity.position.y]
+    final_distance = creature_pos.distance_to(entity.position)
+    final_error = abs(final_distance - requested)
+    # Invariants: the reported position is the position in the world right now, and
+    # the reported distance is measured from it. If the restore or the settling moved
+    # the entity again, the delivery is recorded as inaccurate rather than reported as
+    # the earlier best attempt.
+    assert final_position == [entity.position.x, entity.position.y]
+    assert abs(final_distance - creature_pos.distance_to(entity.position)) <= 1e-12
     return {"ack_status": "ok",
-            "error": best["error"] if best else None,
-            "realised_distance": best["realised"] if best else None,
-            "entity_position_after": best["position"] if best else None,
+            "error": final_error,
+            "realised_distance": final_distance,
+            "entity_position_after": final_position,
+            "best_attempt_error": best["error"],
+            "best_attempt_position": best["position"],
+            "restored_best_attempt": restored,
             "attempts": attempts,
             "attempt_count": len(attempts),
             "seq": seq}
+
+
+def _delivered_composition(trials: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Post-hoc provenance: what kind of entity each arm actually delivered.
+
+    Kept in the runner, not in `feas_analysis`, because it reads `sim_truth`. It answers
+    a design question ("did the intervention move a food item at all?") and never enters
+    a metric.
+    """
+    out: dict[str, dict[str, int]] = {}
+    for trial in trials:
+        arm = str(trial.get("arm") or "unknown")
+        truth = trial.get("sim_truth") or {}
+        comp = out.setdefault(arm, {})
+        for key in ("name", "entity_type", "is_edible", "is_movable"):
+            value = truth.get(key)
+            label = f"{key}_{value}"
+            comp[label] = comp.get(label, 0) + 1
+    return out
 
 
 def run_seed(seed: int) -> dict[str, Any]:
@@ -189,18 +249,29 @@ def run_seed(seed: int) -> dict[str, Any]:
     trial_index = 0
     steps = 0
 
-    # A short natural pass in a fresh session of the same seed is the NOOP control's
-    # reference distribution (N2): same organism, same seed, no intervention at all.
+    # A natural pass in a fresh session of the same seed is the NOOP control's
+    # reference (N2): same organism, same seed, no intervention at all. It runs long
+    # enough to cover the intervention window so that each NOOP decision can be paired
+    # with the fresh session's decision at the *same decision index*, for the same
+    # actor. The earlier version compared the intervened session's late decisions with
+    # the fresh session's first 60, which confounded treatment history, elapsed time
+    # and actor composition; that comparison is retained below only as a labelled
+    # post-hoc diagnostic and cannot support an equivalence claim.
     natural_session = common.make_session(seed, care_profile=common.BASELINE_PROFILE)
     common.prepare_family(natural_session)
-    natural_stream = common.collect(natural_session, 60, None)
+    natural_stream = common.collect(natural_session, MAX_TRIALS + NOOP_TRIALS, None)
     natural_trials = []
+    natural_by_actor: dict[str, list[dict]] = {}
     for actor, rows in natural_stream.items():
-        for row in rows:
-            natural_trials.append({
-                "arm": "natural",
-                "observed_decision": {"proposed_verb": row["proposed_verb"],
-                                      "proposed_status": row["status"]}})
+        natural_by_actor[actor] = [
+            {"proposed_verb": row["proposed_verb"], "proposed_status": row["status"],
+             "decision_index": index, "tick": row["tick"]}
+            for index, row in enumerate(rows)]
+        for row in natural_by_actor[actor]:
+            natural_trials.append({"arm": "natural",
+                                   "observed_decision": {
+                                       "proposed_verb": row["proposed_verb"],
+                                       "proposed_status": row["proposed_status"]}})
 
     while len(trials) < MAX_TRIALS and steps < MAX_STEPS:
         steps += 1
@@ -277,6 +348,23 @@ def run_seed(seed: int) -> dict[str, Any]:
         else:
             trial["observed_decision"] = _decision(audit_t)
             trial["observed_decision"]["body_gate"] = executed_status_is_body_gate(audit_t)
+            # Classification distance = the distance the controller saw for the
+            # delivered entity in this decision's observation, recorded in METRES from
+            # the raw observation (the slot table is encoder input, divided by 15). It is
+            # never the entity's position afterwards: a successful push or eat moves it.
+            raw_obs = {e.get("id"): float(e.get("distance", 0.0))
+                       for e in (audit_t.get("observation", {}).get("perceived_entities") or [])}
+            trial["observed_decision"]["entity_distance_m"] = (
+                round(raw_obs[target], 6) if target in raw_obs else None)
+            trial["classification_distance"] = feas_analysis.classification_distance(trial)
+            trial["delivery_distance_at_command"] = delivery_result.get("realised_distance")
+            state_t = (audit_t.get("world_state", {}).get("actors") or {}).get(actor_id) or {}
+            observed_pos = _vec(state_t.get("position") or {})
+            entities_t = (audit_t.get("world_state", {}).get("entities") or {})
+            entity_before = entities_t.get(target) if isinstance(entities_t, dict) else None
+            position_t = (entity_before or {}).get("position") if entity_before else None
+            trial["pre_action_world_distance"] = (
+                round(observed_pos.distance_to(_vec(position_t)), 6) if position_t else None)
             trial["observed_decision"]["neural_visible"] = {
                 "slots": _slots(audit_t), "body": _body(audit_t), "working": _working(audit_t)}
             trial["outcome_changed_world"] = (
@@ -313,6 +401,7 @@ def run_seed(seed: int) -> dict[str, Any]:
             "neural_visible": {"slots": _slots(audit), "body": _body(audit),
                                "working": _working(audit)},
             "sim_truth": _sim_truth(habitat, audit["proposed_action"].get("target_id")),
+            "noop_index": noop_trials,
         }
         session.step(force_step=True)
         audit_t = session.runtime.last_step_audits.get(actor_id)
@@ -335,6 +424,7 @@ def run_seed(seed: int) -> dict[str, Any]:
             "checkpoint_sha256": checkpoint_hash,
             "delta": DELTA,
             "reach_base": reach_base,
+            "natural_by_actor": natural_by_actor,
             "trials": trials,
             "natural_trials": natural_trials,
             "noop_trials": noop_trials,
@@ -368,8 +458,12 @@ def analyze(payloads: list[dict[str, Any]]) -> dict[str, Any]:
     matching = feas_analysis.matched_pairs(trials)
     support = feas_analysis.outcome_support(trials)
     delta = feas_analysis.input_delta(matching["detail"], trials)
-    noop = feas_analysis.noop_comparison(trials, natural)
+    noop = feas_analysis.noop_comparison(
+        trials, {actor: rows for payload in payloads
+                 for actor, rows in (payload.get("natural_by_actor") or {}).items()})
     rule = feas_analysis.decision_rule(delivery, availability, matching, support, delta)
+    post_hoc = {"observed_distance_by_arm": feas_analysis.observed_distance_by_arm(trials),
+                "delivered_entity_composition": _delivered_composition(trials)}
     per_seed = {}
     for payload in payloads:
         seed_trials = payload["trials"]
@@ -394,6 +488,7 @@ def analyze(payloads: list[dict[str, Any]]) -> dict[str, Any]:
             "outcome_support": support,
             "input_delta": {k: v for k, v in delta.items() if k != "detail"},
             "noop_control": noop,
+            "post_hoc_diagnostics": post_hoc,
             "per_seed": per_seed,
             "decision_rule": rule}
 

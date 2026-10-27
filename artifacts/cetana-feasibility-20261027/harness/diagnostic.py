@@ -37,6 +37,25 @@ MAX_STEPS = 900
 SWEEP = feas_analysis.SWEEP_DISTANCES
 
 
+def _delivered_composition(trials: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Post-hoc provenance: what kind of entity each arm actually delivered.
+
+    Kept in the runner, not in `feas_analysis`, because it reads `sim_truth`. It answers
+    a design question ("did the intervention move a food item at all?") and never enters
+    a metric.
+    """
+    out: dict[str, dict[str, int]] = {}
+    for trial in trials:
+        arm = str(trial.get("arm") or "unknown")
+        truth = trial.get("sim_truth") or {}
+        comp = out.setdefault(arm, {})
+        for key in ("name", "entity_type", "is_edible", "is_movable"):
+            value = truth.get(key)
+            label = f"{key}_{value}"
+            comp[label] = comp.get(label, 0) + 1
+    return out
+
+
 def run_seed(seed: int) -> dict[str, Any]:
     session = common.make_session(seed, care_profile=common.BASELINE_PROFILE)
     birth = common.prepare_family(session)
@@ -105,6 +124,11 @@ def run_seed(seed: int) -> dict[str, Any]:
                        "creature_position": [round(creature_pos.x, 6),
                                              round(creature_pos.y, 6)],
                        "entity_position": [round(entity_pos.x, 6), round(entity_pos.y, 6)]},
+            # Two distances with distinct names. `delivery.realised_distance` is
+            # measured immediately after the placement command, before this decision's
+            # motor integration. `classification_distance` is measured at the OBSERVED
+            # decision, from the world state the controller actually saw, and it is the
+            # only one used to decide which side of the reach boundary a trial is on.
             "delivery": {**delivery, "ack_status": delivery.get("ack_status", "ok")},
             "pre_decision": feasibility._decision(audit),
             "neural_visible": {"slots": feasibility._slots(audit),
@@ -116,6 +140,35 @@ def run_seed(seed: int) -> dict[str, Any]:
         audit_t = session.runtime.last_step_audits.get(actor_id)
         trial["observed_decision"] = (feasibility._decision(audit_t) if audit_t
                                       else {"missing": True})
+        # Classification distance = the distance the CONTROLLER saw for the delivered
+        # entity in this decision's observation. Taking the entity's current position
+        # instead is wrong: the decision may have pushed or eaten it, which changes the
+        # position after the fact (seed 74 trial 55 was classified at 2.1 m while the
+        # observation slot showed 0.06 m).
+        raw_obs = {e.get("id"): float(e.get("distance", 0.0))
+                   for e in ((audit_t or {}).get("observation", {}).get("perceived_entities") or [])}
+        trial["observed_decision"]["entity_distance_m"] = (
+            round(raw_obs[target], 6) if target in raw_obs else None)
+        from_slot = feas_analysis.classification_distance(trial)
+        pre_action = None
+        if audit_t is not None:
+            state = (audit_t.get("world_state", {}).get("actors") or {}).get(actor_id) or {}
+            observed_pos = feasibility._vec(state.get("position") or {})
+            entities = (audit_t.get("world_state", {}).get("entities") or {})
+            entity_before = entities.get(target) if isinstance(entities, dict) else None
+            position = (entity_before or {}).get("position") if entity_before else None
+            if position:
+                pre_action = observed_pos.distance_to(feasibility._vec(position))
+                trial["observed_decision"]["target_position"] = [
+                    round(float(position.get("x", 0.0)), 6),
+                    round(float(position.get("y", 0.0)), 6)]
+                trial["observed_decision"]["actor_position"] = [
+                    round(observed_pos.x, 6), round(observed_pos.y, 6)]
+        trial["classification_distance"] = (round(from_slot, 6)
+                                            if from_slot is not None else None)
+        trial["pre_action_world_distance"] = (round(pre_action, 6)
+                                              if pre_action is not None else None)
+        trial["delivery_distance_at_command"] = delivery.get("realised_distance")
         if audit_t is not None:
             trial["observed_decision"]["neural_visible"] = {
                 "slots": feasibility._slots(audit_t),
@@ -167,11 +220,16 @@ def analyze(payloads: list[dict[str, Any]]) -> dict[str, Any]:
                                      != out_decision.get("proposed_status")),
             })
     matched = [p for p in pairs if p["same_proposal"]]
+    cells = feas_analysis.delivered_entity_cells(trials)
     return {"diagnostic": True,
             "label": "post-hoc diagnostic, NOT part of the frozen decision rule",
             "seeds": [p["seed"] for p in payloads],
             "total_trials": len(trials),
+            "delivered_entity_cells": cells,
             "sweep": sweep,
+            "post_hoc_observed_distance_by_arm":
+                feas_analysis.observed_distance_by_arm(trials),
+            "post_hoc_delivered_entity_composition": _delivered_composition(trials),
             "in_vs_out_of_reach_pairs": {
                 "pairs": len(pairs),
                 "same_proposal": len(matched),
@@ -188,18 +246,27 @@ def analyze(payloads: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def main() -> None:
-    seeds = [int(arg) for arg in sys.argv[1:]]
+    args = sys.argv[1:]
+    reanalyze = "--reanalyze" in args
+    seeds = [int(arg) for arg in args if not arg.startswith("--")]
     if not seeds:
         raise SystemExit("give at least one seed")
     payloads = []
     for seed in seeds:
-        payload = run_seed(seed)
+        if reanalyze:
+            payload = json.loads((ARTIFACT_DIR / "diagnostic" / f"seed-{seed}.json").read_text())
+            print(f"seed {seed}: {len(payload['trials'])} trials (cached)")
+        else:
+            payload = run_seed(seed)
+            common.write_json(ARTIFACT_DIR / "diagnostic" / f"seed-{seed}.json", payload)
+            print(f"seed {seed}: {len(payload['trials'])} trials, {payload['steps']} steps")
         payloads.append(payload)
-        common.write_json(ARTIFACT_DIR / "diagnostic" / f"seed-{seed}.json", payload)
-        print(f"seed {seed}: {len(payload['trials'])} trials, {payload['steps']} steps")
     report = analyze(payloads)
     common.write_json(ARTIFACT_DIR / "diagnostic-report.json", report)
-    print(json.dumps({"sweep": report["sweep"],
+    print(json.dumps({"delivered_entity_cells": {k: v for k, v in
+                                                   report["delivered_entity_cells"].items()
+                                                   if k != "table"},
+                      "sweep": report["sweep"],
                       "in_vs_out_of_reach_pairs": {k: v for k, v in
                                                    report["in_vs_out_of_reach_pairs"].items()
                                                    if k != "detail"}},

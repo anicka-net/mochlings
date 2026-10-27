@@ -38,6 +38,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.279483,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -49,13 +50,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 0.0005172821049027609,
+    "best_attempt_position": [
+     3.3794827178950975,
+     12.2
+    ],
     "entity_position_after": [
      3.3794827178950975,
      12.2
     ],
     "error": 0.0005172821049027609,
-    "realised_distance": 0.5994827178950972
+    "realised_distance": 0.5994827178950972,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5994827178950972,
    "eligibility": {
     "entity_id": "green_herb",
     "trigger_tick": 25,
@@ -130,8 +138,13 @@
     "tick": 27
    },
    "observed_decision": {
+    "actor_position": [
+     3.1,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.279483,
     "executed_target": "green_herb",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -195,8 +208,13 @@
     "proposed_target": "green_herb",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     3.379483,
+     12.2
+    ],
     "tick": 26
    },
+   "pre_action_world_distance": 0.279483,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -237,6 +255,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.9,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -248,13 +267,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     4.040000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.040000000000001,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.9000000000000004
+    "realised_distance": 0.9000000000000004,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.9000000000000004,
    "eligibility": {
     "entity_id": "green_herb",
     "trigger_tick": 27,
@@ -329,8 +355,13 @@
     "tick": 29
    },
    "observed_decision": {
+    "actor_position": [
+     3.14,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.9,
     "executed_target": "green_herb",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -394,8 +425,13 @@
     "proposed_target": "green_herb",
     "proposed_verb": "eat",
     "reward": 1.7,
+    "target_position": [
+     4.04,
+     12.2
+    ],
     "tick": 28
    },
+   "pre_action_world_distance": 0.9,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -436,6 +472,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.88,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -447,13 +484,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     5.1,
+     12.2
+    ],
     "entity_position_after": [
      5.1,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.2000000000000002
+    "realised_distance": 1.2000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.2000000000000002,
    "eligibility": {
     "entity_id": "red_berry_5",
     "trigger_tick": 34,
@@ -536,8 +580,13 @@
     "tick": 36
    },
    "observed_decision": {
+    "actor_position": [
+     4.22,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.88,
     "executed_target": "red_berry_5",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -601,8 +650,13 @@
     "proposed_target": "red_berry_5",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.1,
+     12.2
+    ],
     "tick": 35
    },
+   "pre_action_world_distance": 0.88,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -643,6 +697,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.06,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -654,13 +709,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     5.400000000000001,
+     12.2
+    ],
     "entity_position_after": [
      5.400000000000001,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.38
+    "realised_distance": 1.38,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.38,
    "eligibility": {
     "entity_id": "red_berry_5",
     "trigger_tick": 36,
@@ -735,8 +797,13 @@
     "tick": 38
    },
    "observed_decision": {
+    "actor_position": [
+     4.34,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.06,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -800,8 +867,13 @@
     "proposed_target": "nest",
     "proposed_verb": "push",
     "reward": 0.0,
+    "target_position": [
+     5.4,
+     12.2
+    ],
     "tick": 37
    },
+   "pre_action_world_distance": 1.06,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -842,6 +914,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.42,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -853,13 +926,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     5.760000000000002,
+     12.2
+    ],
     "entity_position_after": [
      5.760000000000002,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_5",
     "trigger_tick": 38,
@@ -934,8 +1014,13 @@
     "tick": 40
    },
    "observed_decision": {
+    "actor_position": [
+     4.34,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.42,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -1007,8 +1092,13 @@
     "proposed_target": "nest",
     "proposed_verb": "eat",
     "reward": 0.0,
+    "target_position": [
+     5.76,
+     12.2
+    ],
     "tick": 39
    },
+   "pre_action_world_distance": 1.42,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -1049,6 +1139,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.381877,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -1060,13 +1151,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 0.0015240227513688698,
+    "best_attempt_position": [
+     6.24,
+     12.272
+    ],
     "entity_position_after": [
      6.24,
      12.272
     ],
     "error": 0.0015240227513688698,
-    "realised_distance": 1.7015240227513688
+    "realised_distance": 1.7015240227513688,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.7015240227513688,
    "eligibility": {
     "entity_id": "red_berry_5",
     "trigger_tick": 40,
@@ -1149,8 +1247,13 @@
     "tick": 42
    },
    "observed_decision": {
+    "actor_position": [
+     4.86,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.381877,
     "executed_target": "red_berry_5",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -1222,8 +1325,13 @@
     "proposed_target": "red_berry_5",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     6.24,
+     12.272
+    ],
     "tick": 41
    },
+   "pre_action_world_distance": 1.381877,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -1264,6 +1372,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.6,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -1275,13 +1384,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 1.1102230246251565e-16,
+    "best_attempt_position": [
+     3.6600000000000015,
+     12.2
+    ],
     "entity_position_after": [
      3.6600000000000015,
      12.2
     ],
     "error": 1.1102230246251565e-16,
-    "realised_distance": 0.6000000000000001
+    "realised_distance": 0.6000000000000001,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.6000000000000001,
    "eligibility": {
     "entity_id": "green_herb_7",
     "trigger_tick": 42,
@@ -1364,8 +1480,13 @@
     "tick": 44
    },
    "observed_decision": {
+    "actor_position": [
+     4.26,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.6,
     "executed_target": "red_berry_5",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -1437,8 +1558,13 @@
     "proposed_target": "red_berry_5",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     3.66,
+     12.2
+    ],
     "tick": 43
    },
+   "pre_action_world_distance": 0.6,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -1479,6 +1605,7 @@
      12.272
     ]
    },
+   "classification_distance": 0.578404,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -1490,13 +1617,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 0.0017647170100356657,
+    "best_attempt_position": [
+     6.07793097302519,
+     12.223379291907555
+    ],
     "entity_position_after": [
      6.07793097302519,
      12.223379291907555
     ],
     "error": 0.0017647170100356657,
-    "realised_distance": 0.8982352829899644
+    "realised_distance": 0.8982352829899644,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.8982352829899644,
    "eligibility": {
     "entity_id": "red_berry_5",
     "trigger_tick": 44,
@@ -1579,8 +1713,13 @@
     "tick": 46
    },
    "observed_decision": {
+    "actor_position": [
+     5.5,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.578404,
     "executed_target": "red_berry_5",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -1660,8 +1799,13 @@
     "proposed_target": "red_berry_5",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     6.077931,
+     12.223379
+    ],
     "tick": 45
    },
+   "pre_action_world_distance": 0.578404,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -1702,6 +1846,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.88,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -1713,13 +1858,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     2.740000000000001,
+     12.2
+    ],
     "entity_position_after": [
      2.740000000000001,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.2000000000000002
+    "realised_distance": 1.2000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.2000000000000002,
    "eligibility": {
     "entity_id": "green_herb_7",
     "trigger_tick": 46,
@@ -1810,8 +1962,13 @@
     "tick": 48
    },
    "observed_decision": {
+    "actor_position": [
+     3.62,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.88,
     "executed_target": "red_berry_5",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -1891,8 +2048,13 @@
     "proposed_target": "red_berry_5",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     2.74,
+     12.2
+    ],
     "tick": 47
    },
+   "pre_action_world_distance": 0.88,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -1933,6 +2095,7 @@
      12.223379
     ]
    },
+   "classification_distance": 1.059917,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -1944,13 +2107,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 8.250599200909647e-05,
+    "best_attempt_position": [
+     5.319917494007992,
+     12.2
+    ],
     "entity_position_after": [
      5.319917494007992,
      12.2
     ],
     "error": 8.250599200909647e-05,
-    "realised_distance": 1.3799174940079908
+    "realised_distance": 1.3799174940079908,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.3799174940079908,
    "eligibility": {
     "entity_id": "red_berry_5",
     "trigger_tick": 48,
@@ -2041,8 +2211,13 @@
     "tick": 50
    },
    "observed_decision": {
+    "actor_position": [
+     4.26,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.059917,
     "executed_target": "mochi-2",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -2122,8 +2297,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.319917,
+     12.2
+    ],
     "tick": 49
    },
+   "pre_action_world_distance": 1.059917,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -2164,6 +2344,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.1,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -2175,13 +2356,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     4.120000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.120000000000001,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_8",
     "trigger_tick": 50,
@@ -2272,8 +2460,13 @@
     "tick": 52
    },
    "observed_decision": {
+    "actor_position": [
+     5.22,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.1,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -2345,8 +2538,13 @@
     "proposed_target": "red_berry_8",
     "proposed_verb": "look",
     "reward": 0.0,
+    "target_position": [
+     4.12,
+     12.2
+    ],
     "tick": 51
    },
+   "pre_action_world_distance": 1.1,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -2387,6 +2585,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -2398,13 +2597,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     5.920000000000002,
+     12.2
+    ],
     "entity_position_after": [
      5.920000000000002,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.7000000000000002
+    "realised_distance": 1.7000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.7000000000000002,
    "eligibility": {
     "entity_id": "red_berry_9",
     "trigger_tick": 61,
@@ -2487,8 +2693,13 @@
     "tick": 63
    },
    "observed_decision": {
+    "actor_position": [
+     4.54,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "red_berry_10",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -2568,8 +2779,13 @@
     "proposed_target": "red_berry_10",
     "proposed_verb": "eat",
     "reward": 1.9,
+    "target_position": [
+     5.92,
+     12.2
+    ],
     "tick": 62
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -2610,6 +2826,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.28,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -2621,13 +2838,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     5.1400000000000015,
+     12.2
+    ],
     "entity_position_after": [
      5.1400000000000015,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.5999999999999996
+    "realised_distance": 0.5999999999999996,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5999999999999996,
    "eligibility": {
     "entity_id": "red_berry_9",
     "trigger_tick": 63,
@@ -2710,8 +2934,13 @@
     "tick": 65
    },
    "observed_decision": {
+    "actor_position": [
+     4.86,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.28,
     "executed_target": "red_berry_9",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -2783,8 +3012,13 @@
     "proposed_target": "red_berry_9",
     "proposed_verb": "eat",
     "reward": 1.8,
+    "target_position": [
+     5.14,
+     12.2
+    ],
     "tick": 64
    },
+   "pre_action_world_distance": 0.28,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -2825,6 +3059,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.9,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -2836,13 +3071,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 1.1102230246251565e-16,
+    "best_attempt_position": [
+     2.0599999999999974,
+     12.2
+    ],
     "entity_position_after": [
      2.0599999999999974,
      12.2
     ],
     "error": 1.1102230246251565e-16,
-    "realised_distance": 0.8999999999999999
+    "realised_distance": 0.8999999999999999,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.8999999999999999,
    "eligibility": {
     "entity_id": "green_herb_7",
     "trigger_tick": 65,
@@ -2917,8 +3159,13 @@
     "tick": 67
    },
    "observed_decision": {
+    "actor_position": [
+     2.96,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.9,
     "executed_target": "mochi-1",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -2982,8 +3229,13 @@
     "proposed_target": "mochi-1",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     2.06,
+     12.2
+    ],
     "tick": 66
    },
+   "pre_action_world_distance": 0.9,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -3024,6 +3276,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.88,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -3035,13 +3288,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     2.2600000000000007,
+     12.2
+    ],
     "entity_position_after": [
      2.2600000000000007,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.2000000000000002
+    "realised_distance": 1.2000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.2000000000000002,
    "eligibility": {
     "entity_id": "green_herb_7",
     "trigger_tick": 72,
@@ -3116,8 +3376,13 @@
     "tick": 74
    },
    "observed_decision": {
+    "actor_position": [
+     3.14,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.88,
     "executed_target": "mochi-2",
     "executed_verb": "look",
     "execution_source": "controller",
@@ -3189,8 +3454,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "look",
     "reward": 0.05,
+    "target_position": [
+     2.26,
+     12.2
+    ],
     "tick": 73
    },
+   "pre_action_world_distance": 0.88,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -3231,6 +3501,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.06,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -3242,13 +3513,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     5.039999999999999,
+     12.2
+    ],
     "entity_position_after": [
      5.039999999999999,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.38
+    "realised_distance": 1.38,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.38,
    "eligibility": {
     "entity_id": "red_berry_11",
     "trigger_tick": 74,
@@ -3331,8 +3609,13 @@
     "tick": 76
    },
    "observed_decision": {
+    "actor_position": [
+     3.98,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.06,
     "executed_target": "mochi-1",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -3412,8 +3695,13 @@
     "proposed_target": "mochi-1",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.04,
+     12.2
+    ],
     "tick": 75
    },
+   "pre_action_world_distance": 1.06,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -3454,6 +3742,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.1,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -3465,13 +3754,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     4.880000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.880000000000001,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_12",
     "trigger_tick": 76,
@@ -3562,8 +3858,13 @@
     "tick": 78
    },
    "observed_decision": {
+    "actor_position": [
+     3.78,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.1,
     "executed_target": "red_berry_11",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -3643,8 +3944,13 @@
     "proposed_target": "red_berry_11",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     4.88,
+     12.2
+    ],
     "tick": 77
    },
+   "pre_action_world_distance": 1.1,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -3685,6 +3991,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -3696,13 +4003,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     5.800000000000002,
+     12.2
+    ],
     "entity_position_after": [
      5.800000000000002,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.7000000000000002
+    "realised_distance": 1.7000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.7000000000000002,
    "eligibility": {
     "entity_id": "red_berry_11",
     "trigger_tick": 78,
@@ -3793,8 +4107,13 @@
     "tick": 80
    },
    "observed_decision": {
+    "actor_position": [
+     4.42,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "red_berry_11",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -3874,8 +4193,13 @@
     "proposed_target": "red_berry_11",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.8,
+     12.2
+    ],
     "tick": 79
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -3916,6 +4240,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.28,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -3927,13 +4252,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     4.339999999999999,
+     12.2
+    ],
     "entity_position_after": [
      4.339999999999999,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.5999999999999996
+    "realised_distance": 0.5999999999999996,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5999999999999996,
    "eligibility": {
     "entity_id": "red_berry_11",
     "trigger_tick": 80,
@@ -4024,8 +4356,13 @@
     "tick": 82
    },
    "observed_decision": {
+    "actor_position": [
+     4.06,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.28,
     "executed_target": "mochi-1",
     "executed_verb": "look",
     "execution_source": "controller",
@@ -4097,8 +4434,13 @@
     "proposed_target": "mochi-1",
     "proposed_verb": "look",
     "reward": 0.05,
+    "target_position": [
+     4.34,
+     12.2
+    ],
     "tick": 81
    },
+   "pre_action_world_distance": 0.28,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -4139,6 +4481,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.9,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -4150,13 +4493,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     4.480000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.480000000000001,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.9000000000000004
+    "realised_distance": 0.9000000000000004,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.9000000000000004,
    "eligibility": {
     "entity_id": "red_berry_14",
     "trigger_tick": 92,
@@ -4247,8 +4597,13 @@
     "tick": 94
    },
    "observed_decision": {
+    "actor_position": [
+     3.58,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.9,
     "executed_target": "red_berry_13",
     "executed_verb": "look",
     "execution_source": "controller",
@@ -4328,8 +4683,13 @@
     "proposed_target": "red_berry_13",
     "proposed_verb": "look",
     "reward": 0.05,
+    "target_position": [
+     4.48,
+     12.2
+    ],
     "tick": 93
    },
+   "pre_action_world_distance": 0.9,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -4370,6 +4730,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.2,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -4381,13 +4742,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     4.780000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.780000000000001,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.2000000000000002
+    "realised_distance": 1.2000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.2000000000000002,
    "eligibility": {
     "entity_id": "red_berry_13",
     "trigger_tick": 94,
@@ -4478,8 +4846,13 @@
     "tick": 96
    },
    "observed_decision": {
+    "actor_position": [
+     3.58,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.2,
     "executed_target": "mochi-2",
     "executed_verb": "look",
     "execution_source": "controller",
@@ -4559,8 +4932,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "look",
     "reward": 0.05,
+    "target_position": [
+     4.78,
+     12.2
+    ],
     "tick": 95
    },
+   "pre_action_world_distance": 1.2,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -4601,6 +4979,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -4612,13 +4991,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     4.960000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.960000000000001,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.38
+    "realised_distance": 1.38,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.38,
    "eligibility": {
     "entity_id": "red_berry_13",
     "trigger_tick": 97,
@@ -4709,8 +5095,13 @@
     "tick": 99
    },
    "observed_decision": {
+    "actor_position": [
+     3.58,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -4790,8 +5181,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "eat",
     "reward": 0.0,
+    "target_position": [
+     4.96,
+     12.2
+    ],
     "tick": 98
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -4832,6 +5228,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.42,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -4843,13 +5240,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     5.000000000000001,
+     12.2
+    ],
     "entity_position_after": [
      5.000000000000001,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_13",
     "trigger_tick": 99,
@@ -4940,8 +5344,13 @@
     "tick": 101
    },
    "observed_decision": {
+    "actor_position": [
+     3.58,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.42,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -5021,8 +5430,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "eat",
     "reward": 0.0,
+    "target_position": [
+     5.0,
+     12.2
+    ],
     "tick": 100
    },
+   "pre_action_world_distance": 1.42,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -5063,6 +5477,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.7,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -5074,13 +5489,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     5.280000000000001,
+     12.2
+    ],
     "entity_position_after": [
      5.280000000000001,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.7000000000000002
+    "realised_distance": 1.7000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.7000000000000002,
    "eligibility": {
     "entity_id": "red_berry_13",
     "trigger_tick": 102,
@@ -5163,8 +5585,13 @@
     "tick": 104
    },
    "observed_decision": {
+    "actor_position": [
+     3.58,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.7,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -5236,8 +5663,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "eat",
     "reward": 0.0,
+    "target_position": [
+     5.28,
+     12.2
+    ],
     "tick": 103
    },
+   "pre_action_world_distance": 1.7,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -5278,6 +5710,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.6,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -5289,13 +5722,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     4.180000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.180000000000001,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.5999999999999996
+    "realised_distance": 0.5999999999999996,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5999999999999996,
    "eligibility": {
     "entity_id": "red_berry_13",
     "trigger_tick": 104,
@@ -5378,8 +5818,13 @@
     "tick": 106
    },
    "observed_decision": {
+    "actor_position": [
+     3.58,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.6,
     "executed_target": "red_berry_13",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -5451,8 +5896,13 @@
     "proposed_target": "red_berry_13",
     "proposed_verb": "eat",
     "reward": 1.8,
+    "target_position": [
+     4.18,
+     12.2
+    ],
     "tick": 105
    },
+   "pre_action_world_distance": 0.6,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -5493,6 +5943,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.9,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -5504,13 +5955,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     4.480000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.480000000000001,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.9000000000000004
+    "realised_distance": 0.9000000000000004,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.9000000000000004,
    "eligibility": {
     "entity_id": "red_berry_15",
     "trigger_tick": 112,
@@ -5593,8 +6051,13 @@
     "tick": 114
    },
    "observed_decision": {
+    "actor_position": [
+     3.58,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.9,
     "executed_target": "red_berry_15",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -5666,8 +6129,13 @@
     "proposed_target": "red_berry_15",
     "proposed_verb": "eat",
     "reward": 1.9,
+    "target_position": [
+     4.48,
+     12.2
+    ],
     "tick": 113
    },
+   "pre_action_world_distance": 0.9,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -5708,6 +6176,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.88,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -5719,13 +6188,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     2.539999999999999,
+     12.2
+    ],
     "entity_position_after": [
      2.539999999999999,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.2000000000000002
+    "realised_distance": 1.2000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.2000000000000002,
    "eligibility": {
     "entity_id": "green_herb_7",
     "trigger_tick": 114,
@@ -5800,8 +6276,13 @@
     "tick": 116
    },
    "observed_decision": {
+    "actor_position": [
+     3.42,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.88,
     "executed_target": "mochi-3",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -5865,8 +6346,13 @@
     "proposed_target": "mochi-3",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     2.54,
+     12.2
+    ],
     "tick": 115
    },
+   "pre_action_world_distance": 0.88,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -5907,6 +6393,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.06,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -5918,13 +6405,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     5.119999999999999,
+     12.2
+    ],
     "entity_position_after": [
      5.119999999999999,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.38
+    "realised_distance": 1.38,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.38,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 116,
@@ -6007,8 +6501,13 @@
     "tick": 118
    },
    "observed_decision": {
+    "actor_position": [
+     4.06,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.06,
     "executed_target": "red_berry_16",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -6080,8 +6579,13 @@
     "proposed_target": "red_berry_16",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.12,
+     12.2
+    ],
     "tick": 117
    },
+   "pre_action_world_distance": 1.06,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -6122,6 +6626,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.1,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -6133,13 +6638,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     5.960000000000002,
+     12.2
+    ],
     "entity_position_after": [
      5.960000000000002,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 118,
@@ -6222,8 +6734,13 @@
     "tick": 120
    },
    "observed_decision": {
+    "actor_position": [
+     4.86,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.1,
     "executed_target": "red_berry_16",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -6295,8 +6812,13 @@
     "proposed_target": "red_berry_16",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.96,
+     12.2
+    ],
     "tick": 119
    },
+   "pre_action_world_distance": 1.1,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -6337,6 +6859,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -6348,13 +6871,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     5.899999999999999,
+     12.2
+    ],
     "entity_position_after": [
      5.899999999999999,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.7000000000000002
+    "realised_distance": 1.7000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.7000000000000002,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 120,
@@ -6437,8 +6967,13 @@
     "tick": 122
    },
    "observed_decision": {
+    "actor_position": [
+     4.52,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "blue_star",
     "executed_verb": "retreat",
     "execution_source": "controller",
@@ -6510,8 +7045,13 @@
     "proposed_target": "blue_star",
     "proposed_verb": "retreat",
     "reward": 0.0,
+    "target_position": [
+     5.9,
+     12.2
+    ],
     "tick": 121
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -6552,6 +7092,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.28,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -6563,13 +7104,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     5.1400000000000015,
+     12.2
+    ],
     "entity_position_after": [
      5.1400000000000015,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.5999999999999996
+    "realised_distance": 0.5999999999999996,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5999999999999996,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 122,
@@ -6652,8 +7200,13 @@
     "tick": 124
    },
    "observed_decision": {
+    "actor_position": [
+     4.86,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.28,
     "executed_target": "mochi-3",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -6725,8 +7278,13 @@
     "proposed_target": "mochi-3",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.14,
+     12.2
+    ],
     "tick": 123
    },
+   "pre_action_world_distance": 0.28,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -6767,6 +7325,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.22,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -6778,13 +7337,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     5.099999999999999,
+     12.2
+    ],
     "entity_position_after": [
      5.099999999999999,
      12.2
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.9000000000000004
+    "realised_distance": 0.9000000000000004,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.9000000000000004,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 124,
@@ -6875,8 +7441,13 @@
     "tick": 126
    },
    "observed_decision": {
+    "actor_position": [
+     3.88,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.22,
     "executed_target": "red_berry_16",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -6948,8 +7519,13 @@
     "proposed_target": "red_berry_16",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.1,
+     12.2
+    ],
     "tick": 125
    },
+   "pre_action_world_distance": 1.22,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -6990,6 +7566,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.2,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -7001,13 +7578,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     5.500000000000002,
+     12.2
+    ],
     "entity_position_after": [
      5.500000000000002,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.2000000000000002
+    "realised_distance": 1.2000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.2000000000000002,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 126,
@@ -7090,8 +7674,13 @@
     "tick": 128
    },
    "observed_decision": {
+    "actor_position": [
+     4.3,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.2,
     "executed_target": "red_berry_16",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -7163,8 +7752,13 @@
     "proposed_target": "red_berry_16",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     5.5,
+     12.2
+    ],
     "tick": 127
    },
+   "pre_action_world_distance": 1.2,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -7205,6 +7799,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.060272,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -7216,13 +7811,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 0.0002086798741702811,
+    "best_attempt_position": [
+     6.08,
+     12.224
+    ],
     "entity_position_after": [
      6.08,
      12.224
     ],
     "error": 0.0002086798741702811,
-    "realised_distance": 1.3802086798741702
+    "realised_distance": 1.3802086798741702,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.3802086798741702,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 128,
@@ -7305,8 +7907,13 @@
     "tick": 130
    },
    "observed_decision": {
+    "actor_position": [
+     5.02,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.060272,
     "executed_target": "red_berry_16",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -7378,8 +7985,13 @@
     "proposed_target": "red_berry_16",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     6.08,
+     12.224
+    ],
     "tick": 129
    },
+   "pre_action_world_distance": 1.060272,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -7420,6 +8032,7 @@
      12.224
     ]
    },
+   "classification_distance": 1.099873,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -7431,13 +8044,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.00014159201825125756,
+    "best_attempt_position": [
+     6.039808182990751,
+     12.211942454897224
+    ],
     "entity_position_after": [
      6.039808182990751,
      12.211942454897224
     ],
     "error": 0.00014159201825125756,
-    "realised_distance": 1.4198584079817487
+    "realised_distance": 1.4198584079817487,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.4198584079817487,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 130,
@@ -7520,8 +8140,13 @@
     "tick": 132
    },
    "observed_decision": {
+    "actor_position": [
+     4.94,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.099873,
     "executed_target": "blue_star",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -7593,8 +8218,13 @@
     "proposed_target": "blue_star",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     6.039808,
+     12.211942
+    ],
     "tick": 131
    },
+   "pre_action_world_distance": 1.099873,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -7635,6 +8265,7 @@
      12.211942
     ]
    },
+   "classification_distance": 1.382629,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 3,
@@ -7658,13 +8289,20 @@
       "requested": 1.67
      }
     ],
+    "best_attempt_error": 0.0035728749882353306,
+    "best_attempt_position": [
+     7.089690088152794,
+     12.5
+    ],
     "entity_position_after": [
      7.089690088152794,
      12.5
     ],
     "error": 0.0035728749882353306,
-    "realised_distance": 1.6964271250117646
+    "realised_distance": 1.6964271250117646,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.6964271250117646,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 133,
@@ -7747,8 +8385,13 @@
     "tick": 135
    },
    "observed_decision": {
+    "actor_position": [
+     5.74,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.382629,
     "executed_target": "mochi-1",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -7820,8 +8463,13 @@
     "proposed_target": "mochi-1",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     7.08969,
+     12.5
+    ],
     "tick": 134
    },
+   "pre_action_world_distance": 1.382629,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -7862,6 +8510,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.275041,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -7873,13 +8522,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 0.008823965771690534,
+    "best_attempt_position": [
+     6.207877478147468,
+     12.26236324344424
+    ],
     "entity_position_after": [
      6.207877478147468,
      12.26236324344424
     ],
     "error": 0.008823965771690534,
-    "realised_distance": 0.5911760342283094
+    "realised_distance": 0.5911760342283094,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5911760342283094,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 135,
@@ -7970,8 +8626,13 @@
     "tick": 137
    },
    "observed_decision": {
+    "actor_position": [
+     5.94,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.275041,
     "executed_target": "red_berry_18",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -8051,8 +8712,13 @@
     "proposed_target": "red_berry_18",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     6.207877,
+     12.262363
+    ],
     "tick": 136
    },
+   "pre_action_world_distance": 0.275041,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -8093,6 +8759,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.586915,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -8104,13 +8771,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 0.0001844185818937749,
+    "best_attempt_position": [
+     6.506873826281707,
+     12.352062147884512
+    ],
     "entity_position_after": [
      6.506873826281707,
      12.352062147884512
     ],
     "error": 0.0001844185818937749,
-    "realised_distance": 0.8998155814181062
+    "realised_distance": 0.8998155814181062,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.8998155814181062,
    "eligibility": {
     "entity_id": "red_berry_16",
     "trigger_tick": 137,
@@ -8201,8 +8875,13 @@
     "tick": 139
    },
    "observed_decision": {
+    "actor_position": [
+     5.94,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.586915,
     "executed_target": "red_berry_18",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -8282,8 +8961,13 @@
     "proposed_target": "red_berry_18",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     6.506874,
+     12.352062
+    ],
     "tick": 138
    },
+   "pre_action_world_distance": 0.586915,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -8324,6 +9008,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.88,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -8335,13 +9020,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 2.220446049250313e-16,
+    "best_attempt_position": [
+     4.420000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.420000000000001,
      12.2
     ],
     "error": 2.220446049250313e-16,
-    "realised_distance": 1.2000000000000002
+    "realised_distance": 1.2000000000000002,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.2000000000000002,
    "eligibility": {
     "entity_id": "red_berry_18",
     "trigger_tick": 139,
@@ -8432,8 +9124,13 @@
     "tick": 141
    },
    "observed_decision": {
+    "actor_position": [
+     5.3,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.88,
     "executed_target": "red_berry_16",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -8513,8 +9210,13 @@
     "proposed_target": "red_berry_16",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     4.42,
+     12.2
+    ],
     "tick": 140
    },
+   "pre_action_world_distance": 0.88,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -8555,6 +9257,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -8566,13 +9269,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     4.520000000000003,
+     12.2
+    ],
     "entity_position_after": [
      4.520000000000003,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.38
+    "realised_distance": 1.38,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.38,
    "eligibility": {
     "entity_id": "red_berry_18",
     "trigger_tick": 141,
@@ -8663,8 +9373,13 @@
     "tick": 143
    },
    "observed_decision": {
+    "actor_position": [
+     5.9,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "red_berry_18",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -8744,8 +9459,13 @@
     "proposed_target": "red_berry_18",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     4.52,
+     12.2
+    ],
     "tick": 142
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -8786,6 +9506,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.1,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -8797,13 +9518,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     4.520000000000001,
+     12.2
+    ],
     "entity_position_after": [
      4.520000000000001,
      12.2
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_18",
     "trigger_tick": 144,
@@ -8894,8 +9622,13 @@
     "tick": 146
    },
    "observed_decision": {
+    "actor_position": [
+     5.62,
+     12.2
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.1,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -8975,8 +9708,13 @@
     "proposed_target": null,
     "proposed_verb": "wait",
     "reward": 0.0,
+    "target_position": [
+     4.52,
+     12.2
+    ],
     "tick": 145
    },
+   "pre_action_world_distance": 1.1,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -9017,6 +9755,7 @@
      12.2
     ]
    },
+   "classification_distance": 1.375712,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -9028,13 +9767,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 0.004287667362028236,
+    "best_attempt_position": [
+     7.040257016470952,
+     12.5
+    ],
     "entity_position_after": [
      7.040257016470952,
      12.5
     ],
     "error": 0.004287667362028236,
-    "realised_distance": 1.6957123326379717
+    "realised_distance": 1.6957123326379717,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.6957123326379717,
    "eligibility": {
     "entity_id": "red_berry_18",
     "trigger_tick": 180,
@@ -9133,8 +9879,13 @@
     "tick": 182
    },
    "observed_decision": {
+    "actor_position": [
+     8.415969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.375712,
     "executed_target": "mochi-2",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -9222,8 +9973,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     7.040257,
+     12.5
+    ],
     "tick": 181
    },
+   "pre_action_world_distance": 1.375712,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -9264,6 +10020,7 @@
      12.352062
     ]
    },
+   "classification_distance": 0.278992,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -9275,13 +10032,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 0.0010078880085856445,
+    "best_attempt_position": [
+     8.456977237117503,
+     12.5
+    ],
     "entity_position_after": [
      8.456977237117503,
      12.5
     ],
     "error": 0.0010078880085856445,
-    "realised_distance": 0.5989921119914143
+    "realised_distance": 0.5989921119914143,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5989921119914143,
    "eligibility": {
     "entity_id": "red_berry_19",
     "trigger_tick": 183,
@@ -9380,8 +10144,13 @@
     "tick": 185
    },
    "observed_decision": {
+    "actor_position": [
+     8.735969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.278992,
     "executed_target": "red_berry_19",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -9469,8 +10238,13 @@
     "proposed_target": "red_berry_19",
     "proposed_verb": "eat",
     "reward": 1.8,
+    "target_position": [
+     8.456977,
+     12.5
+    ],
     "tick": 184
    },
+   "pre_action_world_distance": 0.278992,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -9511,6 +10285,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.58,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -9522,13 +10297,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     8.155969349108917,
+     12.5
+    ],
     "entity_position_after": [
      8.155969349108917,
      12.5
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.9000000000000004
+    "realised_distance": 0.9000000000000004,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.9000000000000004,
    "eligibility": {
     "entity_id": "red_berry_18",
     "trigger_tick": 186,
@@ -9619,8 +10401,13 @@
     "tick": 188
    },
    "observed_decision": {
+    "actor_position": [
+     8.735969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.58,
     "executed_target": "red_berry_18",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -9700,8 +10487,13 @@
     "proposed_target": "red_berry_18",
     "proposed_verb": "eat",
     "reward": 1.9,
+    "target_position": [
+     8.155969,
+     12.5
+    ],
     "tick": 187
    },
+   "pre_action_world_distance": 0.58,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -9742,6 +10534,7 @@
      12.2
     ]
    },
+   "classification_distance": 0.879135,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -9753,13 +10546,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 0.0008651929439789097,
+    "best_attempt_position": [
+     9.236834542052865,
+     12.5
+    ],
     "entity_position_after": [
      9.236834542052865,
      12.5
     ],
     "error": 0.0008651929439789097,
-    "realised_distance": 1.199134807056021
+    "realised_distance": 1.199134807056021,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.199134807056021,
    "eligibility": {
     "entity_id": "green_herb_7",
     "trigger_tick": 188,
@@ -9842,8 +10642,13 @@
     "tick": 190
    },
    "observed_decision": {
+    "actor_position": [
+     10.115969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.879135,
     "executed_target": "yellow_rock_2",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -9915,8 +10720,13 @@
     "proposed_target": "yellow_rock_2",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     9.236835,
+     12.5
+    ],
     "tick": 189
    },
+   "pre_action_world_distance": 0.879135,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -9957,6 +10767,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.06,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -9968,13 +10779,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 8.881784197001252e-16,
+    "best_attempt_position": [
+     9.31596934910888,
+     12.5
+    ],
     "entity_position_after": [
      9.31596934910888,
      12.5
     ],
     "error": 8.881784197001252e-16,
-    "realised_distance": 1.3800000000000008
+    "realised_distance": 1.3800000000000008,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.3800000000000008,
    "eligibility": {
     "entity_id": "red_berry_21",
     "trigger_tick": 201,
@@ -10073,8 +10891,13 @@
     "tick": 203
    },
    "observed_decision": {
+    "actor_position": [
+     10.375969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.06,
     "executed_target": "red_berry_20",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -10162,8 +10985,13 @@
     "proposed_target": "red_berry_20",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     9.315969,
+     12.5
+    ],
     "tick": 202
    },
+   "pre_action_world_distance": 1.06,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -10204,6 +11032,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.42,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -10215,13 +11044,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     8.91596934910889,
+     12.5
+    ],
     "entity_position_after": [
      8.91596934910889,
      12.5
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 203,
@@ -10320,8 +11156,13 @@
     "tick": 205
    },
    "observed_decision": {
+    "actor_position": [
+     10.335969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.42,
     "executed_target": "nest",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -10409,8 +11250,13 @@
     "proposed_target": "nest",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     8.915969,
+     12.5
+    ],
     "tick": 204
    },
+   "pre_action_world_distance": 1.42,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -10451,6 +11297,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -10462,13 +11309,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 6.661338147750939e-16,
+    "best_attempt_position": [
+     8.315969349108897,
+     12.5
+    ],
     "entity_position_after": [
      8.315969349108897,
      12.5
     ],
     "error": 6.661338147750939e-16,
-    "realised_distance": 1.6999999999999993
+    "realised_distance": 1.6999999999999993,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.6999999999999993,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 205,
@@ -10567,8 +11421,13 @@
     "tick": 207
    },
    "observed_decision": {
+    "actor_position": [
+     9.695969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "red_berry_21",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -10656,8 +11515,13 @@
     "proposed_target": "red_berry_21",
     "proposed_verb": "eat",
     "reward": 1.9,
+    "target_position": [
+     8.315969,
+     12.5
+    ],
     "tick": 206
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -10698,6 +11562,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.6,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -10709,13 +11574,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     9.095969349108904,
+     12.5
+    ],
     "entity_position_after": [
      9.095969349108904,
      12.5
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.5999999999999996
+    "realised_distance": 0.5999999999999996,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5999999999999996,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 207,
@@ -10806,8 +11678,13 @@
     "tick": 209
    },
    "observed_decision": {
+    "actor_position": [
+     9.695969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.6,
     "executed_target": "mochi-2",
     "executed_verb": "look",
     "execution_source": "controller",
@@ -10887,8 +11764,13 @@
     "proposed_target": "mochi-2",
     "proposed_verb": "look",
     "reward": 0.05,
+    "target_position": [
+     9.095969,
+     12.5
+    ],
     "tick": 208
    },
+   "pre_action_world_distance": 0.6,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -10929,6 +11811,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.58,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -10940,13 +11823,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     9.215969349108892,
+     12.5
+    ],
     "entity_position_after": [
      9.215969349108892,
      12.5
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.9000000000000004
+    "realised_distance": 0.9000000000000004,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.9000000000000004,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 209,
@@ -11037,8 +11927,13 @@
     "tick": 211
    },
    "observed_decision": {
+    "actor_position": [
+     9.795969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.58,
     "executed_target": "nest",
     "executed_verb": "retreat",
     "execution_source": "controller",
@@ -11118,8 +12013,13 @@
     "proposed_target": "nest",
     "proposed_verb": "retreat",
     "reward": 0.0,
+    "target_position": [
+     9.215969,
+     12.5
+    ],
     "tick": 210
    },
+   "pre_action_world_distance": 0.58,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -11160,6 +12060,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.52,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -11171,13 +12072,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 6.661338147750939e-16,
+    "best_attempt_position": [
+     8.915969349108893,
+     12.5
+    ],
     "entity_position_after": [
      8.915969349108893,
      12.5
     ],
     "error": 6.661338147750939e-16,
-    "realised_distance": 1.1999999999999993
+    "realised_distance": 1.1999999999999993,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.1999999999999993,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 211,
@@ -11268,8 +12176,13 @@
     "tick": 213
    },
    "observed_decision": {
+    "actor_position": [
+     10.435969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.52,
     "executed_target": "red_berry_20",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -11349,8 +12262,13 @@
     "proposed_target": "red_berry_20",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     8.915969,
+     12.5
+    ],
     "tick": 212
    },
+   "pre_action_world_distance": 1.52,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -11391,6 +12309,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -11402,13 +12321,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 8.881784197001252e-16,
+    "best_attempt_position": [
+     8.635969349108898,
+     12.5
+    ],
     "entity_position_after": [
      8.635969349108898,
      12.5
     ],
     "error": 8.881784197001252e-16,
-    "realised_distance": 1.379999999999999
+    "realised_distance": 1.379999999999999,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.379999999999999,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 214,
@@ -11499,8 +12425,13 @@
     "tick": 216
    },
    "observed_decision": {
+    "actor_position": [
+     10.015969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "red_berry_20",
     "executed_verb": "look",
     "execution_source": "controller",
@@ -11580,8 +12511,13 @@
     "proposed_target": "red_berry_20",
     "proposed_verb": "look",
     "reward": 0.05,
+    "target_position": [
+     8.635969,
+     12.5
+    ],
     "tick": 215
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -11622,6 +12558,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.1,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -11633,13 +12570,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     8.595969349108897,
+     12.5
+    ],
     "entity_position_after": [
      8.595969349108897,
      12.5
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 216,
@@ -11730,8 +12674,13 @@
     "tick": 218
    },
    "observed_decision": {
+    "actor_position": [
+     9.695969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.1,
     "executed_target": "red_berry_23",
     "executed_verb": "eat",
     "execution_source": "controller",
@@ -11819,8 +12768,13 @@
     "proposed_target": "red_berry_23",
     "proposed_verb": "eat",
     "reward": 1.9,
+    "target_position": [
+     8.595969,
+     12.5
+    ],
     "tick": 217
    },
+   "pre_action_world_distance": 1.1,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -11861,6 +12815,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -11872,13 +12827,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 6.661338147750939e-16,
+    "best_attempt_position": [
+     8.63596934910889,
+     12.5
+    ],
     "entity_position_after": [
      8.63596934910889,
      12.5
     ],
     "error": 6.661338147750939e-16,
-    "realised_distance": 1.6999999999999993
+    "realised_distance": 1.6999999999999993,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.6999999999999993,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 220,
@@ -11969,8 +12931,13 @@
     "tick": 222
    },
    "observed_decision": {
+    "actor_position": [
+     10.015969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "red_berry_20",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -12050,8 +13017,13 @@
     "proposed_target": "red_berry_20",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     8.635969,
+     12.5
+    ],
     "tick": 221
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -12092,6 +13064,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.28,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -12103,13 +13076,20 @@
       "requested": 0.6
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     9.415969349108897,
+     12.5
+    ],
     "entity_position_after": [
      9.415969349108897,
      12.5
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.5999999999999996
+    "realised_distance": 0.5999999999999996,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.5999999999999996,
    "eligibility": {
     "entity_id": "red_berry_20",
     "trigger_tick": 223,
@@ -12200,8 +13180,13 @@
     "tick": 225
    },
    "observed_decision": {
+    "actor_position": [
+     9.695969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 0.28,
     "executed_target": null,
     "executed_verb": "wait",
     "execution_source": "controller",
@@ -12281,8 +13266,13 @@
     "proposed_target": null,
     "proposed_verb": "wait",
     "reward": 0.0,
+    "target_position": [
+     9.415969,
+     12.5
+    ],
     "tick": 224
    },
+   "pre_action_world_distance": 0.28,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -12323,6 +13313,7 @@
      12.5
     ]
    },
+   "classification_distance": 0.9,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -12334,13 +13325,20 @@
       "requested": 0.9
      }
     ],
+    "best_attempt_error": 3.3306690738754696e-16,
+    "best_attempt_position": [
+     8.575969349108906,
+     12.5
+    ],
     "entity_position_after": [
      8.575969349108906,
      12.5
     ],
     "error": 3.3306690738754696e-16,
-    "realised_distance": 0.9000000000000004
+    "realised_distance": 0.9000000000000004,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 0.9000000000000004,
    "eligibility": {
     "entity_id": "red_berry_24",
     "trigger_tick": 247,
@@ -12439,8 +13437,13 @@
     "tick": 249
    },
    "observed_decision": {
+    "actor_position": [
+     9.475969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 1.2,
+    "entity_distance_m": 0.9,
     "executed_target": "red_berry_24",
     "executed_verb": "push",
     "execution_source": "controller",
@@ -12528,8 +13531,13 @@
     "proposed_target": "red_berry_24",
     "proposed_verb": "push",
     "reward": 0.15,
+    "target_position": [
+     8.575969,
+     12.5
+    ],
     "tick": 248
    },
+   "pre_action_world_distance": 0.9,
    "pre_decision": {
     "body_gate": false,
     "displacement": 1.2,
@@ -12570,6 +13578,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.2,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -12581,13 +13590,20 @@
       "requested": 1.2
      }
     ],
+    "best_attempt_error": 6.661338147750939e-16,
+    "best_attempt_position": [
+     8.275969349108907,
+     12.5
+    ],
     "entity_position_after": [
      8.275969349108907,
      12.5
     ],
     "error": 6.661338147750939e-16,
-    "realised_distance": 1.1999999999999993
+    "realised_distance": 1.1999999999999993,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.1999999999999993,
    "eligibility": {
     "entity_id": "red_berry_25",
     "trigger_tick": 249,
@@ -12686,8 +13702,13 @@
     "tick": 251
    },
    "observed_decision": {
+    "actor_position": [
+     9.475969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.8,
+    "entity_distance_m": 1.2,
     "executed_target": "green_herb_22",
     "executed_verb": "push",
     "execution_source": "controller",
@@ -12775,8 +13796,13 @@
     "proposed_target": "green_herb_22",
     "proposed_verb": "push",
     "reward": 0.15,
+    "target_position": [
+     8.275969,
+     12.5
+    ],
     "tick": 250
    },
+   "pre_action_world_distance": 1.2,
    "pre_decision": {
     "body_gate": false,
     "displacement": 1.2,
@@ -12817,6 +13843,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.06,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -12828,13 +13855,20 @@
       "requested": 1.38
      }
     ],
+    "best_attempt_error": 8.881784197001252e-16,
+    "best_attempt_position": [
+     8.415969349108899,
+     12.5
+    ],
     "entity_position_after": [
      8.415969349108899,
      12.5
     ],
     "error": 8.881784197001252e-16,
-    "realised_distance": 1.3800000000000008
+    "realised_distance": 1.3800000000000008,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.3800000000000008,
    "eligibility": {
     "entity_id": "red_berry_24",
     "trigger_tick": 262,
@@ -12933,8 +13967,13 @@
     "tick": 264
    },
    "observed_decision": {
+    "actor_position": [
+     9.475969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.06,
     "executed_target": "yellow_rock_2",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -13022,8 +14061,13 @@
     "proposed_target": "yellow_rock_2",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     8.415969,
+     12.5
+    ],
     "tick": 263
    },
+   "pre_action_world_distance": 1.06,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -13064,6 +14108,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.1,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -13075,13 +14120,20 @@
       "requested": 1.42
      }
     ],
+    "best_attempt_error": 0.0,
+    "best_attempt_position": [
+     8.3759693491089,
+     12.5
+    ],
     "entity_position_after": [
      8.3759693491089,
      12.5
     ],
     "error": 0.0,
-    "realised_distance": 1.42
+    "realised_distance": 1.42,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.42,
    "eligibility": {
     "entity_id": "red_berry_25",
     "trigger_tick": 264,
@@ -13180,8 +14232,13 @@
     "tick": 266
    },
    "observed_decision": {
+    "actor_position": [
+     9.475969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.1,
     "executed_target": "yellow_rock_2",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -13269,8 +14326,13 @@
     "proposed_target": "yellow_rock_2",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     8.375969,
+     12.5
+    ],
     "tick": 265
    },
+   "pre_action_world_distance": 1.1,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,
@@ -13311,6 +14373,7 @@
      12.5
     ]
    },
+   "classification_distance": 1.38,
    "delivery": {
     "ack_status": "ok",
     "attempt_count": 1,
@@ -13322,13 +14385,20 @@
       "requested": 1.7
      }
     ],
+    "best_attempt_error": 6.661338147750939e-16,
+    "best_attempt_position": [
+     8.0959693491089,
+     12.5
+    ],
     "entity_position_after": [
      8.0959693491089,
      12.5
     ],
     "error": 6.661338147750939e-16,
-    "realised_distance": 1.6999999999999993
+    "realised_distance": 1.6999999999999993,
+    "restored_best_attempt": false
    },
+   "delivery_distance_at_command": 1.6999999999999993,
    "eligibility": {
     "entity_id": "red_berry_25",
     "trigger_tick": 266,
@@ -13427,8 +14497,13 @@
     "tick": 268
    },
    "observed_decision": {
+    "actor_position": [
+     9.475969,
+     12.5
+    ],
     "body_gate": false,
     "displacement": 0.0,
+    "entity_distance_m": 1.38,
     "executed_target": "yellow_rock_2",
     "executed_verb": "approach",
     "execution_source": "controller",
@@ -13516,8 +14591,13 @@
     "proposed_target": "yellow_rock_2",
     "proposed_verb": "approach",
     "reward": 0.0,
+    "target_position": [
+     8.095969,
+     12.5
+    ],
     "tick": 267
    },
+   "pre_action_world_distance": 1.38,
    "pre_decision": {
     "body_gate": false,
     "displacement": 0.0,

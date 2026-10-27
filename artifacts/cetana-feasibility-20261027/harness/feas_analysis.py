@@ -37,6 +37,43 @@ def _usable(trial: dict) -> bool:
     return error is not None and error <= DELIVERY_TOLERANCE
 
 
+# The recorded `neural_visible` slot table mirrors what the encoder feeds the network,
+# i.e. distances divided by the encoder's max_distance. Classification must therefore
+# scale back into metres, or every trial would look far closer than it is.
+MAX_DISTANCE_NORMALISER = 15.0
+
+
+def classification_distance(trial: dict) -> float | None:
+    """The distance the CONTROLLER saw for the delivered entity at its decision, in metres.
+
+    This is the only distance used for reach classification. Preferred source: the
+    metre value the runner read straight from the observation
+    (`observed_decision.entity_distance_m`). Fallback: the recorded observation slot,
+    scaled back by `MAX_DISTANCE_NORMALISER`. Both are measured at the observed
+    decision, never at the placement command, and never from the entity's position
+    after the decision has moved it.
+
+    A trial with neither is excluded rather than classified by the delivery distance.
+    """
+    decision = trial.get("observed_decision") or {}
+    delivered = (trial.get("eligibility") or {}).get("entity_id")
+    explicit = decision.get("entity_distance_m")
+    if explicit is not None:
+        return float(explicit)
+    slots = (decision.get("neural_visible") or {}).get("slots") or []
+    for slot in slots:
+        if slot.get("id") == delivered and slot.get("distance") is not None:
+            return float(slot["distance"]) * MAX_DISTANCE_NORMALISER
+    return None
+
+
+def recorded_distances(trial: dict) -> dict[str, float | None]:
+    """Provenance for the two other distances, kept for auditing only."""
+    delivery = trial.get("delivery") or {}
+    return {"delivery_at_command": delivery.get("realised_distance"),
+            "recorded_classification": trial.get("classification_distance")}
+
+
 def delivery_stats(trials: Sequence[dict]) -> dict[str, Any]:
     """Condition 1: delivery accuracy, per arm, over the non-NOOP trials."""
     out: dict[str, Any] = {}
@@ -247,36 +284,93 @@ def input_delta(pairs: Sequence[dict], trials: Sequence[dict]) -> dict[str, Any]
     }
 
 
+def _verb_status_key(decision: dict) -> str:
+    return f"{decision.get('proposed_verb')}|{decision.get('proposed_status')}"
+
+
+def _distribution(trials: Iterable[dict]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for trial in trials:
+        key = _verb_status_key(trial["observed_decision"])
+        out[key] = out.get(key, 0) + 1
+    return out
+
+
+def _tvd(left: dict[str, int], right: dict[str, int]) -> float:
+    total_left = sum(left.values())
+    total_right = sum(right.values())
+    if not total_left or not total_right:
+        return 0.0
+    total = 0.0
+    for key in set(left) | set(right):
+        total += abs(left.get(key, 0) / total_left - right.get(key, 0) / total_right)
+    return total / 2.0
+
+
 def noop_comparison(noop_trials: Sequence[dict],
-                    natural_trials: Sequence[dict]) -> dict[str, Any]:
-    """N2: does the NOOP arm behave like the un-intervened organism?
+                    natural_by_actor: dict[str, list[dict]]) -> dict[str, Any]:
+    """N2 diagnostic: does the NOOP arm behave like the un-intervened organism?
 
-    Compares the `(verb, status)` distribution of the NOOP decisions with the natural
-    PR #21 stream. NOOP trials are still paused/stepped by the harness, so a large
-    discrepancy would mean the harness itself changes behaviour.
+    Two comparisons, both post-hoc and neither able to enter the frozen decision rule:
+
+    1. **Matched (exploratory).** Each NOOP decision is paired with the fresh
+       session's decision at the *same decision index for the same actor*. Actor and
+       time are therefore matched by construction; what cannot be matched is the body
+       and world state, which has drifted in the intervened session, so this is
+       labelled exploratory and is not evidence of equivalence.
+    2. **Unmatched (retained for transparency).** The old comparison of every NOOP
+       decision against every natural decision of the fresh session. It mixes
+       treatment history, elapsed time and actor composition and is reported as
+       *inconclusive*, not as evidence that the harness does not perturb behaviour.
     """
-    def distribution(trials: Iterable[dict]) -> dict[str, int]:
-        out: dict[str, int] = {}
-        for trial in trials:
-            decision = trial["observed_decision"]
-            key = f"{decision.get('proposed_verb')}|{decision.get('proposed_status')}"
-            out[key] = out.get(key, 0) + 1
-        return out
+    noop_rows = [t for t in noop_trials if t["arm"] == "noop"]
+    matched_noop: list[dict] = []
+    matched_natural: list[dict] = []
+    unmatched_noop_count = 0
+    for trial in noop_rows:
+        actor = trial.get("actor")
+        index = trial.get("noop_index")
+        rows = natural_by_actor.get(actor) or []
+        if index is None or index >= len(rows):
+            unmatched_noop_count += 1
+            continue
+        counterpart = rows[index]
+        matched_noop.append(trial)
+        matched_natural.append({"observed_decision": {
+            "proposed_verb": counterpart["proposed_verb"],
+            "proposed_status": counterpart["proposed_status"]}})
 
-    noop_dist = distribution(t for t in noop_trials if t["arm"] == "noop")
-    natural_dist = distribution(natural_trials)
-    keys = set(noop_dist) | set(natural_dist)
-    total_noop = sum(noop_dist.values())
-    total_natural = sum(natural_dist.values())
-    tvd = 0.0
-    for key in keys:
-        p = noop_dist.get(key, 0) / total_noop if total_noop else 0.0
-        q = natural_dist.get(key, 0) / total_natural if total_natural else 0.0
-        tvd += abs(p - q)
-    tvd /= 2.0
-    return {"noop_decisions": total_noop, "natural_decisions": total_natural,
-            "total_variation_distance": tvd, "noop_distribution": noop_dist,
-            "natural_distribution": natural_dist}
+    matched = {
+        "pairs": len(matched_noop),
+        "unmatched_noop": unmatched_noop_count,
+        "noop_distribution": _distribution(matched_noop),
+        "natural_distribution": _distribution(matched_natural),
+        "total_variation_distance": _tvd(_distribution(matched_noop),
+                                         _distribution(matched_natural)),
+        "matching": "same actor, same decision index in a fresh session of the same seed",
+        "exploratory": True,
+        "limitation": ("the intervened session's body and world state have drifted, so a "
+                       "matched pair is not a controlled comparison; this is a post-hoc "
+                       "diagnostic and cannot support an equivalence claim"),
+    }
+    unmatched = {
+        "noop_distribution": _distribution(noop_rows),
+        "natural_distribution": _distribution(
+            [t for actor_rows in natural_by_actor.values() for t in
+             [{"observed_decision": {"proposed_verb": r["proposed_verb"],
+                                     "proposed_status": r["proposed_status"]}}
+              for r in actor_rows]]),
+        "conclusive": False,
+        "reason": ("NOOP decisions come from the already-intervened session while the "
+                   "natural reference comes from the first decisions of a fresh session; "
+                   "treatment history, elapsed time and actor composition differ"),
+    }
+    unmatched["total_variation_distance"] = _tvd(unmatched["noop_distribution"],
+                                                 unmatched["natural_distribution"])
+    return {"matched_exploratory": matched, "unmatched_inconclusive": unmatched,
+            "equivalence_claim": None,
+            "note": ("no equivalence claim is made; see docs/CETANA-FEASIBILITY-PILOT-"
+                     "20261027.md section 4 for what this control can and cannot show")}
 
 
 def decision_rule(delivery: dict, availability: dict, matching: dict,
@@ -314,12 +408,14 @@ def sweep_summary(trials: Sequence[dict]) -> dict[str, Any]:
     rows: dict[float, dict[str, Any]] = {}
     for trial in trials:
         distance = trial.get("requested_distance")
-        if distance is None or not _usable(trial):
+        if distance is None or classification_distance(trial) is None or not _usable(trial):
             continue
         bucket = rows.setdefault(round(float(distance), 2),
                                  {"trials": 0, "verbs": {}, "statuses": {},
                                   "reach_requiring": 0, "success": 0, "failure": 0,
-                                  "realised_distance_mean": []})
+                                  "classification_distance_mean": [],
+                                  "requested_distance_mean": [],
+                                  "delivery_distance_mean": []})
         decision = trial["observed_decision"]
         verb = decision.get("proposed_verb")
         status = decision.get("proposed_status")
@@ -332,14 +428,17 @@ def sweep_summary(trials: Sequence[dict]) -> dict[str, Any]:
             bucket["success"] += 1
         elif status in FAILURE_STATUSES and verb in REACH_REQUIRING_VERBS:
             bucket["failure"] += 1
-        realised = (trial.get("delivery") or {}).get("realised_distance")
-        if realised is not None:
-            bucket["realised_distance_mean"].append(realised)
+        bucket["classification_distance_mean"].append(classification_distance(trial))
+        bucket["requested_distance_mean"].append(distance)
+        delivery_distance = (trial.get("delivery") or {}).get("realised_distance")
+        if delivery_distance is not None:
+            bucket["delivery_distance_mean"].append(delivery_distance)
     table = {}
     for distance, bucket in sorted(rows.items()):
-        realised = bucket.pop("realised_distance_mean")
-        bucket["realised_distance_mean"] = (sum(realised) / len(realised)
-                                            if realised else None)
+        for name in ("classification_distance_mean", "requested_distance_mean",
+                     "delivery_distance_mean"):
+            values = bucket.pop(name)
+            bucket[name] = (sum(values) / len(values) if values else None)
         bucket["reach_requiring_rate"] = (bucket["reach_requiring"] / bucket["trials"]
                                           if bucket["trials"] else None)
         table[str(distance)] = bucket
@@ -363,7 +462,7 @@ def delivered_entity_cells(trials: Sequence[dict]) -> dict[str, Any]:
     (`rejected_not_edible`) and says nothing about the placement, so they must never be
     counted as outcome contrast. This function makes that split explicit.
 
-    Cells, per realised-distance band:
+    Cells, per classification-distance band (the distance at the observed decision):
       - `same_entity_reach_requiring`: usable for the contrast;
       - `same_entity_other_verb`: the placement changed the verb away from the one that
         can fail;
@@ -373,8 +472,8 @@ def delivered_entity_cells(trials: Sequence[dict]) -> dict[str, Any]:
     bands = [(0.0, 0.7), (0.7, 1.0), (1.0, 1.4), (1.4, 2.0), (2.0, 99.0)]
     table: dict[str, dict[str, int]] = {}
     for trial in trials:
-        realised = (trial.get("delivery") or {}).get("realised_distance")
-        if realised is None or not _usable(trial):
+        measured = classification_distance(trial)
+        if measured is None or not _usable(trial):
             continue
         decision = trial["observed_decision"]
         delivered = trial["eligibility"].get("entity_id")
@@ -390,7 +489,7 @@ def delivered_entity_cells(trials: Sequence[dict]) -> dict[str, Any]:
             cell = "other_entity_reach_requiring"
         else:
             cell = "other_entity_other_verb"
-        label = next((f"{lo}-{hi}" for lo, hi in bands if lo <= realised < hi), ">=2.0")
+        label = next((f"{lo}-{hi}" for lo, hi in bands if lo <= measured < hi), ">=2.0")
         bucket = table.setdefault(label, {k: 0 for k in
                                           ("same_entity_reach_requiring",
                                            "same_entity_other_verb",
@@ -410,7 +509,35 @@ def delivered_entity_cells(trials: Sequence[dict]) -> dict[str, Any]:
         "interpretation": (
             "the delivered entity keeps a reach-requiring verb on both sides of the "
             "outcome boundary, so a matched contrast exists"
-            if out_of_reach_usable > 0 else
-            "the delivered entity never keeps a reach-requiring verb beyond reach: the "
-            "placement removes the verb that could fail, so no matched contrast exists"),
+            if (in_reach_usable > 0 and out_of_reach_usable > 0)
+            else ("the delivered entity keeps a reach-requiring verb beyond reach but "
+                  "never inside it: only one side of the boundary is populated, so no "
+                  "matched contrast exists"
+                  if out_of_reach_usable > 0
+                  else "the delivered entity never keeps a reach-requiring verb beyond "
+                       "reach, so no matched contrast exists")),
     }
+
+
+def observed_distance_by_arm(trials: list[dict]) -> dict[str, dict]:
+    """Post-hoc: where the delivered entity actually was at the observed decision.
+
+    Not part of the frozen rule (which measures delivery accuracy at the placement
+    command). Reported because a placement that is correct at the command is one
+    decision of walking away from the distance the controller then sees.
+
+    Deliberately reads no simulator ground truth: what kind of entity was delivered is
+    provenance and is assembled by the runners, not by any metric function here.
+    """
+    import statistics
+    arms: dict[str, list[float]] = {}
+    for trial in trials:
+        distance = classification_distance(trial)
+        if distance is None:
+            continue
+        arms.setdefault(str(trial.get("arm") or "unknown"), []).append(distance)
+    return {arm: {"n": len(values),
+                  "median": round(statistics.median(values), 6),
+                  "min": round(min(values), 6),
+                  "max": round(max(values), 6)}
+            for arm, values in sorted(arms.items())}

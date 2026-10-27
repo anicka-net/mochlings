@@ -13,7 +13,8 @@ and action vocabulary are the ones on `main`, and no `mochi/` or `terrarium/` fi
 | `trials/seed-{74,75,76,77}.json` | raw frozen-protocol trials with arm, delivery provenance, pre-decision state, observed decision, next decision, `neural_visible` and `sim_truth` kept apart |
 | `diagnostic-report.json` | **post-hoc diagnostic** (distance sweep). Explicitly not part of the decision rule; written after the frozen verdict formed |
 | `diagnostic/seed-{74,75,76,77}.json` | raw diagnostic trials |
-| `support-analysis.json` | the `delivered_entity_cells` split for both trial sets, plus the re-analysis of PR #21's stored confirmatory streams by target distance |
+| `support-analysis.json` | the re-analysis of PR #21's stored confirmatory streams by target distance |
+| `post_hoc_diagnostics` (inside both reports) | where the delivered entity actually was at the observed decision, and what kind of entity it was — **not** part of the frozen rule |
 | `harness/feas_analysis.py` | pure analysis functions: delivery, availability, matching, support, input deltas, NOOP comparison, decision rule, sweep summary, delivered-entity cells. Unit-tested in `tests/terrarium/test_cetana_feasibility.py` |
 | `harness/feasibility.py` | the frozen-protocol runner (`--reanalyze` re-derives the report from saved trials without re-simulating) |
 | `harness/diagnostic.py` | the post-hoc sweep runner |
@@ -22,11 +23,14 @@ and action vocabulary are the ones on `main`, and no `mochi/` or `terrarium/` fi
 ## What the numbers say
 
 - **Frozen protocol:** all five conditions fail; verdict `design cannot support a
-  confirmatory study`. 78 trials (30 non-NOOP, 48 NOOP) over 8,000 boundaries across the
-  four exploratory seeds.
+  confirmatory study`. 82 trials (34 non-NOOP, 48 NOOP) over 8,000 boundaries across the
+  four exploratory seeds. 29 of the 34 non-NOOP trials delivered an immovable, non-edible
+  entity (nest/rock), so most of the frozen run tests identity-bound failures.
 - **The decisive cell:** 19 trials kept a reach-requiring verb on the entity the harness
   moved *inside* reach; **0** kept one *beyond* reach. Placement changes the verb, not the
-  outcome.
+  outcome. Banded by the distance the controller actually observed, the verb vanishes at
+  1.0 m: 0 of 135 trials observed between 1.0 and 2.0 m proposed `eat`/`push` on the
+  delivered entity.
 - **The gap:** the policy proposes `eat`/`push` only below ~0.98 m; the physical outcome
   boundary is 1.4 m (smallest spawnable radius 0.4). Verified on 2,829 stored confirmatory
   decisions at distances ≥ 1.0 m, where the reach-requiring rate is exactly **0**.
@@ -70,5 +74,24 @@ trials; trial files are written once per seed and never edited.
   (`rejected_not_edible`), and the creature proposes it often. Those decisions look like
   failures but carry no geometric contrast; `delivered_entity_cells` exists to keep them out
   of the outcome-support count.
+- **Two distances, and only one is a classification.** `delivery.realised_distance` is
+  measured at the placement command; `classification_distance` is the distance the
+  controller saw in the observed decision's own observation
+  (`observed_decision.entity_distance_m`). They differ by roughly one decision of walking
+  (~0.3 m), so mixing them shifts a whole sweep across the reach boundary.
+- **`neural_visible` slots are encoder input, not metres.** `_slots()` divides by the
+  encoder's `MAX_DISTANCE_NORMALISER = 15.0`, so a 1.38 m trial is recorded as `0.092`.
+  Reading that as metres put every trial "inside reach" in the first version of the
+  classification fix. `feas_analysis.classification_distance()` now scales it back
+  (`slot × 15`), and across 240 diagnostic trials that reconstruction agrees with the
+  metre value read from the observation to 7e-6.
+- **The recorded distance can be measured after the decision moved the entity.** A
+  successful `push` displaces the target, so a distance computed from the entity's
+  post-step position (seed 74 trial 55 → 2.1 m) contradicts the observation (0.9 m). The
+  classification now never reads a post-decision position.
+- **The frozen run mostly delivered the nest.** 29 of 34 non-NOOP trials placed an
+  immovable, non-edible obstacle (§3 E3 was implemented permissively, disclosed in the
+  report §1). Those trials cannot construct an edible reach contrast; the diagnostic
+  (edible targets only) carries that part.
 - **No substitute metric was invented.** When the design could not produce a contrast, the
   result reported is the failure, not a proxy.
