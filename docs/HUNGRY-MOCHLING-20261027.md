@@ -232,15 +232,16 @@ makes foraging *inefficient* — meals mostly happen at food that regrows next t
 - **Recovery is not demonstrated.** Two newborns each ate once; their eat probability
   rose with the resulting memory, but neither ate again inside the window. A single
   success may or may not be sufficient to bootstrap — see §6.
-- **Why the founders' meals cluster where they do** (median 16 per founder, all seeds net
-  positive) is partly the authored nest-side berries and 4-second regrowth at origin; the
+- **Why the founders' meals cluster where they do** (median **17** meals per founder actor, range 2–31, all
+  seeds net positive) is partly the authored nest-side berries and 4-second regrowth at origin; the
   natural-regrowth food supply was not varied, so the study cannot separate "founders are
   good at foraging" from "founders were given food".
 
 ## 6. One evidence-based next intervention (not implemented here)
 
 The probe already answers half the question: give a newborn a founder-style memory set
-and `eat` becomes the greedy choice at contact with food (median 0.9997). What is still
+and `eat` becomes the greedy choice at contact with food (donor-arm median **0.9984** over the
+50 newborn rows; the composition sweeps put three or four positive engrams above 0.99). What is still
 unknown is whether that *changes the trajectory* — one greedy eat at a berry produces a
 real engram, and the question is whether **two to three such engrams can accumulate before
 energy runs out**, or whether the newborn needs to be handed them.
