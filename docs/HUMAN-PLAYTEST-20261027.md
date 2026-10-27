@@ -1,0 +1,150 @@
+# Human playtest — launch and observation guide (2026-10-27)
+
+**This document is for a human at a keyboard.** Nothing below has been tested by a
+human; what *was* verified is listed honestly in §6. A headless or scripted smoke
+test is not a playtest and is not described as one here.
+
+The build is the current playable terrarium as it stands: frozen `mvp-0.11`
+controller, `cozy-v2` care pacing, the layered family habitat. **Nothing about the
+experience was changed for this test** — no UI redesign, no behaviour change, no
+difficulty tuning. The one addition is an opt-in telemetry flag (§5), off by
+default, which changes no decision.
+
+## 1. Launch
+
+```bash
+cd ~/playground/mochlings
+
+OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+PYTHONPATH=. \
+.venv/bin/python -m mochi.terrarium.cli \
+  --offline --creatures 2 --family-demo --seed 42
+```
+
+| what | value |
+| --- | --- |
+| checkpoint | `mvp-0.11`, `checkpoints/grounding/childes_mvp011_bridge.pt`, sha256 `03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb` |
+| seed | `42` (the documented demo seed; any integer works) |
+| creatures | `2` (required by `--family-demo`) |
+| care profile | `cozy-v2` (set by the family demo; nonlethal exhaustion + passive recovery) |
+| habitat | `layered_habitat` (36 × 14, three levels) |
+| day length | 240 simulated seconds |
+
+Two options worth knowing:
+
+- `--log-session` writes a telemetry trace (§5). Recommended if you expect to report
+  a bug.
+- `--godot-bin /path/to/godot` if `godot` is not on `PATH`.
+
+If the checkpoint is missing the launcher fails loudly (`--offline` forbids a
+download). That is intended: a missing checkpoint must not silently fall back to an
+untrained brain.
+
+## 2. First two minutes — what should happen
+
+1. **Window opens**, three levels visible, nest at the left of the common floor,
+   two founders at the nest: `mochi-1` (neutral coat), `mochi-2` (pale green coat).
+2. **Both founders start next to a berry** — the scenario places one beside each
+   founder. They usually eat it within the first few decisions.
+3. **Pairing and birth.** The family demo is already paired. A child (`mochi-3`,
+   pink coat) is born after roughly 22 decisions (~9 seconds of simulated time).
+4. **The interesting part.** The founders keep eating; the child usually does not.
+   Watch whether the *newborn* ever eats, and whether it starts to lag on energy.
+
+## 3. Controls
+
+| key / button | effect |
+| --- | --- |
+| `Space` | pause / resume |
+| `Ctrl+S` | save the habitat (`saves/terrarium_seed<seed>.json`) |
+| `Ctrl+L` | load that save |
+| `Ctrl+R` | reset the world |
+| `T` | talk/type to a Mochling (if the dialogue channel is present) |
+| `H` | help overlay |
+| arrow keys | pan the camera |
+| clicking a creature | inspect it (the panel follows the selected Mochling) |
+| hand-feed button | feed the selected Mochling (counts as caretaker feeding) |
+
+**Important for honest observation:** hand-feeding and moving objects are *caretaker
+interventions*. Note every time you use one; the study question is about what
+happens **without** them.
+
+## 4. What to look for (and write down)
+
+Keep it cheap — a sentence per item, with the wall-clock time or the simulation tick
+if visible.
+
+1. **Did the newborn ever eat on its own?** (yes/no, how many times, roughly when)
+2. **Energy trend of each Mochling.** Does the newborn's energy fall steadily while
+   the founders stay high? Is there an amber warning in the care card?
+3. **The exhaustion state.** When energy hits zero, the creature stops acting,
+   stays alive, keeps its name and memories, and recovers slowly (~80 s outside the
+   nest). Does the card say *exhausted* (not sleeping, not hungry)? Does a
+   hand-feed release it immediately?
+4. **Movement.** Does the newborn keep shuttling back and forth without getting
+   closer to food (approach/retreat alternation)? Does it walk *past* a berry?
+5. **Anything that looks broken**: unresponsive keys, camera stuck, panel showing
+   the wrong creature, save/load losing state.
+
+## 5. How to report a bug without instrumentation
+
+Run with `--log-session`:
+
+```bash
+.venv/bin/python -m mochi.terrarium.cli --offline --creatures 2 --family-demo \
+  --seed 42 --log-session
+```
+
+The launcher prints the directory; one JSONL line is appended per cognition
+boundary in `logs/sessions/terrarium_<timestamp>_seed_42.jsonl`. Each line has, per
+Mochling: proposed verb and target, executed verb and target, status and source,
+nutrition gained, energy/hunger/fatigue before and after, and whether the
+exhaustion or fatigue-rest gate was active. That is enough to reconstruct what the
+animal did without the player running any experiment.
+
+Then, to report:
+
+1. `Ctrl+S` (writes `saves/terrarium_seed<seed>.json`, ~340 KB, the complete world
+   and controller state; loading it reproduces the moment exactly).
+2. Copy the newest `logs/sessions/*.jsonl` file.
+3. One or two screenshots (the whole window; and the care card if it shows a
+   warning).
+4. Your notes from §4, plus the wall-clock time of the odd event.
+
+Send those four things. Do not try to reproduce the run first — the trace and the
+save are the reproduction.
+
+## 6. What was verified before this handoff, and what was not
+
+Verified automatically (2026-10-27, CPU-only, offline):
+
+- **Startup and first birth** — the family preparation sequence (`pause`,
+  2 × `step`, `pair_mochlings`, 22 × `step`, `resume`) produces a live child in
+  every one of the ten study seeds 81–90; the child is present from the first
+  decision after birth.
+- **Selection and feeding interaction** — the same session API the server exposes
+  records proposed vs executed verbs; meals (`eat`, `success`, nutrition > 0) occur
+  and are audited.
+- **Pause** — `pause` acknowledged, `step` advances one boundary while paused,
+  `resume` restores continuous play.
+- **Safe save/load** — `save_world` wrote a 339 KB state file and `load_world` into
+  a *fresh* session reproduced every actor's position, energy, hunger and memory
+  count exactly, with the world tick preserved (54 → 54).
+- **Session logging cannot change behaviour** — a logged and an unlogged run of the
+  same seed are decision-identical, asserted in
+  `tests/terrarium/test_population_session_logging.py`.
+- **Checkpoint identity** — every audited decision carries the frozen sha256 above.
+
+**Not verified:** whether the window renders correctly on your machine, whether the
+frame rate is comfortable, whether the controls feel right, whether the creatures
+are engaging, whether anything is actually fun. Those are the playtest's job, and
+no automated test substitutes for them.
+
+## 7. Please do not
+
+- Do not read this as a request to make the animals eat better; the build is
+  deliberately unchanged for the baseline.
+- Do not hand-feed the newborn before recording whether it ate on its own.
+- Do not judge the model's competence from one session; the study found the outcome
+  depends on early luck, so a good run and a bad run are both informative.
