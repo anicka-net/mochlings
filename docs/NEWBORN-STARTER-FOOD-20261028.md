@@ -95,7 +95,12 @@ Two facts kill it:
    the seed that ate the meal converted *worse* than its matched control.
 2. **The intervention changed the environment far beyond one meal.** The berry regrows 4 s after
    consumption **at the birth spot**, which is where two founders stand. Founders ate 49–244 meals
-   each run and kept the patch stocked. The newborn stopped wandering: median distance from the nest
+   each run and kept the patch stocked. One qualification, found later in the independent code
+   review: the habitat only replenishes while it holds fewer than 8 entities, so with the authored
+   berry as the 9th the patch regrew only when at least two baseline foods were also missing when
+   the timer expired. Regrowth demonstrably happened (the same authored coordinate was eaten many
+   times), and the runs reported here predate the fix that gives authored food its own slot —
+   `docs/PR24-25-RUNTIME-REVIEW-20261028.md`. The newborn stopped wandering: median distance from the nest
    fell from 1.4–4.7 m (control) to 0.3–3.5 m (E1), and **145 of 167** E1 meals happen within 2 m
    of the nest, versus **8 of 36** in control. Contact opportunities rose 2.7× overall (1,005 vs
    368), which is a supply effect.
