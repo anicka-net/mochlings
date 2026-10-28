@@ -16,8 +16,8 @@ Boundedness: every structure is bounded, not only the event ring. Events live in
 fixed-size ring (`max_events`); cell aggregates live on a grid whose size is the
 habitat divided by `cell`; routes are capped at `max_routes` with the lowest-count
 pairs dropped first; actor identities are pruned to actors still present in the
-world and hard-capped per cell; family events are tracked by a tick watermark
-rather than an ever-growing set; and completed timeline windows live in a deque of
+world and hard-capped per cell; family events are remembered in a set pruned to the
+runtime's own bounded event ring; and completed timeline windows live in a deque of
 8. `dropped_events` records what the ring forgot, so a truncated window is visible
 rather than silent.
 
@@ -136,10 +136,14 @@ class SpatialHistory:
         # a count-based cursor would never see another event.
         self._caretaker_seq: Optional[int] = None
         self._feed_watermark: Optional[int] = None
-        # A loaded save carries the previous timeline's care and family history. The
-        # first frame of a new window adopts that history as already-seen instead of
-        # replaying it at the new timeline's tick.
-        self._adopt_history_frame = False
+        # Care events that carry no player sequence cannot be ordered against the
+        # watermark, so they are deduped by their own identity instead. The set is
+        # pruned to the runtime's 24-entry ring, so it stays bounded.
+        self._caretaker_unsequenced: set = set()
+        # Set by adopt(): the epoch whose existing history has already been adopted, so
+        # the epoch-change branch does not clear the watermarks the session just set.
+        self._adopted_epoch: Optional[int] = None
+
         # Completed windows (one per timeline epoch). Bounded: a reset starts a new
         # timeline and the old one is summarised, never merged into the new aggregate.
         self.windows: deque = deque(maxlen=8)
@@ -184,10 +188,14 @@ class SpatialHistory:
             # The previous timeline's executed actions must never be used to
             # attribute an entity change in the new timeline.
             self._last_executed = {}
-            self._family_seen = set()
-            self._caretaker_seq = None
-            self._feed_watermark = None
-            self._adopt_history_frame = True
+            if self._adopted_epoch != epoch:
+                # A window whose history the session has not adopted starts empty: the
+                # previous window's events are gone with the aggregate, and nothing in
+                # the new one has been seen yet.
+                self._family_seen = set()
+                self._caretaker_seq = None
+                self._feed_watermark = None
+            self._adopted_epoch = None
             self.first_tick = None
             self._tick = None
         self._epoch = epoch
@@ -220,11 +228,15 @@ class SpatialHistory:
         self._record_entity_changes(effect_tick, world, entities, previous_executed)
         self._last_executed = executed
         self._record_caretaker(tick, world)
-        self._record_family(tick, world, family_events or [])
-        # Pruning runs after every helper: an actor born or departed in this frame is
-        # recorded by them, and must not be dropped from the identity sets before
-        # that happens.
-        self._prune_actor_tracking(actors)
+        if family_events is not None:
+            self._record_family(tick, world, family_events)
+        # Pruning runs after every helper, and knows about the actors those helpers
+        # named: a child delivered on this boundary is not in the pre-action actor
+        # table yet, but the birth event names it, and it must not be pruned from the
+        # cell it was born in.
+        born = {event.get("child_id") for event in (family_events or [])
+                if event.get("child_id")}
+        self._prune_actor_tracking(actors, extra_live=born)
         self._tick = tick
 
     def _emit(self, tick: int, kind: str, position: Dict[str, float],
@@ -286,14 +298,15 @@ class SpatialHistory:
         ordered = sorted(self._routes.items(), key=lambda item: (-item[1], item[0]))
         self._routes = dict(ordered[:self.max_routes])
 
-    def _prune_actor_tracking(self, actors: Dict[str, Dict[str, Any]]) -> None:
+    def _prune_actor_tracking(self, actors: Dict[str, Dict[str, Any]],
+                              extra_live: Optional[set] = None) -> None:
         """Forget actor identities that are no longer in the world.
 
         Actor ids are minted at birth and persist while the actor exists, so pruning
         to the current world bounds both `_last` and every cell's identity set. A
         long lineage chain cannot grow these structures without limit.
         """
-        live = set(actors)
+        live = set(actors) | set(extra_live or ())
         for actor_id in [key for key in self._last
                          if key != "__caretaker__" and key not in live]:
             del self._last[actor_id]
@@ -356,7 +369,6 @@ class SpatialHistory:
         consuming one moves the watermark past it.
         """
         feeds: Dict[str, Dict[str, Any]] = {}
-        highest = self._feed_watermark
         for event in world.get("care_events") or []:
             if str(event.get("kind") or "") != "hand_feed" or not event.get("entity_id"):
                 continue
@@ -364,7 +376,6 @@ class SpatialHistory:
             if self._feed_watermark is not None and seq <= self._feed_watermark:
                 continue
             feeds[str(event["entity_id"])] = event
-            highest = seq if highest is None else max(highest, seq)
         return feeds
 
     def _record_entity_changes(self, tick: int, world: Dict[str, Any],
@@ -501,24 +512,31 @@ class SpatialHistory:
         position = caretaker.get("position") or {}
         seq = caretaker.get("last_applied_player_seq")
         events = world.get("care_events") or []
-        if self._adopt_history_frame:
-            # A loaded save carries history from the previous timeline. Adopt it as
-            # already seen: replaying it at the new timeline's tick would invent
-            # caretaker actions that happened before this window began.
-            self._caretaker_seq = max([int(e.get("player_seq") or 0) for e in events] + [int(seq or 0)])
-            self._feed_watermark = self._caretaker_seq
-            return
         seen = self._caretaker_seq or 0
         highest = seen
+        present = set()
         for event in events:
-            event_seq = int(event.get("player_seq") or 0)
-            if event_seq <= seen:
-                continue
-            highest = max(highest, event_seq)
+            raw = event.get("player_seq")
+            if raw is None:
+                # A hand-made or legacy event has no sequence to order against the
+                # watermark. It must not look "already seen", so it is deduped by its
+                # own identity, within the runtime's bounded event list.
+                key = (event.get("kind"), event.get("entity_id"), event.get("tick"))
+                present.add(key)
+                if key in self._caretaker_unsequenced:
+                    continue
+                self._caretaker_unsequenced.add(key)
+                event_seq = seq
+            else:
+                event_seq = int(raw)
+                if event_seq <= seen:
+                    continue
+                highest = max(highest, event_seq)
             self._emit(tick, CARETAKER_ACTIVITY, position, actor_id="caretaker",
                        command=event.get("command") or event.get("kind"),
                        target_id=event.get("target_id") or event.get("entity_id"),
                        player_seq=event_seq)
+        self._caretaker_unsequenced &= present
         if highest != seen:
             self._caretaker_seq = highest
         # Every feed still in the ring has now been accounted for: either its entity
@@ -543,13 +561,6 @@ class SpatialHistory:
         """
         nest = world.get("nest_pos") or {"x": 0.0, "y": 0.0}
         present = {(event.get("id"), event.get("kind")) for event in family_events}
-        if self._adopt_history_frame:
-            # A loaded save carries history from the previous timeline. Adopt it as
-            # already seen: replaying it at the new timeline's tick would invent
-            # family events that happened before this window began.
-            self._family_seen = set(present)
-            self._adopt_history_frame = False
-            return
         for event in family_events:
             key = (event.get("id"), event.get("kind"))
             if key in self._family_seen:
@@ -566,6 +577,30 @@ class SpatialHistory:
         # Forget ids the ring has already dropped: bounded by the ring, not by history.
         self._family_seen &= present
 
+    def adopt(self, world: Dict[str, Any],
+              family_events: Optional[List[Dict[str, Any]]] = None,
+              epoch: Optional[int] = None) -> None:
+        """Treat the history a loaded world already carries as already seen.
+
+        A loaded save (or a world rebuilt by a reset) arrives with the previous
+        timeline's care events and family events still in memory. Recording them at
+        the new window's first tick would invent events that happened before the
+        window began, so the session calls this at load/reset time: the watermarks
+        move past the existing history without emitting anything. Explicit is better
+        than inferring it from an epoch change, because a command can add a *real*
+        new event before the first boundary of the new window, and that event must
+        not be swallowed.
+        """
+        events = list(family_events or [])
+        self._family_seen = {(event.get("id"), event.get("kind")) for event in events}
+        feeds = [int(event.get("player_seq") or 0)
+                 for event in (world.get("care_events") or [])]
+        seq = int((world.get("caretaker") or {}).get("last_applied_player_seq") or 0)
+        highest = max(feeds + [seq]) if (feeds or seq) else None
+        self._caretaker_seq = highest
+        self._feed_watermark = highest
+        self._adopted_epoch = epoch
+
     def seal(self, entities: Dict[str, Dict[str, Any]],
              world: Optional[Dict[str, Any]] = None) -> None:
         """Record the effects of the last boundary, for a dump written at shutdown.
@@ -581,6 +616,10 @@ class SpatialHistory:
             return
         self._record_entity_changes(self._tick, world or {}, entities,
                                     getattr(self, "_last_executed", {}) or {})
+        # The sealed boundary's actions have now been used once. If anything moves
+        # before the next observation, no observed action caused it, and it must not
+        # be attributed to that boundary a second time.
+        self._last_executed = {}
 
     @property
     def epoch(self) -> Optional[int]:

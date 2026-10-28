@@ -309,7 +309,7 @@ def test_a_rooted_patch_berry_regrows_at_its_origin_even_when_the_world_is_full(
     assert len(habitat.entities) == 8
     authored = habitat.spawn_entity(kind="food", shape="circle", color="red",
                                     x=3.5, y=12.2, entity_id="authored_berry",
-                                    nutrition=0.40, movable=False)
+                                    nutrition=0.40, movable=False, authored=True)
     assert len(habitat.entities) == 9
     entity = habitat.entities[authored]
     habitat.queue_replenishment(entity, delay=4.0, at_origin=True)
@@ -330,8 +330,32 @@ def test_a_rooted_patch_berry_regrows_at_its_origin_even_when_the_world_is_full(
     assert regrown  # the baseline food was not disturbed
 
 
+def test_the_cap_exemption_belongs_to_the_authored_marker_not_to_rootedness():
+    """A rooted entity that the scenario did not author is still baseline food.
+
+    Rootedness and authorship are different facts, and the cap exemption must follow
+    authorship: otherwise any hand-made rooted object would quietly grow the world
+    past its baseline population.
+    """
+    habitat = TerrariumHabitat(profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    habitat.spawn_entity(kind="food", shape="circle", color="red",
+                         x=3.5, y=12.2, entity_id="rooted_not_authored",
+                         nutrition=0.40, movable=False)
+    assert len(habitat.entities) == 9
+    entry = habitat.entities["rooted_not_authored"]
+    assert entry.authored is False
+    habitat.queue_replenishment(entry, delay=1.0, at_origin=True)
+    del habitat.entities["rooted_not_authored"]
+    assert len(habitat.entities) == 8
+    habitat._step_replenishment(2.0)
+    # Baseline food is at its cap, so nothing regrows: authorship, not movability, is
+    # what earns the extra slot.
+    assert len(habitat.entities) == 8
+    assert "rooted_not_authored" not in habitat.entities
+
+
 def test_ordinary_food_still_replenishes_only_below_the_baseline_cap():
-    """The cap exemption belongs to authored rooted food, not to ordinary food."""
+    """The cap exemption belongs to authored scenario food, not to ordinary food."""
     habitat = TerrariumHabitat(profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
     food = [e for e in habitat.entities.values()
             if e.affordances.is_edible and e.affordances.is_movable]
