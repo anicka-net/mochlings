@@ -48,7 +48,7 @@ scenario block with a backward-compatible default; CLI `--starter-food` requires
 
 The already-collected continuation traces in
 `artifacts/newborn-first-meal-20261027/traces/seed-{81..90}.json.gz` — **same
-seeds, same length, same checkpoint `03b754aa…`, same `cozy-v1` care profile, same
+seeds, same length, same checkpoint `03b754aa…`, same `cozy-v2` care profile, same
 habitat, no starter food, no caretaker commands**. No new control runs are needed
 and none will be added, so the control cannot drift.
 

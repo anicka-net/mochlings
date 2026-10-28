@@ -2,7 +2,9 @@
 
 Protocol: `docs/NEWBORN-STARTER-FOOD-PROTOCOL-20261028.md`, committed **before** any E1 run
 (`438fe3f`). Ten seeds (81–90), 1,500 decisions each, starter food ON, no caretaker commands, frozen
-checkpoint `03b754aa…`, `cozy-v1` care profile. Control: the already-collected no-starter
+checkpoint `03b754aa…`, `cozy-v2` care profile (the earlier drafts of this protocol and
+report said `cozy-v1`; the traces record `care_profile: cozy-v2` in all ten seeds, and the
+harness pins `CARE_PROFILE_COZY_V2`, so the run was `cozy-v2` and the text is corrected). Control: the already-collected no-starter
 continuation traces for the same seeds (`8ae347f`). Analysis: `starter.json`
 (`artifacts/newborn-starter-food-20261028/`).
 
@@ -36,9 +38,22 @@ birth its `eat` probability is exactly zero, and the exploration-driven push dec
 survives. That is a mechanical statement about slot order and exploration, not about learning.
 
 Why `eat` is 0.0 at 0.0 m here but 0.969 in the pilot: in the pilot the food arrived as the
-**nearest** perceived entity at a decision with **exploration off**. Here it sits behind the nest in
-slot order during exploration-firing decisions. The model reads the slot layout, not merely the
-distance.
+**nearest** perceived entity at a decision with **exploration off**. Here the nest takes the 0.0 m
+slot in every seed, so the berry is never the nearest entity. The model reads the slot layout, not
+merely the distance. Exploration is *not* the deciding factor — raw `eat` is 0.0 in all ten seeds
+regardless of whether exploration fired (it fired at tick 24 in five seeds and not in the other
+five), and three pilot seeds ate at 0.969 with exploration firing.
+
+**The two E1 meals are a different kind of meal from the pilot's.** Both were produced by the mask,
+not by a model preference: at the meal row (seed 82 and 88, tick 25) the raw distribution is
+`approach` 0.9992 and `eat` **0.0003**. Masking the impossible `approach` leaves five near-zero
+residuals, of which `eat` happens to be largest — post-mask `eat` **0.3539** versus `push` 0.2625,
+`look` 0.2339, `retreat` 0.1492. The meal is still genuine in the sense that matters for the
+protocol (controller-sourced, executed, nutritionally real, no caretaker path), but the child did
+not *prefer* to eat; it was left with no way to walk toward the thing it wanted and ate by
+elimination. The pilot meals, by contrast, were preference-driven (raw `eat` 0.969). Any future
+first-meal design has to decide which of these two it is producing, because they are not the same
+evidence.
 
 ## 2. Outcome table (predeclared categories, nothing dropped)
 

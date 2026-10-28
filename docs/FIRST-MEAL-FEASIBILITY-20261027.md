@@ -158,9 +158,12 @@ The chain is explicit and can be read row by row:
 6. `process_experience` writes the first engram for that actor, bound to what it perceived.
 
 An unplanned condition is now visible that this pilot could not see: the food arrived at the
-child's feet as the **nearest perceived entity**, at a decision where **exploration did not fire**.
-E1 shows both conditions matter — food at `0.0` m in a non-nearest slot, during an
-exploration-firing decision, produces raw `eat` **0.0** and the child pushes the berry away.
+child's feet as the **nearest perceived entity**. In all eight seeds the nearest entity at the meal
+row is the carried food at 0.0 m, and the raw distribution is identical (0.969 eat). E1 shows that
+condition matters: there the nest occupies the 0.0 m slot in every seed, the berry is never nearest,
+raw `eat` is 0.0, and the child pushes the berry away. Exploration is *not* the deciding factor —
+three of these eight pilot seeds ate at raw 0.969 with exploration firing, and raw `eat` was 0.0 in
+E1 whether exploration fired or not.
 
 ### 3.3 Why it works: opportunity supply, not a probability jump
 
