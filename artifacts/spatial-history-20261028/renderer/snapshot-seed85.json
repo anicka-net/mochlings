@@ -1,0 +1,5880 @@
+{
+ "event_samples": {
+  "actor_activity": {
+   "actor_id": "mochi-1",
+   "cell": [
+    2,
+    12
+   ],
+   "cell_changed": false,
+   "epoch": 1,
+   "kind": "actor_activity",
+   "position": {
+    "x": 2.5,
+    "y": 12.2
+   },
+   "source": "controller",
+   "status": "success",
+   "still": false,
+   "subject_id": null,
+   "target_id": "red_berry",
+   "tick": 1,
+   "verb": "approach"
+  },
+  "object_movement": null,
+  "resource_availability": {
+   "actor_id": null,
+   "arrived": true,
+   "cell": [
+    5,
+    12
+   ],
+   "color": "red",
+   "entity_type": "food",
+   "epoch": 1,
+   "kind": "resource_availability",
+   "nutrition": 0.4,
+   "position": {
+    "x": 5.0,
+    "y": 12.2
+   },
+   "shape": "circle",
+   "subject_id": "red_berry_3",
+   "tick": 12
+  },
+  "resource_use": {
+   "actor_id": "mochi-1",
+   "ambiguous": false,
+   "candidate_actors": [
+    "mochi-1"
+   ],
+   "cell": [
+    3,
+    12
+   ],
+   "color": "red",
+   "entity_type": "food",
+   "epoch": 1,
+   "kind": "resource_use",
+   "nutrition": 0.45,
+   "position": {
+    "x": 3.0,
+    "y": 12.2
+   },
+   "shape": "circle",
+   "source": "controller",
+   "subject_id": "red_berry",
+   "tick": 2
+  }
+ },
+ "snapshot": {
+  "categories": {
+   "actor_activity": {
+    "cells": [
+     {
+      "cell": [
+       4,
+       12
+      ],
+      "centre": [
+       4.5,
+       12.5
+      ],
+      "count": 78,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       3,
+       12
+      ],
+      "centre": [
+       3.5,
+       12.5
+      ],
+      "count": 48,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       5,
+       12
+      ],
+      "centre": [
+       5.5,
+       12.5
+      ],
+      "count": 31,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       10,
+       12
+      ],
+      "centre": [
+       10.5,
+       12.5
+      ],
+      "count": 22,
+      "distinct_actors": 1
+     },
+     {
+      "cell": [
+       6,
+       12
+      ],
+      "centre": [
+       6.5,
+       12.5
+      ],
+      "count": 20,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       7,
+       12
+      ],
+      "centre": [
+       7.5,
+       12.5
+      ],
+      "count": 13,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       8,
+       12
+      ],
+      "centre": [
+       8.5,
+       12.5
+      ],
+      "count": 13,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       9,
+       12
+      ],
+      "centre": [
+       9.5,
+       12.5
+      ],
+      "count": 11,
+      "distinct_actors": 1
+     },
+     {
+      "cell": [
+       2,
+       12
+      ],
+      "centre": [
+       2.5,
+       12.5
+      ],
+      "count": 4,
+      "distinct_actors": 1
+     }
+    ],
+    "description": "where bodies actually were; still counts decisions that did not change the grid cell"
+   },
+   "caretaker_activity": {
+    "cells": [],
+    "description": "where the caretaker actually acted"
+   },
+   "family": {
+    "cells": [],
+    "description": "where family events were recorded"
+   },
+   "object_history": {
+    "arrived": [],
+    "departed": [],
+    "description": "where objects arrived or left (moved, deposited, removed)"
+   },
+   "resource_availability": {
+    "cells": [
+     {
+      "cell": [
+       5,
+       12
+      ],
+      "centre": [
+       5.5,
+       12.5
+      ],
+      "count": 4,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       3,
+       12
+      ],
+      "centre": [
+       3.5,
+       12.5
+      ],
+      "count": 3,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       10,
+       12
+      ],
+      "centre": [
+       10.5,
+       12.5
+      ],
+      "count": 1,
+      "distinct_actors": 1
+     }
+    ],
+    "description": "where a food entity appeared (spawn or regrowth)"
+   },
+   "resource_use": {
+    "cells": [
+     {
+      "cell": [
+       5,
+       12
+      ],
+      "centre": [
+       5.5,
+       12.5
+      ],
+      "count": 4,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       3,
+       12
+      ],
+      "centre": [
+       3.5,
+       12.5
+      ],
+      "count": 3,
+      "distinct_actors": 2
+     },
+     {
+      "cell": [
+       10,
+       12
+      ],
+      "centre": [
+       10.5,
+       12.5
+      ],
+      "count": 1,
+      "distinct_actors": 1
+     }
+    ],
+    "description": "where food was actually consumed by a creature",
+    "nutrition_consumed": 3.3
+   }
+  },
+  "events": [
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     2,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 2.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry",
+    "tick": 1,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_2",
+    "tick": 1,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     2,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 2.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry",
+    "tick": 2,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_2",
+    "tick": 2,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     2,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 2.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 3,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "nest",
+    "tick": 3,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-1"
+    ],
+    "cell": [
+     3,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.45,
+    "position": {
+     "x": 3.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "source": "controller",
+    "subject_id": "red_berry",
+    "tick": 2
+   },
+   {
+    "actor_id": "mochi-2",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-2"
+    ],
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "source": "controller",
+    "subject_id": "red_berry_2",
+    "tick": 2
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     2,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 2.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 4,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 4,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.1,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 5,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 5,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.42,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 6,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 6,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.74,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 7,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.1,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 7,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.06,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 8,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.42,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 8,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.38,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 9,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.74,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 9,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.7,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 10,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.0575,
+     "y": 12.2172
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 10,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.02,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 11,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.364,
+     "y": 12.3092
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 11,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.34,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 12,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.6705,
+     "y": 12.4011
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 12,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.66,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 13,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.977,
+     "y": 12.4931
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 13,
+    "verb": "approach"
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "subject_id": "red_berry_3",
+    "tick": 12
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     3,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.45,
+    "position": {
+     "x": 3.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "subject_id": "red_berry_4",
+    "tick": 12
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.98,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 14,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.6705,
+     "y": 12.4011
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 14,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.66,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 15,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.364,
+     "y": 12.3092
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 15,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.9,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 16,
+    "verb": "look"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.0575,
+     "y": 12.2172
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 16,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.9,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 17,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.0575,
+     "y": 12.2172
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 17,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.9,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 18,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.364,
+     "y": 12.3092
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 18,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.2107,
+     "y": 12.2632
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 19,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.6705,
+     "y": 12.4011
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 19,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.9,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 20,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.364,
+     "y": 12.3092
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 20,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.58,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 21,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.0575,
+     "y": 12.2172
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 21,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.26,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 22,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.74,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 22,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.38,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 23,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.42,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 23,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.06,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 24,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.1,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 24,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.74,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 25,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 25,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 26,
+    "verb": "look"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 26,
+    "verb": "look"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 27,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 27,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 28,
+    "verb": "look"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 28,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 29,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 29,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 30,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 30,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 31,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 31,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 32,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 32,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 33,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 33,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 34,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 34,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 35,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 35,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 36,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 36,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 37,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 37,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 38,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 38,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 39,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": false,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 39,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 40,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 40,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 41,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 41,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 42,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 42,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 43,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 43,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 44,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 44,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 45,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 45,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 46,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 46,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 47,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 47,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 48,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 48,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 49,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 49,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 50,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 50,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 51,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 51,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 52,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 52,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 53,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 53,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 54,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 54,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 55,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 55,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 56,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 56,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 57,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 57,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 58,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 58,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 59,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 59,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 60,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 60,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 61,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 61,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 62,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 62,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 63,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 63,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 64,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 64,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 65,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 65,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 66,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 66,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 67,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 67,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.1,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 68,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.1,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 68,
+    "verb": "look"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.42,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 69,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.1,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_3",
+    "tick": 69,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.74,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 70,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.1,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 70,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-2"
+    ],
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "source": "controller",
+    "subject_id": "red_berry_3",
+    "tick": 69
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.0575,
+     "y": 12.2172
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 71,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 71,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.364,
+     "y": 12.3092
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 72,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 72,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.6705,
+     "y": 12.4011
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 73,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 73,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.977,
+     "y": 12.4931
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 74,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 74,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.296,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 75,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 75,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.616,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "rejected_unknown_target",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 76,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.22,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_4",
+    "tick": 76,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.616,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 77,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.22,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 77,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-2"
+    ],
+    "cell": [
+     3,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.45,
+    "position": {
+     "x": 3.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "source": "controller",
+    "subject_id": "red_berry_4",
+    "tick": 76
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.296,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 78,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.54,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 78,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.616,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 79,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.54,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "rejected_not_edible",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 79,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.936,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 80,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.54,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_5",
+    "tick": 80,
+    "verb": "approach"
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "subject_id": "red_berry_5",
+    "tick": 79
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.616,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 81,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.86,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_5",
+    "tick": 81,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.936,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 82,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.18,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_5",
+    "tick": 82,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.256,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 83,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_5",
+    "tick": 83,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.936,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 84,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 84,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-2"
+    ],
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "source": "controller",
+    "subject_id": "red_berry_5",
+    "tick": 83
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.256,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 85,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 85,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.576,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 86,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 86,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.896,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 87,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 87,
+    "verb": "approach"
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     3,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.45,
+    "position": {
+     "x": 3.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "subject_id": "red_berry_6",
+    "tick": 86
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.216,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 88,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 88,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.536,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 89,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 89,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.856,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 90,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 90,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.856,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 91,
+    "verb": "look"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.18,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 91,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.856,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 92,
+    "verb": "look"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.86,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 92,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.856,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb",
+    "tick": 93,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.54,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 93,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.856,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_7",
+    "tick": 94,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.22,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_6",
+    "tick": 94,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-1",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-1"
+    ],
+    "cell": [
+     10,
+     12
+    ],
+    "color": "green",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.35,
+    "position": {
+     "x": 10.0,
+     "y": 12.5
+    },
+    "shape": "triangle",
+    "source": "controller",
+    "subject_id": "green_herb",
+    "tick": 93
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "subject_id": "red_berry_7",
+    "tick": 93
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.536,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 95,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.22,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_7",
+    "tick": 95,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-2"
+    ],
+    "cell": [
+     3,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.45,
+    "position": {
+     "x": 3.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "source": "controller",
+    "subject_id": "red_berry_6",
+    "tick": 94
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.216,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 96,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.54,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_7",
+    "tick": 96,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.536,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 97,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     3,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 3.86,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_7",
+    "tick": 97,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     9,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 9.856,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 98,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.18,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "red_berry_7",
+    "tick": 98,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.176,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 99,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_7",
+    "tick": 99,
+    "verb": "eat"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-2",
+    "tick": 100,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.5,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 100,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "ambiguous": false,
+    "candidate_actors": [
+     "mochi-2"
+    ],
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_use",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "source": "controller",
+    "subject_id": "red_berry_7",
+    "tick": 99
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.176,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 101,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     4,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 4.82,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 101,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 102,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.14,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 102,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.816,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "nest",
+    "tick": 103,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.46,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 103,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "yellow_rock_2",
+    "tick": 104,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     5,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 5.78,
+     "y": 12.2
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 104,
+    "verb": "approach"
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     10,
+     12
+    ],
+    "color": "green",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.35,
+    "position": {
+     "x": 10.0,
+     "y": 12.5
+    },
+    "shape": "triangle",
+    "subject_id": "green_herb_8",
+    "tick": 103
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.816,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "red_berry_9",
+    "tick": 105,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.0958,
+     "y": 12.2287
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 105,
+    "verb": "approach"
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     3,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.45,
+    "position": {
+     "x": 3.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "subject_id": "red_berry_9",
+    "tick": 104
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 106,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.4023,
+     "y": 12.3207
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 106,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 107,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     6,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 6.7088,
+     "y": 12.4126
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "mochi-1",
+    "tick": 107,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 108,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.016,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb_8",
+    "tick": 108,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 109,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.336,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb_8",
+    "tick": 109,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 110,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.656,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb_8",
+    "tick": 110,
+    "verb": "approach"
+   },
+   {
+    "actor_id": null,
+    "arrived": true,
+    "cell": [
+     5,
+     12
+    ],
+    "color": "red",
+    "entity_type": "food",
+    "epoch": 1,
+    "kind": "resource_availability",
+    "nutrition": 0.4,
+    "position": {
+     "x": 5.0,
+     "y": 12.2
+    },
+    "shape": "circle",
+    "subject_id": "red_berry_10",
+    "tick": 109
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 111,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     7,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 7.976,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": true,
+    "subject_id": null,
+    "target_id": "green_herb_8",
+    "tick": 111,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 112,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": true,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.296,
+     "y": 12.5
+    },
+    "source": "controller",
+    "status": "success",
+    "still": false,
+    "subject_id": null,
+    "target_id": "green_herb_8",
+    "tick": 112,
+    "verb": "approach"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 113,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 113,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 114,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 114,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 115,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 115,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 116,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 116,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 117,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 117,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 118,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 118,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 119,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 119,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-1",
+    "cell": [
+     10,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 10.496,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 120,
+    "verb": "wait"
+   },
+   {
+    "actor_id": "mochi-2",
+    "cell": [
+     8,
+     12
+    ],
+    "cell_changed": false,
+    "epoch": 1,
+    "kind": "actor_activity",
+    "position": {
+     "x": 8.616,
+     "y": 12.5
+    },
+    "source": "physiology",
+    "status": "physiological_rest",
+    "still": true,
+    "subject_id": null,
+    "target_id": null,
+    "tick": 120,
+    "verb": "wait"
+   }
+  ],
+  "gathering": [
+   {
+    "actor_decisions": 78,
+    "actors": [
+     "mochi-1",
+     "mochi-2"
+    ],
+    "cell": [
+     4,
+     12
+    ],
+    "centre": [
+     4.5,
+     12.5
+    ],
+    "distinct_actors": 2
+   },
+   {
+    "actor_decisions": 48,
+    "actors": [
+     "mochi-1",
+     "mochi-2"
+    ],
+    "cell": [
+     3,
+     12
+    ],
+    "centre": [
+     3.5,
+     12.5
+    ],
+    "distinct_actors": 2
+   },
+   {
+    "actor_decisions": 31,
+    "actors": [
+     "mochi-1",
+     "mochi-2"
+    ],
+    "cell": [
+     5,
+     12
+    ],
+    "centre": [
+     5.5,
+     12.5
+    ],
+    "distinct_actors": 2
+   },
+   {
+    "actor_decisions": 20,
+    "actors": [
+     "mochi-1",
+     "mochi-2"
+    ],
+    "cell": [
+     6,
+     12
+    ],
+    "centre": [
+     6.5,
+     12.5
+    ],
+    "distinct_actors": 2
+   },
+   {
+    "actor_decisions": 13,
+    "actors": [
+     "mochi-1",
+     "mochi-2"
+    ],
+    "cell": [
+     7,
+     12
+    ],
+    "centre": [
+     7.5,
+     12.5
+    ],
+    "distinct_actors": 2
+   },
+   {
+    "actor_decisions": 13,
+    "actors": [
+     "mochi-1",
+     "mochi-2"
+    ],
+    "cell": [
+     8,
+     12
+    ],
+    "centre": [
+     8.5,
+     12.5
+    ],
+    "distinct_actors": 2
+   }
+  ],
+  "grid": {
+   "cell": 1.0
+  },
+  "routes": [
+   {
+    "count": 9,
+    "from_cell": [
+     3,
+     12
+    ],
+    "to_cell": [
+     4,
+     12
+    ]
+   },
+   {
+    "count": 8,
+    "from_cell": [
+     4,
+     12
+    ],
+    "to_cell": [
+     3,
+     12
+    ]
+   },
+   {
+    "count": 6,
+    "from_cell": [
+     4,
+     12
+    ],
+    "to_cell": [
+     5,
+     12
+    ]
+   },
+   {
+    "count": 4,
+    "from_cell": [
+     5,
+     12
+    ],
+    "to_cell": [
+     4,
+     12
+    ]
+   },
+   {
+    "count": 4,
+    "from_cell": [
+     5,
+     12
+    ],
+    "to_cell": [
+     6,
+     12
+    ]
+   },
+   {
+    "count": 3,
+    "from_cell": [
+     7,
+     12
+    ],
+    "to_cell": [
+     8,
+     12
+    ]
+   },
+   {
+    "count": 2,
+    "from_cell": [
+     6,
+     12
+    ],
+    "to_cell": [
+     5,
+     12
+    ]
+   },
+   {
+    "count": 2,
+    "from_cell": [
+     6,
+     12
+    ],
+    "to_cell": [
+     7,
+     12
+    ]
+   }
+  ],
+  "schema": "mochi-spatial-history-v1",
+  "window": {
+   "bounded": true,
+   "epoch": 1,
+   "events_dropped": 0,
+   "events_recorded": 256,
+   "events_retained": 256,
+   "first_tick": 1,
+   "last_tick": 120,
+   "max_events": 4096,
+   "previous_windows": []
+  }
+ }
+}
