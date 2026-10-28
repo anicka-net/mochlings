@@ -18,7 +18,7 @@ import math
 from pathlib import Path
 import random
 import time
-from typing import Any
+from typing import Any, Optional
 
 import torch
 
@@ -275,6 +275,9 @@ class SharedWorldRuntime:
         self.archive: dict[str, dict[str, Any]] = {}
         self.interval = interval
         self.last_step_audits: dict[str, dict[str, Any]] | None = None
+        #: Optional passive observer, called once per cognition boundary. It must not
+        #: return a value or mutate anything; nothing in the simulation reads it.
+        self.on_boundary: Optional[Any] = None
         # The founder scenario is snapshotted once at construction so
         # reset_family never has to infer founders from live actors.
         self.family = FamilyState(
@@ -646,6 +649,13 @@ class SharedWorldRuntime:
         # grow by the shared interval and an accepted birth is delivered here,
         # so the child's history starts empty at the next boundary.
         self._advance_family()
+        # Passive observers (telemetry, spatial history) attach here rather than to
+        # a physics frame: one call per cognition boundary, no matter how many
+        # boundaries one `advance_physics` call crosses. A session at speed 2.0 runs
+        # two decisions per call, and a frame-level observer would see only the last
+        # one and lose the earlier boundary's events.
+        if self.on_boundary is not None:
+            self.on_boundary(self)
 
     @staticmethod
     def _stop_motor(state):

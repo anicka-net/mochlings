@@ -22,13 +22,16 @@ from mochi.terrarium.population_session import PopulationSession
 
 HABITAT_PROFILE = "layered_habitat"
 DECISIONS = 12
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _session(record_history: bool, *, max_events: int = 4096,
-             log_dir: Path | None = None) -> PopulationSession:
+             log_dir: Path | None = None,
+             checkpoint_path: Path | None = None) -> PopulationSession:
     session = PopulationSession(
         seed=81, count=2, habitat_profile=HABITAT_PROFILE, family_demo=True,
-        record_history=record_history, history_max_events=max_events)
+        record_history=record_history, history_max_events=max_events,
+        checkpoint_path=checkpoint_path)
     session.runtime.family.care_profile = CARE_PROFILE_COZY_V2
     return session
 
@@ -214,7 +217,10 @@ def test_resource_use_requires_a_real_eat_of_an_edible_entity():
             "tick": tick, "timeline_epoch": 1,
             "world_state": {**base, "entities": entities},
             "executed_action": {"verb": verb, "target_id": "berry",
-                                "status": status, "source": "controller"}}})
+                                "status": status, "source": "controller"},
+            # The runtime always reports what the body gained; only a positive gain
+            # is a meal, so a synthetic success must say so too.
+            "outcome": {"nutrition_gained": 0.4 if verb == "eat" else 0.0}}})
 
     # A push that removes the entity is an object movement, never a meal.
     pushed = sh.SpatialHistory()
@@ -277,10 +283,21 @@ def test_game_save_does_not_carry_the_history():
 
 def _audit(tick: int, actor_id: str, verb: str, target: str | None,
            status: str = "success", source: str = "controller",
-           world: dict | None = None, epoch: int = 1) -> dict:
+           world: dict | None = None, epoch: int = 1,
+           nutrition_gained: float | None = None) -> dict:
+    """One audit row, shaped like the runtime's own.
+
+    `nutrition_gained` mirrors what the body actually gained: the recorder treats a
+    zero-gain eat as not-a-meal, so a synthetic success without a gain would be
+    rejected on purpose. It defaults to the target's nutrition when the target is
+    the standard berry.
+    """
+    if nutrition_gained is None:
+        nutrition_gained = 0.4 if verb == "eat" and status == "success" else 0.0
     return {"tick": tick, "timeline_epoch": epoch, "mochling_id": actor_id,
             "world_state": world or _world(), "executed_action":
-            {"verb": verb, "target_id": target, "status": status, "source": source}}
+            {"verb": verb, "target_id": target, "status": status, "source": source},
+            "outcome": {"nutrition_gained": nutrition_gained}}
 
 
 def _world(entities: dict | None = None, actors: dict | None = None,
@@ -441,8 +458,8 @@ def test_every_persistent_structure_is_bounded():
                                           world=_world(actors=current),
                                           epoch=1)
                          for actor_id in current})
-    # Family events: hundreds of distinct ids, all of which must be forgotten by
-    # the tick watermark rather than accumulated.
+    # Family events: hundreds of distinct ids, all of which must be forgotten once
+    # the runtime's own ring no longer holds them.
     events = [{"id": f"birth-{index}", "kind": "birth", "tick": tick,
                "child_id": f"child-{index}", "parent_ids": ["a0", "a1"],
                "position": {"x": 1.0, "y": 1.0}}
@@ -451,7 +468,7 @@ def test_every_persistent_structure_is_bounded():
                     family_events=events)
     assert len(history._routes) <= 3
     assert len(history.events) <= 4
-    assert len(history._family_tick_ids) <= len(events)
+    assert len(history._family_seen) <= len(events)
     assert history._grid and all(len(slot["actors"]) <= 3
                                  for slot in history._grid.values())
     # Actor identities not present in the current world are forgotten.
@@ -459,7 +476,7 @@ def test_every_persistent_structure_is_bounded():
                                   world=_world(actors={"a0": {"position": {"x": 1.0, "y": 1.0}}}))})
     assert set(history._last) <= {"a0", "__caretaker__"}
     for slot in history._grid.values():
-        assert set(slot["actors"]) <= {"a0", "caretaker"}
+        assert set(slot["actors"]) <= {"a0"}
 
 
 def test_family_events_are_seen_once_and_never_re_emitted():
@@ -659,3 +676,257 @@ def test_recorded_meals_match_real_successful_controller_eats_in_a_live_world():
     recorded = {(event["tick"], event["actor_id"], event["subject_id"]) for event in uses}
     assert recorded == truth, (recorded - truth, truth - recorded)
     assert not any(event.get("ambiguous") for event in uses)
+
+
+# -- regressions for defects found by the independent runtime review ----------
+
+def test_a_family_event_without_a_tick_field_is_recorded_once():
+    """Real family events carry `sim_time`, not `tick`.
+
+    The first version keyed deduplication on the event's tick and fell back to the
+    frame's tick when it was absent, so every event still in the runtime's ring was
+    re-recorded on every boundary for the rest of the timeline. Identity, not tick,
+    is the key.
+    """
+    history = sh.SpatialHistory()
+    pair = {"id": "birth-1", "kind": "pairing", "sim_time": 2.0,
+            "parent_ids": ["mochi-1", "mochi-2"], "child_id": None}
+    for tick in range(10, 16):
+        history.observe({"mochi-1": _audit(tick, "mochi-1", "wait", None)},
+                        family_events=[pair])
+    family = sh.events_of_kind(history.events, sh.FAMILY_EVENT)
+    assert len(family) == 1
+    assert family[0]["subject_id"] == "birth-1"
+
+
+def test_a_zero_gain_eat_is_not_a_meal_and_does_not_make_a_real_meal_ambiguous():
+    """A meal is what the body gained, not what the action was called.
+
+    Two actors can both "succeed" at eating (one gains, the other gains nothing
+    because the entity was already consumed), and treating the zero-gain one as a
+    second eater would mark a single real meal ambiguous.
+    """
+    history = sh.SpatialHistory()
+    # Boundary 10 executes both eats; the berry is gone at boundary 11.
+    history.observe({"mochi-1": _audit(10, "mochi-1", "eat", "berry",
+                                       world=_world({"berry": _berry()}),
+                                       nutrition_gained=0.4),
+                     "mochi-2": _audit(10, "mochi-2", "eat", "berry",
+                                       world=_world({"berry": _berry()}),
+                                       nutrition_gained=0.0)})
+    history.observe({"mochi-1": _audit(11, "mochi-1", "wait", None, world=_world())})
+    uses = sh.events_of_kind(history.events, sh.RESOURCE_USE)
+    assert len(uses) == 1
+    assert uses[0]["ambiguous"] is False
+    assert uses[0]["actor_id"] == "mochi-1"
+    assert uses[0]["nutrition"] == pytest.approx(0.4)
+
+
+def test_looking_at_or_approaching_an_object_is_never_credited_with_moving_it():
+    """Attention and locomotion are not physical causation."""
+    star = {"position": {"x": 2.0, "y": 2.0}, "entity_type": "toy",
+            "affordances": {"is_edible": False, "nutrition": 0.0},
+            "shape": "star", "color": "blue", "id": "star"}
+
+    # A caretaker moved the star while one creature only looked at it.
+    looked = sh.SpatialHistory()
+    looked.observe({"mochi-1": _audit(10, "mochi-1", "wait", None,
+                                      world=_world({"star": star}))})
+    looked.observe({"mochi-1": _audit(10, "mochi-1", "look", "star",
+                                      world=_world({"star": star}))})
+    moved = dict(star, position={"x": 5.0, "y": 5.0})
+    looked.observe({"mochi-1": _audit(11, "mochi-1", "wait", None,
+                                      world=_world({"star": moved}))})
+    movements = sh.events_of_kind(looked.events, sh.OBJECT_MOVEMENT)
+    assert len(movements) == 1
+    assert movements[0]["actor_id"] is None
+    assert movements[0]["cause"] == "unattributed"
+
+    # A bystander's look must not make a real pusher ambiguous.
+    pushed = sh.SpatialHistory()
+    pushed.observe({"mochi-1": _audit(10, "mochi-1", "look", "star",
+                                      world=_world({"star": star})),
+                    "mochi-2": _audit(10, "mochi-2", "push", "star",
+                                      world=_world({"star": star}))})
+    pushed.observe({"mochi-1": _audit(11, "mochi-1", "wait", None,
+                                      world=_world({"star": moved}))})
+    movements = sh.events_of_kind(pushed.events, sh.OBJECT_MOVEMENT)
+    assert len(movements) == 1
+    assert movements[0]["actor_id"] == "mochi-2"
+    assert movements[0]["cause"] == "push"
+    assert movements[0]["ambiguous"] is False
+
+
+def test_caretaker_actions_are_recorded_past_the_ring_buffer():
+    """`care_events` is a 24-entry ring, so its length stops growing.
+
+    The first version used that length as a cursor and therefore never recorded a
+    caretaker action after the 24th. The cursor is the player sequence now.
+    """
+    history = sh.SpatialHistory()
+    events = [{"kind": "hand_feed", "mochling_id": "mochi-1", "entity_id": f"f{n}",
+               "nutrition": 0.4, "tick": 1, "player_seq": n + 1} for n in range(24)]
+    history.observe({"mochi-1": _audit(10, "mochi-1", "wait", None,
+                                       world=_world(care_events=list(events)))},
+                    epoch=1)
+    assert len(sh.events_of_kind(history.events, sh.CARETAKER_ACTIVITY)) == 24
+    # The ring is full: appending trims the oldest, so len(events) stays 24.
+    events.append({"kind": "hand_feed", "mochling_id": "mochi-1", "entity_id": "f24",
+                   "nutrition": 0.4, "tick": 2, "player_seq": 25})
+    del events[:-24]
+    history.observe({"mochi-1": _audit(11, "mochi-1", "wait", None,
+                                       world=_world(care_events=list(events)))},
+                    epoch=1)
+    caretaker = sh.events_of_kind(history.events, sh.CARETAKER_ACTIVITY)
+    assert len(caretaker) == 25
+    assert caretaker[-1]["target_id"] == "f24"
+
+
+def test_a_caretaker_feed_for_an_earlier_entity_never_steals_a_later_creature_meal():
+    """The care-event ring holds old feeds; an id alone must not match them."""
+    history = sh.SpatialHistory()
+    old_feed = {"kind": "hand_feed", "mochling_id": "mochi-2", "entity_id": "berry",
+                "nutrition": 0.4, "tick": 3, "player_seq": 1}
+    # The old feed is in the ring from the first frame on, so the feeding watermark
+    # has already passed it before any creature meal happens.
+    history.observe({"mochi-1": _audit(10, "mochi-1", "wait", None,
+                                       world=_world({"berry": _berry()},
+                                                    care_events=[old_feed]))})
+    # A creature eats a *new* berry that reuses the same id, with the stale feed
+    # still in the ring: the meal is the creature's, not the caretaker's.
+    history.observe({"mochi-1": _audit(11, "mochi-1", "eat", "berry",
+                                       world=_world({"berry": _berry()},
+                                                    care_events=[old_feed]))})
+    history.observe({"mochi-1": _audit(12, "mochi-1", "wait", None,
+                                       world=_world(care_events=[old_feed]))})
+    uses = [event for event in sh.events_of_kind(history.events, sh.RESOURCE_USE)
+            if event["tick"] == 11]
+    assert len(uses) == 1
+    assert uses[0]["source"] == "controller"
+    assert uses[0]["actor_id"] == "mochi-1"
+
+
+def test_a_loaded_timeline_does_not_replay_the_previous_world_care_or_family_events():
+    """A loaded save carries the old timeline's history; the new window adopts it."""
+    history = sh.SpatialHistory()
+    feed = {"kind": "hand_feed", "mochling_id": "mochi-1", "entity_id": "berry",
+            "nutrition": 0.4, "tick": 5, "player_seq": 7}
+    birth = {"id": "birth-1", "kind": "birth", "sim_time": 5.0,
+             "parent_ids": ["mochi-1", "mochi-2"], "child_id": "mochi-3"}
+    history.observe({"mochi-1": _audit(10, "mochi-1", "wait", None,
+                                       world=_world(care_events=[feed]))},
+                    family_events=[birth], epoch=1)
+    assert len(sh.events_of_kind(history.events, sh.CARETAKER_ACTIVITY)) == 1
+    assert len(sh.events_of_kind(history.events, sh.FAMILY_EVENT)) == 1
+
+    # The save is loaded: same care and family history arrives with a new epoch.
+    history.observe({"mochi-1": _audit(1, "mochi-1", "wait", None,
+                                       world=_world(care_events=[feed]))},
+                    family_events=[birth], epoch=2)
+    assert history.windows[-1]["epoch"] == 1
+    assert len(sh.events_of_kind(history.events, sh.CARETAKER_ACTIVITY)) == 0
+    assert len(sh.events_of_kind(history.events, sh.FAMILY_EVENT)) == 0
+    # The pre-load timeline is remembered as a summary, not merged into this one.
+    assert history.windows[-1]["events_recorded"] >= 2
+
+
+def test_a_cross_cell_move_is_both_a_departure_and_an_arrival():
+    history = sh.SpatialHistory()
+    star = {"position": {"x": 0.4, "y": 0.4}, "entity_type": "toy",
+            "affordances": {"is_edible": False, "nutrition": 0.0},
+            "shape": "star", "color": "blue", "id": "star"}
+    history.observe({"mochi-1": _audit(10, "mochi-1", "wait", None,
+                                       world=_world({"star": star}))})
+    moved = dict(star, position={"x": 3.6, "y": 3.6})
+    history.observe({"mochi-1": _audit(10, "mochi-1", "push", "star",
+                                       world=_world({"star": star}))})
+    history.observe({"mochi-1": _audit(11, "mochi-1", "wait", None,
+                                       world=_world({"star": moved}))})
+    categories = history.snapshot()["categories"]["object_history"]
+    assert [cell["cell"] for cell in categories["arrived"]] == [[3, 3]]
+    assert [cell["cell"] for cell in categories["departed"]] == [[0, 0]]
+
+
+def test_sealing_records_the_final_boundary_that_no_audit_can_show():
+    """Audits hold the pre-action world, so the last meal is only visible after it."""
+    history = sh.SpatialHistory()
+    history.observe({"mochi-1": _audit(10, "mochi-1", "eat", "berry",
+                                       world=_world({"berry": _berry()}))})
+    # Boundary 10's own snapshot still shows the berry: the audit is pre-action.
+    assert sh.events_of_kind(history.events, sh.RESOURCE_USE) == []
+    # The session is shutting down: the berry is gone now, and the last boundary's
+    # eat is the reason.
+    history.seal({}, {"care_events": []})
+    uses = sh.events_of_kind(history.events, sh.RESOURCE_USE)
+    assert len(uses) == 1
+    assert uses[0]["actor_id"] == "mochi-1"
+    # Sealing again is harmless: nothing looks changed the second time.
+    history.seal({}, {"care_events": []})
+    assert len(sh.events_of_kind(history.events, sh.RESOURCE_USE)) == 1
+
+
+def test_every_cognition_boundary_is_recorded_at_raised_speed():
+    """One physics call can cross several boundaries; each must be observed.
+
+    The first version observed once per `advance_physics` call. At 2x speed that
+    call runs two decisions and keeps only the last audit, so the earlier boundary's
+    meal was lost and its entity change was attributed to the wrong actor.
+    """
+    session = _session(record_history=True)
+    _prepare(session)
+    session.set_speed(2.0)
+    for _ in range(4):
+        session.step(force_step=True)
+    recorded = {(event["tick"], event["actor_id"]) for event in
+                sh.events_of_kind(session.history.events, sh.ACTOR_ACTIVITY)}
+    decided = {(row["tick"], actor.id) for actor in session.runtime.actors
+               for row in actor.cognition.decision_history}
+    assert decided <= recorded, sorted(decided - recorded)
+    # And every boundary was observed, not just the last one of each physics call.
+    assert len({tick for tick, _ in decided}) >= 8
+
+
+def test_archiving_an_actor_does_not_erase_the_world_history(tmp_path, monkeypatch):
+    """A population change is not a world change.
+
+    `archive_mochling` advances the audit epoch (so IPC dedupe keys stay honest), and
+    the first version treated any epoch change as a new window, so archiving a child
+    discarded everything the recorder had learned about the place.
+    """
+    monkeypatch.chdir(tmp_path)
+    session = _session(record_history=True,
+                       checkpoint_path=REPO_ROOT / "checkpoints/grounding/childes_mvp011_bridge.pt")
+    _prepare(session)
+    for _ in range(6):
+        session.step(force_step=True)
+    before_events = len(session.history.events)
+    before_grid = len(session.history._grid)
+    seq = session.last_applied_player_seq + 1
+    ack = session.dispatch_command({"command": "archive_mochling", "mochling_id": "mochi-3",
+                                    "player_seq": seq})
+    assert ack.get("status") == "ok", ack
+    for _ in range(4):
+        session.step(force_step=True)
+    # No window was closed, and the aggregate still holds the place's history.
+    assert list(session.history.windows) == []
+    assert len(session.history._grid) >= before_grid
+    assert session.history.total_events > before_events
+
+
+def test_a_reset_does_not_mislabel_the_sidecar_with_the_new_world(tmp_path):
+    """The dump belongs to the window that produced it, not to the live session."""
+    session = _session(record_history=True)
+    _prepare(session)
+    for _ in range(4):
+        session.step(force_step=True)
+    old_epoch = session.history.epoch
+    session.reset_world(seed=99)
+    # No boundary of the new world has been observed yet, so the data is still the
+    # previous timeline's. Labelling it with the new epoch would misattribute the file.
+    target = tmp_path / "history.json"
+    session.dump_history(target)
+    payload = json.loads(target.read_text())
+    assert payload["world"]["timeline_epoch"] == old_epoch
+    assert payload["world"]["session_timeline_epoch"] == session.timeline_epoch
+    assert payload["world"]["window_epoch"] == session.window_epoch
+    assert payload["epoch"] == old_epoch

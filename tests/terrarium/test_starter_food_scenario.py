@@ -295,3 +295,54 @@ def test_regrows_flag_round_trips_and_old_saves_default_to_true(checkpoint_path)
     with pytest.raises(ValueError, match="regrows must be a boolean"):
         TerrariumSaveManager.restore_from_dict(
             bad, habitat=TerrariumHabitat(profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT))
+
+
+def test_a_rooted_patch_berry_regrows_at_its_origin_even_when_the_world_is_full():
+    """Authored rooted food carries its own slot on top of the baseline population.
+
+    The habitat replenishes only while it holds fewer than 8 entities (the baseline
+    count). A one-off authored berry is the 9th entity, so without an explicit
+    exemption a patch berry could never regrow while the baseline food was intact —
+    which would quietly turn the "patch" arm into a "once" arm.
+    """
+    habitat = TerrariumHabitat(profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    assert len(habitat.entities) == 8
+    authored = habitat.spawn_entity(kind="food", shape="circle", color="red",
+                                    x=3.5, y=12.2, entity_id="authored_berry",
+                                    nutrition=0.40, movable=False)
+    assert len(habitat.entities) == 9
+    entity = habitat.entities[authored]
+    habitat.queue_replenishment(entity, delay=4.0, at_origin=True)
+    del habitat.entities[authored]
+    assert len(habitat.entities) == 8
+    habitat._step_replenishment(5.0)
+    assert len(habitat.entities) == 9
+    regrown = [e for eid, e in habitat.entities.items() if eid != authored]
+    positions = [(round(e.position.x, 3), round(e.position.y, 3))
+                 for e in habitat.entities.values()]
+    assert (3.5, 12.2) in positions
+    # The regrown berry is still rooted: it is the same object the child could not push.
+    rooted = [e for e in habitat.entities.values()
+              if e.entity_type == EntityType.FOOD
+              and (round(e.position.x, 3), round(e.position.y, 3)) == (3.5, 12.2)]
+    assert len(rooted) == 1
+    assert rooted[0].affordances.is_movable is False
+    assert regrown  # the baseline food was not disturbed
+
+
+def test_ordinary_food_still_replenishes_only_below_the_baseline_cap():
+    """The cap exemption belongs to authored rooted food, not to ordinary food."""
+    habitat = TerrariumHabitat(profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    food = [e for e in habitat.entities.values()
+            if e.affordances.is_edible and e.affordances.is_movable]
+    assert food, "the baseline world must contain ordinary food"
+    berry = food[0]
+    habitat.queue_replenishment(berry, delay=1.0)
+    habitat._step_replenishment(2.0)
+    # Nothing was removed, so the habitat is at its baseline cap: no regrowth.
+    assert len(habitat.entities) == 8
+    assert [round(e.position.x, 3) for e in habitat.entities.values()]  # world intact
+    del habitat.entities[berry.id]
+    assert len(habitat.entities) == 7
+    habitat._step_replenishment(2.0)
+    assert len(habitat.entities) == 8

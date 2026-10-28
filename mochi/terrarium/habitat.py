@@ -822,6 +822,7 @@ class TerrariumHabitat(ToyWorld):
                             *, at_origin: bool = False) -> None:
         """Queue replenishment of a consumed entity after a delay."""
         prefix = "red_berry" if entity.color == ColorType.RED else "green_herb"
+        movable = entity.affordances.is_movable
         self.replenishment_queue.append({
             "time_left": delay,
             "kind": "food",
@@ -829,6 +830,15 @@ class TerrariumHabitat(ToyWorld):
             "color": entity.color,
             "nutrition": entity.affordances.nutrition,
             "prefix": prefix,
+            # A replenished entity is the same kind of object as the one consumed:
+            # a rooted authored berry must not come back pushable. Ordinary food
+            # passes None so its spawn stays byte-identical to the historical call.
+            "movable": False if not movable else None,
+            # Rooted food only exists in authored scenarios. It carries its own slot
+            # on top of the baseline population, so the baseline cap must not starve
+            # it: without this, a one-off authored berry occupies the 9th entity slot
+            # and its patch can never regrow while the baseline food is intact.
+            "bypass_capacity": not movable,
         })
         if at_origin:
             self.replenishment_queue[-1]["position"] = {"x": entity.position.x, "y": entity.position.y}
@@ -840,7 +850,8 @@ class TerrariumHabitat(ToyWorld):
         origin = item.get("position")
         if origin is not None:
             return self.spawn_entity(kind=item["kind"], shape=item["shape"], color=item["color"],
-                x=origin["x"], y=origin["y"], entity_id=eid, nutrition=item.get("nutrition"))
+                x=origin["x"], y=origin["y"], entity_id=eid, nutrition=item.get("nutrition"),
+                movable=item.get("movable"))
         candidate = Vec2D(10.0, 7.0)
         for _ in range(25):
             rx = self.rng.uniform(3.5, self.width - 2.0)
@@ -857,6 +868,7 @@ class TerrariumHabitat(ToyWorld):
             y=candidate.y,
             entity_id=eid,
             nutrition=item.get("nutrition"),
+            movable=item.get("movable"),
         )
 
     def apply_cognitive_action(
@@ -1030,7 +1042,8 @@ class TerrariumHabitat(ToyWorld):
         # 1. Update replenishment timers
         for item in list(self.replenishment_queue):
             item["time_left"] = max(0.0, item["time_left"] - dt)
-            if item["time_left"] <= 0.0 and len(self.entities) < 8:
+            if item["time_left"] <= 0.0 and (item.get("bypass_capacity")
+                                              or len(self.entities) < 8):
                 self._spawn_replenished_entity(item)
                 self.replenishment_queue.remove(item)
 
