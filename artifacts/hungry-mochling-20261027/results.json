@@ -1,0 +1,7246 @@
+{
+ "aggregate": {
+  "expense_per_seed": [
+   5.3405000000000005,
+   5.60275,
+   5.57475,
+   5.53275,
+   5.8065,
+   5.9479999999999995,
+   5.14875,
+   5.79375,
+   5.7925,
+   5.39675
+  ],
+  "meals_median": 33.5,
+  "meals_per_seed": [
+   23,
+   28,
+   37,
+   32,
+   34,
+   43,
+   23,
+   42,
+   33,
+   36
+  ],
+  "missed_buckets_total": {
+   "body_gate": 2660,
+   "eat_proposed_rejected": 9,
+   "mask_gap": 430,
+   "not_selected_food": 1060,
+   "selected_food_other_verb": 1558
+  },
+  "net_balance_median": 7.7505,
+  "net_balance_per_seed": [
+   2.9595000000000002,
+   6.04725,
+   10.07525,
+   7.46725,
+   7.8934999999999995,
+   11.802,
+   4.151249999999999,
+   11.45625,
+   7.6075,
+   9.35325
+  ],
+  "net_balance_positive_seeds": 10,
+  "nutrition_per_seed": [
+   8.3,
+   11.65,
+   15.65,
+   13.0,
+   13.7,
+   17.75,
+   9.299999999999999,
+   17.25,
+   13.4,
+   14.75
+  ],
+  "per_seed_missed_buckets": {
+   "81": {
+    "body_gate": 276,
+    "mask_gap": 64,
+    "not_selected_food": 186,
+    "selected_food_other_verb": 61
+   },
+   "82": {
+    "body_gate": 344,
+    "mask_gap": 2,
+    "not_selected_food": 102,
+    "selected_food_other_verb": 216
+   },
+   "83": {
+    "body_gate": 427,
+    "eat_proposed_rejected": 1,
+    "mask_gap": 9,
+    "not_selected_food": 147,
+    "selected_food_other_verb": 262
+   },
+   "84": {
+    "body_gate": 445,
+    "eat_proposed_rejected": 1,
+    "mask_gap": 69,
+    "not_selected_food": 82,
+    "selected_food_other_verb": 150
+   },
+   "85": {
+    "body_gate": 305,
+    "mask_gap": 39,
+    "not_selected_food": 116,
+    "selected_food_other_verb": 112
+   },
+   "86": {
+    "body_gate": 166,
+    "eat_proposed_rejected": 2,
+    "mask_gap": 13,
+    "not_selected_food": 69,
+    "selected_food_other_verb": 213
+   },
+   "87": {
+    "body_gate": 101,
+    "mask_gap": 158,
+    "not_selected_food": 98,
+    "selected_food_other_verb": 83
+   },
+   "88": {
+    "body_gate": 205,
+    "eat_proposed_rejected": 2,
+    "mask_gap": 24,
+    "not_selected_food": 66,
+    "selected_food_other_verb": 146
+   },
+   "89": {
+    "body_gate": 222,
+    "mask_gap": 41,
+    "not_selected_food": 105,
+    "selected_food_other_verb": 137
+   },
+   "90": {
+    "body_gate": 169,
+    "eat_proposed_rejected": 3,
+    "mask_gap": 11,
+    "not_selected_food": 89,
+    "selected_food_other_verb": 178
+   }
+  },
+  "seeds": [
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90
+  ],
+  "trip_end_reasons_exploratory_total": {
+   "abandoned_after_contact": 62,
+   "abandoned_before_contact": 1623,
+   "body_gate": 441,
+   "entity_gone": 63,
+   "meal": 92,
+   "run_end": 18
+  },
+  "trip_end_reasons_total": {
+   "body_gate": 441,
+   "entity_gone": 63,
+   "meal": 92,
+   "run_end": 18,
+   "target_switch": 1685
+  }
+ },
+ "examples": {
+  "self_feeding": {
+   "actor": "mochi-1",
+   "note": "genuine self-feeding: approach to a berry, inspection, eat",
+   "rows": [
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0001,
+     "energy": 0.50075,
+     "ev": "look",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.200625,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "green_herb",
+     "pv": "look",
+     "st": "success",
+     "t": 131
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0075,
+     "energy": 0.4995,
+     "ev": "wait",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.2025,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": null,
+     "pv": "wait",
+     "st": "success",
+     "t": 132
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0004,
+     "energy": 0.49775,
+     "ev": "wait",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.204375,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": null,
+     "pv": "wait",
+     "st": "success",
+     "t": 133
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0006,
+     "energy": 0.496,
+     "ev": "look",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.20625,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "green_herb",
+     "pv": "look",
+     "st": "success",
+     "t": 134
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0509,
+     "energy": 0.49475,
+     "ev": "wait",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.208125,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": null,
+     "pv": "wait",
+     "st": "success",
+     "t": 135
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0011,
+     "energy": 0.493,
+     "ev": "look",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.21,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "green_herb",
+     "pv": "look",
+     "st": "success",
+     "t": 136
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0999,
+     "energy": 0.49175,
+     "ev": "wait",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.211875,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": null,
+     "pv": "wait",
+     "st": "success",
+     "t": 137
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0016,
+     "energy": 0.49,
+     "ev": "look",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.21375,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "green_herb",
+     "pv": "look",
+     "st": "success",
+     "t": 138
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.224,
+     "eat_mask_valid": true,
+     "eat_prob": 0.1617,
+     "energy": 0.48875,
+     "ev": "eat",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.215625,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "green_herb",
+     "pv": "eat",
+     "st": "success",
+     "t": 139
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 4.7854,
+     "eat_mask_valid": false,
+     "eat_prob": 0.0001,
+     "energy": 0.837,
+     "ev": "approach",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.0,
+     "mem_eat_fail": 4,
+     "mem_eat_pos": 0,
+     "pt": "yellow_rock_2",
+     "pv": "approach",
+     "st": "success",
+     "t": 140
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 5.1048,
+     "eat_mask_valid": false,
+     "eat_prob": 0.0001,
+     "energy": 0.83075,
+     "ev": "approach",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.001875,
+     "mem_eat_fail": 4,
+     "mem_eat_pos": 0,
+     "pt": "yellow_rock_2",
+     "pv": "approach",
+     "st": "success",
+     "t": 141
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 5.4243,
+     "eat_mask_valid": false,
+     "eat_prob": 0.0001,
+     "energy": 0.8245,
+     "ev": "approach",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.00375,
+     "mem_eat_fail": 4,
+     "mem_eat_pos": 0,
+     "pt": "yellow_rock_2",
+     "pv": "approach",
+     "st": "success",
+     "t": 142
+    }
+   ],
+   "seed": 81
+  },
+  "starvation": {
+   "actor": "mochi-3",
+   "note": "full starvation: eat opportunities while mobile, then the exhaustion gate fires and the body stops acting",
+   "rows": [
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.042469,
+     "ev": "approach",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.951797,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "success",
+     "t": 128
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.02,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.036188,
+     "ev": "retreat",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.953719,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "retreat",
+     "st": "success",
+     "t": 129
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.029906,
+     "ev": "approach",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.955641,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "success",
+     "t": 130
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.02,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.023625,
+     "ev": "look",
+     "explore": true,
+     "gate": null,
+     "hunger": 0.957562,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "look",
+     "st": "success",
+     "t": 131
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.02,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.022344,
+     "ev": "retreat",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.959484,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "retreat",
+     "st": "success",
+     "t": 132
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.016063,
+     "ev": "approach",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.961406,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "success",
+     "t": 133
+    },
+    {
+     "contact_with_food": true,
+     "d_food": 0.02,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.009781,
+     "ev": "retreat",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.963328,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "retreat",
+     "st": "success",
+     "t": 134
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.0035,
+     "ev": "approach",
+     "explore": false,
+     "gate": null,
+     "hunger": 0.96525,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "success",
+     "t": 135
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.0,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.967172,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 136
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.001469,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.969094,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 137
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.002938,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.971016,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 138
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.004406,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.972937,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 139
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.005875,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.974859,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 140
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.007344,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.976781,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 141
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.008813,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.978703,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 142
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.010281,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.980625,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 143
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.01175,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.982547,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 144
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.013219,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.984469,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 145
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.014687,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.986391,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 146
+    },
+    {
+     "contact_with_food": false,
+     "d_food": 0.3,
+     "eat_mask_valid": true,
+     "eat_prob": 0.0,
+     "energy": 0.016156,
+     "ev": "wait",
+     "explore": false,
+     "gate": "exhaustion",
+     "hunger": 0.988312,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "pt": "mochi-1",
+     "pv": "approach",
+     "st": "physiological_exhaustion",
+     "t": 147
+    }
+   ],
+   "seed": 81
+  }
+ },
+ "memory_dose_response": {
+  "note": "dose-response, not an intervention: the count of retrieved positive eat engrams is itself an outcome of earlier eating",
+  "table": {
+   "0": {
+    "mean_eat_prob": 0.005064,
+    "median_eat_prob": 0.0,
+    "opportunities": 690,
+    "share_above_0.1": 0.0116
+   },
+   "1": {
+    "mean_eat_prob": 0.043162,
+    "median_eat_prob": 0.0052,
+    "opportunities": 560,
+    "share_above_0.1": 0.1679
+   },
+   "2": {
+    "mean_eat_prob": 0.122978,
+    "median_eat_prob": 0.03375,
+    "opportunities": 578,
+    "share_above_0.1": 0.3529
+   },
+   "3": {
+    "mean_eat_prob": 0.294749,
+    "median_eat_prob": 0.1778,
+    "opportunities": 233,
+    "share_above_0.1": 0.6352
+   },
+   "4": {
+    "mean_eat_prob": 0.525332,
+    "median_eat_prob": 0.51595,
+    "opportunities": 294,
+    "share_above_0.1": 0.8946
+   }
+  }
+ },
+ "memory_mechanism": {
+  "actors": [
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.11888111888111888,
+    "eat_opportunities": 143,
+    "eat_prob_max": 0.9368,
+    "eat_prob_median": 0.0008,
+    "eat_prob_median_with_positive_memory": 0.1226,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 139,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 58,
+    "mask_gap_would_prefer_eat": 3,
+    "meals": 17,
+    "meals_in_opportunity": 17,
+    "mem_no_pos_decisions": 289,
+    "mem_pos_decisions": 210,
+    "net_balance": 3.68025,
+    "opportunities_at_contact": 33,
+    "opportunities_with_positive_memory": 127,
+    "seed": 81
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.14285714285714285,
+    "eat_opportunities": 42,
+    "eat_prob_max": 0.9957,
+    "eat_prob_median": 0.0108,
+    "eat_prob_median_with_positive_memory": 0.9248000000000001,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 40,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 15,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 6,
+    "meals_in_opportunity": 6,
+    "mem_no_pos_decisions": 171,
+    "mem_pos_decisions": 328,
+    "net_balance": 0.62875,
+    "opportunities_at_contact": 17,
+    "opportunities_with_positive_memory": 28,
+    "seed": 81
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 74,
+    "eat_prob_max": 0.0009,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 331,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 2,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.3495,
+    "opportunities_at_contact": 33,
+    "opportunities_with_positive_memory": 0,
+    "seed": 81
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.15853658536585366,
+    "eat_opportunities": 82,
+    "eat_prob_max": 0.9457,
+    "eat_prob_median": 0.0017,
+    "eat_prob_median_with_positive_memory": 0.0024,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 24
+    },
+    "first_meal_tick": 38,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 70,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 13,
+    "meals_in_opportunity": 13,
+    "mem_no_pos_decisions": 116,
+    "mem_pos_decisions": 383,
+    "net_balance": 3.259,
+    "opportunities_at_contact": 16,
+    "opportunities_with_positive_memory": 60,
+    "seed": 82
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.18518518518518517,
+    "eat_opportunities": 81,
+    "eat_prob_max": 0.9948,
+    "eat_prob_median": 0.0025,
+    "eat_prob_median_with_positive_memory": 0.0368,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 127,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 56,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 15,
+    "meals_in_opportunity": 15,
+    "mem_no_pos_decisions": 166,
+    "mem_pos_decisions": 333,
+    "net_balance": 4.13125,
+    "opportunities_at_contact": 24,
+    "opportunities_with_positive_memory": 77,
+    "seed": 82
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 21,
+    "eat_prob_max": 0.0016,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 329,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 38,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.343,
+    "opportunities_at_contact": 12,
+    "opportunities_with_positive_memory": 0,
+    "seed": 82
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.14049586776859505,
+    "eat_opportunities": 121,
+    "eat_prob_max": 0.995,
+    "eat_prob_median": 0.0238,
+    "eat_prob_median_with_positive_memory": 0.1434,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 49,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 30,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 17,
+    "meals_in_opportunity": 17,
+    "mem_no_pos_decisions": 126,
+    "mem_pos_decisions": 373,
+    "net_balance": 5.14575,
+    "opportunities_at_contact": 32,
+    "opportunities_with_positive_memory": 90,
+    "seed": 83
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.10416666666666667,
+    "eat_opportunities": 192,
+    "eat_prob_max": 0.9954,
+    "eat_prob_median": 0.0078,
+    "eat_prob_median_with_positive_memory": 0.0105,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 35,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 41,
+    "mask_gap_would_prefer_eat": 4,
+    "meals": 20,
+    "meals_in_opportunity": 20,
+    "mem_no_pos_decisions": 100,
+    "mem_pos_decisions": 399,
+    "net_balance": 6.246,
+    "opportunities_at_contact": 49,
+    "opportunities_with_positive_memory": 163,
+    "seed": 83
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 72,
+    "eat_prob_max": 0.0017,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 339,
+    "first_eat_proposal": null,
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 0,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.3165,
+    "opportunities_at_contact": 38,
+    "opportunities_with_positive_memory": 0,
+    "seed": 83
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.19444444444444445,
+    "eat_opportunities": 72,
+    "eat_prob_max": 0.9975,
+    "eat_prob_median": 0.0358,
+    "eat_prob_median_with_positive_memory": 0.0525,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 35,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 85,
+    "mask_gap_would_prefer_eat": 58,
+    "meals": 14,
+    "meals_in_opportunity": 14,
+    "mem_no_pos_decisions": 34,
+    "mem_pos_decisions": 465,
+    "net_balance": 3.668,
+    "opportunities_at_contact": 26,
+    "opportunities_with_positive_memory": 68,
+    "seed": 84
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.18947368421052632,
+    "eat_opportunities": 95,
+    "eat_prob_max": 0.9954,
+    "eat_prob_median": 0.0048,
+    "eat_prob_median_with_positive_memory": 0.0234,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 47,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 43,
+    "mask_gap_would_prefer_eat": 1,
+    "meals": 18,
+    "meals_in_opportunity": 18,
+    "mem_no_pos_decisions": 128,
+    "mem_pos_decisions": 371,
+    "net_balance": 5.17525,
+    "opportunities_at_contact": 31,
+    "opportunities_with_positive_memory": 79,
+    "seed": 84
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 23,
+    "eat_prob_max": 0.0277,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 343,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "nest",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 16,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.376,
+    "opportunities_at_contact": 2,
+    "opportunities_with_positive_memory": 0,
+    "seed": 84
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.060240963855421686,
+    "eat_opportunities": 83,
+    "eat_prob_max": 0.7369,
+    "eat_prob_median": 0.0003,
+    "eat_prob_median_with_positive_memory": 0.0297,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 139,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 50,
+    "mask_gap_would_prefer_eat": 3,
+    "meals": 5,
+    "meals_in_opportunity": 5,
+    "mem_no_pos_decisions": 338,
+    "mem_pos_decisions": 161,
+    "net_balance": -0.501,
+    "opportunities_at_contact": 24,
+    "opportunities_with_positive_memory": 62,
+    "seed": 85
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.32954545454545453,
+    "eat_opportunities": 88,
+    "eat_prob_max": 0.9948,
+    "eat_prob_median": 0.0098,
+    "eat_prob_median_with_positive_memory": 0.0104,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 40,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 30,
+    "mask_gap_would_prefer_eat": 1,
+    "meals": 29,
+    "meals_in_opportunity": 29,
+    "mem_no_pos_decisions": 27,
+    "mem_pos_decisions": 472,
+    "net_balance": 9.782,
+    "opportunities_at_contact": 17,
+    "opportunities_with_positive_memory": 81,
+    "seed": 85
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 41,
+    "eat_prob_max": 0.0009,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 328,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 9,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.3875,
+    "opportunities_at_contact": 14,
+    "opportunities_with_positive_memory": 0,
+    "seed": 85
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.2222222222222222,
+    "eat_opportunities": 72,
+    "eat_prob_max": 0.9818,
+    "eat_prob_median": 0.0161,
+    "eat_prob_median_with_positive_memory": 0.0267,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 42,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 13,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 16,
+    "meals_in_opportunity": 16,
+    "mem_no_pos_decisions": 84,
+    "mem_pos_decisions": 415,
+    "net_balance": 4.34575,
+    "opportunities_at_contact": 27,
+    "opportunities_with_positive_memory": 67,
+    "seed": 86
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.16993464052287582,
+    "eat_opportunities": 153,
+    "eat_prob_max": 0.9954,
+    "eat_prob_median": 0.0106,
+    "eat_prob_median_with_positive_memory": 0.0186,
+    "eat_prob_median_without_positive_memory": 0.0003,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 80,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 42,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 26,
+    "meals_in_opportunity": 26,
+    "mem_no_pos_decisions": 41,
+    "mem_pos_decisions": 458,
+    "net_balance": 8.703,
+    "opportunities_at_contact": 59,
+    "opportunities_with_positive_memory": 153,
+    "seed": 86
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.022222222222222223,
+    "eat_opportunities": 45,
+    "eat_prob_max": 0.9786,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": 0.89185,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 250,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": 365,
+    "first_positive_memory_tick": 424,
+    "mask_gap_decisions": 15,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 1,
+    "meals_in_opportunity": 1,
+    "mem_no_pos_decisions": 479,
+    "mem_pos_decisions": 20,
+    "net_balance": -1.24675,
+    "opportunities_at_contact": 20,
+    "opportunities_with_positive_memory": 1,
+    "seed": 86
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.04,
+    "eat_opportunities": 50,
+    "eat_prob_max": 0.6526,
+    "eat_prob_median": 0.0002,
+    "eat_prob_median_with_positive_memory": 0.0565,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 126,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 136,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 39,
+    "mask_gap_would_prefer_eat": 3,
+    "meals": 2,
+    "meals_in_opportunity": 2,
+    "mem_no_pos_decisions": 396,
+    "mem_pos_decisions": 103,
+    "net_balance": -1.22275,
+    "opportunities_at_contact": 18,
+    "opportunities_with_positive_memory": 37,
+    "seed": 87
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.3387096774193548,
+    "eat_opportunities": 62,
+    "eat_prob_max": 0.9979,
+    "eat_prob_median": 0.0268,
+    "eat_prob_median_with_positive_memory": 0.0477,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 40,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 155,
+    "mask_gap_would_prefer_eat": 123,
+    "meals": 21,
+    "meals_in_opportunity": 21,
+    "mem_no_pos_decisions": 36,
+    "mem_pos_decisions": 463,
+    "net_balance": 6.74475,
+    "opportunities_at_contact": 16,
+    "opportunities_with_positive_memory": 58,
+    "seed": 87
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 43,
+    "eat_prob_max": 0.0009,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 321,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 13,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.37075,
+    "opportunities_at_contact": 13,
+    "opportunities_with_positive_memory": 0,
+    "seed": 87
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.19607843137254902,
+    "eat_opportunities": 51,
+    "eat_prob_max": 0.9848,
+    "eat_prob_median": 0.013,
+    "eat_prob_median_with_positive_memory": 0.0133,
+    "eat_prob_median_without_positive_memory": 0.0002,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 47,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 15,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 10,
+    "meals_in_opportunity": 10,
+    "mem_no_pos_decisions": 13,
+    "mem_pos_decisions": 486,
+    "net_balance": 1.8805,
+    "opportunities_at_contact": 21,
+    "opportunities_with_positive_memory": 40,
+    "seed": 88
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.25,
+    "eat_opportunities": 124,
+    "eat_prob_max": 0.9954,
+    "eat_prob_median": 0.0444,
+    "eat_prob_median_with_positive_memory": 0.13374999999999998,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 91,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 37,
+    "mask_gap_would_prefer_eat": 8,
+    "meals": 31,
+    "meals_in_opportunity": 31,
+    "mem_no_pos_decisions": 111,
+    "mem_pos_decisions": 388,
+    "net_balance": 10.82225,
+    "opportunities_at_contact": 56,
+    "opportunities_with_positive_memory": 114,
+    "seed": 88
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.02702702702702703,
+    "eat_opportunities": 37,
+    "eat_prob_max": 0.9648,
+    "eat_prob_median": 0.0001,
+    "eat_prob_median_with_positive_memory": 0.9648,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 249,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": 412,
+    "first_positive_memory_tick": 497,
+    "mask_gap_decisions": 16,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 1,
+    "meals_in_opportunity": 1,
+    "mem_no_pos_decisions": 498,
+    "mem_pos_decisions": 1,
+    "net_balance": -1.2465,
+    "opportunities_at_contact": 2,
+    "opportunities_with_positive_memory": 0,
+    "seed": 88
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.125,
+    "eat_opportunities": 96,
+    "eat_prob_max": 0.9646,
+    "eat_prob_median": 0.0012,
+    "eat_prob_median_with_positive_memory": 0.0296,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 139,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 44,
+    "mask_gap_would_prefer_eat": 1,
+    "meals": 12,
+    "meals_in_opportunity": 12,
+    "mem_no_pos_decisions": 236,
+    "mem_pos_decisions": 263,
+    "net_balance": 2.54925,
+    "opportunities_at_contact": 26,
+    "opportunities_with_positive_memory": 78,
+    "seed": 89
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.23595505617977527,
+    "eat_opportunities": 89,
+    "eat_prob_max": 0.9958,
+    "eat_prob_median": 0.0028,
+    "eat_prob_median_with_positive_memory": 0.0034,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 40,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 38,
+    "mask_gap_would_prefer_eat": 6,
+    "meals": 21,
+    "meals_in_opportunity": 21,
+    "mem_no_pos_decisions": 49,
+    "mem_pos_decisions": 450,
+    "net_balance": 6.4245,
+    "opportunities_at_contact": 16,
+    "opportunities_with_positive_memory": 82,
+    "seed": 89
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 44,
+    "eat_prob_max": 0.0009,
+    "eat_prob_median": 0.0,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 317,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 5,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.36625,
+    "opportunities_at_contact": 15,
+    "opportunities_with_positive_memory": 0,
+    "seed": 89
+   },
+   {
+    "actor": "mochi-1",
+    "conversion_rate": 0.22972972972972974,
+    "eat_opportunities": 74,
+    "eat_prob_max": 0.9831,
+    "eat_prob_median": 0.0047,
+    "eat_prob_median_with_positive_memory": 0.0053,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_4",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 47,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 18,
+    "mask_gap_would_prefer_eat": 6,
+    "meals": 17,
+    "meals_in_opportunity": 17,
+    "mem_no_pos_decisions": 14,
+    "mem_pos_decisions": 485,
+    "net_balance": 4.728,
+    "opportunities_at_contact": 23,
+    "opportunities_with_positive_memory": 67,
+    "seed": 90
+   },
+   {
+    "actor": "mochi-2",
+    "conversion_rate": 0.11728395061728394,
+    "eat_opportunities": 162,
+    "eat_prob_max": 0.9954,
+    "eat_prob_median": 0.0025,
+    "eat_prob_median_with_positive_memory": 0.0187,
+    "eat_prob_median_without_positive_memory": 0.0,
+    "exhaustion_ticks": 0,
+    "first_eat_proposal": {
+     "exploration": true,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 1,
+     "status": "success",
+     "target": "red_berry_3",
+     "target_is_food": true,
+     "tick": 23
+    },
+    "first_meal_tick": 60,
+    "first_positive_memory_tick": 26,
+    "mask_gap_decisions": 37,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 19,
+    "meals_in_opportunity": 19,
+    "mem_no_pos_decisions": 179,
+    "mem_pos_decisions": 320,
+    "net_balance": 5.9925,
+    "opportunities_at_contact": 72,
+    "opportunities_with_positive_memory": 133,
+    "seed": 90
+   },
+   {
+    "actor": "mochi-3",
+    "conversion_rate": 0.0,
+    "eat_opportunities": 23,
+    "eat_prob_max": 0.034,
+    "eat_prob_median": 0.0001,
+    "eat_prob_median_with_positive_memory": null,
+    "eat_prob_median_without_positive_memory": 0.0001,
+    "exhaustion_ticks": 317,
+    "first_eat_proposal": {
+     "exploration": false,
+     "mem_eat_fail": 0,
+     "mem_eat_pos": 0,
+     "status": "rejected_not_edible",
+     "target": "mochi-1",
+     "target_is_food": false,
+     "tick": 25
+    },
+    "first_meal_tick": null,
+    "first_positive_memory_tick": null,
+    "mask_gap_decisions": 3,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 0,
+    "meals_in_opportunity": 0,
+    "mem_no_pos_decisions": 499,
+    "mem_pos_decisions": 0,
+    "net_balance": -1.36725,
+    "opportunities_at_contact": 5,
+    "opportunities_with_positive_memory": 0,
+    "seed": 90
+   }
+  ],
+  "eat_prob_median_eaters": 0.00475,
+  "eat_prob_median_non_eaters": 0.0,
+  "eat_prob_median_with_positive_memory": 0.029650000000000003,
+  "eat_prob_median_without_positive_memory": 0.0,
+  "eaters_with_positive_memory": 22,
+  "first_eat_proposal_by_exploration": 10,
+  "first_eat_proposal_on_food": 20,
+  "first_eat_proposal_on_non_food": 9,
+  "first_eat_proposal_succeeded": 20,
+  "groups": {
+   "child": {
+    "actors": 10,
+    "actors_that_ate": 2,
+    "conversion_rate": 0.004728132387706856,
+    "eat_opportunities": 423,
+    "exhaustion_ticks": 3124,
+    "mask_gap_decisions": 117,
+    "mask_gap_would_prefer_eat": 0,
+    "meals": 2,
+    "meals_in_opportunity": 2,
+    "opportunities_at_contact": 154,
+    "opportunities_with_positive_memory": 1,
+    "positive_memory_opportunity_share": 0.002364066193853428
+   },
+   "founder": {
+    "actors": 20,
+    "actors_that_ate": 20,
+    "conversion_rate": 0.17028985507246377,
+    "eat_opportunities": 1932,
+    "exhaustion_ticks": 126,
+    "mask_gap_decisions": 916,
+    "mask_gap_would_prefer_eat": 217,
+    "meals": 329,
+    "meals_in_opportunity": 329,
+    "opportunities_at_contact": 603,
+    "opportunities_with_positive_memory": 1664,
+    "positive_memory_opportunity_share": 0.8612836438923396
+   }
+  },
+  "n_actors": 30,
+  "n_eaters": 22,
+  "n_non_eaters": 8,
+  "non_eaters_with_positive_memory": 0,
+  "non_eaters_without_any_positive_memory": 8
+ },
+ "per_seed": [
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.11888111888111888,
+     "decisions": 500,
+     "eat_opportunities": 143,
+     "eat_prob_max": 0.9368,
+     "eat_prob_max_without_positive_memory": 0.1617,
+     "eat_prob_mean_in_opportunity": 0.18973356643356645,
+     "eat_prob_median": 0.0008,
+     "eat_prob_median_with_positive_memory": 0.1226,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.93575,
+     "energy_min": 0.3945,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.26975,
+     "fatigue_rest_ticks": 50,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 139,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 160,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 3,
+      "target_switch": 97
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 100,
+     "foraging_episodes_reaching_eat_range": 1,
+     "foraging_progress_median": 0.31979999999999986,
+     "gate_decisions": 50,
+     "hunger_final": 0.020625,
+     "in_mask_reach": 166,
+     "in_physical_reach": 249,
+     "mask_gap": 83,
+     "mask_gap_decisions": 58,
+     "mask_gap_preferred_eat": 3,
+     "mask_gap_would_prefer_eat": 3,
+     "meals": 17,
+     "meals_after_positive_memory": 16,
+     "meals_in_opportunity": 17,
+     "mem_no_pos_decisions": 289,
+     "mem_pos_decisions": 210,
+     "missed_buckets": {
+      "body_gate": 48,
+      "mask_gap": 53,
+      "not_selected_food": 118,
+      "selected_food_other_verb": 13
+     },
+     "net_balance": 3.68025,
+     "nutrition_total": 5.95,
+     "opportunities_at_contact": 33,
+     "opportunities_with_positive_memory": 127,
+     "path_efficiency": 0.08001337752447094,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 3,
+      "target_switch": 97
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 1,
+      "abandoned_before_contact": 96,
+      "body_gate": 3
+     },
+     "trip_progress_median": 0.31979999999999986,
+     "trip_reversals_total": 0,
+     "trips": 100,
+     "trips_reached_contact": 1
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.14285714285714285,
+     "decisions": 500,
+     "eat_opportunities": 42,
+     "eat_prob_max": 0.9957,
+     "eat_prob_max_without_positive_memory": 0.0183,
+     "eat_prob_mean_in_opportunity": 0.11924285714285714,
+     "eat_prob_median": 0.0108,
+     "eat_prob_median_with_positive_memory": 0.9248000000000001,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.330812,
+     "energy_min": 0.330812,
+     "exhaustion_ticks": 0,
+     "expense_total": 1.72125,
+     "fatigue_rest_ticks": 50,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 40,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 262,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 5,
+      "entity_gone": 2,
+      "meal": 2,
+      "run_end": 1,
+      "target_switch": 39
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 49,
+     "foraging_episodes_reaching_eat_range": 3,
+     "foraging_progress_median": 0.31930000000000014,
+     "gate_decisions": 50,
+     "hunger_final": 0.196875,
+     "in_mask_reach": 67,
+     "in_physical_reach": 92,
+     "mask_gap": 25,
+     "mask_gap_decisions": 15,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 6,
+     "meals_after_positive_memory": 5,
+     "meals_in_opportunity": 6,
+     "mem_no_pos_decisions": 171,
+     "mem_pos_decisions": 328,
+     "missed_buckets": {
+      "body_gate": 35,
+      "mask_gap": 10,
+      "not_selected_food": 24,
+      "selected_food_other_verb": 17
+     },
+     "net_balance": 0.62875,
+     "nutrition_total": 2.35,
+     "opportunities_at_contact": 17,
+     "opportunities_with_positive_memory": 28,
+     "path_efficiency": 0.04052356243726912,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 5,
+      "entity_gone": 2,
+      "meal": 2,
+      "run_end": 1,
+      "target_switch": 39
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 39,
+      "body_gate": 5,
+      "entity_gone": 2,
+      "meal": 2,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31930000000000014,
+     "trip_reversals_total": 0,
+     "trips": 49,
+     "trips_reached_contact": 0
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 74,
+     "eat_prob_max": 0.0009,
+     "eat_prob_max_without_positive_memory": 0.0009,
+     "eat_prob_mean_in_opportunity": 1.6216216216216218e-05,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.193781,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 331,
+     "expense_total": 1.3495,
+     "fatigue_rest_ticks": 50,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 53,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 3,
+      "entity_gone": 1,
+      "target_switch": 19
+     },
+     "foraging_episode_reversals_total": 15,
+     "foraging_episodes": 23,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.31999999999999984,
+     "gate_decisions": 381,
+     "hunger_final": 1.0,
+     "in_mask_reach": 267,
+     "in_physical_reach": 269,
+     "mask_gap": 2,
+     "mask_gap_decisions": 2,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 193,
+      "mask_gap": 1,
+      "not_selected_food": 44,
+      "selected_food_other_verb": 31
+     },
+     "net_balance": -1.3495,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 33,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.07976789778324439,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 6,
+      "entity_gone": 1,
+      "target_switch": 25
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 25,
+      "body_gate": 6,
+      "entity_gone": 1
+     },
+     "trip_progress_median": 0.31999999999999984,
+     "trip_reversals_total": 0,
+     "trips": 32,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 97,
+      "energy_end": 0.69975,
+      "energy_start": 0.74175,
+      "gate": "fatigue_rest",
+      "start_tick": 73,
+      "ticks": 25
+     },
+     {
+      "end_tick": 456,
+      "energy_end": 0.83575,
+      "energy_start": 0.87775,
+      "gate": "fatigue_rest",
+      "start_tick": 432,
+      "ticks": 25
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 104,
+      "energy_end": 0.836312,
+      "energy_start": 0.879812,
+      "gate": "fatigue_rest",
+      "start_tick": 80,
+      "ticks": 25
+     },
+     {
+      "end_tick": 408,
+      "energy_end": 0.564062,
+      "energy_start": 0.607562,
+      "gate": "fatigue_rest",
+      "start_tick": 384,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 88,
+      "energy_end": 0.274719,
+      "energy_start": 0.311469,
+      "gate": "fatigue_rest",
+      "start_tick": 64,
+      "ticks": 25
+     },
+     {
+      "end_tick": 306,
+      "energy_end": 0.249687,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 136,
+      "ticks": 171
+     },
+     {
+      "end_tick": 361,
+      "energy_end": 0.018719,
+      "energy_start": 0.061469,
+      "gate": "fatigue_rest",
+      "start_tick": 337,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.193781,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 365,
+      "ticks": 160
+     }
+    ]
+   },
+   "seed": 81
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.15853658536585366,
+     "decisions": 500,
+     "eat_opportunities": 82,
+     "eat_prob_max": 0.9457,
+     "eat_prob_max_without_positive_memory": 0.6712,
+     "eat_prob_mean_in_opportunity": 0.1351939024390244,
+     "eat_prob_median": 0.0017,
+     "eat_prob_median_with_positive_memory": 0.0024,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.8775,
+     "energy_min": 0.65325,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.141,
+     "fatigue_rest_ticks": 166,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "look"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 24
+     },
+     "first_meal_tick": 38,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 246,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 27,
+      "entity_gone": 5,
+      "meal": 4,
+      "run_end": 1,
+      "target_switch": 108
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 145,
+     "foraging_episodes_reaching_eat_range": 24,
+     "foraging_progress_median": 0.32000000000000006,
+     "gate_decisions": 166,
+     "hunger_final": 0.058125,
+     "in_mask_reach": 155,
+     "in_physical_reach": 275,
+     "mask_gap": 120,
+     "mask_gap_decisions": 70,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 13,
+     "meals_after_positive_memory": 13,
+     "meals_in_opportunity": 13,
+     "mem_no_pos_decisions": 116,
+     "mem_pos_decisions": 383,
+     "missed_buckets": {
+      "body_gate": 123,
+      "not_selected_food": 40,
+      "selected_food_other_verb": 99
+     },
+     "net_balance": 3.259,
+     "nutrition_total": 5.4,
+     "opportunities_at_contact": 16,
+     "opportunities_with_positive_memory": 60,
+     "path_efficiency": 0.0052816901408450695,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 27,
+      "entity_gone": 5,
+      "meal": 4,
+      "run_end": 1,
+      "target_switch": 108
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 4,
+      "abandoned_before_contact": 104,
+      "body_gate": 27,
+      "entity_gone": 5,
+      "meal": 4,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.32000000000000006,
+     "trip_reversals_total": 0,
+     "trips": 145,
+     "trips_reached_contact": 4
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.18518518518518517,
+     "decisions": 500,
+     "eat_opportunities": 81,
+     "eat_prob_max": 0.9948,
+     "eat_prob_max_without_positive_memory": 0.589,
+     "eat_prob_mean_in_opportunity": 0.18336419753086422,
+     "eat_prob_median": 0.0025,
+     "eat_prob_median_with_positive_memory": 0.0368,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.947937,
+     "energy_min": 0.549812,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.11875,
+     "fatigue_rest_ticks": 150,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 127,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 162,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 15,
+      "entity_gone": 2,
+      "meal": 8,
+      "run_end": 1,
+      "target_switch": 54
+     },
+     "foraging_episode_reversals_total": 7,
+     "foraging_episodes": 80,
+     "foraging_episodes_reaching_eat_range": 21,
+     "foraging_progress_median": 0.32000000000000006,
+     "gate_decisions": 150,
+     "hunger_final": 0.017719,
+     "in_mask_reach": 146,
+     "in_physical_reach": 242,
+     "mask_gap": 96,
+     "mask_gap_decisions": 56,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 15,
+     "meals_after_positive_memory": 15,
+     "meals_in_opportunity": 15,
+     "mem_no_pos_decisions": 166,
+     "mem_pos_decisions": 333,
+     "missed_buckets": {
+      "body_gate": 105,
+      "mask_gap": 1,
+      "not_selected_food": 49,
+      "selected_food_other_verb": 72
+     },
+     "net_balance": 4.13125,
+     "nutrition_total": 6.25,
+     "opportunities_at_contact": 24,
+     "opportunities_with_positive_memory": 77,
+     "path_efficiency": 0.014177693761814747,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 15,
+      "entity_gone": 2,
+      "meal": 8,
+      "run_end": 1,
+      "target_switch": 50
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 4,
+      "abandoned_before_contact": 46,
+      "body_gate": 15,
+      "entity_gone": 2,
+      "meal": 8,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.32000000000000006,
+     "trip_reversals_total": 0,
+     "trips": 76,
+     "trips_reached_contact": 6
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 21,
+     "eat_prob_max": 0.0016,
+     "eat_prob_max_without_positive_memory": 0.0016,
+     "eat_prob_mean_in_opportunity": 0.0,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.191344,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 329,
+     "expense_total": 1.343,
+     "fatigue_rest_ticks": 50,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 87,
+     "foraging_episode_length_median": 5.0,
+     "foraging_episode_reasons": {
+      "body_gate": 26,
+      "entity_gone": 2,
+      "target_switch": 16
+     },
+     "foraging_episode_reversals_total": 48,
+     "foraging_episodes": 44,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.0,
+     "gate_decisions": 379,
+     "hunger_final": 1.0,
+     "in_mask_reach": 112,
+     "in_physical_reach": 175,
+     "mask_gap": 63,
+     "mask_gap_decisions": 38,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 116,
+      "mask_gap": 1,
+      "not_selected_food": 13,
+      "selected_food_other_verb": 45
+     },
+     "net_balance": -1.343,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 12,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.07267049349070798,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 27,
+      "entity_gone": 1,
+      "target_switch": 33
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 33,
+      "body_gate": 27,
+      "entity_gone": 1
+     },
+     "trip_progress_median": 0.3197000000000001,
+     "trip_reversals_total": 0,
+     "trips": 61,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 113,
+      "energy_end": 0.84775,
+      "energy_start": 0.88375,
+      "gate": "fatigue_rest",
+      "start_tick": 89,
+      "ticks": 25
+     },
+     {
+      "end_tick": 189,
+      "energy_end": 0.90775,
+      "energy_start": 0.94375,
+      "gate": "fatigue_rest",
+      "start_tick": 165,
+      "ticks": 25
+     },
+     {
+      "end_tick": 298,
+      "energy_end": 0.70475,
+      "energy_start": 0.74075,
+      "gate": "fatigue_rest",
+      "start_tick": 274,
+      "ticks": 25
+     },
+     {
+      "end_tick": 354,
+      "energy_end": 0.8265,
+      "energy_start": 0.8625,
+      "gate": "fatigue_rest",
+      "start_tick": 330,
+      "ticks": 25
+     },
+     {
+      "end_tick": 412,
+      "energy_end": 0.89525,
+      "energy_start": 0.93125,
+      "gate": "fatigue_rest",
+      "start_tick": 388,
+      "ticks": 25
+     },
+     {
+      "end_tick": 469,
+      "energy_end": 0.8765,
+      "energy_start": 0.9125,
+      "gate": "fatigue_rest",
+      "start_tick": 445,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.8775,
+      "energy_start": 0.9,
+      "gate": "fatigue_rest",
+      "start_tick": 509,
+      "ticks": 16
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 171,
+      "energy_end": 0.795312,
+      "energy_start": 0.832812,
+      "gate": "fatigue_rest",
+      "start_tick": 147,
+      "ticks": 25
+     },
+     {
+      "end_tick": 228,
+      "energy_end": 0.8615,
+      "energy_start": 0.899,
+      "gate": "fatigue_rest",
+      "start_tick": 204,
+      "ticks": 25
+     },
+     {
+      "end_tick": 285,
+      "energy_end": 0.867812,
+      "energy_start": 0.905312,
+      "gate": "fatigue_rest",
+      "start_tick": 261,
+      "ticks": 25
+     },
+     {
+      "end_tick": 362,
+      "energy_end": 0.83625,
+      "energy_start": 0.87375,
+      "gate": "fatigue_rest",
+      "start_tick": 338,
+      "ticks": 25
+     },
+     {
+      "end_tick": 419,
+      "energy_end": 0.771562,
+      "energy_start": 0.809062,
+      "gate": "fatigue_rest",
+      "start_tick": 395,
+      "ticks": 25
+     },
+     {
+      "end_tick": 513,
+      "energy_end": 0.874125,
+      "energy_start": 0.911625,
+      "gate": "fatigue_rest",
+      "start_tick": 489,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 81,
+      "energy_end": 0.312688,
+      "energy_start": 0.349437,
+      "gate": "fatigue_rest",
+      "start_tick": 57,
+      "ticks": 25
+     },
+     {
+      "end_tick": 307,
+      "energy_end": 0.249687,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 137,
+      "ticks": 171
+     },
+     {
+      "end_tick": 362,
+      "energy_end": 0.024719,
+      "energy_start": 0.061469,
+      "gate": "fatigue_rest",
+      "start_tick": 338,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.191344,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 367,
+      "ticks": 158
+     }
+    ]
+   },
+   "seed": 82
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.14049586776859505,
+     "decisions": 500,
+     "eat_opportunities": 121,
+     "eat_prob_max": 0.995,
+     "eat_prob_max_without_positive_memory": 0.0003,
+     "eat_prob_mean_in_opportunity": 0.12412314049586777,
+     "eat_prob_median": 0.0238,
+     "eat_prob_median_with_positive_memory": 0.1434,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.767,
+     "energy_min": 0.767,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.00425,
+     "fatigue_rest_ticks": 143,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 49,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 176,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 15,
+      "entity_gone": 1,
+      "meal": 3,
+      "target_switch": 51
+     },
+     "foraging_episode_reversals_total": 2,
+     "foraging_episodes": 70,
+     "foraging_episodes_reaching_eat_range": 33,
+     "foraging_progress_median": 0.31999999999999995,
+     "gate_decisions": 143,
+     "hunger_final": 0.105,
+     "in_mask_reach": 184,
+     "in_physical_reach": 237,
+     "mask_gap": 53,
+     "mask_gap_decisions": 30,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 17,
+     "meals_after_positive_memory": 17,
+     "meals_in_opportunity": 17,
+     "mem_no_pos_decisions": 126,
+     "mem_pos_decisions": 373,
+     "missed_buckets": {
+      "body_gate": 86,
+      "not_selected_food": 71,
+      "selected_food_other_verb": 63
+     },
+     "net_balance": 5.14575,
+     "nutrition_total": 7.15,
+     "opportunities_at_contact": 32,
+     "opportunities_with_positive_memory": 90,
+     "path_efficiency": 0.07010601711022536,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 15,
+      "entity_gone": 1,
+      "meal": 3,
+      "target_switch": 51
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 5,
+      "abandoned_before_contact": 46,
+      "body_gate": 15,
+      "entity_gone": 1,
+      "meal": 3
+     },
+     "trip_progress_median": 0.31999999999999995,
+     "trip_reversals_total": 0,
+     "trips": 70,
+     "trips_reached_contact": 6
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.10416666666666667,
+     "decisions": 500,
+     "eat_opportunities": 192,
+     "eat_prob_max": 0.9954,
+     "eat_prob_max_without_positive_memory": 0.0029,
+     "eat_prob_mean_in_opportunity": 0.09783437499999999,
+     "eat_prob_median": 0.0078,
+     "eat_prob_median_with_positive_memory": 0.0105,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.911875,
+     "energy_min": 0.519562,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.254,
+     "fatigue_rest_ticks": 117,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 35,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 226,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 11,
+      "entity_gone": 4,
+      "meal": 3,
+      "target_switch": 95
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 113,
+     "foraging_episodes_reaching_eat_range": 71,
+     "foraging_progress_median": 0.31999999999999995,
+     "gate_decisions": 117,
+     "hunger_final": 0.051187,
+     "in_mask_reach": 284,
+     "in_physical_reach": 325,
+     "mask_gap": 41,
+     "mask_gap_decisions": 41,
+     "mask_gap_preferred_eat": 4,
+     "mask_gap_would_prefer_eat": 4,
+     "meals": 20,
+     "meals_after_positive_memory": 20,
+     "meals_in_opportunity": 20,
+     "mem_no_pos_decisions": 100,
+     "mem_pos_decisions": 399,
+     "missed_buckets": {
+      "body_gate": 92,
+      "eat_proposed_rejected": 1,
+      "mask_gap": 9,
+      "not_selected_food": 64,
+      "selected_food_other_verb": 139
+     },
+     "net_balance": 6.246,
+     "nutrition_total": 8.5,
+     "opportunities_at_contact": 49,
+     "opportunities_with_positive_memory": 163,
+     "path_efficiency": 0.00688498149582974,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 11,
+      "entity_gone": 4,
+      "meal": 3,
+      "target_switch": 95
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 11,
+      "abandoned_before_contact": 84,
+      "body_gate": 11,
+      "entity_gone": 4,
+      "meal": 3
+     },
+     "trip_progress_median": 0.31999999999999995,
+     "trip_reversals_total": 0,
+     "trips": 113,
+     "trips_reached_contact": 15
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 72,
+     "eat_prob_max": 0.0017,
+     "eat_prob_max_without_positive_memory": 0.0017,
+     "eat_prob_mean_in_opportunity": 0.0,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.245281,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 339,
+     "expense_total": 1.3165,
+     "fatigue_rest_ticks": 38,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": null,
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 105,
+     "foraging_episode_length_median": 7.0,
+     "foraging_episode_reasons": {
+      "body_gate": 25,
+      "entity_gone": 3,
+      "run_end": 1,
+      "target_switch": 7
+     },
+     "foraging_episode_reversals_total": 88,
+     "foraging_episodes": 36,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.0,
+     "gate_decisions": 377,
+     "hunger_final": 1.0,
+     "in_mask_reach": 321,
+     "in_physical_reach": 321,
+     "mask_gap": 0,
+     "mask_gap_decisions": 0,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 249,
+      "not_selected_food": 12,
+      "selected_food_other_verb": 60
+     },
+     "net_balance": -1.3165,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 38,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.015317286652078784,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 21,
+      "run_end": 1,
+      "target_switch": 45
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 45,
+      "body_gate": 21,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.3197000000000001,
+     "trip_reversals_total": 0,
+     "trips": 67,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 97,
+      "energy_end": 0.835,
+      "energy_start": 0.871,
+      "gate": "fatigue_rest",
+      "start_tick": 73,
+      "ticks": 25
+     },
+     {
+      "end_tick": 163,
+      "energy_end": 0.85025,
+      "energy_start": 0.88625,
+      "gate": "fatigue_rest",
+      "start_tick": 139,
+      "ticks": 25
+     },
+     {
+      "end_tick": 227,
+      "energy_end": 0.91425,
+      "energy_start": 0.95625,
+      "gate": "fatigue_rest",
+      "start_tick": 203,
+      "ticks": 25
+     },
+     {
+      "end_tick": 372,
+      "energy_end": 0.8955,
+      "energy_start": 0.9375,
+      "gate": "fatigue_rest",
+      "start_tick": 348,
+      "ticks": 25
+     },
+     {
+      "end_tick": 431,
+      "energy_end": 0.9265,
+      "energy_start": 0.9625,
+      "gate": "fatigue_rest",
+      "start_tick": 407,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.767,
+      "energy_start": 0.79675,
+      "gate": "fatigue_rest",
+      "start_tick": 507,
+      "ticks": 18
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 147,
+      "energy_end": 0.848875,
+      "energy_start": 0.886375,
+      "gate": "fatigue_rest",
+      "start_tick": 123,
+      "ticks": 25
+     },
+     {
+      "end_tick": 252,
+      "energy_end": 0.810312,
+      "energy_start": 0.847812,
+      "gate": "fatigue_rest",
+      "start_tick": 228,
+      "ticks": 25
+     },
+     {
+      "end_tick": 342,
+      "energy_end": 0.855187,
+      "energy_start": 0.892687,
+      "gate": "fatigue_rest",
+      "start_tick": 318,
+      "ticks": 25
+     },
+     {
+      "end_tick": 472,
+      "energy_end": 0.855187,
+      "energy_start": 0.892687,
+      "gate": "fatigue_rest",
+      "start_tick": 448,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.911875,
+      "energy_start": 0.936875,
+      "gate": "fatigue_rest",
+      "start_tick": 508,
+      "ticks": 17
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 98,
+      "energy_end": 0.216656,
+      "energy_start": 0.253406,
+      "gate": "fatigue_rest",
+      "start_tick": 74,
+      "ticks": 25
+     },
+     {
+      "end_tick": 143,
+      "energy_end": 0.0005,
+      "energy_start": 0.018875,
+      "gate": "fatigue_rest",
+      "start_tick": 131,
+      "ticks": 13
+     },
+     {
+      "end_tick": 314,
+      "energy_end": 0.249687,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 144,
+      "ticks": 171
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.245281,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 357,
+      "ticks": 168
+     }
+    ]
+   },
+   "seed": 83
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.19444444444444445,
+     "decisions": 500,
+     "eat_opportunities": 72,
+     "eat_prob_max": 0.9975,
+     "eat_prob_max_without_positive_memory": 0.2775,
+     "eat_prob_mean_in_opportunity": 0.18319861111111113,
+     "eat_prob_median": 0.0358,
+     "eat_prob_median_with_positive_memory": 0.0525,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.87875,
+     "energy_min": 0.65775,
+     "exhaustion_ticks": 0,
+     "expense_total": 1.882,
+     "fatigue_rest_ticks": 125,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 35,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 272,
+     "foraging_episode_length_median": 2,
+     "foraging_episode_reasons": {
+      "body_gate": 13,
+      "entity_gone": 1,
+      "meal": 1,
+      "target_switch": 60
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 75,
+     "foraging_episodes_reaching_eat_range": 9,
+     "foraging_progress_median": 0.3200000000000003,
+     "gate_decisions": 125,
+     "hunger_final": 0.110625,
+     "in_mask_reach": 74,
+     "in_physical_reach": 207,
+     "mask_gap": 133,
+     "mask_gap_decisions": 85,
+     "mask_gap_preferred_eat": 58,
+     "mask_gap_would_prefer_eat": 58,
+     "meals": 14,
+     "meals_after_positive_memory": 13,
+     "meals_in_opportunity": 14,
+     "mem_no_pos_decisions": 34,
+     "mem_pos_decisions": 465,
+     "missed_buckets": {
+      "body_gate": 50,
+      "eat_proposed_rejected": 1,
+      "mask_gap": 63,
+      "not_selected_food": 36,
+      "selected_food_other_verb": 43
+     },
+     "net_balance": 3.668,
+     "nutrition_total": 5.55,
+     "opportunities_at_contact": 26,
+     "opportunities_with_positive_memory": 68,
+     "path_efficiency": 0.0670288608393038,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 13,
+      "entity_gone": 1,
+      "meal": 1,
+      "target_switch": 60
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 1,
+      "abandoned_before_contact": 59,
+      "body_gate": 13,
+      "entity_gone": 1,
+      "meal": 1
+     },
+     "trip_progress_median": 0.3200000000000003,
+     "trip_reversals_total": 0,
+     "trips": 75,
+     "trips_reached_contact": 2
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.18947368421052632,
+     "decisions": 500,
+     "eat_opportunities": 95,
+     "eat_prob_max": 0.9954,
+     "eat_prob_max_without_positive_memory": 0.1806,
+     "eat_prob_mean_in_opportunity": 0.19624631578947369,
+     "eat_prob_median": 0.0048,
+     "eat_prob_median_with_positive_memory": 0.0234,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.82025,
+     "energy_min": 0.553125,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.27475,
+     "fatigue_rest_ticks": 136,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 47,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 269,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 11,
+      "entity_gone": 2,
+      "meal": 6,
+      "run_end": 1,
+      "target_switch": 129
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 149,
+     "foraging_episodes_reaching_eat_range": 25,
+     "foraging_progress_median": 0.32000000000000006,
+     "gate_decisions": 136,
+     "hunger_final": 0.070875,
+     "in_mask_reach": 100,
+     "in_physical_reach": 214,
+     "mask_gap": 114,
+     "mask_gap_decisions": 43,
+     "mask_gap_preferred_eat": 1,
+     "mask_gap_would_prefer_eat": 1,
+     "meals": 18,
+     "meals_after_positive_memory": 18,
+     "meals_in_opportunity": 18,
+     "mem_no_pos_decisions": 128,
+     "mem_pos_decisions": 371,
+     "missed_buckets": {
+      "body_gate": 76,
+      "mask_gap": 3,
+      "not_selected_food": 30,
+      "selected_food_other_verb": 87
+     },
+     "net_balance": 5.17525,
+     "nutrition_total": 7.45,
+     "opportunities_at_contact": 31,
+     "opportunities_with_positive_memory": 79,
+     "path_efficiency": 0.00244647568713206,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 11,
+      "entity_gone": 2,
+      "meal": 6,
+      "run_end": 1,
+      "target_switch": 129
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 8,
+      "abandoned_before_contact": 121,
+      "body_gate": 11,
+      "entity_gone": 2,
+      "meal": 6,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.32000000000000006,
+     "trip_reversals_total": 0,
+     "trips": 149,
+     "trips_reached_contact": 11
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 23,
+     "eat_prob_max": 0.0277,
+     "eat_prob_max_without_positive_memory": 0.0277,
+     "eat_prob_mean_in_opportunity": 4.347826086956522e-06,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.208406,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 343,
+     "expense_total": 1.376,
+     "fatigue_rest_ticks": 25,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 94,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 27,
+      "entity_gone": 1,
+      "run_end": 1,
+      "target_switch": 31
+     },
+     "foraging_episode_reversals_total": 39,
+     "foraging_episodes": 60,
+     "foraging_episodes_reaching_eat_range": 11,
+     "foraging_progress_median": 0.0,
+     "gate_decisions": 368,
+     "hunger_final": 1.0,
+     "in_mask_reach": 330,
+     "in_physical_reach": 358,
+     "mask_gap": 28,
+     "mask_gap_decisions": 16,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 319,
+      "mask_gap": 3,
+      "not_selected_food": 16,
+      "selected_food_other_verb": 20
+     },
+     "net_balance": -1.376,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 2,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.06436677711530071,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 27,
+      "run_end": 1,
+      "target_switch": 34
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 34,
+      "body_gate": 27,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31030000000000024,
+     "trip_reversals_total": 0,
+     "trips": 62,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 116,
+      "energy_end": 0.92025,
+      "energy_start": 0.95625,
+      "gate": "fatigue_rest",
+      "start_tick": 92,
+      "ticks": 25
+     },
+     {
+      "end_tick": 175,
+      "energy_end": 0.88925,
+      "energy_start": 0.93125,
+      "gate": "fatigue_rest",
+      "start_tick": 151,
+      "ticks": 25
+     },
+     {
+      "end_tick": 265,
+      "energy_end": 0.86875,
+      "energy_start": 0.91075,
+      "gate": "fatigue_rest",
+      "start_tick": 241,
+      "ticks": 25
+     },
+     {
+      "end_tick": 377,
+      "energy_end": 0.908,
+      "energy_start": 0.95,
+      "gate": "fatigue_rest",
+      "start_tick": 353,
+      "ticks": 25
+     },
+     {
+      "end_tick": 495,
+      "energy_end": 0.9205,
+      "energy_start": 0.9625,
+      "gate": "fatigue_rest",
+      "start_tick": 471,
+      "ticks": 25
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 94,
+      "energy_end": 0.863625,
+      "energy_start": 0.901125,
+      "gate": "fatigue_rest",
+      "start_tick": 70,
+      "ticks": 25
+     },
+     {
+      "end_tick": 174,
+      "energy_end": 0.732437,
+      "energy_start": 0.775937,
+      "gate": "fatigue_rest",
+      "start_tick": 150,
+      "ticks": 25
+     },
+     {
+      "end_tick": 369,
+      "energy_end": 0.834937,
+      "energy_start": 0.872437,
+      "gate": "fatigue_rest",
+      "start_tick": 345,
+      "ticks": 25
+     },
+     {
+      "end_tick": 424,
+      "energy_end": 0.6065,
+      "energy_start": 0.644,
+      "gate": "fatigue_rest",
+      "start_tick": 400,
+      "ticks": 25
+     },
+     {
+      "end_tick": 481,
+      "energy_end": 0.774937,
+      "energy_start": 0.812437,
+      "gate": "fatigue_rest",
+      "start_tick": 457,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.82025,
+      "energy_start": 0.835875,
+      "gate": "fatigue_rest",
+      "start_tick": 514,
+      "ticks": 11
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 88,
+      "energy_end": 0.274969,
+      "energy_start": 0.311719,
+      "gate": "fatigue_rest",
+      "start_tick": 64,
+      "ticks": 25
+     },
+     {
+      "end_tick": 308,
+      "energy_end": 0.249687,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 138,
+      "ticks": 171
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.208406,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 353,
+      "ticks": 172
+     }
+    ]
+   },
+   "seed": 84
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.060240963855421686,
+     "decisions": 500,
+     "eat_opportunities": 83,
+     "eat_prob_max": 0.7369,
+     "eat_prob_max_without_positive_memory": 0.1615,
+     "eat_prob_mean_in_opportunity": 0.10311807228915662,
+     "eat_prob_median": 0.0003,
+     "eat_prob_median_with_positive_memory": 0.0297,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.50375,
+     "energy_min": 0.42475,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.251,
+     "fatigue_rest_ticks": 100,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 139,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 496,
+     "food_perceived": 496,
+     "food_selected": 147,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 11,
+      "entity_gone": 2,
+      "target_switch": 63
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 76,
+     "foraging_episodes_reaching_eat_range": 6,
+     "foraging_progress_median": 0.3192999999999997,
+     "gate_decisions": 100,
+     "hunger_final": 0.12,
+     "in_mask_reach": 83,
+     "in_physical_reach": 173,
+     "mask_gap": 90,
+     "mask_gap_decisions": 50,
+     "mask_gap_preferred_eat": 3,
+     "mask_gap_would_prefer_eat": 3,
+     "meals": 5,
+     "meals_after_positive_memory": 4,
+     "meals_in_opportunity": 5,
+     "mem_no_pos_decisions": 338,
+     "mem_pos_decisions": 161,
+     "missed_buckets": {
+      "body_gate": 40,
+      "mask_gap": 36,
+      "not_selected_food": 75,
+      "selected_food_other_verb": 17
+     },
+     "net_balance": -0.501,
+     "nutrition_total": 1.75,
+     "opportunities_at_contact": 24,
+     "opportunities_with_positive_memory": 62,
+     "path_efficiency": 0.05322667819160729,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 11,
+      "entity_gone": 2,
+      "target_switch": 63
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 1,
+      "abandoned_before_contact": 62,
+      "body_gate": 11,
+      "entity_gone": 2
+     },
+     "trip_progress_median": 0.3192999999999997,
+     "trip_reversals_total": 0,
+     "trips": 76,
+     "trips_reached_contact": 1
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.32954545454545453,
+     "decisions": 500,
+     "eat_opportunities": 88,
+     "eat_prob_max": 0.9948,
+     "eat_prob_max_without_positive_memory": 0.0459,
+     "eat_prob_mean_in_opportunity": 0.265875,
+     "eat_prob_median": 0.0098,
+     "eat_prob_median_with_positive_memory": 0.0104,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.97475,
+     "energy_min": 0.64725,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.168,
+     "fatigue_rest_ticks": 150,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 40,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 496,
+     "food_perceived": 496,
+     "food_selected": 192,
+     "foraging_episode_length_median": 2,
+     "foraging_episode_reasons": {
+      "body_gate": 8,
+      "meal": 12,
+      "run_end": 1,
+      "target_switch": 46
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 67,
+     "foraging_episodes_reaching_eat_range": 17,
+     "foraging_progress_median": 0.31999999999999995,
+     "gate_decisions": 150,
+     "hunger_final": 0.007875,
+     "in_mask_reach": 163,
+     "in_physical_reach": 218,
+     "mask_gap": 55,
+     "mask_gap_decisions": 30,
+     "mask_gap_preferred_eat": 1,
+     "mask_gap_would_prefer_eat": 1,
+     "meals": 29,
+     "meals_after_positive_memory": 28,
+     "meals_in_opportunity": 29,
+     "mem_no_pos_decisions": 27,
+     "mem_pos_decisions": 472,
+     "missed_buckets": {
+      "body_gate": 100,
+      "mask_gap": 3,
+      "not_selected_food": 27,
+      "selected_food_other_verb": 59
+     },
+     "net_balance": 9.782,
+     "nutrition_total": 11.95,
+     "opportunities_at_contact": 17,
+     "opportunities_with_positive_memory": 81,
+     "path_efficiency": 0.0031234411441621577,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 8,
+      "meal": 12,
+      "run_end": 1,
+      "target_switch": 46
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 3,
+      "abandoned_before_contact": 43,
+      "body_gate": 8,
+      "meal": 12,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31999999999999995,
+     "trip_reversals_total": 0,
+     "trips": 67,
+     "trips_reached_contact": 7
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 41,
+     "eat_prob_max": 0.0009,
+     "eat_prob_max_without_positive_memory": 0.0009,
+     "eat_prob_mean_in_opportunity": 2.9268292682926833e-05,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.147469,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 328,
+     "expense_total": 1.3875,
+     "fatigue_rest_ticks": 48,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 496,
+     "food_perceived": 496,
+     "food_selected": 78,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 6,
+      "entity_gone": 1,
+      "target_switch": 36
+     },
+     "foraging_episode_reversals_total": 18,
+     "foraging_episodes": 43,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.31929999999999925,
+     "gate_decisions": 376,
+     "hunger_final": 1.0,
+     "in_mask_reach": 63,
+     "in_physical_reach": 215,
+     "mask_gap": 152,
+     "mask_gap_decisions": 9,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 165,
+      "not_selected_food": 14,
+      "selected_food_other_verb": 36
+     },
+     "net_balance": -1.3875,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 14,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.14190257520351338,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 10,
+      "entity_gone": 1,
+      "target_switch": 42
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 42,
+      "body_gate": 10,
+      "entity_gone": 1
+     },
+     "trip_progress_median": 0.31929999999999925,
+     "trip_reversals_total": 0,
+     "trips": 53,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 97,
+      "energy_end": 0.69975,
+      "energy_start": 0.74175,
+      "gate": "fatigue_rest",
+      "start_tick": 73,
+      "ticks": 25
+     },
+     {
+      "end_tick": 300,
+      "energy_end": 0.8385,
+      "energy_start": 0.8805,
+      "gate": "fatigue_rest",
+      "start_tick": 276,
+      "ticks": 25
+     },
+     {
+      "end_tick": 406,
+      "energy_end": 0.70675,
+      "energy_start": 0.74875,
+      "gate": "fatigue_rest",
+      "start_tick": 382,
+      "ticks": 25
+     },
+     {
+      "end_tick": 504,
+      "energy_end": 0.62425,
+      "energy_start": 0.66625,
+      "gate": "fatigue_rest",
+      "start_tick": 480,
+      "ticks": 25
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 104,
+      "energy_end": 0.836312,
+      "energy_start": 0.879812,
+      "gate": "fatigue_rest",
+      "start_tick": 80,
+      "ticks": 25
+     },
+     {
+      "end_tick": 160,
+      "energy_end": 0.786062,
+      "energy_start": 0.829562,
+      "gate": "fatigue_rest",
+      "start_tick": 136,
+      "ticks": 25
+     },
+     {
+      "end_tick": 222,
+      "energy_end": 0.876187,
+      "energy_start": 0.919687,
+      "gate": "fatigue_rest",
+      "start_tick": 198,
+      "ticks": 25
+     },
+     {
+      "end_tick": 313,
+      "energy_end": 0.899375,
+      "energy_start": 0.936875,
+      "gate": "fatigue_rest",
+      "start_tick": 289,
+      "ticks": 25
+     },
+     {
+      "end_tick": 389,
+      "energy_end": 0.861812,
+      "energy_start": 0.905312,
+      "gate": "fatigue_rest",
+      "start_tick": 365,
+      "ticks": 25
+     },
+     {
+      "end_tick": 518,
+      "energy_end": 0.893375,
+      "energy_start": 0.936875,
+      "gate": "fatigue_rest",
+      "start_tick": 494,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 88,
+      "energy_end": 0.274719,
+      "energy_start": 0.311469,
+      "gate": "fatigue_rest",
+      "start_tick": 64,
+      "ticks": 25
+     },
+     {
+      "end_tick": 149,
+      "energy_end": 6.3e-05,
+      "energy_start": 0.03925,
+      "gate": "fatigue_rest",
+      "start_tick": 127,
+      "ticks": 23
+     },
+     {
+      "end_tick": 355,
+      "energy_end": 0.249844,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 150,
+      "ticks": 206
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.147469,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 403,
+      "ticks": 122
+     }
+    ]
+   },
+   "seed": 85
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.2222222222222222,
+     "decisions": 500,
+     "eat_opportunities": 72,
+     "eat_prob_max": 0.9818,
+     "eat_prob_max_without_positive_memory": 0.9292,
+     "eat_prob_mean_in_opportunity": 0.18363333333333334,
+     "eat_prob_median": 0.0161,
+     "eat_prob_median_with_positive_memory": 0.0267,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.95625,
+     "energy_min": 0.47675,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.10425,
+     "fatigue_rest_ticks": 175,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 42,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 197,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 28,
+      "entity_gone": 9,
+      "meal": 3,
+      "run_end": 1,
+      "target_switch": 64
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 105,
+     "foraging_episodes_reaching_eat_range": 27,
+     "foraging_progress_median": 0.31999999999999984,
+     "gate_decisions": 175,
+     "hunger_final": 0.013125,
+     "in_mask_reach": 163,
+     "in_physical_reach": 176,
+     "mask_gap": 13,
+     "mask_gap_decisions": 13,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 16,
+     "meals_after_positive_memory": 15,
+     "meals_in_opportunity": 16,
+     "mem_no_pos_decisions": 84,
+     "mem_pos_decisions": 415,
+     "missed_buckets": {
+      "body_gate": 91,
+      "eat_proposed_rejected": 1,
+      "mask_gap": 2,
+      "not_selected_food": 16,
+      "selected_food_other_verb": 50
+     },
+     "net_balance": 4.34575,
+     "nutrition_total": 6.45,
+     "opportunities_at_contact": 27,
+     "opportunities_with_positive_memory": 67,
+     "path_efficiency": 0.0423443102069643,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 28,
+      "entity_gone": 9,
+      "meal": 3,
+      "run_end": 1,
+      "target_switch": 64
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 64,
+      "body_gate": 28,
+      "entity_gone": 9,
+      "meal": 3,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31999999999999984,
+     "trip_reversals_total": 0,
+     "trips": 105,
+     "trips_reached_contact": 1
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.16993464052287582,
+     "decisions": 500,
+     "eat_opportunities": 153,
+     "eat_prob_max": 0.9954,
+     "eat_prob_max_without_positive_memory": 0.004,
+     "eat_prob_mean_in_opportunity": 0.17566274509803922,
+     "eat_prob_median": 0.0106,
+     "eat_prob_median_with_positive_memory": 0.0186,
+     "eat_prob_median_without_positive_memory": 0.0003,
+     "energy_final": 0.922687,
+     "energy_min": 0.684312,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.247,
+     "fatigue_rest_ticks": 100,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 80,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 274,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 16,
+      "entity_gone": 4,
+      "meal": 7,
+      "run_end": 1,
+      "target_switch": 80
+     },
+     "foraging_episode_reversals_total": 2,
+     "foraging_episodes": 108,
+     "foraging_episodes_reaching_eat_range": 42,
+     "foraging_progress_median": 0.32000000000000006,
+     "gate_decisions": 100,
+     "hunger_final": 0.025594,
+     "in_mask_reach": 193,
+     "in_physical_reach": 245,
+     "mask_gap": 52,
+     "mask_gap_decisions": 42,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 26,
+     "meals_after_positive_memory": 26,
+     "meals_in_opportunity": 26,
+     "mem_no_pos_decisions": 41,
+     "mem_pos_decisions": 458,
+     "missed_buckets": {
+      "body_gate": 50,
+      "eat_proposed_rejected": 1,
+      "mask_gap": 1,
+      "not_selected_food": 32,
+      "selected_food_other_verb": 135
+     },
+     "net_balance": 8.703,
+     "nutrition_total": 10.95,
+     "opportunities_at_contact": 59,
+     "opportunities_with_positive_memory": 153,
+     "path_efficiency": 0.0028613791526094488,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 16,
+      "entity_gone": 4,
+      "meal": 7,
+      "run_end": 1,
+      "target_switch": 80
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 10,
+      "abandoned_before_contact": 70,
+      "body_gate": 16,
+      "entity_gone": 4,
+      "meal": 7,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.32000000000000006,
+     "trip_reversals_total": 2,
+     "trips": 108,
+     "trips_reached_contact": 13
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.022222222222222223,
+     "decisions": 500,
+     "eat_opportunities": 45,
+     "eat_prob_max": 0.9786,
+     "eat_prob_max_without_positive_memory": 0.7813,
+     "eat_prob_mean_in_opportunity": 0.008951111111111111,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": 0.89185,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.052406,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 250,
+     "expense_total": 1.59675,
+     "fatigue_rest_ticks": 75,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": 365,
+     "first_positive_memory_tick": 424,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 92,
+     "foraging_episode_length_median": 3,
+     "foraging_episode_reasons": {
+      "body_gate": 16,
+      "entity_gone": 1,
+      "meal": 1,
+      "run_end": 1,
+      "target_switch": 20
+     },
+     "foraging_episode_reversals_total": 18,
+     "foraging_episodes": 39,
+     "foraging_episodes_reaching_eat_range": 1,
+     "foraging_progress_median": 0.3193999999999999,
+     "gate_decisions": 325,
+     "hunger_final": 0.780578,
+     "in_mask_reach": 45,
+     "in_physical_reach": 85,
+     "mask_gap": 40,
+     "mask_gap_decisions": 15,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 1,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 1,
+     "mem_no_pos_decisions": 479,
+     "mem_pos_decisions": 20,
+     "missed_buckets": {
+      "body_gate": 25,
+      "mask_gap": 10,
+      "not_selected_food": 21,
+      "selected_food_other_verb": 28
+     },
+     "net_balance": -1.24675,
+     "nutrition_total": 0.35,
+     "opportunities_at_contact": 20,
+     "opportunities_with_positive_memory": 1,
+     "path_efficiency": 0.0893125690372876,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 16,
+      "entity_gone": 1,
+      "meal": 1,
+      "run_end": 1,
+      "target_switch": 27
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 27,
+      "body_gate": 16,
+      "entity_gone": 1,
+      "meal": 1,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.3193999999999999,
+     "trip_reversals_total": 0,
+     "trips": 46,
+     "trips_reached_contact": 1
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 98,
+      "energy_end": 0.844,
+      "energy_start": 0.88,
+      "gate": "fatigue_rest",
+      "start_tick": 74,
+      "ticks": 25
+     },
+     {
+      "end_tick": 163,
+      "energy_end": 0.819,
+      "energy_start": 0.861,
+      "gate": "fatigue_rest",
+      "start_tick": 139,
+      "ticks": 25
+     },
+     {
+      "end_tick": 221,
+      "energy_end": 0.90775,
+      "energy_start": 0.94375,
+      "gate": "fatigue_rest",
+      "start_tick": 197,
+      "ticks": 25
+     },
+     {
+      "end_tick": 282,
+      "energy_end": 0.8205,
+      "energy_start": 0.8625,
+      "gate": "fatigue_rest",
+      "start_tick": 258,
+      "ticks": 25
+     },
+     {
+      "end_tick": 354,
+      "energy_end": 0.71275,
+      "energy_start": 0.75475,
+      "gate": "fatigue_rest",
+      "start_tick": 330,
+      "ticks": 25
+     },
+     {
+      "end_tick": 410,
+      "energy_end": 0.47975,
+      "energy_start": 0.52175,
+      "gate": "fatigue_rest",
+      "start_tick": 386,
+      "ticks": 25
+     },
+     {
+      "end_tick": 503,
+      "energy_end": 0.8955,
+      "energy_start": 0.9375,
+      "gate": "fatigue_rest",
+      "start_tick": 479,
+      "ticks": 25
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 114,
+      "energy_end": 0.899687,
+      "energy_start": 0.943187,
+      "gate": "fatigue_rest",
+      "start_tick": 90,
+      "ticks": 25
+     },
+     {
+      "end_tick": 211,
+      "energy_end": 0.853625,
+      "energy_start": 0.891125,
+      "gate": "fatigue_rest",
+      "start_tick": 187,
+      "ticks": 25
+     },
+     {
+      "end_tick": 414,
+      "energy_end": 0.88675,
+      "energy_start": 0.92425,
+      "gate": "fatigue_rest",
+      "start_tick": 390,
+      "ticks": 25
+     },
+     {
+      "end_tick": 487,
+      "energy_end": 0.81025,
+      "energy_start": 0.84775,
+      "gate": "fatigue_rest",
+      "start_tick": 463,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 80,
+      "energy_end": 0.314219,
+      "energy_start": 0.356969,
+      "gate": "fatigue_rest",
+      "start_tick": 56,
+      "ticks": 25
+     },
+     {
+      "end_tick": 135,
+      "energy_end": 0.08125,
+      "energy_start": 0.124,
+      "gate": "fatigue_rest",
+      "start_tick": 111,
+      "ticks": 25
+     },
+     {
+      "end_tick": 354,
+      "energy_end": 0.249844,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 149,
+      "ticks": 206
+     },
+     {
+      "end_tick": 414,
+      "energy_end": 0.347469,
+      "energy_start": 0.390219,
+      "gate": "fatigue_rest",
+      "start_tick": 390,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.052406,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 481,
+      "ticks": 44
+     }
+    ]
+   },
+   "seed": 86
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.04,
+     "decisions": 500,
+     "eat_opportunities": 50,
+     "eat_prob_max": 0.6526,
+     "eat_prob_max_without_positive_memory": 0.146,
+     "eat_prob_mean_in_opportunity": 0.076058,
+     "eat_prob_median": 0.0002,
+     "eat_prob_median_with_positive_memory": 0.0565,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.15625,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 126,
+     "expense_total": 1.92275,
+     "fatigue_rest_ticks": 50,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 136,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 102,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 14,
+      "entity_gone": 4,
+      "run_end": 1,
+      "target_switch": 47
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 66,
+     "foraging_episodes_reaching_eat_range": 1,
+     "foraging_progress_median": 0.31929999999999925,
+     "gate_decisions": 176,
+     "hunger_final": 0.556875,
+     "in_mask_reach": 50,
+     "in_physical_reach": 114,
+     "mask_gap": 64,
+     "mask_gap_decisions": 39,
+     "mask_gap_preferred_eat": 3,
+     "mask_gap_would_prefer_eat": 3,
+     "meals": 2,
+     "meals_after_positive_memory": 1,
+     "meals_in_opportunity": 2,
+     "mem_no_pos_decisions": 396,
+     "mem_pos_decisions": 103,
+     "missed_buckets": {
+      "body_gate": 25,
+      "mask_gap": 33,
+      "not_selected_food": 44,
+      "selected_food_other_verb": 10
+     },
+     "net_balance": -1.22275,
+     "nutrition_total": 0.7,
+     "opportunities_at_contact": 18,
+     "opportunities_with_positive_memory": 37,
+     "path_efficiency": 0.05712500629436466,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 14,
+      "entity_gone": 4,
+      "run_end": 1,
+      "target_switch": 47
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 1,
+      "abandoned_before_contact": 46,
+      "body_gate": 14,
+      "entity_gone": 4,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31929999999999925,
+     "trip_reversals_total": 0,
+     "trips": 66,
+     "trips_reached_contact": 1
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.3387096774193548,
+     "decisions": 500,
+     "eat_opportunities": 62,
+     "eat_prob_max": 0.9979,
+     "eat_prob_max_without_positive_memory": 0.038,
+     "eat_prob_mean_in_opportunity": 0.28972580645161294,
+     "eat_prob_median": 0.0268,
+     "eat_prob_median_with_positive_memory": 0.0477,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.66175,
+     "energy_min": 0.644062,
+     "exhaustion_ticks": 0,
+     "expense_total": 1.85525,
+     "fatigue_rest_ticks": 100,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 40,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 270,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 6,
+      "meal": 9,
+      "target_switch": 48
+     },
+     "foraging_episode_reversals_total": 22,
+     "foraging_episodes": 63,
+     "foraging_episodes_reaching_eat_range": 13,
+     "foraging_progress_median": 0.31999999999999995,
+     "gate_decisions": 100,
+     "hunger_final": 0.33075,
+     "in_mask_reach": 91,
+     "in_physical_reach": 246,
+     "mask_gap": 155,
+     "mask_gap_decisions": 155,
+     "mask_gap_preferred_eat": 123,
+     "mask_gap_would_prefer_eat": 123,
+     "meals": 21,
+     "meals_after_positive_memory": 20,
+     "meals_in_opportunity": 21,
+     "mem_no_pos_decisions": 36,
+     "mem_pos_decisions": 463,
+     "missed_buckets": {
+      "body_gate": 29,
+      "mask_gap": 125,
+      "not_selected_food": 33,
+      "selected_food_other_verb": 38
+     },
+     "net_balance": 6.74475,
+     "nutrition_total": 8.6,
+     "opportunities_at_contact": 16,
+     "opportunities_with_positive_memory": 58,
+     "path_efficiency": 0.0005562950506583407,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 6,
+      "meal": 9,
+      "target_switch": 48
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 1,
+      "abandoned_before_contact": 47,
+      "body_gate": 6,
+      "meal": 9
+     },
+     "trip_progress_median": 0.31999999999999995,
+     "trip_reversals_total": 22,
+     "trips": 63,
+     "trips_reached_contact": 4
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 43,
+     "eat_prob_max": 0.0009,
+     "eat_prob_max_without_positive_memory": 0.0009,
+     "eat_prob_mean_in_opportunity": 2.0930232558139536e-05,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.138938,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 321,
+     "expense_total": 1.37075,
+     "fatigue_rest_ticks": 57,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 74,
+     "foraging_episode_length_median": 2,
+     "foraging_episode_reasons": {
+      "body_gate": 12,
+      "entity_gone": 1,
+      "run_end": 1,
+      "target_switch": 31
+     },
+     "foraging_episode_reversals_total": 14,
+     "foraging_episodes": 45,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.31999999999999984,
+     "gate_decisions": 378,
+     "hunger_final": 1.0,
+     "in_mask_reach": 90,
+     "in_physical_reach": 103,
+     "mask_gap": 13,
+     "mask_gap_decisions": 13,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 47,
+      "not_selected_food": 21,
+      "selected_food_other_verb": 35
+     },
+     "net_balance": -1.37075,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 13,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.09116989253060888,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 16,
+      "entity_gone": 1,
+      "run_end": 1,
+      "target_switch": 36
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 36,
+      "body_gate": 16,
+      "entity_gone": 1,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31950000000000056,
+     "trip_reversals_total": 0,
+     "trips": 54,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 97,
+      "energy_end": 0.69975,
+      "energy_start": 0.74175,
+      "gate": "fatigue_rest",
+      "start_tick": 73,
+      "ticks": 25
+     },
+     {
+      "end_tick": 272,
+      "energy_end": 0.6185,
+      "energy_start": 0.6605,
+      "gate": "fatigue_rest",
+      "start_tick": 248,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.15625,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 399,
+      "ticks": 126
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 104,
+      "energy_end": 0.836312,
+      "energy_start": 0.879812,
+      "gate": "fatigue_rest",
+      "start_tick": 80,
+      "ticks": 25
+     },
+     {
+      "end_tick": 160,
+      "energy_end": 0.773437,
+      "energy_start": 0.816937,
+      "gate": "fatigue_rest",
+      "start_tick": 136,
+      "ticks": 25
+     },
+     {
+      "end_tick": 217,
+      "energy_end": 0.885625,
+      "energy_start": 0.929125,
+      "gate": "fatigue_rest",
+      "start_tick": 193,
+      "ticks": 25
+     },
+     {
+      "end_tick": 390,
+      "energy_end": 0.893375,
+      "energy_start": 0.936875,
+      "gate": "fatigue_rest",
+      "start_tick": 366,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 88,
+      "energy_end": 0.274719,
+      "energy_start": 0.311469,
+      "gate": "fatigue_rest",
+      "start_tick": 64,
+      "ticks": 25
+     },
+     {
+      "end_tick": 145,
+      "energy_end": 0.034188,
+      "energy_start": 0.076938,
+      "gate": "fatigue_rest",
+      "start_tick": 121,
+      "ticks": 25
+     },
+     {
+      "end_tick": 362,
+      "energy_end": 0.249844,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 157,
+      "ticks": 206
+     },
+     {
+      "end_tick": 409,
+      "energy_end": 0.001375,
+      "energy_start": 0.012062,
+      "gate": "fatigue_rest",
+      "start_tick": 403,
+      "ticks": 7
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.138938,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 410,
+      "ticks": 115
+     }
+    ]
+   },
+   "seed": 87
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.19607843137254902,
+     "decisions": 500,
+     "eat_opportunities": 51,
+     "eat_prob_max": 0.9848,
+     "eat_prob_max_without_positive_memory": 0.0764,
+     "eat_prob_mean_in_opportunity": 0.13664117647058824,
+     "eat_prob_median": 0.013,
+     "eat_prob_median_with_positive_memory": 0.0133,
+     "eat_prob_median_without_positive_memory": 0.0002,
+     "energy_final": 0.77575,
+     "energy_min": 0.62475,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.0695,
+     "fatigue_rest_ticks": 197,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 47,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 497,
+     "food_perceived": 497,
+     "food_selected": 160,
+     "foraging_episode_length_median": 2.0,
+     "foraging_episode_reasons": {
+      "body_gate": 9,
+      "entity_gone": 7,
+      "target_switch": 54
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 70,
+     "foraging_episodes_reaching_eat_range": 3,
+     "foraging_progress_median": 0.31999999999999984,
+     "gate_decisions": 197,
+     "hunger_final": 0.095625,
+     "in_mask_reach": 101,
+     "in_physical_reach": 116,
+     "mask_gap": 15,
+     "mask_gap_decisions": 15,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 10,
+     "meals_after_positive_memory": 9,
+     "meals_in_opportunity": 10,
+     "mem_no_pos_decisions": 13,
+     "mem_pos_decisions": 486,
+     "missed_buckets": {
+      "body_gate": 50,
+      "mask_gap": 5,
+      "not_selected_food": 20,
+      "selected_food_other_verb": 31
+     },
+     "net_balance": 1.8805,
+     "nutrition_total": 3.95,
+     "opportunities_at_contact": 21,
+     "opportunities_with_positive_memory": 40,
+     "path_efficiency": 0.0651443644335346,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 9,
+      "entity_gone": 7,
+      "target_switch": 54
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 1,
+      "abandoned_before_contact": 53,
+      "body_gate": 9,
+      "entity_gone": 7
+     },
+     "trip_progress_median": 0.31999999999999984,
+     "trip_reversals_total": 0,
+     "trips": 70,
+     "trips_reached_contact": 2
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.25,
+     "decisions": 500,
+     "eat_opportunities": 124,
+     "eat_prob_max": 0.9954,
+     "eat_prob_max_without_positive_memory": 0.2574,
+     "eat_prob_mean_in_opportunity": 0.23610403225806453,
+     "eat_prob_median": 0.0444,
+     "eat_prob_median_with_positive_memory": 0.13374999999999998,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.936875,
+     "energy_min": 0.743062,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.12775,
+     "fatigue_rest_ticks": 125,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 91,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 497,
+     "food_perceived": 497,
+     "food_selected": 244,
+     "foraging_episode_length_median": 2,
+     "foraging_episode_reasons": {
+      "body_gate": 10,
+      "entity_gone": 2,
+      "meal": 13,
+      "target_switch": 46
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 71,
+     "foraging_episodes_reaching_eat_range": 33,
+     "foraging_progress_median": 0.6386000000000003,
+     "gate_decisions": 125,
+     "hunger_final": 0.019687,
+     "in_mask_reach": 241,
+     "in_physical_reach": 278,
+     "mask_gap": 37,
+     "mask_gap_decisions": 37,
+     "mask_gap_preferred_eat": 8,
+     "mask_gap_would_prefer_eat": 8,
+     "meals": 31,
+     "meals_after_positive_memory": 30,
+     "meals_in_opportunity": 31,
+     "mem_no_pos_decisions": 111,
+     "mem_pos_decisions": 388,
+     "missed_buckets": {
+      "body_gate": 117,
+      "eat_proposed_rejected": 2,
+      "mask_gap": 9,
+      "not_selected_food": 24,
+      "selected_food_other_verb": 95
+     },
+     "net_balance": 10.82225,
+     "nutrition_total": 12.95,
+     "opportunities_at_contact": 56,
+     "opportunities_with_positive_memory": 114,
+     "path_efficiency": 0.0031227549989897357,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 10,
+      "entity_gone": 2,
+      "meal": 13,
+      "target_switch": 46
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 3,
+      "abandoned_before_contact": 43,
+      "body_gate": 10,
+      "entity_gone": 2,
+      "meal": 13
+     },
+     "trip_progress_median": 0.6386000000000003,
+     "trip_reversals_total": 0,
+     "trips": 71,
+     "trips_reached_contact": 10
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.02702702702702703,
+     "decisions": 500,
+     "eat_opportunities": 37,
+     "eat_prob_max": 0.9648,
+     "eat_prob_max_without_positive_memory": 0.0077,
+     "eat_prob_mean_in_opportunity": 2.4324324324324327e-05,
+     "eat_prob_median": 0.0001,
+     "eat_prob_median_with_positive_memory": 0.9648,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.051187,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 249,
+     "expense_total": 1.5965,
+     "fatigue_rest_ticks": 75,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": 412,
+     "first_positive_memory_tick": 497,
+     "food_in_world": 497,
+     "food_perceived": 497,
+     "food_selected": 81,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 22,
+      "entity_gone": 1,
+      "run_end": 1,
+      "target_switch": 37
+     },
+     "foraging_episode_reversals_total": 3,
+     "foraging_episodes": 61,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.3098000000000001,
+     "gate_decisions": 324,
+     "hunger_final": 0.69025,
+     "in_mask_reach": 75,
+     "in_physical_reach": 91,
+     "mask_gap": 16,
+     "mask_gap_decisions": 16,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 1,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 1,
+     "mem_no_pos_decisions": 498,
+     "mem_pos_decisions": 1,
+     "missed_buckets": {
+      "body_gate": 38,
+      "mask_gap": 10,
+      "not_selected_food": 22,
+      "selected_food_other_verb": 20
+     },
+     "net_balance": -1.2465,
+     "nutrition_total": 0.35,
+     "opportunities_at_contact": 2,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.0943776022165611,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 24,
+      "entity_gone": 1,
+      "run_end": 1,
+      "target_switch": 40
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 40,
+      "body_gate": 24,
+      "entity_gone": 1,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.3098000000000001,
+     "trip_reversals_total": 0,
+     "trips": 66,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 91,
+      "energy_end": 0.9265,
+      "energy_start": 0.9625,
+      "gate": "fatigue_rest",
+      "start_tick": 67,
+      "ticks": 25
+     },
+     {
+      "end_tick": 154,
+      "energy_end": 0.80375,
+      "energy_start": 0.84575,
+      "gate": "fatigue_rest",
+      "start_tick": 130,
+      "ticks": 25
+     },
+     {
+      "end_tick": 214,
+      "energy_end": 0.77675,
+      "energy_start": 0.81875,
+      "gate": "fatigue_rest",
+      "start_tick": 190,
+      "ticks": 25
+     },
+     {
+      "end_tick": 272,
+      "energy_end": 0.8455,
+      "energy_start": 0.8875,
+      "gate": "fatigue_rest",
+      "start_tick": 248,
+      "ticks": 25
+     },
+     {
+      "end_tick": 329,
+      "energy_end": 0.87675,
+      "energy_start": 0.91875,
+      "gate": "fatigue_rest",
+      "start_tick": 305,
+      "ticks": 25
+     },
+     {
+      "end_tick": 386,
+      "energy_end": 0.8705,
+      "energy_start": 0.9125,
+      "gate": "fatigue_rest",
+      "start_tick": 362,
+      "ticks": 25
+     },
+     {
+      "end_tick": 470,
+      "energy_end": 0.8685,
+      "energy_start": 0.9105,
+      "gate": "fatigue_rest",
+      "start_tick": 446,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.77575,
+      "energy_start": 0.8125,
+      "gate": "fatigue_rest",
+      "start_tick": 503,
+      "ticks": 22
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 131,
+      "energy_end": 0.861812,
+      "energy_start": 0.905312,
+      "gate": "fatigue_rest",
+      "start_tick": 107,
+      "ticks": 25
+     },
+     {
+      "end_tick": 217,
+      "energy_end": 0.912,
+      "energy_start": 0.9495,
+      "gate": "fatigue_rest",
+      "start_tick": 193,
+      "ticks": 25
+     },
+     {
+      "end_tick": 287,
+      "energy_end": 0.899375,
+      "energy_start": 0.936875,
+      "gate": "fatigue_rest",
+      "start_tick": 263,
+      "ticks": 25
+     },
+     {
+      "end_tick": 376,
+      "energy_end": 0.924625,
+      "energy_start": 0.962125,
+      "gate": "fatigue_rest",
+      "start_tick": 352,
+      "ticks": 25
+     },
+     {
+      "end_tick": 472,
+      "energy_end": 0.867812,
+      "energy_start": 0.905312,
+      "gate": "fatigue_rest",
+      "start_tick": 448,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 80,
+      "energy_end": 0.314219,
+      "energy_start": 0.356969,
+      "gate": "fatigue_rest",
+      "start_tick": 56,
+      "ticks": 25
+     },
+     {
+      "end_tick": 143,
+      "energy_end": 0.03575,
+      "energy_start": 0.0785,
+      "gate": "fatigue_rest",
+      "start_tick": 119,
+      "ticks": 25
+     },
+     {
+      "end_tick": 355,
+      "energy_end": 0.249844,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 150,
+      "ticks": 206
+     },
+     {
+      "end_tick": 410,
+      "energy_end": 0.019875,
+      "energy_start": 0.062625,
+      "gate": "fatigue_rest",
+      "start_tick": 386,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.051187,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 482,
+      "ticks": 43
+     }
+    ]
+   },
+   "seed": 88
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.125,
+     "decisions": 500,
+     "eat_opportunities": 96,
+     "eat_prob_max": 0.9646,
+     "eat_prob_max_without_positive_memory": 0.1613,
+     "eat_prob_mean_in_opportunity": 0.15006979166666667,
+     "eat_prob_median": 0.0012,
+     "eat_prob_median_with_positive_memory": 0.0296,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.85625,
+     "energy_min": 0.425,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.20075,
+     "fatigue_rest_ticks": 125,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 139,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 496,
+     "food_perceived": 496,
+     "food_selected": 172,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 14,
+      "entity_gone": 2,
+      "meal": 4,
+      "run_end": 1,
+      "target_switch": 60
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 81,
+     "foraging_episodes_reaching_eat_range": 9,
+     "foraging_progress_median": 0.31979999999999986,
+     "gate_decisions": 125,
+     "hunger_final": 0.076875,
+     "in_mask_reach": 96,
+     "in_physical_reach": 170,
+     "mask_gap": 74,
+     "mask_gap_decisions": 44,
+     "mask_gap_preferred_eat": 1,
+     "mask_gap_would_prefer_eat": 1,
+     "meals": 12,
+     "meals_after_positive_memory": 11,
+     "meals_in_opportunity": 12,
+     "mem_no_pos_decisions": 236,
+     "mem_pos_decisions": 263,
+     "missed_buckets": {
+      "body_gate": 30,
+      "mask_gap": 28,
+      "not_selected_food": 65,
+      "selected_food_other_verb": 35
+     },
+     "net_balance": 2.54925,
+     "nutrition_total": 4.75,
+     "opportunities_at_contact": 26,
+     "opportunities_with_positive_memory": 78,
+     "path_efficiency": 0.04523342192713329,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 14,
+      "entity_gone": 2,
+      "meal": 4,
+      "run_end": 1,
+      "target_switch": 60
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 1,
+      "abandoned_before_contact": 59,
+      "body_gate": 14,
+      "entity_gone": 2,
+      "meal": 4,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31979999999999986,
+     "trip_reversals_total": 0,
+     "trips": 81,
+     "trips_reached_contact": 3
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.23595505617977527,
+     "decisions": 500,
+     "eat_opportunities": 89,
+     "eat_prob_max": 0.9958,
+     "eat_prob_max_without_positive_memory": 0.0459,
+     "eat_prob_mean_in_opportunity": 0.2001067415730337,
+     "eat_prob_median": 0.0028,
+     "eat_prob_median_with_positive_memory": 0.0034,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.743,
+     "energy_min": 0.64725,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.2255,
+     "fatigue_rest_ticks": 150,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 40,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 496,
+     "food_perceived": 496,
+     "food_selected": 192,
+     "foraging_episode_length_median": 2.0,
+     "foraging_episode_reasons": {
+      "body_gate": 8,
+      "entity_gone": 4,
+      "meal": 9,
+      "run_end": 1,
+      "target_switch": 54
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 76,
+     "foraging_episodes_reaching_eat_range": 29,
+     "foraging_progress_median": 0.31999999999999995,
+     "gate_decisions": 150,
+     "hunger_final": 0.126,
+     "in_mask_reach": 120,
+     "in_physical_reach": 158,
+     "mask_gap": 38,
+     "mask_gap_decisions": 38,
+     "mask_gap_preferred_eat": 6,
+     "mask_gap_would_prefer_eat": 6,
+     "meals": 21,
+     "meals_after_positive_memory": 20,
+     "meals_in_opportunity": 21,
+     "mem_no_pos_decisions": 49,
+     "mem_pos_decisions": 450,
+     "missed_buckets": {
+      "body_gate": 31,
+      "mask_gap": 10,
+      "not_selected_food": 31,
+      "selected_food_other_verb": 65
+     },
+     "net_balance": 6.4245,
+     "nutrition_total": 8.65,
+     "opportunities_at_contact": 16,
+     "opportunities_with_positive_memory": 82,
+     "path_efficiency": 0.014107876625332598,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 8,
+      "entity_gone": 4,
+      "meal": 9,
+      "run_end": 1,
+      "target_switch": 54
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 2,
+      "abandoned_before_contact": 52,
+      "body_gate": 8,
+      "entity_gone": 4,
+      "meal": 9,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31999999999999995,
+     "trip_reversals_total": 0,
+     "trips": 76,
+     "trips_reached_contact": 5
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 44,
+     "eat_prob_max": 0.0009,
+     "eat_prob_max_without_positive_memory": 0.0009,
+     "eat_prob_mean_in_opportunity": 2.7272727272727276e-05,
+     "eat_prob_median": 0.0,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.134063,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 317,
+     "expense_total": 1.36625,
+     "fatigue_rest_ticks": 73,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 496,
+     "food_perceived": 496,
+     "food_selected": 76,
+     "foraging_episode_length_median": 1.0,
+     "foraging_episode_reasons": {
+      "body_gate": 10,
+      "entity_gone": 1,
+      "run_end": 1,
+      "target_switch": 28
+     },
+     "foraging_episode_reversals_total": 17,
+     "foraging_episodes": 40,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.3192000000000004,
+     "gate_decisions": 390,
+     "hunger_final": 1.0,
+     "in_mask_reach": 66,
+     "in_physical_reach": 210,
+     "mask_gap": 144,
+     "mask_gap_decisions": 5,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 161,
+      "mask_gap": 3,
+      "not_selected_food": 9,
+      "selected_food_other_verb": 37
+     },
+     "net_balance": -1.36625,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 15,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.1500439188665024,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 14,
+      "entity_gone": 1,
+      "run_end": 1,
+      "target_switch": 36
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 36,
+      "body_gate": 14,
+      "entity_gone": 1,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.3193999999999999,
+     "trip_reversals_total": 0,
+     "trips": 52,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 97,
+      "energy_end": 0.7,
+      "energy_start": 0.742,
+      "gate": "fatigue_rest",
+      "start_tick": 73,
+      "ticks": 25
+     },
+     {
+      "end_tick": 303,
+      "energy_end": 0.8245,
+      "energy_start": 0.8665,
+      "gate": "fatigue_rest",
+      "start_tick": 279,
+      "ticks": 25
+     },
+     {
+      "end_tick": 404,
+      "energy_end": 0.82975,
+      "energy_start": 0.87175,
+      "gate": "fatigue_rest",
+      "start_tick": 380,
+      "ticks": 25
+     },
+     {
+      "end_tick": 463,
+      "energy_end": 0.858,
+      "energy_start": 0.9,
+      "gate": "fatigue_rest",
+      "start_tick": 439,
+      "ticks": 25
+     },
+     {
+      "end_tick": 521,
+      "energy_end": 0.8705,
+      "energy_start": 0.9125,
+      "gate": "fatigue_rest",
+      "start_tick": 497,
+      "ticks": 25
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 104,
+      "energy_end": 0.836312,
+      "energy_start": 0.879812,
+      "gate": "fatigue_rest",
+      "start_tick": 80,
+      "ticks": 25
+     },
+     {
+      "end_tick": 160,
+      "energy_end": 0.786062,
+      "energy_start": 0.829562,
+      "gate": "fatigue_rest",
+      "start_tick": 136,
+      "ticks": 25
+     },
+     {
+      "end_tick": 222,
+      "energy_end": 0.876187,
+      "energy_start": 0.919687,
+      "gate": "fatigue_rest",
+      "start_tick": 198,
+      "ticks": 25
+     },
+     {
+      "end_tick": 357,
+      "energy_end": 0.842562,
+      "energy_start": 0.880062,
+      "gate": "fatigue_rest",
+      "start_tick": 333,
+      "ticks": 25
+     },
+     {
+      "end_tick": 455,
+      "energy_end": 0.725875,
+      "energy_start": 0.769375,
+      "gate": "fatigue_rest",
+      "start_tick": 431,
+      "ticks": 25
+     },
+     {
+      "end_tick": 515,
+      "energy_end": 0.765312,
+      "energy_start": 0.808812,
+      "gate": "fatigue_rest",
+      "start_tick": 491,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 88,
+      "energy_end": 0.274719,
+      "energy_start": 0.311469,
+      "gate": "fatigue_rest",
+      "start_tick": 64,
+      "ticks": 25
+     },
+     {
+      "end_tick": 149,
+      "energy_end": 6.3e-05,
+      "energy_start": 0.03925,
+      "gate": "fatigue_rest",
+      "start_tick": 127,
+      "ticks": 23
+     },
+     {
+      "end_tick": 355,
+      "energy_end": 0.249844,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 150,
+      "ticks": 206
+     },
+     {
+      "end_tick": 410,
+      "energy_end": 0.018625,
+      "energy_start": 0.061375,
+      "gate": "fatigue_rest",
+      "start_tick": 386,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.134063,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 414,
+      "ticks": 111
+     }
+    ]
+   },
+   "seed": 89
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.22972972972972974,
+     "decisions": 500,
+     "eat_opportunities": 74,
+     "eat_prob_max": 0.9831,
+     "eat_prob_max_without_positive_memory": 0.0,
+     "eat_prob_mean_in_opportunity": 0.20643513513513512,
+     "eat_prob_median": 0.0047,
+     "eat_prob_median_with_positive_memory": 0.0053,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.695,
+     "energy_min": 0.695,
+     "exhaustion_ticks": 0,
+     "expense_total": 2.122,
+     "fatigue_rest_ticks": 175,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_4",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 47,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 200,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 19,
+      "entity_gone": 3,
+      "run_end": 1,
+      "target_switch": 90
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 113,
+     "foraging_episodes_reaching_eat_range": 10,
+     "foraging_progress_median": 0.31999999999999984,
+     "gate_decisions": 175,
+     "hunger_final": 0.129375,
+     "in_mask_reach": 118,
+     "in_physical_reach": 136,
+     "mask_gap": 18,
+     "mask_gap_decisions": 18,
+     "mask_gap_preferred_eat": 6,
+     "mask_gap_would_prefer_eat": 6,
+     "meals": 17,
+     "meals_after_positive_memory": 17,
+     "meals_in_opportunity": 17,
+     "mem_no_pos_decisions": 14,
+     "mem_pos_decisions": 485,
+     "missed_buckets": {
+      "body_gate": 44,
+      "eat_proposed_rejected": 1,
+      "mask_gap": 11,
+      "not_selected_food": 17,
+      "selected_food_other_verb": 46
+     },
+     "net_balance": 4.728,
+     "nutrition_total": 6.85,
+     "opportunities_at_contact": 23,
+     "opportunities_with_positive_memory": 67,
+     "path_efficiency": 0.0380839178784814,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 19,
+      "entity_gone": 3,
+      "run_end": 1,
+      "target_switch": 90
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 2,
+      "abandoned_before_contact": 88,
+      "body_gate": 19,
+      "entity_gone": 3,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.31999999999999984,
+     "trip_reversals_total": 0,
+     "trips": 113,
+     "trips_reached_contact": 3
+    },
+    "mochi-2": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.11728395061728394,
+     "decisions": 500,
+     "eat_opportunities": 162,
+     "eat_prob_max": 0.9954,
+     "eat_prob_max_without_positive_memory": 0.0059,
+     "eat_prob_mean_in_opportunity": 0.12462407407407407,
+     "eat_prob_median": 0.0025,
+     "eat_prob_median_with_positive_memory": 0.0187,
+     "eat_prob_median_without_positive_memory": 0.0,
+     "energy_final": 0.872812,
+     "energy_min": 0.796875,
+     "exhaustion_ticks": 0,
+     "expense_total": 1.9075,
+     "fatigue_rest_ticks": 150,
+     "first_decision": {
+      "mem_count": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23,
+      "verb": "eat"
+     },
+     "first_eat_proposal": {
+      "exploration": true,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 1,
+      "status": "success",
+      "target": "red_berry_3",
+      "target_is_food": true,
+      "tick": 23
+     },
+     "first_meal_tick": 60,
+     "first_positive_memory_tick": 26,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 213,
+     "foraging_episode_length_median": 2.0,
+     "foraging_episode_reasons": {
+      "body_gate": 16,
+      "entity_gone": 2,
+      "meal": 7,
+      "target_switch": 59
+     },
+     "foraging_episode_reversals_total": 0,
+     "foraging_episodes": 84,
+     "foraging_episodes_reaching_eat_range": 37,
+     "foraging_progress_median": 0.32000000000000006,
+     "gate_decisions": 150,
+     "hunger_final": 0.108281,
+     "in_mask_reach": 264,
+     "in_physical_reach": 306,
+     "mask_gap": 42,
+     "mask_gap_decisions": 37,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 19,
+     "meals_after_positive_memory": 19,
+     "meals_in_opportunity": 19,
+     "mem_no_pos_decisions": 179,
+     "mem_pos_decisions": 320,
+     "missed_buckets": {
+      "body_gate": 107,
+      "eat_proposed_rejected": 2,
+      "not_selected_food": 60,
+      "selected_food_other_verb": 118
+     },
+     "net_balance": 5.9925,
+     "nutrition_total": 7.9,
+     "opportunities_at_contact": 72,
+     "opportunities_with_positive_memory": 133,
+     "path_efficiency": 0.004335845397381735,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 16,
+      "entity_gone": 2,
+      "meal": 7,
+      "target_switch": 59
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_after_contact": 3,
+      "abandoned_before_contact": 56,
+      "body_gate": 16,
+      "entity_gone": 2,
+      "meal": 7
+     },
+     "trip_progress_median": 0.32000000000000006,
+     "trip_reversals_total": 0,
+     "trips": 84,
+     "trips_reached_contact": 6
+    },
+    "mochi-3": {
+     "analysed_decisions": 499,
+     "conversion_rate": 0.0,
+     "decisions": 500,
+     "eat_opportunities": 23,
+     "eat_prob_max": 0.034,
+     "eat_prob_max_without_positive_memory": 0.034,
+     "eat_prob_mean_in_opportunity": 0.0,
+     "eat_prob_median": 0.0001,
+     "eat_prob_median_with_positive_memory": null,
+     "eat_prob_median_without_positive_memory": 0.0001,
+     "energy_final": 0.134063,
+     "energy_min": 0.0,
+     "exhaustion_ticks": 317,
+     "expense_total": 1.36725,
+     "fatigue_rest_ticks": 75,
+     "first_decision": {
+      "mem_count": 0,
+      "status": "rejected_not_movable",
+      "target": "nest",
+      "target_is_food": false,
+      "tick": 23,
+      "verb": "push"
+     },
+     "first_eat_proposal": {
+      "exploration": false,
+      "mem_eat_fail": 0,
+      "mem_eat_pos": 0,
+      "status": "rejected_not_edible",
+      "target": "mochi-1",
+      "target_is_food": false,
+      "tick": 25
+     },
+     "first_meal_tick": null,
+     "first_positive_memory_tick": null,
+     "food_in_world": 499,
+     "food_perceived": 499,
+     "food_selected": 57,
+     "foraging_episode_length_median": 1,
+     "foraging_episode_reasons": {
+      "body_gate": 21,
+      "run_end": 1,
+      "target_switch": 25
+     },
+     "foraging_episode_reversals_total": 2,
+     "foraging_episodes": 47,
+     "foraging_episodes_reaching_eat_range": 0,
+     "foraging_progress_median": 0.3192000000000004,
+     "gate_decisions": 392,
+     "hunger_final": 1.0,
+     "in_mask_reach": 36,
+     "in_physical_reach": 44,
+     "mask_gap": 8,
+     "mask_gap_decisions": 3,
+     "mask_gap_preferred_eat": 0,
+     "mask_gap_would_prefer_eat": 0,
+     "meals": 0,
+     "meals_after_positive_memory": 0,
+     "meals_in_opportunity": 0,
+     "mem_no_pos_decisions": 499,
+     "mem_pos_decisions": 0,
+     "missed_buckets": {
+      "body_gate": 18,
+      "not_selected_food": 12,
+      "selected_food_other_verb": 14
+     },
+     "net_balance": -1.36725,
+     "nutrition_total": 0.0,
+     "opportunities_at_contact": 5,
+     "opportunities_with_positive_memory": 0,
+     "path_efficiency": 0.13461247965494927,
+     "preparation_decisions": 2,
+     "trip_end_reasons": {
+      "body_gate": 21,
+      "run_end": 1,
+      "target_switch": 27
+     },
+     "trip_end_reasons_exploratory": {
+      "abandoned_before_contact": 27,
+      "body_gate": 21,
+      "run_end": 1
+     },
+     "trip_progress_median": 0.3192000000000004,
+     "trip_reversals_total": 0,
+     "trips": 49,
+     "trips_reached_contact": 0
+    }
+   },
+   "birth_tick": 23,
+   "care_profile": "cozy-v2",
+   "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+   },
+   "commands": [
+    {
+     "command": "pause",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "pair_mochlings",
+     "fields": {
+      "parent_a": "mochi-1",
+      "parent_b": "mochi-2"
+     },
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "step",
+     "fields": {},
+     "status": "ok"
+    },
+    {
+     "command": "resume",
+     "fields": {},
+     "status": "ok"
+    }
+   ],
+   "exhaustion_episodes": {
+    "mochi-1": [
+     {
+      "end_tick": 91,
+      "energy_end": 0.85025,
+      "energy_start": 0.88625,
+      "gate": "fatigue_rest",
+      "start_tick": 67,
+      "ticks": 25
+     },
+     {
+      "end_tick": 156,
+      "energy_end": 0.90175,
+      "energy_start": 0.94375,
+      "gate": "fatigue_rest",
+      "start_tick": 132,
+      "ticks": 25
+     },
+     {
+      "end_tick": 213,
+      "energy_end": 0.908,
+      "energy_start": 0.95,
+      "gate": "fatigue_rest",
+      "start_tick": 189,
+      "ticks": 25
+     },
+     {
+      "end_tick": 274,
+      "energy_end": 0.92025,
+      "energy_start": 0.95625,
+      "gate": "fatigue_rest",
+      "start_tick": 250,
+      "ticks": 25
+     },
+     {
+      "end_tick": 334,
+      "energy_end": 0.92025,
+      "energy_start": 0.95625,
+      "gate": "fatigue_rest",
+      "start_tick": 310,
+      "ticks": 25
+     },
+     {
+      "end_tick": 397,
+      "energy_end": 0.883,
+      "energy_start": 0.925,
+      "gate": "fatigue_rest",
+      "start_tick": 373,
+      "ticks": 25
+     },
+     {
+      "end_tick": 503,
+      "energy_end": 0.81725,
+      "energy_start": 0.85925,
+      "gate": "fatigue_rest",
+      "start_tick": 479,
+      "ticks": 25
+     }
+    ],
+    "mochi-2": [
+     {
+      "end_tick": 132,
+      "energy_end": 0.847375,
+      "energy_start": 0.890875,
+      "gate": "fatigue_rest",
+      "start_tick": 108,
+      "ticks": 25
+     },
+     {
+      "end_tick": 188,
+      "energy_end": 0.811312,
+      "energy_start": 0.854812,
+      "gate": "fatigue_rest",
+      "start_tick": 164,
+      "ticks": 25
+     },
+     {
+      "end_tick": 255,
+      "energy_end": 0.880437,
+      "energy_start": 0.917937,
+      "gate": "fatigue_rest",
+      "start_tick": 231,
+      "ticks": 25
+     },
+     {
+      "end_tick": 315,
+      "energy_end": 0.848875,
+      "energy_start": 0.886375,
+      "gate": "fatigue_rest",
+      "start_tick": 291,
+      "ticks": 25
+     },
+     {
+      "end_tick": 390,
+      "energy_end": 0.803125,
+      "energy_start": 0.840625,
+      "gate": "fatigue_rest",
+      "start_tick": 366,
+      "ticks": 25
+     },
+     {
+      "end_tick": 458,
+      "energy_end": 0.83625,
+      "energy_start": 0.87375,
+      "gate": "fatigue_rest",
+      "start_tick": 434,
+      "ticks": 25
+     }
+    ],
+    "mochi-3": [
+     {
+      "end_tick": 80,
+      "energy_end": 0.314219,
+      "energy_start": 0.356969,
+      "gate": "fatigue_rest",
+      "start_tick": 56,
+      "ticks": 25
+     },
+     {
+      "end_tick": 135,
+      "energy_end": 0.08125,
+      "energy_start": 0.124,
+      "gate": "fatigue_rest",
+      "start_tick": 111,
+      "ticks": 25
+     },
+     {
+      "end_tick": 355,
+      "energy_end": 0.249844,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 150,
+      "ticks": 206
+     },
+     {
+      "end_tick": 410,
+      "energy_end": 0.019875,
+      "energy_start": 0.062625,
+      "gate": "fatigue_rest",
+      "start_tick": 386,
+      "ticks": 25
+     },
+     {
+      "end_tick": 524,
+      "energy_end": 0.134063,
+      "energy_start": 0.0,
+      "gate": "exhaustion",
+      "start_tick": 414,
+      "ticks": 111
+     }
+    ]
+   },
+   "seed": 90
+  }
+ ],
+ "protocol": "docs/HUNGRY-MOCHLING-PROTOCOL-20261027.md",
+ "seeds": [
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90
+ ]
+}
