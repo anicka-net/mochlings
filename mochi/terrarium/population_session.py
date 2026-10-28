@@ -33,6 +33,9 @@ learning plane. Shared placement, pointing and grabbing stay world-level.
 from __future__ import annotations
 
 import copy
+import json
+import time
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -109,6 +112,8 @@ class PopulationSession:
         day_length: float = DAY_LENGTH_SECONDS,
         ancestor_name: str = DEFAULT_ANCESTOR_NAME,
         family_demo: bool = False,
+        log_session: bool = False,
+        log_dir: str | Path = "logs/sessions",
     ) -> None:
         if runtime is None:
             resolved = (
@@ -125,6 +130,38 @@ class PopulationSession:
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
+        # Optional session telemetry mirror for the population runtime. It
+        # writes one JSONL line per cognition boundary and never touches
+        # world, body or controller state, so a logged run and an unlogged run
+        # are decision-identical (asserted in the test suite).
+        self.log_session = log_session
+        self.log_file: Optional[Path] = None
+        self._logged_tick: Optional[int] = None
+        self._logged_epoch: Optional[int] = None
+        if log_session:
+            log_path = Path(log_dir)
+            log_path.mkdir(parents=True, exist_ok=True)
+            # Two sessions with the same seed started in the same second must not
+            # append to the same file. The name therefore carries a UUID4 nonce (from
+            # os.urandom, so no simulation or Torch stream is touched) and the file is
+            # created exclusively; if the name still collides, a suffix is added until
+            # an exclusive create succeeds.
+            nonce = uuid.uuid4().hex[:12]
+            self.session_id = (f"terrarium_{int(time.time())}_{nonce}_"
+                               f"seed_{runtime.habitat.seed}")
+            base = log_path / f"{self.session_id}.jsonl"
+            attempt = 0
+            while True:
+                candidate = base if attempt == 0 else base.with_name(
+                    f"{base.stem}-{attempt}{base.suffix}")
+                try:
+                    with candidate.open("x", encoding="utf-8"):
+                        pass
+                except FileExistsError:
+                    attempt += 1
+                    continue
+                self.log_file = candidate
+                break
         self.habitat_profile = runtime.habitat.profile
         self.seed = runtime.habitat.seed
         # Kept so a 1.5 load can construct fresh actor owners (same trained
@@ -138,6 +175,7 @@ class PopulationSession:
         self.last_applied_player_seq: int = 0
         self._last_say_ack: Optional[Dict[str, Any]] = None
         self.timeline_epoch: int = 1
+        self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync: bool = False
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
@@ -182,7 +220,69 @@ class PopulationSession:
     def _advance(self, simulated_dt: float) -> WorldState:
         consumed = self.runtime.advance_physics(simulated_dt)
         self.simulation_time += consumed
+        if self.log_file is not None:
+            self._log_step()
         return self.get_world_state()
+
+    def _log_step(self) -> None:
+        """Append one read-only telemetry line per actor for this boundary.
+
+        `_advance` is called on every physics frame, but cognition boundaries are
+        much rarer: the live server advances 0.05 s at a time while a decision
+        needs 0.4 s, so `last_step_audits` is still `None` on the early frames and
+        holds the previous boundary's audits on the frames in between. Logging
+        unconditionally would crash on the first frame and would duplicate stale
+        rows. Emit exactly once, for the boundary whose tick has advanced.
+        """
+        audits = self.runtime.last_step_audits
+        if not audits:
+            return
+        first = next(iter(audits.values()))
+        tick = first.get("tick")
+        epoch = first.get("timeline_epoch", self.timeline_epoch)
+        # Tick numbers restart after `reset_world` and after `load_world`, so a tick
+        # alone is not an identity: deduplicating on it would silently suppress the
+        # first decisions of the new timeline. The key is (timeline epoch, tick).
+        if (epoch is not None and epoch == self._logged_epoch
+                and tick is not None and tick == self._logged_tick):
+            return
+        self._logged_tick = tick
+        self._logged_epoch = epoch
+        rows = []
+        for actor_id, audit in audits.items():
+            executed = audit.get("executed_action") or {}
+            outcome = audit.get("outcome") or {}
+            body = audit.get("body_state") or {}
+            after = (outcome.get("body_state_after") or {})
+            gates = audit.get("body_gates") or {}
+            proposal = audit.get("proposed_action") or {}
+            rows.append({
+                "actor": actor_id,
+                "tick": audit.get("tick"),
+                "proposed_verb": proposal.get("verb"),
+                "proposed_target": proposal.get("target_id"),
+                "executed_verb": executed.get("verb"),
+                "executed_target": executed.get("target_id"),
+                "status": executed.get("status"),
+                "source": executed.get("source"),
+                "nutrition_gained": outcome.get("nutrition_gained"),
+                "reward": outcome.get("reward"),
+                "energy_before": body.get("energy"),
+                "energy_after": after.get("energy"),
+                "hunger_before": body.get("hunger"),
+                "fatigue_before": body.get("fatigue"),
+                "exhausted": bool((gates.get("exhaustion") or {}).get("active")),
+                "resting": bool((gates.get("fatigue_rest") or {}).get("active")),
+            })
+        line = json.dumps({
+            "sim_time": round(float(self.simulation_time), 6),
+            "timeline_epoch": self.timeline_epoch,
+            "world_tick": self.habitat.tick,
+            "player_seq": self.last_applied_player_seq,
+            "actors": rows,
+        }, sort_keys=True)
+        with self.log_file.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
 
     # --- Frontend state -----------------------------------------------------
 
@@ -311,6 +411,7 @@ class PopulationSession:
         self.last_applied_player_seq = 0
         self._last_say_ack = None
         self.timeline_epoch += 1
+        self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync = True
 
     def _reset_secondary_state(self, actor: CreatureActor, index: int) -> None:
@@ -383,6 +484,7 @@ class PopulationSession:
         # Structural world replacement: advance the timeline epoch and flag
         # the presentation sync like the single-creature session.
         self.timeline_epoch += 1
+        self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync = True
 
     # --- Command dispatch ------------------------------------------------------
@@ -447,7 +549,13 @@ class PopulationSession:
             self.runtime.actors, self.runtime.archive = staged.actors, staged.archive
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
             self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            # Archiving or restoring an actor is a timeline event like reset and load:
+            # the population changes, so the audit epoch must advance in step with the
+            # session's own epoch. Without this line the runtime kept publishing the old
+            # epoch while the IPC state and the JSONL envelope carried the new one, so a
+            # dedupe key built from (epoch, tick) disagreed with itself.
             self.timeline_epoch += 1
+            self.runtime.timeline_epoch = self.timeline_epoch
             self._pending_presentation_sync = True
             return {'type': 'player_ack', 'status': 'ok', 'command': cmd.command,
                     'mochling_id': cmd.mochling_id, 'saved_path': path,
