@@ -58,14 +58,19 @@ meals; seed 88: 6; seed 83: 7; seeds 85 and 90: 1 each. *(measured)*
 (277–577 rows of 1,100–1,460 in the eating seeds). *(measured)*
 
 **3. Does elevated `eat` probability persist, collapse, or depend on retrieval?** It **depends on
-retrieval**, and it is cue-keyed. In the eating seeds, `eat` is the top unmasked verb at
-**86.5 %** of food-contact decisions when a positive eat engram was retrieved, and **38.2 %** when
-none was (pilot data, §4 of `docs/FIRST-MEAL-FEASIBILITY-20261027.md`); in the non-eating seeds it
-is essentially never top (0 of 154 contact rows in the original window). Because retrieval is
-keyed on the target's shape and colour, an eat success on a `green_herb` is not returned for a
-`red_berry` cue — so the elevated probability is *not* a global switch the animal carries around.
-*(measured for the retrieval dependence; the cue-keyed part is measured but its generalisation
-limits are exploratory)*
+retrieval**. `eat` is the top unmasked verb at **86.5 %** of food-contact decisions when a positive
+eat engram was retrieved, and **38.2 %** when none was — but those two figures are **pilot arm-A
+data** (`docs/FIRST-MEAL-FEASIBILITY-20261027.md` §3.3), i.e. the herded condition, not the
+naturalistic continuation; the continuation's own eating seeds show elevated `eat` too but this
+document does not compute the same split for them. In the non-eating seeds `eat` is essentially
+never top (0 of 154 contact rows in the original window). Two mechanisms must be kept apart:
+*retrieval gating* (whether a positive eat engram is returned at all — the runtime keys retrieval
+on the target's shape and colour) and *effect magnitude* (how much an already-retrieved engram
+moves `eat` — Part 4's read-only `cue_swap` arm moves the median by only 0.008 once an engram is
+retrieved). The first is measured by the 86.5/38.2 split; the second is measured by the
+counterfactual study. Neither is a global switch the animal carries around, and neither
+establishes that an eat success on one cue generalises to another. *(measured for the retrieval
+dependence; generalisation limits exploratory)*
 
 **4. Are repeated meals enough to offset energy expenditure?** **No, in 9 of 10 seeds.** Only
 seed 86 ends with more energy than it started (0.547 → 0.832, 17 meals). Seed 83 ate 8 times and

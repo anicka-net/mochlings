@@ -15050,13 +15050,16 @@
   "by_cohort": {
    "failure_only": {
     "cue_swap": {
+     "max_abs_change_vs_own": 0.0,
      "max_eat": 0.009032,
      "median_abs_change_vs_own": 0.0,
      "median_eat": 3.3e-05,
      "min_eat": 0.0,
      "share_above_0.5": 0.0
     },
+    "cue_swap_note": "structurally inert in this cohort: build_arms swaps only positive eat engrams, so this arm is byte-identical to own by construction",
     "non_eat_twin": {
+     "max_abs_change_vs_own": 0.107264,
      "max_eat": 0.109881,
      "median_abs_change_vs_own": 0.000139,
      "median_eat": 0.0002,
@@ -15064,6 +15067,7 @@
      "share_above_0.5": 0.0
     },
     "none": {
+     "max_abs_change_vs_own": 0.995515,
      "max_eat": 0.995548,
      "median_abs_change_vs_own": 0.000365,
      "median_eat": 0.000319,
@@ -15071,6 +15075,7 @@
      "share_above_0.5": 0.05
     },
     "order_reverse": {
+     "max_abs_change_vs_own": 0.002084,
      "max_eat": 0.009032,
      "median_abs_change_vs_own": 3e-06,
      "median_eat": 3.2e-05,
@@ -15078,6 +15083,7 @@
      "share_above_0.5": 0.0
     },
     "own": {
+     "max_abs_change_vs_own": 0.0,
      "max_eat": 0.009032,
      "median_abs_change_vs_own": 0.0,
      "median_eat": 3.3e-05,
@@ -15086,6 +15092,7 @@
     },
     "replay_error_max": 5e-05,
     "reward_flip": {
+     "max_abs_change_vs_own": 0.998598,
      "max_eat": 0.998693,
      "median_abs_change_vs_own": 0.056894,
      "median_eat": 0.056929,
@@ -15093,6 +15100,7 @@
      "share_above_0.5": 0.2625
     },
     "reward_only_flip": {
+     "max_abs_change_vs_own": 0.996828,
      "max_eat": 0.999006,
      "median_abs_change_vs_own": 0.03487,
      "median_eat": 0.034886,
@@ -15101,6 +15109,7 @@
     },
     "rows": 80,
     "status_flip": {
+     "max_abs_change_vs_own": 0.0,
      "max_eat": 0.009032,
      "median_abs_change_vs_own": 0.0,
      "median_eat": 3.3e-05,
@@ -15110,6 +15119,7 @@
    },
    "positive": {
     "cue_swap": {
+     "max_abs_change_vs_own": 0.151273,
      "max_eat": 0.997311,
      "median_abs_change_vs_own": 0.008456,
      "median_eat": 0.025947,
@@ -15117,6 +15127,7 @@
      "share_above_0.5": 0.2
     },
     "non_eat_twin": {
+     "max_abs_change_vs_own": 0.990443,
      "max_eat": 0.023461,
      "median_abs_change_vs_own": 0.03411,
      "median_eat": 0.000507,
@@ -15124,6 +15135,7 @@
      "share_above_0.5": 0.0
     },
     "none": {
+     "max_abs_change_vs_own": 0.989801,
      "max_eat": 0.609626,
      "median_abs_change_vs_own": 0.044661,
      "median_eat": 2.1e-05,
@@ -15131,6 +15143,7 @@
      "share_above_0.5": 0.0125
     },
     "order_reverse": {
+     "max_abs_change_vs_own": 0.224846,
      "max_eat": 0.995597,
      "median_abs_change_vs_own": 0.001905,
      "median_eat": 0.025309,
@@ -15138,6 +15151,7 @@
      "share_above_0.5": 0.2125
     },
     "own": {
+     "max_abs_change_vs_own": 0.0,
      "max_eat": 0.995726,
      "median_abs_change_vs_own": 0.0,
      "median_eat": 0.042317,
@@ -15146,6 +15160,7 @@
     },
     "replay_error_max": 5e-05,
     "reward_flip": {
+     "max_abs_change_vs_own": 0.99375,
      "max_eat": 0.774088,
      "median_abs_change_vs_own": 0.074141,
      "median_eat": 0.001288,
@@ -15153,6 +15168,7 @@
      "share_above_0.5": 0.0625
     },
     "reward_only_flip": {
+     "max_abs_change_vs_own": 0.991567,
      "max_eat": 0.936133,
      "median_abs_change_vs_own": 0.111206,
      "median_eat": 0.002722,
@@ -15161,6 +15177,7 @@
     },
     "rows": 80,
     "status_flip": {
+     "max_abs_change_vs_own": 0.0,
      "max_eat": 0.995726,
      "median_abs_change_vs_own": 0.0,
      "median_eat": 0.042317,

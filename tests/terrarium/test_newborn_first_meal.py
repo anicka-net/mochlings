@@ -239,3 +239,107 @@ def test_starter_analysis_marks_a_founder_contest_and_counts_from_that_tick():
     assert summary["starter_consumed"]["t"] == 25
     # The child's own meal is outside the authored berry, after the contest tick.
     assert summary["unassisted_meals"] == 1
+
+
+def test_starter_analysis_emits_the_opportunity_denominator_it_quotes():
+    """The published opportunity-adjusted rates must be reproducible from the harness.
+
+    E1's verdict override rests on supply-adjusted rates, so the harness has to
+    emit the denominator itself rather than an ad-hoc script; this pins that the
+    denominator counts only ungated food-contact rows and that the rate is derived
+    from the meals actually counted.
+    """
+    analyze = _load_starter()
+    rows = [
+        _row(t=30, contact_is_food=True, pt_edible=True),        # opportunity + meal
+        _row(t=31, contact_is_food=True, ev="look", st="success",
+             nutrition=0.0, pv="look"),                         # opportunity, no meal
+        _row(t=32, contact_is_food=True, gate="exhaustion"),    # gated: not an opportunity
+        _row(t=33, contact_is_food=False, x=10.0, y=12.5),      # meal away from the nest
+    ]
+    payload = {"child_ids": ["mochi-3"], "starter_food": True, "birth_tick": 23,
+               "streams": {"mochi-3": rows, "mochi-2": []},
+               "nest_pos": {"x": 3.5, "y": 12.2}}
+    summary = analyze.summarize_seed(82, payload)
+    assert summary["contact_opportunities"] == 2
+    assert summary["eat_proposals_at_contact"] == 1
+    # The numerator is every genuine meal, the denominator every ungated contact
+    # row: this is a supply-adjusted conversion, not a probability, so it can
+    # exceed 1 when meals happen outside the contact band (0.25 m) but inside the
+    # validator's eat reach (1.4 m). Three meals / two opportunities = 1.5.
+    assert summary["meals_per_opportunity"] == pytest.approx(1.5)
+    # Of the three meals, the far one is 6.5 m from the nest, so it is excluded.
+    assert summary["meals_within_2m_of_nest"] == 2
+    assert summary["median_distance_from_nest"] == pytest.approx(0.0)
+
+
+def test_starter_analysis_separates_both_contest_definitions():
+    """The predeclared contest is 'before the child's first decision', not 'ever'.
+
+    The E1 report quoted the broader definition (8/10) while the protocol had
+    declared the narrower one, which measures 0/10; both are now emitted so the
+    difference cannot disappear into a single number.
+    """
+    analyze = _load_starter()
+    child_rows = [_row(t=26, et="green_herb", nutrition=0.35)]
+    founder_rows = [{"t": 25, "a": "mochi-2", "ev": "eat", "st": "success",
+                     "et": "starter_berry_1", "nutrition": 0.40, "src": "controller"}]
+    payload = {"child_ids": ["mochi-3"], "starter_food": True, "birth_tick": 23,
+               "streams": {"mochi-3": child_rows, "mochi-2": founder_rows}}
+    # The child's first decision is tick 23 (preparation), before the founder's t25.
+    payload["preparation_streams"] = {"mochi-3": [_row(t=23, ev="push", st="rejected_not_movable",
+                                                       nutrition=0.0)]}
+    summary = analyze.summarize_seed(81, payload)
+    assert summary["starter_contested_before_child_first_decision"] is False
+    assert summary["starter_contested_by_founder"] is True
+
+
+def _load_ecology():
+    path = (REPO_ROOT / "artifacts" / "spatial-history-20261028" / "harness"
+            / "analyze_ecology.py")
+    if not path.exists():
+        pytest.skip("analyze_ecology.py not present")
+    spec = importlib.util.spec_from_file_location("nbf_analyze_ecology", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_ecology_classes_are_mutually_exclusive_and_sum_to_the_meal_total():
+    """Four classes, no double counting: an earlier version counted the initial-food
+    class twice and produced a negative 'other' residual."""
+    ecology = _load_ecology()
+    events = []
+    tick = 1
+    # 3 meals at a cell with initial food and regrowth, 2 at regrowth only,
+    # 1 at initial food only, 1 with neither.
+    for cell, count in (((3, 12), 3), ((5, 12), 2), ((10, 12), 1), ((20, 3), 1)):
+        for _ in range(count):
+            events.append({"kind": "resource_use", "tick": tick, "cell": list(cell),
+                           "position": {"x": float(cell[0]), "y": float(cell[1])},
+                           "actor_id": "mochi-1", "nutrition": 0.4})
+            tick += 1
+    for cell in ((3, 12), (5, 12)):
+        events.append({"kind": "resource_availability", "tick": tick, "cell": list(cell),
+                       "position": {"x": float(cell[0]), "y": float(cell[1])},
+                       "actor_id": None, "subject_id": f"berry_{cell[0]}"})
+        tick += 1
+    payload = {
+        "seed": 81, "decisions": 600,
+        "child_ids": ["mochi-3"], "founder_ids": ["mochi-1", "mochi-2"],
+        "birth_tick": 23,
+        "initial": {"food": {"red_berry_4": {"x": 3.0, "y": 12.2, "nutrition": 0.45},
+                             "green_herb": {"x": 10.0, "y": 12.5, "nutrition": 0.35}},
+                    "nest": {"x": 3.5, "y": 12.2}},
+        "snapshot": {"window": {"first_tick": 1, "last_tick": tick},
+                     "categories": {"resource_use": {"nutrition_consumed": 2.8}}},
+        "history": {"events": events},
+        "streams": {"mochi-3": [], "mochi-1": [], "mochi-2": []},
+    }
+    summary = ecology.summarize_seed(payload)
+    explained = summary["explained"]
+    assert sum(explained.values()) == summary["meals_total"] == 7
+    assert explained["in_both_cells"] == 3
+    assert explained["in_regrowth_only_cells"] == 2
+    assert explained["in_initial_food_only_cells"] == 1
+    assert explained["in_other_cells"] == 1

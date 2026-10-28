@@ -28,10 +28,10 @@ position (3.5, 12.2 — the nest) at birth, tick 23.
 | --- | --- | --- |
 | `eat` in the child's first decision (tick 23) | raw **0.0** in **10/10** seeds | the berry is not even in the perceived slot list yet; the nest occupies the 0.0 m slot |
 | the child's first decision | `push -> nest`, rejected (`not_movable`) in **10/10** | same prior as the natural-history run |
-| child's second decision (tick 24) | raw `eat` **0.0**, `approach` ≈ 1.0, exploration firing in **10/10** | the berry *is* perceived here, at 0.0 m, but in a **non-nearest slot** (the nest is nearest) |
+| child's second decision (tick 24) | raw `eat` **0.0**, `approach` ≈ 1.0 in **10/10**; exploration fired in **5/10** | the berry *is* perceived here, at 0.0 m, but in a **non-nearest slot** (the nest is nearest) |
 | child pushes the starter within its first 5 decisions | **7/10** seeds (81, 83, 85, 86, 87, 89, 90) | push displaces the berry ~1.2 m, landing beside `mochi-2` at 1.28 m |
 | a founder eats the starter | **8/10** seeds, tick 25 (one at tick 34) | after the push, or by walking to it |
-| the child itself eats the starter | **2/10** seeds (82, 88) | tick 25, child's third decision, empty bank |
+| the child itself eats the starter | **2/10** seeds (82, 88) | tick 25, child's third decision, no positive eat engram retrieved |
 
 So the authored berry is a real, edible, reachable food entity that the newborn *can* eat — but at
 birth its `eat` probability is exactly zero, and the exploration-driven push decides whether it
@@ -123,6 +123,12 @@ birth spot holds the newborn in place, so it meets more food without searching.
   0.0 and exploration fires in 10/10 seeds.
 - The child pushes the starter in 7/10 seeds; a founder eats it in 8/10 (tick 25, once t34); the
   child itself eats it in 2/10 (tick 25).
+- **Contest wording.** The protocol predeclared "starter contested" as a founder consuming it
+  **before the child's first decision**. Measured against that definition the count is **0/10**: the
+  child's first decision is tick 23 and the founders ate at tick 25 or later. The 8/10 figure is the
+  broader "a founder consumed it at any point" definition. Both are reported; the predeclared one
+  simply never fired, which is itself part of the finding — the child acts before the founders can
+  take the berry, and loses it only because its own push hands it over.
 - E1 meals cluster at the nest (145/167 within 2 m) and the newborn's median distance from the nest
   is far lower than control; founder meals in E1 are 49–244 per seed.
 - Opportunity-adjusted conversion: 16.6 % (E1) vs 9.8 % (control).

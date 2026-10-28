@@ -93,7 +93,7 @@ would be the model's majority choice.
 
 ## 4. Reading
 
-Four things separate cleanly:
+Four candidate explanations were tested. Three separate cleanly; the fourth does not:
 
 1. **Outcome content is load-bearing, and the numeric reward is the part that matters.** Flipping
    only `reward` moves the eat probability about as much as flipping every outcome field together
@@ -101,15 +101,27 @@ Four things separate cleanly:
    turning recorded failures into successes raises `eat` from 3 × 10⁻⁵ to 0.035, and turning
    recorded successes into failures drops it from 0.042 to 0.003.
 2. **The status label does nothing.** Flipping `status` alone changes the eat probability by
-   **exactly zero** in every row of both cohorts. Whatever the model reads, it is not the string.
+   **exactly zero** in every row of both cohorts: median |Δ| **and** maximum |Δ| are both
+   `0.000000` across all 160 rows. Whatever the model reads, it is not the string.
 3. **Cue identity and order are nearly irrelevant at this level.** Replacing the cue vector with the
-   seed's other food cue moves the median by 0.008 and leaves the > 0.5 share unchanged; reversing
-   the retrieval order moves it by 0.002 (positive) and 0.000003 (failure_only). So the effect is
+   seed's other food cue moves the median by 0.008 and leaves the > 0.5 share unchanged (the
+   maximum row-level move is 0.151, so it is small, not nil); reversing the retrieval order moves
+   the median by 0.002 (positive, max 0.225) and 0.000003 (failure_only). In the
+   `failure_only` cohort `cue_swap` is structurally inert — `build_arms` swaps only positive eat
+   engrams, so those rows have none and the arm is byte-identical to `own` by construction; the
+   cue-specificity reading rests on the positive cohort alone. So the effect is
    not a cue-matching artefact, and it is not order/attention sensitivity of the kind the earlier
    insertion-order bug produced.
-4. **The verb token is necessary.** Converting the same engrams to `look` (with the look-typical
-   reward 0.05) collapses `eat` from 0.042 to 0.0005 and the > 0.5 share to 0. So the effect is
-   "an `eat` engram *with a positive reward*", not "a positive reward anywhere in memory".
+4. **A `look` engram does not carry the effect — but the verb is not isolated.** Converting the
+   same engrams to a real-pattern `look` engram (verb *and* outcome changed together, to the
+   look-typical reward 0.05) collapses `eat` from 0.042 to 0.0005 and the > 0.5 share to 0. That
+   shows the effect is not carried by memory *structure* alone. It does **not** show that the verb
+   token is necessary, because the arm changes the reward at the same time, and the
+   `reward_only_flip` arm shows reward magnitude alone moves `eat` across nearly the whole observed
+   range (positive cohort 0.0423 → 0.0027; failure_only 3 × 10⁻⁵ → 0.035). A collapse to 0.0005 is
+   therefore fully consistent with a pure reward-magnitude story. The honest claim is: **the effect
+   requires an `eat`-verb engram with a high reward; whether verb identity adds anything beyond the
+   reward value is not established by these arms.**
 
 So the evidence favours explanation **(1)** — outcome-dependent use of memory content — over a
 composition/attention artefact, with the sharpening that "content" here means the **numeric reward

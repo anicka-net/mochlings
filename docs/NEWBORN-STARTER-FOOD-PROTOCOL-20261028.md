@@ -16,7 +16,7 @@ The 1,500-decision continuation established that 5 of 10 newborns eventually
 produce one genuinely self-selected meal after a long, hungry search (first
 meals as late as decision 1,439), and the feasibility pilot established that
 **food at the feet** produces a first meal immediately, on the newborn's very
-first decision, from an empty memory. Neither answers the product question:
+first decision, with no positive eat engram retrieved. Neither answers the product question:
 
 > Does **one genuine authored meal at birth** change what the newborn does
 > afterwards — i.e. does it bootstrap self-feeding it would not otherwise find?
