@@ -81,6 +81,7 @@ class TerrariumSaveManager:
                 "is_movable": ent.affordances.is_movable,
                 "is_inspectable": ent.affordances.is_inspectable,
                 "regrows": bool(getattr(ent, "regrows", True)),
+                "authored": bool(getattr(ent, "authored", False)),
             }
 
         # 3. Serialize RNG states (Python, NumPy/Random, Torch)
@@ -744,6 +745,11 @@ class TerrariumSaveManager:
                 regrows = edata.get("regrows", True)
                 if type(regrows) is not bool:
                     raise ValueError(f"Entity {eid} regrows must be a boolean")
+                # A save written before scenario food existed carries no marker, and
+                # every entity in it belongs to the baseline population.
+                authored = edata.get("authored", False)
+                if type(authored) is not bool:
+                    raise ValueError(f"Entity {eid} authored must be a boolean")
                 ent = Entity(
                     id=str(eid),
                     name=str(edata.get("name", eid)),
@@ -754,6 +760,7 @@ class TerrariumSaveManager:
                     affordances=aff,
                     radius=rad,
                     regrows=regrows,
+                    authored=authored,
                 )
                 habitat.entities[str(eid)] = ent
 

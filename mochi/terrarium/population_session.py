@@ -33,6 +33,7 @@ learning plane. Shared placement, pointing and grabbing stay world-level.
 from __future__ import annotations
 
 import copy
+from collections import deque
 import json
 import time
 import uuid
@@ -149,6 +150,9 @@ class PopulationSession:
         # world, so the recorder must keep its window: only a reset or a load starts
         # a new one.
         self.window_epoch: int = 1
+        # Identity of each window, so a dump can name the world its data came from
+        # even after a reset has already created the next window.
+        self.window_identity: deque = deque(maxlen=8)
         self.log_session = log_session
         self.log_file: Optional[Path] = None
         self._logged_tick: Optional[int] = None
@@ -179,6 +183,10 @@ class PopulationSession:
                 break
         self.habitat_profile = runtime.habitat.profile
         self.seed = runtime.habitat.seed
+        # Identity of the world the current window belongs to (see dump_history).
+        self.window_identity.append({"epoch": self.window_epoch,
+                                     "seed": int(self.seed),
+                                     "profile": str(self.habitat_profile)})
         # Kept so a 1.5 load can construct fresh actor owners (same trained
         # checkpoint) when the save carries more actors than the live runtime.
         self.checkpoint_path = checkpoint_path
@@ -192,10 +200,6 @@ class PopulationSession:
         self.timeline_epoch: int = 1
         self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync: bool = False
-        if self.log_file is not None or self.history is not None:
-            # Observers attach to the boundary, not to a physics frame: one call per
-            # decision, whatever the speed multiplier.
-            self.runtime.on_boundary = self._observe_boundary
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
 
@@ -237,8 +241,24 @@ class PopulationSession:
         return self._advance(self.runtime.interval * self.speed_multiplier)
 
     def _advance(self, simulated_dt: float) -> WorldState:
-        consumed = self.runtime.advance_physics(simulated_dt)
-        self.simulation_time += consumed
+        # Advance in slices that end at a cognition boundary, so every decision is
+        # observed. One `advance_physics` call can cross several boundaries (the
+        # speed multiplier scales the interval) while keeping only the last audit, so
+        # a frame-level observer would lose the earlier boundaries' events and
+        # attribute their entity changes to the wrong actions. Slicing at a boundary
+        # splits the microstep sequence exactly where it already resets, so physics
+        # are unchanged.
+        remaining = simulated_dt
+        while remaining > 1e-12:
+            state = self.runtime.actors[0].cognition.time_since_last_cognition
+            until_boundary = max(0.0, self.runtime.interval - state)
+            slice_dt = until_boundary if until_boundary > 1e-12 else remaining
+            consumed = self.runtime.advance_physics(min(remaining, slice_dt))
+            if consumed <= 0.0:
+                break
+            self.simulation_time += consumed
+            remaining -= consumed
+            self._observe_boundary()
         return self.get_world_state()
 
     def _observe_boundary(self, runtime=None) -> None:
@@ -276,21 +296,33 @@ class PopulationSession:
         target.parent.mkdir(parents=True, exist_ok=True)
         # The effects of the last boundary are only visible after it (audits carry the
         # pre-action world), so seal them before writing: a dump should not omit the
-        # final meal or spawn of a session.
-        self.history.seal({entity_id: entity.to_dict()
-                           for entity_id, entity in self.habitat.entities.items()},
-                          {"care_events": getattr(self.habitat, "care_events", [])})
+        # final meal or spawn of a session. Sealing compares the recorder's snapshot
+        # with the live entities, so it is only valid while the live world IS the
+        # window's world; after a reset the two are different worlds and sealing would
+        # invent movements between them.
+        window_open = self.history.epoch == self.window_epoch
+        if window_open:
+            self.history.seal({entity_id: entity.to_dict()
+                               for entity_id, entity in self.habitat.entities.items()},
+                              {"care_events": getattr(self.habitat, "care_events", [])})
         payload = self.history.to_dict()
+        data_epoch = int(self.history.epoch if self.history.epoch is not None
+                         else self.window_epoch)
+        identity = next((entry for entry in reversed(self.window_identity)
+                         if entry["epoch"] == data_epoch),
+                        self.window_identity[-1] if self.window_identity else
+                        {"seed": int(self.seed), "profile": str(self.habitat.profile)})
         payload["world"] = {
-            "seed": int(getattr(self, "seed", 0) or 0),
-            "habitat_profile": str(getattr(self.habitat, "profile", "")),
-            # The window the data belongs to, not the session's live epoch: after a
+            # The window the data belongs to, not the session's live state: after a
             # reset the sidecar holds the previous world's events, and labelling it
-            # with the new world's epoch would misattribute the file.
-            "timeline_epoch": int(self.history.epoch if self.history.epoch is not None
-                                  else self.window_epoch),
-            "session_timeline_epoch": int(self.timeline_epoch),
+            # with the new world's seed or epoch would misattribute the file.
+            "seed": int(identity["seed"]),
+            "habitat_profile": str(identity["profile"]),
+            "timeline_epoch": data_epoch,
             "window_epoch": int(self.window_epoch),
+            "window_open": bool(window_open),
+            "session_seed": int(getattr(self, "seed", 0) or 0),
+            "session_timeline_epoch": int(self.timeline_epoch),
             **(meta or {}),
         }
         target.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n",
@@ -490,6 +522,15 @@ class PopulationSession:
         self.timeline_epoch += 1
         self.runtime.timeline_epoch = self.timeline_epoch
         self.window_epoch += 1
+        self.window_identity.append({"epoch": self.window_epoch, "seed": int(self.seed),
+                                     "profile": str(self.habitat.profile)})
+        # A new world starts a new window. The old world's care and family history is
+        # not this window's history, so adopt it as seen rather than replaying it.
+        if self.history is not None:
+            self.history.adopt({"care_events": self.habitat.care_events,
+                                "caretaker": {"last_applied_player_seq":
+                                              self.habitat.last_applied_player_seq}},
+                               self.runtime.family.events, epoch=self.window_epoch)
         self._pending_presentation_sync = True
 
     def _reset_secondary_state(self, actor: CreatureActor, index: int) -> None:
@@ -564,6 +605,16 @@ class PopulationSession:
         self.timeline_epoch += 1
         self.runtime.timeline_epoch = self.timeline_epoch
         self.window_epoch += 1
+        self.window_identity.append({"epoch": self.window_epoch, "seed": int(self.seed),
+                                     "profile": str(self.habitat.profile)})
+        # The loaded world carries the previous timeline's care and family history.
+        # Adopting it as seen keeps those events out of the new window instead of
+        # replaying them at the first tick of the loaded world.
+        if self.history is not None:
+            self.history.adopt({"care_events": self.habitat.care_events,
+                                "caretaker": {"last_applied_player_seq":
+                                              self.habitat.last_applied_player_seq}},
+                               self.runtime.family.events, epoch=self.window_epoch)
         self._pending_presentation_sync = True
 
     # --- Command dispatch ------------------------------------------------------
