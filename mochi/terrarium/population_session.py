@@ -47,6 +47,7 @@ from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
+from mochi.terrarium.spatial_history import SpatialHistory
 from mochi.terrarium.care import care_view, hand_feed
 from mochi.terrarium.protocol import HandFeedCommand
 from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_scenario
@@ -116,6 +117,8 @@ class PopulationSession:
         birth_scenario=None,
         log_session: bool = False,
         log_dir: str | Path = "logs/sessions",
+        record_history: bool = False,
+        history_max_events: int = 4096,
     ) -> None:
         if runtime is None:
             resolved = (
@@ -137,6 +140,11 @@ class PopulationSession:
         # writes one JSONL line per cognition boundary and never touches
         # world, body or controller state, so a logged run and an unlogged run
         # are decision-identical (asserted in the test suite).
+        # Optional passive spatial history (off unless asked for). It reads the
+        # audits the runtime already produced and records physical events; it holds
+        # no RNG, touches no world/actor state, and cannot change a decision.
+        self.history = (SpatialHistory(max_events=history_max_events)
+                        if record_history else None)
         self.log_session = log_session
         self.log_file: Optional[Path] = None
         self._logged_tick: Optional[int] = None
@@ -225,7 +233,43 @@ class PopulationSession:
         self.simulation_time += consumed
         if self.log_file is not None:
             self._log_step()
+        if self.history is not None:
+            self._record_history()
         return self.get_world_state()
+
+    def _record_history(self) -> None:
+        """Passive observer call: never returns a value into the simulation path."""
+        audits = self.runtime.last_step_audits
+        if not audits:
+            return
+        self.history.observe(audits, family_events=self.runtime.family.events)
+
+    def dump_history(self, path: str | Path,
+                     meta: Optional[Dict[str, Any]] = None) -> Path:
+        """Write the history to a sidecar file (never part of the game save).
+
+        `meta` is written under a ``world`` key so a file on disk can be tied to the
+        world and timeline that produced it (seed, habitat profile, checkpoint,
+        epoch). It is metadata only; nothing here is read back into the runtime.
+        """
+        if self.history is None:
+            raise ValueError("history recording is off for this session")
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        payload = self.history.to_dict()
+        payload["world"] = {
+            "seed": int(getattr(self, "seed", 0) or 0),
+            "habitat_profile": str(getattr(self.habitat, "profile", "")),
+            "timeline_epoch": int(self.timeline_epoch),
+            **(meta or {}),
+        }
+        target.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n",
+                          encoding="utf-8")
+        return target
+
+    def history_snapshot(self) -> Optional[Dict[str, Any]]:
+        """Renderer-facing history contract, or None when recording is off."""
+        return None if self.history is None else self.history.snapshot()
 
     def _log_step(self) -> None:
         """Append one read-only telemetry line per actor for this boundary.

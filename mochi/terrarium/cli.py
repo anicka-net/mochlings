@@ -115,6 +115,13 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Log telemetry steps to logs/sessions/",
     )
     parser.add_argument(
+        "--record-history",
+        action="store_true",
+        help="Record a passive spatial history of what physically happened where "
+             "(off by default; written to logs/history/ at shutdown). It never "
+             "affects decisions, rewards, food or physics.",
+    )
+    parser.add_argument(
         "--starter-food",
         action="store_true",
         help="Scenario option (family demo only): place one ordinary food entity at "
@@ -208,6 +215,7 @@ def main(args=None) -> int:
                 log_session=parsed.log_session,
                 family_demo=parsed.family_demo,
                 starter_food=parsed.starter_food,
+                record_history=parsed.record_history,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,
             )
@@ -267,6 +275,19 @@ def main(args=None) -> int:
                 godot_proc.wait(timeout=2.0)
             except subprocess.TimeoutExpired:
                 godot_proc.kill()
+
+        if getattr(session, "history", None) is not None:
+            stamp = Path("logs/history") / f"history-seed{parsed.seed}-epoch{session.timeline_epoch}.json"
+            identity = getattr(session.primary_actor.cognition.brain,
+                               "checkpoint_identity", None) or {}
+            try:
+                session.dump_history(stamp, meta={
+                    "checkpoint_id": str(identity.get("checkpoint_id") or ""),
+                    "checkpoint_sha256": str(identity.get("sha256") or ""),
+                })
+                print(f"[*] Spatial history written to {stamp}")
+            except Exception as err:  # never let a diagnostic dump break shutdown
+                print(f"[!] Could not write spatial history: {err}")
 
         print("[*] Stopping TCP server...")
         server.stop()
