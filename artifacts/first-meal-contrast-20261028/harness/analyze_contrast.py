@@ -75,6 +75,36 @@ def authored_ids(payload: Dict[str, Any]) -> set:
     return {entity_id for entity_id in food if entity_id.startswith(AUTHORED_PREFIX)}
 
 
+def authored_spot(payload: Dict[str, Any]) -> Optional[Dict[str, float]]:
+    """The authored food's coordinate, from the recorded birth geometry."""
+    food = (payload.get("birth_geometry") or {}).get("food") or {}
+    for entity_id, record in food.items():
+        if entity_id.startswith(AUTHORED_PREFIX):
+            return {"x": float(record["x"]), "y": float(record["y"]), "nutrition":
+                    float(record.get("nutrition") or 0.0)}
+    return None
+
+
+def at_authored_spot(row: Dict[str, Any], spot: Optional[Dict[str, float]]) -> bool:
+    """Was this meal taken at the authored food's coordinate?
+
+    Replenishment re-spawns food with a `red_berry_*` / `green_herb_*` id even when it
+    returns to the authored entity's own origin, so the id prefix cannot identify
+    regrowth. The recorded geometry can: compare the target's distance from the child
+    (`edible` list) against the child's geometric distance to the authored coordinate.
+    """
+    if spot is None:
+        return False
+    target = row.get("et")
+    for item in row.get("edible") or []:
+        if item.get("id") == target:
+            target_distance = float(item["distance"])
+            expected = ((float(row.get("x") or 0.0) - spot["x"]) ** 2
+                        + (float(row.get("y") or 0.0) - spot["y"]) ** 2) ** 0.5
+            return abs(target_distance - expected) < 5e-3
+    return False
+
+
 def birth_point(payload: Dict[str, Any]) -> Optional[Dict[str, float]]:
     child = payload["child_ids"][0]
     for row in payload.get("preparation_streams", {}).get(child, []) or []:
@@ -108,9 +138,13 @@ def summarize_run(payload: Dict[str, Any]) -> Dict[str, Any]:
     eat_decisions_after = [r for r in after if r.get("pv") == "eat"]
     eat_decisions_with_pos = [r for r in eat_decisions_after if int(r.get("mem_eat_pos") or 0) > 0]
 
-    # Later meals, split by whether the food can be the authored entity or its regrowth.
+    # Later meals, split by whether the food can be the authored entity or its
+    # regrowth. In arm R the regrowth carries a `red_berry_*` id, so position decides.
+    spot = authored_spot(payload)
     later_meals = [r for r in after if is_meal(r)]
-    unsupported = [r for r in later_meals if r.get("et") not in authored]
+    unsupported = [r for r in later_meals if r.get("et") not in authored
+                   and not at_authored_spot(r, spot)]
+    supported_meals = len(later_meals) - len(unsupported)
     far_meals = [r for r in later_meals
                  if origin is not None and distance(r, origin) >= FAR_FROM_BIRTH]
     herb_meals = [r for r in later_meals
@@ -152,6 +186,7 @@ def summarize_run(payload: Dict[str, Any]) -> Dict[str, Any]:
         "eat_decisions_with_positive_engram": len(eat_decisions_with_pos),
         "meals_total": sum(1 for r in rows if is_meal(r)),
         "unsupported_meals": len(unsupported),
+        "meals_at_authored_spot": supported_meals,
         "far_from_birth_meals": len(far_meals),
         "different_cue_meals": len(herb_meals),
         "approach_preceded_meals": approach_preceded,
@@ -219,9 +254,38 @@ def counterfactual(payloads: Dict[int, Dict[str, Any]], brain) -> Dict[str, Any]
 # interpretation rule (protocol §6), applied mechanically
 # --------------------------------------------------------------------------
 
+def window_rate(payload: Dict[str, Any], start_tick: Optional[int]) -> Dict[str, Any]:
+    """Meals per ungated food-contact opportunity in the child's rows from `start_tick`.
+
+    Arm N has no authored meal, so its rate must be computed over a window that is
+    tick-matched to the arm O meal it is being compared against; an empty window
+    (no authored tick) is a comparison bug, not a measurement of zero.
+    """
+    child = payload["child_ids"][0]
+    rows = [r for r in payload["streams"][child]
+            if start_tick is None or r["t"] >= start_tick]
+    meals = [r for r in rows if is_meal(r)]
+    opportunities = [r for r in rows if r.get("contact_is_food") and not r.get("gate")]
+    return {"meals": len(meals), "opportunities": len(opportunities),
+            "rate": (round(len(meals) / len(opportunities), 4) if opportunities else None),
+            "start_tick": start_tick}
+
+
 def apply_rule(per_seed: Dict[int, Dict[str, Dict[str, Any]]],
-               cf: Dict[str, Any]) -> Dict[str, Any]:
+               cf: Dict[str, Any],
+               payloads: Optional[Dict[str, Dict[int, Dict[str, Any]]]] = None) -> Dict[str, Any]:
     seeds = sorted(per_seed)
+    matched_rates = {}
+    if payloads:
+        for seed in seeds:
+            start = per_seed[seed]["O"]["authored_tick"]
+            # Arm R's window starts at its own meal tick (same tick as O's in every
+            # seed), so its rate is comparable to O's without being inflated by the
+            # support it is supposed to remove.
+            matched_rates[seed] = {
+                arm: window_rate(payloads[arm][seed],
+                                 per_seed[seed][arm]["authored_tick"] if arm == "R" else start)
+                for arm in ARMS}
 
     # Environmental facilitation: arm R's raw meal count exceeds arm O's.
     facilitation = {str(seed): per_seed[seed]["R"]["meals_total"] > per_seed[seed]["O"]["meals_total"]
@@ -239,10 +303,11 @@ def apply_rule(per_seed: Dict[int, Dict[str, Dict[str, Any]]],
                         and o["first_positive_retrieval_tick"] < (o["authored_tick"] or 10 ** 9)
                         or o["eat_decisions_with_positive_engram"] > 0)
         clause_c = str(seed) in moved
-        clause_d = (o["unsupported_meals_per_opportunity"] is not None
-                    and n["unsupported_meals_per_opportunity"] is not None
-                    and o["unsupported_meals_per_opportunity"]
-                    > n["unsupported_meals_per_opportunity"])
+        matched = matched_rates[seed] if matched_rates else {}
+        clause_d = (bool(matched)
+                    and matched["O"]["rate"] is not None
+                    and matched["N"]["rate"] is not None
+                    and matched["O"]["rate"] > matched["N"]["rate"])
         episodic[str(seed)] = {"a": clause_a, "b": clause_b, "c": clause_c, "d": clause_d,
                                "supported": clause_a and clause_b and clause_c and clause_d}
 
@@ -268,6 +333,7 @@ def apply_rule(per_seed: Dict[int, Dict[str, Dict[str, Any]]],
                    if per_seed[seed]["O"]["unsupported_meals"]
                    > per_seed[seed]["N"]["unsupported_meals"])
     return {
+        "matched_window_rates": {str(seed): matched_rates[seed] for seed in seeds},
         "environmental_facilitation": {
             "per_seed": facilitation,
             "majority": facilitation_majority,
@@ -304,7 +370,7 @@ def main() -> None:
         brain = probe.make_brain()
         cf = counterfactual({seed: payloads["O"][seed] for seed in per_seed
                              if payloads["O"][seed].get("captures")}, brain)
-        rule = apply_rule(per_seed, cf)
+        rule = apply_rule(per_seed, cf, payloads)
     else:
         rule = {}
 
