@@ -136,15 +136,19 @@ class PopulationSession:
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
-        # Optional session telemetry mirror for the population runtime. It
-        # writes one JSONL line per cognition boundary and never touches
-        # world, body or controller state, so a logged run and an unlogged run
-        # are decision-identical (asserted in the test suite).
         # Optional passive spatial history (off unless asked for). It reads the
         # audits the runtime already produced and records physical events; it holds
         # no RNG, touches no world/actor state, and cannot change a decision.
+        # Optional session telemetry mirror: one JSONL line per cognition boundary,
+        # likewise read-only, so a logged run and an unlogged run are
+        # decision-identical (asserted in the test suite).
         self.history = (SpatialHistory(max_events=history_max_events)
                         if record_history else None)
+        # A window is one world, not one population. Archiving or restoring an actor
+        # advances the audit epoch (so IPC dedupe keys stay honest) but replaces no
+        # world, so the recorder must keep its window: only a reset or a load starts
+        # a new one.
+        self.window_epoch: int = 1
         self.log_session = log_session
         self.log_file: Optional[Path] = None
         self._logged_tick: Optional[int] = None
@@ -188,6 +192,10 @@ class PopulationSession:
         self.timeline_epoch: int = 1
         self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync: bool = False
+        if self.log_file is not None or self.history is not None:
+            # Observers attach to the boundary, not to a physics frame: one call per
+            # decision, whatever the speed multiplier.
+            self.runtime.on_boundary = self._observe_boundary
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
 
@@ -231,18 +239,28 @@ class PopulationSession:
     def _advance(self, simulated_dt: float) -> WorldState:
         consumed = self.runtime.advance_physics(simulated_dt)
         self.simulation_time += consumed
+        return self.get_world_state()
+
+    def _observe_boundary(self, runtime=None) -> None:
+        """Passive observer call: never returns a value into the simulation path.
+
+        Attached to the runtime's boundary hook, so it runs exactly once per cognition
+        boundary even when one physics call crosses several (speed > 1.0). Both
+        observers are read-only and idempotent: telemetry dedupes on (epoch, tick) and
+        history ignores a boundary it has already seen.
+        """
         if self.log_file is not None:
             self._log_step()
         if self.history is not None:
             self._record_history()
-        return self.get_world_state()
 
     def _record_history(self) -> None:
         """Passive observer call: never returns a value into the simulation path."""
         audits = self.runtime.last_step_audits
         if not audits:
             return
-        self.history.observe(audits, family_events=self.runtime.family.events)
+        self.history.observe(audits, family_events=self.runtime.family.events,
+                             epoch=self.window_epoch)
 
     def dump_history(self, path: str | Path,
                      meta: Optional[Dict[str, Any]] = None) -> Path:
@@ -256,11 +274,23 @@ class PopulationSession:
             raise ValueError("history recording is off for this session")
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
+        # The effects of the last boundary are only visible after it (audits carry the
+        # pre-action world), so seal them before writing: a dump should not omit the
+        # final meal or spawn of a session.
+        self.history.seal({entity_id: entity.to_dict()
+                           for entity_id, entity in self.habitat.entities.items()},
+                          {"care_events": getattr(self.habitat, "care_events", [])})
         payload = self.history.to_dict()
         payload["world"] = {
             "seed": int(getattr(self, "seed", 0) or 0),
             "habitat_profile": str(getattr(self.habitat, "profile", "")),
-            "timeline_epoch": int(self.timeline_epoch),
+            # The window the data belongs to, not the session's live epoch: after a
+            # reset the sidecar holds the previous world's events, and labelling it
+            # with the new world's epoch would misattribute the file.
+            "timeline_epoch": int(self.history.epoch if self.history.epoch is not None
+                                  else self.window_epoch),
+            "session_timeline_epoch": int(self.timeline_epoch),
+            "window_epoch": int(self.window_epoch),
             **(meta or {}),
         }
         target.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n",
@@ -459,6 +489,7 @@ class PopulationSession:
         self._last_say_ack = None
         self.timeline_epoch += 1
         self.runtime.timeline_epoch = self.timeline_epoch
+        self.window_epoch += 1
         self._pending_presentation_sync = True
 
     def _reset_secondary_state(self, actor: CreatureActor, index: int) -> None:
@@ -532,6 +563,7 @@ class PopulationSession:
         # the presentation sync like the single-creature session.
         self.timeline_epoch += 1
         self.runtime.timeline_epoch = self.timeline_epoch
+        self.window_epoch += 1
         self._pending_presentation_sync = True
 
     # --- Command dispatch ------------------------------------------------------

@@ -126,12 +126,20 @@ class SpatialHistory:
         self._epoch: Optional[int] = None
         self.first_tick: Optional[int] = None
         self.last_tick: Optional[int] = None
-        # Family events are append-only and carry their own tick, so a watermark is
-        # enough to see each one once: no growing set of ids is needed. The per-tick
-        # set only dedupes events sharing one tick.
-        self._family_watermark: Optional[int] = None
-        self._family_tick: Optional[int] = None
-        self._family_tick_ids: set = set()
+        # Family events live in the runtime's own bounded ring (24 entries), so
+        # remembering which ids are already recorded is bounded too: the set is pruned
+        # to what the ring still holds every frame. Identity, not tick, is the key,
+        # because a runtime family event does not carry a tick of its own.
+        self._family_seen: set = set()
+        # Caretaker feeding is tracked by player sequence, not by list length: the
+        # care-event list is a 24-entry ring buffer, so its length stops growing and
+        # a count-based cursor would never see another event.
+        self._caretaker_seq: Optional[int] = None
+        self._feed_watermark: Optional[int] = None
+        # A loaded save carries the previous timeline's care and family history. The
+        # first frame of a new window adopts that history as already-seen instead of
+        # replaying it at the new timeline's tick.
+        self._adopt_history_frame = False
         # Completed windows (one per timeline epoch). Bounded: a reset starts a new
         # timeline and the old one is summarised, never merged into the new aggregate.
         self.windows: deque = deque(maxlen=8)
@@ -139,7 +147,8 @@ class SpatialHistory:
     # -- passive observation -------------------------------------------------
 
     def observe(self, audits: Dict[str, Dict[str, Any]],
-                family_events: Optional[List[Dict[str, Any]]] = None) -> None:
+                family_events: Optional[List[Dict[str, Any]]] = None,
+                epoch: Optional[int] = None) -> None:
         """Record the physical events of the boundary these audits describe.
 
         `audits` is the runtime's own ``last_step_audits`` mapping. Each audit
@@ -156,9 +165,10 @@ class SpatialHistory:
             return
         audit = audits[next(iter(audits))]
         tick = audit.get("tick")
-        epoch = audit.get("timeline_epoch")
         if tick is None:
             return
+        if epoch is None:
+            epoch = audit.get("timeline_epoch")
         if self._epoch is not None and epoch != self._epoch:
             self.windows.append({"epoch": self._epoch, "first_tick": self.first_tick,
                                  "last_tick": self.last_tick,
@@ -174,9 +184,10 @@ class SpatialHistory:
             # The previous timeline's executed actions must never be used to
             # attribute an entity change in the new timeline.
             self._last_executed = {}
-            self._family_watermark = None
-            self._family_tick = None
-            self._family_tick_ids.clear()
+            self._family_seen = set()
+            self._caretaker_seq = None
+            self._feed_watermark = None
+            self._adopt_history_frame = True
             self.first_tick = None
             self._tick = None
         self._epoch = epoch
@@ -185,7 +196,14 @@ class SpatialHistory:
         world = audit.get("world_state") or {}
         entities = world.get("entities") or {}
         actors = world.get("actors") or {}
-        executed = {aid: (a.get("executed_action") or {}) for aid, a in audits.items()}
+        executed = {}
+        for actor_id, entry in audits.items():
+            action = dict(entry.get("executed_action") or {})
+            # A meal is what the body actually gained, not what the action was
+            # called. Zero-gain eats must never be counted as resource use.
+            action["nutrition_gained"] = float(
+                (entry.get("outcome") or {}).get("nutrition_gained") or 0.0)
+            executed[actor_id] = action
 
         if self.first_tick is None:
             self.first_tick = tick
@@ -199,11 +217,14 @@ class SpatialHistory:
         previous_executed = getattr(self, "_last_executed", {}) or {}
 
         self._record_actors(tick, actors, executed)
-        self._prune_actor_tracking(actors)
         self._record_entity_changes(effect_tick, world, entities, previous_executed)
         self._last_executed = executed
         self._record_caretaker(tick, world)
         self._record_family(tick, world, family_events or [])
+        # Pruning runs after every helper: an actor born or departed in this frame is
+        # recorded by them, and must not be dropped from the identity sets before
+        # that happens.
+        self._prune_actor_tracking(actors)
         self._tick = tick
 
     def _emit(self, tick: int, kind: str, position: Dict[str, float],
@@ -247,7 +268,7 @@ class SpatialHistory:
             slot["caretaker"] += 1
         elif kind == FAMILY_EVENT:
             slot["family"] += 1
-        if actor_id:
+        if actor_id and actor_id != "caretaker":
             slot["actors"].add(actor_id)
             if len(slot["actors"]) > self.max_actors_per_cell:
                 # Safety cap only: live actors are pruned by _prune_actor_tracking,
@@ -282,6 +303,12 @@ class SpatialHistory:
                 tracked.discard(actor_id)
             slot["distinct_actors"] = len(tracked)
 
+    #: Verbs that can physically move or remove a world object. Looking at an object
+    #: or walking toward it is attention and locomotion; it must never be recorded as
+    #: the cause of a movement, and a bystander's `look` must not make a real pusher
+    #: ambiguous.
+    MANIPULATIVE_VERBS = ("push",)
+
     @staticmethod
     def _actions_by_target(executed: Dict[str, Dict[str, Any]]
                            ) -> Dict[str, List[Dict[str, Any]]]:
@@ -296,6 +323,7 @@ class SpatialHistory:
                 "verb": action.get("verb"),
                 "status": action.get("status"),
                 "source": action.get("source"),
+                "nutrition_gained": float(action.get("nutrition_gained") or 0.0),
             })
         return by_target
 
@@ -318,6 +346,27 @@ class SpatialHistory:
                        still=still, cell_changed=bool(last and last["cell"] != here))
             self._last[actor_id] = {"cell": here, "position": position}
 
+    def _unseen_hand_feeds(self, world: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+        """Caretaker feeds that no earlier frame has explained yet, by entity id.
+
+        `world["care_events"]` is a ring buffer holding *every* hand-feed still in
+        memory, not just this frame's. Matching a feeding by entity id alone would
+        therefore credit a creature's meal to a caretaker who fed a previous entity
+        with the same id long ago, so only feeds at or after the watermark count, and
+        consuming one moves the watermark past it.
+        """
+        feeds: Dict[str, Dict[str, Any]] = {}
+        highest = self._feed_watermark
+        for event in world.get("care_events") or []:
+            if str(event.get("kind") or "") != "hand_feed" or not event.get("entity_id"):
+                continue
+            seq = int(event.get("player_seq") or 0)
+            if self._feed_watermark is not None and seq <= self._feed_watermark:
+                continue
+            feeds[str(event["entity_id"])] = event
+            highest = seq if highest is None else max(highest, seq)
+        return feeds
+
     def _record_entity_changes(self, tick: int, world: Dict[str, Any],
                                entities: Dict[str, Dict[str, Any]],
                                executed: Dict[str, Dict[str, Any]]) -> None:
@@ -325,21 +374,19 @@ class SpatialHistory:
 
         A change seen between two audits is the effect of an action executed at the
         *earlier* boundary, so attribution must use that boundary's executed actions
-        — and only those that actually succeeded. An entity that disappeared is
-        recorded as consumed only if exactly one actor's `eat` succeeded on it; if
-        several did, the event is marked ambiguous with every candidate named; if
-        none did, the disappearance is an object departure with an explicit cause,
-        never a guessed eater.
+        — and only those that actually succeeded and actually changed the body. An
+        entity that disappeared is recorded as consumed only if exactly one actor's
+        `eat` succeeded on it with a positive nutrition gain; if several did, the
+        event is marked ambiguous with every candidate named; if none did, the
+        disappearance is an object departure with an explicit cause, never a guessed
+        eater.
         """
         previous = getattr(self, "_entities", None)
         if previous is None:
             self._entities = entities
             return
         by_target = self._actions_by_target(executed)
-        hand_feeds: Dict[str, Dict[str, Any]] = {}
-        for event in world.get("care_events") or []:
-            if str(event.get("kind") or "") == "hand_feed" and event.get("entity_id"):
-                hand_feeds[str(event["entity_id"])] = event
+        hand_feeds = self._unseen_hand_feeds(world)
 
         for entity_id in sorted(set(previous) - set(entities)):
             if entity_id in AMBIENT_ENTITY_IDS:
@@ -361,30 +408,38 @@ class SpatialHistory:
                            entity_type=entity_type, shape=shape, color=color,
                            nutrition=float(feed.get("nutrition") or nutrition),
                            source="caretaker", ambiguous=False)
+                seq = int(feed.get("player_seq") or 0)
+                self._feed_watermark = seq if self._feed_watermark is None \
+                    else max(self._feed_watermark, seq)
                 continue
 
             successes = [action for action in by_target.get(entity_id, [])
                          if action.get("status") == "success"]
             eaters = sorted({action["actor_id"] for action in successes
-                             if action.get("verb") == "eat"})
+                             if action.get("verb") == "eat"
+                             and float(action.get("nutrition_gained") or 0.0) > 0.0})
             if affordances.get("is_edible") and eaters:
                 single = len(eaters) == 1
+                chosen = next((action for action in successes
+                               if action.get("verb") == "eat"
+                               and action["actor_id"] == eaters[0]), {})
+                gained = float(chosen.get("nutrition_gained") or 0.0) if single else nutrition
                 self._emit(tick, RESOURCE_USE, position,
                            actor_id=eaters[0] if single else None,
                            subject_id=entity_id, entity_type=entity_type,
-                           shape=shape, color=color, nutrition=nutrition,
-                           source=(next(action.get("source") for action in successes
-                                        if action.get("verb") == "eat"
-                                        and action["actor_id"] == eaters[0])
-                                   if single else "ambiguous"),
+                           shape=shape, color=color,
+                           nutrition=round(gained if gained > 0.0 else nutrition, 6),
+                           source=chosen.get("source") if single else "ambiguous",
                            ambiguous=not single,
                            candidate_actors=eaters)
                 continue
 
             # Not a successful meal: the entity left for another reason. Record what
             # was actually seen, and never invent an eater.
-            movers = sorted({action["actor_id"] for action in successes})
-            verb = next((action.get("verb") for action in successes), None)
+            movers = sorted({action["actor_id"] for action in successes
+                             if action.get("verb") in self.MANIPULATIVE_VERBS})
+            verb = next((action.get("verb") for action in successes
+                         if action.get("verb") in self.MANIPULATIVE_VERBS), None)
             self._emit(tick, OBJECT_MOVEMENT, position,
                        actor_id=movers[0] if len(movers) == 1 else None,
                        subject_id=entity_id, departed=True, arrived=False,
@@ -415,64 +470,122 @@ class SpatialHistory:
                     and abs(float(before_pos.get("y") or 0) - float(after_pos.get("y") or 0)) <= 1e-6):
                 continue
             successes = [action for action in by_target.get(entity_id, [])
-                         if action.get("status") == "success"]
+                         if action.get("status") == "success"
+                         and action.get("verb") in self.MANIPULATIVE_VERBS]
             movers = sorted({action["actor_id"] for action in successes})
+            verb = next((action.get("verb") for action in successes), None)
+            before_cell = _cell_of(before_pos, self.cell)
+            after_cell = _cell_of(after_pos, self.cell)
+            if before_cell != after_cell:
+                # A departure counter without a second event: the move is one motion,
+                # but it left one cell and entered another, and both must be visible.
+                self._bump(before_cell, OBJECT_MOVEMENT, None, {"departed": True})
             self._emit(tick, OBJECT_MOVEMENT, after_pos,
                        actor_id=movers[0] if len(movers) == 1 else None,
                        subject_id=entity_id, arrived=True, moved_from=before_pos,
                        entity_type=entities[entity_id].get("entity_type"),
-                       cause=(next((action.get("verb") for action in successes), None)
-                              or "unattributed"),
+                       cause=str(verb) if verb else "unattributed",
                        ambiguous=len(movers) > 1,
                        candidate_actors=movers)
         self._entities = entities
 
     def _record_caretaker(self, tick: int, world: Dict[str, Any]) -> None:
+        """Caretaker actions, tracked by player sequence rather than list length.
+
+        The care-event list is a ring buffer capped at 24 entries, so its length
+        stops growing after the 24th event; a count-based cursor would silently stop
+        recording new caretaker actions at that point. The highest player sequence
+        already seen is a stable cursor regardless of trimming.
+        """
         caretaker = world.get("caretaker") or {}
         position = caretaker.get("position") or {}
         seq = caretaker.get("last_applied_player_seq")
         events = world.get("care_events") or []
-        last = self._last.get("__caretaker__")
-        if last and last.get("seq") == seq and last.get("count") == len(events):
+        if self._adopt_history_frame:
+            # A loaded save carries history from the previous timeline. Adopt it as
+            # already seen: replaying it at the new timeline's tick would invent
+            # caretaker actions that happened before this window began.
+            self._caretaker_seq = max([int(e.get("player_seq") or 0) for e in events] + [int(seq or 0)])
+            self._feed_watermark = self._caretaker_seq
             return
-        new_events = events[last["count"]:] if last else list(events)
-        for event in new_events:
+        seen = self._caretaker_seq or 0
+        highest = seen
+        for event in events:
+            event_seq = int(event.get("player_seq") or 0)
+            if event_seq <= seen:
+                continue
+            highest = max(highest, event_seq)
             self._emit(tick, CARETAKER_ACTIVITY, position, actor_id="caretaker",
                        command=event.get("command") or event.get("kind"),
                        target_id=event.get("target_id") or event.get("entity_id"),
-                       player_seq=event.get("player_seq", seq))
-        self._last["__caretaker__"] = {"seq": seq, "count": len(events)}
+                       player_seq=event_seq)
+        if highest != seen:
+            self._caretaker_seq = highest
+        # Every feed still in the ring has now been accounted for: either its entity
+        # disappeared in this frame and was attributed above, or it disappeared in an
+        # earlier frame and is already history. Moving the attribution watermark past
+        # it stops a stale feed from claiming a later creature meal on a reused id.
+        if self._feed_watermark is None:
+            self._feed_watermark = highest if highest else None
+        elif highest and highest > self._feed_watermark:
+            self._feed_watermark = highest
 
     def _record_family(self, tick: int, world: Dict[str, Any],
                        family_events: List[Dict[str, Any]]) -> None:
-        """Family events, deduped by a tick watermark instead of a growing id set.
+        """Family events, each recorded once and remembered inside a bounded set.
 
-        `runtime.family.events` is append-only and every event carries the tick at
-        which it happened, so remembering the highest tick already seen is enough to
-        see each event exactly once. Only events sharing one tick need a set.
+        `runtime.family.events` is a ring buffer (`FAMILY_EVENT_LIMIT`), so the set of
+        ids already recorded can be pruned to what the ring still holds and stays
+        bounded. Deduplication is by event identity, not by tick: a real family event
+        carries `sim_time`, not `tick`, and keying on the frame's tick would re-record
+        every event in the ring on every boundary for the rest of the timeline. An
+        event that does carry a tick is recorded at that tick.
         """
         nest = world.get("nest_pos") or {"x": 0.0, "y": 0.0}
+        present = {(event.get("id"), event.get("kind")) for event in family_events}
+        if self._adopt_history_frame:
+            # A loaded save carries history from the previous timeline. Adopt it as
+            # already seen: replaying it at the new timeline's tick would invent
+            # family events that happened before this window began.
+            self._family_seen = set(present)
+            self._adopt_history_frame = False
+            return
         for event in family_events:
-            event_tick = event.get("tick")
-            event_tick = int(event_tick) if event_tick is not None else int(tick)
-            if self._family_watermark is not None and event_tick < self._family_watermark:
-                continue
-            if event_tick != self._family_tick:
-                self._family_tick = event_tick
-                self._family_tick_ids.clear()
             key = (event.get("id"), event.get("kind"))
-            if key in self._family_tick_ids:
-                if event_tick > (self._family_watermark or event_tick):
-                    self._family_watermark = event_tick
+            if key in self._family_seen:
                 continue
-            self._family_tick_ids.add(key)
-            self._family_watermark = max(self._family_watermark or event_tick, event_tick)
+            self._family_seen.add(key)
+            event_tick = event.get("tick")
             position = event.get("position") or nest
-            self._emit(tick, FAMILY_EVENT, position,
+            self._emit(int(event_tick) if event_tick is not None else tick,
+                       FAMILY_EVENT, position,
                        actor_id=event.get("child_id"),
                        subject_id=event.get("id"),
                        family_kind=event.get("kind"),
                        parent_ids=list(event.get("parent_ids") or []))
+        # Forget ids the ring has already dropped: bounded by the ring, not by history.
+        self._family_seen &= present
+
+    def seal(self, entities: Dict[str, Dict[str, Any]],
+             world: Optional[Dict[str, Any]] = None) -> None:
+        """Record the effects of the last boundary, for a dump written at shutdown.
+
+        Audits carry the *pre-action* world snapshot, so the effects of the final
+        boundary are only visible after it. Sealing records them once, attributed to
+        the last observed boundary's executed actions, so a sidecar cannot silently
+        omit the last meal or spawn of a session. Sealing twice is harmless: after the
+        first seal the recorder's snapshot *is* the live world, so nothing looks
+        changed.
+        """
+        if self._tick is None or not isinstance(entities, dict):
+            return
+        self._record_entity_changes(self._tick, world or {}, entities,
+                                    getattr(self, "_last_executed", {}) or {})
+
+    @property
+    def epoch(self) -> Optional[int]:
+        """Timeline epoch of the window currently held (not the session's)."""
+        return self._epoch
 
     # -- renderer-facing queries --------------------------------------------
 
