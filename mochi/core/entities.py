@@ -66,6 +66,9 @@ class Entity:
     position: Vec2D
     affordances: Affordance = field(default_factory=Affordance)
     radius: float = 0.5
+    # Whether consuming this entity queues replenishment. Authored research food can
+    # be genuinely one-time; every ordinary world entity keeps the historical True.
+    regrows: bool = True
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -77,6 +80,7 @@ class Entity:
             "position": {"x": self.position.x, "y": self.position.y},
             "affordances": self.affordances.to_dict(),
             "radius": self.radius,
+            "regrows": self.regrows,
         }
 
 
