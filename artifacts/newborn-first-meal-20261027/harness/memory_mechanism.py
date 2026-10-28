@@ -3,8 +3,8 @@
 Part 4 of the overnight mission. Read-only replay of recorded model inputs; the only thing
 that changes between arms is the *content* of the retrieved engrams, never the live organism.
 
-Design (declared before analysis in docs/FIRST-MEAL-PILOT-PROTOCOL-20261027.md §8 and
-docs/MEMORY-MECHANISM-20261027.md):
+Design (declared in docs/MEMORY-MECHANISM-20261027.md §2 and in this file's own commit,
+both before the analysis run; this harness is NOT a section of the pilot protocol):
 
   own            recorded memory set, replayed unchanged            (validates the forward pass)
   reward_flip    same set, same order, same verb/cue/target: only the eat-engram outcome
@@ -25,6 +25,7 @@ Usage:
 from __future__ import annotations
 
 import copy
+import gzip
 import json
 import sys
 from pathlib import Path
@@ -240,13 +241,23 @@ def summarise(analysis: Dict[str, Any]) -> Dict[str, Any]:
             if not values:
                 continue
             ordered = sorted(values)
+            # Pair each arm value with the SAME row's own value: filtering the arm
+            # values and then zipping against the unfiltered subset silently
+            # misaligns the comparison if any row lacks the arm.
+            paired = [abs(r["eat_probs"][arm] - r["eat_probs"]["own"])
+                      for r in subset if arm in r["eat_probs"]]
+            changes = sorted(paired)
+            if arm == "cue_swap" and cohort == "failure_only":
+                block[arm + "_note"] = (
+                    "structurally inert in this cohort: build_arms swaps only positive "
+                    "eat engrams, so this arm is byte-identical to own by construction")
             block[arm] = {
                 "median_eat": round(ordered[len(ordered) // 2], 6),
                 "min_eat": round(ordered[0], 6),
                 "max_eat": round(ordered[-1], 6),
                 "share_above_0.5": round(sum(1 for v in values if v > 0.5) / len(values), 4),
-                "median_abs_change_vs_own": round(sorted(
-                    abs(v - r["eat_probs"]["own"]) for v, r in zip(values, subset))[len(values) // 2], 6),
+                "median_abs_change_vs_own": round(changes[len(changes) // 2], 6),
+                "max_abs_change_vs_own": round(changes[-1], 6),
             }
         out["by_cohort"][cohort] = block
     return out
@@ -277,8 +288,21 @@ def main() -> None:
         if "--per-cohort" in args:
             per_cohort = int(args[args.index("--per-cohort") + 1])
         captureds = []
-        for path in sorted((ARTIFACT_DIR / "probe").glob("captured-seed-*.json")):
-            captureds.append(json.loads(path.read_text()))
+        plain = sorted((ARTIFACT_DIR / "probe").glob("captured-seed-*.json"))
+        packed = sorted((ARTIFACT_DIR / "probe").glob("captured-seed-*.json.gz"))
+        # A packed capture and a plain one for the same seed must not both be read
+        # twice; plain wins if both exist (it is the un-packed original).
+        by_seed: Dict[int, Path] = {}
+        for path in packed + plain:
+            seed = int(path.name.split("-")[2].split(".")[0])
+            by_seed[seed] = path
+        for seed in sorted(by_seed):
+            path = by_seed[seed]
+            if path.suffix == ".gz":
+                with gzip.open(path, "rt", encoding="utf-8") as handle:
+                    captureds.append(json.load(handle))
+            else:
+                captureds.append(json.loads(path.read_text()))
         brain = probe.make_brain()
         analysis = analyse(captureds, brain, per_cohort)
         summary = summarise(analysis)

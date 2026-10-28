@@ -132,11 +132,15 @@ only difference was the release point. Every counted meal satisfies all four con
 accepted it, and nutrition was actually gained (0.35 per meal). No meal in either arm came from a
 caretaker path.
 
-### 3.2 The first meal happens on the first decision — without learning
+### 3.2 The first meal happens on the first collected decision — without prior positive memory
 
-In all eight seeds the newborn's first collected decision (tick 25) is `eat` on the carried
-`green_herb`, `d_food = 0.0`, with an **empty memory bank** (`mem_eat_pos = 0`), post-mask `eat`
-probability **0.9849**, and `explore = False` in five of the eight seeds.
+In all eight seeds the newborn's first collected decision (tick 25 — the child's *third* decision,
+since preparation decisions at ticks 23–24 are retained separately) is `eat` on the carried
+`green_herb`, `d_food = 0.0`, with **no engram retrieved** (`mem_count = 0`, `mem_eat_pos = 0`),
+post-mask `eat` probability **0.9849**, and `explore = False` in five of the eight seeds. The bank is
+not empty by then — the child wrote a failed-`push` engram at tick 23 (see
+`docs/NEWBORN-MEMORY-PROVENANCE-20261027.md` §3); what is measured here is that no prior positive
+eat memory is needed.
 
 > **Amendment (2026-10-28, after E1).** The sentence that used to follow — "it is produced by the
 > mask" — was too strong and is withdrawn. The raw verb distribution at that meal row already
@@ -173,8 +177,9 @@ E1 whether exploration fired or not.
 | arm B (food far away) | 7 | 0 | 0 | — |
 | **arm A (food at feet)** | **3,258** | **1,778 (54.6 %)** | **197** | **6.0 %** |
 
-Arm A multiplies the number of contact opportunities by ~21× (per seed: ≈407 vs ≈15 in natural
-history) **and** raises the per-opportunity probability of `eat` being the top verb. Once the first
+Arm A multiplies the number of contact opportunities by ~26× per seed (≈407 vs ≈15.4 in natural
+history; the seed-count comparison, 3,258 over 8 seeds against 154 over 10 seeds, is 21× and is the
+wrong ratio to quote) **and** raises the per-opportunity probability of `eat` being the top verb. Once the first
 meal has happened, the probability jumps again: within arm A, `eat` is top at **86.5 %** of contact
 decisions when a positive eat engram was retrieved and **38.2 %** when none was.
 
@@ -203,7 +208,9 @@ far above natural history's 2.6 %. The pilot does **not** explain that differenc
 
 - The dominant condition in arm A is `d_food = 0.0` (3,167 of 3,258 contact rows). Natural contact
   rows sit at 0.02–0.25 m; the study has only **three** rows at exactly 0.0.
-- Caretaker proximity is ruled out (3.4). Distance alone is not sufficient as an explanation either,
+- Caretaker proximity is ruled out by §3.4 — a **post-hoc** diagnostic arm on disjoint seeds 97–99
+  (declared only after the primary block), so it bounds a candidate rather than confirming a
+  predeclared prediction. Distance alone is not sufficient as an explanation either,
   because arm A at 0.05–0.25 m still shows ~8–9 % rather than 2.6 %.
 - Remaining candidates that this pilot does **not** separate: the encoder's treatment of an exactly
   coincident position, the reduced entity competition in a food-depleted world (the herding causes
@@ -222,10 +229,15 @@ Naming this gap matters because the design recommendation in
   source.
 - The first successful meal does not require a prior positive memory, exploration, or training.
 - The binding constraint is the **contact precondition**: the same caretaker activity with food
-  released far away produced **zero** contact opportunities and zero meals in eight seeds, and all
+  released far away produced **7** contact opportunities and **zero** meals in eight seeds, and all
   eight arm-B newborns were starving by the end (energy 0.01–0.23).
-- The mechanism is the `approach` mask, not a preference for food: at contact, `approach` is set to
-  0 and `eat` inherits the mass.
+- At contact the contact rule masks `approach`, so the post-mask distribution is carried by the
+  remaining verbs. On the pilot's meal rows this was a *renormalisation*, not the cause of the
+  meal: raw `eat` was already 0.969 with raw `approach` at 0.016 (see the §3.2 amendment). The mask
+  is causally important on the other contact rows, where raw `approach` is near 1.0 and masking it
+  leaves only near-zero verbs, from which an essentially arbitrary one wins. Which of the two kinds
+  of meal a design produces is a property of the slot layout and the model's preference, and E1
+  produced the mask-selected kind (`docs/NEWBORN-STARTER-FOOD-20261028.md` §1).
 
 **Exploratory / unsupported:**
 - Whether this constitutes a *credible learning opportunity* in the deeper sense. The pilot shows

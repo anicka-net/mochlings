@@ -1,6 +1,7 @@
 {
  "control": {
   "81": {
+   "contact_opportunities": 33,
    "decisions": 1500,
    "energy_first": 0.546938,
    "energy_last": 0.141375,
@@ -101,6 +102,7 @@
    "unassisted_meals": 0
   },
   "82": {
+   "contact_opportunities": 12,
    "decisions": 1500,
    "energy_first": 0.540938,
    "energy_last": 0.212969,
@@ -201,6 +203,7 @@
    "unassisted_meals": 0
   },
   "83": {
+   "contact_opportunities": 139,
    "decisions": 1500,
    "energy_first": 0.542188,
    "energy_last": 0.179438,
@@ -309,6 +312,7 @@
    "unassisted_meals": 8
   },
   "84": {
+   "contact_opportunities": 2,
    "decisions": 1500,
    "energy_first": 0.547188,
    "energy_last": 0.073438,
@@ -385,6 +389,7 @@
    "unassisted_meals": 0
   },
   "85": {
+   "contact_opportunities": 27,
    "decisions": 1500,
    "energy_first": 0.546938,
    "energy_last": 0.465219,
@@ -477,6 +482,7 @@
    "unassisted_meals": 2
   },
   "86": {
+   "contact_opportunities": 67,
    "decisions": 1500,
    "energy_first": 0.546938,
    "energy_last": 0.832406,
@@ -593,6 +599,7 @@
    "unassisted_meals": 17
   },
   "87": {
+   "contact_opportunities": 13,
    "decisions": 1500,
    "energy_first": 0.546938,
    "energy_last": 0.070687,
@@ -709,6 +716,7 @@
    "unassisted_meals": 0
   },
   "88": {
+   "contact_opportunities": 53,
    "decisions": 1500,
    "energy_first": 0.546938,
    "energy_last": 0.100719,
@@ -785,6 +793,7 @@
    "unassisted_meals": 7
   },
   "89": {
+   "contact_opportunities": 15,
    "decisions": 1500,
    "energy_first": 0.546938,
    "energy_last": 0.08775,
@@ -893,6 +902,7 @@
    "unassisted_meals": 0
   },
   "90": {
+   "contact_opportunities": 7,
    "decisions": 1500,
    "energy_first": 0.546938,
    "energy_last": 0.387062,
@@ -1005,8 +1015,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 111,
    "decisions": 1500,
    "eat_engram_writes": 0,
+   "eat_proposals_at_contact": 0,
    "energy": {
     "delta_energy_realised_total": -0.5089,
     "energy_change_observed": -0.5105,
@@ -1110,7 +1122,10 @@
    "founder_meals_total": 244,
    "gated_decisions": 1177,
    "meal_rows": [],
+   "meals_per_opportunity": 0.0,
    "meals_total": 0,
+   "meals_within_2m_of_nest": 0,
+   "median_distance_from_nest": 0.96,
    "retrieval_after_starter": null,
    "seed": 81,
    "starter_consumed": {
@@ -1119,6 +1134,7 @@
     "t": 25
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -1136,8 +1152,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 43,
    "decisions": 1500,
    "eat_engram_writes": 2,
+   "eat_proposals_at_contact": 2,
    "energy": {
     "delta_energy_realised_total": -0.3017,
     "energy_change_observed": -0.3033,
@@ -1267,7 +1285,10 @@
      "target": "green_herb"
     }
    ],
+   "meals_per_opportunity": 0.0465,
    "meals_total": 2,
+   "meals_within_2m_of_nest": 1,
+   "median_distance_from_nest": 2.75,
    "retrieval_after_starter": {
     "rows": 1499,
     "rows_with_positive_eat_memory": 91,
@@ -1280,6 +1301,7 @@
     "t": 25
    },
    "starter_consumed_by_child": true,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": false,
    "starter_food": true,
    "starter_meals": [
@@ -1327,8 +1349,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 82,
    "decisions": 1500,
    "eat_engram_writes": 21,
+   "eat_proposals_at_contact": 16,
    "energy": {
     "delta_energy_realised_total": -0.368,
     "energy_change_observed": -0.3666,
@@ -1740,7 +1764,10 @@
      "target": "green_herb_209"
     }
    ],
+   "meals_per_opportunity": 0.2561,
    "meals_total": 21,
+   "meals_within_2m_of_nest": 18,
+   "median_distance_from_nest": 1.88,
    "retrieval_after_starter": null,
    "seed": 83,
    "starter_consumed": {
@@ -1749,6 +1776,7 @@
     "t": 25
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -2061,8 +2089,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 5,
    "decisions": 1500,
    "eat_engram_writes": 0,
+   "eat_proposals_at_contact": 0,
    "energy": {
     "delta_energy_realised_total": -0.3294,
     "energy_change_observed": -0.3313,
@@ -2158,7 +2188,10 @@
    "founder_meals_total": 134,
    "gated_decisions": 1208,
    "meal_rows": [],
+   "meals_per_opportunity": 0.0,
    "meals_total": 0,
+   "meals_within_2m_of_nest": 0,
+   "median_distance_from_nest": 2.56,
    "retrieval_after_starter": null,
    "seed": 84,
    "starter_consumed": {
@@ -2167,6 +2200,7 @@
     "t": 34
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -2184,8 +2218,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 289,
    "decisions": 1500,
    "eat_engram_writes": 28,
+   "eat_proposals_at_contact": 18,
    "energy": {
     "delta_energy_realised_total": 0.2368,
     "energy_change_observed": 0.2382,
@@ -2679,7 +2715,10 @@
      "target": "red_berry_186"
     }
    ],
+   "meals_per_opportunity": 0.0969,
    "meals_total": 28,
+   "meals_within_2m_of_nest": 23,
+   "median_distance_from_nest": 1.44,
    "retrieval_after_starter": null,
    "seed": 85,
    "starter_consumed": {
@@ -2688,6 +2727,7 @@
     "t": 25
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -3098,8 +3138,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 35,
    "decisions": 1500,
    "eat_engram_writes": 1,
+   "eat_proposals_at_contact": 1,
    "energy": {
     "delta_energy_realised_total": -0.5244,
     "energy_change_observed": -0.5263,
@@ -3231,7 +3273,10 @@
      "target": "green_herb"
     }
    ],
+   "meals_per_opportunity": 0.0286,
    "meals_total": 1,
+   "meals_within_2m_of_nest": 0,
+   "median_distance_from_nest": 2.5,
    "retrieval_after_starter": null,
    "seed": 86,
    "starter_consumed": {
@@ -3240,6 +3285,7 @@
     "t": 25
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -3272,8 +3318,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 58,
    "decisions": 1500,
    "eat_engram_writes": 0,
+   "eat_proposals_at_contact": 0,
    "energy": {
     "delta_energy_realised_total": -0.4348,
     "energy_change_observed": -0.4367,
@@ -3377,7 +3425,10 @@
    "founder_meals_total": 101,
    "gated_decisions": 1183,
    "meal_rows": [],
+   "meals_per_opportunity": 0.0,
    "meals_total": 0,
+   "meals_within_2m_of_nest": 0,
+   "median_distance_from_nest": 0.32,
    "retrieval_after_starter": null,
    "seed": 87,
    "starter_consumed": {
@@ -3386,6 +3437,7 @@
     "t": 25
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -3403,8 +3455,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 144,
    "decisions": 1500,
    "eat_engram_writes": 17,
+   "eat_proposals_at_contact": 6,
    "energy": {
     "delta_energy_realised_total": 0.0336,
     "energy_change_observed": 0.0347,
@@ -3792,7 +3846,10 @@
      "target": "red_berry_69"
     }
    ],
+   "meals_per_opportunity": 0.1181,
    "meals_total": 17,
+   "meals_within_2m_of_nest": 14,
+   "median_distance_from_nest": 0.72,
    "retrieval_after_starter": {
     "rows": 1499,
     "rows_with_positive_eat_memory": 695,
@@ -3805,6 +3862,7 @@
     "t": 25
    },
    "starter_consumed_by_child": true,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": false,
    "starter_food": true,
    "starter_meals": [
@@ -4062,8 +4120,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 69,
    "decisions": 1500,
    "eat_engram_writes": 11,
+   "eat_proposals_at_contact": 9,
    "energy": {
     "delta_energy_realised_total": 0.3332,
     "energy_change_observed": 0.3391,
@@ -4327,7 +4387,10 @@
      "target": "red_berry_228"
     }
    ],
+   "meals_per_opportunity": 0.1594,
    "meals_total": 11,
+   "meals_within_2m_of_nest": 7,
+   "median_distance_from_nest": 3.49,
    "retrieval_after_starter": null,
    "seed": 89,
    "starter_consumed": {
@@ -4336,6 +4399,7 @@
     "t": 25
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -4508,8 +4572,10 @@
    ],
    "birth_tick": 23,
    "child": "mochi-3",
+   "contact_opportunities": 169,
    "decisions": 1500,
    "eat_engram_writes": 87,
+   "eat_proposals_at_contact": 53,
    "energy": {
     "delta_energy_realised_total": 0.4367,
     "energy_change_observed": 0.4427,
@@ -5877,7 +5943,10 @@
      "target": "red_berry_231"
     }
    ],
+   "meals_per_opportunity": 0.5148,
    "meals_total": 87,
+   "meals_within_2m_of_nest": 82,
+   "median_distance_from_nest": 1.0,
    "retrieval_after_starter": null,
    "seed": 90,
    "starter_consumed": {
@@ -5886,6 +5955,7 @@
     "t": 25
    },
    "starter_consumed_by_child": false,
+   "starter_contested_before_child_first_decision": false,
    "starter_contested_by_founder": true,
    "starter_food": true,
    "starter_meals": [],
@@ -7126,8 +7196,12 @@
   90
  ],
  "totals": {
+  "control_contacts_before_first_decision": 0,
   "control_meals_total": 36,
   "control_seeds_with_any_meal": 5,
+  "e1_contact_opportunities": 1005,
+  "e1_eat_proposals_at_contact": 105,
+  "e1_meals_near_nest": 145,
   "e1_meals_total": 167,
   "e1_seeds_with_any_meal": 7,
   "e1_starter_meals": 2,
@@ -7141,70 +7215,110 @@
    "81": {
     "control_first_meal_tick": null,
     "control_meals": 0,
+    "control_meals_per_opportunity": 0.0,
+    "e1_contact_opportunities": 111,
     "e1_first_meal_tick": null,
+    "e1_meals_per_opportunity": 0.0,
+    "e1_median_distance_from_nest": 0.96,
     "e1_unassisted_after_consumption": 0,
     "e1_unassisted_from_birth": 0
    },
    "82": {
     "control_first_meal_tick": null,
     "control_meals": 0,
+    "control_meals_per_opportunity": 0.0,
+    "e1_contact_opportunities": 43,
     "e1_first_meal_tick": 25,
+    "e1_meals_per_opportunity": 0.0465,
+    "e1_median_distance_from_nest": 2.75,
     "e1_unassisted_after_consumption": 1,
     "e1_unassisted_from_birth": 1
    },
    "83": {
     "control_first_meal_tick": 1064,
     "control_meals": 8,
+    "control_meals_per_opportunity": 0.0576,
+    "e1_contact_opportunities": 82,
     "e1_first_meal_tick": 1045,
+    "e1_meals_per_opportunity": 0.2561,
+    "e1_median_distance_from_nest": 1.88,
     "e1_unassisted_after_consumption": 21,
     "e1_unassisted_from_birth": 21
    },
    "84": {
     "control_first_meal_tick": null,
     "control_meals": 0,
+    "control_meals_per_opportunity": 0.0,
+    "e1_contact_opportunities": 5,
     "e1_first_meal_tick": null,
+    "e1_meals_per_opportunity": 0.0,
+    "e1_median_distance_from_nest": 2.56,
     "e1_unassisted_after_consumption": 0,
     "e1_unassisted_from_birth": 0
    },
    "85": {
     "control_first_meal_tick": 1415,
     "control_meals": 2,
+    "control_meals_per_opportunity": 0.0741,
+    "e1_contact_opportunities": 289,
     "e1_first_meal_tick": 553,
+    "e1_meals_per_opportunity": 0.0969,
+    "e1_median_distance_from_nest": 1.44,
     "e1_unassisted_after_consumption": 28,
     "e1_unassisted_from_birth": 28
    },
    "86": {
     "control_first_meal_tick": 365,
     "control_meals": 17,
+    "control_meals_per_opportunity": 0.2537,
+    "e1_contact_opportunities": 35,
     "e1_first_meal_tick": 600,
+    "e1_meals_per_opportunity": 0.0286,
+    "e1_median_distance_from_nest": 2.5,
     "e1_unassisted_after_consumption": 1,
     "e1_unassisted_from_birth": 1
    },
    "87": {
     "control_first_meal_tick": null,
     "control_meals": 0,
+    "control_meals_per_opportunity": 0.0,
+    "e1_contact_opportunities": 58,
     "e1_first_meal_tick": null,
+    "e1_meals_per_opportunity": 0.0,
+    "e1_median_distance_from_nest": 0.32,
     "e1_unassisted_after_consumption": 0,
     "e1_unassisted_from_birth": 0
    },
    "88": {
     "control_first_meal_tick": 412,
     "control_meals": 7,
+    "control_meals_per_opportunity": 0.1321,
+    "e1_contact_opportunities": 144,
     "e1_first_meal_tick": 25,
+    "e1_meals_per_opportunity": 0.1181,
+    "e1_median_distance_from_nest": 0.72,
     "e1_unassisted_after_consumption": 16,
     "e1_unassisted_from_birth": 16
    },
    "89": {
     "control_first_meal_tick": null,
     "control_meals": 0,
+    "control_meals_per_opportunity": 0.0,
+    "e1_contact_opportunities": 69,
     "e1_first_meal_tick": 848,
+    "e1_meals_per_opportunity": 0.1594,
+    "e1_median_distance_from_nest": 3.49,
     "e1_unassisted_after_consumption": 11,
     "e1_unassisted_from_birth": 11
    },
    "90": {
     "control_first_meal_tick": 1439,
     "control_meals": 2,
+    "control_meals_per_opportunity": 0.2857,
+    "e1_contact_opportunities": 169,
     "e1_first_meal_tick": 323,
+    "e1_meals_per_opportunity": 0.5148,
+    "e1_median_distance_from_nest": 1.0,
     "e1_unassisted_after_consumption": 87,
     "e1_unassisted_from_birth": 87
    }

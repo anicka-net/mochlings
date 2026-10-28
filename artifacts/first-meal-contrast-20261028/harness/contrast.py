@@ -131,12 +131,31 @@ def run_seed(seed: int, arm: str, decisions: int = DECISIONS) -> Dict[str, Any]:
         identity = (audit.get("model_inputs") or {}).get("checkpoint_identity") or {}
     assert identity.get("sha256") == EXPECTED_CHECKPOINT, identity
     birth_geometry = geometry(session)
+    child_ids = preparation["child_ids"]
 
     streams: Dict[str, List[Dict[str, Any]]] = {}
+    # Minimal read-only capture for the memory counterfactual: only the rows whose
+    # retrieved engrams include an eat verb, so the batch/memory payload stays small.
+    captures: List[Dict[str, Any]] = []
     for _ in range(decisions):
         session.step(force_step=True)
         for actor_id, audit in session.runtime.last_step_audits.items():
             streams.setdefault(actor_id, []).append(decision_row(audit))
+            inputs = audit.get("model_inputs") or {}
+            retrieved = inputs.get("memories_retrieved") or []
+            proposed_verb = str((audit.get("proposed_action") or {}).get("verb") or "").lower()
+            # Protocol §5: "every later eat decision that retrieved at least one eat
+            # engram". The child only — that is the subject of the study — and only
+            # eat decisions, which keeps the payload small.
+            if actor_id not in child_ids or proposed_verb != "eat":
+                continue
+            if not any(str((m.get("content") or {}).get("action_verb") or "").lower() == "eat"
+                       for m in retrieved):
+                continue
+            captures.append({"t": audit["tick"], "a": actor_id,
+                             "batch": inputs.get("encoded_sensory_batch"),
+                             "memories": retrieved,
+                             "recorded_raw": (inputs.get("selection_telemetry") or {}).get("raw_verb_probs") or {}})
 
     episodes = {actor_id: funnel.exhaustion_episodes(records)
                 for actor_id, records in streams.items()}
@@ -156,6 +175,7 @@ def run_seed(seed: int, arm: str, decisions: int = DECISIONS) -> Dict[str, Any]:
         "birth_geometry": birth_geometry,
         "streams": streams,
         "exhaustion_episodes": episodes,
+        "captures": captures,
         "final_player_seq": session.last_applied_player_seq,
     }
 

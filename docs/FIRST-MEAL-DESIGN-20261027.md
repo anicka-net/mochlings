@@ -17,9 +17,10 @@ Three measured facts constrain the design space:
    `eat` was the top unmasked verb in 4 (2.6 %); `retreat` won 124 times. Its eat probability is
    conditioned on retrieved memory, which is empty at birth.
 2. **Contact is the binding precondition.** With food carried to its feet, every one of eight
-   pilot seeds produced a genuine meal *on the first decision*, with an empty bank — because the
-   contact rule masks `approach` to zero and `eat` inherits the mass. With the same caretaker
-   activity and food released far away, eight of eight produced nothing and starved.
+   pilot seeds produced a genuine meal *on the first collected decision*, with no engram retrieved —
+   the model itself preferred `eat` there (raw 0.969), and the contact rule's masking of `approach`
+   only renormalised it to 0.9849. With the same caretaker activity and food released far away,
+   seven contact opportunities and eight of eight seeds produced no meal at all, and all starved.
 3. **A first meal does not bootstrap reliable feeding.** Over 1,500 decisions, 5 of 10 newborns ate
    at least once, 5 never did, and only the most prolific seed (17 meals) stayed ahead of its
    energy budget. Meals were mostly opportunistic, at food that regrew where the animal was.
