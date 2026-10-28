@@ -1,0 +1,594 @@
+"""Passive spatial history: what physically happened where, for later rendering.
+
+This module is an **observer**. It reads the audit snapshots the runtime already
+produces and writes down physical events with an explicit provenance field. It
+never chooses, rewards, gates, spawns, regrows or reseeds anything: it holds no
+RNG, mutates no world or actor state, and is off unless a caller attaches one.
+
+The design rule is that an event says *what happened, where, when and to whom*,
+never what a creature intended. Categories are kept separate on purpose — actor
+activity, resource availability, resource use, object movement, caretaker
+activity and family events are different histories, and combining them into one
+"how much this place matters" number would invent a claim the data cannot
+support.
+
+Boundedness: every structure is bounded, not only the event ring. Events live in a
+fixed-size ring (`max_events`); cell aggregates live on a grid whose size is the
+habitat divided by `cell`; routes are capped at `max_routes` with the lowest-count
+pairs dropped first; actor identities are pruned to actors still present in the
+world and hard-capped per cell; family events are tracked by a tick watermark
+rather than an ever-growing set; and completed timeline windows live in a deque of
+8. `dropped_events` records what the ring forgot, so a truncated window is visible
+rather than silent.
+
+Schema: ``mochi-spatial-history-v1`` (see :meth:`SpatialHistory.snapshot`).
+"""
+
+from __future__ import annotations
+
+import math
+from collections import deque
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+HISTORY_SCHEMA = "mochi-spatial-history-v1"
+DEFAULT_MAX_EVENTS = 4096
+DEFAULT_CELL = 1.0
+#: Distinct cell-to-cell routes kept. A 36x14 habitat has 504 cells, so the pair
+#: space is 254k entries; without a cap a long world could accumulate all of them.
+DEFAULT_MAX_ROUTES = 512
+#: Hard safety cap on the actor identities remembered per cell. The recorder also
+#: prunes identities of actors no longer present in the world, so this only fires
+#: if a caller feeds it synthetic ids that never leave.
+DEFAULT_MAX_ACTORS_PER_CELL = 32
+
+# Free-moving decorative stimuli. The wandering mote drifts every frame and is not
+# a world object a creature can manipulate, so it is ambience, not history.
+AMBIENT_ENTITY_IDS = ("wandering_mote",)
+
+# Event kinds. These are *physical* categories, not intentions.
+ACTOR_ACTIVITY = "actor_activity"
+RESOURCE_USE = "resource_use"
+RESOURCE_AVAILABILITY = "resource_availability"
+OBJECT_MOVEMENT = "object_movement"
+CARETAKER_ACTIVITY = "caretaker_activity"
+FAMILY_EVENT = "family_event"
+
+EVENT_KINDS = (
+    ACTOR_ACTIVITY,
+    RESOURCE_USE,
+    RESOURCE_AVAILABILITY,
+    OBJECT_MOVEMENT,
+    CARETAKER_ACTIVITY,
+    FAMILY_EVENT,
+)
+
+# Aggregate categories kept as separate counters (never summed into one score).
+GRID_COUNTERS = (
+    "actor_decisions",
+    "actor_still",
+    "distinct_actors",
+    "resource_use",
+    "resource_availability",
+    "object_arrivals",
+    "object_departures",
+    "caretaker",
+    "family",
+    "nutrition_consumed",
+)
+
+
+def _cell_of(position: Dict[str, float] | Tuple[float, float], cell: float) -> Tuple[int, int]:
+    if isinstance(position, dict):
+        x, y = float(position.get("x") or 0.0), float(position.get("y") or 0.0)
+    else:
+        x, y = float(position[0]), float(position[1])
+    return int(math.floor(x / cell)), int(math.floor(y / cell))
+
+
+def _centre(cell_xy: Tuple[int, int], cell: float) -> Tuple[float, float]:
+    return (round((cell_xy[0] + 0.5) * cell, 4), round((cell_xy[1] + 0.5) * cell, 4))
+
+
+class SpatialHistory:
+    """Bounded, deterministic record of where physical events happened.
+
+    Parameters
+    ----------
+    max_events:
+        Ring-buffer size for the detailed event log. The aggregate grid keeps
+        counting after the buffer is full; ``dropped_events`` records the loss.
+    cell:
+        Grid resolution in metres. Also the aggregation key for every query.
+    """
+
+    def __init__(self, *, max_events: int = DEFAULT_MAX_EVENTS,
+                 cell: float = DEFAULT_CELL, max_routes: int = DEFAULT_MAX_ROUTES,
+                 max_actors_per_cell: int = DEFAULT_MAX_ACTORS_PER_CELL) -> None:
+        if max_events < 1:
+            raise ValueError("max_events must be positive")
+        if cell <= 0:
+            raise ValueError("cell must be positive")
+        if max_routes < 1:
+            raise ValueError("max_routes must be positive")
+        if max_actors_per_cell < 1:
+            raise ValueError("max_actors_per_cell must be positive")
+        self.max_events = int(max_events)
+        self.max_routes = int(max_routes)
+        self.max_actors_per_cell = int(max_actors_per_cell)
+        self.cell = float(cell)
+        self.events: deque = deque(maxlen=self.max_events)
+        self.dropped_events = 0
+        self.total_events = 0
+        self._grid: Dict[Tuple[int, int], Dict[str, Any]] = {}
+        self._routes: Dict[Tuple[Tuple[int, int], Tuple[int, int]], int] = {}
+        self._last: Dict[str, Dict[str, Any]] = {}
+        self._tick: Optional[int] = None
+        self._epoch: Optional[int] = None
+        self.first_tick: Optional[int] = None
+        self.last_tick: Optional[int] = None
+        # Family events are append-only and carry their own tick, so a watermark is
+        # enough to see each one once: no growing set of ids is needed. The per-tick
+        # set only dedupes events sharing one tick.
+        self._family_watermark: Optional[int] = None
+        self._family_tick: Optional[int] = None
+        self._family_tick_ids: set = set()
+        # Completed windows (one per timeline epoch). Bounded: a reset starts a new
+        # timeline and the old one is summarised, never merged into the new aggregate.
+        self.windows: deque = deque(maxlen=8)
+
+    # -- passive observation -------------------------------------------------
+
+    def observe(self, audits: Dict[str, Dict[str, Any]],
+                family_events: Optional[List[Dict[str, Any]]] = None) -> None:
+        """Record the physical events of the boundary these audits describe.
+
+        `audits` is the runtime's own ``last_step_audits`` mapping. Each audit
+        carries the *pre-action* world snapshot for one actor; the recorder uses
+        the snapshot once per boundary (the first audit in actor order) and never
+        writes back to it. `family_events` is the runtime's family event ring (it
+        lives on the runtime, not in the world snapshot).
+
+        A new timeline epoch (after a reset or a load) starts a fresh window: the
+        old one is summarised into ``windows`` and its aggregate is cleared, so two
+        timelines are never silently merged.
+        """
+        if not audits:
+            return
+        audit = audits[next(iter(audits))]
+        tick = audit.get("tick")
+        epoch = audit.get("timeline_epoch")
+        if tick is None:
+            return
+        if self._epoch is not None and epoch != self._epoch:
+            self.windows.append({"epoch": self._epoch, "first_tick": self.first_tick,
+                                 "last_tick": self.last_tick,
+                                 "events_recorded": self.total_events,
+                                 "events_dropped": self.dropped_events})
+            self.events.clear()
+            self.dropped_events = 0
+            self.total_events = 0
+            self._grid.clear()
+            self._routes.clear()
+            self._last.clear()
+            self._entities = None
+            # The previous timeline's executed actions must never be used to
+            # attribute an entity change in the new timeline.
+            self._last_executed = {}
+            self._family_watermark = None
+            self._family_tick = None
+            self._family_tick_ids.clear()
+            self.first_tick = None
+            self._tick = None
+        self._epoch = epoch
+        if self._tick is not None and tick <= self._tick:
+            return  # stale frame: the boundary has not advanced
+        world = audit.get("world_state") or {}
+        entities = world.get("entities") or {}
+        actors = world.get("actors") or {}
+        executed = {aid: (a.get("executed_action") or {}) for aid, a in audits.items()}
+
+        if self.first_tick is None:
+            self.first_tick = tick
+        self.last_tick = tick
+
+        # Entity changes observed between the previous boundary and this one are the
+        # physical effects of the actions executed AT the previous boundary, so the
+        # attribution must use the previous boundary's executed actions and the
+        # event tick must be the previous boundary's tick.
+        effect_tick = self._tick if self._tick is not None else tick
+        previous_executed = getattr(self, "_last_executed", {}) or {}
+
+        self._record_actors(tick, actors, executed)
+        self._prune_actor_tracking(actors)
+        self._record_entity_changes(effect_tick, world, entities, previous_executed)
+        self._last_executed = executed
+        self._record_caretaker(tick, world)
+        self._record_family(tick, world, family_events or [])
+        self._tick = tick
+
+    def _emit(self, tick: int, kind: str, position: Dict[str, float],
+              actor_id: Optional[str] = None, subject_id: Optional[str] = None,
+              **extra: Any) -> None:
+        if kind not in EVENT_KINDS:
+            raise ValueError(f"unknown history event kind {kind!r}")
+        cell = _cell_of(position, self.cell)
+        event = {"tick": int(tick), "epoch": self._epoch, "kind": kind,
+                 "position": {"x": round(float(position["x"]), 4),
+                              "y": round(float(position["y"]), 4)},
+                 "cell": list(cell),
+                 "actor_id": actor_id, "subject_id": subject_id}
+        event.update(extra)
+        self.events.append(event)
+        self.total_events += 1
+        if self.total_events > self.max_events:
+            self.dropped_events += 1
+        self._bump(cell, kind, actor_id, extra)
+
+    def _bump(self, cell: Tuple[int, int], kind: str, actor_id: Optional[str],
+              extra: Dict[str, Any]) -> None:
+        slot = self._grid.setdefault(cell, {"cells": cell, "actors": set(),
+                                            **{name: 0 for name in GRID_COUNTERS}})
+        if kind == ACTOR_ACTIVITY:
+            slot["actor_decisions"] += 1
+            if extra.get("still"):
+                slot["actor_still"] += 1
+        elif kind == RESOURCE_USE:
+            slot["resource_use"] += 1
+            slot["nutrition_consumed"] = round(
+                slot["nutrition_consumed"] + float(extra.get("nutrition") or 0.0), 6)
+        elif kind == RESOURCE_AVAILABILITY:
+            slot["resource_availability"] += 1
+        elif kind == OBJECT_MOVEMENT:
+            if extra.get("arrived"):
+                slot["object_arrivals"] += 1
+            if extra.get("departed"):
+                slot["object_departures"] += 1
+        elif kind == CARETAKER_ACTIVITY:
+            slot["caretaker"] += 1
+        elif kind == FAMILY_EVENT:
+            slot["family"] += 1
+        if actor_id:
+            slot["actors"].add(actor_id)
+            if len(slot["actors"]) > self.max_actors_per_cell:
+                # Safety cap only: live actors are pruned by _prune_actor_tracking,
+                # so this cannot fire in a real world. Keep the lexicographically
+                # smallest ids so the result is deterministic, and mark it.
+                for dropped in sorted(slot["actors"])[self.max_actors_per_cell:]:
+                    slot["actors"].discard(dropped)
+                slot["actors_capped"] = True
+            slot["distinct_actors"] = len(slot["actors"])
+
+    def _prune_routes(self) -> None:
+        """Keep the most-travelled routes when the pair space would grow without bound."""
+        if len(self._routes) <= self.max_routes:
+            return
+        ordered = sorted(self._routes.items(), key=lambda item: (-item[1], item[0]))
+        self._routes = dict(ordered[:self.max_routes])
+
+    def _prune_actor_tracking(self, actors: Dict[str, Dict[str, Any]]) -> None:
+        """Forget actor identities that are no longer in the world.
+
+        Actor ids are minted at birth and persist while the actor exists, so pruning
+        to the current world bounds both `_last` and every cell's identity set. A
+        long lineage chain cannot grow these structures without limit.
+        """
+        live = set(actors)
+        for actor_id in [key for key in self._last
+                         if key != "__caretaker__" and key not in live]:
+            del self._last[actor_id]
+        for slot in self._grid.values():
+            tracked = slot.get("actors") or set()
+            for actor_id in [a for a in tracked if a != "caretaker" and a not in live]:
+                tracked.discard(actor_id)
+            slot["distinct_actors"] = len(tracked)
+
+    @staticmethod
+    def _actions_by_target(executed: Dict[str, Dict[str, Any]]
+                           ) -> Dict[str, List[Dict[str, Any]]]:
+        """Group the previous boundary's executed actions by target, with provenance."""
+        by_target: Dict[str, List[Dict[str, Any]]] = {}
+        for actor_id, action in executed.items():
+            target = action.get("target_id")
+            if not target:
+                continue
+            by_target.setdefault(target, []).append({
+                "actor_id": actor_id,
+                "verb": action.get("verb"),
+                "status": action.get("status"),
+                "source": action.get("source"),
+            })
+        return by_target
+
+    def _record_actors(self, tick: int, actors: Dict[str, Dict[str, Any]],
+                       executed: Dict[str, Dict[str, Any]]) -> None:
+        for actor_id in sorted(actors):
+            state = actors[actor_id] or {}
+            position = state.get("position") or {}
+            action = executed.get(actor_id) or {}
+            last = self._last.get(actor_id)
+            here = _cell_of(position, self.cell)
+            still = bool(last and last["cell"] == here)
+            if last and last["cell"] != here:
+                pair = (last["cell"], here)
+                self._routes[pair] = self._routes.get(pair, 0) + 1
+                self._prune_routes()
+            self._emit(tick, ACTOR_ACTIVITY, position, actor_id=actor_id,
+                       verb=action.get("verb"), target_id=action.get("target_id"),
+                       status=action.get("status"), source=action.get("source"),
+                       still=still, cell_changed=bool(last and last["cell"] != here))
+            self._last[actor_id] = {"cell": here, "position": position}
+
+    def _record_entity_changes(self, tick: int, world: Dict[str, Any],
+                               entities: Dict[str, Dict[str, Any]],
+                               executed: Dict[str, Dict[str, Any]]) -> None:
+        """Attribute entity changes to the boundary whose actions caused them.
+
+        A change seen between two audits is the effect of an action executed at the
+        *earlier* boundary, so attribution must use that boundary's executed actions
+        — and only those that actually succeeded. An entity that disappeared is
+        recorded as consumed only if exactly one actor's `eat` succeeded on it; if
+        several did, the event is marked ambiguous with every candidate named; if
+        none did, the disappearance is an object departure with an explicit cause,
+        never a guessed eater.
+        """
+        previous = getattr(self, "_entities", None)
+        if previous is None:
+            self._entities = entities
+            return
+        by_target = self._actions_by_target(executed)
+        hand_feeds: Dict[str, Dict[str, Any]] = {}
+        for event in world.get("care_events") or []:
+            if str(event.get("kind") or "") == "hand_feed" and event.get("entity_id"):
+                hand_feeds[str(event["entity_id"])] = event
+
+        for entity_id in sorted(set(previous) - set(entities)):
+            if entity_id in AMBIENT_ENTITY_IDS:
+                continue
+            before = previous[entity_id]
+            affordances = before.get("affordances") or {}
+            position = before.get("position") or {}
+            shape = before.get("shape")
+            color = before.get("color")
+            entity_type = before.get("entity_type")
+            nutrition = float(affordances.get("nutrition") or 0.0)
+
+            # A caretaker hand-feed consumes real food. It is a resource use, but it
+            # is not the creature's action, so it is marked with its own source.
+            feed = hand_feeds.get(entity_id)
+            if feed is not None:
+                self._emit(tick, RESOURCE_USE, position,
+                           actor_id=feed.get("mochling_id"), subject_id=entity_id,
+                           entity_type=entity_type, shape=shape, color=color,
+                           nutrition=float(feed.get("nutrition") or nutrition),
+                           source="caretaker", ambiguous=False)
+                continue
+
+            successes = [action for action in by_target.get(entity_id, [])
+                         if action.get("status") == "success"]
+            eaters = sorted({action["actor_id"] for action in successes
+                             if action.get("verb") == "eat"})
+            if affordances.get("is_edible") and eaters:
+                single = len(eaters) == 1
+                self._emit(tick, RESOURCE_USE, position,
+                           actor_id=eaters[0] if single else None,
+                           subject_id=entity_id, entity_type=entity_type,
+                           shape=shape, color=color, nutrition=nutrition,
+                           source=(next(action.get("source") for action in successes
+                                        if action.get("verb") == "eat"
+                                        and action["actor_id"] == eaters[0])
+                                   if single else "ambiguous"),
+                           ambiguous=not single,
+                           candidate_actors=eaters)
+                continue
+
+            # Not a successful meal: the entity left for another reason. Record what
+            # was actually seen, and never invent an eater.
+            movers = sorted({action["actor_id"] for action in successes})
+            verb = next((action.get("verb") for action in successes), None)
+            self._emit(tick, OBJECT_MOVEMENT, position,
+                       actor_id=movers[0] if len(movers) == 1 else None,
+                       subject_id=entity_id, departed=True, arrived=False,
+                       entity_type=entity_type,
+                       cause=str(verb) if verb else "unattributed",
+                       ambiguous=len(movers) > 1,
+                       candidate_actors=movers)
+
+        for entity_id in sorted(set(entities) - set(previous)):
+            after = entities[entity_id]
+            if entity_id in AMBIENT_ENTITY_IDS:
+                continue
+            kind = (RESOURCE_AVAILABILITY if after.get("entity_type") == "food"
+                    else OBJECT_MOVEMENT)
+            self._emit(tick, kind, after.get("position") or {},
+                       subject_id=entity_id,
+                       entity_type=after.get("entity_type"),
+                       nutrition=float((after.get("affordances") or {}).get("nutrition") or 0.0),
+                       shape=after.get("shape"), color=after.get("color"),
+                       arrived=True)
+
+        for entity_id in sorted(set(entities) & set(previous)):
+            if entity_id in AMBIENT_ENTITY_IDS:
+                continue
+            before_pos = previous[entity_id].get("position") or {}
+            after_pos = entities[entity_id].get("position") or {}
+            if (abs(float(before_pos.get("x") or 0) - float(after_pos.get("x") or 0)) <= 1e-6
+                    and abs(float(before_pos.get("y") or 0) - float(after_pos.get("y") or 0)) <= 1e-6):
+                continue
+            successes = [action for action in by_target.get(entity_id, [])
+                         if action.get("status") == "success"]
+            movers = sorted({action["actor_id"] for action in successes})
+            self._emit(tick, OBJECT_MOVEMENT, after_pos,
+                       actor_id=movers[0] if len(movers) == 1 else None,
+                       subject_id=entity_id, arrived=True, moved_from=before_pos,
+                       entity_type=entities[entity_id].get("entity_type"),
+                       cause=(next((action.get("verb") for action in successes), None)
+                              or "unattributed"),
+                       ambiguous=len(movers) > 1,
+                       candidate_actors=movers)
+        self._entities = entities
+
+    def _record_caretaker(self, tick: int, world: Dict[str, Any]) -> None:
+        caretaker = world.get("caretaker") or {}
+        position = caretaker.get("position") or {}
+        seq = caretaker.get("last_applied_player_seq")
+        events = world.get("care_events") or []
+        last = self._last.get("__caretaker__")
+        if last and last.get("seq") == seq and last.get("count") == len(events):
+            return
+        new_events = events[last["count"]:] if last else list(events)
+        for event in new_events:
+            self._emit(tick, CARETAKER_ACTIVITY, position, actor_id="caretaker",
+                       command=event.get("command") or event.get("kind"),
+                       target_id=event.get("target_id") or event.get("entity_id"),
+                       player_seq=event.get("player_seq", seq))
+        self._last["__caretaker__"] = {"seq": seq, "count": len(events)}
+
+    def _record_family(self, tick: int, world: Dict[str, Any],
+                       family_events: List[Dict[str, Any]]) -> None:
+        """Family events, deduped by a tick watermark instead of a growing id set.
+
+        `runtime.family.events` is append-only and every event carries the tick at
+        which it happened, so remembering the highest tick already seen is enough to
+        see each event exactly once. Only events sharing one tick need a set.
+        """
+        nest = world.get("nest_pos") or {"x": 0.0, "y": 0.0}
+        for event in family_events:
+            event_tick = event.get("tick")
+            event_tick = int(event_tick) if event_tick is not None else int(tick)
+            if self._family_watermark is not None and event_tick < self._family_watermark:
+                continue
+            if event_tick != self._family_tick:
+                self._family_tick = event_tick
+                self._family_tick_ids.clear()
+            key = (event.get("id"), event.get("kind"))
+            if key in self._family_tick_ids:
+                if event_tick > (self._family_watermark or event_tick):
+                    self._family_watermark = event_tick
+                continue
+            self._family_tick_ids.add(key)
+            self._family_watermark = max(self._family_watermark or event_tick, event_tick)
+            position = event.get("position") or nest
+            self._emit(tick, FAMILY_EVENT, position,
+                       actor_id=event.get("child_id"),
+                       subject_id=event.get("id"),
+                       family_kind=event.get("kind"),
+                       parent_ids=list(event.get("parent_ids") or []))
+
+    # -- renderer-facing queries --------------------------------------------
+
+    def _cells(self, counter: str, minimum: int = 1) -> List[Dict[str, Any]]:
+        rows = []
+        for cell, slot in self._grid.items():
+            if int(slot.get(counter) or 0) >= minimum:
+                rows.append({"cell": list(cell), "centre": list(_centre(cell, self.cell)),
+                             "count": int(slot[counter]),
+                             "distinct_actors": int(slot["distinct_actors"])})
+        rows.sort(key=lambda row: (-row["count"], row["cell"]))
+        return rows
+
+    def routes(self, minimum: int = 2) -> List[Dict[str, Any]]:
+        """Observed cell-to-cell traversals (a route, not a path-finding plan)."""
+        rows = [{"from_cell": list(a), "to_cell": list(b), "count": count}
+                for (a, b), count in self._routes.items() if count >= minimum]
+        rows.sort(key=lambda row: (-row["count"], row["from_cell"], row["to_cell"]))
+        return rows
+
+    def gathering(self, minimum_actors: int = 2, minimum_decisions: int = 5) -> List[Dict[str, Any]]:
+        """Cells where several creatures actually spent time (observed, not social roles)."""
+        rows = []
+        for cell, slot in self._grid.items():
+            if int(slot["distinct_actors"]) >= minimum_actors and \
+                    int(slot["actor_decisions"]) >= minimum_decisions:
+                rows.append({"cell": list(cell), "centre": list(_centre(cell, self.cell)),
+                             "distinct_actors": int(slot["distinct_actors"]),
+                             "actor_decisions": int(slot["actor_decisions"]),
+                             "actors": sorted(slot["actors"])})
+        rows.sort(key=lambda row: (-row["distinct_actors"], -row["actor_decisions"]))
+        return rows
+
+    def snapshot(self) -> Dict[str, Any]:
+        """Renderer-independent data contract for later visual design.
+
+        Every category is reported separately. Nothing here is a score, a role or
+        an intention; a renderer decides how to show the histories, and this module
+        never turns them into physics, food or survival rules.
+        """
+        return {
+            "schema": HISTORY_SCHEMA,
+            "grid": {"cell": self.cell},
+            "window": {
+                "epoch": self._epoch,
+                "previous_windows": list(self.windows),
+                "first_tick": self.first_tick,
+                "last_tick": self.last_tick,
+                "events_recorded": self.total_events,
+                "events_retained": len(self.events),
+                "events_dropped": self.dropped_events,
+                "bounded": True,
+                "max_events": self.max_events,
+            },
+            "categories": {
+                "actor_activity": {
+                    "description": "where bodies actually were; still counts decisions "
+                                   "that did not change the grid cell",
+                    "cells": self._cells("actor_decisions"),
+                },
+                "resource_availability": {
+                    "description": "where a food entity appeared (spawn or regrowth)",
+                    "cells": self._cells("resource_availability"),
+                },
+                "resource_use": {
+                    "description": "where food was actually consumed by a creature",
+                    "cells": self._cells("resource_use"),
+                    "nutrition_consumed": round(
+                        sum(float(slot["nutrition_consumed"]) for slot in self._grid.values()), 6),
+                },
+                "object_history": {
+                    "description": "where objects arrived or left (moved, deposited, removed)",
+                    "arrived": self._cells("object_arrivals"),
+                    "departed": self._cells("object_departures"),
+                },
+                "caretaker_activity": {
+                    "description": "where the caretaker actually acted",
+                    "cells": self._cells("caretaker"),
+                },
+                "family": {
+                    "description": "where family events were recorded",
+                    "cells": self._cells("family"),
+                },
+            },
+            "routes": self.routes(),
+            "gathering": self.gathering(),
+            "events": list(self.events),
+        }
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Compact persistable form (sidecar only; never part of the game save)."""
+        return {
+            "schema": HISTORY_SCHEMA,
+            "cell": self.cell,
+            "max_events": self.max_events,
+            "events": list(self.events),
+            "aggregate": self._grid_rows(),
+            "routes": self.routes(minimum=1),
+            "first_tick": self.first_tick,
+            "last_tick": self.last_tick,
+            "epoch": self._epoch,
+            "total_events": self.total_events,
+            "dropped_events": self.dropped_events,
+        }
+
+    def _grid_rows(self) -> List[Dict[str, Any]]:
+        rows = []
+        for cell, slot in sorted(self._grid.items()):
+            row = {name: int(slot[name]) for name in GRID_COUNTERS if name != "nutrition_consumed"}
+            row["nutrition_consumed"] = round(float(slot["nutrition_consumed"]), 6)
+            row["cell"] = list(cell)
+            row["actors"] = sorted(slot["actors"])
+            rows.append(row)
+        return rows
+
+
+def events_of_kind(history: Iterable[Dict[str, Any]], kind: str) -> List[Dict[str, Any]]:
+    """Filter an event stream by physical category (helper for renderers/tests)."""
+    return [event for event in history if event.get("kind") == kind]
