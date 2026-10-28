@@ -166,3 +166,76 @@ def test_continuation_rank_uses_the_unmasked_distribution():
                   "mask": {"approach": True, "eat": False}}
     assert ac.post_mask_rank(masked_eat) is None
     assert ac.winning_verb(masked_eat) == "approach"
+
+
+def _load_starter():
+    path = REPO_ROOT / "artifacts" / "newborn-starter-food-20261028" / "harness" / "analyze_starter.py"
+    if not path.exists():
+        pytest.skip("analyze_starter.py not present")
+    sys.path.insert(0, str(REPO_ROOT / "artifacts" / "hungry-mochling-20261027" / "harness"))
+    spec = importlib.util.spec_from_file_location("nbf_analyze_starter", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _row(**overrides) -> dict:
+    row = {"t": 100, "a": "mochi-3", "src": "controller", "pv": "eat", "pt": "green_herb",
+           "ev": "eat", "st": "success", "et": "green_herb", "nutrition": 0.35,
+           "post_mask_verb_probs": {"eat": 0.9}, "mem_count": 1, "mem_eat_pos": 0,
+           "gate": None, "energy": 0.5, "hunger": 0.5, "d_food": 0.1,
+           "x": 3.5, "y": 12.2, "deltas": {"delta_energy": 0.35}}
+    row.update(overrides)
+    return row
+
+
+def test_starter_analysis_counts_only_genuine_controller_meals():
+    """A caretaker feed, a rejected eat and a zero-nutrition eat are not meals."""
+    analyze = _load_starter()
+    rows = [
+        _row(t=10),                                            # genuine meal
+        _row(t=12, src="caretaker", nutrition=0.35),            # hand-feed path
+        _row(t=14, st="rejected_not_edible", nutrition=0.0),     # refused action
+        _row(t=16, nutrition=0.0),                             # executed but no nutrition
+        _row(t=18, ev="push"),                                 # not an eat at all
+    ]
+    meals = analyze.controller_meals(rows)
+    assert [m["t"] for m in meals] == [10]
+
+
+def test_starter_analysis_separates_starter_from_unassisted_meals():
+    """The authored berry is never counted as an unassisted meal, and a founder's
+    consumption of it starts the unassisted window."""
+    analyze = _load_starter()
+    child_rows = [
+        _row(t=25, et="starter_berry_1", nutrition=0.40),   # the authored meal
+        _row(t=30, et="green_herb", nutrition=0.35),        # unassisted, after consumption
+        _row(t=40, et="red_berry_9", nutrition=0.40),
+    ]
+    payload = {
+        "child_ids": ["mochi-3"],
+        "starter_food": True,
+        "birth_tick": 23,
+        "streams": {"mochi-3": child_rows, "mochi-2": []},
+    }
+    summary = analyze.summarize_seed(82, payload)
+    assert summary["first_meal_is_starter"] is True
+    assert summary["meals_total"] == 3
+    assert len(summary["starter_meals"]) == 1
+    assert [m["t"] for m in summary["unassisted_meal_rows"]] == [30, 40]
+    assert summary["unassisted_from_birth"] == 2
+
+
+def test_starter_analysis_marks_a_founder_contest_and_counts_from_that_tick():
+    analyze = _load_starter()
+    child_rows = [_row(t=40, et="green_herb", nutrition=0.35)]
+    founder_rows = [{"t": 25, "a": "mochi-2", "ev": "eat", "st": "success",
+                     "et": "starter_berry_1", "nutrition": 0.40, "src": "controller"}]
+    payload = {"child_ids": ["mochi-3"], "starter_food": True, "birth_tick": 23,
+               "streams": {"mochi-3": child_rows, "mochi-2": founder_rows}}
+    summary = analyze.summarize_seed(81, payload)
+    assert summary["starter_contested_by_founder"] is True
+    assert summary["starter_consumed_by_child"] is False
+    assert summary["starter_consumed"]["t"] == 25
+    # The child's own meal is outside the authored berry, after the contest tick.
+    assert summary["unassisted_meals"] == 1
