@@ -136,18 +136,31 @@ caretaker path.
 
 In all eight seeds the newborn's first collected decision (tick 25) is `eat` on the carried
 `green_herb`, `d_food = 0.0`, with an **empty memory bank** (`mem_eat_pos = 0`), post-mask `eat`
-probability **0.9849**, and `explore = False` in five of the eight seeds. The meal is not produced
-by memory, exploration or luck of sampling; it is produced by the mask.
+probability **0.9849**, and `explore = False` in five of the eight seeds.
+
+> **Amendment (2026-10-28, after E1).** The sentence that used to follow — "it is produced by the
+> mask" — was too strong and is withdrawn. The raw verb distribution at that meal row already
+> gives `eat` **0.969** with `approach` at only **0.016**; masking `approach` merely renormalises
+> 0.969 → 0.9849. The model itself preferred `eat` at that decision. The contact rule matters on
+> *other* contact rows, where raw `approach` is near 1.0 and masking it forces an essentially
+> arbitrary choice among near-zero verbs (see `docs/NEWBORN-STARTER-FOOD-20261028.md` §2). The
+> meal in arm A is real, controller-sourced and memory-free; what it is *not* is evidence that the
+> contact rule created the eat preference.
 
 The chain is explicit and can be read row by row:
 
 1. the caretaker releases a real food entity exactly at the child's position;
 2. the child perceives it at `d_food = 0.0`, so the contact rule masks `approach` to **0**;
-3. `eat` is unmasked (food within reach) and, with `approach` gone, it holds **98 %** of the
-   post-mask distribution;
+3. `eat` is unmasked (food within reach) and, with the model already preferring it, holds **98 %**
+   of the post-mask distribution — the mask renormalises rather than creates the preference;
 4. the pointer head selects the food slot;
 5. `apply_cognitive_action` consumes it: nutrition 0.35, reward 1.7, regrowth queued at origin;
 6. `process_experience` writes the first engram for that actor, bound to what it perceived.
+
+An unplanned condition is now visible that this pilot could not see: the food arrived at the
+child's feet as the **nearest perceived entity**, at a decision where **exploration did not fire**.
+E1 shows both conditions matter — food at `0.0` m in a non-nearest slot, during an
+exploration-firing decision, produces raw `eat` **0.0** and the child pushes the berry away.
 
 ### 3.3 Why it works: opportunity supply, not a probability jump
 
