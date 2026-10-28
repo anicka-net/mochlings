@@ -1,7 +1,17 @@
 # Independent scientific-method review of PR #23 — triage (2026-10-28)
 
-**Reviewer:** GLM-5.3 via Vibe (`VIBE_ACTIVE_MODEL=glm-5-3`, agent `ask`, tools disabled), as an
-external second opinion on the research package rather than on the code diff.
+**Reviewer:** an external Mistral-hosted model via Vibe (`VIBE_ACTIVE_MODEL=glm-5-3`, agent `ask`,
+tools disabled), as an external second opinion on the research package rather than on the code diff.
+
+**Model attribution, corrected 2026-10-28.** The alias `glm-5-3` is not in this machine's Vibe model
+configuration, and the harness logged `Active model 'glm-5-3' is not in your configured models;
+falling back to default model 'mistral-medium-3.5'` at the start of the run. The served model is
+therefore **unverified** and was probably `mistral-medium-3.5`, not GLM-5.3. The review was
+recorded as "GLM-5.3" when written; that attribution was wrong. The findings below were each
+checked against the files before acceptance and do not depend on which model produced them — but a
+reviewer whose identity cannot be verified is weaker evidence than one whose can, and the next
+review of this package should pin and verify the resolved model from generation metadata, as
+`docs/PR24-25-RUNTIME-REVIEW-20261028.md` does for the runtime diff.
 **Bundle:** 188 KB, 16 files (eight research documents, six harness scripts, two test files), copied
 flat into `/tmp/pr23-review` with a `HASHES.txt`; the prompt asked for a two-pass review (design
 first, then results against the declared protocols) and seven named failure classes, with findings

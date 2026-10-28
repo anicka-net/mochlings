@@ -18,7 +18,7 @@ nearest founder outside the 1.4 m eat and push reach. Only the world's food diff
 | --- | --- | --- |
 | **N** | nothing | — |
 | **O** | one rooted `birth_food_1` (RED CIRCLE, 0.40) | no — consumption queues no replenishment |
-| **R** | the same entity | yes, at its own origin |
+| **R** | the same entity | yes, at its own origin — but only when the habitat was below its baseline population (see §6.8) |
 
 The food is rooted, so the newborn's exploration-driven `push` cannot displace it or hand it to a
 founder — the failure mode E1 diagnosed. Eight seeds (82–89), 1,200 decisions each, one run per
@@ -160,6 +160,20 @@ This is the part that matters more than the verdict.
    coordinate as seen from the child). This changed R's numbers, not O's or N's, and therefore
    cannot have created the O-vs-N result; it is recorded here because it was a correction made after
    seeing the first numbers.
+
+8. **Arm R's patch regrowth was gated by a habitat cap that has since been fixed.** The habitat
+   replenishes a consumed food only while it holds fewer than 8 entities, and an authored berry is
+   the 9th, so the patch regrew only when at least two of the baseline foods were also missing when
+   its 4 s timer expired. That is a property of the world as it existed during the run, identical
+   for every arm, and it does not touch the O-vs-N comparison — but it means arm R's "patch" was
+   weaker than its name suggests. Regrowth demonstrably did happen: seven of the eight seeds record
+   more than one meal at the authored coordinate (8, 7, 14, 11, 9, 16, 1, 17 meals for seeds
+   82–89), and one entity can be eaten only once. The traces record decisions, not entity counts, so
+   *how often* the cap delayed a regrowth cannot be measured from them. The runtime defect was found
+   in the independent code review and fixed afterwards (`docs/PR24-25-RUNTIME-REVIEW-20261028.md`):
+   authored food now carries its own slot. **The runs reported here predate that fix**; a repetition
+   of arm R would be a better patch than the one that was measured, and any future R-vs-O claim
+   should say so.
 
 ## 7. Verdict
 
