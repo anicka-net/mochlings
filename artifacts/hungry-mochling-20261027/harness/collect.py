@@ -46,9 +46,9 @@ def _distance(a: Dict[str, float], b: Dict[str, float]) -> float | None:
     return ((float(a["x"]) - float(b["x"])) ** 2 + (float(a["y"]) - float(b["y"])) ** 2) ** 0.5
 
 
-def make_session(seed: int) -> PopulationSession:
+def make_session(seed: int, starter_food: bool = False) -> PopulationSession:
     session = PopulationSession(seed=seed, count=2, habitat_profile=HABITAT_PROFILE,
-                                family_demo=True)
+                                family_demo=True, starter_food=starter_food)
     session.runtime.family.care_profile = STUDY_PROFILE
     assert session.runtime.family.care_profile == STUDY_PROFILE
     return session
@@ -228,8 +228,9 @@ def decision_row(audit: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def run_seed(seed: int, decisions: int = DECISIONS) -> Dict[str, Any]:
-    session = make_session(seed)
+def run_seed(seed: int, decisions: int = DECISIONS,
+             starter_food: bool = False) -> Dict[str, Any]:
+    session = make_session(seed, starter_food=starter_food)
     preparation = prepare_family(session)
 
     audits_first = session.runtime.last_step_audits
@@ -258,6 +259,7 @@ def run_seed(seed: int, decisions: int = DECISIONS) -> Dict[str, Any]:
         "checkpoint": identity,
         "care_profile": STUDY_PROFILE,
         "habitat_profile": HABITAT_PROFILE,
+        "starter_food": bool(starter_food),
         "decisions": decisions,
         "birth_tick": preparation["birth_tick"],
         "preparation_streams": preparation["preparation_streams"],
@@ -275,6 +277,9 @@ def main() -> None:
     args = sys.argv[1:]
     decisions = DECISIONS
     out_dir = ARTIFACT_DIR
+    starter_food = "--starter-food" in args
+    if starter_food:
+        args.remove("--starter-food")
     for flag, cast in (("--decisions", int), ("--out", str)):
         if flag in args:
             index = args.index(flag)
@@ -288,10 +293,10 @@ def main() -> None:
     if not seeds:
         raise SystemExit("give at least one seed")
     for seed in seeds:
-        payload = run_seed(seed, decisions)
+        payload = run_seed(seed, decisions, starter_food=starter_food)
         write_json(out_dir / "traces" / f"seed-{seed}.json", payload)
         print(f"seed {seed}: {sum(len(v) for v in payload['streams'].values())} decision rows, "
-              f"{len(payload['child_ids'])} child")
+              f"{len(payload['child_ids'])} child, starter_food={starter_food}")
 
 
 if __name__ == "__main__":
