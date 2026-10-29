@@ -3,6 +3,8 @@
 A 15–20 minute session with the normal game. No research flags, no experiments, nothing switched
 on that changes what a creature does.
 
+- In a hurry: [docs/PLAYING-TODAY-20261029.md](PLAYING-TODAY-20261029.md) — update, launch, pair,
+  inspect, feed, save, in one page.
 - Launch: [the exact commands](#1-launch-it)
 - What you will see: [§2](#2-what-you-see-when-it-opens)
 - Pairing and the birth: [§3](#3-make-the-founders-pair-and-watch-the-birth)
@@ -19,14 +21,14 @@ on that changes what a creature does.
 From the repository root, with the Python environment that has `torch` and `pydantic` installed:
 
 ```bash
-python -m mochi.terrarium.cli --family-demo --creatures 2 --offline
+python -m mochi.terrarium.cli --family-demo --offline
 ```
 
 (The console entry point `mochi-terrarium` works too, with the same flags.)
 
-- `--family-demo --creatures 2` is the prepared family scenario: two founders, pairing and a birth
-  available through the UI. PR #26 makes `--family-demo` alone imply the two founders; until that
-  is merged, keep `--creatures 2`.
+- `--family-demo` alone is the prepared family scenario: it now implies the two founders (the fix in
+  PR #26, merged), so `--creatures` is not needed. Passing `--creatures 1` or `3` together with
+  `--family-demo` is still refused, because three is not a birth.
 - `--offline` means "do not download anything": the frozen checkpoint **mvp-0.11**
   (`03b754aa…`) is verified locally and the run refuses a substituted file rather than falling back.
 - The console prints the checkpoint path and id, the seed, founders, server port and cognition rate
@@ -206,10 +208,15 @@ labels promised)
 
 ## 11. What was actually verified
 
-On 2026-10-28, the real Godot client was driven against the real headless backend through the
-existing harness (`artifacts/integration-smoke-20261027/harness/run_client_smoke.py`), with
-`--family-demo --seed 42 --log-session` and **no research flags**. Result: `passed: true`, exit 0,
-zero script errors.
+Re-verified on 2026-10-29 against the merged `main`: the real Godot client was driven against the
+real headless backend through the existing harness
+(`artifacts/integration-smoke-20261027/harness/run_client_smoke.py`), with
+`--family-demo --seed 42 --log-session` and **no research flags**. Result: `passed: true`,
+`godot_exit: 0`, zero script errors. The exact command documented above
+(`python -m mochi.terrarium.cli --family-demo --offline`, no `--creatures`) was also launched by
+hand under a virtual display: the banner read `Founders : 2`, `GUI Mode : Godot 4 Client`,
+`Checkpoint ID: mvp-0.11`, and a real window rendered the habitat, the care card (`Rezishae`,
+`Energy: 81.2 %`, `Hunger: 18.6 %`) and the family panel (`Mochlings ready to pair`).
 
 - backend care profile `cozy-v2`; status bar model `mvp-0.11 (03b754aa)`; two founders present and
   selectable;

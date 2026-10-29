@@ -3,6 +3,15 @@
 Eight questions, answered with what was done, what was measured and what was not. Nothing was
 merged; every merge stays with Anna.
 
+> **Postscript, 2026-10-29 (integration).** Anna then authorised the merge. The stack went in as
+> #24 (`4b59a49`), #25 (`10a1980`) and #23 (`2ef70e1`), followed by #26 (`7f21a87`) and #28
+> (`d5905e2`); #29 and #27 followed. Two documentation corrections were made before merging: the
+> ecology explanation in the Gemini handoff (supply geometry and regrowth-at-origin, not transport)
+> and the tick timing in both the renderer spec and the handoff (0.4 s of simulated time at any
+> speed). The merged `main` was re-verified: 873 passed / 4 xfailed, and the real-client smoke
+> passed on the exact documented command. Short instructions now live in
+> [PLAYING-TODAY-20261029.md](PLAYING-TODAY-20261029.md).
+
 ---
 
 ## 1. Merge readiness — is the stack ready for a human decision, and is CI green?
