@@ -53,6 +53,9 @@ command by hand under a virtual display. See [§11](#11-what-was-actually-verifi
   a blue star. Hover one and its name appears ("Sweet Berry", "Crisp Herb", "Wood Block", "Sparkle
   Star"); drag one into the world to place it.
 - Bottom-left: **Talk (T)** opens the conversation bar.
+- Keyboard shortcuts, if you prefer them: **Space** pause/resume, **Ctrl+S** save, **Ctrl+L** load,
+  **Ctrl+R** reset, **H** help, **T** talk, **F1**/**F2**/**F3** the three inspection panels, **F4**
+  camera follow toggle, **F6** hand-feed, **Esc** closes a panel.
 - The scene: a layered side-view habitat. The two founders stand on the ground near the nest, with
   pots and props around them. Small food items (red circles, green triangles) are scattered about.
 
@@ -63,11 +66,16 @@ normal play (`ui_controller.gd` sets it invisible), so do not go looking for it 
 ## 3. Make the founders pair and watch the birth
 
 1. Click **Pause** so nothing moves while you read.
-2. Click **Pair Mochlings** when it is enabled. The log panel shows `Paired: mochi-1 & mochi-2` and
-   the button changes to "Birth pending…".
+2. Click **Pair Mochlings** when it is enabled. The **Recent** list at the bottom of the family panel
+   adds a line like `[2.8s] Paired: mochi-1 & mochi-2`, and the line under the button changes to
+   `Birth pending...` — or, during the short ceremony itself, `Weaving a new life: in 12.3s`. The
+   button keeps the label **Pair Mochlings** but goes grey while a birth is pending.
 3. Click **Step** repeatedly (or **Resume**) and watch the family panel. A third creature appears at
-   the nest after roughly 20 decisions — in the verified run, a newborn named *Zaemuzu* at tick 27.
-4. Click the newborn's tab (or click the creature itself) to select it.
+   the nest after roughly 20 decisions — in the verified run, a newborn named *Zaemuzu* at tick 27,
+   with a `[10.8s] Birth: mochi-3` line added to **Recent**.
+4. Click the newborn's tab (or click the creature itself) to select it. Note that once the third
+   creature exists the family panel reads `Population at cap (3/3)` and pairing is greyed out until
+   the population drops below the cap.
 
 The newborn has **no memories**: the care card shows `mem=0` at birth, and the memories panel is
 empty until it does something itself. It inherits a genome and a coat from its parents; it does not
@@ -85,14 +93,22 @@ inherit their memories, and nothing is written into its head for it.
 
 ## 5. Hand-feeding versus the creature eating
 
-These are different events, and the game tells them apart:
+These are different events, and the game tells them apart — but be exact about how, because the
+on-screen evidence differs from the log lines a test harness prints:
 
-- **Your hand-feed**: pick a nearby food item, press **F6** (or click **Hand-feed**) while the
-  selected creature is within reach. The log line names you as the source (`src=caretaker`), and the
-  care card notes when the creature was hand-fed. It is your action, not the creature's.
-- **The creature eating**: a red/green food item disappears with a log line `X eat->food [success]
-  src=controller`. The creature chose that action itself. Its memory count then goes up by one, and
-  the next decisions may change.
+- **Your hand-feed**: place a food item near the selected creature and press **F6** (or click
+  **Hand-feed**) while the *Caretaker Feeding* panel says it is available. Afterwards that panel
+  reads **`Hand-fed at 12.8s`** and the button greys out with the reason *"Place food within reach
+  of the selected Mochling and hand-feed it"* until you place something else near the hand. The
+  creature's body responds immediately: in the verified run Energy went 0.532 → 0.982 and Hunger
+  0.760 → 0.085. Its **memory count did not change** — nothing about your action is stored as the
+  creature's own experience.
+- **The creature eating**: the food item disappears, the creature's Energy rises by that food's
+  nutrition, and its **Memories** count goes up by one (the engram its own successful action
+  wrote). That count is the only on-screen evidence that the *creature* chose the meal; the
+  `X eat->food [success] src=controller` lines you may see in a terminal come from the smoke-test
+  harness reading telemetry, not from the game UI. The **Recent** list shows family events only
+  (births, pairings), not ordinary creature actions.
 - A newborn in the normal world has an almost-zero `eat` probability until it has eaten once by
   itself: without a memory of a successful meal, the eat head is not selected. This is the honest
   state of the build — feeding a newborn by hand is *your* action and does not teach it anything the
@@ -184,8 +200,18 @@ zero script errors.
 
 Screenshots: `artifacts/playtest-kit-20261028/shots/` (launch, paired, birth, newborn selected,
 hand-feed, after reset). They were inspected for layout faults; nothing was clipped, overlapping or
-off-screen. The two wording issues above (hidden tick line, percentage "hunger") are recorded rather
-than changed, because changing them is a UI decision, not a bug fix.
+off-screen. Their visible text was then extracted and read field by field, which caught two places
+where an earlier draft of this kit described the UI from memory rather than from the frames — both
+corrected above: the **Pair Mochlings** button keeps its label and greys out (it is the line under it
+that says `Birth pending...`), and the client UI shows a hand-feed as `Hand-fed at 12.8s` in the
+caretaker panel rather than as a `src=caretaker` log line (the `src=...` action lines are the test
+harness reading telemetry).
+
+The two wording issues above (hidden tick line, percentage "hunger") are recorded rather than
+changed, because changing them is a UI decision, not a bug fix. One further observation, verified in
+the code rather than assumed: after **Reset** the founders start their fresh world at 60 s of age
+(`FOUNDER_ADULT_AGE_SECONDS`) with **empty** memory banks, so the `Memories` count shown seconds after
+a reset is earned in the new world — the backend's reset clears every engram.
 
 **This is not a human playtest.** It is a scripted client driven through the UI. It shows the build
 launches, responds, and reports its state truthfully. Whether it is pleasant, legible or engaging is
