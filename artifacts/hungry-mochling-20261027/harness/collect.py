@@ -7,6 +7,7 @@ the runtime already produces and adds no instrumentation to the organism.
 Usage:
     python collect.py 81 82 ...            # run the pre-declared seeds
     python collect.py 81 --decisions 500   # single seed, explicit length
+    python collect.py 86 --decisions 1500 --out ../other-artifact-dir
 """
 
 from __future__ import annotations
@@ -45,9 +46,9 @@ def _distance(a: Dict[str, float], b: Dict[str, float]) -> float | None:
     return ((float(a["x"]) - float(b["x"])) ** 2 + (float(a["y"]) - float(b["y"])) ** 2) ** 0.5
 
 
-def make_session(seed: int) -> PopulationSession:
+def make_session(seed: int, starter_food: bool = False) -> PopulationSession:
     session = PopulationSession(seed=seed, count=2, habitat_profile=HABITAT_PROFILE,
-                                family_demo=True)
+                                family_demo=True, starter_food=starter_food)
     session.runtime.family.care_profile = STUDY_PROFILE
     assert session.runtime.family.care_profile == STUDY_PROFILE
     return session
@@ -227,8 +228,9 @@ def decision_row(audit: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def run_seed(seed: int, decisions: int = DECISIONS) -> Dict[str, Any]:
-    session = make_session(seed)
+def run_seed(seed: int, decisions: int = DECISIONS,
+             starter_food: bool = False) -> Dict[str, Any]:
+    session = make_session(seed, starter_food=starter_food)
     preparation = prepare_family(session)
 
     audits_first = session.runtime.last_step_audits
@@ -257,6 +259,7 @@ def run_seed(seed: int, decisions: int = DECISIONS) -> Dict[str, Any]:
         "checkpoint": identity,
         "care_profile": STUDY_PROFILE,
         "habitat_profile": HABITAT_PROFILE,
+        "starter_food": bool(starter_food),
         "decisions": decisions,
         "birth_tick": preparation["birth_tick"],
         "preparation_streams": preparation["preparation_streams"],
@@ -273,18 +276,27 @@ def run_seed(seed: int, decisions: int = DECISIONS) -> Dict[str, Any]:
 def main() -> None:
     args = sys.argv[1:]
     decisions = DECISIONS
-    if "--decisions" in args:
-        index = args.index("--decisions")
-        decisions = int(args[index + 1])
-        del args[index:index + 2]
+    out_dir = ARTIFACT_DIR
+    starter_food = "--starter-food" in args
+    if starter_food:
+        args.remove("--starter-food")
+    for flag, cast in (("--decisions", int), ("--out", str)):
+        if flag in args:
+            index = args.index(flag)
+            value = cast(args[index + 1])
+            del args[index:index + 2]
+            if flag == "--decisions":
+                decisions = value
+            else:
+                out_dir = Path(value).resolve()
     seeds = [int(arg) for arg in args if not arg.startswith("--")]
     if not seeds:
         raise SystemExit("give at least one seed")
     for seed in seeds:
-        payload = run_seed(seed, decisions)
-        write_json(ARTIFACT_DIR / "traces" / f"seed-{seed}.json", payload)
+        payload = run_seed(seed, decisions, starter_food=starter_food)
+        write_json(out_dir / "traces" / f"seed-{seed}.json", payload)
         print(f"seed {seed}: {sum(len(v) for v in payload['streams'].values())} decision rows, "
-              f"{len(payload['child_ids'])} child")
+              f"{len(payload['child_ids'])} child, starter_food={starter_food}")
 
 
 if __name__ == "__main__":

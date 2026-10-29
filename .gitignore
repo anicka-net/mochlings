@@ -56,3 +56,4 @@ research/results/**/*.py[cod]
 .vscode/
 *.swp
 *~
+*.pyc

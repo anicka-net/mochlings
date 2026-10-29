@@ -74,11 +74,12 @@ def parse_args(args=None) -> argparse.Namespace:
         "--creatures",
         type=int,
         choices=(1, 2, 3),
-        default=1,
-        help="Number of independent founders sharing the habitat (three is not a birth)",
+        default=None,
+        help="Number of independent founders sharing the habitat "
+             "(default 1, or 2 with --family-demo; three is not a birth)",
     )
     parser.add_argument("--family-demo", action="store_true",
-                        help="Prepared nest-side birth scenario (requires --creatures 2)")
+                        help="Prepared nest-side birth scenario (defaults to two founders)")
     parser.add_argument(
         "--host",
         type=str,
@@ -115,6 +116,19 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Log telemetry steps to logs/sessions/",
     )
     parser.add_argument(
+        "--record-history",
+        action="store_true",
+        help="Record a passive spatial history of what physically happened where "
+             "(off by default; written to logs/history/ at shutdown). It never "
+             "affects decisions, rewards, food or physics.",
+    )
+    parser.add_argument(
+        "--starter-food",
+        action="store_true",
+        help="Scenario option (family demo only): place one ordinary food entity at "
+             "each newborn's spawn position at birth. Off by default.",
+    )
+    parser.add_argument(
         "--profile",
         type=str,
         choices=list(TerrariumHabitat.KNOWN_PROFILES),
@@ -134,8 +148,16 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Path to a saved terrarium JSON state to restore",
     )
     parsed = parser.parse_args(args)
-    if parsed.family_demo and parsed.creatures != 2:
+    if parsed.creatures is None:
+        # The family scenario is only meaningful with two founders, so asking for it
+        # is enough: `--family-demo` alone now starts the intended world instead of
+        # failing on a flag the player had no reason to know about. An explicit
+        # number other than two is still an error, not silently overridden.
+        parsed.creatures = 2 if parsed.family_demo else 1
+    elif parsed.family_demo and parsed.creatures != 2:
         parser.error("--family-demo requires --creatures 2")
+    if parsed.starter_food and not parsed.family_demo:
+        parser.error("--starter-food requires --family-demo (births only happen there)")
     return parsed
 
 
@@ -199,6 +221,8 @@ def main(args=None) -> int:
                 count=parsed.creatures,
                 log_session=parsed.log_session,
                 family_demo=parsed.family_demo,
+                starter_food=parsed.starter_food,
+                record_history=parsed.record_history,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,
             )
@@ -258,6 +282,19 @@ def main(args=None) -> int:
                 godot_proc.wait(timeout=2.0)
             except subprocess.TimeoutExpired:
                 godot_proc.kill()
+
+        if getattr(session, "history", None) is not None:
+            stamp = Path("logs/history") / f"history-seed{parsed.seed}-epoch{session.timeline_epoch}.json"
+            identity = getattr(session.primary_actor.cognition.brain,
+                               "checkpoint_identity", None) or {}
+            try:
+                session.dump_history(stamp, meta={
+                    "checkpoint_id": str(identity.get("checkpoint_id") or ""),
+                    "checkpoint_sha256": str(identity.get("sha256") or ""),
+                })
+                print(f"[*] Spatial history written to {stamp}")
+            except Exception as err:  # never let a diagnostic dump break shutdown
+                print(f"[!] Could not write spatial history: {err}")
 
         print("[*] Stopping TCP server...")
         server.stop()

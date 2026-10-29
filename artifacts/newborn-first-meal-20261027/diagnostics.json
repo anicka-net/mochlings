@@ -1,0 +1,18 @@
+{
+ "food_at_offset": {
+  "contact_opportunities": 483,
+  "decisions_per_seed": 300,
+  "eat_top_unmasked": 178,
+  "meals": 34,
+  "seeds": 3,
+  "share_eat_top": 0.3685
+ },
+ "move_object_at_child": {
+  "contact_opportunities": 651,
+  "decisions_per_seed": 300,
+  "eat_top_unmasked": 401,
+  "meals": 22,
+  "seeds": 3,
+  "share_eat_top": 0.616
+ }
+}
