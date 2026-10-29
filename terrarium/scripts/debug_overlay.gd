@@ -173,14 +173,18 @@ func update_telemetry(state: Dictionary) -> void:
 		var cont: String = "yes" if ws.get("contact_state", false) else "no"
 		var age: int = int(ws.get("ticks_since_action", 0))
 
-		# `ticks_since_action` is a NEURAL INPUT: it drives the LOOK repetition
-		# suppression in selection.py. It counts decisions since the last effective
-		# non-WAIT action and only advances after a *successfully executed* WAIT, so a
-		# body-gated decision (whose proposal is attributed instead) resets it to 0 for
-		# the whole episode. The old label "Age" told the player something the number
-		# does not measure. Label it for what it counts, and name the active body gate
-		# beside it, which is where the elapsed inaction is actually recorded.
-		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | Since action: %d ticks" % [
+		# `ticks_since_action` is a NEURAL INPUT: selection.py masks a repeated LOOK
+		# with `working.ticks_since_action <= 1`, so its value must never change here.
+		# What it counts is narrower than "age" or "time since anything happened":
+		# mochi/perception/working_state.py::update_working_state() attributes each
+		# decision to the EXECUTED verb on success and to the PROPOSED verb otherwise,
+		# then sets `0 if effective_verb != WAIT else previous + 1`. So the number is a
+		# run length of consecutive decisions attributed to WAIT. A body-gated decision
+		# attributes the proposal (usually APPROACH), which resets it to 0 -- which is
+		# why an exhausted creature shows a streak of 0 for the whole episode. Label it
+		# for exactly that, and name the active body gate beside it, which is where the
+		# elapsed inaction is actually recorded.
+		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | WAIT streak: %d ticks" % [
 			last_act, target_str, outcome, insp, cont, age
 		]
 		if bool(moch.get("is_exhausted", false)):
