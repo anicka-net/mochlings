@@ -49,7 +49,7 @@ separate layers, so "food appeared here" cannot be read as "food was eaten here"
 ## Ambiguity: implemented, tested, and not present in the captures
 
 Across these two windows plus five further three-creature windows recorded while looking for one
-(≈6,500 recorded events, ~250 meals), **no event carried `ambiguous: true`**: every recorded meal
+(≈8,400 recorded events, ~250 meals), **no event carried `ambiguous: true`**: every recorded meal
 had exactly one successful eater at that boundary. The `?` mark is therefore exercised by a
 hand-built fixture in `selftest.py`, whose rows use the recorder's own field names, and that test
 is labelled a rendering test — it is not evidence that an ambiguous meal occurred. If ambiguity
