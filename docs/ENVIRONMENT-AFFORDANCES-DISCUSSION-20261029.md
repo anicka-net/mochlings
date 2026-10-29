@@ -128,9 +128,10 @@ reason to share attention. As above: not now, and only measurable later.
 ## Proposal 3 — consequences of another creature's action, encounterable later
 
 **What new physical possibilities does the world offer?** A pushed berry rolls and stays where it landed;
-another creature can later encounter it. This is already physically true (`PUSH` displaces real entities
-and the world's topology settles them), but no creature can *notice* that the object it meets is one it
-did not move.
+another creature can later encounter it. This is already physically true: `PUSH` displaces real entities and
+`HabitatTopology.settle_position()` snaps the new position onto the nearest surface projection. That is a
+position change *relative to* static surfaces, not a change *of* the topology (see the verified section above).
+What no creature can do is *notice* that the object it meets is one it did not move.
 
 **Which existing perception and action channels can discover and use it?** Perception of position change
 and memory of own action. The missing piece is not a new channel but an observable trace: an entity at a
