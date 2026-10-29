@@ -80,6 +80,7 @@ class TerrariumSaveManager:
                 "is_edible": ent.affordances.is_edible,
                 "is_movable": ent.affordances.is_movable,
                 "is_inspectable": ent.affordances.is_inspectable,
+                "regrows": bool(getattr(ent, "regrows", True)),
             }
 
         # 3. Serialize RNG states (Python, NumPy/Random, Torch)
@@ -740,6 +741,9 @@ class TerrariumSaveManager:
                     is_inspectable=bool(edata.get("is_inspectable", True)),
                     nutrition=nut,
                 )
+                regrows = edata.get("regrows", True)
+                if type(regrows) is not bool:
+                    raise ValueError(f"Entity {eid} regrows must be a boolean")
                 ent = Entity(
                     id=str(eid),
                     name=str(edata.get("name", eid)),
@@ -749,6 +753,7 @@ class TerrariumSaveManager:
                     position=Vec2D(ex, ey),
                     affordances=aff,
                     radius=rad,
+                    regrows=regrows,
                 )
                 habitat.entities[str(eid)] = ent
 

@@ -115,6 +115,12 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Log telemetry steps to logs/sessions/",
     )
     parser.add_argument(
+        "--starter-food",
+        action="store_true",
+        help="Scenario option (family demo only): place one ordinary food entity at "
+             "each newborn's spawn position at birth. Off by default.",
+    )
+    parser.add_argument(
         "--profile",
         type=str,
         choices=list(TerrariumHabitat.KNOWN_PROFILES),
@@ -136,6 +142,8 @@ def parse_args(args=None) -> argparse.Namespace:
     parsed = parser.parse_args(args)
     if parsed.family_demo and parsed.creatures != 2:
         parser.error("--family-demo requires --creatures 2")
+    if parsed.starter_food and not parsed.family_demo:
+        parser.error("--starter-food requires --family-demo (births only happen there)")
     return parsed
 
 
@@ -199,6 +207,7 @@ def main(args=None) -> int:
                 count=parsed.creatures,
                 log_session=parsed.log_session,
                 family_demo=parsed.family_demo,
+                starter_food=parsed.starter_food,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,
             )
