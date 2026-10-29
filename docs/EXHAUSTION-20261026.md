@@ -289,3 +289,79 @@ release (a second body rule, more state, needs its own precedence and persistenc
 needs training or a motor-commitment rule and would invalidate the recorded replay
 fixtures. The decisive measurement is a multi-seed family demo recording episodes
 per creature plus a human care session, before choosing any of them.
+
+## 12. Follow-up (2026-10-29): the unassisted cycle, measured, and `cozy-v3`
+
+Section 11 asked for the cheapest change that stops the unassisted starvation cycle without touching
+the frozen controller, and named locomotion efficiency as the likely real cause. That measurement was
+run: five seeds (151–155), 1,200 decisions each, `mvp-0.11`, family preparation only, no caretaker
+command of any kind (`docs/ACTIVITY-DIAGNOSIS-20261029.md`, artefacts in
+`artifacts/activity-audit-20261029/`).
+
+What the audit established, in the exhaustion doc's own terms:
+
+- the gate fires exactly as specified: entry 0.0, exit 0.25, net **+0.00125/tick** outside the nest,
+  measured episode lengths **200 / 206 / 211** decisions for the three genome variants (and 171 for
+  the fatigue-recovery allele) — i.e. the documented 200 is the neutral-genome case;
+- the active window between episodes is **~33 decisions** (median 33–38, up to 137), so the gated
+  window is 5–6× the active one;
+- when free, the body is *not* idle: newborns move on 70 % of their free decisions, founders on 65 %.
+  The "standing still" in a playtest is the gate, not a chosen WAIT;
+- the decisive sink is the stride: movement is **75 %** of a founder's total energy expense, and 31 %
+  of approach decisions target something that cannot feed the creature (25 % inedible objects,
+  13 % peers) — locomotion efficiency, as suspected;
+- a newborn's food intake over 1,200 decisions is **0.7** energy while the gate hands it **12.3**; it
+  is not surviving on food.
+
+Before/after on the same five seeds (a probe that mutated constants inside one experiment process
+only), four candidate levers:
+
+| variant | founder free | founder exh. | newborn free | newborn exh. | newborn meals |
+|---|---|---|---|---|---|
+| cozy-v2 (unchanged) | 66.8 % | 14.9 % | 23.7 % | 68.6 % | 0.4 |
+| release threshold 0.15 | 79.7 % | 5.3 % | 32.1 % | 64.1 % | 1.4 |
+| **movement price × 0.6** | 73.6 % | 8.9 % | **37.6 %** | 52.7 % | **6.2** |
+| recovery 0.0030 → 0.0045 | 76.8 % | 7.7 % | 49.9 % | 38.4 % | 6.2 |
+| **movement ×0.6 + recovery 0.0045** | 75.3 % | 3.6 % | **52.0 %** | **38.8 %** | 5.2 |
+
+Verified through the shipped profile path (`PopulationSession(..., care_profile="cozy-v3")`, same five
+seeds, one run per seed), the activity effect reproduces but the feeding effect does not:
+
+| | cozy-v2 (audit) | probe `move+rec` | shipped cozy-v3 |
+|---|---|---|---|
+| founder free | 66.8 % | 75.3 % | 75.0 % |
+| founder exhausted | 14.9 % | 3.6 % | 3.6 % |
+| founder meals | 23.2 | 26.2 | 28.7 |
+| newborn free | 23.7 % | 52.0 % | 43.1 % |
+| newborn exhausted | 68.6 % | 38.8 % | 44.4 % |
+| newborn meals | 0.4 | 5.2 | **1.0** |
+
+Newborn meals under cozy-v3 were 1, 3, 1, 0, 0 across the five seeds. The probe's 5.2 was one draw of
+a lottery: repricing the stride changes which sampled verb wins a near-tie, so the two runs (identical
+seeds, numerically equivalent constants written in a different float order) diverge down different
+trajectories. The honest claim is the *freeze* effect, not a feeding effect.
+
+Lever (c) from section 11 wins, but it wins as a *price* change rather than a locomotion change:
+repricing the stride does not touch the motor, the waypoints, the replay fixtures or any neural input.
+A lower release threshold (lever (a)) is measurably worse than either of the others on newborn
+activity, so it is dropped.
+
+**`cozy-v3`** is therefore an opt-in care profile (`--care-profile cozy-v3`):
+
+- `movement_expense_scale = 0.6`: prices only the movement part of an expense (approach, retreat,
+  push). Basal metabolism and wait costs are unchanged, so being alive or idle costs the same as in
+  cozy-v2.
+- `exhaustion_recovery_energy = 0.0045`: net **+0.00275/tick** outside the nest, so the 0.25-energy
+  episode is **91 decisions** instead of 200.
+- Gate thresholds, precedence, the fatigue-rest reflex, the economics (`expense_scale = 0.25`), the
+  controller, the checkpoint and every neural input are unchanged.
+
+`cozy-v2` stays the default and is numerically untouched: every older profile resolves to the
+historical constants in `day_cycle.CARE_PACING`, which
+`tests/terrarium/test_care_pacing.py` asserts. Whether the shipped game adopts cozy-v3 is a product
+decision, not a research finding; the profile exists so the decision can be made by playing both.
+
+What cozy-v3 does **not** do: it does not make a newborn self-sufficient. Its meals stay in the 0–3
+range per 1,200 decisions (mean 1.0), because it survives longer per stride and reaches contact more
+often but still does not choose to eat. The eat head, its memory dependence and the at-contact retreat
+behaviour are all unchanged and remain the actual feeding bottleneck.

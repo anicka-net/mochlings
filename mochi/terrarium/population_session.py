@@ -116,6 +116,7 @@ class PopulationSession:
         family_demo: bool = False,
         starter_food: bool = False,
         birth_scenario=None,
+        care_profile: Optional[str] = None,
         log_session: bool = False,
         log_dir: str | Path = "logs/sessions",
         record_history: bool = False,
@@ -133,7 +134,8 @@ class PopulationSession:
                 seed=seed, count=count, checkpoint_path=resolved,
                 profile=habitat_profile, ancestor_name=ancestor_name,
                 day_length=day_length, family_demo=family_demo,
-                starter_food=starter_food, birth_scenario=birth_scenario)
+                starter_food=starter_food, birth_scenario=birth_scenario,
+                care_profile=care_profile)
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
