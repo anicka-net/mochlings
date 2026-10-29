@@ -112,6 +112,8 @@ class PopulationSession:
         day_length: float = DAY_LENGTH_SECONDS,
         ancestor_name: str = DEFAULT_ANCESTOR_NAME,
         family_demo: bool = False,
+        starter_food: bool = False,
+        birth_scenario=None,
         log_session: bool = False,
         log_dir: str | Path = "logs/sessions",
     ) -> None:
@@ -126,7 +128,8 @@ class PopulationSession:
             runtime = create_founders(
                 seed=seed, count=count, checkpoint_path=resolved,
                 profile=habitat_profile, ancestor_name=ancestor_name,
-                day_length=day_length, family_demo=family_demo)
+                day_length=day_length, family_demo=family_demo,
+                starter_food=starter_food, birth_scenario=birth_scenario)
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat

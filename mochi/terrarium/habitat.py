@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+from dataclasses import replace
 from typing import Any, Dict, List, Optional, Tuple
 
 from mochi.actions.schema import Action, ActionOutcome, ActionStatus, ActionVerb
@@ -538,6 +539,8 @@ class TerrariumHabitat(ToyWorld):
         y: float,
         entity_id: Optional[str] = None,
         nutrition: Optional[float] = None,
+        regrows: bool = True,
+        movable: Optional[bool] = None,
     ) -> str:
         """Spawn a new entity into the terrarium."""
         s_enum = ShapeType(shape) if isinstance(shape, str) else shape
@@ -589,6 +592,13 @@ class TerrariumHabitat(ToyWorld):
                 name=eid,
             )
 
+        if not regrows or movable is not None:
+            # Authored research food can be genuinely one-time (no replenishment)
+            # and/or rooted (not pushable). Ordinary spawns pass the defaults and
+            # are byte-identical to the historical behaviour.
+            ent.regrows = bool(regrows)
+            if movable is not None:
+                ent.affordances = replace(ent.affordances, is_movable=bool(movable))
         self.entities[eid] = ent
         return eid
 
@@ -937,8 +947,9 @@ class TerrariumHabitat(ToyWorld):
                 target = self.entities[executed_action.target_id]
                 nutrition_gained = target.affordances.nutrition
                 reward += 1.0 + (nutrition_gained * 2.0)
-                self.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
-                                         at_origin=regrow_at_origin)
+                if target.regrows:
+                    self.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
+                                             at_origin=regrow_at_origin)
                 del self.entities[executed_action.target_id]
 
         elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
