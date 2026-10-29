@@ -1,10 +1,10 @@
 {
  "godot_exit": 0,
  "log_files": [
-  "/tmp/mochi-smoke-ugx_1gvc/logs/sessions/terrarium_1793228400_8c4da9fbc9bd_seed_42.jsonl"
+  "/tmp/mochi-smoke-d2g_n_vd/logs/sessions/terrarium_1793271236_b8115e630604_seed_42.jsonl"
  ],
  "telemetry": {
-  "log_file": "/tmp/mochi-smoke-ugx_1gvc/logs/sessions/terrarium_1793228400_8c4da9fbc9bd_seed_42.jsonl",
+  "log_file": "/tmp/mochi-smoke-d2g_n_vd/logs/sessions/terrarium_1793271236_b8115e630604_seed_42.jsonl",
   "lines": 40,
   "epochs": [
    1,
