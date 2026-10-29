@@ -1,0 +1,224 @@
+{
+ "per_arm": {
+  "A": {
+   "all": {
+    "actors": 24,
+    "eat_proposal_rate_food": 0.149,
+    "eat_proposal_rate_inedible": 0.0942,
+    "eat_proposals_at_food": 1281,
+    "eat_proposals_at_inedible": 1442,
+    "eat_target_kinds": {
+     "food": 456,
+     "other": 168,
+     "peer": 818
+    },
+    "food_opportunities": 8598,
+    "inedible_opportunities": 15312,
+    "meals": 546,
+    "meals_per_food_opportunity": 0.0635,
+    "peer_share_of_eat_proposals": 0.5673,
+    "rejected_not_edible": 986,
+    "repeats_per_inedible_opportunity": 0.0644
+   },
+   "child": {
+    "actors": 8,
+    "eat_proposal_rate_food": 0.1733,
+    "eat_proposal_rate_inedible": 0.115,
+    "eat_proposals_at_food": 431,
+    "eat_proposals_at_inedible": 488,
+    "eat_target_kinds": {
+     "food": 96,
+     "other": 77,
+     "peer": 315
+    },
+    "food_opportunities": 2487,
+    "inedible_opportunities": 4243,
+    "meals": 134,
+    "meals_per_food_opportunity": 0.0539,
+    "peer_share_of_eat_proposals": 0.6455,
+    "rejected_not_edible": 392,
+    "repeats_per_inedible_opportunity": 0.0924
+   },
+   "founder": {
+    "actors": 16,
+    "eat_proposal_rate_food": 0.1391,
+    "eat_proposal_rate_inedible": 0.0862,
+    "eat_proposals_at_food": 850,
+    "eat_proposals_at_inedible": 954,
+    "eat_target_kinds": {
+     "food": 360,
+     "other": 91,
+     "peer": 503
+    },
+    "food_opportunities": 6111,
+    "inedible_opportunities": 11069,
+    "meals": 412,
+    "meals_per_food_opportunity": 0.0674,
+    "peer_share_of_eat_proposals": 0.5273,
+    "rejected_not_edible": 594,
+    "repeats_per_inedible_opportunity": 0.0537
+   }
+  },
+  "B": {
+   "all": {
+    "actors": 24,
+    "eat_proposal_rate_food": 0.1255,
+    "eat_proposal_rate_inedible": 0.0711,
+    "eat_proposals_at_food": 858,
+    "eat_proposals_at_inedible": 782,
+    "eat_target_kinds": {
+     "food": 441,
+     "other": 23,
+     "peer": 318
+    },
+    "food_opportunities": 6835,
+    "inedible_opportunities": 10992,
+    "meals": 606,
+    "meals_per_food_opportunity": 0.0887,
+    "peer_share_of_eat_proposals": 0.4066,
+    "rejected_not_edible": 341,
+    "repeats_per_inedible_opportunity": 0.031
+   },
+   "child": {
+    "actors": 8,
+    "eat_proposal_rate_food": 0.0272,
+    "eat_proposal_rate_inedible": 0.0137,
+    "eat_proposals_at_food": 47,
+    "eat_proposals_at_inedible": 37,
+    "eat_target_kinds": {
+     "food": 15,
+     "other": 3,
+     "peer": 19
+    },
+    "food_opportunities": 1728,
+    "inedible_opportunities": 2691,
+    "meals": 41,
+    "meals_per_food_opportunity": 0.0237,
+    "peer_share_of_eat_proposals": 0.5135,
+    "rejected_not_edible": 22,
+    "repeats_per_inedible_opportunity": 0.0082
+   },
+   "founder": {
+    "actors": 16,
+    "eat_proposal_rate_food": 0.1588,
+    "eat_proposal_rate_inedible": 0.0897,
+    "eat_proposals_at_food": 811,
+    "eat_proposals_at_inedible": 745,
+    "eat_target_kinds": {
+     "food": 426,
+     "other": 20,
+     "peer": 299
+    },
+    "food_opportunities": 5107,
+    "inedible_opportunities": 8301,
+    "meals": 565,
+    "meals_per_food_opportunity": 0.1106,
+    "peer_share_of_eat_proposals": 0.4013,
+    "rejected_not_edible": 319,
+    "repeats_per_inedible_opportunity": 0.0384
+   }
+  }
+ },
+ "per_seed_direction": {
+  "161": {
+   "A_eat_rate_inedible": 0.0476,
+   "A_meals_rate_food": 0.0985,
+   "A_repeats_rate": 0.013,
+   "B_eat_rate_inedible": 0.1267,
+   "B_meals_rate_food": 0.2736,
+   "B_repeats_rate": 0.0204,
+   "divergence_tick_min": 26,
+   "lower_meals_in_B": false,
+   "lower_repeats_in_B": false
+  },
+  "162": {
+   "A_eat_rate_inedible": 0.0581,
+   "A_meals_rate_food": 0.0703,
+   "A_repeats_rate": 0.0231,
+   "B_eat_rate_inedible": 0.0387,
+   "B_meals_rate_food": 0.0775,
+   "B_repeats_rate": 0.0115,
+   "divergence_tick_min": 30,
+   "lower_meals_in_B": false,
+   "lower_repeats_in_B": true
+  },
+  "163": {
+   "A_eat_rate_inedible": 0.0215,
+   "A_meals_rate_food": 0.0264,
+   "A_repeats_rate": 0.017,
+   "B_eat_rate_inedible": 0.0451,
+   "B_meals_rate_food": 0.0503,
+   "B_repeats_rate": 0.0105,
+   "divergence_tick_min": 31,
+   "lower_meals_in_B": false,
+   "lower_repeats_in_B": true
+  },
+  "164": {
+   "A_eat_rate_inedible": 0.055,
+   "A_meals_rate_food": 0.0682,
+   "A_repeats_rate": 0.0151,
+   "B_eat_rate_inedible": 0.064,
+   "B_meals_rate_food": 0.0893,
+   "B_repeats_rate": 0.0177,
+   "divergence_tick_min": 26,
+   "lower_meals_in_B": false,
+   "lower_repeats_in_B": false
+  },
+  "165": {
+   "A_eat_rate_inedible": 0.0708,
+   "A_meals_rate_food": 0.0864,
+   "A_repeats_rate": 0.0316,
+   "B_eat_rate_inedible": 0.1371,
+   "B_meals_rate_food": 0.041,
+   "B_repeats_rate": 0.1302,
+   "divergence_tick_min": 30,
+   "lower_meals_in_B": true,
+   "lower_repeats_in_B": false
+  },
+  "166": {
+   "A_eat_rate_inedible": 0.0726,
+   "A_meals_rate_food": 0.0385,
+   "A_repeats_rate": 0.0611,
+   "B_eat_rate_inedible": 0.0144,
+   "B_meals_rate_food": 0.0524,
+   "B_repeats_rate": 0.0105,
+   "divergence_tick_min": 30,
+   "lower_meals_in_B": false,
+   "lower_repeats_in_B": true
+  },
+  "167": {
+   "A_eat_rate_inedible": 0.0803,
+   "A_meals_rate_food": 0.0977,
+   "A_repeats_rate": 0.0284,
+   "B_eat_rate_inedible": 0.0498,
+   "B_meals_rate_food": 0.0971,
+   "B_repeats_rate": 0.0111,
+   "divergence_tick_min": 31,
+   "lower_meals_in_B": true,
+   "lower_repeats_in_B": true
+  },
+  "168": {
+   "A_eat_rate_inedible": 0.262,
+   "A_meals_rate_food": 0.0371,
+   "A_repeats_rate": 0.2347,
+   "B_eat_rate_inedible": 0.0679,
+   "B_meals_rate_food": 0.0826,
+   "B_repeats_rate": 0.0265,
+   "divergence_tick_min": 28,
+   "lower_meals_in_B": false,
+   "lower_repeats_in_B": true
+  }
+ },
+ "per_seed_rates": {},
+ "seed_medians": {
+  "A_eat_rate_inedible": 0.0645,
+  "A_meals_rate_food": 0.0693,
+  "A_repeats_rate": 0.0258,
+  "B_eat_rate_inedible": 0.0569,
+  "B_meals_rate_food": 0.0801,
+  "B_repeats_rate": 0.0146,
+  "seeds": 8,
+  "seeds_with_lower_meals_in_B": 2,
+  "seeds_with_lower_repeats_in_B": 5
+ }
+}
