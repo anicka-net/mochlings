@@ -53,8 +53,15 @@ Both were recorded by the real recorder from real worlds; neither is invented sa
   rescale x and y independently.
 - **Cell:** `cell = (floor(x / 1.0), floor(y / 1.0))`; the centre is `(cell[0]+0.5, cell[1]+0.5)`.
   1.0 m is the recorder's default and is declared in `grid.cell`.
-- **Tick:** one cognition boundary (2.5 Hz ⇒ 0.4 s at 1× speed, 0.2 s at 2×). A tick is a
-  decision, not a duration: never render it as elapsed milliseconds.
+- **Tick:** one cognition boundary, i.e. one decision. The default cognition interval is **0.4 s of
+  simulated time**, so consecutive ticks are always 0.4 simulated seconds apart; the speed setting
+  changes only how fast simulated time passes per wall second, never the interval between decisions
+  (at 1× a decision arrives about every 0.4 s of wall time, at 2× about every 0.2 s, at 4× about
+  every 0.1 s).
+- **Tick ≠ time.** A tick is a decision, not a timestamp and not an elapsed duration: `sim_time`
+  stops while the world is paused, advances one interval per **Step**, and can lag wall time when
+  cognition overruns its frame budget. Never render a tick as milliseconds, as wall-clock, or as a
+  freely chosen duration — at most, label it as “one decision ≈ 0.4 s simulated”.
 - **Window/epoch:** one continuous world. A reset or a save-load advances the epoch; the aggregate
   clears and the old window becomes a summary in `window.previous_windows` (≤ 8, spans and counts
   only, no events). Archiving or restoring a creature does **not** advance the epoch.
@@ -101,8 +108,15 @@ These are observations from the checked-in captures and the six-seed ecology win
 - Activity concentrates: a handful of cells hold most decisions, and the same cells recur across
   seeds. *Could inform:* where the ground looks worn, where props sit.
 - Meal cells and availability cells often differ: 201 of 249 measured meals happened at cells that
-  had no initial food (creatures carried food into new cells or food regrew elsewhere). *Could
-  inform:* feeding spots that are not where food spawns.
+  held no initial food entity. The mechanism is supply geometry, not transport: per-cell
+  `resource_availability` and `resource_use` counts coincide almost exactly, food arrives as a
+  **new entity at a fixed spawn coordinate** (no subject id ever appears in two different cells, so
+  nothing was carried across a cell boundary), and the habitat's `regrow_at_origin` rule refills an
+  eaten point in place. Meals at “new” cells are therefore cells the habitat kept re-spawning into,
+  and 0 of 249 meals happened at a cell with neither initial food nor any regrowth event. Nothing
+  in the data shows deliberate food transport, storing, planting, or choosing a place from memory.
+  *Could inform:* feeding points drawn as places the world keeps refilling, not as larders a
+  creature built.
 - 15 of 21 consumption cells were used by more than one creature. *Could inform:* shared feeding
   areas as a visual motif, without claiming a social meaning.
 - Occupancy shifted toward the nest when an authored berry was present (7/10 seeds). *Could inform:*
