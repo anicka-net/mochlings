@@ -212,6 +212,70 @@ func _init() -> void:
 		return
 
 	# -------------------------------------------------------------
+	# Test 4b: the F1 working-state line must not present the neural
+	# `ticks_since_action` counter as an age, and must name an active body gate.
+	# The projected state comes from the actor envelope, so the fixture edits land
+	# on `mochlings[0]["state"]`, not on the legacy primary `mochling` view.
+	# -------------------------------------------------------------
+	print("--- 4b. F1 working-state counter label and body gate line ---")
+	debug_overlay.visible = true
+
+	var exhausted_state: Dictionary = rest_state.duplicate(true)
+	var exhausted_actor: Dictionary = exhausted_state["mochlings"][0]["state"]
+	exhausted_actor["is_exhausted"] = true
+	exhausted_actor["exhausted_ticks"] = 172
+	exhausted_actor["is_resting"] = false
+	exhausted_actor["rest_ticks"] = 0
+	exhausted_actor["working_state"]["ticks_since_action"] = 0
+	exhausted_actor["working_state"]["contact_state"] = true
+	exhausted_actor["working_state"]["last_action"] = "approach"
+	exhausted_actor["working_state"]["last_outcome_status"] = "physiological_exhaustion"
+	debug_overlay.update_telemetry(main_node._build_projected_state(exhausted_state, "mochi-1"))
+	var exhausted_text: String = debug_overlay.lbl_working_state.text
+	print("  F1 exhausted working state text: \n", exhausted_text)
+	if exhausted_text.find("Age:") != -1:
+		_fail("The neural ticks_since_action counter must not be labelled Age: %s" % exhausted_text)
+		return
+	if exhausted_text.find("Since action: 0 ticks") == -1:
+		_fail("Expected the counter to be labelled for what it counts, got: %s" % exhausted_text)
+		return
+	if exhausted_text.find("Body gate: exhausted (172 ticks)") == -1:
+		_fail("Expected the exhausted body gate and its own tick counter, got: %s" % exhausted_text)
+		return
+	if exhausted_text.find("Execution: WAIT (source: physiology)") == -1:
+		_fail("Exhausted frame must still show the executed WAIT and its source: %s" % exhausted_text)
+		return
+
+	var resting_state: Dictionary = rest_state.duplicate(true)
+	var resting_actor: Dictionary = resting_state["mochlings"][0]["state"]
+	resting_actor["is_exhausted"] = false
+	resting_actor["exhausted_ticks"] = 0
+	resting_actor["is_resting"] = true
+	resting_actor["rest_ticks"] = 7
+	resting_actor["working_state"]["ticks_since_action"] = 0
+	debug_overlay.update_telemetry(main_node._build_projected_state(resting_state, "mochi-1"))
+	var resting_text: String = debug_overlay.lbl_working_state.text
+	if resting_text.find("Body gate: resting (7 ticks)") == -1:
+		_fail("Expected the resting body gate and its own tick counter, got: %s" % resting_text)
+		return
+	if resting_text.find("Body gate: exhausted") != -1:
+		_fail("A resting frame must not claim exhaustion: %s" % resting_text)
+		return
+
+	var ungated_state: Dictionary = rest_state.duplicate(true)
+	var ungated_actor: Dictionary = ungated_state["mochlings"][0]["state"]
+	ungated_actor["is_exhausted"] = false
+	ungated_actor["exhausted_ticks"] = 0
+	ungated_actor["is_resting"] = false
+	ungated_actor["rest_ticks"] = 0
+	debug_overlay.update_telemetry(main_node._build_projected_state(ungated_state, "mochi-1"))
+	var ungated_text: String = debug_overlay.lbl_working_state.text
+	if ungated_text.find("Body gate:") != -1:
+		_fail("An ungated frame must not show a body gate line: %s" % ungated_text)
+		return
+	print("  [PASS] 4b. counter labelled, body gate named only while gated.")
+
+	# -------------------------------------------------------------
 	# Test 5: Creature rendering - no fake gaze or recoil from clamped proposal
 	# -------------------------------------------------------------
 	print("--- 5. Creature rendering: authoritative execution & no fake gaze/recoil ---")

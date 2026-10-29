@@ -173,9 +173,20 @@ func update_telemetry(state: Dictionary) -> void:
 		var cont: String = "yes" if ws.get("contact_state", false) else "no"
 		var age: int = int(ws.get("ticks_since_action", 0))
 
-		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | Age: %d ticks" % [
+		# `ticks_since_action` is a NEURAL INPUT: it drives the LOOK repetition
+		# suppression in selection.py. It counts decisions since the last effective
+		# non-WAIT action and only advances after a *successfully executed* WAIT, so a
+		# body-gated decision (whose proposal is attributed instead) resets it to 0 for
+		# the whole episode. The old label "Age" told the player something the number
+		# does not measure. Label it for what it counts, and name the active body gate
+		# beside it, which is where the elapsed inaction is actually recorded.
+		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | Since action: %d ticks" % [
 			last_act, target_str, outcome, insp, cont, age
 		]
+		if bool(moch.get("is_exhausted", false)):
+			lbl_working_state.text += "\nBody gate: exhausted (%d ticks)" % int(moch.get("exhausted_ticks", 0))
+		elif bool(moch.get("is_resting", false)):
+			lbl_working_state.text += "\nBody gate: resting (%d ticks)" % int(moch.get("rest_ticks", 0))
 		var exec_source: String = str(moch.get("execution_source", ""))
 		var exec_act = moch.get("executed_action", null)
 		if exec_source == "physiology" or (exec_act is Dictionary and not exec_act.is_empty()):
