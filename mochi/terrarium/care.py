@@ -9,10 +9,9 @@ from mochi.core.physiology import BodyState
 from mochi.terrarium.day_cycle import (
     CARE_EXPENSE_SCALES,
     CARE_PROFILES,
-    EXHAUSTION_EXIT_ENERGY,
-    EXHAUSTION_RECOVERY_ENERGY,
     EXHAUSTION_WARNING_ENERGY,
     REST_MINIMUM_TICKS,
+    care_pacing,
     profile_has_energy_exhaustion,
 )
 
@@ -28,6 +27,7 @@ def feeding_offer(habitat, creature, mochling_id, *, care_profile: str = 'legacy
     promise exhaustion or a rescue.
     """
     exhaustion_gate = profile_has_energy_exhaustion(care_profile)
+    pacing = care_pacing(care_profile)
     row = dict(mochling_id=mochling_id, can_feed=False, reason="", entity_id=None, cue="")
     row['rest'] = {
         'active': bool(creature.is_resting),
@@ -43,8 +43,9 @@ def feeding_offer(habitat, creature, mochling_id, *, care_profile: str = 'legacy
         # GROSS authored credit, before basal metabolism and WAIT costs. The net
         # gain is that value minus the ordinary expenses the same tick pays, so it
         # must never be presented to a player as "energy recovered per decision".
-        'gross_recovery_energy_per_decision': EXHAUSTION_RECOVERY_ENERGY if exhaustion_gate else 0.0,
-        'exit_energy': EXHAUSTION_EXIT_ENERGY if exhaustion_gate else 0.0,
+        'gross_recovery_energy_per_decision':
+            pacing['exhaustion_recovery_energy'] if exhaustion_gate else 0.0,
+        'exit_energy': pacing['exhaustion_exit_energy'] if exhaustion_gate else 0.0,
         'warning_energy': EXHAUSTION_WARNING_ENERGY if exhaustion_gate else 0.0,
         'source': 'physiology' if exhaustion_gate else 'none',
     }
