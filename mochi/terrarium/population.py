@@ -275,6 +275,7 @@ class SharedWorldRuntime:
         self.archive: dict[str, dict[str, Any]] = {}
         self.interval = interval
         self.last_step_audits: dict[str, dict[str, Any]] | None = None
+
         # The founder scenario is snapshotted once at construction so
         # reset_family never has to infer founders from live actors.
         self.family = FamilyState(
@@ -647,6 +648,7 @@ class SharedWorldRuntime:
         # so the child's history starts empty at the next boundary.
         self._advance_family()
 
+
     @staticmethod
     def _stop_motor(state):
         state.motor_mode = 'stopped'
@@ -993,7 +995,8 @@ class SharedWorldRuntime:
             y=position.y + scenario.food_offset[1],
             entity_id=entity_id,
             regrows=(scenario.food == "patch"),
-            movable=(None if not scenario.rooted else False))
+            movable=(None if not scenario.rooted else False),
+            authored=True)
 
 
 
