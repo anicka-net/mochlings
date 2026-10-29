@@ -141,7 +141,7 @@ action, frozen controller:
 3. **A real launch trap** in the first command a new player types (`--family-demo` demanding
    `--creatures 2`) — found by running the documented quickstart rather than trusting the smoke
    harness, which always passed the flag explicitly.
-4. **No ambiguous meal exists in ≈6,500 recorded events.** The recorder has an ambiguity path that
+4. **No ambiguous meal exists in ≈8,400 recorded events.** The recorder has an ambiguity path that
    has never fired in a real capture; the viewer's `?` mark therefore rests on a labelled fixture.
 5. **The status line is hidden in normal play.** The smoke harness reads it programmatically, so its
    "statusbar" evidence is not player-visible evidence. The kit says so.
