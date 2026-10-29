@@ -18,6 +18,7 @@ from mochi.checkpoints import (
     resolve_checkpoint,
 )
 from mochi.terrarium.appearance import MochlingAppearance
+from mochi.terrarium.day_cycle import CARE_PROFILES
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.server import TerrariumServer
 from mochi.terrarium.session import TerrariumSession
@@ -80,6 +81,17 @@ def parse_args(args=None) -> argparse.Namespace:
     )
     parser.add_argument("--family-demo", action="store_true",
                         help="Prepared nest-side birth scenario (defaults to two founders)")
+    parser.add_argument(
+        "--care-profile",
+        type=str,
+        default=None,
+        choices=list(CARE_PROFILES),
+        help=("Authored world pacing profile. Defaults to cozy-v2 with --family-demo "
+              "and legacy otherwise. cozy-v3 is the 29 October 2026 activity-audit "
+              "variant: the same nonlethal exhaustion gate with a cheaper stride and "
+              "faster passive recovery, so a body that cannot yet feed itself spends "
+              "more decisions acting and fewer immobilized."),
+    )
     parser.add_argument(
         "--host",
         type=str,
@@ -222,6 +234,7 @@ def main(args=None) -> int:
                 log_session=parsed.log_session,
                 family_demo=parsed.family_demo,
                 starter_food=parsed.starter_food,
+                care_profile=parsed.care_profile,
                 record_history=parsed.record_history,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,

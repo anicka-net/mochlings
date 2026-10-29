@@ -44,12 +44,11 @@ from mochi.terrarium.day_cycle import (
     DAY_LENGTH_SECONDS,
     EXHAUSTION_ENTER_ENERGY,
     EXHAUSTION_RESCUE_ENERGY,
-    EXHAUSTION_EXIT_ENERGY,
     EXHAUSTION_MINIMUM_TICKS,
-    EXHAUSTION_RECOVERY_ENERGY,
     REST_ENTER_FATIGUE,
     REST_EXIT_FATIGUE,
     REST_MINIMUM_TICKS,
+    care_pacing,
     profile_has_energy_exhaustion,
     profile_has_fatigue_rest,
 )
@@ -404,7 +403,9 @@ class SharedWorldRuntime:
         world_before['family_pending'] = copy.deepcopy(self.family.pending)
         world_before['configuration'].update(
             care_profile=self.family.care_profile,
-            expense_scale=CARE_EXPENSE_SCALES[self.family.care_profile])
+            expense_scale=CARE_EXPENSE_SCALES[self.family.care_profile],
+            movement_expense_scale=care_pacing(self.family.care_profile)['movement_expense_scale'],
+            exhaustion_recovery_energy=care_pacing(self.family.care_profile)['exhaustion_recovery_energy'])
         proposals, inputs, telemetry, memories = {}, {}, {}, {}
         for actor in self.actors:
             brain, observation = actor.cognition.brain, observations[actor.id]
@@ -452,6 +453,10 @@ class SharedWorldRuntime:
         # the exhaustion tick never counts toward sleep or consolidation.
         fatigue_rest_enabled = profile_has_fatigue_rest(self.family.care_profile)
         exhaustion_enabled = profile_has_energy_exhaustion(self.family.care_profile)
+        # Per-profile authored pacing (movement price, passive recovery rate, gate
+        # release threshold). Older profiles resolve to the historical constants, so
+        # this lookup changes nothing for cozy-v2 and legacy.
+        pacing = care_pacing(self.family.care_profile)
         resting = {}
         exhausted = {}
         for actor in self.actors:
@@ -459,7 +464,7 @@ class SharedWorldRuntime:
             if exhaustion_enabled:
                 if state.is_exhausted:
                     rescued = state.body_state.energy >= EXHAUSTION_RESCUE_ENERGY
-                    if state.body_state.energy >= EXHAUSTION_EXIT_ENERGY \
+                    if state.body_state.energy >= pacing['exhaustion_exit_energy'] \
                             and (rescued or state.exhausted_ticks >= EXHAUSTION_MINIMUM_TICKS):
                         state.is_exhausted = False
                         state.exhausted_ticks = 0
@@ -520,7 +525,7 @@ class SharedWorldRuntime:
             # Passive recovery is granted only by the exhaustion body gate and is
             # applied on top of every ordinary expense; every other actor and
             # profile passes 0.0, reproducing the historical balance exactly.
-            recovery_energy = EXHAUSTION_RECOVERY_ENERGY if exhausted[actor.id] else 0.0
+            recovery_energy = pacing['exhaustion_recovery_energy'] if exhausted[actor.id] else 0.0
             state.body_state, physiology = state.physiology.step(
                 current=state.body_state, action_verb=outcome.executed_action.verb.value,
                 nutrition_gained=outcome.nutrition_gained,
@@ -528,7 +533,8 @@ class SharedWorldRuntime:
                     state, extra_targets=peer_targets[actor.id]),
                 in_nest=world.is_in_nest(state),
                 expense_scale=expense_scale,
-                recovery_energy=recovery_energy)
+                recovery_energy=recovery_energy,
+                movement_expense_scale=pacing['movement_expense_scale'])
             deltas.update(physiology)
             # A body with no energy left refuses to keep walking on the route it
             # committed to before it ran dry. The exhaustion STATE starts on the
@@ -1033,8 +1039,15 @@ def create_founders(*, seed: int = 42, count: int = 2,
                     day_length: float = DAY_LENGTH_SECONDS,
                     family_demo: bool = False,
                     starter_food: bool = False,
-                    birth_scenario=None) -> SharedWorldRuntime:
+                    birth_scenario=None,
+                    care_profile: str | None = None) -> SharedWorldRuntime:
     """Load actual controllers on CPU, with no bridge download or untrained fallback.
+
+    `care_profile` selects the authored world pacing bundle. `None` keeps the
+    historical default (cozy-v2 for the prepared family demo, legacy otherwise);
+    an explicit profile name overrides it, e.g. `cozy-v3` for the activity-audit
+    pacing. A profile only scales authored body/economy numbers: it is not a
+    neural input and it grants no new behaviour.
 
     `starter_food` is an authored scenario option, off by default: when a birth is
     delivered, one ordinary food entity is placed at the newborn's spawn position.
@@ -1088,12 +1101,16 @@ def create_founders(*, seed: int = 42, count: int = 2,
                                    generated_name(seed, f'mochi-{i + 1}', (a.name for a in actors)),
                                     state, cognition, life))
     prepare_founder_scenario(world, actors, family_demo=family_demo)
-    # The prepared family demo runs the cozy-v1 care pacing profile (reduced
-    # expense scale plus the body fatigue rest reflex); every standard,
-    # non-family or single-creature scenario stays legacy.
-    runtime = SharedWorldRuntime(
-        world, actors,
-        care_profile=CARE_PROFILE_COZY_V2 if family_demo else CARE_PROFILE_LEGACY)
+    # The prepared family demo runs the cozy-v2 care pacing profile (reduced
+    # expense scale, the body fatigue rest reflex and the nonlethal energy
+    # exhaustion gate); every standard, non-family or single-creature scenario
+    # stays legacy unless the caller explicitly asks for a profile.
+    if care_profile is None:
+        care_profile = CARE_PROFILE_COZY_V2 if family_demo else CARE_PROFILE_LEGACY
+    if care_profile not in CARE_PROFILES:
+        raise ValueError(
+            f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
+    runtime = SharedWorldRuntime(world, actors, care_profile=care_profile)
     # Births construct the exact same trained checkpoint on CPU; no fallback.
     runtime.family.checkpoint_path = str(checkpoint)
     runtime.family.ancestor_name = ancestor_name

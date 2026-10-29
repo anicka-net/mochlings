@@ -39,7 +39,15 @@ SLEEP_RECOVERY_NIGHT_BONUS: float = 3.0
 CARE_PROFILE_LEGACY: str = "legacy"
 CARE_PROFILE_COZY_V1: str = "cozy-v1"
 CARE_PROFILE_COZY_V2: str = "cozy-v2"
-CARE_PROFILES: tuple = (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1, CARE_PROFILE_COZY_V2)
+# cozy-v3 keeps cozy-v2's nonlethal exhaustion gate and its care economics, and
+# adds two authored pacing changes measured in the 29 October 2026 activity
+# audit (artifacts/activity-audit-20261029): a cheaper stride so a creature that
+# cannot yet feed itself is not billed a full movement cost for every misdirected
+# approach, and a faster passive recovery so the gated episode is shorter than
+# the active window it follows. It is OPT-IN; cozy-v2 stays the default.
+CARE_PROFILE_COZY_V3: str = "cozy-v3"
+CARE_PROFILES: tuple = (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1,
+                        CARE_PROFILE_COZY_V2, CARE_PROFILE_COZY_V3)
 
 # Per-profile multiplier on energy EXPENSES and basal hunger increase only
 # (PhysiologyEngine.step expense_scale). Nutrition benefits, fatigue and
@@ -49,6 +57,7 @@ CARE_EXPENSE_SCALES: dict = {
     CARE_PROFILE_LEGACY: 1.0,
     CARE_PROFILE_COZY_V1: 0.25,
     CARE_PROFILE_COZY_V2: 0.25,
+    CARE_PROFILE_COZY_V3: 0.25,
 }
 
 # --- Deterministic fatigue rest reflex (cozy-v1, cozy-v2) ------------------
@@ -94,14 +103,59 @@ EXHAUSTION_WARNING_ENERGY: float = 0.15
 EXHAUSTION_RESCUE_ENERGY: float = 0.40
 
 
+# --- Per-profile authored pacing bundle (cozy-v3, 29 October 2026) ---------
+# A care profile already names an authored bundle of pacing rules, but until now
+# the bundle was one number (expense_scale) plus module-wide constants. cozy-v3
+# needs two more knobs per profile, so they are named here instead of being
+# silently global:
+#   movement_expense_scale   multiplier on the movement part of an energy expense
+#                            only (basal and wait costs keep expense_scale)
+#   exhaustion_recovery_energy  gross passive recovery per exhausted decision
+#   exhaustion_exit_energy   energy at which the body gate releases
+# Every older profile reproduces the historical constants exactly.
+COZY_V3_MOVEMENT_EXPENSE_SCALE: float = 0.6
+COZY_V3_EXHAUSTION_RECOVERY_ENERGY: float = 0.0045
+
+CARE_PACING: dict = {
+    CARE_PROFILE_LEGACY: {
+        "movement_expense_scale": 1.0,
+        "exhaustion_recovery_energy": EXHAUSTION_RECOVERY_ENERGY,
+        "exhaustion_exit_energy": EXHAUSTION_EXIT_ENERGY,
+    },
+    CARE_PROFILE_COZY_V1: {
+        "movement_expense_scale": 1.0,
+        "exhaustion_recovery_energy": EXHAUSTION_RECOVERY_ENERGY,
+        "exhaustion_exit_energy": EXHAUSTION_EXIT_ENERGY,
+    },
+    CARE_PROFILE_COZY_V2: {
+        "movement_expense_scale": 1.0,
+        "exhaustion_recovery_energy": EXHAUSTION_RECOVERY_ENERGY,
+        "exhaustion_exit_energy": EXHAUSTION_EXIT_ENERGY,
+    },
+    CARE_PROFILE_COZY_V3: {
+        "movement_expense_scale": COZY_V3_MOVEMENT_EXPENSE_SCALE,
+        "exhaustion_recovery_energy": COZY_V3_EXHAUSTION_RECOVERY_ENERGY,
+        "exhaustion_exit_energy": EXHAUSTION_EXIT_ENERGY,
+    },
+}
+
+
+def care_pacing(care_profile: str) -> Dict[str, float]:
+    """Authored pacing bundle for one care profile (see CARE_PACING)."""
+    if care_profile not in CARE_PACING:
+        raise ValueError(
+            f"Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}")
+    return CARE_PACING[care_profile]
+
+
 def profile_has_fatigue_rest(care_profile: str) -> bool:
     """True when the named profile enables the body fatigue-rest reflex."""
-    return care_profile in (CARE_PROFILE_COZY_V1, CARE_PROFILE_COZY_V2)
+    return care_profile in (CARE_PROFILE_COZY_V1, CARE_PROFILE_COZY_V2, CARE_PROFILE_COZY_V3)
 
 
 def profile_has_energy_exhaustion(care_profile: str) -> bool:
     """True when the named profile enables nonlethal energy exhaustion."""
-    return care_profile == CARE_PROFILE_COZY_V2
+    return care_profile in (CARE_PROFILE_COZY_V2, CARE_PROFILE_COZY_V3)
 
 
 def day_phase(sim_time: float, day_length: float = DAY_LENGTH_SECONDS) -> float:

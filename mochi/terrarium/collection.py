@@ -11,6 +11,7 @@ import uuid
 from mochi.core.geometry import Vec2D
 from mochi.memory.bank import EngramMemoryBank
 from mochi.terrarium.creature import CreatureState
+from mochi.terrarium.day_cycle import profile_has_energy_exhaustion
 from mochi.terrarium.genetics import LifeRecord
 
 
@@ -93,7 +94,7 @@ def validate_archive(entries, runtime, active_ids, topology, *, sim_time, tick, 
             raise ValueError('Invalid archived body rest state')
         # Nonlethal energy exhaustion is per-creature archived state: it must be
         # cozy-v2, consistent with its counter, stopped, and never overlap rest.
-        if state.is_exhausted and (care_profile != 'cozy-v2'
+        if state.is_exhausted and (not profile_has_energy_exhaustion(care_profile)
                                    or state.motor_mode != 'stopped'
                                    or state.motor_velocity.norm() > 0
                                    or state.current_waypoints
