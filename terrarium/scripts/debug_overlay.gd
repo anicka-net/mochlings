@@ -173,9 +173,24 @@ func update_telemetry(state: Dictionary) -> void:
 		var cont: String = "yes" if ws.get("contact_state", false) else "no"
 		var age: int = int(ws.get("ticks_since_action", 0))
 
-		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | Age: %d ticks" % [
+		# `ticks_since_action` is a NEURAL INPUT: selection.py masks a repeated LOOK
+		# with `working.ticks_since_action <= 1`, so its value must never change here.
+		# What it counts is narrower than "age" or "time since anything happened":
+		# mochi/perception/working_state.py::update_working_state() attributes each
+		# decision to the EXECUTED verb on success and to the PROPOSED verb otherwise,
+		# then sets `0 if effective_verb != WAIT else previous + 1`. So the number is a
+		# run length of consecutive decisions attributed to WAIT. A body-gated decision
+		# attributes the proposal (usually APPROACH), which resets it to 0 -- which is
+		# why an exhausted creature shows a streak of 0 for the whole episode. Label it
+		# for exactly that, and name the active body gate beside it, which is where the
+		# elapsed inaction is actually recorded.
+		lbl_working_state.text = "Last: %s %s\nOutcome: %s | Inspected: %s\nContact: %s | WAIT streak: %d ticks" % [
 			last_act, target_str, outcome, insp, cont, age
 		]
+		if bool(moch.get("is_exhausted", false)):
+			lbl_working_state.text += "\nBody gate: exhausted (%d ticks)" % int(moch.get("exhausted_ticks", 0))
+		elif bool(moch.get("is_resting", false)):
+			lbl_working_state.text += "\nBody gate: resting (%d ticks)" % int(moch.get("rest_ticks", 0))
 		var exec_source: String = str(moch.get("execution_source", ""))
 		var exec_act = moch.get("executed_action", null)
 		if exec_source == "physiology" or (exec_act is Dictionary and not exec_act.is_empty()):
