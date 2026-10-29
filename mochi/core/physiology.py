@@ -77,6 +77,7 @@ class PhysiologyEngine:
         in_nest: bool = False,
         expense_scale: float = 1.0,
         recovery_energy: float = 0.0,
+        movement_expense_scale: float = 1.0,
     ) -> Tuple[BodyState, Dict[str, float]]:
         """Advance physiological state by one cognitive tick.
 
@@ -98,6 +99,11 @@ class PhysiologyEngine:
                 WAIT cost. Gross value is reported separately in the deltas as
                 'delta_energy_recovery'; the default 0.0 reproduces the
                 baseline exactly and every existing profile passes 0.0.
+            movement_expense_scale: World pacing multiplier on the MOVEMENT part
+                of an expense only (approach/retreat/push). Basal metabolism and
+                wait costs still use `expense_scale`, so this knob changes the
+                price of a stride without touching the price of being alive or
+                idle. Default 1.0 reproduces the historical numbers exactly.
 
         Returns:
             Tuple of (new_body_state, delta_dictionary).
@@ -108,13 +114,18 @@ class PhysiologyEngine:
         if not math.isfinite(recovery_energy) or recovery_energy < 0.0:
             raise ValueError(
                 f"recovery_energy must be finite and non-negative, got {recovery_energy!r}")
+        if not math.isfinite(movement_expense_scale) or not 0.0 < movement_expense_scale <= 1.0:
+            raise ValueError(
+                "movement_expense_scale must be finite with 0 < scale <= 1, "
+                f"got {movement_expense_scale!r}")
 
         # Energy dynamics
         energy_expense = self.base_metabolism * expense_scale
         if action_verb in ("approach", "retreat"):
-            energy_expense += self.movement_energy_cost * expense_scale
+            energy_expense += self.movement_energy_cost * movement_expense_scale * expense_scale
         elif action_verb == "push":
-            energy_expense += self.movement_energy_cost * 1.25 * expense_scale
+            energy_expense += (self.movement_energy_cost * 1.25
+                               * movement_expense_scale * expense_scale)
         elif action_verb == "wait":
             energy_expense += self.wait_energy_cost * (0.5 if in_nest else 1.0) * expense_scale
         elif action_verb == "eat":

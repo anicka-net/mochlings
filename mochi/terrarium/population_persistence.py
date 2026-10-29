@@ -52,7 +52,7 @@ from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import (
-    CARE_PROFILE_COZY_V2, CARE_PROFILE_LEGACY, CARE_PROFILES)
+    CARE_PROFILE_LEGACY, CARE_PROFILES, profile_has_energy_exhaustion)
 from mochi.terrarium.genetics import (
     Genome,
     LifeRecord,
@@ -1104,8 +1104,9 @@ class PopulationSaveManager:
                 if state.is_resting and (state.motor_mode != 'stopped' or state.motor_velocity.norm() > 0
                                          or state.current_waypoints):
                     raise ValueError('A resting body must have a stopped motor and no route')
-                if state.is_exhausted and care_profile != CARE_PROFILE_COZY_V2:
-                    raise ValueError('Only the cozy-v2 care profile can have exhaustion state')
+                if state.is_exhausted and not profile_has_energy_exhaustion(care_profile):
+                    raise ValueError('Only a profile with the energy exhaustion gate can '
+                                     'have exhaustion state')
                 # The counter measures the CURRENT episode, not world age: an
                 # exhausted descendant carried through a world reset legitimately
                 # holds more ticks than the fresh world has. Requiring at least

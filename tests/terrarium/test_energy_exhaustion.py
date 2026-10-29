@@ -20,6 +20,7 @@ from mochi.terrarium.day_cycle import (
     CARE_EXPENSE_SCALES,
     CARE_PROFILE_COZY_V1,
     CARE_PROFILE_COZY_V2,
+    CARE_PROFILE_COZY_V3,
     CARE_PROFILE_LEGACY,
     EXHAUSTION_ENTER_ENERGY,
     EXHAUSTION_EXIT_ENERGY,
@@ -544,7 +545,13 @@ def test_invalid_exhaustion_save_is_rejected_without_partial_live_mutation(
            'exhausted body must have a stopped motor')
 
 
-def test_exhaustion_is_refused_by_the_legacy_and_cozy_v1_profiles(tmp_path):
+def test_exhaustion_is_accepted_only_by_profiles_that_have_the_gate(tmp_path):
+    """cozy-v1 refuses exhausted state; cozy-v3, which has the same gate, accepts it.
+
+    The rule is the profile capability, not the literal name "cozy-v2": a profile
+    that enables nonlethal exhaustion may carry an exhausted body, and one that
+    does not may not pretend to.
+    """
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
                                 family_demo=True)
@@ -552,14 +559,26 @@ def test_exhaustion_is_refused_by_the_legacy_and_cozy_v1_profiles(tmp_path):
     path = tmp_path / 'good.json'
     session.dispatch_command(dict(command='save_world', filepath=str(path)))
     data = json.loads(path.read_text())
-    data['family']['scenario']['care_profile'] = CARE_PROFILE_COZY_V1
     data['population']['primary']['physical'] = None  # primary state is in day_cycle
     data['day_cycle'].update(is_exhausted=True, exhausted_ticks=1, is_resting=False,
                              rest_ticks=0)
+
+    refused = json.loads(json.dumps(data))
+    refused['family']['scenario']['care_profile'] = CARE_PROFILE_COZY_V1
     bad = tmp_path / 'v1-exhausted.json'
-    bad.write_text(json.dumps(data))
-    with pytest.raises(ValueError, match='cozy-v2 care profile can have exhaustion'):
+    bad.write_text(json.dumps(refused))
+    with pytest.raises(ValueError,
+                       match='Only a profile with the energy exhaustion gate can'):
         session.dispatch_command(dict(command='load_world', filepath=str(bad)))
+
+    accepted = json.loads(json.dumps(data))
+    accepted['family']['scenario']['care_profile'] = CARE_PROFILE_COZY_V3
+    good = tmp_path / 'v3-exhausted.json'
+    good.write_text(json.dumps(accepted))
+    ack = session.dispatch_command(dict(command='load_world', filepath=str(good)))
+    assert ack.get('status') == 'ok', ack
+    assert session.runtime.family.care_profile == CARE_PROFILE_COZY_V3
+    assert session.actors[0].state.is_exhausted
 
 
 def test_archive_round_trip_keeps_the_creature_actual_exhaustion_state(tmp_path):
