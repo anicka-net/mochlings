@@ -45,6 +45,16 @@ A Mochling is an autonomous artificial organism governed by grounded perception,
 
 ## 2. Quickstart
 
+### Play the family terrarium now
+
+```bash
+source .venv/bin/activate
+python -m mochi.terrarium.cli --family-demo --offline
+```
+
+Two founders, the frozen `mvp-0.11` checkpoint and the `cozy-v2` care profile, with pairing, birth,
+inspection, hand-feeding, save/load/reset, and no research flags. Step-by-step: [docs/PLAYING-TODAY-20261029.md](docs/PLAYING-TODAY-20261029.md); the detailed reference with an observation sheet for a human playtest: [docs/PLAYTEST-KIT-20261028.md](docs/PLAYTEST-KIT-20261028.md).
+
 ### Prerequisites
 - Python >= 3.10
 - PyTorch >= 2.10.0
@@ -195,6 +205,8 @@ The codebase maintains strict hard boundaries across decoupled subsystems:
 - [docs/EXHAUSTION-20261026.md](docs/EXHAUSTION-20261026.md): Nonlethal energy exhaustion and slow passive recovery (`cozy-v2`): exact rule, precedence, net recovery arithmetic, persistence/rejection, presentation, real CPU trace, and limitations.
 - [docs/CETANA-20261026.md](docs/CETANA-20261026.md): Cetanā study — pre-registered measurement of functional goal persistence, adaptive flexibility, outcome sensitivity and body-state dependence in the *frozen* controller. Protocol: [docs/CETANA-PROTOCOL-20261026.md](docs/CETANA-PROTOCOL-20261026.md).
 - [docs/CETANA-FEASIBILITY-PILOT-20261027.md](docs/CETANA-FEASIBILITY-PILOT-20261027.md): Controlled-failure feasibility pilot — can `move_object` create a valid same-`(verb, target)` success/failure contrast? Result: no, with the measured mechanism (action region ends at ~0.98 m, outcome boundary at 1.4 m). Protocol: [docs/CETANA-FEASIBILITY-PILOT-PROTOCOL-20261027.md](docs/CETANA-FEASIBILITY-PILOT-PROTOCOL-20261027.md).
+- [docs/PLAYING-TODAY-20261029.md](docs/PLAYING-TODAY-20261029.md): The shortest verified path to playing — update, launch (`python -m mochi.terrarium.cli --family-demo --offline`), pair and birth, inspect the newborn's empty memory, hand-feed, save, leave, plus the usability details a first-time player may misread.
+- [docs/PLAYTEST-KIT-20261028.md](docs/PLAYTEST-KIT-20261028.md): The full playtest kit — launch, UI tour, pairing/birth, newborn inspection, hand-feed versus the creature's own meal, food and objects, save/resume, file locations, which research options are off by default, and a six-question observation sheet for a human playtest (still unanswered: a scripted client is not a playtest).
 - [docs/INTEGRATION-SMOKE-20261027.md](docs/INTEGRATION-SMOKE-20261027.md): Real-client integration smoke test — the Godot client driven through real UI input against the headless backend: pairing, birth, selection, pause/resume, hand-feed, save/load, reset, and opt-in telemetry across timeline epochs. Not a human playtest.
 - [docs/HUNGRY-MOCHLING-20261027.md](docs/HUNGRY-MOCHLING-20261027.md): Why autonomous feeding fails — the `eat` head is conditioned on retrieved episodic memory. Founders convert 17.0 % of eat opportunities, newborns 0.47 %; stripping a founder's memories drops its `eat` probability from 0.686 to 0.000052, and giving a newborn a founder-style memory set raises it to 0.9997. Ten seeds, frozen `mvp-0.11`, no caretaker assistance. Protocol: [docs/HUNGRY-MOCHLING-PROTOCOL-20261027.md](docs/HUNGRY-MOCHLING-PROTOCOL-20261027.md). Playtest guide: [docs/HUMAN-PLAYTEST-20261027.md](docs/HUMAN-PLAYTEST-20261027.md).
 - [docs/NEWBORN-MEMORY-PROVENANCE-20261027.md](docs/NEWBORN-MEMORY-PROVENANCE-20261027.md): Binding product decision — a newborn starts with an empty memory bank; no fabricated autobiographical experiences, no copied parental engrams, no hand-feed recorded as the creature's own eat.

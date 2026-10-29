@@ -1,0 +1,53 @@
+Godot Engine v4.6.2.stable.openSUSE.71f334935 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 23.1.2, 256 bits)
+
+[launch] connected=true tick=6
+[launch] backend care profile: name='cozy-v2' expense_scale=0.25
+[launch] family view: 1 candidate pairs, 1 ready
+[shot] 01_launch  Client connected to the offline backend (tick=6)
+[pair] after 0 UI steps: 'Mochlings ready to pair' disabled=false
+[pair] clicked Pair button in the UI: 'Birth pending...'
+[shot] 02_paired  Paired through the family panel button (tick=7)
+[birth] newborn 'Zaemuzu' (mochi-3) appeared after 20 further UI steps at tick 27
+[birth] newborn body: E=0.550 H=0.750 F=0.150 mem=0.0
+[shot] 03_birth  Newborn in the nest (tick=27)
+[select] care card shows actor 'Zaemuzu [mochi-3]'
+[shot] 04_child_selected  Newborn selected via the creature selector (tick=27)
+[pause] resumed for 2s: tick 27 -> 32
+[pause] paused: tick 32 -> 32 (should be unchanged)
+[drag] nearest red circle red_berry_4 at { "x": 1.8, "y": 12.2 }, 1.70m away
+=== after drag (tick=32 sim=13.1) ===
+  card: actor='Zaemuzu [mochi-3]' E=53.2% H=76.0% F=3.0% state='State: retreating' mem=Memories: 3
+  feed: disabled=false reason='Nearby: red circle' last='' err=''
+  statusbar: Tick: 32 (13.1s) | Model: mvp-0.11 (03b754aa) | Action: RETREAT -> mochi-2
+  pointer: Local: (3.95, 12.20)m | Backend: (3.95, 12.20)m | Seq: sent=35 ack=35 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) eat->red_berry_3 [success] src=controller E=1.00 H=0.00 F=0.09 pos=(4.86,12.20) motor=stopped mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.85 H=0.21 F=0.15 pos=(6.10,12.23) motor=walking mem=2
+  Zaemuzu(mochi-3) retreat->mochi-2 [success] src=controller E=0.53 H=0.76 F=0.03 pos=(3.30,12.20) motor=retreating mem=3
+=== hand beside child (tick=32 sim=13.1) ===
+  card: actor='Zaemuzu [mochi-3]' E=53.2% H=76.0% F=3.0% state='State: retreating' mem=Memories: 3
+  feed: disabled=false reason='Nearby: red circle' last='' err=''
+  statusbar: Tick: 32 (13.1s) | Model: mvp-0.11 (03b754aa) | Action: RETREAT -> mochi-2
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=36 ack=36 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) eat->red_berry_3 [success] src=controller E=1.00 H=0.00 F=0.09 pos=(4.86,12.20) motor=stopped mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.85 H=0.21 F=0.15 pos=(6.10,12.23) motor=walking mem=2
+  Zaemuzu(mochi-3) retreat->mochi-2 [success] src=controller E=0.53 H=0.76 F=0.03 pos=(3.30,12.20) motor=retreating mem=3
+=== after F6 (tick=32 sim=13.1) ===
+  card: actor='Zaemuzu [mochi-3]' E=98.2% H=8.5% F=3.0% state='State: retreating' mem=Memories: 3
+  feed: disabled=true reason='Place food within reach of the selected Mochling and hand' last='Hand-fed at 12.8s' err=''
+  statusbar: Tick: 32 (13.1s) | Model: mvp-0.11 (03b754aa) | Action: RETREAT -> mochi-2
+  pointer: Local: (3.50, 12.20)m | Backend: (3.50, 12.20)m | Seq: sent=36 ack=37 | Drag: none | Cam: follow (scroll: 0, 418) [F4 toggle]
+  Rezishae(mochi-1) eat->red_berry_3 [success] src=controller E=1.00 H=0.00 F=0.09 pos=(4.86,12.20) motor=stopped mem=3
+  Maeni(mochi-2) approach->green_herb [success] src=controller E=0.85 H=0.21 F=0.15 pos=(6.10,12.23) motor=walking mem=2
+  Zaemuzu(mochi-3) retreat->mochi-2 [success] src=controller E=0.98 H=0.09 F=0.03 pos=(3.30,12.20) motor=retreating mem=3
+[feed] last='Hand-fed at 12.8s' err=''
+[shot] 05_hand_feed  Hand-feed succeeded on the care panel (tick=32)
+[save] backend wrote 'saves/population_seed42.json'
+[load] tick 35 -> 32
+[load] decisions continue after load: tick 34
+[reset] tick 34 -> 0
+[reset] decisions continue after reset: tick 3
+[shot] 06_after_reset  World reset and stepping again (tick=3)
+[done] smoke sequence complete at tick 3
