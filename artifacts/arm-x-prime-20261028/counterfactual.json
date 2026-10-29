@@ -1,0 +1,4664 @@
+{
+ "rows": [
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.142623,
+   "approach_prob_reward_flip": 0.870167,
+   "eat_delta": -0.400081,
+   "eat_memories": 1,
+   "eat_prob_own": 0.411768,
+   "eat_prob_reward_flip": 0.011687,
+   "recorded_raw": {
+    "approach": 0.1426,
+    "eat": 0.4118,
+    "look": 0.4389,
+    "push": 0.0008,
+    "retreat": 0.0,
+    "wait": 0.0059
+   },
+   "replay_error": 3.5e-05,
+   "seed": 141,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.134445,
+   "approach_prob_reward_flip": 0.987558,
+   "eat_delta": -0.404521,
+   "eat_memories": 2,
+   "eat_prob_own": 0.405334,
+   "eat_prob_reward_flip": 0.000813,
+   "recorded_raw": {
+    "approach": 0.1344,
+    "eat": 0.4053,
+    "look": 0.3966,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0634
+   },
+   "replay_error": 4.5e-05,
+   "seed": 141,
+   "tick": 61
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.058751,
+   "approach_prob_reward_flip": 0.997865,
+   "eat_delta": -0.747506,
+   "eat_memories": 3,
+   "eat_prob_own": 0.747771,
+   "eat_prob_reward_flip": 0.000265,
+   "recorded_raw": {
+    "approach": 0.0588,
+    "eat": 0.7478,
+    "look": 0.0907,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.1027
+   },
+   "replay_error": 4.9e-05,
+   "seed": 141,
+   "tick": 72
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.00983,
+   "approach_prob_reward_flip": 0.997975,
+   "eat_delta": -0.947159,
+   "eat_memories": 4,
+   "eat_prob_own": 0.947521,
+   "eat_prob_reward_flip": 0.000362,
+   "recorded_raw": {
+    "approach": 0.0098,
+    "eat": 0.9475,
+    "look": 0.023,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0197
+   },
+   "replay_error": 4.6e-05,
+   "seed": 141,
+   "tick": 83
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007169,
+   "approach_prob_reward_flip": 0.998412,
+   "eat_delta": -0.966108,
+   "eat_memories": 4,
+   "eat_prob_own": 0.966501,
+   "eat_prob_reward_flip": 0.000393,
+   "recorded_raw": {
+    "approach": 0.0072,
+    "eat": 0.9665,
+    "look": 0.0141,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0122
+   },
+   "replay_error": 3.1e-05,
+   "seed": 141,
+   "tick": 94
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.005707,
+   "approach_prob_reward_flip": 0.99795,
+   "eat_delta": -0.951211,
+   "eat_memories": 4,
+   "eat_prob_own": 0.951625,
+   "eat_prob_reward_flip": 0.000414,
+   "recorded_raw": {
+    "approach": 0.0057,
+    "eat": 0.9516,
+    "look": 0.0287,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.014
+   },
+   "replay_error": 4.1e-05,
+   "seed": 141,
+   "tick": 105
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006008,
+   "approach_prob_reward_flip": 0.997852,
+   "eat_delta": -0.943652,
+   "eat_memories": 4,
+   "eat_prob_own": 0.944095,
+   "eat_prob_reward_flip": 0.000443,
+   "recorded_raw": {
+    "approach": 0.006,
+    "eat": 0.9441,
+    "look": 0.033,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0169
+   },
+   "replay_error": 3.7e-05,
+   "seed": 141,
+   "tick": 116
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006192,
+   "approach_prob_reward_flip": 0.997753,
+   "eat_delta": -0.938012,
+   "eat_memories": 4,
+   "eat_prob_own": 0.938479,
+   "eat_prob_reward_flip": 0.000467,
+   "recorded_raw": {
+    "approach": 0.0062,
+    "eat": 0.9385,
+    "look": 0.0364,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0189
+   },
+   "replay_error": 3e-05,
+   "seed": 141,
+   "tick": 127
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.009425,
+   "approach_prob_reward_flip": 0.997751,
+   "eat_delta": -0.915866,
+   "eat_memories": 4,
+   "eat_prob_own": 0.916432,
+   "eat_prob_reward_flip": 0.000566,
+   "recorded_raw": {
+    "approach": 0.0094,
+    "eat": 0.9164,
+    "look": 0.0545,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0197
+   },
+   "replay_error": 4.3e-05,
+   "seed": 141,
+   "tick": 138
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006226,
+   "approach_prob_reward_flip": 0.99771,
+   "eat_delta": -0.936678,
+   "eat_memories": 4,
+   "eat_prob_own": 0.937152,
+   "eat_prob_reward_flip": 0.000474,
+   "recorded_raw": {
+    "approach": 0.0062,
+    "eat": 0.9372,
+    "look": 0.0372,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0194
+   },
+   "replay_error": 4.8e-05,
+   "seed": 141,
+   "tick": 149
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006217,
+   "approach_prob_reward_flip": 0.99771,
+   "eat_delta": -0.936703,
+   "eat_memories": 4,
+   "eat_prob_own": 0.937177,
+   "eat_prob_reward_flip": 0.000474,
+   "recorded_raw": {
+    "approach": 0.0062,
+    "eat": 0.9372,
+    "look": 0.0372,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0194
+   },
+   "replay_error": 2.3e-05,
+   "seed": 141,
+   "tick": 160
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008438,
+   "approach_prob_reward_flip": 0.997841,
+   "eat_delta": -0.930659,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931149,
+   "eat_prob_reward_flip": 0.00049,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9311,
+    "look": 0.0371,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0234
+   },
+   "replay_error": 4.9e-05,
+   "seed": 141,
+   "tick": 171
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008441,
+   "approach_prob_reward_flip": 0.997841,
+   "eat_delta": -0.930652,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931142,
+   "eat_prob_reward_flip": 0.00049,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9311,
+    "look": 0.0371,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0234
+   },
+   "replay_error": 4.7e-05,
+   "seed": 141,
+   "tick": 182
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008438,
+   "approach_prob_reward_flip": 0.997841,
+   "eat_delta": -0.930659,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931149,
+   "eat_prob_reward_flip": 0.00049,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9311,
+    "look": 0.0371,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0234
+   },
+   "replay_error": 4.9e-05,
+   "seed": 141,
+   "tick": 193
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008441,
+   "approach_prob_reward_flip": 0.997841,
+   "eat_delta": -0.930652,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931142,
+   "eat_prob_reward_flip": 0.00049,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9311,
+    "look": 0.0371,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0234
+   },
+   "replay_error": 4.7e-05,
+   "seed": 141,
+   "tick": 204
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008441,
+   "approach_prob_reward_flip": 0.997841,
+   "eat_delta": -0.930652,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931142,
+   "eat_prob_reward_flip": 0.00049,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9311,
+    "look": 0.0371,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0234
+   },
+   "replay_error": 4.7e-05,
+   "seed": 141,
+   "tick": 215
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008438,
+   "approach_prob_reward_flip": 0.997841,
+   "eat_delta": -0.930659,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931149,
+   "eat_prob_reward_flip": 0.00049,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9311,
+    "look": 0.0371,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0234
+   },
+   "replay_error": 4.9e-05,
+   "seed": 141,
+   "tick": 226
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008435,
+   "approach_prob_reward_flip": 0.997841,
+   "eat_delta": -0.930666,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931156,
+   "eat_prob_reward_flip": 0.00049,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9312,
+    "look": 0.037,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0234
+   },
+   "replay_error": 5e-05,
+   "seed": 141,
+   "tick": 237
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006851,
+   "approach_prob_reward_flip": 0.997812,
+   "eat_delta": -0.931504,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931944,
+   "eat_prob_reward_flip": 0.00044,
+   "recorded_raw": {
+    "approach": 0.0069,
+    "eat": 0.9319,
+    "look": 0.0395,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0217
+   },
+   "replay_error": 4.9e-05,
+   "seed": 141,
+   "tick": 247
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.032702,
+   "approach_prob_reward_flip": 0.998915,
+   "eat_delta": -0.744393,
+   "eat_memories": 4,
+   "eat_prob_own": 0.744484,
+   "eat_prob_reward_flip": 9.1e-05,
+   "recorded_raw": {
+    "approach": 0.0327,
+    "eat": 0.7445,
+    "look": 0.1913,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0315
+   },
+   "replay_error": 3.1e-05,
+   "seed": 141,
+   "tick": 248
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.03014,
+   "approach_prob_reward_flip": 0.999088,
+   "eat_delta": -0.737098,
+   "eat_memories": 4,
+   "eat_prob_own": 0.7372,
+   "eat_prob_reward_flip": 0.000102,
+   "recorded_raw": {
+    "approach": 0.0301,
+    "eat": 0.7372,
+    "look": 0.2198,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0128
+   },
+   "replay_error": 4e-05,
+   "seed": 141,
+   "tick": 249
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.025895,
+   "approach_prob_reward_flip": 0.999248,
+   "eat_delta": -0.801564,
+   "eat_memories": 4,
+   "eat_prob_own": 0.801673,
+   "eat_prob_reward_flip": 0.000109,
+   "recorded_raw": {
+    "approach": 0.0259,
+    "eat": 0.8017,
+    "look": 0.1652,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0072
+   },
+   "replay_error": 2.7e-05,
+   "seed": 141,
+   "tick": 250
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.022578,
+   "approach_prob_reward_flip": 0.999402,
+   "eat_delta": -0.85245,
+   "eat_memories": 4,
+   "eat_prob_own": 0.852563,
+   "eat_prob_reward_flip": 0.000113,
+   "recorded_raw": {
+    "approach": 0.0226,
+    "eat": 0.8526,
+    "look": 0.1207,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0042
+   },
+   "replay_error": 4.3e-05,
+   "seed": 141,
+   "tick": 251
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.021396,
+   "approach_prob_reward_flip": 0.999435,
+   "eat_delta": -0.868373,
+   "eat_memories": 4,
+   "eat_prob_own": 0.868487,
+   "eat_prob_reward_flip": 0.000114,
+   "recorded_raw": {
+    "approach": 0.0214,
+    "eat": 0.8685,
+    "look": 0.1064,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0037
+   },
+   "replay_error": 2.5e-05,
+   "seed": 141,
+   "tick": 252
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.01639,
+   "approach_prob_reward_flip": 0.99805,
+   "eat_delta": -0.847891,
+   "eat_memories": 4,
+   "eat_prob_own": 0.848033,
+   "eat_prob_reward_flip": 0.000142,
+   "recorded_raw": {
+    "approach": 0.0164,
+    "eat": 0.848,
+    "look": 0.0782,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0574
+   },
+   "replay_error": 4.2e-05,
+   "seed": 141,
+   "tick": 287
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.081439,
+   "approach_prob_reward_flip": 0.998898,
+   "eat_delta": -0.47591,
+   "eat_memories": 4,
+   "eat_prob_own": 0.47593,
+   "eat_prob_reward_flip": 2e-05,
+   "recorded_raw": {
+    "approach": 0.0814,
+    "eat": 0.4759,
+    "look": 0.1318,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3108
+   },
+   "replay_error": 3.9e-05,
+   "seed": 141,
+   "tick": 300
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.121018,
+   "approach_prob_reward_flip": 0.998917,
+   "eat_delta": -0.397591,
+   "eat_memories": 4,
+   "eat_prob_own": 0.397602,
+   "eat_prob_reward_flip": 1.1e-05,
+   "recorded_raw": {
+    "approach": 0.121,
+    "eat": 0.3976,
+    "look": 0.2632,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2182
+   },
+   "replay_error": 4.2e-05,
+   "seed": 141,
+   "tick": 317
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.054331,
+   "approach_prob_reward_flip": 0.999609,
+   "eat_delta": -0.823843,
+   "eat_memories": 4,
+   "eat_prob_own": 0.823886,
+   "eat_prob_reward_flip": 4.3e-05,
+   "recorded_raw": {
+    "approach": 0.0543,
+    "eat": 0.8239,
+    "look": 0.0793,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0425
+   },
+   "replay_error": 4.4e-05,
+   "seed": 141,
+   "tick": 461
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.110465,
+   "approach_prob_reward_flip": 0.99898,
+   "eat_delta": -0.419815,
+   "eat_memories": 4,
+   "eat_prob_own": 0.419833,
+   "eat_prob_reward_flip": 1.8e-05,
+   "recorded_raw": {
+    "approach": 0.1105,
+    "eat": 0.4198,
+    "look": 0.1478,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3219
+   },
+   "replay_error": 5e-05,
+   "seed": 141,
+   "tick": 473
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.096707,
+   "approach_prob_reward_flip": 0.999235,
+   "eat_delta": -0.462642,
+   "eat_memories": 4,
+   "eat_prob_own": 0.462656,
+   "eat_prob_reward_flip": 1.4e-05,
+   "recorded_raw": {
+    "approach": 0.0967,
+    "eat": 0.4627,
+    "look": 0.1042,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3364
+   },
+   "replay_error": 4.9e-05,
+   "seed": 141,
+   "tick": 489
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.099249,
+   "approach_prob_reward_flip": 0.999313,
+   "eat_delta": -0.484669,
+   "eat_memories": 4,
+   "eat_prob_own": 0.484683,
+   "eat_prob_reward_flip": 1.4e-05,
+   "recorded_raw": {
+    "approach": 0.0992,
+    "eat": 0.4847,
+    "look": 0.1019,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3142
+   },
+   "replay_error": 5e-05,
+   "seed": 141,
+   "tick": 505
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.044337,
+   "approach_prob_reward_flip": 0.998522,
+   "eat_delta": -0.519328,
+   "eat_memories": 4,
+   "eat_prob_own": 0.519369,
+   "eat_prob_reward_flip": 4.1e-05,
+   "recorded_raw": {
+    "approach": 0.0443,
+    "eat": 0.5194,
+    "look": 0.0794,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3569
+   },
+   "replay_error": 3.8e-05,
+   "seed": 141,
+   "tick": 520
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.047872,
+   "approach_prob_reward_flip": 0.998741,
+   "eat_delta": -0.538122,
+   "eat_memories": 4,
+   "eat_prob_own": 0.538157,
+   "eat_prob_reward_flip": 3.5e-05,
+   "recorded_raw": {
+    "approach": 0.0479,
+    "eat": 0.5382,
+    "look": 0.0731,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3408
+   },
+   "replay_error": 4.3e-05,
+   "seed": 141,
+   "tick": 536
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.04924,
+   "approach_prob_reward_flip": 0.998804,
+   "eat_delta": -0.552313,
+   "eat_memories": 4,
+   "eat_prob_own": 0.552348,
+   "eat_prob_reward_flip": 3.5e-05,
+   "recorded_raw": {
+    "approach": 0.0492,
+    "eat": 0.5523,
+    "look": 0.0745,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3239
+   },
+   "replay_error": 4.8e-05,
+   "seed": 141,
+   "tick": 552
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018227,
+   "approach_prob_reward_flip": 0.992152,
+   "eat_delta": -0.667999,
+   "eat_memories": 4,
+   "eat_prob_own": 0.668653,
+   "eat_prob_reward_flip": 0.000654,
+   "recorded_raw": {
+    "approach": 0.0182,
+    "eat": 0.6687,
+    "look": 0.0413,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2718
+   },
+   "replay_error": 4.7e-05,
+   "seed": 141,
+   "tick": 568
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.05763,
+   "approach_prob_reward_flip": 0.998726,
+   "eat_delta": -0.444801,
+   "eat_memories": 4,
+   "eat_prob_own": 0.444829,
+   "eat_prob_reward_flip": 2.8e-05,
+   "recorded_raw": {
+    "approach": 0.0576,
+    "eat": 0.4448,
+    "look": 0.0941,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.4034
+   },
+   "replay_error": 4.7e-05,
+   "seed": 141,
+   "tick": 584
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.129487,
+   "approach_prob_reward_flip": 0.861658,
+   "eat_delta": -0.406512,
+   "eat_memories": 1,
+   "eat_prob_own": 0.418902,
+   "eat_prob_reward_flip": 0.01239,
+   "recorded_raw": {
+    "approach": 0.1295,
+    "eat": 0.4189,
+    "look": 0.4442,
+    "push": 0.0006,
+    "retreat": 0.0,
+    "wait": 0.0069
+   },
+   "replay_error": 4.9e-05,
+   "seed": 142,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.152683,
+   "approach_prob_reward_flip": 0.967492,
+   "eat_delta": -0.650332,
+   "eat_memories": 1,
+   "eat_prob_own": 0.651345,
+   "eat_prob_reward_flip": 0.001013,
+   "recorded_raw": {
+    "approach": 0.1527,
+    "eat": 0.6513,
+    "look": 0.1957,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.5e-05,
+   "seed": 142,
+   "tick": 89
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.048117,
+   "approach_prob_reward_flip": 0.947424,
+   "eat_delta": -0.77931,
+   "eat_memories": 1,
+   "eat_prob_own": 0.782048,
+   "eat_prob_reward_flip": 0.002738,
+   "recorded_raw": {
+    "approach": 0.0481,
+    "eat": 0.782,
+    "look": 0.1695,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.8e-05,
+   "seed": 142,
+   "tick": 91
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.004297,
+   "approach_prob_reward_flip": 0.990365,
+   "eat_delta": -0.979381,
+   "eat_memories": 4,
+   "eat_prob_own": 0.985337,
+   "eat_prob_reward_flip": 0.005956,
+   "recorded_raw": {
+    "approach": 0.0043,
+    "eat": 0.9853,
+    "look": 0.0102,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0002
+   },
+   "replay_error": 3.8e-05,
+   "seed": 142,
+   "tick": 95
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.384912,
+   "approach_prob_reward_flip": 0.999382,
+   "eat_delta": -0.575431,
+   "eat_memories": 4,
+   "eat_prob_own": 0.575503,
+   "eat_prob_reward_flip": 7.2e-05,
+   "recorded_raw": {
+    "approach": 0.3849,
+    "eat": 0.5755,
+    "look": 0.0388,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0007
+   },
+   "replay_error": 2e-05,
+   "seed": 142,
+   "tick": 96
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.180698,
+   "approach_prob_reward_flip": 0.897839,
+   "eat_delta": -0.508167,
+   "eat_memories": 4,
+   "eat_prob_own": 0.513183,
+   "eat_prob_reward_flip": 0.005016,
+   "recorded_raw": {
+    "approach": 0.1807,
+    "eat": 0.5132,
+    "look": 0.2918,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0143
+   },
+   "replay_error": 3e-05,
+   "seed": 142,
+   "tick": 112
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.446916,
+   "approach_prob_reward_flip": 0.987624,
+   "eat_delta": -0.35308,
+   "eat_memories": 4,
+   "eat_prob_own": 0.354579,
+   "eat_prob_reward_flip": 0.001499,
+   "recorded_raw": {
+    "approach": 0.4469,
+    "eat": 0.3546,
+    "look": 0.13,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0684
+   },
+   "replay_error": 2.7e-05,
+   "seed": 142,
+   "tick": 137
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.304351,
+   "approach_prob_reward_flip": 0.969321,
+   "eat_delta": -0.479031,
+   "eat_memories": 4,
+   "eat_prob_own": 0.481375,
+   "eat_prob_reward_flip": 0.002344,
+   "recorded_raw": {
+    "approach": 0.3044,
+    "eat": 0.4814,
+    "look": 0.2124,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0018
+   },
+   "replay_error": 4.9e-05,
+   "seed": 142,
+   "tick": 187
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.234272,
+   "approach_prob_reward_flip": 0.998744,
+   "eat_delta": -0.506053,
+   "eat_memories": 4,
+   "eat_prob_own": 0.506109,
+   "eat_prob_reward_flip": 5.6e-05,
+   "recorded_raw": {
+    "approach": 0.2343,
+    "eat": 0.5061,
+    "look": 0.0768,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.1827
+   },
+   "replay_error": 3e-05,
+   "seed": 142,
+   "tick": 200
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.097335,
+   "approach_prob_reward_flip": 0.808798,
+   "eat_delta": -0.44433,
+   "eat_memories": 1,
+   "eat_prob_own": 0.463691,
+   "eat_prob_reward_flip": 0.019361,
+   "recorded_raw": {
+    "approach": 0.0973,
+    "eat": 0.4637,
+    "look": 0.434,
+    "push": 0.0005,
+    "retreat": 0.0,
+    "wait": 0.0045
+   },
+   "replay_error": 3.7e-05,
+   "seed": 143,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.311169,
+   "approach_prob_reward_flip": 0.997715,
+   "eat_delta": -0.312302,
+   "eat_memories": 2,
+   "eat_prob_own": 0.312464,
+   "eat_prob_reward_flip": 0.000162,
+   "recorded_raw": {
+    "approach": 0.3112,
+    "eat": 0.3125,
+    "look": 0.2287,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.1475
+   },
+   "replay_error": 4.9e-05,
+   "seed": 143,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.059137,
+   "approach_prob_reward_flip": 0.998749,
+   "eat_delta": -0.817823,
+   "eat_memories": 3,
+   "eat_prob_own": 0.817979,
+   "eat_prob_reward_flip": 0.000156,
+   "recorded_raw": {
+    "approach": 0.0591,
+    "eat": 0.818,
+    "look": 0.0794,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0435
+   },
+   "replay_error": 3.7e-05,
+   "seed": 143,
+   "tick": 71
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.063597,
+   "approach_prob_reward_flip": 0.999,
+   "eat_delta": -0.73475,
+   "eat_memories": 4,
+   "eat_prob_own": 0.734765,
+   "eat_prob_reward_flip": 1.5e-05,
+   "recorded_raw": {
+    "approach": 0.0636,
+    "eat": 0.7348,
+    "look": 0.1383,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0633
+   },
+   "replay_error": 3.5e-05,
+   "seed": 143,
+   "tick": 82
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.022199,
+   "approach_prob_reward_flip": 0.999101,
+   "eat_delta": -0.922826,
+   "eat_memories": 4,
+   "eat_prob_own": 0.922977,
+   "eat_prob_reward_flip": 0.000151,
+   "recorded_raw": {
+    "approach": 0.0222,
+    "eat": 0.923,
+    "look": 0.0358,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.019
+   },
+   "replay_error": 4.4e-05,
+   "seed": 143,
+   "tick": 93
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.015612,
+   "approach_prob_reward_flip": 0.99892,
+   "eat_delta": -0.937819,
+   "eat_memories": 4,
+   "eat_prob_own": 0.938023,
+   "eat_prob_reward_flip": 0.000204,
+   "recorded_raw": {
+    "approach": 0.0156,
+    "eat": 0.938,
+    "look": 0.024,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0224
+   },
+   "replay_error": 4.1e-05,
+   "seed": 143,
+   "tick": 104
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007372,
+   "approach_prob_reward_flip": 0.998141,
+   "eat_delta": -0.934958,
+   "eat_memories": 4,
+   "eat_prob_own": 0.935295,
+   "eat_prob_reward_flip": 0.000337,
+   "recorded_raw": {
+    "approach": 0.0074,
+    "eat": 0.9353,
+    "look": 0.0379,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0194
+   },
+   "replay_error": 2.8e-05,
+   "seed": 143,
+   "tick": 115
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.004301,
+   "approach_prob_reward_flip": 0.99755,
+   "eat_delta": -0.944974,
+   "eat_memories": 4,
+   "eat_prob_own": 0.945437,
+   "eat_prob_reward_flip": 0.000463,
+   "recorded_raw": {
+    "approach": 0.0043,
+    "eat": 0.9454,
+    "look": 0.0353,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0149
+   },
+   "replay_error": 3.7e-05,
+   "seed": 143,
+   "tick": 126
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006314,
+   "approach_prob_reward_flip": 0.997791,
+   "eat_delta": -0.937481,
+   "eat_memories": 4,
+   "eat_prob_own": 0.937946,
+   "eat_prob_reward_flip": 0.000465,
+   "recorded_raw": {
+    "approach": 0.0063,
+    "eat": 0.9379,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.019
+   },
+   "replay_error": 4.6e-05,
+   "seed": 143,
+   "tick": 137
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008233,
+   "approach_prob_reward_flip": 0.997677,
+   "eat_delta": -0.925368,
+   "eat_memories": 4,
+   "eat_prob_own": 0.925929,
+   "eat_prob_reward_flip": 0.000561,
+   "recorded_raw": {
+    "approach": 0.0082,
+    "eat": 0.9259,
+    "look": 0.0454,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0204
+   },
+   "replay_error": 3.9e-05,
+   "seed": 143,
+   "tick": 148
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 143,
+   "tick": 159
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008349,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931369,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931864,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0083,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.9e-05,
+   "seed": 143,
+   "tick": 170
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 143,
+   "tick": 181
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 143,
+   "tick": 192
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008355,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931356,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931851,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.9e-05,
+   "seed": 143,
+   "tick": 203
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 143,
+   "tick": 214
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008349,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931369,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931864,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0083,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.9e-05,
+   "seed": 143,
+   "tick": 225
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008338,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931396,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931891,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0083,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.4e-05,
+   "seed": 143,
+   "tick": 236
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007235,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.92815,
+   "eat_memories": 4,
+   "eat_prob_own": 0.928568,
+   "eat_prob_reward_flip": 0.000418,
+   "recorded_raw": {
+    "approach": 0.0072,
+    "eat": 0.9286,
+    "look": 0.0417,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0225
+   },
+   "replay_error": 4.1e-05,
+   "seed": 143,
+   "tick": 238
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.213156,
+   "approach_prob_reward_flip": 0.998744,
+   "eat_delta": -0.573858,
+   "eat_memories": 4,
+   "eat_prob_own": 0.573945,
+   "eat_prob_reward_flip": 8.7e-05,
+   "recorded_raw": {
+    "approach": 0.2132,
+    "eat": 0.5739,
+    "look": 0.194,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0189
+   },
+   "replay_error": 4.5e-05,
+   "seed": 143,
+   "tick": 239
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.011988,
+   "approach_prob_reward_flip": 0.999348,
+   "eat_delta": -0.96362,
+   "eat_memories": 4,
+   "eat_prob_own": 0.963936,
+   "eat_prob_reward_flip": 0.000316,
+   "recorded_raw": {
+    "approach": 0.012,
+    "eat": 0.9639,
+    "look": 0.0186,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0055
+   },
+   "replay_error": 4.4e-05,
+   "seed": 143,
+   "tick": 411
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.04352,
+   "approach_prob_reward_flip": 0.997657,
+   "eat_delta": -0.461595,
+   "eat_memories": 4,
+   "eat_prob_own": 0.461638,
+   "eat_prob_reward_flip": 4.3e-05,
+   "recorded_raw": {
+    "approach": 0.0435,
+    "eat": 0.4616,
+    "look": 0.1685,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3263
+   },
+   "replay_error": 4.7e-05,
+   "seed": 143,
+   "tick": 422
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.069272,
+   "approach_prob_reward_flip": 0.998555,
+   "eat_delta": -0.392839,
+   "eat_memories": 4,
+   "eat_prob_own": 0.39286,
+   "eat_prob_reward_flip": 2.1e-05,
+   "recorded_raw": {
+    "approach": 0.0693,
+    "eat": 0.3929,
+    "look": 0.1865,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3513
+   },
+   "replay_error": 4.7e-05,
+   "seed": 143,
+   "tick": 437
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.063729,
+   "approach_prob_reward_flip": 0.998568,
+   "eat_delta": -0.440538,
+   "eat_memories": 4,
+   "eat_prob_own": 0.440564,
+   "eat_prob_reward_flip": 2.6e-05,
+   "recorded_raw": {
+    "approach": 0.0637,
+    "eat": 0.4406,
+    "look": 0.1653,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3304
+   },
+   "replay_error": 4.5e-05,
+   "seed": 143,
+   "tick": 453
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.065917,
+   "approach_prob_reward_flip": 0.99876,
+   "eat_delta": -0.450855,
+   "eat_memories": 4,
+   "eat_prob_own": 0.45088,
+   "eat_prob_reward_flip": 2.5e-05,
+   "recorded_raw": {
+    "approach": 0.0659,
+    "eat": 0.4509,
+    "look": 0.1623,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3209
+   },
+   "replay_error": 4.3e-05,
+   "seed": 143,
+   "tick": 469
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.06883,
+   "approach_prob_reward_flip": 0.998903,
+   "eat_delta": -0.47433,
+   "eat_memories": 4,
+   "eat_prob_own": 0.474354,
+   "eat_prob_reward_flip": 2.4e-05,
+   "recorded_raw": {
+    "approach": 0.0688,
+    "eat": 0.4744,
+    "look": 0.1595,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2973
+   },
+   "replay_error": 4.6e-05,
+   "seed": 143,
+   "tick": 485
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.067265,
+   "approach_prob_reward_flip": 0.998928,
+   "eat_delta": -0.496612,
+   "eat_memories": 4,
+   "eat_prob_own": 0.496636,
+   "eat_prob_reward_flip": 2.4e-05,
+   "recorded_raw": {
+    "approach": 0.0673,
+    "eat": 0.4966,
+    "look": 0.1597,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2763
+   },
+   "replay_error": 4.8e-05,
+   "seed": 143,
+   "tick": 501
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.065354,
+   "approach_prob_reward_flip": 0.99893,
+   "eat_delta": -0.512391,
+   "eat_memories": 4,
+   "eat_prob_own": 0.512416,
+   "eat_prob_reward_flip": 2.5e-05,
+   "recorded_raw": {
+    "approach": 0.0654,
+    "eat": 0.5124,
+    "look": 0.1611,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2611
+   },
+   "replay_error": 4.6e-05,
+   "seed": 143,
+   "tick": 517
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.070344,
+   "approach_prob_reward_flip": 0.998719,
+   "eat_delta": -0.389023,
+   "eat_memories": 4,
+   "eat_prob_own": 0.389046,
+   "eat_prob_reward_flip": 2.3e-05,
+   "recorded_raw": {
+    "approach": 0.0703,
+    "eat": 0.389,
+    "look": 0.1582,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3823
+   },
+   "replay_error": 4.6e-05,
+   "seed": 143,
+   "tick": 532
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.068399,
+   "approach_prob_reward_flip": 0.998529,
+   "eat_delta": -0.491103,
+   "eat_memories": 4,
+   "eat_prob_own": 0.491127,
+   "eat_prob_reward_flip": 2.4e-05,
+   "recorded_raw": {
+    "approach": 0.0684,
+    "eat": 0.4911,
+    "look": 0.1865,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2539
+   },
+   "replay_error": 4e-05,
+   "seed": 143,
+   "tick": 549
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.05488,
+   "approach_prob_reward_flip": 0.998809,
+   "eat_delta": -0.537237,
+   "eat_memories": 4,
+   "eat_prob_own": 0.537271,
+   "eat_prob_reward_flip": 3.4e-05,
+   "recorded_raw": {
+    "approach": 0.0549,
+    "eat": 0.5373,
+    "look": 0.0806,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3272
+   },
+   "replay_error": 4.7e-05,
+   "seed": 143,
+   "tick": 564
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.052683,
+   "approach_prob_reward_flip": 0.998864,
+   "eat_delta": -0.556337,
+   "eat_memories": 4,
+   "eat_prob_own": 0.55637,
+   "eat_prob_reward_flip": 3.3e-05,
+   "recorded_raw": {
+    "approach": 0.0527,
+    "eat": 0.5564,
+    "look": 0.0751,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3158
+   },
+   "replay_error": 4.6e-05,
+   "seed": 143,
+   "tick": 580
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.097335,
+   "approach_prob_reward_flip": 0.808798,
+   "eat_delta": -0.44433,
+   "eat_memories": 1,
+   "eat_prob_own": 0.463691,
+   "eat_prob_reward_flip": 0.019361,
+   "recorded_raw": {
+    "approach": 0.0973,
+    "eat": 0.4637,
+    "look": 0.434,
+    "push": 0.0005,
+    "retreat": 0.0,
+    "wait": 0.0045
+   },
+   "replay_error": 3.7e-05,
+   "seed": 144,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.311169,
+   "approach_prob_reward_flip": 0.997715,
+   "eat_delta": -0.312302,
+   "eat_memories": 2,
+   "eat_prob_own": 0.312464,
+   "eat_prob_reward_flip": 0.000162,
+   "recorded_raw": {
+    "approach": 0.3112,
+    "eat": 0.3125,
+    "look": 0.2287,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.1475
+   },
+   "replay_error": 4.9e-05,
+   "seed": 144,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.059137,
+   "approach_prob_reward_flip": 0.998749,
+   "eat_delta": -0.817823,
+   "eat_memories": 3,
+   "eat_prob_own": 0.817979,
+   "eat_prob_reward_flip": 0.000156,
+   "recorded_raw": {
+    "approach": 0.0591,
+    "eat": 0.818,
+    "look": 0.0794,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0435
+   },
+   "replay_error": 3.7e-05,
+   "seed": 144,
+   "tick": 71
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.063597,
+   "approach_prob_reward_flip": 0.999,
+   "eat_delta": -0.73475,
+   "eat_memories": 4,
+   "eat_prob_own": 0.734765,
+   "eat_prob_reward_flip": 1.5e-05,
+   "recorded_raw": {
+    "approach": 0.0636,
+    "eat": 0.7348,
+    "look": 0.1383,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0633
+   },
+   "replay_error": 3.5e-05,
+   "seed": 144,
+   "tick": 82
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.022199,
+   "approach_prob_reward_flip": 0.999101,
+   "eat_delta": -0.922826,
+   "eat_memories": 4,
+   "eat_prob_own": 0.922977,
+   "eat_prob_reward_flip": 0.000151,
+   "recorded_raw": {
+    "approach": 0.0222,
+    "eat": 0.923,
+    "look": 0.0358,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.019
+   },
+   "replay_error": 4.4e-05,
+   "seed": 144,
+   "tick": 93
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.015612,
+   "approach_prob_reward_flip": 0.99892,
+   "eat_delta": -0.937819,
+   "eat_memories": 4,
+   "eat_prob_own": 0.938023,
+   "eat_prob_reward_flip": 0.000204,
+   "recorded_raw": {
+    "approach": 0.0156,
+    "eat": 0.938,
+    "look": 0.024,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0224
+   },
+   "replay_error": 4.1e-05,
+   "seed": 144,
+   "tick": 104
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007372,
+   "approach_prob_reward_flip": 0.998141,
+   "eat_delta": -0.934958,
+   "eat_memories": 4,
+   "eat_prob_own": 0.935295,
+   "eat_prob_reward_flip": 0.000337,
+   "recorded_raw": {
+    "approach": 0.0074,
+    "eat": 0.9353,
+    "look": 0.0379,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0194
+   },
+   "replay_error": 2.8e-05,
+   "seed": 144,
+   "tick": 115
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.004301,
+   "approach_prob_reward_flip": 0.99755,
+   "eat_delta": -0.944974,
+   "eat_memories": 4,
+   "eat_prob_own": 0.945437,
+   "eat_prob_reward_flip": 0.000463,
+   "recorded_raw": {
+    "approach": 0.0043,
+    "eat": 0.9454,
+    "look": 0.0353,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0149
+   },
+   "replay_error": 3.7e-05,
+   "seed": 144,
+   "tick": 126
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006314,
+   "approach_prob_reward_flip": 0.997791,
+   "eat_delta": -0.937481,
+   "eat_memories": 4,
+   "eat_prob_own": 0.937946,
+   "eat_prob_reward_flip": 0.000465,
+   "recorded_raw": {
+    "approach": 0.0063,
+    "eat": 0.9379,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.019
+   },
+   "replay_error": 4.6e-05,
+   "seed": 144,
+   "tick": 137
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008233,
+   "approach_prob_reward_flip": 0.997677,
+   "eat_delta": -0.925368,
+   "eat_memories": 4,
+   "eat_prob_own": 0.925929,
+   "eat_prob_reward_flip": 0.000561,
+   "recorded_raw": {
+    "approach": 0.0082,
+    "eat": 0.9259,
+    "look": 0.0454,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0204
+   },
+   "replay_error": 3.9e-05,
+   "seed": 144,
+   "tick": 148
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 144,
+   "tick": 159
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008349,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931369,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931864,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0083,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.9e-05,
+   "seed": 144,
+   "tick": 170
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 144,
+   "tick": 181
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 144,
+   "tick": 192
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008355,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931356,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931851,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.9e-05,
+   "seed": 144,
+   "tick": 203
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008352,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931363,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931858,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0084,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.8e-05,
+   "seed": 144,
+   "tick": 214
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008349,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931369,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931864,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0083,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.9e-05,
+   "seed": 144,
+   "tick": 225
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008338,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.931396,
+   "eat_memories": 4,
+   "eat_prob_own": 0.931891,
+   "eat_prob_reward_flip": 0.000495,
+   "recorded_raw": {
+    "approach": 0.0083,
+    "eat": 0.9319,
+    "look": 0.0368,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.023
+   },
+   "replay_error": 4.4e-05,
+   "seed": 144,
+   "tick": 236
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007235,
+   "approach_prob_reward_flip": 0.997835,
+   "eat_delta": -0.92815,
+   "eat_memories": 4,
+   "eat_prob_own": 0.928568,
+   "eat_prob_reward_flip": 0.000418,
+   "recorded_raw": {
+    "approach": 0.0072,
+    "eat": 0.9286,
+    "look": 0.0417,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0225
+   },
+   "replay_error": 4.1e-05,
+   "seed": 144,
+   "tick": 238
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.213156,
+   "approach_prob_reward_flip": 0.998744,
+   "eat_delta": -0.573858,
+   "eat_memories": 4,
+   "eat_prob_own": 0.573945,
+   "eat_prob_reward_flip": 8.7e-05,
+   "recorded_raw": {
+    "approach": 0.2132,
+    "eat": 0.5739,
+    "look": 0.194,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0189
+   },
+   "replay_error": 4.5e-05,
+   "seed": 144,
+   "tick": 239
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.011988,
+   "approach_prob_reward_flip": 0.999348,
+   "eat_delta": -0.96362,
+   "eat_memories": 4,
+   "eat_prob_own": 0.963936,
+   "eat_prob_reward_flip": 0.000316,
+   "recorded_raw": {
+    "approach": 0.012,
+    "eat": 0.9639,
+    "look": 0.0186,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0055
+   },
+   "replay_error": 4.4e-05,
+   "seed": 144,
+   "tick": 411
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.04352,
+   "approach_prob_reward_flip": 0.997657,
+   "eat_delta": -0.461595,
+   "eat_memories": 4,
+   "eat_prob_own": 0.461638,
+   "eat_prob_reward_flip": 4.3e-05,
+   "recorded_raw": {
+    "approach": 0.0435,
+    "eat": 0.4616,
+    "look": 0.1685,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3263
+   },
+   "replay_error": 4.7e-05,
+   "seed": 144,
+   "tick": 422
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.069272,
+   "approach_prob_reward_flip": 0.998555,
+   "eat_delta": -0.392839,
+   "eat_memories": 4,
+   "eat_prob_own": 0.39286,
+   "eat_prob_reward_flip": 2.1e-05,
+   "recorded_raw": {
+    "approach": 0.0693,
+    "eat": 0.3929,
+    "look": 0.1865,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3513
+   },
+   "replay_error": 4.7e-05,
+   "seed": 144,
+   "tick": 437
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.063729,
+   "approach_prob_reward_flip": 0.998568,
+   "eat_delta": -0.440538,
+   "eat_memories": 4,
+   "eat_prob_own": 0.440564,
+   "eat_prob_reward_flip": 2.6e-05,
+   "recorded_raw": {
+    "approach": 0.0637,
+    "eat": 0.4406,
+    "look": 0.1653,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3304
+   },
+   "replay_error": 4.5e-05,
+   "seed": 144,
+   "tick": 453
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.065917,
+   "approach_prob_reward_flip": 0.99876,
+   "eat_delta": -0.450855,
+   "eat_memories": 4,
+   "eat_prob_own": 0.45088,
+   "eat_prob_reward_flip": 2.5e-05,
+   "recorded_raw": {
+    "approach": 0.0659,
+    "eat": 0.4509,
+    "look": 0.1623,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3209
+   },
+   "replay_error": 4.3e-05,
+   "seed": 144,
+   "tick": 469
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.06883,
+   "approach_prob_reward_flip": 0.998903,
+   "eat_delta": -0.47433,
+   "eat_memories": 4,
+   "eat_prob_own": 0.474354,
+   "eat_prob_reward_flip": 2.4e-05,
+   "recorded_raw": {
+    "approach": 0.0688,
+    "eat": 0.4744,
+    "look": 0.1595,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2973
+   },
+   "replay_error": 4.6e-05,
+   "seed": 144,
+   "tick": 485
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.067265,
+   "approach_prob_reward_flip": 0.998928,
+   "eat_delta": -0.496612,
+   "eat_memories": 4,
+   "eat_prob_own": 0.496636,
+   "eat_prob_reward_flip": 2.4e-05,
+   "recorded_raw": {
+    "approach": 0.0673,
+    "eat": 0.4966,
+    "look": 0.1597,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2763
+   },
+   "replay_error": 4.8e-05,
+   "seed": 144,
+   "tick": 501
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.065354,
+   "approach_prob_reward_flip": 0.99893,
+   "eat_delta": -0.512391,
+   "eat_memories": 4,
+   "eat_prob_own": 0.512416,
+   "eat_prob_reward_flip": 2.5e-05,
+   "recorded_raw": {
+    "approach": 0.0654,
+    "eat": 0.5124,
+    "look": 0.1611,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2611
+   },
+   "replay_error": 4.6e-05,
+   "seed": 144,
+   "tick": 517
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.070344,
+   "approach_prob_reward_flip": 0.998719,
+   "eat_delta": -0.389023,
+   "eat_memories": 4,
+   "eat_prob_own": 0.389046,
+   "eat_prob_reward_flip": 2.3e-05,
+   "recorded_raw": {
+    "approach": 0.0703,
+    "eat": 0.389,
+    "look": 0.1582,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3823
+   },
+   "replay_error": 4.6e-05,
+   "seed": 144,
+   "tick": 532
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.068399,
+   "approach_prob_reward_flip": 0.998529,
+   "eat_delta": -0.491103,
+   "eat_memories": 4,
+   "eat_prob_own": 0.491127,
+   "eat_prob_reward_flip": 2.4e-05,
+   "recorded_raw": {
+    "approach": 0.0684,
+    "eat": 0.4911,
+    "look": 0.1865,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.2539
+   },
+   "replay_error": 4e-05,
+   "seed": 144,
+   "tick": 549
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.05488,
+   "approach_prob_reward_flip": 0.998809,
+   "eat_delta": -0.537237,
+   "eat_memories": 4,
+   "eat_prob_own": 0.537271,
+   "eat_prob_reward_flip": 3.4e-05,
+   "recorded_raw": {
+    "approach": 0.0549,
+    "eat": 0.5373,
+    "look": 0.0806,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3272
+   },
+   "replay_error": 4.7e-05,
+   "seed": 144,
+   "tick": 564
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.052683,
+   "approach_prob_reward_flip": 0.998864,
+   "eat_delta": -0.556337,
+   "eat_memories": 4,
+   "eat_prob_own": 0.55637,
+   "eat_prob_reward_flip": 3.3e-05,
+   "recorded_raw": {
+    "approach": 0.0527,
+    "eat": 0.5564,
+    "look": 0.0751,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3158
+   },
+   "replay_error": 4.6e-05,
+   "seed": 144,
+   "tick": 580
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.129487,
+   "approach_prob_reward_flip": 0.861658,
+   "eat_delta": -0.406512,
+   "eat_memories": 1,
+   "eat_prob_own": 0.418902,
+   "eat_prob_reward_flip": 0.01239,
+   "recorded_raw": {
+    "approach": 0.1295,
+    "eat": 0.4189,
+    "look": 0.4442,
+    "push": 0.0006,
+    "retreat": 0.0,
+    "wait": 0.0069
+   },
+   "replay_error": 4.9e-05,
+   "seed": 145,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.152683,
+   "approach_prob_reward_flip": 0.967492,
+   "eat_delta": -0.650332,
+   "eat_memories": 1,
+   "eat_prob_own": 0.651345,
+   "eat_prob_reward_flip": 0.001013,
+   "recorded_raw": {
+    "approach": 0.1527,
+    "eat": 0.6513,
+    "look": 0.1957,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.5e-05,
+   "seed": 145,
+   "tick": 89
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.048117,
+   "approach_prob_reward_flip": 0.947424,
+   "eat_delta": -0.77931,
+   "eat_memories": 1,
+   "eat_prob_own": 0.782048,
+   "eat_prob_reward_flip": 0.002738,
+   "recorded_raw": {
+    "approach": 0.0481,
+    "eat": 0.782,
+    "look": 0.1695,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.8e-05,
+   "seed": 145,
+   "tick": 91
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.004297,
+   "approach_prob_reward_flip": 0.990365,
+   "eat_delta": -0.979381,
+   "eat_memories": 4,
+   "eat_prob_own": 0.985337,
+   "eat_prob_reward_flip": 0.005956,
+   "recorded_raw": {
+    "approach": 0.0043,
+    "eat": 0.9853,
+    "look": 0.0102,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0002
+   },
+   "replay_error": 3.8e-05,
+   "seed": 145,
+   "tick": 95
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.384912,
+   "approach_prob_reward_flip": 0.999382,
+   "eat_delta": -0.575431,
+   "eat_memories": 4,
+   "eat_prob_own": 0.575503,
+   "eat_prob_reward_flip": 7.2e-05,
+   "recorded_raw": {
+    "approach": 0.3849,
+    "eat": 0.5755,
+    "look": 0.0388,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0007
+   },
+   "replay_error": 2e-05,
+   "seed": 145,
+   "tick": 96
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.180698,
+   "approach_prob_reward_flip": 0.897839,
+   "eat_delta": -0.508167,
+   "eat_memories": 4,
+   "eat_prob_own": 0.513183,
+   "eat_prob_reward_flip": 0.005016,
+   "recorded_raw": {
+    "approach": 0.1807,
+    "eat": 0.5132,
+    "look": 0.2918,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0143
+   },
+   "replay_error": 3e-05,
+   "seed": 145,
+   "tick": 112
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.446916,
+   "approach_prob_reward_flip": 0.987624,
+   "eat_delta": -0.35308,
+   "eat_memories": 4,
+   "eat_prob_own": 0.354579,
+   "eat_prob_reward_flip": 0.001499,
+   "recorded_raw": {
+    "approach": 0.4469,
+    "eat": 0.3546,
+    "look": 0.13,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0684
+   },
+   "replay_error": 2.7e-05,
+   "seed": 145,
+   "tick": 137
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.305589,
+   "approach_prob_reward_flip": 0.969525,
+   "eat_delta": -0.478462,
+   "eat_memories": 4,
+   "eat_prob_own": 0.480798,
+   "eat_prob_reward_flip": 0.002336,
+   "recorded_raw": {
+    "approach": 0.3056,
+    "eat": 0.4808,
+    "look": 0.2118,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0018
+   },
+   "replay_error": 4.9e-05,
+   "seed": 145,
+   "tick": 187
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.233355,
+   "approach_prob_reward_flip": 0.998737,
+   "eat_delta": -0.506493,
+   "eat_memories": 4,
+   "eat_prob_own": 0.506549,
+   "eat_prob_reward_flip": 5.6e-05,
+   "recorded_raw": {
+    "approach": 0.2334,
+    "eat": 0.5065,
+    "look": 0.077,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.183
+   },
+   "replay_error": 4.9e-05,
+   "seed": 145,
+   "tick": 200
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.149796,
+   "approach_prob_reward_flip": 0.880408,
+   "eat_delta": -0.395348,
+   "eat_memories": 1,
+   "eat_prob_own": 0.405289,
+   "eat_prob_reward_flip": 0.009941,
+   "recorded_raw": {
+    "approach": 0.1498,
+    "eat": 0.4053,
+    "look": 0.4373,
+    "push": 0.0008,
+    "retreat": 0.0,
+    "wait": 0.0068
+   },
+   "replay_error": 2.8e-05,
+   "seed": 146,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.023397,
+   "approach_prob_reward_flip": 0.735803,
+   "eat_delta": -0.827325,
+   "eat_memories": 2,
+   "eat_prob_own": 0.954547,
+   "eat_prob_reward_flip": 0.127222,
+   "recorded_raw": {
+    "approach": 0.0234,
+    "eat": 0.9545,
+    "look": 0.022,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.7e-05,
+   "seed": 146,
+   "tick": 94
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.1123,
+   "approach_prob_reward_flip": 0.959366,
+   "eat_delta": -0.831122,
+   "eat_memories": 2,
+   "eat_prob_own": 0.855758,
+   "eat_prob_reward_flip": 0.024636,
+   "recorded_raw": {
+    "approach": 0.1123,
+    "eat": 0.8558,
+    "look": 0.0307,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0011
+   },
+   "replay_error": 4.3e-05,
+   "seed": 146,
+   "tick": 98
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.72538,
+   "approach_prob_reward_flip": 0.998359,
+   "eat_delta": -0.190081,
+   "eat_memories": 4,
+   "eat_prob_own": 0.190114,
+   "eat_prob_reward_flip": 3.3e-05,
+   "recorded_raw": {
+    "approach": 0.7254,
+    "eat": 0.1901,
+    "look": 0.0832,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0012
+   },
+   "replay_error": 4.7e-05,
+   "seed": 146,
+   "tick": 102
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.953441,
+   "approach_prob_reward_flip": 0.998988,
+   "eat_delta": -0.031321,
+   "eat_memories": 4,
+   "eat_prob_own": 0.031359,
+   "eat_prob_reward_flip": 3.8e-05,
+   "recorded_raw": {
+    "approach": 0.9534,
+    "eat": 0.0314,
+    "look": 0.0145,
+    "push": 0.0004,
+    "retreat": 0.0001,
+    "wait": 0.0003
+   },
+   "replay_error": 5e-05,
+   "seed": 146,
+   "tick": 103
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.965512,
+   "approach_prob_reward_flip": 0.999049,
+   "eat_delta": -0.023295,
+   "eat_memories": 4,
+   "eat_prob_own": 0.023357,
+   "eat_prob_reward_flip": 6.2e-05,
+   "recorded_raw": {
+    "approach": 0.9655,
+    "eat": 0.0234,
+    "look": 0.0109,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.9e-05,
+   "seed": 146,
+   "tick": 106
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.936215,
+   "approach_prob_reward_flip": 0.998804,
+   "eat_delta": -0.041789,
+   "eat_memories": 4,
+   "eat_prob_own": 0.041837,
+   "eat_prob_reward_flip": 4.8e-05,
+   "recorded_raw": {
+    "approach": 0.9362,
+    "eat": 0.0418,
+    "look": 0.0214,
+    "push": 0.0003,
+    "retreat": 0.0001,
+    "wait": 0.0002
+   },
+   "replay_error": 4.6e-05,
+   "seed": 146,
+   "tick": 107
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006677,
+   "approach_prob_reward_flip": 0.953924,
+   "eat_delta": -0.922185,
+   "eat_memories": 3,
+   "eat_prob_own": 0.922846,
+   "eat_prob_reward_flip": 0.000661,
+   "recorded_raw": {
+    "approach": 0.0067,
+    "eat": 0.9228,
+    "look": 0.0688,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0016
+   },
+   "replay_error": 4.6e-05,
+   "seed": 146,
+   "tick": 130
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.044586,
+   "approach_prob_reward_flip": 0.901279,
+   "eat_delta": -0.63616,
+   "eat_memories": 3,
+   "eat_prob_own": 0.63719,
+   "eat_prob_reward_flip": 0.00103,
+   "recorded_raw": {
+    "approach": 0.0446,
+    "eat": 0.6372,
+    "look": 0.1871,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.1311
+   },
+   "replay_error": 4.1e-05,
+   "seed": 146,
+   "tick": 157
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.984522,
+   "approach_prob_reward_flip": 0.999735,
+   "eat_delta": -0.011712,
+   "eat_memories": 4,
+   "eat_prob_own": 0.011724,
+   "eat_prob_reward_flip": 1.2e-05,
+   "recorded_raw": {
+    "approach": 0.9845,
+    "eat": 0.0117,
+    "look": 0.0033,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.6e-05,
+   "seed": 146,
+   "tick": 212
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.0169,
+   "approach_prob_reward_flip": 0.998778,
+   "eat_delta": -0.971278,
+   "eat_memories": 4,
+   "eat_prob_own": 0.971318,
+   "eat_prob_reward_flip": 4e-05,
+   "recorded_raw": {
+    "approach": 0.0169,
+    "eat": 0.9713,
+    "look": 0.0107,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.001
+   },
+   "replay_error": 4.1e-05,
+   "seed": 146,
+   "tick": 216
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.233323,
+   "approach_prob_reward_flip": 0.999645,
+   "eat_delta": -0.753353,
+   "eat_memories": 4,
+   "eat_prob_own": 0.753381,
+   "eat_prob_reward_flip": 2.8e-05,
+   "recorded_raw": {
+    "approach": 0.2333,
+    "eat": 0.7534,
+    "look": 0.012,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0011
+   },
+   "replay_error": 4.6e-05,
+   "seed": 146,
+   "tick": 217
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.253049,
+   "approach_prob_reward_flip": 0.999645,
+   "eat_delta": -0.734529,
+   "eat_memories": 4,
+   "eat_prob_own": 0.734556,
+   "eat_prob_reward_flip": 2.7e-05,
+   "recorded_raw": {
+    "approach": 0.253,
+    "eat": 0.7346,
+    "look": 0.0108,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0013
+   },
+   "replay_error": 5e-05,
+   "seed": 146,
+   "tick": 218
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.32798,
+   "approach_prob_reward_flip": 0.999691,
+   "eat_delta": -0.660645,
+   "eat_memories": 4,
+   "eat_prob_own": 0.660675,
+   "eat_prob_reward_flip": 3e-05,
+   "recorded_raw": {
+    "approach": 0.328,
+    "eat": 0.6607,
+    "look": 0.0096,
+    "push": 0.0003,
+    "retreat": 0.0,
+    "wait": 0.0014
+   },
+   "replay_error": 4.7e-05,
+   "seed": 146,
+   "tick": 219
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.190303,
+   "approach_prob_reward_flip": 0.998911,
+   "eat_delta": -0.777175,
+   "eat_memories": 4,
+   "eat_prob_own": 0.777282,
+   "eat_prob_reward_flip": 0.000107,
+   "recorded_raw": {
+    "approach": 0.1903,
+    "eat": 0.7773,
+    "look": 0.0317,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0005
+   },
+   "replay_error": 4.9e-05,
+   "seed": 146,
+   "tick": 220
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.127787,
+   "approach_prob_reward_flip": 0.996372,
+   "eat_delta": -0.638793,
+   "eat_memories": 3,
+   "eat_prob_own": 0.638814,
+   "eat_prob_reward_flip": 2.1e-05,
+   "recorded_raw": {
+    "approach": 0.1278,
+    "eat": 0.6388,
+    "look": 0.2103,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0228
+   },
+   "replay_error": 4.2e-05,
+   "seed": 146,
+   "tick": 230
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.377388,
+   "approach_prob_reward_flip": 0.999537,
+   "eat_delta": -0.603127,
+   "eat_memories": 4,
+   "eat_prob_own": 0.603213,
+   "eat_prob_reward_flip": 8.6e-05,
+   "recorded_raw": {
+    "approach": 0.3774,
+    "eat": 0.6032,
+    "look": 0.0178,
+    "push": 0.0003,
+    "retreat": 0.0,
+    "wait": 0.0013
+   },
+   "replay_error": 4.9e-05,
+   "seed": 146,
+   "tick": 279
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.078377,
+   "approach_prob_reward_flip": 0.937019,
+   "eat_delta": -0.60245,
+   "eat_memories": 2,
+   "eat_prob_own": 0.603125,
+   "eat_prob_reward_flip": 0.000675,
+   "recorded_raw": {
+    "approach": 0.0784,
+    "eat": 0.6031,
+    "look": 0.3006,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0178
+   },
+   "replay_error": 2.5e-05,
+   "seed": 146,
+   "tick": 350
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.149796,
+   "approach_prob_reward_flip": 0.880408,
+   "eat_delta": -0.395348,
+   "eat_memories": 1,
+   "eat_prob_own": 0.405289,
+   "eat_prob_reward_flip": 0.009941,
+   "recorded_raw": {
+    "approach": 0.1498,
+    "eat": 0.4053,
+    "look": 0.4373,
+    "push": 0.0008,
+    "retreat": 0.0,
+    "wait": 0.0068
+   },
+   "replay_error": 2.8e-05,
+   "seed": 147,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.023397,
+   "approach_prob_reward_flip": 0.735803,
+   "eat_delta": -0.827325,
+   "eat_memories": 2,
+   "eat_prob_own": 0.954547,
+   "eat_prob_reward_flip": 0.127222,
+   "recorded_raw": {
+    "approach": 0.0234,
+    "eat": 0.9545,
+    "look": 0.022,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.7e-05,
+   "seed": 147,
+   "tick": 94
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.1123,
+   "approach_prob_reward_flip": 0.959366,
+   "eat_delta": -0.831122,
+   "eat_memories": 2,
+   "eat_prob_own": 0.855758,
+   "eat_prob_reward_flip": 0.024636,
+   "recorded_raw": {
+    "approach": 0.1123,
+    "eat": 0.8558,
+    "look": 0.0307,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0011
+   },
+   "replay_error": 4.3e-05,
+   "seed": 147,
+   "tick": 98
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.72538,
+   "approach_prob_reward_flip": 0.998359,
+   "eat_delta": -0.190081,
+   "eat_memories": 4,
+   "eat_prob_own": 0.190114,
+   "eat_prob_reward_flip": 3.3e-05,
+   "recorded_raw": {
+    "approach": 0.7254,
+    "eat": 0.1901,
+    "look": 0.0832,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0012
+   },
+   "replay_error": 4.7e-05,
+   "seed": 147,
+   "tick": 102
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.953441,
+   "approach_prob_reward_flip": 0.998988,
+   "eat_delta": -0.031321,
+   "eat_memories": 4,
+   "eat_prob_own": 0.031359,
+   "eat_prob_reward_flip": 3.8e-05,
+   "recorded_raw": {
+    "approach": 0.9534,
+    "eat": 0.0314,
+    "look": 0.0145,
+    "push": 0.0004,
+    "retreat": 0.0001,
+    "wait": 0.0003
+   },
+   "replay_error": 5e-05,
+   "seed": 147,
+   "tick": 103
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.965512,
+   "approach_prob_reward_flip": 0.999049,
+   "eat_delta": -0.023295,
+   "eat_memories": 4,
+   "eat_prob_own": 0.023357,
+   "eat_prob_reward_flip": 6.2e-05,
+   "recorded_raw": {
+    "approach": 0.9655,
+    "eat": 0.0234,
+    "look": 0.0109,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.9e-05,
+   "seed": 147,
+   "tick": 106
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.936215,
+   "approach_prob_reward_flip": 0.998804,
+   "eat_delta": -0.041789,
+   "eat_memories": 4,
+   "eat_prob_own": 0.041837,
+   "eat_prob_reward_flip": 4.8e-05,
+   "recorded_raw": {
+    "approach": 0.9362,
+    "eat": 0.0418,
+    "look": 0.0214,
+    "push": 0.0003,
+    "retreat": 0.0001,
+    "wait": 0.0002
+   },
+   "replay_error": 4.6e-05,
+   "seed": 147,
+   "tick": 107
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006677,
+   "approach_prob_reward_flip": 0.953924,
+   "eat_delta": -0.922185,
+   "eat_memories": 3,
+   "eat_prob_own": 0.922846,
+   "eat_prob_reward_flip": 0.000661,
+   "recorded_raw": {
+    "approach": 0.0067,
+    "eat": 0.9228,
+    "look": 0.0688,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0016
+   },
+   "replay_error": 4.6e-05,
+   "seed": 147,
+   "tick": 130
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.044586,
+   "approach_prob_reward_flip": 0.901279,
+   "eat_delta": -0.63616,
+   "eat_memories": 3,
+   "eat_prob_own": 0.63719,
+   "eat_prob_reward_flip": 0.00103,
+   "recorded_raw": {
+    "approach": 0.0446,
+    "eat": 0.6372,
+    "look": 0.1871,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.1311
+   },
+   "replay_error": 4.1e-05,
+   "seed": 147,
+   "tick": 157
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.984522,
+   "approach_prob_reward_flip": 0.999735,
+   "eat_delta": -0.011712,
+   "eat_memories": 4,
+   "eat_prob_own": 0.011724,
+   "eat_prob_reward_flip": 1.2e-05,
+   "recorded_raw": {
+    "approach": 0.9845,
+    "eat": 0.0117,
+    "look": 0.0033,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0001
+   },
+   "replay_error": 4.6e-05,
+   "seed": 147,
+   "tick": 212
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.0169,
+   "approach_prob_reward_flip": 0.998778,
+   "eat_delta": -0.971278,
+   "eat_memories": 4,
+   "eat_prob_own": 0.971318,
+   "eat_prob_reward_flip": 4e-05,
+   "recorded_raw": {
+    "approach": 0.0169,
+    "eat": 0.9713,
+    "look": 0.0107,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.001
+   },
+   "replay_error": 4.1e-05,
+   "seed": 147,
+   "tick": 216
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.233323,
+   "approach_prob_reward_flip": 0.999645,
+   "eat_delta": -0.753353,
+   "eat_memories": 4,
+   "eat_prob_own": 0.753381,
+   "eat_prob_reward_flip": 2.8e-05,
+   "recorded_raw": {
+    "approach": 0.2333,
+    "eat": 0.7534,
+    "look": 0.012,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0011
+   },
+   "replay_error": 4.6e-05,
+   "seed": 147,
+   "tick": 217
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.253049,
+   "approach_prob_reward_flip": 0.999645,
+   "eat_delta": -0.734529,
+   "eat_memories": 4,
+   "eat_prob_own": 0.734556,
+   "eat_prob_reward_flip": 2.7e-05,
+   "recorded_raw": {
+    "approach": 0.253,
+    "eat": 0.7346,
+    "look": 0.0108,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0013
+   },
+   "replay_error": 5e-05,
+   "seed": 147,
+   "tick": 218
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.32798,
+   "approach_prob_reward_flip": 0.999691,
+   "eat_delta": -0.660645,
+   "eat_memories": 4,
+   "eat_prob_own": 0.660675,
+   "eat_prob_reward_flip": 3e-05,
+   "recorded_raw": {
+    "approach": 0.328,
+    "eat": 0.6607,
+    "look": 0.0096,
+    "push": 0.0003,
+    "retreat": 0.0,
+    "wait": 0.0014
+   },
+   "replay_error": 4.7e-05,
+   "seed": 147,
+   "tick": 219
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.190303,
+   "approach_prob_reward_flip": 0.998911,
+   "eat_delta": -0.777175,
+   "eat_memories": 4,
+   "eat_prob_own": 0.777282,
+   "eat_prob_reward_flip": 0.000107,
+   "recorded_raw": {
+    "approach": 0.1903,
+    "eat": 0.7773,
+    "look": 0.0317,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0005
+   },
+   "replay_error": 4.9e-05,
+   "seed": 147,
+   "tick": 220
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.127787,
+   "approach_prob_reward_flip": 0.996372,
+   "eat_delta": -0.638793,
+   "eat_memories": 3,
+   "eat_prob_own": 0.638814,
+   "eat_prob_reward_flip": 2.1e-05,
+   "recorded_raw": {
+    "approach": 0.1278,
+    "eat": 0.6388,
+    "look": 0.2103,
+    "push": 0.0002,
+    "retreat": 0.0,
+    "wait": 0.0228
+   },
+   "replay_error": 4.2e-05,
+   "seed": 147,
+   "tick": 230
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.377388,
+   "approach_prob_reward_flip": 0.999537,
+   "eat_delta": -0.603127,
+   "eat_memories": 4,
+   "eat_prob_own": 0.603213,
+   "eat_prob_reward_flip": 8.6e-05,
+   "recorded_raw": {
+    "approach": 0.3774,
+    "eat": 0.6032,
+    "look": 0.0178,
+    "push": 0.0003,
+    "retreat": 0.0,
+    "wait": 0.0013
+   },
+   "replay_error": 4.9e-05,
+   "seed": 147,
+   "tick": 279
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.078377,
+   "approach_prob_reward_flip": 0.937019,
+   "eat_delta": -0.60245,
+   "eat_memories": 2,
+   "eat_prob_own": 0.603125,
+   "eat_prob_reward_flip": 0.000675,
+   "recorded_raw": {
+    "approach": 0.0784,
+    "eat": 0.6031,
+    "look": 0.3006,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0178
+   },
+   "replay_error": 2.5e-05,
+   "seed": 147,
+   "tick": 350
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.142623,
+   "approach_prob_reward_flip": 0.870167,
+   "eat_delta": -0.400081,
+   "eat_memories": 1,
+   "eat_prob_own": 0.411768,
+   "eat_prob_reward_flip": 0.011687,
+   "recorded_raw": {
+    "approach": 0.1426,
+    "eat": 0.4118,
+    "look": 0.4389,
+    "push": 0.0008,
+    "retreat": 0.0,
+    "wait": 0.0059
+   },
+   "replay_error": 3.5e-05,
+   "seed": 148,
+   "tick": 49
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.077224,
+   "approach_prob_reward_flip": 0.966417,
+   "eat_delta": -0.61922,
+   "eat_memories": 2,
+   "eat_prob_own": 0.622192,
+   "eat_prob_reward_flip": 0.002972,
+   "recorded_raw": {
+    "approach": 0.0772,
+    "eat": 0.6222,
+    "look": 0.2461,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0544
+   },
+   "replay_error": 2.4e-05,
+   "seed": 148,
+   "tick": 62
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.122803,
+   "approach_prob_reward_flip": 0.999149,
+   "eat_delta": -0.526675,
+   "eat_memories": 3,
+   "eat_prob_own": 0.526702,
+   "eat_prob_reward_flip": 2.7e-05,
+   "recorded_raw": {
+    "approach": 0.1228,
+    "eat": 0.5267,
+    "look": 0.2672,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0832
+   },
+   "replay_error": 4.9e-05,
+   "seed": 148,
+   "tick": 73
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.015632,
+   "approach_prob_reward_flip": 0.997544,
+   "eat_delta": -0.874356,
+   "eat_memories": 4,
+   "eat_prob_own": 0.874603,
+   "eat_prob_reward_flip": 0.000247,
+   "recorded_raw": {
+    "approach": 0.0156,
+    "eat": 0.8746,
+    "look": 0.081,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0288
+   },
+   "replay_error": 3.2e-05,
+   "seed": 148,
+   "tick": 84
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.009869,
+   "approach_prob_reward_flip": 0.998566,
+   "eat_delta": -0.95381,
+   "eat_memories": 4,
+   "eat_prob_own": 0.954081,
+   "eat_prob_reward_flip": 0.000271,
+   "recorded_raw": {
+    "approach": 0.0099,
+    "eat": 0.9541,
+    "look": 0.0178,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0182
+   },
+   "replay_error": 3.6e-05,
+   "seed": 148,
+   "tick": 95
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.008319,
+   "approach_prob_reward_flip": 0.998302,
+   "eat_delta": -0.953261,
+   "eat_memories": 4,
+   "eat_prob_own": 0.95364,
+   "eat_prob_reward_flip": 0.000379,
+   "recorded_raw": {
+    "approach": 0.0083,
+    "eat": 0.9536,
+    "look": 0.0185,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0195
+   },
+   "replay_error": 4e-05,
+   "seed": 148,
+   "tick": 106
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006111,
+   "approach_prob_reward_flip": 0.997731,
+   "eat_delta": -0.936452,
+   "eat_memories": 4,
+   "eat_prob_own": 0.936863,
+   "eat_prob_reward_flip": 0.000411,
+   "recorded_raw": {
+    "approach": 0.0061,
+    "eat": 0.9369,
+    "look": 0.036,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.021
+   },
+   "replay_error": 3.7e-05,
+   "seed": 148,
+   "tick": 117
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.006843,
+   "approach_prob_reward_flip": 0.99779,
+   "eat_delta": -0.927103,
+   "eat_memories": 4,
+   "eat_prob_own": 0.927506,
+   "eat_prob_reward_flip": 0.000403,
+   "recorded_raw": {
+    "approach": 0.0068,
+    "eat": 0.9275,
+    "look": 0.0411,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0245
+   },
+   "replay_error": 4.3e-05,
+   "seed": 148,
+   "tick": 128
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007272,
+   "approach_prob_reward_flip": 0.997824,
+   "eat_delta": -0.923016,
+   "eat_memories": 4,
+   "eat_prob_own": 0.923411,
+   "eat_prob_reward_flip": 0.000395,
+   "recorded_raw": {
+    "approach": 0.0073,
+    "eat": 0.9234,
+    "look": 0.0433,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.026
+   },
+   "replay_error": 4.9e-05,
+   "seed": 148,
+   "tick": 139
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007281,
+   "approach_prob_reward_flip": 0.997824,
+   "eat_delta": -0.922982,
+   "eat_memories": 4,
+   "eat_prob_own": 0.923377,
+   "eat_prob_reward_flip": 0.000395,
+   "recorded_raw": {
+    "approach": 0.0073,
+    "eat": 0.9234,
+    "look": 0.0434,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.026
+   },
+   "replay_error": 3.4e-05,
+   "seed": 148,
+   "tick": 150
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007284,
+   "approach_prob_reward_flip": 0.997825,
+   "eat_delta": -0.922971,
+   "eat_memories": 4,
+   "eat_prob_own": 0.923366,
+   "eat_prob_reward_flip": 0.000395,
+   "recorded_raw": {
+    "approach": 0.0073,
+    "eat": 0.9234,
+    "look": 0.0434,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.026
+   },
+   "replay_error": 3.4e-05,
+   "seed": 148,
+   "tick": 161
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007281,
+   "approach_prob_reward_flip": 0.997824,
+   "eat_delta": -0.922982,
+   "eat_memories": 4,
+   "eat_prob_own": 0.923377,
+   "eat_prob_reward_flip": 0.000395,
+   "recorded_raw": {
+    "approach": 0.0073,
+    "eat": 0.9234,
+    "look": 0.0434,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.026
+   },
+   "replay_error": 3.4e-05,
+   "seed": 148,
+   "tick": 172
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007278,
+   "approach_prob_reward_flip": 0.997824,
+   "eat_delta": -0.922992,
+   "eat_memories": 4,
+   "eat_prob_own": 0.923387,
+   "eat_prob_reward_flip": 0.000395,
+   "recorded_raw": {
+    "approach": 0.0073,
+    "eat": 0.9234,
+    "look": 0.0434,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.026
+   },
+   "replay_error": 3.8e-05,
+   "seed": 148,
+   "tick": 183
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007281,
+   "approach_prob_reward_flip": 0.997824,
+   "eat_delta": -0.922983,
+   "eat_memories": 4,
+   "eat_prob_own": 0.923378,
+   "eat_prob_reward_flip": 0.000395,
+   "recorded_raw": {
+    "approach": 0.0073,
+    "eat": 0.9234,
+    "look": 0.0434,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.026
+   },
+   "replay_error": 3.4e-05,
+   "seed": 148,
+   "tick": 194
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.007275,
+   "approach_prob_reward_flip": 0.997824,
+   "eat_delta": -0.923001,
+   "eat_memories": 4,
+   "eat_prob_own": 0.923396,
+   "eat_prob_reward_flip": 0.000395,
+   "recorded_raw": {
+    "approach": 0.0073,
+    "eat": 0.9234,
+    "look": 0.0434,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.026
+   },
+   "replay_error": 4.2e-05,
+   "seed": 148,
+   "tick": 205
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.009811,
+   "approach_prob_reward_flip": 0.997959,
+   "eat_delta": -0.915868,
+   "eat_memories": 4,
+   "eat_prob_own": 0.916274,
+   "eat_prob_reward_flip": 0.000406,
+   "recorded_raw": {
+    "approach": 0.0098,
+    "eat": 0.9163,
+    "look": 0.0428,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0311
+   },
+   "replay_error": 4.1e-05,
+   "seed": 148,
+   "tick": 216
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.009811,
+   "approach_prob_reward_flip": 0.997959,
+   "eat_delta": -0.915868,
+   "eat_memories": 4,
+   "eat_prob_own": 0.916274,
+   "eat_prob_reward_flip": 0.000406,
+   "recorded_raw": {
+    "approach": 0.0098,
+    "eat": 0.9163,
+    "look": 0.0428,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0311
+   },
+   "replay_error": 4.1e-05,
+   "seed": 148,
+   "tick": 227
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.009811,
+   "approach_prob_reward_flip": 0.997959,
+   "eat_delta": -0.915868,
+   "eat_memories": 4,
+   "eat_prob_own": 0.916274,
+   "eat_prob_reward_flip": 0.000406,
+   "recorded_raw": {
+    "approach": 0.0098,
+    "eat": 0.9163,
+    "look": 0.0428,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0311
+   },
+   "replay_error": 4.1e-05,
+   "seed": 148,
+   "tick": 238
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.009814,
+   "approach_prob_reward_flip": 0.997959,
+   "eat_delta": -0.915859,
+   "eat_memories": 4,
+   "eat_prob_own": 0.916265,
+   "eat_prob_reward_flip": 0.000406,
+   "recorded_raw": {
+    "approach": 0.0098,
+    "eat": 0.9163,
+    "look": 0.0428,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0311
+   },
+   "replay_error": 4.5e-05,
+   "seed": 148,
+   "tick": 249
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.009794,
+   "approach_prob_reward_flip": 0.997958,
+   "eat_delta": -0.915909,
+   "eat_memories": 4,
+   "eat_prob_own": 0.916316,
+   "eat_prob_reward_flip": 0.000407,
+   "recorded_raw": {
+    "approach": 0.0098,
+    "eat": 0.9163,
+    "look": 0.0428,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0311
+   },
+   "replay_error": 4.7e-05,
+   "seed": 148,
+   "tick": 260
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.029811,
+   "approach_prob_reward_flip": 0.997858,
+   "eat_delta": -0.509364,
+   "eat_memories": 4,
+   "eat_prob_own": 0.509468,
+   "eat_prob_reward_flip": 0.000104,
+   "recorded_raw": {
+    "approach": 0.0298,
+    "eat": 0.5095,
+    "look": 0.4394,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0213
+   },
+   "replay_error": 3.9e-05,
+   "seed": 148,
+   "tick": 261
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.026318,
+   "approach_prob_reward_flip": 0.998191,
+   "eat_delta": -0.597499,
+   "eat_memories": 4,
+   "eat_prob_own": 0.597618,
+   "eat_prob_reward_flip": 0.000119,
+   "recorded_raw": {
+    "approach": 0.0263,
+    "eat": 0.5976,
+    "look": 0.3638,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0122
+   },
+   "replay_error": 3.7e-05,
+   "seed": 148,
+   "tick": 262
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.023197,
+   "approach_prob_reward_flip": 0.998499,
+   "eat_delta": -0.680892,
+   "eat_memories": 4,
+   "eat_prob_own": 0.681025,
+   "eat_prob_reward_flip": 0.000133,
+   "recorded_raw": {
+    "approach": 0.0232,
+    "eat": 0.681,
+    "look": 0.2887,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.007
+   },
+   "replay_error": 3.5e-05,
+   "seed": 148,
+   "tick": 263
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.020568,
+   "approach_prob_reward_flip": 0.998792,
+   "eat_delta": -0.754314,
+   "eat_memories": 4,
+   "eat_prob_own": 0.75446,
+   "eat_prob_reward_flip": 0.000146,
+   "recorded_raw": {
+    "approach": 0.0206,
+    "eat": 0.7545,
+    "look": 0.2208,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0041
+   },
+   "replay_error": 4e-05,
+   "seed": 148,
+   "tick": 264
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018855,
+   "approach_prob_reward_flip": 0.999,
+   "eat_delta": -0.802699,
+   "eat_memories": 4,
+   "eat_prob_own": 0.802854,
+   "eat_prob_reward_flip": 0.000155,
+   "recorded_raw": {
+    "approach": 0.0189,
+    "eat": 0.8029,
+    "look": 0.1754,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0028
+   },
+   "replay_error": 4.6e-05,
+   "seed": 148,
+   "tick": 265
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018378,
+   "approach_prob_reward_flip": 0.998998,
+   "eat_delta": -0.812769,
+   "eat_memories": 4,
+   "eat_prob_own": 0.812925,
+   "eat_prob_reward_flip": 0.000156,
+   "recorded_raw": {
+    "approach": 0.0184,
+    "eat": 0.8129,
+    "look": 0.1657,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0029
+   },
+   "replay_error": 4e-05,
+   "seed": 148,
+   "tick": 266
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.017927,
+   "approach_prob_reward_flip": 0.998998,
+   "eat_delta": -0.822488,
+   "eat_memories": 4,
+   "eat_prob_own": 0.822645,
+   "eat_prob_reward_flip": 0.000157,
+   "recorded_raw": {
+    "approach": 0.0179,
+    "eat": 0.8226,
+    "look": 0.1564,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.003
+   },
+   "replay_error": 4.5e-05,
+   "seed": 148,
+   "tick": 267
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.017848,
+   "approach_prob_reward_flip": 0.999068,
+   "eat_delta": -0.918154,
+   "eat_memories": 4,
+   "eat_prob_own": 0.918369,
+   "eat_prob_reward_flip": 0.000215,
+   "recorded_raw": {
+    "approach": 0.0178,
+    "eat": 0.9184,
+    "look": 0.0394,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0244
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 346
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.024896,
+   "approach_prob_reward_flip": 0.970267,
+   "eat_delta": -0.385575,
+   "eat_memories": 4,
+   "eat_prob_own": 0.385999,
+   "eat_prob_reward_flip": 0.000424,
+   "recorded_raw": {
+    "approach": 0.0249,
+    "eat": 0.386,
+    "look": 0.2634,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.3256
+   },
+   "replay_error": 4.2e-05,
+   "seed": 148,
+   "tick": 357
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.052283,
+   "approach_prob_reward_flip": 0.997937,
+   "eat_delta": -0.458788,
+   "eat_memories": 4,
+   "eat_prob_own": 0.458833,
+   "eat_prob_reward_flip": 4.5e-05,
+   "recorded_raw": {
+    "approach": 0.0523,
+    "eat": 0.4588,
+    "look": 0.2956,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.1932
+   },
+   "replay_error": 4.5e-05,
+   "seed": 148,
+   "tick": 359
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.047575,
+   "approach_prob_reward_flip": 0.998118,
+   "eat_delta": -0.402356,
+   "eat_memories": 4,
+   "eat_prob_own": 0.402422,
+   "eat_prob_reward_flip": 6.6e-05,
+   "recorded_raw": {
+    "approach": 0.0476,
+    "eat": 0.4024,
+    "look": 0.4003,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.1497
+   },
+   "replay_error": 4e-05,
+   "seed": 148,
+   "tick": 360
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.042125,
+   "approach_prob_reward_flip": 0.998418,
+   "eat_delta": -0.504734,
+   "eat_memories": 4,
+   "eat_prob_own": 0.50481,
+   "eat_prob_reward_flip": 7.6e-05,
+   "recorded_raw": {
+    "approach": 0.0421,
+    "eat": 0.5048,
+    "look": 0.3674,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0857
+   },
+   "replay_error": 4.2e-05,
+   "seed": 148,
+   "tick": 361
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.038198,
+   "approach_prob_reward_flip": 0.998646,
+   "eat_delta": -0.582639,
+   "eat_memories": 4,
+   "eat_prob_own": 0.582727,
+   "eat_prob_reward_flip": 8.8e-05,
+   "recorded_raw": {
+    "approach": 0.0382,
+    "eat": 0.5827,
+    "look": 0.3298,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0492
+   },
+   "replay_error": 3.5e-05,
+   "seed": 148,
+   "tick": 362
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.032774,
+   "approach_prob_reward_flip": 0.998871,
+   "eat_delta": -0.672739,
+   "eat_memories": 4,
+   "eat_prob_own": 0.672838,
+   "eat_prob_reward_flip": 9.9e-05,
+   "recorded_raw": {
+    "approach": 0.0328,
+    "eat": 0.6728,
+    "look": 0.2677,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0267
+   },
+   "replay_error": 3.8e-05,
+   "seed": 148,
+   "tick": 363
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.027985,
+   "approach_prob_reward_flip": 0.999066,
+   "eat_delta": -0.750934,
+   "eat_memories": 4,
+   "eat_prob_own": 0.751042,
+   "eat_prob_reward_flip": 0.000108,
+   "recorded_raw": {
+    "approach": 0.028,
+    "eat": 0.751,
+    "look": 0.2065,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0144
+   },
+   "replay_error": 4.2e-05,
+   "seed": 148,
+   "tick": 364
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.024068,
+   "approach_prob_reward_flip": 0.999241,
+   "eat_delta": -0.814815,
+   "eat_memories": 4,
+   "eat_prob_own": 0.81493,
+   "eat_prob_reward_flip": 0.000115,
+   "recorded_raw": {
+    "approach": 0.0241,
+    "eat": 0.8149,
+    "look": 0.1531,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0079
+   },
+   "replay_error": 3.6e-05,
+   "seed": 148,
+   "tick": 365
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.021136,
+   "approach_prob_reward_flip": 0.999404,
+   "eat_delta": -0.863924,
+   "eat_memories": 4,
+   "eat_prob_own": 0.864042,
+   "eat_prob_reward_flip": 0.000118,
+   "recorded_raw": {
+    "approach": 0.0211,
+    "eat": 0.864,
+    "look": 0.1103,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0045
+   },
+   "replay_error": 4.2e-05,
+   "seed": 148,
+   "tick": 366
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.020311,
+   "approach_prob_reward_flip": 0.99942,
+   "eat_delta": -0.875297,
+   "eat_memories": 4,
+   "eat_prob_own": 0.875416,
+   "eat_prob_reward_flip": 0.000119,
+   "recorded_raw": {
+    "approach": 0.0203,
+    "eat": 0.8754,
+    "look": 0.0999,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0043
+   },
+   "replay_error": 4.4e-05,
+   "seed": 148,
+   "tick": 367
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019737,
+   "approach_prob_reward_flip": 0.999417,
+   "eat_delta": -0.882192,
+   "eat_memories": 4,
+   "eat_prob_own": 0.882312,
+   "eat_prob_reward_flip": 0.00012,
+   "recorded_raw": {
+    "approach": 0.0197,
+    "eat": 0.8823,
+    "look": 0.0935,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0044
+   },
+   "replay_error": 3.7e-05,
+   "seed": 148,
+   "tick": 368
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019657,
+   "approach_prob_reward_flip": 0.999419,
+   "eat_delta": -0.882985,
+   "eat_memories": 4,
+   "eat_prob_own": 0.883106,
+   "eat_prob_reward_flip": 0.000121,
+   "recorded_raw": {
+    "approach": 0.0197,
+    "eat": 0.8831,
+    "look": 0.0928,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0044
+   },
+   "replay_error": 4.3e-05,
+   "seed": 148,
+   "tick": 369
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019577,
+   "approach_prob_reward_flip": 0.999421,
+   "eat_delta": -0.883779,
+   "eat_memories": 4,
+   "eat_prob_own": 0.883901,
+   "eat_prob_reward_flip": 0.000122,
+   "recorded_raw": {
+    "approach": 0.0196,
+    "eat": 0.8839,
+    "look": 0.0921,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0044
+   },
+   "replay_error": 2.8e-05,
+   "seed": 148,
+   "tick": 370
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019498,
+   "approach_prob_reward_flip": 0.999424,
+   "eat_delta": -0.884573,
+   "eat_memories": 4,
+   "eat_prob_own": 0.884695,
+   "eat_prob_reward_flip": 0.000122,
+   "recorded_raw": {
+    "approach": 0.0195,
+    "eat": 0.8847,
+    "look": 0.0914,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0043
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 371
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019415,
+   "approach_prob_reward_flip": 0.999426,
+   "eat_delta": -0.885425,
+   "eat_memories": 4,
+   "eat_prob_own": 0.885548,
+   "eat_prob_reward_flip": 0.000123,
+   "recorded_raw": {
+    "approach": 0.0194,
+    "eat": 0.8855,
+    "look": 0.0907,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0043
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 372
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019337,
+   "approach_prob_reward_flip": 0.999429,
+   "eat_delta": -0.886219,
+   "eat_memories": 4,
+   "eat_prob_own": 0.886342,
+   "eat_prob_reward_flip": 0.000123,
+   "recorded_raw": {
+    "approach": 0.0193,
+    "eat": 0.8863,
+    "look": 0.09,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0043
+   },
+   "replay_error": 4.2e-05,
+   "seed": 148,
+   "tick": 373
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019319,
+   "approach_prob_reward_flip": 0.999432,
+   "eat_delta": -0.887028,
+   "eat_memories": 4,
+   "eat_prob_own": 0.887152,
+   "eat_prob_reward_flip": 0.000124,
+   "recorded_raw": {
+    "approach": 0.0193,
+    "eat": 0.8872,
+    "look": 0.0892,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0043
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 374
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019242,
+   "approach_prob_reward_flip": 0.999434,
+   "eat_delta": -0.887819,
+   "eat_memories": 4,
+   "eat_prob_own": 0.887943,
+   "eat_prob_reward_flip": 0.000124,
+   "recorded_raw": {
+    "approach": 0.0192,
+    "eat": 0.8879,
+    "look": 0.0885,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0042
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 375
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019165,
+   "approach_prob_reward_flip": 0.999437,
+   "eat_delta": -0.88861,
+   "eat_memories": 4,
+   "eat_prob_own": 0.888735,
+   "eat_prob_reward_flip": 0.000125,
+   "recorded_raw": {
+    "approach": 0.0192,
+    "eat": 0.8887,
+    "look": 0.0879,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0042
+   },
+   "replay_error": 4.7e-05,
+   "seed": 148,
+   "tick": 376
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019089,
+   "approach_prob_reward_flip": 0.99944,
+   "eat_delta": -0.889401,
+   "eat_memories": 4,
+   "eat_prob_own": 0.889527,
+   "eat_prob_reward_flip": 0.000126,
+   "recorded_raw": {
+    "approach": 0.0191,
+    "eat": 0.8895,
+    "look": 0.0872,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0042
+   },
+   "replay_error": 3.9e-05,
+   "seed": 148,
+   "tick": 377
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.019014,
+   "approach_prob_reward_flip": 0.999442,
+   "eat_delta": -0.890195,
+   "eat_memories": 4,
+   "eat_prob_own": 0.890321,
+   "eat_prob_reward_flip": 0.000126,
+   "recorded_raw": {
+    "approach": 0.019,
+    "eat": 0.8903,
+    "look": 0.0865,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0042
+   },
+   "replay_error": 3.3e-05,
+   "seed": 148,
+   "tick": 378
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018939,
+   "approach_prob_reward_flip": 0.999445,
+   "eat_delta": -0.890987,
+   "eat_memories": 4,
+   "eat_prob_own": 0.891114,
+   "eat_prob_reward_flip": 0.000127,
+   "recorded_raw": {
+    "approach": 0.0189,
+    "eat": 0.8911,
+    "look": 0.0858,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0042
+   },
+   "replay_error": 4.6e-05,
+   "seed": 148,
+   "tick": 379
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018864,
+   "approach_prob_reward_flip": 0.999448,
+   "eat_delta": -0.891781,
+   "eat_memories": 4,
+   "eat_prob_own": 0.891908,
+   "eat_prob_reward_flip": 0.000127,
+   "recorded_raw": {
+    "approach": 0.0189,
+    "eat": 0.8919,
+    "look": 0.0851,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0041
+   },
+   "replay_error": 3.6e-05,
+   "seed": 148,
+   "tick": 380
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.01879,
+   "approach_prob_reward_flip": 0.999451,
+   "eat_delta": -0.892574,
+   "eat_memories": 4,
+   "eat_prob_own": 0.892702,
+   "eat_prob_reward_flip": 0.000128,
+   "recorded_raw": {
+    "approach": 0.0188,
+    "eat": 0.8927,
+    "look": 0.0844,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0041
+   },
+   "replay_error": 2.1e-05,
+   "seed": 148,
+   "tick": 381
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018717,
+   "approach_prob_reward_flip": 0.999453,
+   "eat_delta": -0.893369,
+   "eat_memories": 4,
+   "eat_prob_own": 0.893497,
+   "eat_prob_reward_flip": 0.000128,
+   "recorded_raw": {
+    "approach": 0.0187,
+    "eat": 0.8935,
+    "look": 0.0837,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0041
+   },
+   "replay_error": 2.1e-05,
+   "seed": 148,
+   "tick": 382
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018644,
+   "approach_prob_reward_flip": 0.999456,
+   "eat_delta": -0.894164,
+   "eat_memories": 4,
+   "eat_prob_own": 0.894293,
+   "eat_prob_reward_flip": 0.000129,
+   "recorded_raw": {
+    "approach": 0.0186,
+    "eat": 0.8943,
+    "look": 0.083,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0041
+   },
+   "replay_error": 4.4e-05,
+   "seed": 148,
+   "tick": 383
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018572,
+   "approach_prob_reward_flip": 0.999459,
+   "eat_delta": -0.894958,
+   "eat_memories": 4,
+   "eat_prob_own": 0.895088,
+   "eat_prob_reward_flip": 0.00013,
+   "recorded_raw": {
+    "approach": 0.0186,
+    "eat": 0.8951,
+    "look": 0.0823,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.004
+   },
+   "replay_error": 3.8e-05,
+   "seed": 148,
+   "tick": 384
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018508,
+   "approach_prob_reward_flip": 0.999462,
+   "eat_delta": -0.895735,
+   "eat_memories": 4,
+   "eat_prob_own": 0.895865,
+   "eat_prob_reward_flip": 0.00013,
+   "recorded_raw": {
+    "approach": 0.0185,
+    "eat": 0.8959,
+    "look": 0.0816,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.004
+   },
+   "replay_error": 3.5e-05,
+   "seed": 148,
+   "tick": 385
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018437,
+   "approach_prob_reward_flip": 0.999465,
+   "eat_delta": -0.896531,
+   "eat_memories": 4,
+   "eat_prob_own": 0.896662,
+   "eat_prob_reward_flip": 0.000131,
+   "recorded_raw": {
+    "approach": 0.0184,
+    "eat": 0.8967,
+    "look": 0.0809,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.004
+   },
+   "replay_error": 3.8e-05,
+   "seed": 148,
+   "tick": 386
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018366,
+   "approach_prob_reward_flip": 0.999468,
+   "eat_delta": -0.897328,
+   "eat_memories": 4,
+   "eat_prob_own": 0.897459,
+   "eat_prob_reward_flip": 0.000131,
+   "recorded_raw": {
+    "approach": 0.0184,
+    "eat": 0.8975,
+    "look": 0.0802,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.004
+   },
+   "replay_error": 4.1e-05,
+   "seed": 148,
+   "tick": 387
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018296,
+   "approach_prob_reward_flip": 0.999471,
+   "eat_delta": -0.898124,
+   "eat_memories": 4,
+   "eat_prob_own": 0.898256,
+   "eat_prob_reward_flip": 0.000132,
+   "recorded_raw": {
+    "approach": 0.0183,
+    "eat": 0.8983,
+    "look": 0.0795,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0039
+   },
+   "replay_error": 4.6e-05,
+   "seed": 148,
+   "tick": 388
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018226,
+   "approach_prob_reward_flip": 0.999474,
+   "eat_delta": -0.898921,
+   "eat_memories": 4,
+   "eat_prob_own": 0.899054,
+   "eat_prob_reward_flip": 0.000133,
+   "recorded_raw": {
+    "approach": 0.0182,
+    "eat": 0.8991,
+    "look": 0.0788,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0039
+   },
+   "replay_error": 4.6e-05,
+   "seed": 148,
+   "tick": 389
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018157,
+   "approach_prob_reward_flip": 0.999477,
+   "eat_delta": -0.899719,
+   "eat_memories": 4,
+   "eat_prob_own": 0.899852,
+   "eat_prob_reward_flip": 0.000133,
+   "recorded_raw": {
+    "approach": 0.0182,
+    "eat": 0.8999,
+    "look": 0.0781,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0039
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 390
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018089,
+   "approach_prob_reward_flip": 0.99948,
+   "eat_delta": -0.900517,
+   "eat_memories": 4,
+   "eat_prob_own": 0.900651,
+   "eat_prob_reward_flip": 0.000134,
+   "recorded_raw": {
+    "approach": 0.0181,
+    "eat": 0.9007,
+    "look": 0.0774,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0039
+   },
+   "replay_error": 4.9e-05,
+   "seed": 148,
+   "tick": 391
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.018021,
+   "approach_prob_reward_flip": 0.999483,
+   "eat_delta": -0.901317,
+   "eat_memories": 4,
+   "eat_prob_own": 0.901451,
+   "eat_prob_reward_flip": 0.000134,
+   "recorded_raw": {
+    "approach": 0.018,
+    "eat": 0.9015,
+    "look": 0.0767,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0039
+   },
+   "replay_error": 4.9e-05,
+   "seed": 148,
+   "tick": 392
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.017953,
+   "approach_prob_reward_flip": 0.999486,
+   "eat_delta": -0.902114,
+   "eat_memories": 4,
+   "eat_prob_own": 0.902249,
+   "eat_prob_reward_flip": 0.000135,
+   "recorded_raw": {
+    "approach": 0.018,
+    "eat": 0.9022,
+    "look": 0.0759,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0038
+   },
+   "replay_error": 4.9e-05,
+   "seed": 148,
+   "tick": 393
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.017907,
+   "approach_prob_reward_flip": 0.999489,
+   "eat_delta": -0.90286,
+   "eat_memories": 4,
+   "eat_prob_own": 0.902996,
+   "eat_prob_reward_flip": 0.000136,
+   "recorded_raw": {
+    "approach": 0.0179,
+    "eat": 0.903,
+    "look": 0.0753,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0038
+   },
+   "replay_error": 2.4e-05,
+   "seed": 148,
+   "tick": 394
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.01784,
+   "approach_prob_reward_flip": 0.999492,
+   "eat_delta": -0.90366,
+   "eat_memories": 4,
+   "eat_prob_own": 0.903797,
+   "eat_prob_reward_flip": 0.000137,
+   "recorded_raw": {
+    "approach": 0.0178,
+    "eat": 0.9038,
+    "look": 0.0746,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0038
+   },
+   "replay_error": 4e-05,
+   "seed": 148,
+   "tick": 395
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.041848,
+   "approach_prob_reward_flip": 0.999704,
+   "eat_delta": -0.831843,
+   "eat_memories": 4,
+   "eat_prob_own": 0.831894,
+   "eat_prob_reward_flip": 5.1e-05,
+   "recorded_raw": {
+    "approach": 0.0418,
+    "eat": 0.8319,
+    "look": 0.1204,
+    "push": 0.0,
+    "retreat": 0.0,
+    "wait": 0.0058
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 396
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.274786,
+   "approach_prob_reward_flip": 0.999638,
+   "eat_delta": -0.652548,
+   "eat_memories": 4,
+   "eat_prob_own": 0.652634,
+   "eat_prob_reward_flip": 8.6e-05,
+   "recorded_raw": {
+    "approach": 0.2748,
+    "eat": 0.6526,
+    "look": 0.0669,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0056
+   },
+   "replay_error": 3.4e-05,
+   "seed": 148,
+   "tick": 397
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.860689,
+   "approach_prob_reward_flip": 0.999624,
+   "eat_delta": -0.115796,
+   "eat_memories": 4,
+   "eat_prob_own": 0.115866,
+   "eat_prob_reward_flip": 7e-05,
+   "recorded_raw": {
+    "approach": 0.8607,
+    "eat": 0.1159,
+    "look": 0.0212,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0022
+   },
+   "replay_error": 3.4e-05,
+   "seed": 148,
+   "tick": 399
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.985723,
+   "approach_prob_reward_flip": 0.99893,
+   "eat_delta": -0.006819,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006975,
+   "eat_prob_reward_flip": 0.000156,
+   "recorded_raw": {
+    "approach": 0.9857,
+    "eat": 0.007,
+    "look": 0.0069,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 2.5e-05,
+   "seed": 148,
+   "tick": 400
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.985844,
+   "approach_prob_reward_flip": 0.998933,
+   "eat_delta": -0.006779,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006936,
+   "eat_prob_reward_flip": 0.000157,
+   "recorded_raw": {
+    "approach": 0.9858,
+    "eat": 0.0069,
+    "look": 0.0068,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 4.4e-05,
+   "seed": 148,
+   "tick": 401
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.985959,
+   "approach_prob_reward_flip": 0.998939,
+   "eat_delta": -0.006745,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006902,
+   "eat_prob_reward_flip": 0.000157,
+   "recorded_raw": {
+    "approach": 0.986,
+    "eat": 0.0069,
+    "look": 0.0067,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 4.8e-05,
+   "seed": 148,
+   "tick": 402
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.986076,
+   "approach_prob_reward_flip": 0.998945,
+   "eat_delta": -0.00671,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006867,
+   "eat_prob_reward_flip": 0.000157,
+   "recorded_raw": {
+    "approach": 0.9861,
+    "eat": 0.0069,
+    "look": 0.0067,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 3.3e-05,
+   "seed": 148,
+   "tick": 403
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.986193,
+   "approach_prob_reward_flip": 0.998951,
+   "eat_delta": -0.006675,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006832,
+   "eat_prob_reward_flip": 0.000157,
+   "recorded_raw": {
+    "approach": 0.9862,
+    "eat": 0.0068,
+    "look": 0.0066,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 3.2e-05,
+   "seed": 148,
+   "tick": 404
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.986312,
+   "approach_prob_reward_flip": 0.998957,
+   "eat_delta": -0.006638,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006795,
+   "eat_prob_reward_flip": 0.000157,
+   "recorded_raw": {
+    "approach": 0.9863,
+    "eat": 0.0068,
+    "look": 0.0065,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 1.8e-05,
+   "seed": 148,
+   "tick": 405
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.98675,
+   "approach_prob_reward_flip": 0.999052,
+   "eat_delta": -0.006631,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006779,
+   "eat_prob_reward_flip": 0.000148,
+   "recorded_raw": {
+    "approach": 0.9868,
+    "eat": 0.0068,
+    "look": 0.0061,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 5e-05,
+   "seed": 148,
+   "tick": 406
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.987139,
+   "approach_prob_reward_flip": 0.999132,
+   "eat_delta": -0.006636,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006777,
+   "eat_prob_reward_flip": 0.000141,
+   "recorded_raw": {
+    "approach": 0.9871,
+    "eat": 0.0068,
+    "look": 0.0057,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 3.9e-05,
+   "seed": 148,
+   "tick": 407
+  },
+  {
+   "actor": "mochi-3",
+   "approach_prob_own": 0.987534,
+   "approach_prob_reward_flip": 0.999203,
+   "eat_delta": -0.006613,
+   "eat_memories": 4,
+   "eat_prob_own": 0.006747,
+   "eat_prob_reward_flip": 0.000134,
+   "recorded_raw": {
+    "approach": 0.9875,
+    "eat": 0.0067,
+    "look": 0.0053,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0003
+   },
+   "replay_error": 4.7e-05,
+   "seed": 148,
+   "tick": 408
+  }
+ ],
+ "summary": {
+  "captured_rows": 232,
+  "max_abs_eat_delta": 0.979381,
+  "median_abs_eat_delta": 0.812769,
+  "replay_error_max": 5e-05,
+  "rows": 232,
+  "rows_moving_eat_by_more_than_0_01": 223,
+  "rows_where_flip_lowers_eat": 223,
+  "rows_where_flip_raises_eat": 0,
+  "seeds": [
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   148
+  ]
+ }
+}
