@@ -212,8 +212,10 @@ func _init() -> void:
 		return
 
 	# -------------------------------------------------------------
-	# Test 4b: the F1 working-state line must not present the neural
-	# `ticks_since_action` counter as an age, and must name an active body gate.
+	# Test 4b: the F1 working-state line must name the neural `ticks_since_action`
+	# counter for exactly what it counts -- the run length of consecutive decisions
+	# attributed to WAIT (mochi/perception/working_state.py::update_working_state) --
+	# and must name an active body gate beside it.
 	# The projected state comes from the actor envelope, so the fixture edits land
 	# on `mochlings[0]["state"]`, not on the legacy primary `mochling` view.
 	# -------------------------------------------------------------
@@ -236,14 +238,35 @@ func _init() -> void:
 	if exhausted_text.find("Age:") != -1:
 		_fail("The neural ticks_since_action counter must not be labelled Age: %s" % exhausted_text)
 		return
-	if exhausted_text.find("Since action: 0 ticks") == -1:
-		_fail("Expected the counter to be labelled for what it counts, got: %s" % exhausted_text)
+	if exhausted_text.find("Since action:") != -1:
+		_fail("A general elapsed-time label still claims more than the counter measures: %s" % exhausted_text)
+		return
+	if exhausted_text.find("WAIT streak: 0 ticks") == -1:
+		_fail("Expected the consecutive-WAIT run length labelled for what it counts, got: %s" % exhausted_text)
 		return
 	if exhausted_text.find("Body gate: exhausted (172 ticks)") == -1:
 		_fail("Expected the exhausted body gate and its own tick counter, got: %s" % exhausted_text)
 		return
 	if exhausted_text.find("Execution: WAIT (source: physiology)") == -1:
 		_fail("Exhausted frame must still show the executed WAIT and its source: %s" % exhausted_text)
+		return
+
+	# The counter is a run length, not an age: a creature that has waited four times
+	# in a row must read "4", and an earlier failed EAT must not advance it.
+	var waited_state: Dictionary = rest_state.duplicate(true)
+	var waited_actor: Dictionary = waited_state["mochlings"][0]["state"]
+	waited_actor["is_exhausted"] = false
+	waited_actor["is_resting"] = false
+	waited_actor["working_state"]["ticks_since_action"] = 4
+	waited_actor["working_state"]["last_action"] = "wait"
+	waited_actor["working_state"]["last_outcome_status"] = "success"
+	debug_overlay.update_telemetry(main_node._build_projected_state(waited_state, "mochi-1"))
+	var waited_text: String = debug_overlay.lbl_working_state.text
+	if waited_text.find("WAIT streak: 4 ticks") == -1:
+		_fail("Expected the run length to be shown verbatim, got: %s" % waited_text)
+		return
+	if waited_text.find("Body gate:") != -1:
+		_fail("A waiting, ungated frame must not show a body gate line: %s" % waited_text)
 		return
 
 	var resting_state: Dictionary = rest_state.duplicate(true)
@@ -273,7 +296,7 @@ func _init() -> void:
 	if ungated_text.find("Body gate:") != -1:
 		_fail("An ungated frame must not show a body gate line: %s" % ungated_text)
 		return
-	print("  [PASS] 4b. counter labelled, body gate named only while gated.")
+	print("  [PASS] 4b. counter labelled as a WAIT run length, body gate named only while gated.")
 
 	# -------------------------------------------------------------
 	# Test 5: Creature rendering - no fake gaze or recoil from clamped proposal
