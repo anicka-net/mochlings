@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+from dataclasses import replace
 from typing import Any, Dict, List, Optional, Tuple
 
 from mochi.actions.schema import Action, ActionOutcome, ActionStatus, ActionVerb
@@ -538,6 +539,9 @@ class TerrariumHabitat(ToyWorld):
         y: float,
         entity_id: Optional[str] = None,
         nutrition: Optional[float] = None,
+        regrows: bool = True,
+        movable: Optional[bool] = None,
+        authored: bool = False,
     ) -> str:
         """Spawn a new entity into the terrarium."""
         s_enum = ShapeType(shape) if isinstance(shape, str) else shape
@@ -589,6 +593,15 @@ class TerrariumHabitat(ToyWorld):
                 name=eid,
             )
 
+        if not regrows or movable is not None or authored:
+            # Authored research food can be genuinely one-time (no replenishment),
+            # rooted (not pushable) and/or an extra slot beyond the baseline
+            # population. Ordinary spawns pass the defaults and are byte-identical to
+            # the historical behaviour.
+            ent.regrows = bool(regrows)
+            ent.authored = bool(authored)
+            if movable is not None:
+                ent.affordances = replace(ent.affordances, is_movable=bool(movable))
         self.entities[eid] = ent
         return eid
 
@@ -812,6 +825,7 @@ class TerrariumHabitat(ToyWorld):
                             *, at_origin: bool = False) -> None:
         """Queue replenishment of a consumed entity after a delay."""
         prefix = "red_berry" if entity.color == ColorType.RED else "green_herb"
+        movable = entity.affordances.is_movable
         self.replenishment_queue.append({
             "time_left": delay,
             "kind": "food",
@@ -819,6 +833,15 @@ class TerrariumHabitat(ToyWorld):
             "color": entity.color,
             "nutrition": entity.affordances.nutrition,
             "prefix": prefix,
+            # A replenished entity is the same kind of object as the one consumed:
+            # a rooted authored berry must not come back pushable. Ordinary food
+            # passes None so its spawn stays byte-identical to the historical call.
+            "movable": False if not movable else None,
+            # Authored food is an extra slot on top of the baseline population. Without
+            # this the 9th entity (an authored patch berry) would keep the world at its
+            # baseline cap and the patch could never regrow while the baseline food is
+            # intact — which would quietly turn a "patch" arm into a "once" arm.
+            "authored": entity.authored,
         })
         if at_origin:
             self.replenishment_queue[-1]["position"] = {"x": entity.position.x, "y": entity.position.y}
@@ -830,7 +853,8 @@ class TerrariumHabitat(ToyWorld):
         origin = item.get("position")
         if origin is not None:
             return self.spawn_entity(kind=item["kind"], shape=item["shape"], color=item["color"],
-                x=origin["x"], y=origin["y"], entity_id=eid, nutrition=item.get("nutrition"))
+                x=origin["x"], y=origin["y"], entity_id=eid, nutrition=item.get("nutrition"),
+                movable=item.get("movable"), authored=bool(item.get("authored")))
         candidate = Vec2D(10.0, 7.0)
         for _ in range(25):
             rx = self.rng.uniform(3.5, self.width - 2.0)
@@ -847,6 +871,8 @@ class TerrariumHabitat(ToyWorld):
             y=candidate.y,
             entity_id=eid,
             nutrition=item.get("nutrition"),
+            movable=item.get("movable"),
+            authored=bool(item.get("authored")),
         )
 
     def apply_cognitive_action(
@@ -937,8 +963,9 @@ class TerrariumHabitat(ToyWorld):
                 target = self.entities[executed_action.target_id]
                 nutrition_gained = target.affordances.nutrition
                 reward += 1.0 + (nutrition_gained * 2.0)
-                self.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
-                                         at_origin=regrow_at_origin)
+                if target.regrows:
+                    self.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
+                                             at_origin=regrow_at_origin)
                 del self.entities[executed_action.target_id]
 
         elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
@@ -1019,7 +1046,11 @@ class TerrariumHabitat(ToyWorld):
         # 1. Update replenishment timers
         for item in list(self.replenishment_queue):
             item["time_left"] = max(0.0, item["time_left"] - dt)
-            if item["time_left"] <= 0.0 and len(self.entities) < 8:
+            # The cap protects the baseline population. Authored scenario food is an
+            # extra slot by design, so it replenishes even when the baseline is full;
+            # baseline food keeps the historical cap.
+            baseline = sum(1 for entity in self.entities.values() if not entity.authored)
+            if item["time_left"] <= 0.0 and (item.get("authored") or baseline < 8):
                 self._spawn_replenished_entity(item)
                 self.replenishment_queue.remove(item)
 

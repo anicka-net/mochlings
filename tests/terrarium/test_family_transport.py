@@ -177,8 +177,21 @@ def test_inheritance_origin_and_checkpoint_provenance_are_validated(family_sessi
 
 
 def test_family_demo_cli_requires_two_founders():
+    """`--family-demo` alone now starts two founders; an explicit other count still fails.
+
+    The scenario is only meaningful with two founders. Requiring the player to type
+    `--creatures 2` was the first thing a new player hit, so the flag now implies the
+    count it needs, while an explicit `--creatures 1` or `3` is still refused rather
+    than silently overridden.
+    """
     from mochi.terrarium.cli import parse_args
     args = parse_args(['--offline', '--creatures', '2', '--family-demo'])
     assert args.family_demo and args.creatures == 2
+    implied = parse_args(['--family-demo'])
+    assert implied.family_demo and implied.creatures == 2
+    assert parse_args([]).creatures == 1
+    assert parse_args(['--creatures', '3']).creatures == 3
     with pytest.raises(SystemExit):
-        parse_args(['--family-demo'])
+        parse_args(['--family-demo', '--creatures', '1'])
+    with pytest.raises(SystemExit):
+        parse_args(['--family-demo', '--creatures', '3'])

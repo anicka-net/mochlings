@@ -156,6 +156,33 @@ PAIR_MAX_SEPARATION = 2.5
 FAMILY_EVENT_LIMIT = 24
 
 
+@dataclass(frozen=True)
+class BirthScenario:
+    """An explicitly named research environment for births. Off by default.
+
+    Nothing in this dataclass changes the controller, its body, its memory or the
+    reward rule. It changes only the *world*: where a child is born and whether a
+    real food entity is placed there.
+
+    - `offset`: child spawn displacement from the nest, metres.
+    - `food`: `none` (nothing), `once` (one entity that never regrows) or `patch`
+      (an ordinary food entity whose consumption queues replenishment at its origin).
+    - `food_offset`: the food's displacement from the child's spawn point, metres.
+    - `rooted`: the authored food is not movable, so a push cannot displace it.
+    """
+
+    name: str = "default"
+    offset: tuple[float, float] = (0.0, 0.0)
+    food: str = "none"
+    food_offset: tuple[float, float] = (0.0, 0.0)
+    rooted: bool = False
+    entity_prefix: str = "birth_food_"
+
+    def __post_init__(self) -> None:
+        if self.food not in ("none", "once", "patch"):
+            raise ValueError(f"BirthScenario.food {self.food!r} is unknown")
+
+
 @dataclass
 class FamilyState:
     """Mutable family bookkeeping owned by the runtime.
@@ -180,6 +207,16 @@ class FamilyState:
     # never a gene and never a player-editable runtime command. Missing on
     # old saves, which therefore restore 'legacy'.
     care_profile: str = CARE_PROFILE_LEGACY
+    # Explicitly named research birth scenario (off by default). See
+    # `BirthScenario`; it changes only the world a child is born into.
+    birth_scenario: BirthScenario | None = None
+    # Scenario option (off by default): when a birth is delivered, place one
+    # real, ordinary food entity at the child's spawn position. This is an
+    # authored *environment*, not a memory and not a reward: the entity has the
+    # same cue, nutrition and consumption rules as world food, the caretaker
+    # does nothing, the controller chooses every verb, and only a real executed
+    # `eat` can consume it. Missing on old saves, which therefore restore False.
+    starter_food: bool = False
 
     def fresh_birth_rng(self) -> None:
         self.birth_rng = random.Random(self.scenario_seed * 1000003 + 17)
@@ -238,6 +275,7 @@ class SharedWorldRuntime:
         self.archive: dict[str, dict[str, Any]] = {}
         self.interval = interval
         self.last_step_audits: dict[str, dict[str, Any]] | None = None
+
         # The founder scenario is snapshotted once at construction so
         # reset_family never has to infer founders from live actors.
         self.family = FamilyState(
@@ -610,6 +648,7 @@ class SharedWorldRuntime:
         # so the child's history starts empty at the next boundary.
         self._advance_family()
 
+
     @staticmethod
     def _stop_motor(state):
         state.motor_mode = 'stopped'
@@ -902,7 +941,10 @@ class SharedWorldRuntime:
                 parent_a.cognition.appearance, parent_b.cognition.appearance),
             base_color=coat_base, accent_color=coat_accent,
             body_scale=JUVENILE_BODY_SCALE)
+        scenario = _birth_scenario(fam)
         position = Vec2D(world.nest_pos.x, world.nest_pos.y)
+        if scenario is not None:
+            position = Vec2D(position.x + scenario.offset[0], position.y + scenario.offset[1])
         if world.topology is not None:
             position = world.topology.settle_position(position)
         state = CreatureState(position=position)
@@ -919,12 +961,58 @@ class SharedWorldRuntime:
         fam.birth_rng.setstate(birth_rng.getstate())
         fam.pending = None
         fam.birth_counter += 1
+        # Authored environment (off by default). Any food is placed *after* the
+        # child exists, at the position the child was born into; nothing about the
+        # child's body, brain or memory changes, and the child must still choose to
+        # eat it.
+        if scenario is not None and scenario.food != "none":
+            self._place_birth_food(child, world, scenario)
         fam.cooldown_until_sim = world.sim_clock + BIRTH_COOLDOWN_SECONDS
         fam.next_actor_number = child_number + 1
         self._record_family_event({
             'id': pending['id'], 'kind': 'birth', 'sim_time': world.sim_clock,
             'parent_ids': list(pending['parent_ids']), 'child_id': child_id})
         self.actors = tuple(self.actors) + (child,)
+
+    def _place_birth_food(self, child, world, scenario: BirthScenario) -> None:
+        """Place the scenario's real food entity relative to the child's spot.
+
+        Deliberately minimal and honest: the entity is created by the same
+        `spawn_entity` factory as any other world food (same cue family, same
+        0.40 nutrition, same eat validation and consumption), it carries a
+        recognisable authored id so its provenance is visible in every trace, and
+        nothing else changes. It is *not* a memory, a reward or a caretaker feed:
+        the child must select `eat` itself, and if it never does, the food simply
+        stays there.
+        """
+        entity_id = f"{scenario.entity_prefix}{self.family.birth_counter}"
+        while entity_id in world.entities or entity_id in world.seen_entity_ids:
+            entity_id += "x"
+        position = child.state.position
+        world.spawn_entity(
+            kind="food", shape=ShapeType.CIRCLE, color=ColorType.RED,
+            x=position.x + scenario.food_offset[0],
+            y=position.y + scenario.food_offset[1],
+            entity_id=entity_id,
+            regrows=(scenario.food == "patch"),
+            movable=(None if not scenario.rooted else False),
+            authored=True)
+
+
+
+#: The scenario E1 actually ran under, kept as the compatibility meaning of the
+#: historical `starter_food=True` flag: one berry at the nest, regrowing at origin.
+STARTER_FOOD_SCENARIO = BirthScenario(name="starter-food-e1", food="patch",
+                                      entity_prefix="starter_berry_")
+
+
+def _birth_scenario(fam) -> BirthScenario | None:
+    """Resolve the effective birth scenario, preserving the E1 alias exactly."""
+    if fam.birth_scenario is not None:
+        return fam.birth_scenario
+    if fam.starter_food:
+        return STARTER_FOOD_SCENARIO
+    return None
 
 
 def prepare_founder_scenario(world: TerrariumHabitat, actors, *, family_demo: bool = False) -> None:
@@ -943,8 +1031,18 @@ def create_founders(*, seed: int = 42, count: int = 2,
                     profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
                     ancestor_name: str = 'qyxu1994/instanton-childes-heavy',
                     day_length: float = DAY_LENGTH_SECONDS,
-                    family_demo: bool = False) -> SharedWorldRuntime:
-    """Load actual controllers on CPU, with no bridge download or untrained fallback."""
+                    family_demo: bool = False,
+                    starter_food: bool = False,
+                    birth_scenario=None) -> SharedWorldRuntime:
+    """Load actual controllers on CPU, with no bridge download or untrained fallback.
+
+    `starter_food` is an authored scenario option, off by default: when a birth is
+    delivered, one ordinary food entity is placed at the newborn's spawn position.
+    It changes no body, brain, memory or reward rule, and the child must still
+    choose to eat it. `birth_scenario` (a `BirthScenario`) generalises the same
+    idea for named research contrasts (birth offset, one-time vs patch food,
+    rooted food); it is `None` unless a caller asks for it.
+    """
     if count not in (1, 2, 3):
         raise ValueError('Founder count must be one to three')
     if family_demo and count != 2:
@@ -1000,6 +1098,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
     runtime.family.checkpoint_path = str(checkpoint)
     runtime.family.ancestor_name = ancestor_name
     runtime.family.family_demo = family_demo
+    runtime.family.starter_food = bool(starter_food)
+    runtime.family.birth_scenario = birth_scenario
     return runtime
 
 

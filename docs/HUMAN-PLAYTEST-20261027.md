@@ -151,11 +151,43 @@ Verified automatically (2026-10-27, CPU-only, offline):
   same seed are decision-identical, asserted in
   `tests/terrarium/test_population_session_logging.py`.
 - **Checkpoint identity** — every audited decision carries the frozen sha256 above.
+- **Seed 42 (the documented demo seed) — pairing and birth** (re-checked 2026-10-27 after the
+  research work): `pause`, 2 × `step`, `pair_mochlings` all return `ok`, the child `mochi-3` appears
+  at tick 23 and acts from tick 24. This is the session-API path the panel uses; the panel itself
+  has still not been clicked by a human in this build.
 
 **Not verified:** whether the window renders correctly on your machine, whether the
 frame rate is comfortable, whether the controls feel right, whether the creatures
 are engaging, whether anything is actually fun. Those are the playtest's job, and
 no automated test substitutes for them.
+
+## 6a. What is deliberately **not** in this build
+
+Everything below is overnight research from 2026-10-27. None of it is merged, enabled, or reachable
+from the client; the build you are testing is the frozen baseline described in §1.
+
+- **The 1,500-decision continuation** (`docs/NEWBORN-SELF-FEEDING-20261027.md`) — a research run, no
+  build change. It found that 5 of 10 newborns eventually eat once, 5 never do, and one of ten stays
+  ahead of its energy budget.
+- **The first-meal feasibility pilot** (`docs/FIRST-MEAL-FEASIBILITY-20261027.md`) — a scripted
+  harness that drags food to the newborn's feet for 600 decisions. It is *not* a game mechanic: the
+  build has no automatic feeder, and the pilot's herding is not in the client.
+- **The memory-mechanism study** (`docs/MEMORY-MECHANISM-20261027.md`) — read-only replay of recorded
+  inputs. It changes no code path in the running game.
+- **The first-meal design proposal** (`docs/FIRST-MEAL-DESIGN-20261027.md`) — a proposal only. No
+  scenario berry at birth, no teaching affordance, no juvenile predisposition exists in this build.
+- **The newborn memory-provenance decision** (`docs/NEWBORN-MEMORY-PROVENANCE-20261027.md`) — a
+  written policy that the build already follows; it adds no behaviour.
+- The optional telemetry flag (`--log-session`) is the only addition, off by default, and a logged
+  run is decision-identical to an unlogged one.
+
+How to tell self-feeding from hand-feeding in the trace (§5 gives the file path):
+
+- **self-feeding** — `executed.source = controller` with `verb = eat` and `status = success`;
+- **hand-feeding** — no cognition boundary is written at all; the event appears in the habitat's
+  care log as `source = caretaker`, `kind = hand_feed`, and the creature's next decision simply sees
+  a changed body.
+So a meal in the trace is always the animal's own, and a hand-feed never appears as one.
 
 ## 7. Please do not
 

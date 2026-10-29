@@ -428,6 +428,14 @@ def _serialize_family(runtime) -> Dict[str, Any]:
             "ancestor_name": fam.ancestor_name,
             "family_demo": fam.family_demo,
             "care_profile": fam.care_profile,
+            "starter_food": bool(fam.starter_food),
+            "birth_scenario": (None if fam.birth_scenario is None else
+                               {"name": fam.birth_scenario.name,
+                                "offset": list(fam.birth_scenario.offset),
+                                "food": fam.birth_scenario.food,
+                                "food_offset": list(fam.birth_scenario.food_offset),
+                                "rooted": bool(fam.birth_scenario.rooted),
+                                "entity_prefix": fam.birth_scenario.entity_prefix}),
         },
         "actor_records": {**{aid: copy.deepcopy(entry['life']) for aid, entry in runtime.archive.items()},
                           **{actor.id: actor.life.to_dict() for actor in runtime.actors}},
@@ -497,6 +505,41 @@ def _parse_family_block(family_data: Any, primary_id: str,
     care_profile = scenario.get('care_profile', CARE_PROFILE_LEGACY)
     if care_profile not in CARE_PROFILES:
         raise ValueError(f"Family scenario care_profile {care_profile!r} is unknown")
+    # Scenario option (off by default). A save that predates the field restores
+    # the default, so old worlds reproduce unchanged; an explicitly present but
+    # non-boolean value is corruption.
+    starter_food = scenario.get('starter_food', False)
+    if not isinstance(starter_food, bool):
+        raise ValueError('Family scenario starter_food must be a boolean')
+    # Explicitly named research birth scenario. Absent on every save that predates
+    # it, which restores None (plain nest birth, no authored food).
+    raw_scenario = scenario.get('birth_scenario')
+    birth_scenario = None
+    if raw_scenario is not None:
+        from mochi.terrarium.population import BirthScenario
+        if not isinstance(raw_scenario, dict):
+            raise ValueError('Family scenario birth_scenario must be an object or null')
+        name = raw_scenario.get('name')
+        if not isinstance(name, str) or not name:
+            raise ValueError('Birth scenario name must be a nonempty string')
+        def _pair(key: str):
+            value = raw_scenario.get(key, [0.0, 0.0])
+            if not isinstance(value, (list, tuple)) or len(value) != 2:
+                raise ValueError(f'Birth scenario {key} must be a pair')
+            return (float(value[0]), float(value[1]))
+        food = raw_scenario.get('food', 'none')
+        rooted = raw_scenario.get('rooted', False)
+        if type(rooted) is not bool:
+            raise ValueError('Birth scenario rooted must be a boolean')
+        prefix = raw_scenario.get('entity_prefix', 'birth_food_')
+        if not isinstance(prefix, str) or not prefix:
+            raise ValueError('Birth scenario entity_prefix must be a nonempty string')
+        try:
+            birth_scenario = BirthScenario(name=name, offset=_pair('offset'), food=food,
+                                           food_offset=_pair('food_offset'), rooted=rooted,
+                                           entity_prefix=prefix)
+        except ValueError as exc:
+            raise ValueError(f'Birth scenario is invalid: {exc}')
 
     active_ids = [primary_id, *saved_ids]
     archived_records = archived_records or {}
@@ -657,7 +700,8 @@ def _parse_family_block(family_data: Any, primary_id: str,
                      "founder_genomes": founder_genomes,
                      "checkpoint_path": checkpoint_path,
                      "ancestor_name": ancestor_name, "family_demo": family_demo,
-                     "care_profile": care_profile},
+                     "care_profile": care_profile, "starter_food": starter_food,
+                     "birth_scenario": birth_scenario},
         "lives": lives,
         "pending": pending,
         "events": parsed_events,
@@ -686,6 +730,8 @@ def _commit_family(runtime, fam_parsed: Dict[str, Any]) -> None:
         next_actor_number=fam_parsed["next_actor_number"],
         family_demo=scenario['family_demo'],
         care_profile=scenario['care_profile'],
+        starter_food=scenario['starter_food'],
+        birth_scenario=scenario['birth_scenario'],
     )
     for actor in runtime.actors:
         object.__setattr__(actor, "life", copy.deepcopy(fam_parsed["lives"][actor.id]))
