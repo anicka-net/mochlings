@@ -74,11 +74,12 @@ def parse_args(args=None) -> argparse.Namespace:
         "--creatures",
         type=int,
         choices=(1, 2, 3),
-        default=1,
-        help="Number of independent founders sharing the habitat (three is not a birth)",
+        default=None,
+        help="Number of independent founders sharing the habitat "
+             "(default 1, or 2 with --family-demo; three is not a birth)",
     )
     parser.add_argument("--family-demo", action="store_true",
-                        help="Prepared nest-side birth scenario (requires --creatures 2)")
+                        help="Prepared nest-side birth scenario (defaults to two founders)")
     parser.add_argument(
         "--host",
         type=str,
@@ -147,7 +148,13 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Path to a saved terrarium JSON state to restore",
     )
     parsed = parser.parse_args(args)
-    if parsed.family_demo and parsed.creatures != 2:
+    if parsed.creatures is None:
+        # The family scenario is only meaningful with two founders, so asking for it
+        # is enough: `--family-demo` alone now starts the intended world instead of
+        # failing on a flag the player had no reason to know about. An explicit
+        # number other than two is still an error, not silently overridden.
+        parsed.creatures = 2 if parsed.family_demo else 1
+    elif parsed.family_demo and parsed.creatures != 2:
         parser.error("--family-demo requires --creatures 2")
     if parsed.starter_food and not parsed.family_demo:
         parser.error("--starter-food requires --family-demo (births only happen there)")
