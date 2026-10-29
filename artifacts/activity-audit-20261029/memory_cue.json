@@ -1,0 +1,435 @@
+{
+ "decisions": 1200,
+ "per_actor": {
+  "151/mochi-1": {
+   "child": false,
+   "chosen_target_was_retrieved": 193,
+   "chosen_target_was_retrieved_share": 0.1631,
+   "decisions_with_retrieval": 1183,
+   "first_rows": [
+    {
+     "actor": "mochi-1",
+     "proposed_target": "green_herb",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      1.9,
+      1.9
+     ],
+     "targets": [
+      "nest",
+      "red_berry_4",
+      "red_berry"
+     ],
+     "verbs": [
+      "eat",
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-1",
+     "proposed_target": "green_herb",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      1.9,
+      1.9
+     ],
+     "targets": [
+      "nest",
+      "red_berry_4",
+      "red_berry"
+     ],
+     "verbs": [
+      "eat",
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-1",
+     "proposed_target": "green_herb",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      1.9,
+      1.9
+     ],
+     "targets": [
+      "nest",
+      "red_berry_4",
+      "red_berry"
+     ],
+     "verbs": [
+      "eat",
+      "eat",
+      "eat"
+     ]
+    }
+   ],
+   "has_positive_food_retrieval": true,
+   "retrieved_kind_and_reward": {
+    "food|0.0": 166,
+    "food|1.7": 1351,
+    "food|1.8": 784,
+    "food|1.9": 128,
+    "nest|0.0": 117,
+    "peer|0.0": 2034
+   }
+  },
+  "151/mochi-2": {
+   "child": false,
+   "chosen_target_was_retrieved": 42,
+   "chosen_target_was_retrieved_share": 0.0359,
+   "decisions_with_retrieval": 1171,
+   "first_rows": [
+    {
+     "actor": "mochi-2",
+     "proposed_target": "nest",
+     "proposed_verb": "look",
+     "rewards": [
+      1.8,
+      1.8
+     ],
+     "targets": [
+      "red_berry_3",
+      "red_berry_2"
+     ],
+     "verbs": [
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-2",
+     "proposed_target": "nest",
+     "proposed_verb": "look",
+     "rewards": [
+      1.8,
+      1.8
+     ],
+     "targets": [
+      "red_berry_3",
+      "red_berry_2"
+     ],
+     "verbs": [
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-2",
+     "proposed_target": "mochi-3",
+     "proposed_verb": "eat",
+     "rewards": [
+      1.8,
+      1.8
+     ],
+     "targets": [
+      "red_berry_3",
+      "red_berry_2"
+     ],
+     "verbs": [
+      "eat",
+      "eat"
+     ]
+    }
+   ],
+   "has_positive_food_retrieval": true,
+   "retrieved_kind_and_reward": {
+    "food|0.0": 987,
+    "food|1.8": 1178,
+    "food|1.9": 543,
+    "nest|0.0": 1041,
+    "peer|0.0": 893
+   }
+  },
+  "151/mochi-3": {
+   "child": true,
+   "chosen_target_was_retrieved": 18,
+   "chosen_target_was_retrieved_share": 0.0152,
+   "decisions_with_retrieval": 1188,
+   "first_rows": [
+    {
+     "actor": "mochi-3",
+     "proposed_target": "mochi-1",
+     "proposed_verb": "eat",
+     "rewards": [
+      0.0,
+      0.0
+     ],
+     "targets": [
+      "nest",
+      "mochi-1"
+     ],
+     "verbs": [
+      "push",
+      "push"
+     ]
+    },
+    {
+     "actor": "mochi-3",
+     "proposed_target": "mochi-1",
+     "proposed_verb": "retreat",
+     "rewards": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "targets": [
+      "nest",
+      "mochi-1",
+      "mochi-1"
+     ],
+     "verbs": [
+      "push",
+      "push",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-3",
+     "proposed_target": "mochi-1",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "targets": [
+      "nest",
+      "mochi-1",
+      "mochi-1"
+     ],
+     "verbs": [
+      "push",
+      "push",
+      "eat"
+     ]
+    }
+   ],
+   "has_positive_food_retrieval": false,
+   "retrieved_kind_and_reward": {
+    "nest|0.0": 180,
+    "peer|0.0": 2289
+   }
+  },
+  "152/mochi-1": {
+   "child": false,
+   "chosen_target_was_retrieved": 231,
+   "chosen_target_was_retrieved_share": 0.1951,
+   "decisions_with_retrieval": 1184,
+   "first_rows": [
+    {
+     "actor": "mochi-1",
+     "proposed_target": "green_herb",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      1.9,
+      1.9
+     ],
+     "targets": [
+      "nest",
+      "red_berry_4",
+      "red_berry"
+     ],
+     "verbs": [
+      "eat",
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-1",
+     "proposed_target": "green_herb",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      1.9,
+      1.9
+     ],
+     "targets": [
+      "nest",
+      "red_berry_4",
+      "red_berry"
+     ],
+     "verbs": [
+      "eat",
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-1",
+     "proposed_target": "green_herb",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      1.9,
+      1.9
+     ],
+     "targets": [
+      "nest",
+      "red_berry_4",
+      "red_berry"
+     ],
+     "verbs": [
+      "eat",
+      "eat",
+      "eat"
+     ]
+    }
+   ],
+   "has_positive_food_retrieval": true,
+   "retrieved_kind_and_reward": {
+    "food|1.7": 87,
+    "food|1.9": 39,
+    "nest|0.0": 43,
+    "peer|0.0": 2983
+   }
+  },
+  "152/mochi-2": {
+   "child": false,
+   "chosen_target_was_retrieved": 155,
+   "chosen_target_was_retrieved_share": 0.1292,
+   "decisions_with_retrieval": 1200,
+   "first_rows": [
+    {
+     "actor": "mochi-2",
+     "proposed_target": "nest",
+     "proposed_verb": "look",
+     "rewards": [
+      1.8,
+      1.8
+     ],
+     "targets": [
+      "red_berry_3",
+      "red_berry_2"
+     ],
+     "verbs": [
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-2",
+     "proposed_target": "nest",
+     "proposed_verb": "look",
+     "rewards": [
+      1.8,
+      1.8
+     ],
+     "targets": [
+      "red_berry_3",
+      "red_berry_2"
+     ],
+     "verbs": [
+      "eat",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-2",
+     "proposed_target": "mochi-3",
+     "proposed_verb": "eat",
+     "rewards": [
+      1.8,
+      1.8
+     ],
+     "targets": [
+      "red_berry_3",
+      "red_berry_2"
+     ],
+     "verbs": [
+      "eat",
+      "eat"
+     ]
+    }
+   ],
+   "has_positive_food_retrieval": true,
+   "retrieved_kind_and_reward": {
+    "food|1.8": 527,
+    "food|1.9": 305,
+    "nest|0.0": 204,
+    "peer|0.0": 2286
+   }
+  },
+  "152/mochi-3": {
+   "child": true,
+   "chosen_target_was_retrieved": 116,
+   "chosen_target_was_retrieved_share": 0.0967,
+   "decisions_with_retrieval": 1199,
+   "first_rows": [
+    {
+     "actor": "mochi-3",
+     "proposed_target": "mochi-1",
+     "proposed_verb": "eat",
+     "rewards": [
+      0.0,
+      0.0
+     ],
+     "targets": [
+      "nest",
+      "mochi-1"
+     ],
+     "verbs": [
+      "push",
+      "push"
+     ]
+    },
+    {
+     "actor": "mochi-3",
+     "proposed_target": "mochi-1",
+     "proposed_verb": "retreat",
+     "rewards": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "targets": [
+      "nest",
+      "mochi-1",
+      "mochi-1"
+     ],
+     "verbs": [
+      "push",
+      "push",
+      "eat"
+     ]
+    },
+    {
+     "actor": "mochi-3",
+     "proposed_target": "mochi-1",
+     "proposed_verb": "approach",
+     "rewards": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "targets": [
+      "nest",
+      "mochi-1",
+      "mochi-1"
+     ],
+     "verbs": [
+      "push",
+      "push",
+      "eat"
+     ]
+    }
+   ],
+   "has_positive_food_retrieval": false,
+   "retrieved_kind_and_reward": {
+    "food|0.0": 84,
+    "nest|0.0": 95,
+    "peer|0.0": 4321
+   }
+  }
+ },
+ "seeds": [
+  151,
+  152
+ ]
+}
