@@ -37,9 +37,19 @@ The `object_movement` kind is documented from the code; neither capture happened
 - **Cell:** `cell = floor(x / 1.0), floor(y / 1.0)` with `cell` = 1.0 m by default. A cell's
   `centre` is `(cell[0] + 0.5, cell[1] + 0.5)`. Grid origin is world origin; cells are addressed
   by their lower-left corner in cell units.
-- **Tick:** one cognition boundary. At speed 1 a boundary is one second of simulation time; at
-  speed 2 a boundary is two (the recorder observes one event per boundary, not one per frame). Ticks are therefore *decisions*, not wall-clock and not a fixed
-  interval — a renderer must not label a tick as a duration.
+- **Tick:** one cognition boundary, i.e. one decision. The runtime's default cognition interval is
+  **0.4 s of simulated time** (`DEFAULT_COGNITION_INTERVAL = 0.4`), so consecutive ticks are always
+  0.4 simulated seconds apart whatever the speed setting is. Speed scales *wall-clock* cadence only:
+  the server advances simulated time per wall frame by `period × speed`, with `period = 1/20 s` at
+  the default 20 Hz physics rate, so at 1× a decision arrives about every 0.4 s of wall time, at 2×
+  about every 0.2 s, at 4× about every 0.1 s. The recorder still observes exactly one event per
+  boundary, never one per frame.
+- **Ticks are not wall-clock time.** A tick carries the simulated `sim_time` the session
+  accumulated: it stops while the world is paused, advances by one interval per **Step**, and can
+  lag wall time when synchronous cognition overruns its frame budget (the server deliberately does
+  not burst stale frames to catch up). So a tick is neither a timestamp, nor a wall-clock moment,
+  nor an arbitrary elapsed duration: it is one decision, 0.4 simulated seconds wide, and the only
+  honest label is the interval plus the count.
 - **Epoch:** a *window* of one continuous world. A reset or a save-load advances the epoch; the
   previous window becomes a summary in `window.previous_windows` and the aggregate starts empty.
   Archiving or restoring a creature does **not** start a new window.
