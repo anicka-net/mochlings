@@ -1,0 +1,891 @@
+{
+ "approach_targets": {
+  "composition": {
+   "food": 0.6214,
+   "inedible_object": 0.2516,
+   "peer": 0.127
+  },
+  "most_approached": [
+   [
+    "yellow_rock_2",
+    2498
+   ],
+   [
+    "red_berry_22",
+    1516
+   ],
+   [
+    "red_berry_24",
+    1476
+   ],
+   [
+    "red_berry_6",
+    1136
+   ],
+   [
+    "mochi-3",
+    719
+   ],
+   [
+    "wandering_mote",
+    681
+   ],
+   [
+    "mochi-1",
+    666
+   ],
+   [
+    "red_berry_10",
+    547
+   ],
+   [
+    "red_berry_41",
+    382
+   ],
+   [
+    "mochi-2",
+    361
+   ]
+  ]
+ },
+ "ledger": {
+  "child": {
+   "exhaustion_net": 5.188,
+   "expense": -15.346,
+   "intake": 0.696,
+   "movement_expense": -6.784,
+   "net": -2.263,
+   "recovery": 12.342,
+   "rest_net": -0.792
+  },
+  "founder": {
+   "exhaustion_net": 2.21,
+   "expense": -44.825,
+   "intake": 34.713,
+   "movement_expense": -33.826,
+   "net": -4.314,
+   "recovery": 5.355,
+   "rest_net": -3.733
+  }
+ },
+ "per_actor": {
+  "151/mochi-1": {
+   "at_food_free_decisions": 165,
+   "at_food_verbs": {
+    "approach": 4,
+    "eat": 120,
+    "look": 20,
+    "wait": 21
+   },
+   "child": false,
+   "controller_share": 0.7917,
+   "decisions": 1200,
+   "distance": 165.64,
+   "episodes": [],
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "free_moving_share": 0.5305,
+   "free_share": 0.7917,
+   "free_stall_share": 0.1916,
+   "meals": 30,
+   "meals_per_100_free": 3.16,
+   "moving_share": 0.4275,
+   "rest_share": 0.2083
+  },
+  "151/mochi-2": {
+   "at_food_free_decisions": 149,
+   "at_food_verbs": {
+    "approach": 3,
+    "eat": 42,
+    "look": 88,
+    "wait": 16
+   },
+   "child": false,
+   "controller_share": 0.715,
+   "decisions": 1200,
+   "distance": 189.02,
+   "episodes": [],
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "free_moving_share": 0.6585,
+   "free_share": 0.715,
+   "free_stall_share": 0.0571,
+   "meals": 49,
+   "meals_per_100_free": 5.71,
+   "moving_share": 0.4808,
+   "rest_share": 0.285
+  },
+  "151/mochi-3": {
+   "at_food_free_decisions": 5,
+   "at_food_verbs": {
+    "approach": 1,
+    "retreat": 4
+   },
+   "child": true,
+   "controller_share": 0.1725,
+   "decisions": 1200,
+   "distance": 63.43,
+   "episodes": [
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 150
+    },
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 414
+    },
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 678
+    },
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 942
+    },
+    {
+     "active_gap_after": 0,
+     "entry_energy": 0.0,
+     "exit_energy": 0.021938,
+     "length": 19,
+     "start": 1206
+    }
+   ],
+   "exhaustion_episodes": 5,
+   "exhaustion_share": 0.7025,
+   "free_moving_share": 0.9275,
+   "free_share": 0.1725,
+   "free_stall_share": 0.0338,
+   "meals": 0,
+   "meals_per_100_free": 0.0,
+   "moving_share": 0.165,
+   "rest_share": 0.125
+  },
+  "152/mochi-1": {
+   "at_food_free_decisions": 29,
+   "at_food_verbs": {
+    "eat": 9,
+    "look": 8,
+    "wait": 12
+   },
+   "child": false,
+   "controller_share": 0.4167,
+   "decisions": 1200,
+   "distance": 117.02,
+   "episodes": [
+    {
+     "active_gap_after": 46,
+     "entry_energy": 0.0,
+     "exit_energy": 0.24875,
+     "length": 200,
+     "start": 484
+    },
+    {
+     "active_gap_after": 53,
+     "entry_energy": 0.0,
+     "exit_energy": 0.24875,
+     "length": 200,
+     "start": 730
+    },
+    {
+     "active_gap_after": 42,
+     "entry_energy": 0.0,
+     "exit_energy": 0.24875,
+     "length": 200,
+     "start": 983
+    }
+   ],
+   "exhaustion_episodes": 3,
+   "exhaustion_share": 0.5,
+   "free_moving_share": 0.686,
+   "free_share": 0.4167,
+   "free_stall_share": 0.234,
+   "meals": 4,
+   "meals_per_100_free": 0.8,
+   "moving_share": 0.2892,
+   "rest_share": 0.0833
+  },
+  "152/mochi-2": {
+   "at_food_free_decisions": 5,
+   "at_food_verbs": {
+    "approach": 2,
+    "eat": 3
+   },
+   "child": false,
+   "controller_share": 0.4475,
+   "decisions": 1200,
+   "distance": 118.9,
+   "episodes": [
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249375,
+     "length": 211,
+     "start": 596
+    },
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249375,
+     "length": 211,
+     "start": 865
+    },
+    {
+     "active_gap_after": 0,
+     "entry_energy": 0.0,
+     "exit_energy": 0.106875,
+     "length": 91,
+     "start": 1134
+    }
+   ],
+   "exhaustion_episodes": 3,
+   "exhaustion_share": 0.4275,
+   "free_moving_share": 0.6685,
+   "free_share": 0.4475,
+   "free_stall_share": 0.1173,
+   "meals": 13,
+   "meals_per_100_free": 2.42,
+   "moving_share": 0.3042,
+   "rest_share": 0.125
+  },
+  "152/mochi-3": {
+   "at_food_free_decisions": 17,
+   "at_food_verbs": {
+    "approach": 2,
+    "push": 3,
+    "retreat": 11,
+    "wait": 1
+   },
+   "child": true,
+   "controller_share": 0.25,
+   "decisions": 1200,
+   "distance": 58.64,
+   "episodes": [
+    {
+     "active_gap_after": 37,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 146
+    },
+    {
+     "active_gap_after": 104,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 404
+    },
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 714
+    },
+    {
+     "active_gap_after": 30,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 978
+    }
+   ],
+   "exhaustion_episodes": 4,
+   "exhaustion_share": 0.6867,
+   "free_moving_share": 0.5967,
+   "free_share": 0.25,
+   "free_stall_share": 0.37,
+   "meals": 0,
+   "meals_per_100_free": 0.0,
+   "moving_share": 0.1525,
+   "rest_share": 0.0633
+  },
+  "153/mochi-1": {
+   "at_food_free_decisions": 100,
+   "at_food_verbs": {
+    "approach": 7,
+    "eat": 68,
+    "look": 10,
+    "wait": 15
+   },
+   "child": false,
+   "controller_share": 0.8542,
+   "decisions": 1200,
+   "distance": 213.83,
+   "episodes": [],
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "free_moving_share": 0.6371,
+   "free_share": 0.8542,
+   "free_stall_share": 0.3083,
+   "meals": 24,
+   "meals_per_100_free": 2.34,
+   "moving_share": 0.55,
+   "rest_share": 0.1458
+  },
+  "153/mochi-2": {
+   "at_food_free_decisions": 355,
+   "at_food_verbs": {
+    "approach": 6,
+    "eat": 185,
+    "look": 129,
+    "wait": 35
+   },
+   "child": false,
+   "controller_share": 0.8892,
+   "decisions": 1200,
+   "distance": 163.5,
+   "episodes": [],
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "free_moving_share": 0.4499,
+   "free_share": 0.8892,
+   "free_stall_share": 0.284,
+   "meals": 18,
+   "meals_per_100_free": 1.69,
+   "moving_share": 0.405,
+   "rest_share": 0.1108
+  },
+  "153/mochi-3": {
+   "at_food_free_decisions": 84,
+   "at_food_verbs": {
+    "approach": 4,
+    "eat": 61,
+    "push": 1,
+    "retreat": 12,
+    "wait": 6
+   },
+   "child": true,
+   "controller_share": 0.2917,
+   "decisions": 1200,
+   "distance": 80.61,
+   "episodes": [
+    {
+     "active_gap_after": 137,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 222
+    },
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 590
+    },
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 854
+    },
+    {
+     "active_gap_after": 0,
+     "entry_energy": 0.0,
+     "exit_energy": 0.129188,
+     "length": 107,
+     "start": 1118
+    }
+   ],
+   "exhaustion_episodes": 4,
+   "exhaustion_share": 0.6042,
+   "free_moving_share": 0.7,
+   "free_share": 0.2917,
+   "free_stall_share": 0.26,
+   "meals": 2,
+   "meals_per_100_free": 0.57,
+   "moving_share": 0.2083,
+   "rest_share": 0.1042
+  },
+  "154/mochi-1": {
+   "at_food_free_decisions": 20,
+   "at_food_verbs": {
+    "approach": 5,
+    "eat": 10,
+    "look": 2,
+    "wait": 3
+   },
+   "child": false,
+   "controller_share": 0.6658,
+   "decisions": 1200,
+   "distance": 221.61,
+   "episodes": [],
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "free_moving_share": 0.8323,
+   "free_share": 0.6658,
+   "free_stall_share": 0.0413,
+   "meals": 32,
+   "meals_per_100_free": 4.01,
+   "moving_share": 0.5683,
+   "rest_share": 0.3342
+  },
+  "154/mochi-2": {
+   "at_food_free_decisions": 41,
+   "at_food_verbs": {
+    "approach": 8,
+    "eat": 16,
+    "look": 10,
+    "wait": 7
+   },
+   "child": false,
+   "controller_share": 0.685,
+   "decisions": 1200,
+   "distance": 227.59,
+   "episodes": [],
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "free_moving_share": 0.8163,
+   "free_share": 0.685,
+   "free_stall_share": 0.0499,
+   "meals": 33,
+   "meals_per_100_free": 4.01,
+   "moving_share": 0.5717,
+   "rest_share": 0.315
+  },
+  "154/mochi-3": {
+   "at_food_free_decisions": 82,
+   "at_food_verbs": {
+    "look": 1,
+    "push": 22,
+    "retreat": 49,
+    "wait": 10
+   },
+   "child": true,
+   "controller_share": 0.23,
+   "decisions": 1200,
+   "distance": 70.13,
+   "episodes": [
+    {
+     "active_gap_after": 41,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249687,
+     "length": 171,
+     "start": 137
+    },
+    {
+     "active_gap_after": 38,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 349
+    },
+    {
+     "active_gap_after": 42,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 603
+    },
+    {
+     "active_gap_after": 68,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 851
+    },
+    {
+     "active_gap_after": 0,
+     "entry_energy": 0.0,
+     "exit_energy": 0.145406,
+     "length": 100,
+     "start": 1125
+    }
+   ],
+   "exhaustion_episodes": 5,
+   "exhaustion_share": 0.7408,
+   "free_moving_share": 0.7899,
+   "free_share": 0.23,
+   "free_stall_share": 0.1884,
+   "meals": 0,
+   "meals_per_100_free": 0.0,
+   "moving_share": 0.1833,
+   "rest_share": 0.0292
+  },
+  "155/mochi-1": {
+   "at_food_free_decisions": 110,
+   "at_food_verbs": {
+    "approach": 1,
+    "eat": 83,
+    "look": 13,
+    "wait": 13
+   },
+   "child": false,
+   "controller_share": 0.6017,
+   "decisions": 1200,
+   "distance": 127.29,
+   "episodes": [
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.24875,
+     "length": 200,
+     "start": 839
+    },
+    {
+     "active_gap_after": 0,
+     "entry_energy": 0.0,
+     "exit_energy": 0.1905,
+     "length": 128,
+     "start": 1097
+    }
+   ],
+   "exhaustion_episodes": 2,
+   "exhaustion_share": 0.2733,
+   "free_moving_share": 0.5388,
+   "free_share": 0.6017,
+   "free_stall_share": 0.2576,
+   "meals": 8,
+   "meals_per_100_free": 1.11,
+   "moving_share": 0.3292,
+   "rest_share": 0.125
+  },
+  "155/mochi-2": {
+   "at_food_free_decisions": 158,
+   "at_food_verbs": {
+    "approach": 1,
+    "eat": 13,
+    "look": 130,
+    "wait": 14
+   },
+   "child": false,
+   "controller_share": 0.6092,
+   "decisions": 1200,
+   "distance": 153.35,
+   "episodes": [
+    {
+     "active_gap_after": 33,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249375,
+     "length": 211,
+     "start": 823
+    },
+    {
+     "active_gap_after": 0,
+     "entry_energy": 0.0,
+     "exit_energy": 0.15675,
+     "length": 133,
+     "start": 1092
+    }
+   ],
+   "exhaustion_episodes": 2,
+   "exhaustion_share": 0.2867,
+   "free_moving_share": 0.6402,
+   "free_share": 0.6092,
+   "free_stall_share": 0.1149,
+   "meals": 21,
+   "meals_per_100_free": 2.87,
+   "moving_share": 0.3942,
+   "rest_share": 0.1042
+  },
+  "155/mochi-3": {
+   "at_food_free_decisions": 32,
+   "at_food_verbs": {
+    "approach": 1,
+    "eat": 1,
+    "push": 14,
+    "retreat": 16
+   },
+   "child": true,
+   "controller_share": 0.2383,
+   "decisions": 1200,
+   "distance": 64.89,
+   "episodes": [
+    {
+     "active_gap_after": 55,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249687,
+     "length": 171,
+     "start": 168
+    },
+    {
+     "active_gap_after": 44,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 400
+    },
+    {
+     "active_gap_after": 34,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249687,
+     "length": 171,
+     "start": 650
+    },
+    {
+     "active_gap_after": 60,
+     "entry_energy": 0.0,
+     "exit_energy": 0.249844,
+     "length": 206,
+     "start": 880
+    },
+    {
+     "active_gap_after": 0,
+     "entry_energy": 0.0,
+     "exit_energy": 0.114563,
+     "length": 79,
+     "start": 1146
+    }
+   ],
+   "exhaustion_episodes": 5,
+   "exhaustion_share": 0.6942,
+   "free_moving_share": 0.6923,
+   "free_share": 0.2383,
+   "free_stall_share": 0.2832,
+   "meals": 0,
+   "meals_per_100_free": 0.0,
+   "moving_share": 0.1683,
+   "rest_share": 0.0675
+  }
+ },
+ "pooled": {
+  "child": {
+   "at_food_free_decisions": {
+    "max": 84,
+    "median": 32,
+    "min": 5
+   },
+   "controller_share": {
+    "max": 0.2917,
+    "median": 0.2383,
+    "min": 0.1725
+   },
+   "distance": {
+    "max": 80.61,
+    "median": 64.89,
+    "min": 58.64
+   },
+   "exhaustion_episodes": {
+    "max": 5,
+    "median": 5,
+    "min": 4
+   },
+   "exhaustion_share": {
+    "max": 0.7408,
+    "median": 0.6942,
+    "min": 0.6042
+   },
+   "free_moving_share": {
+    "max": 0.9275,
+    "median": 0.7,
+    "min": 0.5967
+   },
+   "free_share": {
+    "max": 0.2917,
+    "median": 0.2383,
+    "min": 0.1725
+   },
+   "free_stall_share": {
+    "max": 0.37,
+    "median": 0.26,
+    "min": 0.0338
+   },
+   "meals": {
+    "max": 2,
+    "median": 0,
+    "min": 0
+   },
+   "meals_per_100_free": {
+    "max": 0.57,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "moving_share": {
+    "max": 0.2083,
+    "median": 0.1683,
+    "min": 0.1525
+   },
+   "rest_share": {
+    "max": 0.125,
+    "median": 0.0675,
+    "min": 0.0292
+   }
+  },
+  "founder": {
+   "at_food_free_decisions": {
+    "max": 355,
+    "median": 105.0,
+    "min": 5
+   },
+   "controller_share": {
+    "max": 0.8892,
+    "median": 0.6754,
+    "min": 0.4167
+   },
+   "distance": {
+    "max": 227.59,
+    "median": 164.57,
+    "min": 117.02
+   },
+   "exhaustion_episodes": {
+    "max": 3,
+    "median": 0.0,
+    "min": 0
+   },
+   "exhaustion_share": {
+    "max": 0.5,
+    "median": 0.0,
+    "min": 0.0
+   },
+   "free_moving_share": {
+    "max": 0.8323,
+    "median": 0.6493,
+    "min": 0.4499
+   },
+   "free_share": {
+    "max": 0.8892,
+    "median": 0.6754,
+    "min": 0.4167
+   },
+   "free_stall_share": {
+    "max": 0.3083,
+    "median": 0.1545,
+    "min": 0.0413
+   },
+   "meals": {
+    "max": 49,
+    "median": 22.5,
+    "min": 4
+   },
+   "meals_per_100_free": {
+    "max": 5.71,
+    "median": 2.645,
+    "min": 0.8
+   },
+   "moving_share": {
+    "max": 0.5717,
+    "median": 0.4163,
+    "min": 0.2892
+   },
+   "rest_share": {
+    "max": 0.3342,
+    "median": 0.1354,
+    "min": 0.0833
+   }
+  }
+ },
+ "rejections": {
+  "by_proposal_and_status": {
+   "approach|rejected_unknown_target": 16,
+   "eat|rejected_not_edible": 717,
+   "eat|rejected_unknown_target": 3,
+   "look|rejected_unknown_target": 1,
+   "push|rejected_not_movable": 163,
+   "retreat|rejected_unknown_target": 3
+  },
+  "eat_not_edible_targets": [
+   [
+    "mochi-3",
+    305
+   ],
+   [
+    "mochi-2",
+    240
+   ],
+   [
+    "mochi-1",
+    144
+   ],
+   [
+    "nest",
+    27
+   ],
+   [
+    "yellow_rock_2",
+    1
+   ]
+  ]
+ },
+ "seeds": [
+  151,
+  152,
+  153,
+  154,
+  155
+ ],
+ "transitions": {
+  "approach->approach": 0.8695,
+  "approach->eat": 0.0168,
+  "approach->look": 0.0122,
+  "approach->push": 0.0005,
+  "approach->retreat": 0.023,
+  "approach->wait": 0.078,
+  "eat->approach": 0.9614,
+  "eat->eat": 0.0,
+  "eat->look": 0.0043,
+  "eat->push": 0.0,
+  "eat->retreat": 0.0,
+  "eat->wait": 0.0343,
+  "look->approach": 0.0334,
+  "look->eat": 0.0449,
+  "look->look": 0.7908,
+  "look->push": 0.001,
+  "look->retreat": 0.0,
+  "look->wait": 0.1299,
+  "push->approach": 0.5,
+  "push->eat": 0.0,
+  "push->look": 0.0,
+  "push->push": 0.0,
+  "push->retreat": 0.2,
+  "push->wait": 0.3,
+  "retreat->approach": 0.8122,
+  "retreat->eat": 0.0,
+  "retreat->look": 0.0051,
+  "retreat->push": 0.0051,
+  "retreat->retreat": 0.1168,
+  "retreat->wait": 0.0609,
+  "wait->approach": 0.2388,
+  "wait->eat": 0.0432,
+  "wait->look": 0.081,
+  "wait->push": 0.0018,
+  "wait->retreat": 0.0186,
+  "wait->wait": 0.6167
+ },
+ "verb_energy": {
+  "exhaustion|wait": {
+   "mean_delta_energy": 0.00125,
+   "n": 5899
+  },
+  "fatigue_rest|wait": {
+   "mean_delta_energy": -0.00169,
+   "n": 2671
+  },
+  "free|approach": {
+   "mean_delta_energy": -0.00627,
+   "n": 6265
+  },
+  "free|eat": {
+   "mean_delta_energy": 0.15132,
+   "n": 234
+  },
+  "free|look": {
+   "mean_delta_energy": -0.00129,
+   "n": 1047
+  },
+  "free|push": {
+   "mean_delta_energy": -0.00752,
+   "n": 10
+  },
+  "free|retreat": {
+   "mean_delta_energy": -0.00625,
+   "n": 200
+  },
+  "free|wait": {
+   "mean_delta_energy": -0.00172,
+   "n": 1674
+  }
+ }
+}
