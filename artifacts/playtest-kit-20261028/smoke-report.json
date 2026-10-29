@@ -1,0 +1,30 @@
+{
+ "godot_exit": 0,
+ "log_files": [
+  "/tmp/mochi-smoke-d2g_n_vd/logs/sessions/terrarium_1793271236_b8115e630604_seed_42.jsonl"
+ ],
+ "telemetry": {
+  "log_file": "/tmp/mochi-smoke-d2g_n_vd/logs/sessions/terrarium_1793271236_b8115e630604_seed_42.jsonl",
+  "lines": 40,
+  "epochs": [
+   1,
+   2,
+   3
+  ],
+  "lines_per_epoch": {
+   "1": 35,
+   "2": 2,
+   "3": 3
+  },
+  "duplicate_epoch_tick_keys": 0,
+  "timeline_epoch_present": true,
+  "actors_present_in_every_line": true,
+  "telemetry_fields_present": true,
+  "epochs_after_the_first_with_decisions": {
+   "2": 2,
+   "3": 3
+  },
+  "passed": true
+ },
+ "passed": true
+}
