@@ -30,7 +30,30 @@ python -m mochi.terrarium.cli --family-demo --creatures 2 --offline
 - `--offline` means "do not download anything": the frozen checkpoint **mvp-0.11**
   (`03b754aa…`) is verified locally and the run refuses a substituted file rather than falling back.
 - The console prints the checkpoint path and id, the seed, founders, server port and cognition rate
-  before the window opens.
+  before the window opens. In the verified run it read:
+
+  ```
+  [*] Checkpoint : …/checkpoints/grounding/childes_mvp011_bridge.pt
+  [*] Checkpoint ID: mvp-0.11
+  [*] Ancestor   : qyxu1994/instanton-childes-heavy
+  [*] Seed       : 42
+  [*] Founders   : 2
+  [*] Server     : 127.0.0.1:42907 (physics: 20.0 Hz)
+  [*] Cognition  : 2.5 Hz (0.4 s interval)
+  [*] GUI Mode   : Headless (server only)   <- a normal run prints 'Godot 4 Client' here
+  [*] Initializing neural brain and terrarium physics (CPU FP32)...
+  [*] Brain initialized in 0.45s.
+  [*] TCP server listening on 127.0.0.1:42907
+  [+] Terrarium running! Press Ctrl+C to terminate.
+  ```
+
+  Two harmless things appear in that log and are not problems: a `RuntimeWarning` from Python's
+  `runpy` about `mochi.terrarium.cli` being imported early (a side effect of `python -m`), and one
+  extra `Loading weights: 100%|…| 76/76` bar shortly after the world starts — that is the newborn
+  building its **own** brain at birth (`mochi/terrarium/population.py` constructs one model per
+  creature, so a two-founder run loads twice at start-up and once more per birth). The smoke run's backend log
+  had 23 lines, no traceback and no error line, and the client side prints
+  `[launch] connected=true tick=6` followed by `backend care profile: name='cozy-v2' expense_scale=0.25`.
 - A window opens with the Godot client connected to the local Python backend. If you only want the
   backend, add `--headless`; if you want to run them separately, see `docs/playable_terrarium.md`.
 
