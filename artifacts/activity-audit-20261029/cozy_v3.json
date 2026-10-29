@@ -1,0 +1,225 @@
+{
+ "decisions": 1200,
+ "pacing": {
+  "exhaustion_exit_energy": 0.25,
+  "exhaustion_recovery_energy": 0.0045,
+  "movement_expense_scale": 0.6
+ },
+ "per_actor": {
+  "151/mochi-1": {
+   "child": false,
+   "distance": 192.62,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.871,
+   "free_share": 0.625,
+   "meals": 29,
+   "moving_share": 0.5083,
+   "rest_share": 0.375
+  },
+  "151/mochi-2": {
+   "child": false,
+   "distance": 209.07,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.991,
+   "free_share": 0.75,
+   "meals": 60,
+   "moving_share": 0.5542,
+   "rest_share": 0.25
+  },
+  "151/mochi-3": {
+   "child": true,
+   "distance": 130.22,
+   "exhaustion_episodes": 6,
+   "exhaustion_share": 0.46,
+   "final_energy": 0.221,
+   "free_share": 0.3733,
+   "meals": 1,
+   "moving_share": 0.3408,
+   "rest_share": 0.1667
+  },
+  "152/mochi-1": {
+   "child": false,
+   "distance": 208.62,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.97,
+   "free_share": 0.6458,
+   "meals": 51,
+   "moving_share": 0.5592,
+   "rest_share": 0.3542
+  },
+  "152/mochi-2": {
+   "child": false,
+   "distance": 207.57,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.898,
+   "free_share": 0.6667,
+   "meals": 34,
+   "moving_share": 0.5558,
+   "rest_share": 0.3333
+  },
+  "152/mochi-3": {
+   "child": true,
+   "distance": 155.53,
+   "exhaustion_episodes": 5,
+   "exhaustion_share": 0.3475,
+   "final_energy": 0.152,
+   "free_share": 0.5483,
+   "meals": 3,
+   "moving_share": 0.4142,
+   "rest_share": 0.1042
+  },
+  "153/mochi-1": {
+   "child": false,
+   "distance": 130.87,
+   "exhaustion_episodes": 4,
+   "exhaustion_share": 0.3033,
+   "final_energy": 0.221,
+   "free_share": 0.6342,
+   "meals": 2,
+   "moving_share": 0.3417,
+   "rest_share": 0.0625
+  },
+  "153/mochi-2": {
+   "child": false,
+   "distance": 136.61,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.721,
+   "free_share": 0.9458,
+   "meals": 9,
+   "moving_share": 0.3592,
+   "rest_share": 0.0542
+  },
+  "153/mochi-3": {
+   "child": true,
+   "distance": 113.54,
+   "exhaustion_episodes": 6,
+   "exhaustion_share": 0.4117,
+   "final_energy": 0.092,
+   "free_share": 0.505,
+   "meals": 1,
+   "moving_share": 0.2992,
+   "rest_share": 0.0833
+  },
+  "154/mochi-1": {
+   "child": false,
+   "distance": 147.85,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.962,
+   "free_share": 0.8542,
+   "meals": 30,
+   "moving_share": 0.4025,
+   "rest_share": 0.1458
+  },
+  "154/mochi-2": {
+   "child": false,
+   "distance": 132.05,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.935,
+   "free_share": 0.8333,
+   "meals": 38,
+   "moving_share": 0.3642,
+   "rest_share": 0.1667
+  },
+  "154/mochi-3": {
+   "child": true,
+   "distance": 131.24,
+   "exhaustion_episodes": 7,
+   "exhaustion_share": 0.4958,
+   "final_energy": 0.244,
+   "free_share": 0.3658,
+   "meals": 0,
+   "moving_share": 0.3442,
+   "rest_share": 0.1383
+  },
+  "155/mochi-1": {
+   "child": false,
+   "distance": 147.62,
+   "exhaustion_episodes": 0,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.43,
+   "free_share": 0.8125,
+   "meals": 18,
+   "moving_share": 0.3883,
+   "rest_share": 0.1875
+  },
+  "155/mochi-2": {
+   "child": false,
+   "distance": 200.24,
+   "exhaustion_episodes": 1,
+   "exhaustion_share": 0.0575,
+   "final_energy": 0.185,
+   "free_share": 0.7342,
+   "meals": 16,
+   "moving_share": 0.5258,
+   "rest_share": 0.2083
+  },
+  "155/mochi-3": {
+   "child": true,
+   "distance": 126.27,
+   "exhaustion_episodes": 7,
+   "exhaustion_share": 0.5058,
+   "final_energy": 0.205,
+   "free_share": 0.3625,
+   "meals": 0,
+   "moving_share": 0.33,
+   "rest_share": 0.1317
+  }
+ },
+ "pooled": {
+  "child": {
+   "distance": 131.36,
+   "exhaustion_episodes": 6.2,
+   "exhaustion_share": 0.4442,
+   "free_share": 0.431,
+   "meals": 1,
+   "moving_share": 0.3457,
+   "rest_share": 0.1248
+  },
+  "founder": {
+   "distance": 171.312,
+   "exhaustion_episodes": 0.5,
+   "exhaustion_share": 0.0361,
+   "free_share": 0.7502,
+   "meals": 28.7,
+   "moving_share": 0.4559,
+   "rest_share": 0.2137
+  }
+ },
+ "probe_move_plus_rec": {
+  "child": {
+   "controller_share": 0.0,
+   "distance": 111.124,
+   "exhaustion_episodes": 5.4,
+   "exhaustion_share": 0.3878,
+   "free_share": 0.52,
+   "meals": 5.2,
+   "moving_share": 0.292,
+   "rest_share": 0.0922
+  },
+  "founder": {
+   "controller_share": 0.0,
+   "distance": 172.856,
+   "exhaustion_episodes": 0.6,
+   "exhaustion_share": 0.0364,
+   "free_share": 0.7532,
+   "meals": 26.2,
+   "moving_share": 0.4593,
+   "rest_share": 0.2104
+  }
+ },
+ "profile": "cozy-v3",
+ "seeds": [
+  151,
+  152,
+  153,
+  154,
+  155
+ ]
+}

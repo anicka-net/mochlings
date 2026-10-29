@@ -1,0 +1,605 @@
+{
+ "decisions": 620,
+ "exhausted_approach_high_at_contact_rows": 89,
+ "exhausted_approach_high_rows": 418,
+ "exhausted_at_contact_rows": 112,
+ "exhausted_rows": 443,
+ "matches": [
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0012,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.2685,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9999,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "red_berry_10",
+   "raw": {
+    "approach": 0.9999,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 154,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0024,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.207,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "red_berry_10",
+   "raw": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 155,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0049,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.084,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9995,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0003,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "red_berry_10",
+   "raw": {
+    "approach": 0.9995,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0003,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 157,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0061,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0225,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 158,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0073,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 159,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0098,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9996,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0002,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9996,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0002,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 161,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": true,
+   "energy": 0.0122,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9996,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0002,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9996,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0002,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 163,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0134,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0002,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0002,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 164,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0146,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9998,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 165,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0158,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "yellow_rock_2",
+   "raw": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 166,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0171,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0001
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0001
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 167,
+   "ticks_since_action": 0
+  },
+  {
+   "actor": "mochi-3",
+   "contact_state": false,
+   "energy": 0.0183,
+   "engram_count": 8,
+   "executed": "wait",
+   "fatigue": 0.0,
+   "gate": "exhaustion",
+   "hunger": 1.0,
+   "last_action": "approach",
+   "last_outcome_status": "physiological_exhaustion",
+   "mask": {
+    "approach": true,
+    "eat": true,
+    "look": true,
+    "push": true,
+    "retreat": true,
+    "wait": true
+   },
+   "name": "Zaemuzu",
+   "position": {
+    "x": 6.287,
+    "y": 12.286
+   },
+   "post_mask": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "proposed": "approach",
+   "proposed_target": "blue_star",
+   "raw": {
+    "approach": 0.9997,
+    "eat": 0.0,
+    "look": 0.0,
+    "push": 0.0001,
+    "retreat": 0.0001,
+    "wait": 0.0
+   },
+   "source": "physiology",
+   "status": "physiological_exhaustion",
+   "tick": 168,
+   "ticks_since_action": 0
+  }
+ ],
+ "per_actor": {
+  "mochi-1": {
+   "engram_count": 24,
+   "exhaustion_share": 0.0,
+   "final_energy": 0.9375,
+   "first_exhaustion_tick": null,
+   "name": "Rezishae",
+   "rest_share": 0.1613
+  },
+  "mochi-2": {
+   "engram_count": 12,
+   "exhaustion_share": 0.05,
+   "final_energy": 0.0368,
+   "first_exhaustion_tick": 614,
+   "name": "Maeni",
+   "rest_share": 0.2016
+  },
+  "mochi-3": {
+   "engram_count": 7,
+   "exhaustion_share": 0.6645,
+   "final_energy": 0.138,
+   "first_exhaustion_tick": 154,
+   "name": "Zaemuzu",
+   "rest_share": 0.121
+  }
+ },
+ "rows": 1860,
+ "seed": 42,
+ "ticks_since_action_when_gated": [
+  0,
+  1
+ ]
+}
