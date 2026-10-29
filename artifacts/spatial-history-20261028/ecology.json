@@ -1,0 +1,710 @@
+{
+ "grid_cell_metres": 1.0,
+ "note": "Observational ecology over passive spatial histories. Descriptive measurements only; no claim about gardens, territories or traditions.",
+ "occupancy_shift": {
+  "note": "Same seeds, same controller, same length; only the world differs (one authored berry at the birth spot in the second arm).",
+  "per_seed": {
+   "81": {
+    "median_distance_from_nest_with_starter": 0.96,
+    "median_distance_from_nest_without": 2.79
+   },
+   "82": {
+    "median_distance_from_nest_with_starter": 2.75,
+    "median_distance_from_nest_without": 1.92
+   },
+   "83": {
+    "median_distance_from_nest_with_starter": 1.88,
+    "median_distance_from_nest_without": 3.73
+   },
+   "84": {
+    "median_distance_from_nest_with_starter": 2.56,
+    "median_distance_from_nest_without": 1.4
+   },
+   "85": {
+    "median_distance_from_nest_with_starter": 1.44,
+    "median_distance_from_nest_without": 3.1
+   },
+   "86": {
+    "median_distance_from_nest_with_starter": 2.5,
+    "median_distance_from_nest_without": 3.55
+   },
+   "87": {
+    "median_distance_from_nest_with_starter": 0.32,
+    "median_distance_from_nest_without": 3.1
+   },
+   "88": {
+    "median_distance_from_nest_with_starter": 0.72,
+    "median_distance_from_nest_without": 4.69
+   },
+   "89": {
+    "median_distance_from_nest_with_starter": 3.49,
+    "median_distance_from_nest_without": 3.83
+   },
+   "90": {
+    "median_distance_from_nest_with_starter": 1.0,
+    "median_distance_from_nest_without": 4.41
+   }
+  }
+ },
+ "per_seed": {
+  "81": {
+   "consumption_cells": 3,
+   "counts": {
+    "actor_activity": 1850,
+    "caretaker_activity": 0,
+    "family_event": 2,
+    "object_movement": 2,
+    "resource_availability": 31,
+    "resource_use": 30
+   },
+   "decisions": 600,
+   "explained": {
+    "in_both_cells": 22,
+    "in_initial_food_only_cells": 0,
+    "in_other_cells": 0,
+    "in_regrowth_only_cells": 8
+   },
+   "meals_total": 30,
+   "nutrition_consumed": 11.05,
+   "seed": 81,
+   "shared_consumption_cells": 2,
+   "stability": {
+    "activity_top5_jaccard": 0.25,
+    "consumption_top5_jaccard": 0.333,
+    "regrowth_top5_jaccard": 0.333
+   },
+   "top_consumption_cells": [
+    {
+     "activity_decisions_here": 379,
+     "cell": [
+      10,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 1,
+     "meals": 22,
+     "nutrition": 7.7,
+     "regrowth_events_here": 23,
+     "was_initial_food_cell": true
+    },
+    {
+     "activity_decisions_here": 199,
+     "cell": [
+      5,
+      12
+     ],
+     "distinct_eaters": 1,
+     "eaters": [
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 5,
+     "nutrition": 2.0,
+     "regrowth_events_here": 5,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 12,
+     "cell": [
+      3,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 3,
+     "nutrition": 1.35,
+     "regrowth_events_here": 3,
+     "was_initial_food_cell": false
+    }
+   ],
+   "window": {
+    "bounded": true,
+    "epoch": 1,
+    "events_dropped": 0,
+    "events_recorded": 1915,
+    "events_retained": 1915,
+    "first_tick": 1,
+    "last_tick": 624,
+    "max_events": 4096,
+    "previous_windows": []
+   }
+  },
+  "82": {
+   "consumption_cells": 3,
+   "counts": {
+    "actor_activity": 1850,
+    "caretaker_activity": 0,
+    "family_event": 2,
+    "object_movement": 4,
+    "resource_availability": 40,
+    "resource_use": 38
+   },
+   "decisions": 600,
+   "explained": {
+    "in_both_cells": 15,
+    "in_initial_food_only_cells": 0,
+    "in_other_cells": 0,
+    "in_regrowth_only_cells": 23
+   },
+   "meals_total": 38,
+   "nutrition_consumed": 15.75,
+   "seed": 82,
+   "shared_consumption_cells": 3,
+   "stability": {
+    "activity_top5_jaccard": 0.8,
+    "consumption_top5_jaccard": 1.0,
+    "regrowth_top5_jaccard": 1.0
+   },
+   "top_consumption_cells": [
+    {
+     "activity_decisions_here": 835,
+     "cell": [
+      3,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 1,
+     "meals": 15,
+     "nutrition": 6.05,
+     "regrowth_events_here": 14,
+     "was_initial_food_cell": true
+    },
+    {
+     "activity_decisions_here": 271,
+     "cell": [
+      5,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 13,
+     "nutrition": 5.2,
+     "regrowth_events_here": 14,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 0,
+     "cell": [
+      1,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 10,
+     "nutrition": 4.5,
+     "regrowth_events_here": 12,
+     "was_initial_food_cell": false
+    }
+   ],
+   "window": {
+    "bounded": true,
+    "epoch": 1,
+    "events_dropped": 0,
+    "events_recorded": 1934,
+    "events_retained": 1934,
+    "first_tick": 1,
+    "last_tick": 624,
+    "max_events": 4096,
+    "previous_windows": []
+   }
+  },
+  "83": {
+   "consumption_cells": 2,
+   "counts": {
+    "actor_activity": 1850,
+    "caretaker_activity": 0,
+    "family_event": 2,
+    "object_movement": 0,
+    "resource_availability": 47,
+    "resource_use": 49
+   },
+   "decisions": 600,
+   "explained": {
+    "in_both_cells": 0,
+    "in_initial_food_only_cells": 0,
+    "in_other_cells": 0,
+    "in_regrowth_only_cells": 49
+   },
+   "meals_total": 49,
+   "nutrition_consumed": 20.65,
+   "seed": 83,
+   "shared_consumption_cells": 2,
+   "stability": {
+    "activity_top5_jaccard": 0.667,
+    "consumption_top5_jaccard": 1.0,
+    "regrowth_top5_jaccard": 1.0
+   },
+   "top_consumption_cells": [
+    {
+     "activity_decisions_here": 185,
+     "cell": [
+      5,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 28,
+     "nutrition": 11.2,
+     "regrowth_events_here": 27,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 398,
+     "cell": [
+      3,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 21,
+     "nutrition": 9.45,
+     "regrowth_events_here": 20,
+     "was_initial_food_cell": false
+    }
+   ],
+   "window": {
+    "bounded": true,
+    "epoch": 1,
+    "events_dropped": 0,
+    "events_recorded": 1948,
+    "events_retained": 1948,
+    "first_tick": 1,
+    "last_tick": 624,
+    "max_events": 4096,
+    "previous_windows": []
+   }
+  },
+  "84": {
+   "consumption_cells": 6,
+   "counts": {
+    "actor_activity": 1850,
+    "caretaker_activity": 0,
+    "family_event": 2,
+    "object_movement": 3,
+    "resource_availability": 38,
+    "resource_use": 37
+   },
+   "decisions": 600,
+   "explained": {
+    "in_both_cells": 2,
+    "in_initial_food_only_cells": 0,
+    "in_other_cells": 0,
+    "in_regrowth_only_cells": 35
+   },
+   "meals_total": 37,
+   "nutrition_consumed": 15.15,
+   "seed": 84,
+   "shared_consumption_cells": 3,
+   "stability": {
+    "activity_top5_jaccard": 1.0,
+    "consumption_top5_jaccard": 0.167,
+    "regrowth_top5_jaccard": 0.167
+   },
+   "top_consumption_cells": [
+    {
+     "activity_decisions_here": 598,
+     "cell": [
+      5,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 22,
+     "nutrition": 8.8,
+     "regrowth_events_here": 22,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 322,
+     "cell": [
+      3,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 6,
+     "nutrition": 2.7,
+     "regrowth_events_here": 6,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 0,
+     "cell": [
+      1,
+      12
+     ],
+     "distinct_eaters": 1,
+     "eaters": [
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 3,
+     "nutrition": 1.35,
+     "regrowth_events_here": 3,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 153,
+     "cell": [
+      6,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 3,
+     "nutrition": 1.2,
+     "regrowth_events_here": 4,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 0,
+     "cell": [
+      10,
+      12
+     ],
+     "distinct_eaters": 1,
+     "eaters": [
+      "mochi-1"
+     ],
+     "initial_food_entities_here": 1,
+     "meals": 2,
+     "nutrition": 0.7,
+     "regrowth_events_here": 2,
+     "was_initial_food_cell": true
+    }
+   ],
+   "window": {
+    "bounded": true,
+    "epoch": 1,
+    "events_dropped": 0,
+    "events_recorded": 1930,
+    "events_retained": 1930,
+    "first_tick": 1,
+    "last_tick": 624,
+    "max_events": 4096,
+    "previous_windows": []
+   }
+  },
+  "85": {
+   "consumption_cells": 3,
+   "counts": {
+    "actor_activity": 1850,
+    "caretaker_activity": 0,
+    "family_event": 2,
+    "object_movement": 0,
+    "resource_availability": 45,
+    "resource_use": 46
+   },
+   "decisions": 600,
+   "explained": {
+    "in_both_cells": 7,
+    "in_initial_food_only_cells": 0,
+    "in_other_cells": 0,
+    "in_regrowth_only_cells": 39
+   },
+   "meals_total": 46,
+   "nutrition_consumed": 18.65,
+   "seed": 85,
+   "shared_consumption_cells": 2,
+   "stability": {
+    "activity_top5_jaccard": 0.667,
+    "consumption_top5_jaccard": 1.0,
+    "regrowth_top5_jaccard": 1.0
+   },
+   "top_consumption_cells": [
+    {
+     "activity_decisions_here": 364,
+     "cell": [
+      5,
+      12
+     ],
+     "distinct_eaters": 1,
+     "eaters": [
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 27,
+     "nutrition": 10.8,
+     "regrowth_events_here": 26,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 67,
+     "cell": [
+      3,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 12,
+     "nutrition": 5.4,
+     "regrowth_events_here": 12,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 54,
+     "cell": [
+      10,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 1,
+     "meals": 7,
+     "nutrition": 2.45,
+     "regrowth_events_here": 7,
+     "was_initial_food_cell": true
+    }
+   ],
+   "window": {
+    "bounded": true,
+    "epoch": 1,
+    "events_dropped": 0,
+    "events_recorded": 1943,
+    "events_retained": 1943,
+    "first_tick": 1,
+    "last_tick": 624,
+    "max_events": 4096,
+    "previous_windows": []
+   }
+  },
+  "86": {
+   "consumption_cells": 4,
+   "counts": {
+    "actor_activity": 1850,
+    "caretaker_activity": 0,
+    "family_event": 2,
+    "object_movement": 2,
+    "resource_availability": 50,
+    "resource_use": 49
+   },
+   "decisions": 600,
+   "explained": {
+    "in_both_cells": 2,
+    "in_initial_food_only_cells": 0,
+    "in_other_cells": 0,
+    "in_regrowth_only_cells": 47
+   },
+   "meals_total": 49,
+   "nutrition_consumed": 20.25,
+   "seed": 86,
+   "shared_consumption_cells": 3,
+   "stability": {
+    "activity_top5_jaccard": 1.0,
+    "consumption_top5_jaccard": 0.5,
+    "regrowth_top5_jaccard": 0.5
+   },
+   "top_consumption_cells": [
+    {
+     "activity_decisions_here": 422,
+     "cell": [
+      5,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 25,
+     "nutrition": 10.0,
+     "regrowth_events_here": 25,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 157,
+     "cell": [
+      3,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-2"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 15,
+     "nutrition": 6.75,
+     "regrowth_events_here": 15,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 290,
+     "cell": [
+      6,
+      12
+     ],
+     "distinct_eaters": 1,
+     "eaters": [
+      "mochi-1"
+     ],
+     "initial_food_entities_here": 0,
+     "meals": 7,
+     "nutrition": 2.8,
+     "regrowth_events_here": 8,
+     "was_initial_food_cell": false
+    },
+    {
+     "activity_decisions_here": 0,
+     "cell": [
+      10,
+      12
+     ],
+     "distinct_eaters": 2,
+     "eaters": [
+      "mochi-1",
+      "mochi-3"
+     ],
+     "initial_food_entities_here": 1,
+     "meals": 2,
+     "nutrition": 0.7,
+     "regrowth_events_here": 2,
+     "was_initial_food_cell": true
+    }
+   ],
+   "window": {
+    "bounded": true,
+    "epoch": 1,
+    "events_dropped": 0,
+    "events_recorded": 1953,
+    "events_retained": 1953,
+    "first_tick": 1,
+    "last_tick": 624,
+    "max_events": 4096,
+    "previous_windows": []
+   }
+  }
+ },
+ "seeds": [
+  81,
+  82,
+  83,
+  84,
+  85,
+  86
+ ],
+ "totals": {
+  "cells_in_top5_of_more_than_one_seed": [
+   {
+    "cell": [
+     3,
+     12
+    ],
+    "seeds": 6
+   },
+   {
+    "cell": [
+     5,
+     12
+    ],
+    "seeds": 6
+   },
+   {
+    "cell": [
+     10,
+     12
+    ],
+    "seeds": 4
+   },
+   {
+    "cell": [
+     1,
+     12
+    ],
+    "seeds": 2
+   },
+   {
+    "cell": [
+     6,
+     12
+    ],
+    "seeds": 2
+   }
+  ],
+  "consumption_cells_total": 21,
+  "explained_totals": {
+   "in_both_cells": 48,
+   "in_initial_food_only_cells": 0,
+   "in_other_cells": 0,
+   "in_regrowth_only_cells": 201
+  },
+  "meals_total": 249,
+  "median_convention": "upper-middle element of the sorted values, no interpolation",
+  "seeds_analysed": 6,
+  "shared_consumption_cells_total": 15,
+  "stability_medians": {
+   "activity_top5_jaccard": [
+    0.25,
+    0.667,
+    0.667,
+    0.8,
+    1.0,
+    1.0
+   ],
+   "consumption_top5_jaccard": [
+    0.167,
+    0.333,
+    0.5,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "regrowth_top5_jaccard": [
+    0.167,
+    0.333,
+    0.5,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ }
+}
