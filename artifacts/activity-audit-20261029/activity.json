@@ -1,0 +1,2556 @@
+{
+ "per_seed": [
+  {
+   "actors": {
+    "mochi-1": {
+     "actor": "mochi-1",
+     "controller_free_share": 0.7917,
+     "controller_rejected_share": 0.0942,
+     "controller_success_share": 0.6975,
+     "decisions": 1200,
+     "eat_proposal_share": 0.1742,
+     "energy": {
+      "final": 0.9287,
+      "max": 1.0,
+      "mean": 0.8391,
+      "min": 0.3745
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 0,
+      "durations": [],
+      "exhaustion_episodes": 0,
+      "exhaustion_ticks": 0,
+      "first_exhaustion_tick": null,
+      "open_at_end": false,
+      "reached_exit_energy": [],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 10,
+      "rest_ticks": 250,
+      "windows_between_exhaustions": 0
+     },
+     "executed_shares": {
+      "approach": 0.435,
+      "eat": 0.025,
+      "look": 0.1817,
+      "wait": 0.3583
+     },
+     "fatigue": {
+      "final": 0.51,
+      "max": 0.9,
+      "mean": 0.3128,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "fatigue_rest": 0.2083,
+      "none": 0.7917
+     },
+     "hunger": {
+      "final": 0.0281,
+      "max": 0.4219,
+      "mean": 0.0903,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 45,
+     "interactions": {
+      "approach_success": 522,
+      "eat_success": 30,
+      "look_success": 218,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 30,
+     "meals_per_1000": 25.0,
+     "memory_end": 4,
+     "movement": {
+      "distance": 165.636,
+      "motor_share": 0.4275,
+      "motor_ticks": 513,
+      "moved_ticks": 520,
+      "moving_share": 0.4337,
+      "moving_ticks": 513,
+      "net_displacement": 8.082,
+      "path_efficiency": 0.049,
+      "per_verb": {
+       "approach": {
+        "distance": 165.64,
+        "moved": 520,
+        "moved_share": 0.9962,
+        "ticks": 522
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 30
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 218
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 430
+       }
+      }
+     },
+     "peer_target_proposals": 466,
+     "proposed_shares": {
+      "approach": 0.58,
+      "eat": 0.1742,
+      "look": 0.1867,
+      "wait": 0.0592
+     },
+     "rejected_eat_proposals": 112,
+     "source_counts": {
+      "controller": 950,
+      "physiology": 250
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 50,
+      "same_target_no_move": 140,
+      "stall_share": 0.36,
+      "stall_ticks": 432
+     },
+     "status_counts": {
+      "physiological_rest": 250,
+      "rejected_not_edible": 111,
+      "rejected_unknown_target": 2,
+      "success": 837
+     }
+    },
+    "mochi-2": {
+     "actor": "mochi-2",
+     "controller_free_share": 0.715,
+     "controller_rejected_share": 0.0217,
+     "controller_success_share": 0.6933,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0942,
+     "energy": {
+      "final": 0.8637,
+      "max": 1.0,
+      "mean": 0.919,
+      "min": 0.7426
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 0,
+      "durations": [],
+      "exhaustion_episodes": 0,
+      "exhaustion_ticks": 0,
+      "first_exhaustion_tick": null,
+      "open_at_end": false,
+      "reached_exit_energy": [],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       17
+      ],
+      "rest_episodes": 14,
+      "rest_ticks": 342,
+      "windows_between_exhaustions": 0
+     },
+     "executed_shares": {
+      "approach": 0.5,
+      "eat": 0.0408,
+      "look": 0.1367,
+      "wait": 0.3225
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.921,
+      "mean": 0.3543,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "fatigue_rest": 0.285,
+      "none": 0.715
+     },
+     "hunger": {
+      "final": 0.065,
+      "max": 0.1693,
+      "mean": 0.0404,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 107,
+     "interactions": {
+      "approach_success": 600,
+      "eat_success": 49,
+      "look_success": 164,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 49,
+     "meals_per_1000": 40.83,
+     "memory_end": 4,
+     "movement": {
+      "distance": 189.017,
+      "motor_share": 0.4808,
+      "motor_ticks": 577,
+      "moved_ticks": 596,
+      "moving_share": 0.4971,
+      "moving_ticks": 577,
+      "net_displacement": 1.868,
+      "path_efficiency": 0.01,
+      "per_verb": {
+       "approach": {
+        "distance": 189.02,
+        "moved": 596,
+        "moved_share": 0.9933,
+        "ticks": 600
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 49
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 164
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 387
+       }
+      }
+     },
+     "peer_target_proposals": 303,
+     "proposed_shares": {
+      "approach": 0.735,
+      "eat": 0.0942,
+      "look": 0.1542,
+      "wait": 0.0167
+     },
+     "rejected_eat_proposals": 25,
+     "source_counts": {
+      "controller": 858,
+      "physiology": 342
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 26,
+      "same_target_no_move": 247,
+      "stall_share": 0.3258,
+      "stall_ticks": 391
+     },
+     "status_counts": {
+      "physiological_rest": 342,
+      "rejected_not_edible": 23,
+      "rejected_unknown_target": 3,
+      "success": 832
+     }
+    },
+    "mochi-3": {
+     "actor": "mochi-3",
+     "controller_free_share": 0.1725,
+     "controller_rejected_share": 0.0017,
+     "controller_success_share": 0.1708,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0017,
+     "energy": {
+      "final": 0.0219,
+      "max": 0.5469,
+      "mean": 0.1325,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 132,
+      "durations": [
+       206,
+       206,
+       206,
+       206,
+       19
+      ],
+      "exhaustion_episodes": 5,
+      "exhaustion_ticks": 843,
+      "first_exhaustion_tick": 150,
+      "open_at_end": true,
+      "reached_exit_energy": [
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 6,
+      "rest_ticks": 150,
+      "windows_between_exhaustions": 4
+     },
+     "executed_shares": {
+      "approach": 0.1658,
+      "retreat": 0.005,
+      "wait": 0.8292
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.9,
+      "mean": 0.0953,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.7025,
+      "fatigue_rest": 0.125,
+      "none": 0.1725
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.9868,
+      "min": 0.7538
+     },
+     "ignored_meal_opportunities": 5,
+     "interactions": {
+      "approach_success": 199,
+      "eat_success": 0,
+      "look_success": 0,
+      "push_success": 0,
+      "retreat_success": 6
+     },
+     "meals": 0,
+     "meals_per_1000": 0.0,
+     "memory_end": 1,
+     "movement": {
+      "distance": 63.427,
+      "motor_share": 0.165,
+      "motor_ticks": 198,
+      "moved_ticks": 200,
+      "moving_share": 0.1668,
+      "moving_ticks": 198,
+      "net_displacement": 4.406,
+      "path_efficiency": 0.069,
+      "per_verb": {
+       "approach": {
+        "distance": 61.51,
+        "moved": 194,
+        "moved_share": 0.9749,
+        "ticks": 199
+       },
+       "retreat": {
+        "distance": 1.92,
+        "moved": 6,
+        "moved_share": 1.0,
+        "ticks": 6
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 995
+       }
+      }
+     },
+     "peer_target_proposals": 34,
+     "proposed_shares": {
+      "approach": 0.9925,
+      "eat": 0.0017,
+      "look": 0.0008,
+      "retreat": 0.005
+     },
+     "rejected_eat_proposals": 2,
+     "source_counts": {
+      "controller": 207,
+      "physiology": 993
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 207,
+      "same_target_no_move": 888,
+      "stall_share": 0.8333,
+      "stall_ticks": 1000
+     },
+     "status_counts": {
+      "physiological_exhaustion": 843,
+      "physiological_rest": 150,
+      "rejected_not_edible": 2,
+      "success": 205
+     }
+    }
+   },
+   "birth_tick": 23,
+   "child_ids": [
+    "mochi-3"
+   ],
+   "decisions": 1200,
+   "founder_ids": [
+    "mochi-1",
+    "mochi-2"
+   ],
+   "seed": 151
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "actor": "mochi-1",
+     "controller_free_share": 0.4167,
+     "controller_rejected_share": 0.0375,
+     "controller_success_share": 0.3792,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0125,
+     "energy": {
+      "final": 0.0867,
+      "max": 1.0,
+      "mean": 0.3152,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 96,
+      "durations": [
+       200,
+       200,
+       200
+      ],
+      "exhaustion_episodes": 3,
+      "exhaustion_ticks": 600,
+      "first_exhaustion_tick": 484,
+      "open_at_end": false,
+      "reached_exit_energy": [
+       false,
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 4,
+      "rest_ticks": 100,
+      "windows_between_exhaustions": 3
+     },
+     "executed_shares": {
+      "approach": 0.3058,
+      "eat": 0.0033,
+      "look": 0.0075,
+      "push": 0.0017,
+      "retreat": 0.0042,
+      "wait": 0.6775
+     },
+     "fatigue": {
+      "final": 0.27,
+      "max": 0.9,
+      "mean": 0.2042,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.5,
+      "fatigue_rest": 0.0833,
+      "none": 0.4167
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.5957,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 20,
+     "interactions": {
+      "approach_success": 367,
+      "eat_success": 4,
+      "look_success": 9,
+      "push_success": 2,
+      "retreat_success": 5
+     },
+     "meals": 4,
+     "meals_per_1000": 3.33,
+     "memory_end": 4,
+     "movement": {
+      "distance": 117.021,
+      "motor_share": 0.2892,
+      "motor_ticks": 347,
+      "moved_ticks": 368,
+      "moving_share": 0.3069,
+      "moving_ticks": 347,
+      "net_displacement": 1.704,
+      "path_efficiency": 0.015,
+      "per_verb": {
+       "approach": {
+        "distance": 115.48,
+        "moved": 363,
+        "moved_share": 0.9891,
+        "ticks": 367
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 4
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 9
+       },
+       "push": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 2
+       },
+       "retreat": {
+        "distance": 1.54,
+        "moved": 5,
+        "moved_share": 1.0,
+        "ticks": 5
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 813
+       }
+      }
+     },
+     "peer_target_proposals": 263,
+     "proposed_shares": {
+      "approach": 0.7708,
+      "eat": 0.0125,
+      "look": 0.0083,
+      "push": 0.1433,
+      "retreat": 0.0083,
+      "wait": 0.0567
+     },
+     "rejected_eat_proposals": 11,
+     "source_counts": {
+      "controller": 500,
+      "physiology": 700
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 203,
+      "same_target_no_move": 499,
+      "stall_share": 0.6808,
+      "stall_ticks": 817
+     },
+     "status_counts": {
+      "physiological_exhaustion": 600,
+      "physiological_rest": 100,
+      "rejected_not_edible": 11,
+      "rejected_not_movable": 34,
+      "success": 455
+     }
+    },
+    "mochi-2": {
+     "actor": "mochi-2",
+     "controller_free_share": 0.4475,
+     "controller_rejected_share": 0.0067,
+     "controller_success_share": 0.4408,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0183,
+     "energy": {
+      "final": 0.1069,
+      "max": 1.0,
+      "mean": 0.4021,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 66,
+      "durations": [
+       211,
+       211,
+       91
+      ],
+      "exhaustion_episodes": 3,
+      "exhaustion_ticks": 513,
+      "first_exhaustion_tick": 596,
+      "open_at_end": true,
+      "reached_exit_energy": [
+       false,
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 6,
+      "rest_ticks": 150,
+      "windows_between_exhaustions": 2
+     },
+     "executed_shares": {
+      "approach": 0.315,
+      "eat": 0.0108,
+      "look": 0.0717,
+      "wait": 0.6025
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.924,
+      "mean": 0.2037,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.4275,
+      "fatigue_rest": 0.125,
+      "none": 0.4475
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.509,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 2,
+     "interactions": {
+      "approach_success": 378,
+      "eat_success": 13,
+      "look_success": 86,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 13,
+     "meals_per_1000": 10.83,
+     "memory_end": 2,
+     "movement": {
+      "distance": 118.897,
+      "motor_share": 0.3042,
+      "motor_ticks": 365,
+      "moved_ticks": 375,
+      "moving_share": 0.3128,
+      "moving_ticks": 365,
+      "net_displacement": 1.94,
+      "path_efficiency": 0.016,
+      "per_verb": {
+       "approach": {
+        "distance": 118.9,
+        "moved": 375,
+        "moved_share": 0.9921,
+        "ticks": 378
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 13
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 86
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 723
+       }
+      }
+     },
+     "peer_target_proposals": 183,
+     "proposed_shares": {
+      "approach": 0.8667,
+      "eat": 0.0183,
+      "look": 0.0717,
+      "wait": 0.0433
+     },
+     "rejected_eat_proposals": 8,
+     "source_counts": {
+      "controller": 537,
+      "physiology": 663
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 213,
+      "same_target_no_move": 627,
+      "stall_share": 0.605,
+      "stall_ticks": 726
+     },
+     "status_counts": {
+      "physiological_exhaustion": 513,
+      "physiological_rest": 150,
+      "rejected_not_edible": 8,
+      "success": 529
+     }
+    },
+    "mochi-3": {
+     "actor": "mochi-3",
+     "controller_free_share": 0.25,
+     "controller_rejected_share": 0.0892,
+     "controller_success_share": 0.1608,
+     "decisions": 1200,
+     "eat_proposal_share": 0.065,
+     "energy": {
+      "final": 0.0448,
+      "max": 0.5469,
+      "mean": 0.136,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 116,
+      "durations": [
+       206,
+       206,
+       206,
+       206
+      ],
+      "exhaustion_episodes": 4,
+      "exhaustion_ticks": 824,
+      "first_exhaustion_tick": 146,
+      "open_at_end": false,
+      "reached_exit_energy": [
+       false,
+       false,
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       15,
+       25,
+       11
+      ],
+      "rest_episodes": 4,
+      "rest_ticks": 76,
+      "windows_between_exhaustions": 4
+     },
+     "executed_shares": {
+      "approach": 0.135,
+      "look": 0.0017,
+      "push": 0.0017,
+      "retreat": 0.0208,
+      "wait": 0.8408
+     },
+     "fatigue": {
+      "final": 0.285,
+      "max": 0.927,
+      "mean": 0.0801,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.6867,
+      "fatigue_rest": 0.0633,
+      "none": 0.25
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.9868,
+      "min": 0.7538
+     },
+     "ignored_meal_opportunities": 17,
+     "interactions": {
+      "approach_success": 162,
+      "eat_success": 0,
+      "look_success": 2,
+      "push_success": 2,
+      "retreat_success": 25
+     },
+     "meals": 0,
+     "meals_per_1000": 0.0,
+     "memory_end": 3,
+     "movement": {
+      "distance": 58.644,
+      "motor_share": 0.1525,
+      "motor_ticks": 183,
+      "moved_ticks": 185,
+      "moving_share": 0.1543,
+      "moving_ticks": 183,
+      "net_displacement": 2.18,
+      "path_efficiency": 0.037,
+      "per_verb": {
+       "approach": {
+        "distance": 50.94,
+        "moved": 160,
+        "moved_share": 0.9877,
+        "ticks": 162
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 2
+       },
+       "push": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 2
+       },
+       "retreat": {
+        "distance": 7.7,
+        "moved": 25,
+        "moved_share": 1.0,
+        "ticks": 25
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 1009
+       }
+      }
+     },
+     "peer_target_proposals": 179,
+     "proposed_shares": {
+      "approach": 0.8375,
+      "eat": 0.065,
+      "look": 0.005,
+      "push": 0.0667,
+      "retreat": 0.0242,
+      "wait": 0.0017
+     },
+     "rejected_eat_proposals": 78,
+     "source_counts": {
+      "controller": 300,
+      "physiology": 900
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 221,
+      "same_target_no_move": 804,
+      "stall_share": 0.8425,
+      "stall_ticks": 1011
+     },
+     "status_counts": {
+      "physiological_exhaustion": 824,
+      "physiological_rest": 76,
+      "rejected_not_edible": 78,
+      "rejected_not_movable": 27,
+      "rejected_unknown_target": 2,
+      "success": 193
+     }
+    }
+   },
+   "birth_tick": 23,
+   "child_ids": [
+    "mochi-3"
+   ],
+   "decisions": 1200,
+   "founder_ids": [
+    "mochi-1",
+    "mochi-2"
+   ],
+   "seed": 152
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "actor": "mochi-1",
+     "controller_free_share": 0.8542,
+     "controller_rejected_share": 0.0942,
+     "controller_success_share": 0.76,
+     "decisions": 1200,
+     "eat_proposal_share": 0.1267,
+     "energy": {
+      "final": 0.9305,
+      "max": 1.0,
+      "mean": 0.7697,
+      "min": 0.3992
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 0,
+      "durations": [],
+      "exhaustion_episodes": 0,
+      "exhaustion_ticks": 0,
+      "first_exhaustion_tick": null,
+      "open_at_end": false,
+      "reached_exit_energy": [],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 7,
+      "rest_ticks": 175,
+      "windows_between_exhaustions": 0
+     },
+     "executed_shares": {
+      "approach": 0.5617,
+      "eat": 0.02,
+      "look": 0.0092,
+      "wait": 0.4092
+     },
+     "fatigue": {
+      "final": 0.57,
+      "max": 0.9,
+      "mean": 0.4196,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "fatigue_rest": 0.1458,
+      "none": 0.8542
+     },
+     "hunger": {
+      "final": 0.0262,
+      "max": 0.3131,
+      "mean": 0.0842,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 32,
+     "interactions": {
+      "approach_success": 674,
+      "eat_success": 24,
+      "look_success": 11,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 24,
+     "meals_per_1000": 20.0,
+     "memory_end": 4,
+     "movement": {
+      "distance": 213.83,
+      "motor_share": 0.55,
+      "motor_ticks": 660,
+      "moved_ticks": 674,
+      "moving_share": 0.5621,
+      "moving_ticks": 660,
+      "net_displacement": 8.042,
+      "path_efficiency": 0.038,
+      "per_verb": {
+       "approach": {
+        "distance": 213.83,
+        "moved": 674,
+        "moved_share": 1.0,
+        "ticks": 674
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 24
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 11
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 491
+       }
+      }
+     },
+     "peer_target_proposals": 143,
+     "proposed_shares": {
+      "approach": 0.6892,
+      "eat": 0.1267,
+      "look": 0.0092,
+      "wait": 0.175
+     },
+     "rejected_eat_proposals": 113,
+     "source_counts": {
+      "controller": 1025,
+      "physiology": 175
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 51,
+      "same_target_no_move": 139,
+      "stall_share": 0.4092,
+      "stall_ticks": 491
+     },
+     "status_counts": {
+      "physiological_rest": 175,
+      "rejected_not_edible": 113,
+      "success": 912
+     }
+    },
+    "mochi-2": {
+     "actor": "mochi-2",
+     "controller_free_share": 0.8892,
+     "controller_rejected_share": 0.1492,
+     "controller_success_share": 0.74,
+     "decisions": 1200,
+     "eat_proposal_share": 0.1742,
+     "energy": {
+      "final": 0.6201,
+      "max": 1.0,
+      "mean": 0.7987,
+      "min": 0.4754
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 0,
+      "durations": [],
+      "exhaustion_episodes": 0,
+      "exhaustion_ticks": 0,
+      "first_exhaustion_tick": null,
+      "open_at_end": false,
+      "reached_exit_energy": [],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       8
+      ],
+      "rest_episodes": 6,
+      "rest_ticks": 133,
+      "windows_between_exhaustions": 0
+     },
+     "executed_shares": {
+      "approach": 0.4308,
+      "eat": 0.015,
+      "look": 0.1908,
+      "wait": 0.3633
+     },
+     "fatigue": {
+      "final": 0.483,
+      "max": 0.927,
+      "mean": 0.3293,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "fatigue_rest": 0.1108,
+      "none": 0.8892
+     },
+     "hunger": {
+      "final": 0.1536,
+      "max": 0.3465,
+      "mean": 0.1009,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 170,
+     "interactions": {
+      "approach_success": 517,
+      "eat_success": 18,
+      "look_success": 229,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 18,
+     "meals_per_1000": 15.0,
+     "memory_end": 4,
+     "movement": {
+      "distance": 163.496,
+      "motor_share": 0.405,
+      "motor_ticks": 486,
+      "moved_ticks": 517,
+      "moving_share": 0.4312,
+      "moving_ticks": 486,
+      "net_displacement": 4.925,
+      "path_efficiency": 0.03,
+      "per_verb": {
+       "approach": {
+        "distance": 163.5,
+        "moved": 517,
+        "moved_share": 1.0,
+        "ticks": 517
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 18
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 229
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 436
+       }
+      }
+     },
+     "peer_target_proposals": 386,
+     "proposed_shares": {
+      "approach": 0.5067,
+      "eat": 0.1742,
+      "look": 0.2083,
+      "wait": 0.1108
+     },
+     "rejected_eat_proposals": 179,
+     "source_counts": {
+      "controller": 1067,
+      "physiology": 133
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 49,
+      "same_target_no_move": 73,
+      "stall_share": 0.3633,
+      "stall_ticks": 436
+     },
+     "status_counts": {
+      "physiological_rest": 133,
+      "rejected_not_edible": 179,
+      "success": 888
+     }
+    },
+    "mochi-3": {
+     "actor": "mochi-3",
+     "controller_free_share": 0.2917,
+     "controller_rejected_share": 0.0533,
+     "controller_success_share": 0.2383,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0983,
+     "energy": {
+      "final": 0.1292,
+      "max": 0.5993,
+      "mean": 0.1547,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 137,
+      "durations": [
+       206,
+       206,
+       206,
+       107
+      ],
+      "exhaustion_episodes": 4,
+      "exhaustion_ticks": 725,
+      "first_exhaustion_tick": 222,
+      "open_at_end": true,
+      "reached_exit_energy": [
+       false,
+       false,
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 5,
+      "rest_ticks": 125,
+      "windows_between_exhaustions": 3
+     },
+     "executed_shares": {
+      "approach": 0.2008,
+      "eat": 0.0017,
+      "look": 0.0017,
+      "push": 0.0008,
+      "retreat": 0.0142,
+      "wait": 0.7808
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.9285,
+      "mean": 0.131,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.6042,
+      "fatigue_rest": 0.1042,
+      "none": 0.2917
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.8655,
+      "min": 0.4672
+     },
+     "ignored_meal_opportunities": 23,
+     "interactions": {
+      "approach_success": 241,
+      "eat_success": 2,
+      "look_success": 2,
+      "push_success": 1,
+      "retreat_success": 17
+     },
+     "meals": 2,
+     "meals_per_1000": 1.67,
+     "memory_end": 2,
+     "movement": {
+      "distance": 80.61,
+      "motor_share": 0.2083,
+      "motor_ticks": 250,
+      "moved_ticks": 254,
+      "moving_share": 0.2118,
+      "moving_ticks": 250,
+      "net_displacement": 4.945,
+      "path_efficiency": 0.061,
+      "per_verb": {
+       "approach": {
+        "distance": 75.55,
+        "moved": 238,
+        "moved_share": 0.9876,
+        "ticks": 241
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 2
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 2
+       },
+       "push": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 1
+       },
+       "retreat": {
+        "distance": 5.06,
+        "moved": 16,
+        "moved_share": 0.9412,
+        "ticks": 17
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 937
+       }
+      }
+     },
+     "peer_target_proposals": 197,
+     "proposed_shares": {
+      "approach": 0.8458,
+      "eat": 0.0983,
+      "look": 0.0033,
+      "push": 0.0017,
+      "retreat": 0.0317,
+      "wait": 0.0192
+     },
+     "rejected_eat_proposals": 64,
+     "source_counts": {
+      "controller": 350,
+      "physiology": 850
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 207,
+      "same_target_no_move": 674,
+      "stall_share": 0.7842,
+      "stall_ticks": 941
+     },
+     "status_counts": {
+      "physiological_exhaustion": 725,
+      "physiological_rest": 125,
+      "rejected_not_edible": 64,
+      "success": 286
+     }
+    }
+   },
+   "birth_tick": 23,
+   "child_ids": [
+    "mochi-3"
+   ],
+   "decisions": 1200,
+   "founder_ids": [
+    "mochi-1",
+    "mochi-2"
+   ],
+   "seed": 153
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "actor": "mochi-1",
+     "controller_free_share": 0.6658,
+     "controller_rejected_share": 0.0117,
+     "controller_success_share": 0.6542,
+     "decisions": 1200,
+     "eat_proposal_share": 0.09,
+     "energy": {
+      "final": 0.7907,
+      "max": 1.0,
+      "mean": 0.8633,
+      "min": 0.4878
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 0,
+      "durations": [],
+      "exhaustion_episodes": 0,
+      "exhaustion_ticks": 0,
+      "first_exhaustion_tick": null,
+      "open_at_end": false,
+      "reached_exit_energy": [],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       1
+      ],
+      "rest_episodes": 17,
+      "rest_ticks": 401,
+      "windows_between_exhaustions": 0
+     },
+     "executed_shares": {
+      "approach": 0.5858,
+      "eat": 0.0267,
+      "look": 0.0275,
+      "retreat": 0.0017,
+      "wait": 0.3583
+     },
+     "fatigue": {
+      "final": 0.9,
+      "max": 0.9,
+      "mean": 0.3336,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "fatigue_rest": 0.3342,
+      "none": 0.6658
+     },
+     "hunger": {
+      "final": 0.0656,
+      "max": 0.1969,
+      "mean": 0.0574,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 10,
+     "interactions": {
+      "approach_success": 703,
+      "eat_success": 32,
+      "look_success": 33,
+      "push_success": 0,
+      "retreat_success": 2
+     },
+     "meals": 32,
+     "meals_per_1000": 26.67,
+     "memory_end": 4,
+     "movement": {
+      "distance": 221.611,
+      "motor_share": 0.5683,
+      "motor_ticks": 682,
+      "moved_ticks": 701,
+      "moving_share": 0.5847,
+      "moving_ticks": 682,
+      "net_displacement": 0.4,
+      "path_efficiency": 0.002,
+      "per_verb": {
+       "approach": {
+        "distance": 220.97,
+        "moved": 699,
+        "moved_share": 0.9943,
+        "ticks": 703
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 32
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 33
+       },
+       "retreat": {
+        "distance": 0.64,
+        "moved": 2,
+        "moved_share": 1.0,
+        "ticks": 2
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 430
+       }
+      }
+     },
+     "peer_target_proposals": 220,
+     "proposed_shares": {
+      "approach": 0.8675,
+      "eat": 0.09,
+      "look": 0.0275,
+      "retreat": 0.0017,
+      "wait": 0.0133
+     },
+     "rejected_eat_proposals": 11,
+     "source_counts": {
+      "controller": 799,
+      "physiology": 401
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 25,
+      "same_target_no_move": 294,
+      "stall_share": 0.3617,
+      "stall_ticks": 434
+     },
+     "status_counts": {
+      "physiological_rest": 401,
+      "rejected_not_edible": 11,
+      "rejected_unknown_target": 3,
+      "success": 785
+     }
+    },
+    "mochi-2": {
+     "actor": "mochi-2",
+     "controller_free_share": 0.685,
+     "controller_rejected_share": 0.0125,
+     "controller_success_share": 0.6725,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0575,
+     "energy": {
+      "final": 0.9401,
+      "max": 1.0,
+      "mean": 0.8304,
+      "min": 0.3357
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 0,
+      "durations": [],
+      "exhaustion_episodes": 0,
+      "exhaustion_ticks": 0,
+      "first_exhaustion_tick": null,
+      "open_at_end": false,
+      "reached_exit_energy": [],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       25,
+       3
+      ],
+      "rest_episodes": 16,
+      "rest_ticks": 378,
+      "windows_between_exhaustions": 0
+     },
+     "executed_shares": {
+      "approach": 0.61,
+      "eat": 0.0275,
+      "look": 0.0167,
+      "wait": 0.3458
+     },
+     "fatigue": {
+      "final": 0.522,
+      "max": 0.924,
+      "mean": 0.3356,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "fatigue_rest": 0.315,
+      "none": 0.685
+     },
+     "hunger": {
+      "final": 0.0217,
+      "max": 0.2914,
+      "mean": 0.0675,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 25,
+     "interactions": {
+      "approach_success": 732,
+      "eat_success": 33,
+      "look_success": 20,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 33,
+     "meals_per_1000": 27.5,
+     "memory_end": 4,
+     "movement": {
+      "distance": 227.59,
+      "motor_share": 0.5717,
+      "motor_ticks": 686,
+      "moved_ticks": 728,
+      "moving_share": 0.6072,
+      "moving_ticks": 686,
+      "net_displacement": 1.6,
+      "path_efficiency": 0.007,
+      "per_verb": {
+       "approach": {
+        "distance": 227.59,
+        "moved": 728,
+        "moved_share": 0.9945,
+        "ticks": 732
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 33
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 20
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 415
+       }
+      }
+     },
+     "peer_target_proposals": 228,
+     "proposed_shares": {
+      "approach": 0.9042,
+      "eat": 0.0575,
+      "look": 0.0192,
+      "wait": 0.0192
+     },
+     "rejected_eat_proposals": 8,
+     "source_counts": {
+      "controller": 822,
+      "physiology": 378
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 25,
+      "same_target_no_move": 277,
+      "stall_share": 0.3492,
+      "stall_ticks": 419
+     },
+     "status_counts": {
+      "physiological_rest": 378,
+      "rejected_not_edible": 8,
+      "rejected_unknown_target": 7,
+      "success": 807
+     }
+    },
+    "mochi-3": {
+     "actor": "mochi-3",
+     "controller_free_share": 0.23,
+     "controller_rejected_share": 0.0317,
+     "controller_success_share": 0.1983,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0008,
+     "energy": {
+      "final": 0.1454,
+      "max": 0.5422,
+      "mean": 0.1325,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 149,
+      "durations": [
+       171,
+       206,
+       206,
+       206,
+       100
+      ],
+      "exhaustion_episodes": 5,
+      "exhaustion_ticks": 889,
+      "first_exhaustion_tick": 137,
+      "open_at_end": true,
+      "reached_exit_energy": [
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       10
+      ],
+      "rest_episodes": 2,
+      "rest_ticks": 35,
+      "windows_between_exhaustions": 4
+     },
+     "executed_shares": {
+      "approach": 0.1125,
+      "look": 0.0008,
+      "push": 0.0025,
+      "retreat": 0.0742,
+      "wait": 0.81
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.9255,
+      "mean": 0.0856,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.7408,
+      "fatigue_rest": 0.0292,
+      "none": 0.23
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.9868,
+      "min": 0.7538
+     },
+     "ignored_meal_opportunities": 82,
+     "interactions": {
+      "approach_success": 135,
+      "eat_success": 0,
+      "look_success": 1,
+      "push_success": 3,
+      "retreat_success": 89
+     },
+     "meals": 0,
+     "meals_per_1000": 0.0,
+     "memory_end": 4,
+     "movement": {
+      "distance": 70.132,
+      "motor_share": 0.1833,
+      "motor_ticks": 220,
+      "moved_ticks": 220,
+      "moving_share": 0.1835,
+      "moving_ticks": 220,
+      "net_displacement": 0.24,
+      "path_efficiency": 0.003,
+      "per_verb": {
+       "approach": {
+        "distance": 41.97,
+        "moved": 132,
+        "moved_share": 0.9778,
+        "ticks": 135
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 1
+       },
+       "push": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 3
+       },
+       "retreat": {
+        "distance": 28.16,
+        "moved": 88,
+        "moved_share": 0.9888,
+        "ticks": 89
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 972
+       }
+      }
+     },
+     "peer_target_proposals": 48,
+     "proposed_shares": {
+      "approach": 0.6892,
+      "eat": 0.0008,
+      "look": 0.0033,
+      "push": 0.0608,
+      "retreat": 0.2375,
+      "wait": 0.0083
+     },
+     "rejected_eat_proposals": 0,
+     "source_counts": {
+      "controller": 276,
+      "physiology": 924
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 216,
+      "same_target_no_move": 601,
+      "stall_share": 0.8133,
+      "stall_ticks": 976
+     },
+     "status_counts": {
+      "physiological_exhaustion": 889,
+      "physiological_rest": 35,
+      "rejected_not_movable": 32,
+      "rejected_unknown_target": 6,
+      "success": 238
+     }
+    }
+   },
+   "birth_tick": 23,
+   "child_ids": [
+    "mochi-3"
+   ],
+   "decisions": 1200,
+   "founder_ids": [
+    "mochi-1",
+    "mochi-2"
+   ],
+   "seed": 154
+  },
+  {
+   "actors": {
+    "mochi-1": {
+     "actor": "mochi-1",
+     "controller_free_share": 0.6017,
+     "controller_rejected_share": 0.07,
+     "controller_success_share": 0.5317,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0792,
+     "energy": {
+      "final": 0.1905,
+      "max": 1.0,
+      "mean": 0.4637,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 33,
+      "durations": [
+       200,
+       128
+      ],
+      "exhaustion_episodes": 2,
+      "exhaustion_ticks": 328,
+      "first_exhaustion_tick": 839,
+      "open_at_end": true,
+      "reached_exit_energy": [
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 6,
+      "rest_ticks": 150,
+      "windows_between_exhaustions": 1
+     },
+     "executed_shares": {
+      "approach": 0.3333,
+      "eat": 0.0067,
+      "look": 0.1083,
+      "wait": 0.5517
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.9,
+      "mean": 0.234,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.2733,
+      "fatigue_rest": 0.125,
+      "none": 0.6017
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.367,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 27,
+     "interactions": {
+      "approach_success": 400,
+      "eat_success": 8,
+      "look_success": 130,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 8,
+     "meals_per_1000": 6.67,
+     "memory_end": 0,
+     "movement": {
+      "distance": 127.291,
+      "motor_share": 0.3292,
+      "motor_ticks": 395,
+      "moved_ticks": 398,
+      "moving_share": 0.3319,
+      "moving_ticks": 395,
+      "net_displacement": 2.56,
+      "path_efficiency": 0.02,
+      "per_verb": {
+       "approach": {
+        "distance": 127.29,
+        "moved": 398,
+        "moved_share": 0.995,
+        "ticks": 400
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 8
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 130
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 662
+       }
+      }
+     },
+     "peer_target_proposals": 368,
+     "proposed_shares": {
+      "approach": 0.7183,
+      "eat": 0.0792,
+      "look": 0.1083,
+      "wait": 0.0942
+     },
+     "rejected_eat_proposals": 84,
+     "source_counts": {
+      "controller": 722,
+      "physiology": 478
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 202,
+      "same_target_no_move": 434,
+      "stall_share": 0.5533,
+      "stall_ticks": 664
+     },
+     "status_counts": {
+      "physiological_exhaustion": 328,
+      "physiological_rest": 150,
+      "rejected_not_edible": 84,
+      "success": 638
+     }
+    },
+    "mochi-2": {
+     "actor": "mochi-2",
+     "controller_free_share": 0.6092,
+     "controller_rejected_share": 0.0142,
+     "controller_success_share": 0.595,
+     "decisions": 1200,
+     "eat_proposal_share": 0.0542,
+     "energy": {
+      "final": 0.1568,
+      "max": 1.0,
+      "mean": 0.5479,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 33,
+      "durations": [
+       211,
+       133
+      ],
+      "exhaustion_episodes": 2,
+      "exhaustion_ticks": 344,
+      "first_exhaustion_tick": 823,
+      "open_at_end": true,
+      "reached_exit_energy": [
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       25,
+       25,
+       25,
+       25
+      ],
+      "rest_episodes": 5,
+      "rest_ticks": 125,
+      "windows_between_exhaustions": 1
+     },
+     "executed_shares": {
+      "approach": 0.4042,
+      "eat": 0.0175,
+      "look": 0.1183,
+      "wait": 0.46
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.921,
+      "mean": 0.3155,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.2867,
+      "fatigue_rest": 0.1042,
+      "none": 0.6092
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.3434,
+      "min": 0.0
+     },
+     "ignored_meal_opportunities": 145,
+     "interactions": {
+      "approach_success": 485,
+      "eat_success": 21,
+      "look_success": 142,
+      "push_success": 0,
+      "retreat_success": 0
+     },
+     "meals": 21,
+     "meals_per_1000": 17.5,
+     "memory_end": 4,
+     "movement": {
+      "distance": 153.355,
+      "motor_share": 0.3942,
+      "motor_ticks": 473,
+      "moved_ticks": 484,
+      "moving_share": 0.4037,
+      "moving_ticks": 473,
+      "net_displacement": 1.12,
+      "path_efficiency": 0.007,
+      "per_verb": {
+       "approach": {
+        "distance": 153.35,
+        "moved": 484,
+        "moved_share": 0.9979,
+        "ticks": 485
+       },
+       "eat": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 21
+       },
+       "look": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 142
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 552
+       }
+      }
+     },
+     "peer_target_proposals": 195,
+     "proposed_shares": {
+      "approach": 0.77,
+      "eat": 0.0542,
+      "look": 0.1192,
+      "wait": 0.0567
+     },
+     "rejected_eat_proposals": 17,
+     "source_counts": {
+      "controller": 731,
+      "physiology": 469
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 213,
+      "same_target_no_move": 421,
+      "stall_share": 0.4608,
+      "stall_ticks": 553
+     },
+     "status_counts": {
+      "physiological_exhaustion": 344,
+      "physiological_rest": 125,
+      "rejected_not_edible": 17,
+      "success": 714
+     }
+    },
+    "mochi-3": {
+     "actor": "mochi-3",
+     "controller_free_share": 0.2383,
+     "controller_rejected_share": 0.065,
+     "controller_success_share": 0.1733,
+     "decisions": 1200,
+     "eat_proposal_share": 0.01,
+     "energy": {
+      "final": 0.1146,
+      "max": 0.5409,
+      "mean": 0.1314,
+      "min": 0.0
+     },
+     "episodes": {
+      "controller_ticks_between_exhaustions": 140,
+      "durations": [
+       171,
+       206,
+       171,
+       206,
+       79
+      ],
+      "exhaustion_episodes": 5,
+      "exhaustion_ticks": 833,
+      "first_exhaustion_tick": 168,
+      "open_at_end": true,
+      "reached_exit_energy": [
+       false,
+       false,
+       false,
+       false,
+       false
+      ],
+      "rest_durations": [
+       25,
+       25,
+       6,
+       25
+      ],
+      "rest_episodes": 4,
+      "rest_ticks": 81,
+      "windows_between_exhaustions": 4
+     },
+     "executed_shares": {
+      "approach": 0.125,
+      "push": 0.0017,
+      "retreat": 0.0467,
+      "wait": 0.8267
+     },
+     "fatigue": {
+      "final": 0.0,
+      "max": 0.9255,
+      "mean": 0.0714,
+      "min": 0.0
+     },
+     "gate_shares": {
+      "exhaustion": 0.6942,
+      "fatigue_rest": 0.0675,
+      "none": 0.2383
+     },
+     "hunger": {
+      "final": 1.0,
+      "max": 1.0,
+      "mean": 0.9868,
+      "min": 0.7538
+     },
+     "ignored_meal_opportunities": 31,
+     "interactions": {
+      "approach_success": 150,
+      "eat_success": 0,
+      "look_success": 0,
+      "push_success": 2,
+      "retreat_success": 56
+     },
+     "meals": 0,
+     "meals_per_1000": 0.0,
+     "memory_end": 4,
+     "movement": {
+      "distance": 64.886,
+      "motor_share": 0.1683,
+      "motor_ticks": 202,
+      "moved_ticks": 203,
+      "moving_share": 0.1693,
+      "moving_ticks": 202,
+      "net_displacement": 0.9,
+      "path_efficiency": 0.014,
+      "per_verb": {
+       "approach": {
+        "distance": 47.03,
+        "moved": 147,
+        "moved_share": 0.98,
+        "ticks": 150
+       },
+       "push": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 2
+       },
+       "retreat": {
+        "distance": 17.86,
+        "moved": 56,
+        "moved_share": 1.0,
+        "ticks": 56
+       },
+       "wait": {
+        "distance": 0.0,
+        "moved": 0,
+        "moved_share": 0.0,
+        "ticks": 992
+       }
+      }
+     },
+     "peer_target_proposals": 351,
+     "proposed_shares": {
+      "approach": 0.6808,
+      "eat": 0.01,
+      "look": 0.0025,
+      "push": 0.2075,
+      "retreat": 0.0967,
+      "wait": 0.0025
+     },
+     "rejected_eat_proposals": 8,
+     "source_counts": {
+      "controller": 286,
+      "physiology": 914
+     },
+     "stalls": {
+      "already_at_target": 0,
+      "longest_stall_run": 212,
+      "same_target_no_move": 628,
+      "stall_share": 0.8292,
+      "stall_ticks": 995
+     },
+     "status_counts": {
+      "physiological_exhaustion": 833,
+      "physiological_rest": 81,
+      "rejected_not_edible": 8,
+      "rejected_not_movable": 70,
+      "success": 208
+     }
+    }
+   },
+   "birth_tick": 23,
+   "child_ids": [
+    "mochi-3"
+   ],
+   "decisions": 1200,
+   "founder_ids": [
+    "mochi-1",
+    "mochi-2"
+   ],
+   "seed": 155
+  }
+ ],
+ "pooled_by_role": {
+  "child": {
+   "already_at_target": {
+    "median": 0,
+    "n": 5,
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "approach_proposal": {
+    "median": 0.8375,
+    "n": 5,
+    "values": [
+     0.9925,
+     0.8375,
+     0.8458,
+     0.6892,
+     0.6808
+    ]
+   },
+   "controller_success_share": {
+    "median": 0.1733,
+    "n": 5,
+    "values": [
+     0.1708,
+     0.1608,
+     0.2383,
+     0.1983,
+     0.1733
+    ]
+   },
+   "distance": {
+    "median": 64.886,
+    "n": 5,
+    "values": [
+     63.427,
+     58.644,
+     80.61,
+     70.132,
+     64.886
+    ]
+   },
+   "exhaustion_episodes": {
+    "median": 5,
+    "n": 5,
+    "values": [
+     5,
+     4,
+     4,
+     5,
+     5
+    ]
+   },
+   "exhaustion_ticks": {
+    "median": 833,
+    "n": 5,
+    "values": [
+     843,
+     824,
+     725,
+     889,
+     833
+    ]
+   },
+   "gate_exhaustion": {
+    "median": 0.6942,
+    "n": 5,
+    "values": [
+     0.7025,
+     0.6867,
+     0.6042,
+     0.7408,
+     0.6942
+    ]
+   },
+   "gate_none": {
+    "median": 0.2383,
+    "n": 5,
+    "values": [
+     0.1725,
+     0.25,
+     0.2917,
+     0.23,
+     0.2383
+    ]
+   },
+   "gate_rest": {
+    "median": 0.0675,
+    "n": 5,
+    "values": [
+     0.125,
+     0.0633,
+     0.1042,
+     0.0292,
+     0.0675
+    ]
+   },
+   "ignored_meal_opportunities": {
+    "median": 23,
+    "n": 5,
+    "values": [
+     5,
+     17,
+     23,
+     82,
+     31
+    ]
+   },
+   "meals": {
+    "median": 0,
+    "n": 5,
+    "values": [
+     0,
+     0,
+     2,
+     0,
+     0
+    ]
+   },
+   "moving_share": {
+    "median": 0.1693,
+    "n": 5,
+    "values": [
+     0.1668,
+     0.1543,
+     0.2118,
+     0.1835,
+     0.1693
+    ]
+   },
+   "rest_ticks": {
+    "median": 81,
+    "n": 5,
+    "values": [
+     150,
+     76,
+     125,
+     35,
+     81
+    ]
+   },
+   "stall_share": {
+    "median": 0.8292,
+    "n": 5,
+    "values": [
+     0.8333,
+     0.8425,
+     0.7842,
+     0.8133,
+     0.8292
+    ]
+   }
+  },
+  "founder": {
+   "already_at_target": {
+    "median": 0.0,
+    "n": 10,
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "approach_proposal": {
+    "median": 0.7525,
+    "n": 10,
+    "values": [
+     0.58,
+     0.735,
+     0.7708,
+     0.8667,
+     0.6892,
+     0.5067,
+     0.8675,
+     0.9042,
+     0.7183,
+     0.77
+    ]
+   },
+   "controller_success_share": {
+    "median": 0.6633,
+    "n": 10,
+    "values": [
+     0.6975,
+     0.6933,
+     0.3792,
+     0.4408,
+     0.76,
+     0.74,
+     0.6542,
+     0.6725,
+     0.5317,
+     0.595
+    ]
+   },
+   "distance": {
+    "median": 164.566,
+    "n": 10,
+    "values": [
+     165.636,
+     189.017,
+     117.021,
+     118.897,
+     213.83,
+     163.496,
+     221.611,
+     227.59,
+     127.291,
+     153.355
+    ]
+   },
+   "exhaustion_episodes": {
+    "median": 0.0,
+    "n": 10,
+    "values": [
+     0,
+     0,
+     3,
+     3,
+     0,
+     0,
+     0,
+     0,
+     2,
+     2
+    ]
+   },
+   "exhaustion_ticks": {
+    "median": 0.0,
+    "n": 10,
+    "values": [
+     0,
+     0,
+     600,
+     513,
+     0,
+     0,
+     0,
+     0,
+     328,
+     344
+    ]
+   },
+   "gate_exhaustion": {
+    "median": 0.0,
+    "n": 10,
+    "values": [
+     0.0,
+     0.0,
+     0.5,
+     0.4275,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.2733,
+     0.2867
+    ]
+   },
+   "gate_none": {
+    "median": 0.6754,
+    "n": 10,
+    "values": [
+     0.7917,
+     0.715,
+     0.4167,
+     0.4475,
+     0.8542,
+     0.8892,
+     0.6658,
+     0.685,
+     0.6017,
+     0.6092
+    ]
+   },
+   "gate_rest": {
+    "median": 0.1354,
+    "n": 10,
+    "values": [
+     0.2083,
+     0.285,
+     0.0833,
+     0.125,
+     0.1458,
+     0.1108,
+     0.3342,
+     0.315,
+     0.125,
+     0.1042
+    ]
+   },
+   "ignored_meal_opportunities": {
+    "median": 29.5,
+    "n": 10,
+    "values": [
+     45,
+     107,
+     20,
+     2,
+     32,
+     170,
+     10,
+     25,
+     27,
+     145
+    ]
+   },
+   "meals": {
+    "median": 22.5,
+    "n": 10,
+    "values": [
+     30,
+     49,
+     4,
+     13,
+     24,
+     18,
+     32,
+     33,
+     8,
+     21
+    ]
+   },
+   "moving_share": {
+    "median": 0.4325,
+    "n": 10,
+    "values": [
+     0.4337,
+     0.4971,
+     0.3069,
+     0.3128,
+     0.5621,
+     0.4312,
+     0.5847,
+     0.6072,
+     0.3319,
+     0.4037
+    ]
+   },
+   "rest_ticks": {
+    "median": 162.5,
+    "n": 10,
+    "values": [
+     250,
+     342,
+     100,
+     150,
+     175,
+     133,
+     401,
+     378,
+     150,
+     125
+    ]
+   },
+   "stall_share": {
+    "median": 0.3862,
+    "n": 10,
+    "values": [
+     0.36,
+     0.3258,
+     0.6808,
+     0.605,
+     0.4092,
+     0.3633,
+     0.3617,
+     0.3492,
+     0.5533,
+     0.4608
+    ]
+   }
+  }
+ },
+ "seeds": [
+  151,
+  152,
+  153,
+  154,
+  155
+ ]
+}
