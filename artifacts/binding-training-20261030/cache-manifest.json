@@ -1,0 +1,127 @@
+{
+ "audit": {
+  "class_other": 236,
+  "class_peer": 1163,
+  "label_negative": 1399,
+  "n_competing_slots_sum": 8441,
+  "n_live_sum": 9840,
+  "rows": 1399,
+  "verb_eat": 1273,
+  "verb_push": 126
+ },
+ "base_commit": "591297a",
+ "cache_sha256_records": "b492caf3395395167e986140ad078d63b8592e4c591c2ba54c4614650931a452",
+ "captures_source": "artifacts/negative-outcome-20261029/captures (PR #34, commit b212187, unmerged)",
+ "checkpoint": {
+  "checkpoint_id": "mvp-0.11",
+  "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+ },
+ "per_seed": {
+  "161": {
+   "class_other": 16,
+   "class_peer": 160,
+   "has_cue_swap": 176,
+   "label_negative": 176,
+   "rows": 176,
+   "verb_eat": 167,
+   "verb_push": 9
+  },
+  "162": {
+   "class_other": 31,
+   "class_peer": 133,
+   "has_cue_swap": 164,
+   "label_negative": 164,
+   "rows": 164,
+   "verb_eat": 119,
+   "verb_push": 45
+  },
+  "163": {
+   "class_other": 32,
+   "class_peer": 149,
+   "has_cue_swap": 181,
+   "label_negative": 181,
+   "rows": 181,
+   "verb_eat": 135,
+   "verb_push": 46
+  },
+  "164": {
+   "class_other": 34,
+   "class_peer": 141,
+   "has_cue_swap": 175,
+   "label_negative": 175,
+   "rows": 175,
+   "verb_eat": 168,
+   "verb_push": 7
+  },
+  "165": {
+   "class_other": 36,
+   "class_peer": 139,
+   "has_cue_swap": 175,
+   "label_negative": 175,
+   "rows": 175,
+   "verb_eat": 171,
+   "verb_push": 4
+  },
+  "166": {
+   "class_other": 7,
+   "class_peer": 159,
+   "has_cue_swap": 166,
+   "label_negative": 166,
+   "rows": 166,
+   "verb_eat": 163,
+   "verb_push": 3
+  },
+  "167": {
+   "class_other": 31,
+   "class_peer": 150,
+   "has_cue_swap": 181,
+   "label_negative": 181,
+   "rows": 181,
+   "verb_eat": 171,
+   "verb_push": 10
+  },
+  "168": {
+   "class_other": 49,
+   "class_peer": 132,
+   "has_cue_swap": 181,
+   "label_negative": 181,
+   "rows": 181,
+   "verb_eat": 179,
+   "verb_push": 2
+  }
+ },
+ "rows": 1399,
+ "seeds": [
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168
+ ],
+ "splits": {
+  "test": [
+   167,
+   168
+  ],
+  "train": [
+   161,
+   162,
+   163,
+   164,
+   165
+  ],
+  "val": [
+   166
+  ]
+ },
+ "variants": [
+  "own",
+  "flip",
+  "cue_swap",
+  "drop",
+  "permute(logical)"
+ ]
+}

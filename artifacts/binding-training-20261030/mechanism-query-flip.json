@@ -1,0 +1,102 @@
+{
+ "architectures": {
+  "s0": {
+   "167": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9891905784606934,
+    "cos_dq_with_mean_dq": 0.9319002628326416,
+    "drop_mean_dq_norm": 80.14018249511719,
+    "median_base_prob_matched": 0.006927108392119408,
+    "median_base_score_matched": 58.134033203125,
+    "median_cos_class_others": -0.3726956248283386,
+    "median_cos_matched": -0.3784691393375397,
+    "median_cos_others": -0.3662170022726059,
+    "median_dq_norm": 100.25508117675781,
+    "median_dq_norm_drop_rows": 93.14305877685547,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9060379862785339
+   },
+   "168": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9900814294815063,
+    "cos_dq_with_mean_dq": 0.9525892734527588,
+    "drop_mean_dq_norm": 90.23673248291016,
+    "median_base_prob_matched": 0.04231726750731468,
+    "median_base_score_matched": 73.12222290039062,
+    "median_cos_class_others": -0.3455444872379303,
+    "median_cos_matched": -0.39648735523223877,
+    "median_cos_others": -0.37131837010383606,
+    "median_dq_norm": 106.71161651611328,
+    "median_dq_norm_drop_rows": 102.69715881347656,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9269459247589111
+   }
+  },
+  "s1": {
+   "167": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9880743622779846,
+    "cos_dq_with_mean_dq": 0.9262559413909912,
+    "drop_mean_dq_norm": 75.94002532958984,
+    "median_base_prob_matched": 0.006927108392119408,
+    "median_base_score_matched": 58.134033203125,
+    "median_cos_class_others": -0.36578431725502014,
+    "median_cos_matched": -0.3765217959880829,
+    "median_cos_others": -0.359995499253273,
+    "median_dq_norm": 95.76728820800781,
+    "median_dq_norm_drop_rows": 89.11038970947266,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9006729125976562
+   },
+   "168": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9902586340904236,
+    "cos_dq_with_mean_dq": 0.9503093361854553,
+    "drop_mean_dq_norm": 86.69947814941406,
+    "median_base_prob_matched": 0.04231726750731468,
+    "median_base_score_matched": 73.12222290039062,
+    "median_cos_class_others": -0.3354669511318207,
+    "median_cos_matched": -0.38392600417137146,
+    "median_cos_others": -0.35770928859710693,
+    "median_dq_norm": 103.9149398803711,
+    "median_dq_norm_drop_rows": 98.77948760986328,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9256051182746887
+   }
+  },
+  "s2": {
+   "167": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9891967177391052,
+    "cos_dq_with_mean_dq": 0.9339511394500732,
+    "drop_mean_dq_norm": 79.66539001464844,
+    "median_base_prob_matched": 0.006927108392119408,
+    "median_base_score_matched": 58.134033203125,
+    "median_cos_class_others": -0.3775067627429962,
+    "median_cos_matched": -0.3899783194065094,
+    "median_cos_others": -0.3739566504955292,
+    "median_dq_norm": 100.98966217041016,
+    "median_dq_norm_drop_rows": 92.39934539794922,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9102877974510193
+   },
+   "168": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9900935292243958,
+    "cos_dq_with_mean_dq": 0.951871931552887,
+    "drop_mean_dq_norm": 89.10075378417969,
+    "median_base_prob_matched": 0.04231726750731468,
+    "median_base_score_matched": 73.12222290039062,
+    "median_cos_class_others": -0.35749781131744385,
+    "median_cos_matched": -0.4046139717102051,
+    "median_cos_others": -0.37705181539058685,
+    "median_dq_norm": 105.47320556640625,
+    "median_dq_norm_drop_rows": 101.33643341064453,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9264857769012451
+   }
+  }
+ },
+ "checkpoint": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+ "suffix": "flip"
+}
