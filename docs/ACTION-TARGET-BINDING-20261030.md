@@ -16,22 +16,48 @@ branch with per-file sha256 in `capture-manifest.json`; PR #34 itself unchanged.
 
 ---
 
-## 0. The answer in one paragraph
+## 0. The answer in one paragraph (corrected by A4 — see §0.1)
 
-The frozen controller cannot tie an experienced outcome to the object that caused it, and this is **structural,
-not learned**. In the causal prefix the entity tokens (positions 1–8) sit *before* the memory tokens (11–14), so
-an entity token can never attend to memory: its hidden state, and hence the pointer key that scores it, is
-**bit-identical with memory on and off** (max |Δ| = 0.000e+00 over 24 rows; query changes by ≥ 9.3). Every
-memory effect on targeting therefore flows through one shared query vector, which by construction cannot
-distinguish slots. Measured consequences: the entity the memory names is a *below-chance* mover of the target
-head (largest-mover share 0.054–0.164 against chance 0.143, and even removing the memory entirely stays at
-chance); the effect concentrates on **food** slots regardless of what the memory is about; the verb head
-responds to an eat-memory's reward by moving **approach**, not eat (targeted verb moves most in 2.2 % of rows);
-and object identity is absent — the same entity contents at a different absolute slot changes its probability
-from 0.0005 to 0.52, while a copied cue attracts probability to the copy (32× the matched slot). A positive
-eating memory still raises `eat` ~200×; a negative one does not move `eat` at all, while both move food slots
-by the same amount (0.0291 vs 0.0294). The bottleneck is one line of prefix order plus a missing per-slot
-comparison — not the reward constant, and not the memory's dimensions.
+The frozen checkpoint does not tie an experienced outcome to the object that caused it, but the architectural
+statement has to be made in four parts rather than one. **(1)** The pathway *memory → entity hidden states* is
+structurally closed: the causal prefix puts entity tokens (positions 1–8) before memory tokens (11–14), so the
+pointer keys `k_i` are **bit-identical with memory on and off** (max |Δ| = 0.000e+00 over 24 rows). **(2)** The
+pathway *memory → query → target scores* is **open**: the query sees memory and moves by ≥ 9.3, and every
+targeting influence the checkpoint has travels through it as `Δq·k_i`. Memory-independent keys do **not** make
+memory-dependent targeting impossible — a trained query can encode "the object resembling the one that rejected
+my eat" and align with that entity's key; that is ordinary content-addressable attention, and whether the
+representations support it is an empirical question this report does not settle. **(3)** In the *frozen*
+checkpoint the open pathway is not used reliably for the remembered object: under a within-row conditional
+permutation null the matched entity is at chance or below (largest-mover 0.123 vs null 0.173 and 0.114 for
+`r_neg`; 0.187 vs 0.171 and 0.147 for `drop`), and its probability change is *smaller* than same-class slots in
+54–68 % of rows. The change concentrates on **food** slots whatever the memory is about. **(4)** There is no
+explicit verb-conditioned scoring operation: an eat memory's reward moves `approach` 45× more than `eat`.
+
+Object identity is absent in the checkpoint's use of memory — the same entity contents at a different absolute
+slot change probability from 0.0005 to 0.52, and a duplicated cue attracts 32× the matched slot's change. A
+positive eating memory raises `eat` ~200×; a negative one moves it not at all, while both move food slots by the
+same amount (0.0291 vs 0.0294). So the frozen failure is empirical, the closed key-pathway is architectural, and
+whether a *small trained* query can use the open pathway is the question the training experiment must answer.
+
+## 0.1 What was corrected, and why
+
+Two corrections, recorded as amendment A4 in the protocol **before** the corrected statistics were computed.
+
+**The architectural inference was too strong.** The first draft said that because the keys are
+memory-independent, the architecture cannot condition a target on a memory. That does not follow. The pointer is
+content-addressable: `score_i = q(memory, observation) · k_i(observation)`. Memory-independent keys mean the
+*keys* cannot carry memory; they do not mean the *scores* cannot, because the query can encode a memory-dependent
+search criterion. The measurement establishes a closed key-pathway, an open query-pathway, a frozen checkpoint
+that fails to use it, and a missing verb-conditioned scoring operation — four claims kept separate from here on.
+
+**The chance baseline was not valid.** The first draft compared "share of rows where the matched entity is the
+largest mover" against `1 / n_live`. Slots are not exchangeable: baseline probability is concentrated at slot 5
+(292 of 1,399 rows), the matched entity is systematically a rejection target (a peer or the nest, at contact),
+and the verb mask removes some slots. The corrected statistic is a **within-row conditional permutation null**
+(P1: permute the label over slots surviving the verb mask; P2: restrict the pool to slots of the same cue class),
+with a **cluster bootstrap over the 24 independent actor-runs** rather than over correlated decision rows. All
+original measurements, amendment history A1–A3 and the prefix-reordering result are unchanged; only the summary
+statistics and the inferential claims changed.
 
 ---
 
@@ -77,21 +103,45 @@ rejected_not_movable`. Recorded verb is `approach` in 1,197 rows. Median 7 live 
 satisfied, so the run is valid. The `r_zero` arm (setting a reward that is already 0.0 to 0.0) produced 0
 identity violations out of 1,399 rows, i.e. an identity edit is an identity effect.
 
-**Specificity, measured as ranks rather than means (A2).** Chance rate for "the matched slot is the single
-largest mover" is 1/n_live ≈ 0.143.
+**Specificity under a conditional null (A4).** The earlier comparison against `1/n_live` was not a valid
+chance baseline (A4.2). The corrected statistic permutes the "matched" label *within each row* over the slots
+that survive the verb mask (**P1**), and separately over slots of the same cue class as the matched entity
+(**P2**), so a peer-memory is compared against peer slots rather than against berries. Uncertainty is a cluster
+bootstrap over the 24 independent actor-runs (8 seeds × 3 actors).
 
-| arm | what changed | matched is largest mover | median matched rank | top-3 share (chance 0.43) | median \|Δ\| matched | matched ÷ median-other |
-| --- | --- | --- | --- | --- | --- | --- |
-| `r_neg` | reward → −0.50 | **0.080** | 6 | 0.253 | 0.000414 | 0.039 |
-| `r_pos` | reward → +0.50 | 0.119 | 5 | 0.302 | 0.000946 | 0.095 |
-| `drop` | memory removed | 0.164 | 5 | 0.367 | 0.006445 | 0.297 |
-| `other_mem` | −0.50 on a *different* memory | 0.073 | 6 | 0.247 | 0.000422 | 0.035 |
-| `cue_other` | cue → another present entity's cue | **0.054** | 5 | 0.366 | 0.000055 | 0.023 |
-| `cue_absent` | cue → a cue not in the scene | 0.092 | 6 | 0.251 | 0.000777 | 0.049 |
+| arm | what changed | matched is largest mover | null P1 | null P2 | excess vs P1 | excess vs P2 | 95 % CI (cluster) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `r_neg` | reward → −0.50 | **0.123** | 0.173 | 0.114 | **−0.050** | +0.009 | [0.092, 0.159] |
+| `r_pos` | reward → +0.50 | 0.159 | 0.171 | 0.140 | −0.012 | +0.019 | [0.121, 0.209] |
+| `drop` | memory removed | **0.187** | 0.171 | 0.147 | +0.016 | **+0.040** | [0.138, 0.250] |
+| `other_mem` | −0.50 on a *different* memory | **0.119** | 0.173 | 0.105 | **−0.054** | +0.014 | [0.082, 0.163] |
+| `cue_other` | cue → another present entity's cue | **0.253** | 0.327 | 0.252 | **−0.075** | +0.001 | [0.230, 0.274] |
+| `cue_absent` | cue → a cue not in the scene | 0.120 | 0.172 | 0.129 | **−0.052** | −0.009 | [0.082, 0.164] |
 
-No arm exceeds chance, and the largest intervention available — removing the memory from the retrieval set
-entirely — lands *at* chance. The matched slot is a **below-chance** mover and moves less than the median other
-slot in every arm.
+Against the class-preserving null no arm exceeds it by more than 0.04, three arms are *below* it, and against the
+availability-preserving null every arm except `drop` is below chance. The only positive excess is `drop`
+(+0.040 over P2), i.e. removing the memory makes its entity somewhat more likely to be the largest mover — the
+opposite of a binding effect.
+
+**Magnitude, conditioned on cue class.** Paired per row: `|Δ| matched` minus the mean `|Δ|` of the *other slots of
+the same class*.
+
+| arm | median paired difference | share matched moves less than its class mean | 95 % CI (cluster) |
+| --- | --- | --- | --- |
+| `r_neg` | −0.000068 | 0.663 | [−0.000375, −0.000006] |
+| `r_pos` | −0.000014 | 0.598 | [−0.000187, −0.000000] |
+| `drop` | −0.000054 | 0.588 | [−0.000753, −0.000000] |
+| `other_mem` | −0.000101 | 0.670 | [−0.000578, −0.000011] |
+| `cue_other` | −0.000004 | 0.543 | [−0.000231, 0.000000] |
+| `cue_absent` | −0.000556 | 0.682 | [−0.001931, −0.000069] |
+
+Even against slots of its own class, the matched entity moves *less* than average in 54–68 % of rows, with the CI
+excluding zero for five of six arms. The entity the memory names is not where the change goes.
+
+**Per-seed spread (observed share, `r_neg`):** 0.038, 0.067, 0.081, 0.151, 0.121, 0.042, 0.148, 0.315 across seeds
+161–168; `drop`: 0.128, 0.075, 0.110, 0.236, 0.142, 0.084, 0.211, 0.486. Rows are correlated decision blocks
+within one creature's trajectory, and the per-seed tables in `analysis_null.json` are the honest unit of
+reporting; the aggregate is a summary, not eight independent replicates.
 
 **Where the change actually lands** (median |Δ| of the raw target probability, by what the slot holds):
 
@@ -194,12 +244,14 @@ what it does not do is attach to anything.
 
 ## 6. The eight questions
 
-1. **Does the current frozen controller demonstrate target-specific effects from episodic outcomes?** No. The
-   named entity is a below-chance mover (largest-mover share 0.054–0.164 vs chance 0.143); even deleting the
-   memory leaves it at chance.
+1. **Does the current frozen controller demonstrate target-specific effects from episodic outcomes?** No. Under
+   the conditional permutation null (A4) the named entity is at chance or below — 0.123 vs null 0.173/0.114
+   (`r_neg`), 0.187 vs 0.171/0.147 (`drop`) — and it moves less than same-class slots in 54–68 % of rows.
 2. **Are any such effects causally directed toward the remembered target, or merely distributional?** Merely
-   distributional. The entity term is identically zero (A1), so all targeting influence is one shared query; the
-   change concentrates on **food** slots whatever the memory is about.
+   distributional in this checkpoint. The key pathway is closed (A1), so all targeting influence is one shared
+   query; the change concentrates on **food** slots whatever the memory is about. Note that this is a fact about
+   the frozen weights, not about the mechanism: the query pathway is open and a trained query could in principle
+   carry a memory-dependent criterion (A4.1).
 3. **Can it distinguish object identity from a matching perceptual cue?** No. Identical contents at a different
    slot change probability from 0.00055 to 0.52; a duplicated cue attracts 32.6× the original's change; there is
    no mechanism anywhere that carries an instance.
@@ -225,14 +277,33 @@ what it does not do is attach to anything.
 - **B — representation adequate, model cannot use it: not separable here.** The model was never asked to
   compare a memory with a slot, because the architecture gives it nowhere to do so. This is not a
   "untrained projection" story; it is a missing computation.
-- **C — selection loses the relationship: true, and prior to selection.** The relationship is lost in the
-  transformer prefix (entity tokens cannot see memory), and selection compounds it: the verb only masks the
-  target, so an eaten-object preference cannot be expressed as "eat *that*" either.
+- **C — the relationship is not carried by the checkpoint: partly, and the pathway is not the obstacle.** The
+  key pathway from memory into entity hidden states is closed (A1), but the query pathway is open and the frozen
+  weights do not use it for the remembered object (A4.1, claims 1–4). Selection compounds it independently: the
+  verb only masks the target, so an eat-object preference cannot be expressed as "eat *that*" either. Whether a
+  small trained query can carry the criterion is the training experiment's question, not this report's.
 
 All three hold in part, and the ordering matters: the prefix order blocks the channel; the missing per-slot
 comparison is what would use it; selection cannot repair either.
 
-### 7.1 The minimal proposal: an additive cue-binding bias
+### 7.1 What to try first, in order
+
+The corrected inference (A4.1) changes the ordering of the next step, so it is recorded here rather than left
+implicit:
+
+1. **try the machinery the checkpoint already has.** Train a low-rank update to `target_query_proj` alone, with
+   the backbone, the memory representations and the entity keys frozen. If a memory-conditioned query can encode
+   "the entity whose appearance matches the one that rejected my eat", the dot product `q·k_i` already implements
+   the binding, and the frozen failure is then a *learning* failure, not an architectural one. This is the
+   cheapest decisive test and it must come first.
+2. **only if that fails, add the operation.** The additive binding adapter below supplies a per-slot comparison
+   that the pointer does not have, and it also supplies action conditioning, which the existing pointer lacks
+   entirely.
+
+The rest of this section still describes the adapter, kept because it remains the fallback and because its
+falsifiers are the ones any trained variant must pass.
+
+### 7.2 The additive cue-binding bias (fallback, if the query update is insufficient)
 
 One module, frozen backbone, no reordering:
 
@@ -253,12 +324,12 @@ shows opens the channel) because the reorder invalidates the trained absolute po
 needs backbone retraining, which is a larger change for the same information. The reorder remains the right
 answer if Anna wants the model to *learn* the comparison from scratch rather than to have it added.
 
-### 7.2 What the prototype must not do
+### 7.3 What the prototype must not do
 
 No `target_id` or `is_edible` in the input, no simulator truth, no scripted success, no new world mechanic, no
 reward-constant tuning, no canned language. The bias is learned from genuine interaction outcomes only.
 
-### 7.3 Why not add `target_id` to the memory vector
+### 7.4 Why not add `target_id` to the memory vector
 
 Ids are per-bank (`eng_00000000` restarts per creature) and do not generalise across objects, worlds or births;
 a creature cannot observe another creature's id. The observable, persistent substitute is **(appearance at a
@@ -266,7 +337,7 @@ place)** — which the memory already carries, and which is exactly what the bin
 "that one, not its twin" is ever required, something instance-like must enter *perception* (the spatial history
 already records places but no decision reads it), not the memory bank.
 
-### 7.4 Falsifiers, fixed now
+### 7.5 Falsifiers, fixed now
 
 The design fails if any of these hold after training:
 
