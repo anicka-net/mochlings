@@ -284,3 +284,71 @@ This is synthetic input editing, declared as such, with no claim about a creatur
 the majority of rows while the cue changes; cue preference is demonstrated if the argmax index changes in step
 with the cue's new slot. A split outcome (both happen) is reported as a mixture and neither claim is made
 alone.
+
+---
+
+## Amendment A4 (2026-10-30, written before the corrected statistics were computed)
+
+Two corrections, both from review. Neither changes an intervention, a subset, a gate or a measurement; both
+change what may be inferred and one of the statistics.
+
+### A4.1 — the architectural inference was too strong (corrected)
+
+The report said, in effect, that because the entity pointer keys are memory-independent the architecture cannot
+condition a target on a memory. That does not follow, and it was wrong to state it that way.
+
+The pointer is a content-addressable attention over slots:
+
+```
+score_i = q(memory, observation) · k_i(observation)
+```
+
+`k_i` being memory-independent means the *keys* cannot carry memory. It does **not** mean the *scores* cannot:
+`q` sees memory, and a trained query can encode a memory-dependent search criterion — "the object resembling the
+one that rejected my eat" — which then aligns with the key of the corresponding entity. That is the ordinary
+mechanism by which attention performs content-based selection, and it is fully sufficient in principle for a
+memory-dependent target preference.
+
+What the measurement establishes is therefore four separate things, which must be kept apart:
+
+1. the pathway **memory → entity hidden states** is structurally closed (measured: bit-identical keys, and a
+   reorder probe that opens it);
+2. the pathway **memory → query → target scores** is open, and carries every targeting influence the checkpoint
+   has (measured: `Δq·k_i`, query moves by ≥ 9.3);
+3. the **frozen checkpoint does not use the open pathway reliably** for the remembered object (measured: the
+   matched slot is a below-chance mover, and the largest changes land on food slots);
+4. there is **no explicit verb-conditioned scoring operation** (measured in Test 3: an eat memory's reward moves
+   `approach` 45× more than `eat`).
+
+Claim 1 is architectural; claim 2 is architectural; claims 3 and 4 are empirical facts about this checkpoint.
+Whether a *trained* query can learn the mapping in claim 2 is the question of the training experiment that
+follows, and nothing in this report settles it.
+
+### A4.2 — the chance baseline was not valid (corrected)
+
+The report compared the share of rows where the matched entity is the largest mover against `1 / n_live`. That
+reference is only valid if slots are exchangeable, and they are not: slots differ in baseline probability
+(measured: argmax is concentrated at slot 5, 292 of 1,399 rows), in appearance class, in distance rank, and in
+whether the verb mask leaves them eligible at all. In these rows the matched entity is a rejection target —
+mostly a peer or the nest at contact — so the matched label is systematically attached to a *class* of slot that
+is not like the average slot.
+
+Correction: use a **within-row conditional permutation null**, which preserves every piece of row context and
+only changes which slot carries the label.
+
+- **null P1 (availability + validity preserved):** permute the "matched" label uniformly over the slots that
+  survive the recorded verb's mask in that row, and recompute the statistic (B = 200 draws per row).
+- **null P2 (also class-preserving):** permute the label only over eligible slots whose cue class (food / peer /
+  other) equals the matched entity's class, so a peer-memory is compared against peer slots rather than against
+  berries.
+- **observed statistic:** computed once per row on the real label.
+- **uncertainty:** cluster bootstrap over the 24 independent actor-runs (8 seeds × 3 actors), resampling whole
+  runs, B = 1,000. Decision rows are correlated within a run and are **not** treated as independent
+  observations; per-seed and per-actor tables are reported alongside any aggregate.
+
+The same correction is applied to the magnitude comparison (median |Δ| of the matched slot against same-class
+other slots), by comparing the observed paired difference with the permutation distribution.
+
+**What is preserved unchanged:** all original measurements (`test1.json`…`test4.json`), the amendment history
+A1–A3, the prefix-reordering probe result, and the raw per-slot arrays those statistics are computed from. Only
+the summary statistics and the inferential claims change.

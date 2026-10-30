@@ -1,0 +1,364 @@
+{
+ "arms": {
+  "cue_absent": {
+   "excess_over_p1": -0.0521,
+   "excess_over_p2": -0.0087,
+   "n": 1057,
+   "null_p1_mean": 0.1722,
+   "null_p1_rows": 1399,
+   "null_p2_mean": 0.1288,
+   "null_p2_rows": 1318,
+   "observed_ci95_cluster_bootstrap": {
+    "high": 0.163569,
+    "low": 0.08209,
+    "n_runs": 21
+   },
+   "observed_share_largest": 0.1202,
+   "per_seed": {
+    "161": {
+     "n": 133,
+     "share_largest": 0.0376
+    },
+    "162": {
+     "n": 134,
+     "share_largest": 0.0597
+    },
+    "163": {
+     "n": 136,
+     "share_largest": 0.0515
+    },
+    "164": {
+     "n": 106,
+     "share_largest": 0.1509
+    },
+    "165": {
+     "n": 141,
+     "share_largest": 0.0638
+    },
+    "166": {
+     "n": 119,
+     "share_largest": 0.0588
+    },
+    "167": {
+     "n": 142,
+     "share_largest": 0.1901
+    },
+    "168": {
+     "n": 146,
+     "share_largest": 0.3288
+    }
+   }
+  },
+  "cue_other": {
+   "excess_over_p1": -0.0748,
+   "excess_over_p2": 0.0008,
+   "n": 1057,
+   "null_p1_mean": 0.3274,
+   "null_p1_rows": 1399,
+   "null_p2_mean": 0.2518,
+   "null_p2_rows": 1318,
+   "observed_ci95_cluster_bootstrap": {
+    "high": 0.274326,
+    "low": 0.229717,
+    "n_runs": 21
+   },
+   "observed_share_largest": 0.2526,
+   "per_seed": {
+    "161": {
+     "n": 133,
+     "share_largest": 0.2256
+    },
+    "162": {
+     "n": 134,
+     "share_largest": 0.1716
+    },
+    "163": {
+     "n": 136,
+     "share_largest": 0.2132
+    },
+    "164": {
+     "n": 106,
+     "share_largest": 0.3679
+    },
+    "165": {
+     "n": 141,
+     "share_largest": 0.2766
+    },
+    "166": {
+     "n": 119,
+     "share_largest": 0.2689
+    },
+    "167": {
+     "n": 142,
+     "share_largest": 0.2817
+    },
+    "168": {
+     "n": 146,
+     "share_largest": 0.2397
+    }
+   }
+  },
+  "drop": {
+   "excess_over_p1": 0.0161,
+   "excess_over_p2": 0.0401,
+   "n": 1057,
+   "null_p1_mean": 0.1712,
+   "null_p1_rows": 1399,
+   "null_p2_mean": 0.1472,
+   "null_p2_rows": 1318,
+   "observed_ci95_cluster_bootstrap": {
+    "high": 0.249536,
+    "low": 0.138191,
+    "n_runs": 21
+   },
+   "observed_share_largest": 0.1873,
+   "per_seed": {
+    "161": {
+     "n": 133,
+     "share_largest": 0.1278
+    },
+    "162": {
+     "n": 134,
+     "share_largest": 0.0746
+    },
+    "163": {
+     "n": 136,
+     "share_largest": 0.1103
+    },
+    "164": {
+     "n": 106,
+     "share_largest": 0.2358
+    },
+    "165": {
+     "n": 141,
+     "share_largest": 0.1418
+    },
+    "166": {
+     "n": 119,
+     "share_largest": 0.084
+    },
+    "167": {
+     "n": 142,
+     "share_largest": 0.2113
+    },
+    "168": {
+     "n": 146,
+     "share_largest": 0.4863
+    }
+   }
+  },
+  "other_mem": {
+   "excess_over_p1": -0.0536,
+   "excess_over_p2": 0.0136,
+   "n": 1025,
+   "null_p1_mean": 0.1726,
+   "null_p1_rows": 1362,
+   "null_p2_mean": 0.1054,
+   "null_p2_rows": 1281,
+   "observed_ci95_cluster_bootstrap": {
+    "high": 0.163424,
+    "low": 0.081633,
+    "n_runs": 21
+   },
+   "observed_share_largest": 0.119,
+   "per_seed": {
+    "161": {
+     "n": 121,
+     "share_largest": 0.0331
+    },
+    "162": {
+     "n": 126,
+     "share_largest": 0.0397
+    },
+    "163": {
+     "n": 132,
+     "share_largest": 0.0606
+    },
+    "164": {
+     "n": 105,
+     "share_largest": 0.1524
+    },
+    "165": {
+     "n": 139,
+     "share_largest": 0.1007
+    },
+    "166": {
+     "n": 118,
+     "share_largest": 0.0424
+    },
+    "167": {
+     "n": 142,
+     "share_largest": 0.169
+    },
+    "168": {
+     "n": 142,
+     "share_largest": 0.3239
+    }
+   }
+  },
+  "r_neg": {
+   "excess_over_p1": -0.0496,
+   "excess_over_p2": 0.009,
+   "n": 1057,
+   "null_p1_mean": 0.1726,
+   "null_p1_rows": 1399,
+   "null_p2_mean": 0.114,
+   "null_p2_rows": 1318,
+   "observed_ci95_cluster_bootstrap": {
+    "high": 0.158698,
+    "low": 0.092079,
+    "n_runs": 21
+   },
+   "observed_share_largest": 0.123,
+   "per_seed": {
+    "161": {
+     "n": 133,
+     "share_largest": 0.0376
+    },
+    "162": {
+     "n": 134,
+     "share_largest": 0.0672
+    },
+    "163": {
+     "n": 136,
+     "share_largest": 0.0809
+    },
+    "164": {
+     "n": 106,
+     "share_largest": 0.1509
+    },
+    "165": {
+     "n": 141,
+     "share_largest": 0.1206
+    },
+    "166": {
+     "n": 119,
+     "share_largest": 0.042
+    },
+    "167": {
+     "n": 142,
+     "share_largest": 0.1479
+    },
+    "168": {
+     "n": 146,
+     "share_largest": 0.3151
+    }
+   }
+  },
+  "r_pos": {
+   "excess_over_p1": -0.0117,
+   "excess_over_p2": 0.0189,
+   "n": 1057,
+   "null_p1_mean": 0.1707,
+   "null_p1_rows": 1399,
+   "null_p2_mean": 0.14,
+   "null_p2_rows": 1318,
+   "observed_ci95_cluster_bootstrap": {
+    "high": 0.208561,
+    "low": 0.121399,
+    "n_runs": 21
+   },
+   "observed_share_largest": 0.1589,
+   "per_seed": {
+    "161": {
+     "n": 133,
+     "share_largest": 0.0677
+    },
+    "162": {
+     "n": 134,
+     "share_largest": 0.1045
+    },
+    "163": {
+     "n": 136,
+     "share_largest": 0.1103
+    },
+    "164": {
+     "n": 106,
+     "share_largest": 0.1981
+    },
+    "165": {
+     "n": 141,
+     "share_largest": 0.1135
+    },
+    "166": {
+     "n": 119,
+     "share_largest": 0.0672
+    },
+    "167": {
+     "n": 142,
+     "share_largest": 0.1831
+    },
+    "168": {
+     "n": 146,
+     "share_largest": 0.4041
+    }
+   }
+  }
+ },
+ "boot": 1000,
+ "magnitude_vs_same_class": {
+  "cue_absent": {
+   "median_ci95_cluster_bootstrap": {
+    "high": -6.9e-05,
+    "low": -0.001931,
+    "n_runs": 24
+   },
+   "median_paired_difference": -0.000556,
+   "n": 1399,
+   "share_matched_less_than_class_mean": 0.6819
+  },
+  "cue_other": {
+   "median_ci95_cluster_bootstrap": {
+    "high": 0.0,
+    "low": -0.000231,
+    "n_runs": 24
+   },
+   "median_paired_difference": -4e-06,
+   "n": 1399,
+   "share_matched_less_than_class_mean": 0.5432
+  },
+  "drop": {
+   "median_ci95_cluster_bootstrap": {
+    "high": -0.0,
+    "low": -0.000753,
+    "n_runs": 24
+   },
+   "median_paired_difference": -5.4e-05,
+   "n": 1399,
+   "share_matched_less_than_class_mean": 0.5876
+  },
+  "other_mem": {
+   "median_ci95_cluster_bootstrap": {
+    "high": -1.1e-05,
+    "low": -0.000578,
+    "n_runs": 24
+   },
+   "median_paired_difference": -0.000101,
+   "n": 1362,
+   "share_matched_less_than_class_mean": 0.6696
+  },
+  "r_neg": {
+   "median_ci95_cluster_bootstrap": {
+    "high": -6e-06,
+    "low": -0.000375,
+    "n_runs": 24
+   },
+   "median_paired_difference": -6.8e-05,
+   "n": 1399,
+   "share_matched_less_than_class_mean": 0.6626
+  },
+  "r_pos": {
+   "median_ci95_cluster_bootstrap": {
+    "high": -0.0,
+    "low": -0.000187,
+    "n_runs": 24
+   },
+   "median_paired_difference": -1.4e-05,
+   "n": 1399,
+   "share_matched_less_than_class_mean": 0.5983
+  }
+ },
+ "note": "Amendment A4: within-row conditional permutation nulls. P1 permutes the matched label over slots surviving the verb mask; P2 restricts the pool to slots of the same cue class. Uncertainty is a cluster bootstrap over the 24 actor-runs, not over decision rows.",
+ "permutations": 200,
+ "rows": 1399
+}
