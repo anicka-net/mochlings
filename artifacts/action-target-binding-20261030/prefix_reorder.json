@@ -1,0 +1,549 @@
+{
+ "checkpoint": {
+  "checkpoint_id": "mvp-0.11",
+  "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+ },
+ "note": "Exploratory (protocol amendment A1). Reordering the prefix moves every later token's absolute position, so probability changes mix the opened channel with position-embedding mismatch. Only the entity-term question is interpretable.",
+ "rows": [
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 11.252866744995117,
+   "seed": 161,
+   "slot_score_max_delta": 12.369636535644531,
+   "tick": 25
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 7.72647762298584,
+   "order": "reordered",
+   "q_proj_max_delta": 12.311699867248535,
+   "seed": 161,
+   "slot_score_max_delta": 23.486366271972656,
+   "tick": 25
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 9.60921573638916,
+   "seed": 161,
+   "slot_score_max_delta": 34.18687057495117,
+   "tick": 26
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 6.559568881988525,
+   "order": "reordered",
+   "q_proj_max_delta": 7.653657913208008,
+   "seed": 161,
+   "slot_score_max_delta": 13.352386474609375,
+   "tick": 26
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 9.643798828125,
+   "seed": 161,
+   "slot_score_max_delta": 19.366233825683594,
+   "tick": 29
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 8.134292602539062,
+   "order": "reordered",
+   "q_proj_max_delta": 10.372814178466797,
+   "seed": 161,
+   "slot_score_max_delta": 31.456451416015625,
+   "tick": 29
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 11.587494850158691,
+   "seed": 161,
+   "slot_score_max_delta": 44.505130767822266,
+   "tick": 40
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 8.347587585449219,
+   "order": "reordered",
+   "q_proj_max_delta": 11.115386009216309,
+   "seed": 161,
+   "slot_score_max_delta": 19.709918975830078,
+   "tick": 40
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 10.48310375213623,
+   "seed": 161,
+   "slot_score_max_delta": 37.95556640625,
+   "tick": 40
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 8.171977043151855,
+   "order": "reordered",
+   "q_proj_max_delta": 11.756077766418457,
+   "seed": 161,
+   "slot_score_max_delta": 22.33913803100586,
+   "tick": 40
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 9.85749340057373,
+   "seed": 161,
+   "slot_score_max_delta": 27.829299926757812,
+   "tick": 40
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 7.267669677734375,
+   "order": "reordered",
+   "q_proj_max_delta": 9.544137001037598,
+   "seed": 161,
+   "slot_score_max_delta": 38.203590393066406,
+   "tick": 40
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 9.32369327545166,
+   "seed": 161,
+   "slot_score_max_delta": 42.56058120727539,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 9.071455001831055,
+   "order": "reordered",
+   "q_proj_max_delta": 10.256096839904785,
+   "seed": 161,
+   "slot_score_max_delta": 26.065624237060547,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 10.205528259277344,
+   "seed": 161,
+   "slot_score_max_delta": 35.59870529174805,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 8.09611988067627,
+   "order": "reordered",
+   "q_proj_max_delta": 10.392623901367188,
+   "seed": 161,
+   "slot_score_max_delta": 31.729915618896484,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 9.953291893005371,
+   "seed": 161,
+   "slot_score_max_delta": 65.75151824951172,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 7.205842971801758,
+   "order": "reordered",
+   "q_proj_max_delta": 9.883780479431152,
+   "seed": 161,
+   "slot_score_max_delta": 34.98479080200195,
+   "tick": 60
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.779030799865723,
+   "seed": 161,
+   "slot_score_max_delta": 34.31092071533203,
+   "tick": 80
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 4.806550979614258,
+   "order": "reordered",
+   "q_proj_max_delta": 7.227116107940674,
+   "seed": 161,
+   "slot_score_max_delta": 24.6159610748291,
+   "tick": 80
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 7.297146797180176,
+   "seed": 161,
+   "slot_score_max_delta": 44.55741882324219,
+   "tick": 80
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 4.7529497146606445,
+   "order": "reordered",
+   "q_proj_max_delta": 7.914959907531738,
+   "seed": 161,
+   "slot_score_max_delta": 32.813804626464844,
+   "tick": 80
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 10.328841209411621,
+   "seed": 161,
+   "slot_score_max_delta": 55.76559829711914,
+   "tick": 80
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 6.932055473327637,
+   "order": "reordered",
+   "q_proj_max_delta": 9.814180374145508,
+   "seed": 161,
+   "slot_score_max_delta": 18.978099822998047,
+   "tick": 80
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 8.960081100463867,
+   "seed": 161,
+   "slot_score_max_delta": 36.56935501098633,
+   "tick": 100
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 7.824156761169434,
+   "order": "reordered",
+   "q_proj_max_delta": 11.253840446472168,
+   "seed": 161,
+   "slot_score_max_delta": 26.397594451904297,
+   "tick": 100
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 10.89529037475586,
+   "seed": 161,
+   "slot_score_max_delta": 59.598548889160156,
+   "tick": 100
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 7.1312665939331055,
+   "order": "reordered",
+   "q_proj_max_delta": 10.72139835357666,
+   "seed": 161,
+   "slot_score_max_delta": 29.75736427307129,
+   "tick": 100
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 8.636157989501953,
+   "seed": 161,
+   "slot_score_max_delta": 29.560325622558594,
+   "tick": 112
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 7.496921539306641,
+   "order": "reordered",
+   "q_proj_max_delta": 9.71817684173584,
+   "seed": 161,
+   "slot_score_max_delta": 34.914306640625,
+   "tick": 112
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 7.47266960144043,
+   "seed": 161,
+   "slot_score_max_delta": 13.00091552734375,
+   "tick": 120
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 6.361841201782227,
+   "order": "reordered",
+   "q_proj_max_delta": 8.926996231079102,
+   "seed": 161,
+   "slot_score_max_delta": 16.886978149414062,
+   "tick": 120
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.9053568840026855,
+   "seed": 161,
+   "slot_score_max_delta": 23.476341247558594,
+   "tick": 120
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 4.967706680297852,
+   "order": "reordered",
+   "q_proj_max_delta": 8.552387237548828,
+   "seed": 161,
+   "slot_score_max_delta": 17.997329711914062,
+   "tick": 120
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.030048370361328,
+   "seed": 161,
+   "slot_score_max_delta": 38.82782745361328,
+   "tick": 120
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 4.720734596252441,
+   "order": "reordered",
+   "q_proj_max_delta": 7.160077095031738,
+   "seed": 161,
+   "slot_score_max_delta": 44.941829681396484,
+   "tick": 120
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.915920257568359,
+   "seed": 161,
+   "slot_score_max_delta": 25.927623748779297,
+   "tick": 140
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 4.815889358520508,
+   "order": "reordered",
+   "q_proj_max_delta": 7.265947341918945,
+   "seed": 161,
+   "slot_score_max_delta": 17.465164184570312,
+   "tick": 140
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 5.633002758026123,
+   "seed": 161,
+   "slot_score_max_delta": 24.855300903320312,
+   "tick": 140
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 3.7045507431030273,
+   "order": "reordered",
+   "q_proj_max_delta": 6.271815776824951,
+   "seed": 161,
+   "slot_score_max_delta": 25.242504119873047,
+   "tick": 140
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 11.504079818725586,
+   "seed": 161,
+   "slot_score_max_delta": 48.9295768737793,
+   "tick": 142
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 6.102407455444336,
+   "order": "reordered",
+   "q_proj_max_delta": 11.332649230957031,
+   "seed": 161,
+   "slot_score_max_delta": 14.27618408203125,
+   "tick": 142
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.060077667236328,
+   "seed": 161,
+   "slot_score_max_delta": 14.048128128051758,
+   "tick": 160
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 3.717845916748047,
+   "order": "reordered",
+   "q_proj_max_delta": 6.516180992126465,
+   "seed": 161,
+   "slot_score_max_delta": 11.346643447875977,
+   "tick": 160
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 9.229330062866211,
+   "seed": 161,
+   "slot_score_max_delta": 42.03133773803711,
+   "tick": 160
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 7.513594627380371,
+   "order": "reordered",
+   "q_proj_max_delta": 10.479942321777344,
+   "seed": 161,
+   "slot_score_max_delta": 25.255062103271484,
+   "tick": 160
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 9.757706642150879,
+   "seed": 161,
+   "slot_score_max_delta": 38.657005310058594,
+   "tick": 160
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 5.387417793273926,
+   "order": "reordered",
+   "q_proj_max_delta": 8.786954879760742,
+   "seed": 161,
+   "slot_score_max_delta": 26.467622756958008,
+   "tick": 160
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 7.830268859863281,
+   "seed": 161,
+   "slot_score_max_delta": 39.82903289794922,
+   "tick": 180
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 4.904476165771484,
+   "order": "reordered",
+   "q_proj_max_delta": 8.051586151123047,
+   "seed": 161,
+   "slot_score_max_delta": 27.425928115844727,
+   "tick": 180
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 3.8777685165405273,
+   "seed": 161,
+   "slot_score_max_delta": 19.40504264831543,
+   "tick": 180
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 5.52034854888916,
+   "order": "reordered",
+   "q_proj_max_delta": 4.454094409942627,
+   "seed": 161,
+   "slot_score_max_delta": 14.045642852783203,
+   "tick": 180
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.79857063293457,
+   "seed": 161,
+   "slot_score_max_delta": 20.596961975097656,
+   "tick": 188
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 7.821258544921875,
+   "order": "reordered",
+   "q_proj_max_delta": 8.861586570739746,
+   "seed": 161,
+   "slot_score_max_delta": 38.01797866821289,
+   "tick": 188
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.814842224121094,
+   "seed": 161,
+   "slot_score_max_delta": 23.459304809570312,
+   "tick": 200
+  },
+  {
+   "actor": "mochi-1",
+   "k_proj_max_delta": 6.381241321563721,
+   "order": "reordered",
+   "q_proj_max_delta": 8.393598556518555,
+   "seed": 161,
+   "slot_score_max_delta": 26.945077896118164,
+   "tick": 200
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 6.953185081481934,
+   "seed": 161,
+   "slot_score_max_delta": 31.713871002197266,
+   "tick": 200
+  },
+  {
+   "actor": "mochi-2",
+   "k_proj_max_delta": 5.258452415466309,
+   "order": "reordered",
+   "q_proj_max_delta": 7.55053186416626,
+   "seed": 161,
+   "slot_score_max_delta": 21.53295135498047,
+   "tick": 200
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 0.0,
+   "order": "original",
+   "q_proj_max_delta": 3.421236515045166,
+   "seed": 161,
+   "slot_score_max_delta": 5.524089813232422,
+   "tick": 214
+  },
+  {
+   "actor": "mochi-3",
+   "k_proj_max_delta": 2.509343147277832,
+   "order": "reordered",
+   "q_proj_max_delta": 4.001345157623291,
+   "seed": 161,
+   "slot_score_max_delta": 9.461250305175781,
+   "tick": 214
+  }
+ ]
+}
