@@ -1,0 +1,102 @@
+{
+ "architectures": {
+  "s0": {
+   "167": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9886109232902527,
+    "cos_dq_with_mean_dq": 0.9284065961837769,
+    "drop_mean_dq_norm": 112.0565414428711,
+    "median_base_prob_matched": 0.006927108392119408,
+    "median_base_score_matched": 58.134033203125,
+    "median_cos_class_others": -0.36287717521190643,
+    "median_cos_matched": -0.37782523036003113,
+    "median_cos_others": -0.3629118800163269,
+    "median_dq_norm": 136.1378631591797,
+    "median_dq_norm_drop_rows": 129.3104248046875,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.8991523385047913
+   },
+   "168": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9919000864028931,
+    "cos_dq_with_mean_dq": 0.960317075252533,
+    "drop_mean_dq_norm": 121.42142486572266,
+    "median_base_prob_matched": 0.04231726750731468,
+    "median_base_score_matched": 73.12222290039062,
+    "median_cos_class_others": -0.34545180201530457,
+    "median_cos_matched": -0.38639745116233826,
+    "median_cos_others": -0.3585003763437271,
+    "median_dq_norm": 140.2470703125,
+    "median_dq_norm_drop_rows": 136.1731719970703,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9323644638061523
+   }
+  },
+  "s1": {
+   "167": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9905855655670166,
+    "cos_dq_with_mean_dq": 0.9396766424179077,
+    "drop_mean_dq_norm": 118.74162292480469,
+    "median_base_prob_matched": 0.006927108392119408,
+    "median_base_score_matched": 58.134033203125,
+    "median_cos_class_others": -0.35039645433425903,
+    "median_cos_matched": -0.36958324909210205,
+    "median_cos_others": -0.349615216255188,
+    "median_dq_norm": 143.9396209716797,
+    "median_dq_norm_drop_rows": 133.37149047851562,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9064469933509827
+   },
+   "168": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9926825165748596,
+    "cos_dq_with_mean_dq": 0.9660565257072449,
+    "drop_mean_dq_norm": 128.89321899414062,
+    "median_base_prob_matched": 0.04231726750731468,
+    "median_base_score_matched": 73.12222290039062,
+    "median_cos_class_others": -0.33071455359458923,
+    "median_cos_matched": -0.36791375279426575,
+    "median_cos_others": -0.34308183193206787,
+    "median_dq_norm": 151.9542236328125,
+    "median_dq_norm_drop_rows": 147.61302185058594,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9358500838279724
+   }
+  },
+  "s2": {
+   "167": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9898031949996948,
+    "cos_dq_with_mean_dq": 0.9389922618865967,
+    "drop_mean_dq_norm": 115.07353973388672,
+    "median_base_prob_matched": 0.006927108392119408,
+    "median_base_score_matched": 58.134033203125,
+    "median_cos_class_others": -0.3799703121185303,
+    "median_cos_matched": -0.390919029712677,
+    "median_cos_others": -0.3731064200401306,
+    "median_dq_norm": 139.50619506835938,
+    "median_dq_norm_drop_rows": 130.6271514892578,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9047788381576538
+   },
+   "168": {
+    "cos_between_own_mean_dq_and_drop_mean_dq": 0.9912549257278442,
+    "cos_dq_with_mean_dq": 0.9586730003356934,
+    "drop_mean_dq_norm": 121.38268280029297,
+    "median_base_prob_matched": 0.04231726750731468,
+    "median_base_score_matched": 73.12222290039062,
+    "median_cos_class_others": -0.3648144602775574,
+    "median_cos_matched": -0.40228864550590515,
+    "median_cos_others": -0.37566351890563965,
+    "median_dq_norm": 140.34764099121094,
+    "median_dq_norm_drop_rows": 136.0281524658203,
+    "n": 181,
+    "share_cos_matched_more_negative_than_class_others": 1.0,
+    "share_of_dq_that_is_row_invariant": 0.9297052621841431
+   }
+  }
+ },
+ "checkpoint": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+ "suffix": "genuine"
+}

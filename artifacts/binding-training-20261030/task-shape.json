@@ -1,0 +1,99 @@
+{
+ "by_split": {
+  "all": {
+   "cue_swap_median_distance_rank": 2,
+   "cue_swap_rows": 1399,
+   "cue_swap_share_target_is_nearest": 0.20729092208720515,
+   "matched_class_counts": {
+    "other": 236,
+    "peer": 1163
+   },
+   "matched_distance_rank_counts": {
+    "1": 1109,
+    "2": 192,
+    "3": 73,
+    "4": 19,
+    "5": 6
+   },
+   "matched_slot_counts": {
+    "0": 1109,
+    "1": 192,
+    "2": 73,
+    "3": 19,
+    "4": 6
+   },
+   "matched_verb_counts": {
+    "eat": 1273,
+    "push": 126
+   },
+   "mean_competing_slots": 6.033595425303789,
+   "median_matched_distance_rank": 1,
+   "rows": 1399,
+   "share_matched_in_top_two": 0.9299499642601858,
+   "share_matched_is_nearest": 0.7927090779127949
+  },
+  "test": {
+   "cue_swap_median_distance_rank": 2.0,
+   "cue_swap_rows": 362,
+   "cue_swap_share_target_is_nearest": 0.4116022099447514,
+   "matched_class_counts": {
+    "other": 80,
+    "peer": 282
+   },
+   "matched_distance_rank_counts": {
+    "1": 213,
+    "2": 109,
+    "3": 23,
+    "4": 12,
+    "5": 5
+   },
+   "matched_slot_counts": {
+    "0": 213,
+    "1": 109,
+    "2": 23,
+    "3": 12,
+    "4": 5
+   },
+   "matched_verb_counts": {
+    "eat": 350,
+    "push": 12
+   },
+   "mean_competing_slots": 5.748618784530387,
+   "median_matched_distance_rank": 1.0,
+   "rows": 362,
+   "share_matched_in_top_two": 0.8895027624309392,
+   "share_matched_is_nearest": 0.5883977900552486
+  },
+  "train": {
+   "cue_swap_median_distance_rank": 2,
+   "cue_swap_rows": 871,
+   "cue_swap_share_target_is_nearest": 0.13203214695752008,
+   "matched_class_counts": {
+    "other": 149,
+    "peer": 722
+   },
+   "matched_distance_rank_counts": {
+    "1": 756,
+    "2": 72,
+    "3": 37,
+    "4": 6
+   },
+   "matched_slot_counts": {
+    "0": 756,
+    "1": 72,
+    "2": 37,
+    "3": 6
+   },
+   "matched_verb_counts": {
+    "eat": 760,
+    "push": 111
+   },
+   "mean_competing_slots": 6.04707233065442,
+   "median_matched_distance_rank": 1,
+   "rows": 871,
+   "share_matched_in_top_two": 0.9506314580941446,
+   "share_matched_is_nearest": 0.8679678530424799
+  }
+ },
+ "checkpoint": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+}
