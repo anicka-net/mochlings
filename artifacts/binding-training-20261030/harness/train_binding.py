@@ -20,7 +20,18 @@ import torch.nn.functional as F
 
 HERE = Path(__file__).resolve().parent
 ARTIFACT_DIR = HERE.parent
-REPO = Path("/tmp/wt-main")
+def repo_root() -> Path:
+    """Locate the repository root portably: the nearest ancestor holding the `mochi` package.
+
+    Works from any checkout or git worktree; no absolute path is baked into the harness.
+    """
+    for candidate in Path(__file__).resolve().parents:
+        if (candidate / "mochi").is_dir():
+            return candidate
+    raise RuntimeError("repository root not found: no `mochi` package above this file")
+
+
+REPO = repo_root()
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(HERE))
 
@@ -43,7 +54,7 @@ def frozen_projections():
     from mochi.brain.causal import MochiCausalBrain
     from mochi.checkpoints import resolve_checkpoint
     brain = MochiCausalBrain("qyxu1994/instanton-childes-heavy", device="cpu", seed=1)
-    brain.load_bridge_checkpoint(resolve_checkpoint(checkpoint_id="mvp-0.11", allow_download=False))
+    brain.load_bridge_checkpoint(resolve_checkpoint(checkpoint_id="mvp-0.11", allow_download=False, repo_root=REPO))
     identity = getattr(brain, "checkpoint_identity", None) or {}
     assert identity.get("sha256") == CHECKPOINT, identity
     return (brain.target_query_proj.weight.detach().clone(),
