@@ -1,0 +1,86 @@
+{
+ "commit": "b212187",
+ "files": {
+  "seed-161-A.json.gz": {
+   "bytes": 69136,
+   "sha256": "316a8b4aab8c535c9be43834a40ccb17bff65fb3bba56f03efb768ddfeda1c97",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-161-A.json.gz"
+  },
+  "seed-161-B.json.gz": {
+   "bytes": 28597,
+   "sha256": "439ed6f8093334c2a766fa6c6d7f077581408fd06f3ad561132581026bd6a1e3",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-161-B.json.gz"
+  },
+  "seed-162-A.json.gz": {
+   "bytes": 73511,
+   "sha256": "3a42a54dffe777f737d76ca20aaef5f4cad0b80d12feefdf2b63eb0b11e9764b",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-162-A.json.gz"
+  },
+  "seed-162-B.json.gz": {
+   "bytes": 54158,
+   "sha256": "37a3292a3d7e77f3d2fd2729d6a6c65d0622d6ddc9da7de00e64646abfaf04c4",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-162-B.json.gz"
+  },
+  "seed-163-A.json.gz": {
+   "bytes": 60037,
+   "sha256": "a7c107ec32ef1e32dbda1e5f80879042254899a28261fbd2a649c1006ee72819",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-163-A.json.gz"
+  },
+  "seed-163-B.json.gz": {
+   "bytes": 67535,
+   "sha256": "f83f100201c5b04876e100748dad53763c48d6ac682ba1404ef02c37a6ff796f",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-163-B.json.gz"
+  },
+  "seed-164-A.json.gz": {
+   "bytes": 82542,
+   "sha256": "8c731e523094e07e306d39843f85c973496e672bcb13a8e8ecf74ab73586b904",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-164-A.json.gz"
+  },
+  "seed-164-B.json.gz": {
+   "bytes": 75539,
+   "sha256": "53c95f254cb3206f85a34a297ee43d72201ab9d4170ad1efe4d2f1532858dfd9",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-164-B.json.gz"
+  },
+  "seed-165-A.json.gz": {
+   "bytes": 76054,
+   "sha256": "a1731bf479e09792923af1493073f352bece20533044a1e40bd59a3ac3c72ccd",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-165-A.json.gz"
+  },
+  "seed-165-B.json.gz": {
+   "bytes": 53797,
+   "sha256": "fc3c8d348ca6013f0538ab95e91c78d4097e12d8eab672c77a954eacdf9f5781",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-165-B.json.gz"
+  },
+  "seed-166-A.json.gz": {
+   "bytes": 69011,
+   "sha256": "86fc0a27800d657723c245267faffa7f8515e9f9223b38e60beea2d62bdfbc6b",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-166-A.json.gz"
+  },
+  "seed-166-B.json.gz": {
+   "bytes": 51176,
+   "sha256": "ff9c7c370473fbd868836f06c2d892d8d98015643fe9b2f86adffcccc565eaea",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-166-B.json.gz"
+  },
+  "seed-167-A.json.gz": {
+   "bytes": 92678,
+   "sha256": "cfea345e18310945b9dc7b07ee310d3631382cbdf1a6bab1175a9104df55655e",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-167-A.json.gz"
+  },
+  "seed-167-B.json.gz": {
+   "bytes": 60602,
+   "sha256": "e4671b9ff0370ac6e54b151b056ee614b1894f8785abd5563769d3aeb15f8340",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-167-B.json.gz"
+  },
+  "seed-168-A.json.gz": {
+   "bytes": 64471,
+   "sha256": "c9d65c0b53b51d1a3f2557b04a02962269d8f2bc5a5ede78923e0e38dd13c1c1",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-168-A.json.gz"
+  },
+  "seed-168-B.json.gz": {
+   "bytes": 77352,
+   "sha256": "c0844eaabd9525214f40bdc10e2973f663b964da7baff825af620db2a7b566f3",
+   "source": "research/negative-outcome-study-20261029:artifacts/negative-outcome-20261029/captures/seed-168-B.json.gz"
+  }
+ },
+ "source_branch": "research/negative-outcome-study-20261029"
+}
