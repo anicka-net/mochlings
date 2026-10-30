@@ -13,6 +13,13 @@ activations.
 
 ## 0. Answer
 
+**Scope of the architectural claim.** This is a statement about **one tested training regime** — a rank-8 update
+to `target_query_proj`, 1,200 steps, 871 genuine rows, one margin-ranking loss — and **not** a proof that the
+pointer architecture is incapable of binding. The query pathway is genuinely open and content-addressable: a
+trained query carrying memory-dependent information *can* in principle express "search for the object the memory
+is about". Full-rank updates, a different loss, longer training and other query parameterisations were not tested
+and are not excluded. What failed is this parameterisation under this regime, for the mechanism given in §5.
+
 **Training only the existing pointer path does not produce binding.** Architecture A — a low-rank update to
 `target_query_proj`, everything else frozen — learned a perturbation that is **90 % identical in every row**
 (`||mean Δq|| / mean ||Δq||` = 0.90–0.94; cos(Δq, mean Δq) = 0.93–0.97) and **99 % identical with and without
@@ -56,6 +63,20 @@ cleanly and the action part not at all.
 | cost | cache build 2m02s; training 9 runs in ~90 s wall; one evaluation pass ~20 s |
 
 B is *smaller* than A (3,203 vs 8,192), so a B win is not a capacity win.
+
+**Two inputs deserve explicit disclosure.**
+
+- **The memory is preselected by an oracle.** The dataset builder picks the nearest retrieved engram whose
+  remembered `target_id` equals an entity id present in the scene, and only that memory is scored. Ids are
+  allocated per bank and never reach the sensory side, so the organism cannot do this. The result below is
+  therefore conditional on a *correct* memory selection made upstream: neither A nor B learned **which** memory
+  matters, they were handed the right one. Memory selection is untested in this experiment (amendment A7).
+- **B receives a status flag the frozen memory path does not carry.** `EngramContent.to_vector()` is eleven
+  perceptual dims + four body dims + a six-dim verb one-hot + three outcome dims (`delta_energy`, `delta_hunger`,
+  `reward`); the recorded `status` string is not among them (established in `docs/FAILED-ACTION-MEMORY-20261029.md`).
+  B was additionally given `status_flag` (−1 rejected / +1 success / 0 neutral). It therefore reads one outcome
+  bit that A does not, and the A-versus-B comparison is not input-identical on that bit. The advantage is real and
+  is carried into §6.
 
 **The label comes from what the creature recorded** — `status` and `reward` stored in its own engram
 (`rejected_*` → suppress, `success` → prefer). No `is_edible`, entity type, validator call or simulator truth
@@ -182,15 +203,29 @@ row-specific part exists and is real; it is simply too small to carry binding.
 8. **Twins.** Duplicating the remembered cue on another entity gives the duplicate almost the same binding as the
    matched one (12.5 vs 14.4). The architecture cannot tell two identical appearances apart; that limit is
    structural and was already documented, not a training failure.
+9. **Oracle memory selection.** The scored memory was chosen by exact `target_id` equality against the present
+   entities — information the organism does not have. Everything measured here is conditioned on a correct
+   selection, so this experiment says nothing about whether the creature can pick the right memory out of the four
+   it retrieves. That is the next question, and it is the one that decides whether binding is usable in a live
+   creature at all.
+10. **B's extra status bit.** B sees `status_flag`, which the 24-dim memory vector does not contain (see §1). Its
+    success is therefore partly attributable to an input the shipped pipeline does not provide. Any deployment
+    must either derive the sign from `reward` alone or plumb the status field through the projector — and that
+    choice is itself an experiment.
 
 ---
 
 ## 7. What this settles and what it does not
 
-**Settles.** With a frozen backbone and frozen keys, the existing pointer cannot be taught target-specific,
-memory-conditioned selection by updating only its query projection: it collapses to a memory-blind global
-direction. A small explicit binding term can, without touching the backbone, the keys, the masks or the world,
-and it reproduces the frozen baseline exactly at step 0.
+**Settles.** Under this regime — frozen backbone, frozen keys, a **rank-8** query update, 1,200 steps on 871
+genuine rows and one margin-ranking loss — the pointer update collapses to a memory-blind global direction and
+does not bind. A small explicit binding term *can* bind the target axis without touching the backbone, the keys,
+the masks or the world, and it reproduces the frozen baseline exactly at step 0.
+
+**Does not settle (and must not be read as settled).** That the pointer architecture is incapable of binding. Only
+one query parameterisation was tested; the pathway itself is open. Also not settled: whether the organism can
+select the right memory (the experiment preselected it by `target_id`), and whether B's success survives removing
+the status bit it was given.
 
 **Does not settle.** Whether the action axis can be learned at all from richer genuine records (this dataset
 cannot tell); whether the binding survives in a live creature (no live run was part of this mission); whether a
@@ -237,3 +272,9 @@ positive-outcome claim stays synthetic.
 | `task-shape.json` | matched distance ranks per split |
 | `tests/terrarium/test_binding_adapter.py` | the four required construction tests (10 tests, synthetic tensors) |
 | `cache/records.pt` | **not committed** (21 MB); regenerate with `build_cache.py` |
+
+**Documentation pass before merge (amendment A7).** The architectural conclusion is scoped to the tested regime;
+oracle memory selection and B's extra status input are disclosed in §1 and §6; the two cache hashes are
+reconciled in the data audit (`b492caf33953…` is authoritative, `18c0501cd7a7…` is the discarded pre-A6 build);
+the hand-estimated parameter count (3,073) is corrected to the counted **3,203**; and the harnesses locate the
+repository root portably instead of hardcoding `/tmp/wt-main`. No measurement or artefact changed.

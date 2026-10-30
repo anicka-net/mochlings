@@ -5,8 +5,15 @@ signal, and what leakage the experiment must guard against. Written **before** a
 `artifacts/binding-training-20261030/cache-manifest.json` (produced by `harness/build_cache.py`).
 
 Base commit `591297a`. Checkpoint `mvp-0.11` (`03b754aa…`), asserted when the cache was built. Cache of frozen
-activations: `records.pt` (20 MB, not committed; regenerate with the script), sha256
-`18c0501cd7a7da8dd4e5ef129ce10b299882e24a4dc53b4923aef82c5b1641b3`.
+activations: `records.pt` (21 MB, not committed; regenerate with the script).
+
+**Cache hash reconciliation.** The hash recorded here initially was
+`18c0501cd7a7da8dd4e5ef129ce10b299882e24a4dc53b4923aef82c5b1641b3` — the cache as first built. Amendment A6
+(`docs/BINDING-TRAINING-PROTOCOL-20261030.md`) then found that the `flip` variant's 24-dim memory vector had been
+built from the base entry instead of the flipped one, so the cache was rebuilt. The authoritative hash, the one in
+`cache-manifest.json` and behind every committed result, is
+**`b492caf3395395167e986140ad078d63b8592e4c591c2ba54c4614650931a452`**. The earlier hash is kept above only so
+that a reader who saw the first run can identify it; results from it are discarded (amendment A6).
 
 ---
 
@@ -41,7 +48,12 @@ whether the memory can be bound to a candidate object at all:
 | **success** | **0** |
 
 A successful `eat` consumes the berry (`habitat.step` deletes the entity), so a success memory's remembered
-target is never in the scene at a later capture tick. Across 821 success memories and 8 seeds, the count of
+target is never in the scene at a later capture tick.
+
+**Selection is by an oracle.** "Present again" is decided by exact `target_id` equality, which is exactly the
+information the organism does not have: engram ids are allocated per bank and never reach the sensory side. The
+dataset therefore hands the model the correct memory. Every result in the training study is conditioned on a
+correct upstream selection, and memory selection itself is untested there (amendment A7). Across 821 success memories and 8 seeds, the count of
 success memories with a present target is **zero**.
 
 Consequently, the *matched* memory of every row — the nearest retrieved memory whose target is present, the rule

@@ -38,7 +38,18 @@ import torch
 HERE = Path(__file__).resolve().parent
 ARTIFACT_DIR = HERE.parent
 CAPTURE_DIR = ARTIFACT_DIR / "captures"
-REPO = Path("/tmp/wt-main")
+def repo_root() -> Path:
+    """Locate the repository root portably: the nearest ancestor holding the `mochi` package.
+
+    Works from any checkout or git worktree; no absolute path is baked into the harness.
+    """
+    for candidate in Path(__file__).resolve().parents:
+        if (candidate / "mochi").is_dir():
+            return candidate
+    raise RuntimeError("repository root not found: no `mochi` package above this file")
+
+
+REPO = repo_root()
 sys.path.insert(0, str(REPO))
 
 from mochi.brain.causal import MochiCausalBrain  # noqa: E402
@@ -170,7 +181,7 @@ def main():
     args = parser.parse_args()
 
     brain = MochiCausalBrain("qyxu1994/instanton-childes-heavy", device="cpu", seed=1)
-    brain.load_bridge_checkpoint(resolve_checkpoint(checkpoint_id="mvp-0.11", allow_download=False))
+    brain.load_bridge_checkpoint(resolve_checkpoint(checkpoint_id="mvp-0.11", allow_download=False, repo_root=REPO))
     identity = getattr(brain, "checkpoint_identity", None) or {}
     assert identity.get("sha256") == CHECKPOINT, identity
 

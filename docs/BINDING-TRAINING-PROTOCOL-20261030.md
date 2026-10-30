@@ -58,7 +58,9 @@ binding_i = W_out · ( h_m ⊙ h_e ⊙ (1 + h_act) )
 final_i = base_i + binding_i
 ```
 
-`r = 64`: 24·64 + 11·64 + 6·64 + 6·64 + 65 ≈ **3,073 trainable params**. `W_out` is **zero-initialised**
+`r = 64`: 24·64+64 (W_m) + 11·64+64 (W_e) + 6·64 (W_a) + 6·64 (W_ra) + 2 (w_R, w_S) + 64+1 (W_out)
+= **3,203 trainable params** (the first draft estimated 3,073 by hand and omitted the two linear biases;
+the counted value in `train-log-*.json` is authoritative — see amendment A7). `W_out` is **zero-initialised**
 (zero-output projection): baseline exactly reproduced at step 0, `∂L/∂W_out ∝ h_m⊙h_e⊙(1+h_act)` non-zero at
 step 0, and the upstream factors receive non-zero gradients from step 1 onward. A disable flag must restore the
 baseline exactly.
@@ -107,7 +109,7 @@ trained in a separate declared run.
 | selection | validation loss only, at the fixed step count; **no** early stopping, **no** hyperparameter search |
 | reporting | test evaluated once, after selection; per-seed and per-actor tables |
 
-Parameter counts are reported for each architecture. B is smaller than A (3,073 vs 8,192), so a B win is not a
+Parameter counts are reported for each architecture. B is smaller than A (3,203 vs 8,192, both counted by `train_binding.py`), so a B win is not a
 capacity win; the limitation is stated rather than matched away with a larger B.
 
 ## 5. Evaluation cases (E1–E10), all on the held-out test seeds
@@ -216,3 +218,38 @@ own-case results, and every genuine-run number except B's flip-case contrast) we
 +53.3…+58.4 with 100 % of rows positive, and B's flip-case delta went from −13.8 (i.e. it suppressed a
 *succeeded* memory) to +38…+46 (it prefers it). The corrected run is what supports "B is sign-conditional";
 the earlier one would have wrongly supported "no architecture learns the sign".
+
+### A7 — documentation and reproducibility pass before merge (written 2026-10-30, after review)
+
+No measurement changed in this amendment; every number in the results document and in the artefacts is the same
+one that produced them. Four documentation defects were found in review and are corrected here and in the
+results/data-audit documents:
+
+1. **The architectural claim was stated too strongly.** "The existing pointer cannot be taught target-specific
+   memory-conditioned selection" is a statement about **the tested rank-8 query update under this training
+   regime** (1,200 steps, 871 genuine rows, one margin-ranking loss), not a proof about the pointer architecture
+   as such. The query pathway is open and content-addressable; a full-rank update, a different loss, longer
+   training or a different parameterisation of the query were **not tested** and are not excluded. The measured
+   mechanism (a 90 % row-invariant, 99 % memory-invariant query delta) is the finding; the impossibility claim is
+   withdrawn.
+2. **The offline experiment preselects the relevant memory by exact `target_id`.** The dataset construction picks
+   the nearest retrieved engram whose remembered `target_id` is present in the scene, and only that memory is
+   scored. That is an **oracle selection the organism cannot perform** (ids are per-bank and unobservable), so
+   neither A nor B learned *which* memory matters — they were handed the right one. Everything measured here is
+   conditioned on a correct memory selection upstream; the selection step is untested.
+3. **Architecture B receives an explicit status flag beyond the 24-dim memory vector.** `EngramContent.to_vector()`
+   carries eleven perceptual dims, four body dims, a six-dim verb one-hot and three outcome dims
+   (`delta_energy`, `delta_hunger`, `reward`) — the recorded `status` string is **not** in it (established in
+   `docs/FAILED-ACTION-MEMORY-20261029.md`). B was additionally given `status_flag` (−1 rejected / +1 success /
+   0 neutral). So B reads an outcome signal the frozen memory path does not project, and the comparison with A is
+   not input-identical on that one bit. This is documented in the results document §1 and §6; it is a real
+   advantage and must be carried into any follow-up module, either by using `reward`'s sign instead or by stating
+   that the module needs the status field plumbed through the projector.
+4. **Cache hash reconciliation.** Two cache hashes appear in the artefacts: `18c0501cd7a7…` (the cache as first
+   built, used for the first, discarded synthetic run) and `b492caf33953…` (rebuilt after amendment A6 fixed the
+   `flip` memory vector). `cache-manifest.json` and every committed result refer to **`b492caf33953…`**; the
+   earlier hash is kept only for traceability in the data-audit document. The parameter count is reconciled above
+   (3,073 hand estimate → **3,203 counted**).
+5. **Harness paths.** `build_cache.py`, `train_binding.py`, `evaluate_binding.py` and `mechanism_query.py` no
+   longer hardcode `/tmp/wt-main`; each locates the repository root by walking up to the nearest directory that
+   contains the `mochi` package, so the artefacts reproduce from any checkout or worktree.
