@@ -1,0 +1,72 @@
+{
+ "audit": {
+  "memories": 5114,
+  "memories_rejected": 4293,
+  "memories_reward_nonzero": 821,
+  "memories_success": 821,
+  "rows": 1399,
+  "rows_conflict": 142,
+  "rows_negative_cue_match": 1399,
+  "rows_positive_cue_match": 505
+ },
+ "base_model": "qyxu1994/instanton-childes-heavy",
+ "cache_sha256_records": "354fe3e5e6f8c7f8f00fb2e1636f781eadca764c9110c0919fb64e33c4912e7e",
+ "captures": "artifacts/binding-module-20261030/captures",
+ "checkpoint": {
+  "id": "mvp-0.11",
+  "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+ },
+ "evaluator_only": [
+  "eval_only.slot_ids",
+  "eval_only.slot_classes",
+  "eval_only.slot_cues",
+  "memories[].target_id",
+  "memories[].status"
+ ],
+ "module_may_access": [
+  "entity_states",
+  "query_state",
+  "ent_features",
+  "entity_mask",
+  "memories[].vector",
+  "memories[].verb",
+  "memories[].reward"
+ ],
+ "per_seed_rows": {
+  "161": 176,
+  "162": 164,
+  "163": 181,
+  "164": 175,
+  "165": 175,
+  "166": 166,
+  "167": 181,
+  "168": 181
+ },
+ "rows": 1399,
+ "seeds": [
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168
+ ],
+ "splits": {
+  "test": [
+   167,
+   168
+  ],
+  "train": [
+   161,
+   162,
+   163,
+   164,
+   165
+  ],
+  "val": [
+   166
+  ]
+ }
+}
