@@ -6,6 +6,25 @@ dated and appended before the run they affect). **Base:** commit `a6e971a`, froz
 
 ---
 
+> **CORRECTION NOTICE (2026-10-31).** This document is the **original run** and is preserved unchanged: its
+> numbers are what the code produced at the time. Two experiment-validity defects were subsequently found in
+> the second review on PR #37 and corrected in `docs/BINDING-MODULE-CORRECTION-20261031.md`, with new `v2`
+> artefacts alongside these originals:
+>
+> 1. **Control C was not memory-blind** — it read remembered verbs, rewards and statuses, and depended on the
+>    retrieval count. It was corrected and retrained. B still does not separate from the corrected control at
+>    the decision level, so §2's conclusion survives, now actually measured.
+> 2. **E11 was confounded** (arbitrary `targets[0]`, multiple supporting memories, partial 0.5 matches,
+>    aggregate instead of marginal binding, saturated source). The corrected measurement gives **36–86 %
+>    cue-following with preserved sign** at the per-memory level for status evidence (not 0–2.6 %), and
+>    50–75 % **sign reversal** for reward-only evidence.
+>
+> **Withdrawn:** "the module does not bind an experience to an object; the remembered cue is only an
+> eligibility gate". Binding exists; **valence** is what fails. Also withdrawn: the 0–2.6 % figure, and C's
+> parameter parity with B. **Unaffected:** boundedness, exact-zero states, id/order invariance, action
+> congruence, rejection suppression, and the whole dataset audit. See the correction record for the full
+> before/after table and its provenance.
+
 ## 0. Answer: the module fails its declared tests. Negative result.
 
 Three things are true at once, and only the third decides the verdict.

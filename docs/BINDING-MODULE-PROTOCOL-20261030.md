@@ -70,7 +70,14 @@ final_i      = base_i + binding_i
 
 Properties this construction is meant to guarantee, each to be **measured**, not assumed:
 
-1. **Bounded.** `|binding_i| ≤ cap = 2.0` logits for every slot, every row, every memory set. On a six-slot
+1. **Bounded.** `|binding_i| ≤ cap = 2.0` logits for every slot, every row, every memory set.
+   **ANNOTATION (2026-10-31, correction C1):** the original text continued "on a six-slot softmax that bounds
+   the best achievable probability at `e²/(e²+5) ≈ 0.596`". That is **mathematically false** whenever the
+   frozen base logits are non-uniform: adding 2 logits to an already-large base score still yields a
+   probability near 1. Measured maximum top-slot probability was **0.990–0.998** with `|binding|` at exactly
+   2.000 everywhere. The cap bounds the *adapter's contribution*, not the creature's total confidence. The
+   original sentence is left visible below and the preregistered threshold of 0.60 and its measured failure
+   are preserved. See `docs/BINDING-MODULE-CORRECTION-20261031.md` §7. Original (incorrect) text: "On a six-slot
    softmax that bounds the best achievable probability at `e²/(e²+5) ≈ 0.596` — **no single memory can drive the
    target decision to certainty.** The realised maxima are reported; if any row exceeds the bound the run is void.
 2. **Aggregated, bounded per memory.** `w_{m,i} ≤ 1/(1+Σ)` so adding memories cannot increase total influence
@@ -170,6 +177,13 @@ The module **passes** only if:
    test seeds;
 2. **boundedness holds**: `max |binding| ≤ 2.0` and `max target probability ≤ 0.60` across all rows, with no
    single memory contributing more than 60 % of a slot's total `|binding|`;
+   **ANNOTATION (2026-10-31, correction C2):** the probability half of this criterion is unreachable by
+   construction when the base logits are non-uniform (§7 item 1 of the correction record), and the 60 %
+   concentration half is **infeasible** for any slot with exactly one matching valid memory, where that memory
+   is necessarily 100 %. Frequency measured: of 1,829 live slots with ≥ 1 matching memory, **705 (38.5 %) have
+   exactly one**. The criterion is therefore scored as written (and failed) *and* reported separately on the
+   1,124 slots with ≥ 2 matching memories. It is not relaxed or rewritten; see
+   `docs/BINDING-MODULE-CORRECTION-20261031.md` §7 item 2.
 3. **conflict abstention**: in at least half of the 43 test conflict rows the module abstains rather than
    committing to one side;
 4. **memory is necessary**: removing all memories returns exactly zero contribution (bit-identical to the frozen
@@ -270,3 +284,28 @@ failures. **Criterion 6 is now scored on E11 as well as on C's decision metrics*
 called memory-dependent if the effect follows the transplanted appearance in the majority of rows *and* C is
 bit-identical. If E11 fails, the correct verdict is that this dataset cannot separate binding from a prior, and
 that is what will be reported.
+
+---
+
+## Amendment A4 (2026-10-31) — correction notice, appended after the original run
+
+The second review on PR #37 found two experiment-validity defects, both confirmed by direct measurement:
+
+1. **Control C was not memory-blind.** `h_act` was computed from remembered verbs, rewards and status before the
+   `use_memory` branch, and C's weight was `1/n_mem` without applying `mem_valid`. C therefore read episodic
+   metadata and depended on the retrieval count. Corrected: C now reads only the current entity appearance and
+   the current candidate action, in one unconditional slot, and does not construct `W_m`/`W_ra`/`w_R`/`w_S` at
+   all. C was retrained on the preregistered budget; B and A were reused byte-for-byte.
+2. **E11 was confounded** by `targets[0]` selection, multiple supporting memories, partial 0.5 matches, and
+   measurement of aggregate rather than marginal binding. Corrected in `harness/e11_transplant.py` with a
+   declared strict tier (which admitted **zero** rows), a declared relaxed tier, a per-memory pre-aggregation
+   measurement and a four-condition ablation.
+
+The original artefacts are preserved unchanged under their original names; corrected artefacts carry `v2`
+names. Full record: `docs/BINDING-MODULE-CORRECTION-20261031.md`. Two further amendments were declared before
+their outcomes were read: **E1** (saturation moved from eligibility to a reported flag, because the aggregate
+is at the cap in essentially every labelled row) and **E2** (relaxed tier admitted because the strict tier
+admitted no rows). Both are recorded in the correction document and in the harness headers.
+
+Nothing about the preregistered thresholds was changed. Two of them are now annotated as unreachable or
+infeasible, and both remain scored as failures.

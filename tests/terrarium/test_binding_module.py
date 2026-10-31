@@ -284,6 +284,125 @@ def test_output_is_invariant_to_evaluator_only_data():
     assert torch.equal(first, second)
 
 
+# ---------------------------------------------------------------- corrected control C (PR #37 review)
+
+@pytest.mark.parametrize("evidence", ["reward", "status"])
+def test_trained_control_has_no_memory_side_parameters(evidence):
+    module = models.BoundedBindingModule(rank=64, use_memory=False, evidence=evidence, init_seed=0)
+    for name in ("W_m", "W_ra", "w_R", "w_S"):
+        assert not hasattr(module, name), f"control C must not carry {name}"
+
+
+def _train_control(steps: int = 60, seed: int = 0, penalty: float = 0.05,
+                   evidence: str = "status"):
+    """Train C the way the harness does, so the tests probe trained weights, not init.
+
+    w_R / w_S used to start at zero and only become non-zero through training; the review's point was
+    that a fresh-model test cannot see memory leakage that arrives with training. C has no such
+    parameters any more, but its W_e / W_a / W_out do move, so we still test trained weights.
+    """
+    batch = make_batch(rows=6, n_mem=4, seed=11)
+    module = models.BoundedBindingModule(rank=64, use_memory=False, evidence=evidence, init_seed=seed)
+    optimiser = torch.optim.Adam(module.parameters(), lr=3e-2)
+    target = torch.tensor([0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0]).expand(6, 8)
+    for _ in range(steps):
+        binding = call(module, batch)
+        loss = (binding - target).pow(2).mean() + penalty * (binding ** 2).mean()
+        optimiser.zero_grad()
+        loss.backward()
+        optimiser.step()
+    module.eval()
+    return module, batch
+
+
+def test_trained_control_output_is_bit_identical_under_every_memory_perturbation():
+    module, batch = _train_control()
+    reference = call(module, batch)
+    assert float(reference.abs().max()) > 0.0, "a trained control must actually produce a contribution"
+
+    variants = {}
+    memories = batch["memories"].clone()
+    memories[:] = torch.rand_like(memories) * 7.0
+    variants["all memory vectors"] = {"memories": memories}
+
+    variants["remembered verbs"] = {
+        "mem_verbs": torch.flip(batch["mem_verbs"], dims=[1])}
+    variants["remembered rewards"] = {
+        "mem_rewards": torch.rand_like(batch["mem_rewards"]) * 50.0 - 25.0}
+    variants["remembered status"] = {
+        "mem_status": torch.flip(batch["mem_status"], dims=[1]) * 3.0}
+    variants["retrieval order"] = {
+        key: torch.flip(batch[key], dims=[1])
+        for key in ("memories", "mem_verbs", "mem_rewards", "mem_status", "mem_valid")}
+    variants["validity masks"] = {
+        "mem_valid": torch.zeros_like(batch["mem_valid"])}
+    variants["jointly"] = {
+        **variants["all memory vectors"], **variants["remembered verbs"],
+        **variants["remembered rewards"], **variants["remembered status"],
+        "mem_valid": torch.flip(batch["mem_valid"], dims=[1])}
+
+    for name, override in variants.items():
+        perturbed = call(module, {**batch, **override})
+        assert torch.equal(reference, perturbed), (
+            f"control C changed its output when {name} changed; it is not memory-blind")
+
+
+def test_trained_control_is_invariant_to_the_number_of_retrieved_memories():
+    module, batch = _train_control()
+    reference = call(module, batch)
+    for n_mem in (1, 2, 3):
+        trimmed = {key: value[:, :n_mem] if value.dim() >= 2 and value.shape[1] == batch["memories"].shape[1]
+                   else value for key, value in batch.items()}
+        assert torch.equal(reference, call(module, trimmed)), \
+            f"control C changed its output when only {n_mem} memories were retrieved"
+
+
+def test_trained_control_survives_an_empty_memory_bank():
+    """C is an always-on visual prior: an empty bank must not disable it."""
+    module, batch = _train_control()
+    reference = call(module, batch)
+    empty = {key: (value[:, :0] if value.dim() >= 2
+                   and value.shape[1] == batch["memories"].shape[1] else value)
+             for key, value in batch.items()}
+    assert torch.equal(reference, call(module, empty)), \
+        "control C must not change behaviour when the memory bank is empty"
+
+
+def test_trained_control_still_depends_on_the_candidate_action():
+    module, batch = _train_control()
+    eat = call(module, {**batch, "candidate_verb": models.one_hot_verbs(["eat"] * 6)})
+    push = call(module, {**batch, "candidate_verb": models.one_hot_verbs(["push"] * 6)})
+    assert not torch.equal(eat, push), "control C must keep the candidate action as an input"
+
+
+def test_trained_control_still_depends_on_entity_appearance():
+    module, batch = _train_control()
+    reference = call(module, batch)
+    moved = batch["ent_features"].clone()
+    moved[:, :, :8] = torch.roll(moved[:, :, :8], shifts=1, dims=1)
+    changed = call(module, {**batch, "ent_features": moved})
+    assert not torch.equal(reference, changed), "control C must read current entity observations"
+
+
+def test_trained_module_B_contributes_exactly_zero_without_a_valid_memory():
+    batch = make_batch(rows=4, n_mem=4, seed=5)
+    module = models.BoundedBindingModule(rank=64, use_memory=True, evidence="status", init_seed=0)
+    optimiser = torch.optim.Adam(module.parameters(), lr=3e-2)
+    for _ in range(40):
+        binding = call(module, batch)
+        loss = (binding - 1.0).pow(2).mean()
+        optimiser.zero_grad()
+        loss.backward()
+        optimiser.step()
+    batch["mem_valid"] = torch.zeros_like(batch["mem_valid"])
+    no_memory = call(module, batch)
+    assert torch.equal(no_memory, torch.zeros_like(no_memory))
+    empty = {key: (value[:, :0] if value.dim() >= 2
+                   and value.shape[1] == batch["memories"].shape[1] else value)
+             for key, value in batch.items()}
+    assert torch.equal(call(module, empty), torch.zeros(4, 8))
+
+
 # ---------------------------------------------------------------- known defect, pinned
 
 

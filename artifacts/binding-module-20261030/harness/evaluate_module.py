@@ -246,15 +246,23 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--init-seeds", type=int, nargs="+", default=[0, 1, 2])
     parser.add_argument("--suffix", default="regularised")
+    parser.add_argument("--checkpoints", default=None,
+                        help="checkpoint file name; defaults to modules-<suffix>.pt. "
+                             "Use modules-v2-<suffix>.pt for the corrected control C.")
+    parser.add_argument("--report-suffix", default=None,
+                        help="output name; defaults to <suffix> so the original run is preserved")
     args = parser.parse_args()
 
     records = torch.load(ARTIFACT_DIR / "cache" / "records.pt", weights_only=False)
-    checkpoints = torch.load(ARTIFACT_DIR / "checkpoints" / f"modules-{args.suffix}.pt",
-                             weights_only=False)
+    checkpoint_file = args.checkpoints or f"modules-{args.suffix}.pt"
+    checkpoints = torch.load(ARTIFACT_DIR / "checkpoints" / checkpoint_file, weights_only=False)
+    report_name = args.report_suffix or args.suffix
     projections = frozen_projections()
     test_records = [record for record in records if record["seed"] in TEST_SEEDS]
 
-    report = {"checkpoint": CHECKPOINT, "test_seeds": TEST_SEEDS, "architectures": {}}
+    report = {"checkpoint": CHECKPOINT, "test_seeds": TEST_SEEDS,
+              "checkpoint_file": checkpoint_file, "report_name": report_name,
+              "architectures": {}}
     for evidence in ("reward", "status"):
         for init_seed in args.init_seeds:
             modules = load_modules(checkpoints, evidence, init_seed, projections)
@@ -404,7 +412,7 @@ def main():
                         }
                 report["architectures"][key][str(seed)] = entry
 
-    out = ARTIFACT_DIR / f"evaluation-{args.suffix}.json"
+    out = ARTIFACT_DIR / f"evaluation-{report_name}.json"
     out.write_text(json.dumps(report, indent=1, sort_keys=True, default=str) + "\n")
 
     for evidence in ("reward", "status"):

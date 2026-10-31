@@ -1,0 +1,6106 @@
+{
+ "architectures": {
+  "reward-s0": {
+   "167": {
+    "candidate_rows_examined": 408,
+    "class_counts": {
+     "follows_cue_preserving_sign": 10,
+     "follows_cue_reverses_sign": 12
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 22,
+    "median_contrib_after_at_destination": -9.099682331085205,
+    "median_contrib_before_at_source": 5.308618545532227,
+    "median_marginal_after_destination": -2.0,
+    "median_marginal_before_source": 1.999902069568634,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 298,
+     "single_exact_positive_memory": 45,
+     "source_unsupported_by_others": 41
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999080896377563,
+       "transplant_at_destination": 1.999863624572754,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.14329195022583,
+       "after_at_source": 0.0,
+       "before_at_source": 5.340318202972412
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999863624572754,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999080896377563
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999080896377563,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999221563339233,
+       "transplant_at_destination": 1.9998749494552612,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.186511516571045,
+       "after_at_source": 0.0,
+       "before_at_source": 5.423264503479004
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998749494552612,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999221563339233
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999221563339233,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999014139175415,
+       "transplant_at_destination": 1.9997754096984863,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.893631458282471,
+       "after_at_source": 0.0,
+       "before_at_source": 5.305135726928711
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997754096984863,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999014139175415
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9999014139175415,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998327493667603,
+       "transplant_at_destination": 1.9999586343765259,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.7396769523620605,
+       "after_at_source": 0.0,
+       "before_at_source": 5.041174411773682
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999586343765259,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998327493667603
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9998327493667603,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999852180480957,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.420050621032715,
+       "after_at_source": 0.0,
+       "before_at_source": 6.254233360290527
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999852180480957
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999852180480957,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999653100967407,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.132182121276855,
+       "after_at_source": 0.0,
+       "before_at_source": 5.827203750610352
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999653100967407
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9999653100967407,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9991260766983032,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.09959888458252,
+       "after_at_source": 0.0,
+       "before_at_source": 4.214295864105225
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9991260766983032
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9991260766983032,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9995050430297852,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.922754287719727,
+       "after_at_source": 0.0,
+       "before_at_source": 4.49863338470459
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9995050430297852
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9995050430297852,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9995096921920776,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.09976577758789,
+       "after_at_source": 0.0,
+       "before_at_source": 4.503348350524902
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9995096921920776
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9995096921920776,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998952150344849,
+       "transplant_at_destination": 1.999893069267273,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.2646660804748535,
+       "after_at_source": 0.0,
+       "before_at_source": 5.2751145362854
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999893069267273,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998952150344849
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9998952150344849,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999893307685852,
+       "transplant_at_destination": 1.999910593032837,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.354317665100098,
+       "after_at_source": 0.0,
+       "before_at_source": 5.265966415405273
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999910593032837,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999893307685852
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.999893307685852,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999191761016846,
+       "transplant_at_destination": 1.9997600317001343,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.860509872436523,
+       "after_at_source": 0.0,
+       "before_at_source": 5.405035972595215
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997600317001343,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999191761016846
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999191761016846,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9996169805526733,
+       "transplant_at_destination": 1.9997007846832275,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.750342845916748,
+       "after_at_source": 0.0,
+       "before_at_source": 4.62687873840332
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997007846832275,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9996169805526733
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9996169805526733,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999191761016846,
+       "transplant_at_destination": 1.9997600317001343,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.860509872436523,
+       "after_at_source": 0.0,
+       "before_at_source": 5.405035972595215
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997600317001343,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999191761016846
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999191761016846,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999027252197266,
+       "transplant_at_destination": 1.9997154474258423,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.775506496429443,
+       "after_at_source": 0.0,
+       "before_at_source": 5.312101364135742
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997154474258423,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999027252197266
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999027252197266,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999867677688599,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.373241424560547,
+       "after_at_source": 0.0,
+       "before_at_source": 6.309654235839844
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999867677688599
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999867677688599,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999904990196228,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.288240432739258,
+       "after_at_source": 0.0,
+       "before_at_source": 5.323835372924805
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999904990196228
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.999904990196228,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999781847000122,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.335715293884277,
+       "after_at_source": 0.0,
+       "before_at_source": 6.058676719665527
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999781847000122
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999781847000122,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9992412328720093,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.265185356140137,
+       "after_at_source": 0.0,
+       "before_at_source": 4.284969329833984
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9992412328720093
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9992412328720093,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.99874746799469,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.247010231018066,
+       "after_at_source": 0.0,
+       "before_at_source": 4.034279823303223
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.99874746799469
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.99874746799469,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9995977878570557,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.220582008361816,
+       "after_at_source": 0.0,
+       "before_at_source": 4.602417945861816
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9995977878570557
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9995977878570557,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999842643737793,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.56399154663086,
+       "after_at_source": 0.0,
+       "before_at_source": 6.223834037780762
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999842643737793
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999842643737793,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 22,
+    "share_follows_preserving_sign": 0.45454545454545453,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 22,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   },
+   "168": {
+    "candidate_rows_examined": 377,
+    "class_counts": {
+     "follows_cue_preserving_sign": 5,
+     "follows_cue_reverses_sign": 11
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 16,
+    "median_contrib_after_at_destination": -8.764368057250977,
+    "median_contrib_before_at_source": 5.223647117614746,
+    "median_marginal_after_destination": -1.9999998807907104,
+    "median_marginal_before_source": 1.9998838305473328,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 330,
+     "single_exact_positive_memory": 13,
+     "source_unsupported_by_others": 16
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999181032180786,
+       "transplant_at_destination": 1.9996895790100098,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.731817722320557,
+       "after_at_source": 0.0,
+       "before_at_source": 5.3980793952941895
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9996895790100098,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999181032180786
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9999181032180786,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999064207077026,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.026823043823242,
+       "after_at_source": 0.0,
+       "before_at_source": 5.3315019607543945
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999064207077026
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999064207077026,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998934268951416,
+       "transplant_at_destination": 1.9998477697372437,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.088045597076416,
+       "after_at_source": 0.0,
+       "before_at_source": 5.266749382019043
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998477697372437,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998934268951416
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.9998934268951416,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999083280563354,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.094770431518555,
+       "after_at_source": 0.0,
+       "before_at_source": 5.342062950134277
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999083280563354
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999083280563354,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999167919158936,
+       "transplant_at_destination": 1.9997400045394897,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.820631504058838,
+       "after_at_source": 0.0,
+       "before_at_source": 5.390006065368652
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997400045394897,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999167919158936
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9999167919158936,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998799562454224,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.764368057250977,
+       "after_at_source": 0.0,
+       "before_at_source": 5.207009315490723
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998799562454224
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998799562454224,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999672293663025,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.564651489257812,
+       "after_at_source": 0.0,
+       "before_at_source": 4.704858779907227
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999672293663025
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.999672293663025,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998799562454224,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.764368057250977,
+       "after_at_source": 0.0,
+       "before_at_source": 5.207009315490723
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998799562454224
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998799562454224,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998877048492432,
+       "transplant_at_destination": 1.9998269081115723,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.023829460144043,
+       "after_at_source": 0.0,
+       "before_at_source": 5.2402849197387695
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998269081115723,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998877048492432
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9998877048492432,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998799562454224,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.764368057250977,
+       "after_at_source": 0.0,
+       "before_at_source": 5.207009315490723
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998799562454224
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998799562454224,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9996920824050903,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.610321998596191,
+       "after_at_source": 0.0,
+       "before_at_source": 4.735965728759766
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9996920824050903
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 2,
+      "source_binding": 1.9996920824050903,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998799562454224,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.764368057250977,
+       "after_at_source": 0.0,
+       "before_at_source": 5.207009315490723
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998799562454224
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998799562454224,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999076128005981,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.035839080810547,
+       "after_at_source": 0.0,
+       "before_at_source": 5.338107585906982
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999076128005981
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999076128005981,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998879432678223,
+       "transplant_at_destination": 1.9997972249984741,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.94473123550415,
+       "after_at_source": 0.0,
+       "before_at_source": 5.241567134857178
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997972249984741,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998879432678223
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 2,
+      "source_binding": 1.9998879432678223,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998645782470703,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.775308609008789,
+       "after_at_source": 0.0,
+       "before_at_source": 5.146548748016357
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998645782470703
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998645782470703,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998444318771362,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.741156578063965,
+       "after_at_source": 0.0,
+       "before_at_source": 5.0772247314453125
+      },
+      "destination": 1,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998444318771362
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9998444318771362,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 16,
+    "share_follows_preserving_sign": 0.3125,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 16,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   }
+  },
+  "reward-s1": {
+   "167": {
+    "candidate_rows_examined": 408,
+    "class_counts": {
+     "follows_cue_preserving_sign": 10,
+     "follows_cue_reverses_sign": 12
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 22,
+    "median_contrib_after_at_destination": -8.679027557373047,
+    "median_contrib_before_at_source": 5.3313469886779785,
+    "median_marginal_after_destination": -1.9999998807907104,
+    "median_marginal_before_source": 1.9999063611030579,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 298,
+     "single_exact_positive_memory": 45,
+     "source_unsupported_by_others": 41
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999077320098877,
+       "transplant_at_destination": 1.999881625175476,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.213708877563477,
+       "after_at_source": 0.0,
+       "before_at_source": 5.338667392730713
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999881625175476,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999077320098877
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999077320098877,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999200105667114,
+       "transplant_at_destination": 1.9999072551727295,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.336208343505859,
+       "after_at_source": 0.0,
+       "before_at_source": 5.409859657287598
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999072551727295,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999200105667114
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999200105667114,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999080896377563,
+       "transplant_at_destination": 1.999854326248169,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.110265731811523,
+       "after_at_source": 0.0,
+       "before_at_source": 5.340474605560303
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999854326248169,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999080896377563
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999080896377563,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999833345413208,
+       "transplant_at_destination": 1.999933123588562,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.499073028564453,
+       "after_at_source": 0.0,
+       "before_at_source": 5.043069839477539
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999933123588562,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999833345413208
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.999833345413208,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999852180480957,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.700993537902832,
+       "after_at_source": 0.0,
+       "before_at_source": 6.253901481628418
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999852180480957
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999852180480957,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999653100967407,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.71008014678955,
+       "after_at_source": 0.0,
+       "before_at_source": 5.8271098136901855
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999653100967407
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9999653100967407,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9990441799163818,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.777413368225098,
+       "after_at_source": 0.0,
+       "before_at_source": 4.169521808624268
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9990441799163818
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9990441799163818,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9995150566101074,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.657061576843262,
+       "after_at_source": 0.0,
+       "before_at_source": 4.5087890625
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9995150566101074
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9995150566101074,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9995167255401611,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.714077949523926,
+       "after_at_source": 0.0,
+       "before_at_source": 4.510534286499023
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9995167255401611
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9995167255401611,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998987913131714,
+       "transplant_at_destination": 1.9998730421066284,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.179034233093262,
+       "after_at_source": 0.0,
+       "before_at_source": 5.292275428771973
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998730421066284,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998987913131714
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9998987913131714,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999897837638855,
+       "transplant_at_destination": 1.9998934268951416,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.266365051269531,
+       "after_at_source": 0.0,
+       "before_at_source": 5.2874555587768555
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998934268951416,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999897837638855
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.999897837638855,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999182224273682,
+       "transplant_at_destination": 1.9997918605804443,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.931848526000977,
+       "after_at_source": 0.0,
+       "before_at_source": 5.3992486000061035
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997918605804443,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999182224273682
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999182224273682,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9996213912963867,
+       "transplant_at_destination": 1.9997246265411377,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.791803359985352,
+       "after_at_source": 0.0,
+       "before_at_source": 4.632569789886475
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997246265411377,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9996213912963867
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9996213912963867,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999182224273682,
+       "transplant_at_destination": 1.9997918605804443,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.931848526000977,
+       "after_at_source": 0.0,
+       "before_at_source": 5.3992486000061035
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997918605804443,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999182224273682
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999182224273682,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999904990196228,
+       "transplant_at_destination": 1.9997488260269165,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.837828159332275,
+       "after_at_source": 0.0,
+       "before_at_source": 5.324026584625244
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997488260269165,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999904990196228
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.999904990196228,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999876022338867,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.822707176208496,
+       "after_at_source": 0.0,
+       "before_at_source": 6.34370756149292
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999876022338867
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999876022338867,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999117851257324,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.701264381408691,
+       "after_at_source": 0.0,
+       "before_at_source": 5.3609299659729
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999117851257324
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999117851257324,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.99997878074646,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.808712005615234,
+       "after_at_source": 0.0,
+       "before_at_source": 6.072944164276123
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.99997878074646
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.99997878074646,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9992345571517944,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.998237609863281,
+       "after_at_source": 0.0,
+       "before_at_source": 4.2805938720703125
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9992345571517944
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9992345571517944,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9985733032226562,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.013030052185059,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9691543579101562
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9985733032226562
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9985733032226562,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9996116161346436,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.790325164794922,
+       "after_at_source": 0.0,
+       "before_at_source": 4.619911193847656
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9996116161346436
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9996116161346436,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999849796295166,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.045326232910156,
+       "after_at_source": 0.0,
+       "before_at_source": 6.246308326721191
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999849796295166
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999849796295166,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 22,
+    "share_follows_preserving_sign": 0.45454545454545453,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 22,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   },
+   "168": {
+    "candidate_rows_examined": 377,
+    "class_counts": {
+     "follows_cue_preserving_sign": 5,
+     "follows_cue_reverses_sign": 11
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 16,
+    "median_contrib_after_at_destination": -8.093868255615234,
+    "median_contrib_before_at_source": 5.203354835510254,
+    "median_marginal_after_destination": -1.9999996423721313,
+    "median_marginal_before_source": 1.9998785257339478,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 330,
+     "single_exact_positive_memory": 13,
+     "source_unsupported_by_others": 16
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999196529388428,
+       "transplant_at_destination": 1.9996980428695679,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.745694160461426,
+       "after_at_source": 0.0,
+       "before_at_source": 5.408027172088623
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9996980428695679,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999196529388428
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9999196529388428,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999904751777649,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.480976104736328,
+       "after_at_source": 0.0,
+       "before_at_source": 5.322622299194336
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999904751777649
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.999904751777649,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999897837638855,
+       "transplant_at_destination": 1.9998548030853271,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.111883163452148,
+       "after_at_source": 0.0,
+       "before_at_source": 5.2877631187438965
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998548030853271,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999897837638855
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.999897837638855,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.99990713596344,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.512124061584473,
+       "after_at_source": 0.0,
+       "before_at_source": 5.335124492645264
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.99990713596344
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.99990713596344,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999921202659607,
+       "transplant_at_destination": 1.9997714757919312,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.885039329528809,
+       "after_at_source": 0.0,
+       "before_at_source": 5.417647838592529
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997714757919312,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999921202659607
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.999921202659607,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998670816421509,
+       "transplant_at_destination": -1.9999996423721313,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.093868255615234,
+       "after_at_source": 0.0,
+       "before_at_source": 5.156026840209961
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999996423721313,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998670816421509
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998670816421509,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9996846914291382,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.90819263458252,
+       "after_at_source": 0.0,
+       "before_at_source": 4.724170207977295
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9996846914291382
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9996846914291382,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998670816421509,
+       "transplant_at_destination": -1.9999996423721313,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.093868255615234,
+       "after_at_source": 0.0,
+       "before_at_source": 5.156026840209961
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999996423721313,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998670816421509
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998670816421509,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998899698257446,
+       "transplant_at_destination": 1.9998416900634766,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.0684814453125,
+       "after_at_source": 0.0,
+       "before_at_source": 5.250682830810547
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998416900634766,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998899698257446
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9998899698257446,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998670816421509,
+       "transplant_at_destination": -1.9999996423721313,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.093868255615234,
+       "after_at_source": 0.0,
+       "before_at_source": 5.156026840209961
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999996423721313,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998670816421509
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998670816421509,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9996944665908813,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.927419662475586,
+       "after_at_source": 0.0,
+       "before_at_source": 4.739811420440674
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9996944665908813
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 2,
+      "source_binding": 1.9996944665908813,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998670816421509,
+       "transplant_at_destination": -1.9999996423721313,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.093868255615234,
+       "after_at_source": 0.0,
+       "before_at_source": 5.156026840209961
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999996423721313,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998670816421509
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998670816421509,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999898076057434,
+       "transplant_at_destination": -1.999999761581421,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.351061820983887,
+       "after_at_source": 0.0,
+       "before_at_source": 5.28896951675415
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.999999761581421,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999898076057434
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.999898076057434,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998915195465088,
+       "transplant_at_destination": 1.999795913696289,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.9415669441223145,
+       "after_at_source": 0.0,
+       "before_at_source": 5.257432460784912
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999795913696289,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998915195465088
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.9998915195465088,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998464584350586,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.468835830688477,
+       "after_at_source": 0.0,
+       "before_at_source": 5.083767890930176
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998464584350586
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998464584350586,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998395442962646,
+       "transplant_at_destination": -1.999999761581421,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.425580024719238,
+       "after_at_source": 0.0,
+       "before_at_source": 5.0616984367370605
+      },
+      "destination": 1,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.999999761581421,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998395442962646
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9998395442962646,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 16,
+    "share_follows_preserving_sign": 0.3125,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 16,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   }
+  },
+  "reward-s2": {
+   "167": {
+    "candidate_rows_examined": 408,
+    "class_counts": {
+     "follows_cue_preserving_sign": 10,
+     "follows_cue_reverses_sign": 12
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 22,
+    "median_contrib_after_at_destination": -8.779230117797852,
+    "median_contrib_before_at_source": 5.234616041183472,
+    "median_marginal_after_destination": -1.9999998807907104,
+    "median_marginal_before_source": 1.999886393547058,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 298,
+     "single_exact_positive_memory": 45,
+     "source_unsupported_by_others": 41
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998891353607178,
+       "transplant_at_destination": 1.999921202659607,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.417219638824463,
+       "after_at_source": 0.0,
+       "before_at_source": 5.246809005737305
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999921202659607,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998891353607178
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9998891353607178,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999034404754639,
+       "transplant_at_destination": 1.9999381303787231,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.53845739364624,
+       "after_at_source": 0.0,
+       "before_at_source": 5.315696716308594
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999381303787231,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999034404754639
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999034404754639,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998843669891357,
+       "transplant_at_destination": 1.999921202659607,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.417224884033203,
+       "after_at_source": 0.0,
+       "before_at_source": 5.2254791259765625
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999921202659607,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998843669891357
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9998843669891357,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999819040298462,
+       "transplant_at_destination": 1.9999557733535767,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.706556797027588,
+       "after_at_source": 0.0,
+       "before_at_source": 5.001751899719238
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999557733535767,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999819040298462
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.999819040298462,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999818801879883,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.973531723022461,
+       "after_at_source": 0.0,
+       "before_at_source": 6.151332855224609
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999818801879883
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999818801879883,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999619722366333,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.787126541137695,
+       "after_at_source": 0.0,
+       "before_at_source": 5.782449245452881
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999619722366333
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9999619722366333,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9989887475967407,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.837944030761719,
+       "after_at_source": 0.0,
+       "before_at_source": 4.141290664672852
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9989887475967407
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9989887475967407,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999464988708496,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.70206356048584,
+       "after_at_source": 0.0,
+       "before_at_source": 4.459712982177734
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999464988708496
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.999464988708496,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9994702339172363,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.771333694458008,
+       "after_at_source": 0.0,
+       "before_at_source": 4.464591979980469
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9994702339172363
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9994702339172363,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998834133148193,
+       "transplant_at_destination": 1.9999252557754517,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.443622589111328,
+       "after_at_source": 0.0,
+       "before_at_source": 5.221508979797363
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999252557754517,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998834133148193
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9998834133148193,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998823404312134,
+       "transplant_at_destination": 1.999940037727356,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.554412364959717,
+       "after_at_source": 0.0,
+       "before_at_source": 5.216868877410889
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999940037727356,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998823404312134
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9998823404312134,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999021291732788,
+       "transplant_at_destination": 1.9999018907546997,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.307822227478027,
+       "after_at_source": 0.0,
+       "before_at_source": 5.309329509735107
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999018907546997,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999021291732788
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999021291732788,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9995673894882202,
+       "transplant_at_destination": 1.9998692274093628,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.164276123046875,
+       "after_at_source": 0.0,
+       "before_at_source": 4.5659589767456055
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998692274093628,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9995673894882202
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9995673894882202,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999021291732788,
+       "transplant_at_destination": 1.9999018907546997,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.307822227478027,
+       "after_at_source": 0.0,
+       "before_at_source": 5.309329509735107
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999018907546997,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999021291732788
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999021291732788,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998884201049805,
+       "transplant_at_destination": 1.9998871088027954,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.2377610206604,
+       "after_at_source": 0.0,
+       "before_at_source": 5.243752956390381
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998871088027954,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998884201049805
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9998884201049805,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999845027923584,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.976242065429688,
+       "after_at_source": 0.0,
+       "before_at_source": 6.2303595542907715
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999845027923584
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999845027923584,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999893069267273,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.898094177246094,
+       "after_at_source": 0.0,
+       "before_at_source": 5.264537334442139
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999893069267273
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.999893069267273,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999749660491943,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.951556205749512,
+       "after_at_source": 0.0,
+       "before_at_source": 5.991152763366699
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999749660491943
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999749660491943,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9991899728775024,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.937433242797852,
+       "after_at_source": 0.0,
+       "before_at_source": 4.252265930175781
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9991899728775024
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9991899728775024,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9985281229019165,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.004423141479492,
+       "after_at_source": 0.0,
+       "before_at_source": 3.953552007675171
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9985281229019165
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9985281229019165,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9995629787445068,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.863304138183594,
+       "after_at_source": 0.0,
+       "before_at_source": 4.560902118682861
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9995629787445068
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9995629787445068,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999816417694092,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.439153671264648,
+       "after_at_source": 0.0,
+       "before_at_source": 6.147458553314209
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999816417694092
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999816417694092,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 22,
+    "share_follows_preserving_sign": 0.45454545454545453,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 22,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   },
+   "168": {
+    "candidate_rows_examined": 377,
+    "class_counts": {
+     "follows_cue_preserving_sign": 5,
+     "follows_cue_reverses_sign": 11
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 16,
+    "median_contrib_after_at_destination": -8.40114974975586,
+    "median_contrib_before_at_source": 5.125528573989868,
+    "median_marginal_after_destination": -1.999999761581421,
+    "median_marginal_before_source": 1.9998584985733032,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 330,
+     "single_exact_positive_memory": 13,
+     "source_unsupported_by_others": 16
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999043941497803,
+       "transplant_at_destination": 1.9998592138290405,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.127438545227051,
+       "after_at_source": 0.0,
+       "before_at_source": 5.320660591125488
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998592138290405,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999043941497803
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9999043941497803,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.99988853931427,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.726032257080078,
+       "after_at_source": 0.0,
+       "before_at_source": 5.243836402893066
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.99988853931427
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.99988853931427,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998764991760254,
+       "transplant_at_destination": 1.9999300241470337,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.476815700531006,
+       "after_at_source": 0.0,
+       "before_at_source": 5.192914962768555
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999300241470337,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998764991760254
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.9998764991760254,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998903274536133,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.775172233581543,
+       "after_at_source": 0.0,
+       "before_at_source": 5.2520575523376465
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998903274536133
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998903274536133,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9999034404754639,
+       "transplant_at_destination": 1.9998916387557983,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.258416175842285,
+       "after_at_source": 0.0,
+       "before_at_source": 5.315667629241943
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998916387557983,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9999034404754639
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9999034404754639,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998500347137451,
+       "transplant_at_destination": -1.999999761581421,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.40114974975586,
+       "after_at_source": 0.0,
+       "before_at_source": 5.095492362976074
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.999999761581421,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998500347137451
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998500347137451,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9996180534362793,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.092180252075195,
+       "after_at_source": 0.0,
+       "before_at_source": 4.628257751464844
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9996180534362793
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9996180534362793,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998500347137451,
+       "transplant_at_destination": -1.999999761581421,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.40114974975586,
+       "after_at_source": 0.0,
+       "before_at_source": 5.095492362976074
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.999999761581421,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998500347137451
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998500347137451,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998669624328613,
+       "transplant_at_destination": 1.9999257326126099,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.4473395347595215,
+       "after_at_source": 0.0,
+       "before_at_source": 5.155564785003662
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999257326126099,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998669624328613
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9998669624328613,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998500347137451,
+       "transplant_at_destination": -1.999999761581421,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.40114974975586,
+       "after_at_source": 0.0,
+       "before_at_source": 5.095492362976074
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.999999761581421,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998500347137451
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998500347137451,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999639868736267,
+       "transplant_at_destination": -2.0,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -9.120786666870117,
+       "after_at_source": 0.0,
+       "before_at_source": 4.657601356506348
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -2.0,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999639868736267
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 2,
+      "source_binding": 1.999639868736267,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998500347137451,
+       "transplant_at_destination": -1.999999761581421,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.40114974975586,
+       "after_at_source": 0.0,
+       "before_at_source": 5.095492362976074
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.999999761581421,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998500347137451
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998500347137451,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998829364776611,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.655075073242188,
+       "after_at_source": 0.0,
+       "before_at_source": 5.219388008117676
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998829364776611
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998829364776611,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998692274093628,
+       "transplant_at_destination": 1.9999067783355713,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.333375453948975,
+       "after_at_source": 0.0,
+       "before_at_source": 5.16414213180542
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9999067783355713,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998692274093628
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 2,
+      "source_binding": 1.9998692274093628,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.9998301267623901,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.70367431640625,
+       "after_at_source": 0.0,
+       "before_at_source": 5.033339023590088
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.9998301267623901
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998301267623901,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.0,
+       "original_source": 1.999820351600647,
+       "transplant_at_destination": -1.9999998807907104,
+       "transplant_at_source": 0.0
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -8.757439613342285,
+       "after_at_source": 0.0,
+       "before_at_source": 5.0054473876953125
+      },
+      "destination": 1,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9999998807907104,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.999820351600647
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.999820351600647,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 16,
+    "share_follows_preserving_sign": 0.3125,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 16,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   }
+  },
+  "status-s0": {
+   "167": {
+    "candidate_rows_examined": 408,
+    "class_counts": {
+     "follows_cue_preserving_sign": 9,
+     "not_isolable": 6
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 15,
+    "median_contrib_after_at_destination": 3.915562868118286,
+    "median_contrib_before_at_source": 3.71873140335083,
+    "median_marginal_after_destination": 1.9984118938446045,
+    "median_marginal_before_source": 0.00011837482452392578,
+    "rejected_by_criterion": {
+     "disjoint_destination": 1,
+     "has_a_positive_slot": 332,
+     "single_exact_positive_memory": 31,
+     "source_unsupported_by_others": 29
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999940395355225,
+       "original_source": 1.9999991655349731,
+       "transplant_at_destination": 1.9970145225524902,
+       "transplant_at_source": 1.9999940395355225
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.599776029586792,
+       "after_at_source": -0.0,
+       "before_at_source": 2.9343388080596924
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9970145225524902,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 5.125999450683594e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999991655349731,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9998486042022705,
+       "original_source": 1.9999938011169434,
+       "transplant_at_destination": 1.9984118938446045,
+       "transplant_at_source": 1.9998486042022705
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.915562868118286,
+       "after_at_source": 0.0,
+       "before_at_source": 3.048720598220825
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9984118938446045,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.00014519691467285156
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999938011169434,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999960660934448,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": 1.9985017776489258,
+       "transplant_at_source": 1.9999960660934448
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.944685935974121,
+       "after_at_source": 0.0,
+       "before_at_source": 3.323338270187378
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9985017776489258,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 3.6954879760742188e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999772310256958,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": 1.99958074092865,
+       "transplant_at_source": 1.9999772310256958
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.581553936004639,
+       "after_at_source": 0.0,
+       "before_at_source": 3.967637538909912
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.99958074092865,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.2530555725097656e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.998518466949463,
+       "original_source": 1.9999960660934448,
+       "transplant_at_destination": 0.9784538149833679,
+       "transplant_at_source": 1.998518466949463
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.535043478012085,
+       "after_at_source": -0.0,
+       "before_at_source": 4.281882286071777
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 0.9784538149833679,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0014775991439819336
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999960660934448,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999415874481201,
+       "original_source": 1.9999951124191284,
+       "transplant_at_destination": -0.49482858180999756,
+       "transplant_at_source": 1.9999415874481201
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": -0.25265660881996155,
+       "after_at_source": -0.0,
+       "before_at_source": 3.0958504676818848
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -0.49482858180999756,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 5.352497100830078e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999951124191284,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999724626541138,
+       "original_source": 1.9999995231628418,
+       "transplant_at_destination": 1.9992506504058838,
+       "transplant_at_source": 1.9999724626541138
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.291208744049072,
+       "after_at_source": 0.0,
+       "before_at_source": 3.703277826309204
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9992506504058838,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.7060508728027344e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999995231628418,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999955892562866,
+       "original_source": 1.9999998807907104,
+       "transplant_at_destination": 1.9994094371795654,
+       "transplant_at_source": 1.9999955892562866
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.410257816314697,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9852168560028076
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9994094371795654,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 4.291534423828125e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999998807907104,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.8070063591003418,
+       "original_source": 1.9997200965881348,
+       "transplant_at_destination": 1.9997854232788086,
+       "transplant_at_source": 1.8070063591003418
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.916645050048828,
+       "after_at_source": 0.0,
+       "before_at_source": 3.71873140335083
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997854232788086,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.19271373748779297
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9997200965881348,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.8070063591003418,
+       "original_source": 1.9997200965881348,
+       "transplant_at_destination": 1.9997854232788086,
+       "transplant_at_source": 1.8070063591003418
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.916645050048828,
+       "after_at_source": 0.0,
+       "before_at_source": 3.71873140335083
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997854232788086,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.19271373748779297
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9997200965881348,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999974966049194,
+       "original_source": 2.0,
+       "transplant_at_destination": 1.9997923374176025,
+       "transplant_at_source": 1.9999974966049194
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.932981014251709,
+       "after_at_source": 0.0,
+       "before_at_source": 4.022241115570068
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997923374176025,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.5033950805664062e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9987925291061401,
+       "original_source": 1.9999982118606567,
+       "transplant_at_destination": -0.09987429529428482,
+       "transplant_at_source": 1.9987925291061401
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": -0.04997871816158295,
+       "after_at_source": 0.0,
+       "before_at_source": 4.609225273132324
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -0.09987429529428482,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0012056827545166016
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999982118606567,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9915211200714111,
+       "original_source": 1.9999831914901733,
+       "transplant_at_destination": 0.4722408950328827,
+       "transplant_at_source": 1.9915211200714111
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.24066148698329926,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9929726123809814
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 0.4722408950328827,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.008462071418762207
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999831914901733,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9998749494552612,
+       "original_source": 1.9999933242797852,
+       "transplant_at_destination": 0.19196400046348572,
+       "transplant_at_source": 1.9998749494552612
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.09627838432788849,
+       "after_at_source": -0.0,
+       "before_at_source": 3.1947102546691895
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 0.19196400046348572,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.00011837482452392578
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 5,
+      "source_binding": 1.9999933242797852,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9982439279556274,
+       "original_source": 1.9999973773956299,
+       "transplant_at_destination": 1.603959321975708,
+       "transplant_at_source": 1.9982439279556274
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.1041357517242432,
+       "after_at_source": 0.0,
+       "before_at_source": 4.533555030822754
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.603959321975708,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0017534494400024414
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9999973773956299,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 15,
+    "share_follows_preserving_sign": 0.6,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 15,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   },
+   "168": {
+    "candidate_rows_examined": 377,
+    "class_counts": {
+     "follows_cue_preserving_sign": 5,
+     "not_isolable": 9
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 14,
+    "median_contrib_after_at_destination": 1.3419712781906128,
+    "median_contrib_before_at_source": 3.9638866186141968,
+    "median_marginal_after_destination": 1.7442898750305176,
+    "median_marginal_before_source": 0.0006924867630004883,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 339,
+     "single_exact_positive_memory": 10,
+     "source_unsupported_by_others": 12
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9994016885757446,
+       "original_source": 1.9999970197677612,
+       "transplant_at_destination": 1.9997005462646484,
+       "transplant_at_source": 1.9994016885757446
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.74984884262085,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9158225059509277
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997005462646484,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0005953311920166016
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9999970197677612,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9992916584014893,
+       "original_source": 1.9999943971633911,
+       "transplant_at_destination": 0.7742266058921814,
+       "transplant_at_source": 1.9992916584014893
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.4083999991416931,
+       "after_at_source": -0.0,
+       "before_at_source": 3.6509156227111816
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 0.7742266058921814,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0007027387619018555
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999943971633911,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9993245601654053,
+       "original_source": 1.9999958276748657,
+       "transplant_at_destination": 1.9998482465744019,
+       "transplant_at_source": 1.9993245601654053
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.089880466461182,
+       "after_at_source": 0.0,
+       "before_at_source": 3.788935422897339
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998482465744019,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0006712675094604492
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.9999958276748657,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.0033317804336548,
+       "original_source": 1.9984818696975708,
+       "transplant_at_destination": 0.6672275066375732,
+       "transplant_at_source": 1.0033317804336548
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.34688910841941833,
+       "after_at_source": -0.0,
+       "before_at_source": 3.544149875640869
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 0.6672275066375732,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.995150089263916
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9984818696975708,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9007744789123535,
+       "original_source": 1.999908447265625,
+       "transplant_at_destination": 1.9997481107711792,
+       "transplant_at_source": 1.9007744789123535
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.836297988891602,
+       "after_at_source": 0.0,
+       "before_at_source": 4.031129837036133
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997481107711792,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.09913396835327148
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.999908447265625,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9993149042129517,
+       "original_source": 1.9999971389770508,
+       "transplant_at_destination": 1.7442898750305176,
+       "transplant_at_source": 1.9993149042129517
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.3419712781906128,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9739527702331543
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.7442898750305176,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0006822347640991211
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999971389770508,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9993149042129517,
+       "original_source": 1.9999971389770508,
+       "transplant_at_destination": 1.7442898750305176,
+       "transplant_at_source": 1.9993149042129517
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.3419712781906128,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9739527702331543
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.7442898750305176,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0006822347640991211
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999971389770508,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9007744789123535,
+       "original_source": 1.999845266342163,
+       "transplant_at_destination": 1.9998562335968018,
+       "transplant_at_source": 1.9007744789123535
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.116819858551025,
+       "after_at_source": 0.0,
+       "before_at_source": 3.7689239978790283
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998562335968018,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.09907078742980957
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.999845266342163,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9993149042129517,
+       "original_source": 1.9999971389770508,
+       "transplant_at_destination": 1.7442898750305176,
+       "transplant_at_source": 1.9993149042129517
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.3419712781906128,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9739527702331543
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.7442898750305176,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0006822347640991211
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999971389770508,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9993149042129517,
+       "original_source": 1.9999971389770508,
+       "transplant_at_destination": 1.7442898750305176,
+       "transplant_at_source": 1.9993149042129517
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.3419712781906128,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9739527702331543
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.7442898750305176,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0006822347640991211
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999971389770508,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999580383300781,
+       "original_source": 1.9999996423721313,
+       "transplant_at_destination": 1.7375028133392334,
+       "transplant_at_source": 1.9999580383300781
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.3279662132263184,
+       "after_at_source": 0.0,
+       "before_at_source": 4.015059947967529
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.7375028133392334,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 4.1604042053222656e-05
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999996423721313,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9007744789123535,
+       "original_source": 1.999863862991333,
+       "transplant_at_destination": 1.9998453855514526,
+       "transplant_at_source": 1.9007744789123535
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.0803117752075195,
+       "after_at_source": 0.0,
+       "before_at_source": 3.8329854011535645
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998453855514526,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.09908938407897949
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.999863862991333,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9983025789260864,
+       "original_source": 1.9999942779541016,
+       "transplant_at_destination": 1.2432844638824463,
+       "transplant_at_source": 1.9983025789260864
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.7276771664619446,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9538204669952393
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.2432844638824463,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0016916990280151367
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999942779541016,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9837020635604858,
+       "original_source": 1.9999756813049316,
+       "transplant_at_destination": 1.7129287719726562,
+       "transplant_at_source": 1.9837020635604858
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.2799228429794312,
+       "after_at_source": 0.0,
+       "before_at_source": 4.040980815887451
+      },
+      "destination": 1,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.7129287719726562,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0162736177444458
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9999756813049316,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 14,
+    "share_follows_preserving_sign": 0.35714285714285715,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 14,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   }
+  },
+  "status-s1": {
+   "167": {
+    "candidate_rows_examined": 408,
+    "class_counts": {
+     "follows_cue_preserving_sign": 9,
+     "not_isolable": 6
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 15,
+    "median_contrib_after_at_destination": 3.34621262550354,
+    "median_contrib_before_at_source": 3.776350259780884,
+    "median_marginal_after_destination": 1.9950450658798218,
+    "median_marginal_before_source": 4.7087669372558594e-05,
+    "rejected_by_criterion": {
+     "disjoint_destination": 1,
+     "has_a_positive_slot": 332,
+     "single_exact_positive_memory": 31,
+     "source_unsupported_by_others": 29
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999873638153076,
+       "original_source": 1.9999988079071045,
+       "transplant_at_destination": 1.9944015741348267,
+       "transplant_at_source": 1.9999873638153076
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.285083532333374,
+       "after_at_source": 0.0,
+       "before_at_source": 2.9873852729797363
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9944015741348267,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.1444091796875e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999988079071045,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9998029470443726,
+       "original_source": 1.9999933242797852,
+       "transplant_at_destination": 1.9950450658798218,
+       "transplant_at_source": 1.9998029470443726
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.34621262550354,
+       "after_at_source": 0.0,
+       "before_at_source": 3.1067392826080322
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9950450658798218,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.00019037723541259766
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999933242797852,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999905824661255,
+       "original_source": 1.9999995231628418,
+       "transplant_at_destination": 1.9980504512786865,
+       "transplant_at_source": 1.9999905824661255
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.8129918575286865,
+       "after_at_source": 0.0,
+       "before_at_source": 3.323721170425415
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9980504512786865,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 8.940696716308594e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999995231628418,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999747276306152,
+       "original_source": 1.9999996423721313,
+       "transplant_at_destination": 1.9996811151504517,
+       "transplant_at_source": 1.9999747276306152
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.718355655670166,
+       "after_at_source": 0.0,
+       "before_at_source": 3.88101863861084
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9996811151504517,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.491474151611328e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999996423721313,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.998954176902771,
+       "original_source": 1.9999971389770508,
+       "transplant_at_destination": 1.6177053451538086,
+       "transplant_at_source": 1.998954176902771
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.123701810836792,
+       "after_at_source": -0.0,
+       "before_at_source": 4.331478118896484
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.6177053451538086,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0010429620742797852
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999971389770508,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999759197235107,
+       "original_source": 1.9999979734420776,
+       "transplant_at_destination": 1.2876724004745483,
+       "transplant_at_source": 1.9999759197235107
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.7646985650062561,
+       "after_at_source": -0.0,
+       "before_at_source": 3.231297492980957
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.2876724004745483,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.205371856689453e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999979734420776,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999521970748901,
+       "original_source": 1.9999992847442627,
+       "transplant_at_destination": 1.9993479251861572,
+       "transplant_at_source": 1.9999521970748901
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.360748767852783,
+       "after_at_source": 0.0,
+       "before_at_source": 3.686795234680176
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9993479251861572,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 4.7087669372558594e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999992847442627,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999923706054688,
+       "original_source": 1.9999998807907104,
+       "transplant_at_destination": 1.999637484550476,
+       "transplant_at_source": 1.9999923706054688
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.654250621795654,
+       "after_at_source": 0.0,
+       "before_at_source": 3.887253761291504
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.999637484550476,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 7.510185241699219e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999998807907104,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.8475879430770874,
+       "original_source": 1.999790906906128,
+       "transplant_at_destination": 1.9992640018463135,
+       "transplant_at_source": 1.8475879430770874
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.300164222717285,
+       "after_at_source": 0.0,
+       "before_at_source": 3.776350259780884
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9992640018463135,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.15220296382904053
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.999790906906128,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.8475879430770874,
+       "original_source": 1.999790906906128,
+       "transplant_at_destination": 1.9992640018463135,
+       "transplant_at_source": 1.8475879430770874
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.300164222717285,
+       "after_at_source": 0.0,
+       "before_at_source": 3.776350259780884
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9992640018463135,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.15220296382904053
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.999790906906128,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999946355819702,
+       "original_source": 1.9999998807907104,
+       "transplant_at_destination": 1.99965500831604,
+       "transplant_at_source": 1.9999946355819702
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.6791558265686035,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9634242057800293
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.99965500831604,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 5.245208740234375e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.9999998807907104,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9991389513015747,
+       "original_source": 1.9999984502792358,
+       "transplant_at_destination": 1.345168948173523,
+       "transplant_at_source": 1.9991389513015747
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.8154476284980774,
+       "after_at_source": 0.0,
+       "before_at_source": 4.548861503601074
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.345168948173523,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0008594989776611328
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999984502792358,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.985272765159607,
+       "original_source": 1.9999736547470093,
+       "transplant_at_destination": 1.5613583326339722,
+       "transplant_at_source": 1.985272765159607
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.047107219696045,
+       "after_at_source": 0.0,
+       "before_at_source": 3.965439558029175
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.5613583326339722,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.014700889587402344
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999736547470093,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999560117721558,
+       "original_source": 1.9999969005584717,
+       "transplant_at_destination": 1.4810248613357544,
+       "transplant_at_source": 1.9999560117721558
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 0.9516130685806274,
+       "after_at_source": -0.0,
+       "before_at_source": 3.2270565032958984
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.4810248613357544,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 4.088878631591797e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 5,
+      "source_binding": 1.9999969005584717,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9988410472869873,
+       "original_source": 1.9999979734420776,
+       "transplant_at_destination": 1.8910448551177979,
+       "transplant_at_source": 1.9988410472869873
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.7877483367919922,
+       "after_at_source": 0.0,
+       "before_at_source": 4.518669605255127
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.8910448551177979,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.001156926155090332
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9999979734420776,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 15,
+    "share_follows_preserving_sign": 0.6,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 15,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   },
+   "168": {
+    "candidate_rows_examined": 377,
+    "class_counts": {
+     "follows_cue_preserving_sign": 10,
+     "not_isolable": 4
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 14,
+    "median_contrib_after_at_destination": 1.9708926677703857,
+    "median_contrib_before_at_source": 3.8923959732055664,
+    "median_marginal_after_destination": 1.9238247871398926,
+    "median_marginal_before_source": 0.0013043880462646484,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 339,
+     "single_exact_positive_memory": 10,
+     "source_unsupported_by_others": 12
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.999144196510315,
+       "original_source": 1.9999964237213135,
+       "transplant_at_destination": 1.9993772506713867,
+       "transplant_at_source": 1.999144196510315
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.383758068084717,
+       "after_at_source": 0.0,
+       "before_at_source": 3.94938588142395
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9993772506713867,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0008522272109985352
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9999964237213135,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9994548559188843,
+       "original_source": 1.9999959468841553,
+       "transplant_at_destination": 1.7184096574783325,
+       "transplant_at_source": 1.9994548559188843
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.2902989387512207,
+       "after_at_source": -0.0,
+       "before_at_source": 3.7178664207458496
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.7184096574783325,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0005410909652709961
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999959468841553,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9988552331924438,
+       "original_source": 1.9999942779541016,
+       "transplant_at_destination": 1.9995454549789429,
+       "transplant_at_source": 1.9988552331924438
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.541139125823975,
+       "after_at_source": 0.0,
+       "before_at_source": 3.8134145736694336
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9995454549789429,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0011390447616577148
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.9999942779541016,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.3617265224456787,
+       "original_source": 1.9991405010223389,
+       "transplant_at_destination": 1.6619621515274048,
+       "transplant_at_source": 1.3617265224456787
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.191298246383667,
+       "after_at_source": -0.0,
+       "before_at_source": 3.6292309761047363
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.6619621515274048,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.6374139785766602
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9991405010223389,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9374454021453857,
+       "original_source": 1.9999316930770874,
+       "transplant_at_destination": 1.9996967315673828,
+       "transplant_at_source": 1.9374454021453857
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.743592739105225,
+       "after_at_source": 0.0,
+       "before_at_source": 4.009556770324707
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9996967315673828,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.06248629093170166
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9999316930770874,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9986902475357056,
+       "original_source": 1.9999946355819702,
+       "transplant_at_destination": 1.9238247871398926,
+       "transplant_at_source": 1.9986902475357056
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.9708926677703857,
+       "after_at_source": 0.0,
+       "before_at_source": 3.8923959732055664
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9238247871398926,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0013043880462646484
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999946355819702,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9986902475357056,
+       "original_source": 1.9999946355819702,
+       "transplant_at_destination": 1.9238247871398926,
+       "transplant_at_source": 1.9986902475357056
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.9708926677703857,
+       "after_at_source": 0.0,
+       "before_at_source": 3.8923959732055664
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9238247871398926,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0013043880462646484
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999946355819702,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9374454021453857,
+       "original_source": 1.9998964071273804,
+       "transplant_at_destination": 1.9995403289794922,
+       "transplant_at_source": 1.9374454021453857
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.535543918609619,
+       "after_at_source": 0.0,
+       "before_at_source": 3.801546335220337
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9995403289794922,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.06245100498199463
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9998964071273804,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9986902475357056,
+       "original_source": 1.9999946355819702,
+       "transplant_at_destination": 1.9238247871398926,
+       "transplant_at_source": 1.9986902475357056
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.9708926677703857,
+       "after_at_source": 0.0,
+       "before_at_source": 3.8923959732055664
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9238247871398926,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0013043880462646484
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999946355819702,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9986902475357056,
+       "original_source": 1.9999946355819702,
+       "transplant_at_destination": 1.9238247871398926,
+       "transplant_at_source": 1.9986902475357056
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.9708926677703857,
+       "after_at_source": 0.0,
+       "before_at_source": 3.8923959732055664
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9238247871398926,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0013043880462646484
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999946355819702,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999371767044067,
+       "original_source": 1.9999994039535522,
+       "transplant_at_destination": 1.9199092388153076,
+       "transplant_at_source": 1.9999371767044067
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.9453315734863281,
+       "after_at_source": 0.0,
+       "before_at_source": 3.959670305252075
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9199092388153076,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 6.222724914550781e-05
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999994039535522,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9374454021453857,
+       "original_source": 1.999909520149231,
+       "transplant_at_destination": 1.9994754791259766,
+       "transplant_at_source": 1.9374454021453857
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.469650745391846,
+       "after_at_source": 0.0,
+       "before_at_source": 3.869128465652466
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9994754791259766,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.062464118003845215
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.999909520149231,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9965571165084839,
+       "original_source": 1.9999881982803345,
+       "transplant_at_destination": 1.897565245628357,
+       "transplant_at_source": 1.9965571165084839
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": 1.8194403648376465,
+       "after_at_source": 0.0,
+       "before_at_source": 3.848330497741699
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.897565245628357,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.003431081771850586
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999881982803345,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9649187326431274,
+       "original_source": 1.9999465942382812,
+       "transplant_at_destination": 1.9535667896270752,
+       "transplant_at_source": 1.9649187326431274
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 2.2221786975860596,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9236879348754883
+      },
+      "destination": 1,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9535667896270752,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.03502786159515381
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.9999465942382812,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 14,
+    "share_follows_preserving_sign": 0.7142857142857143,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 14,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   }
+  },
+  "status-s2": {
+   "167": {
+    "candidate_rows_examined": 408,
+    "class_counts": {
+     "follows_cue_preserving_sign": 9,
+     "follows_cue_reverses_sign": 6
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 15,
+    "median_contrib_after_at_destination": 3.674300193786621,
+    "median_contrib_before_at_source": 5.036773681640625,
+    "median_marginal_after_destination": 1.9974277019500732,
+    "median_marginal_before_source": 0.00013387203216552734,
+    "rejected_by_criterion": {
+     "disjoint_destination": 1,
+     "has_a_positive_slot": 332,
+     "single_exact_positive_memory": 31,
+     "source_unsupported_by_others": 29
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999994039535522,
+       "original_source": 2.0,
+       "transplant_at_destination": 1.9948006868362427,
+       "transplant_at_source": 1.9999994039535522
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.322115182876587,
+       "after_at_source": 0.0,
+       "before_at_source": 3.9488108158111572
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9948006868362427,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 5.960464477539062e-07
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.99997878074646,
+       "original_source": 1.9999998807907104,
+       "transplant_at_destination": 1.9984195232391357,
+       "transplant_at_source": 1.99997878074646
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.917957067489624,
+       "after_at_source": 0.0,
+       "before_at_source": 4.340689659118652
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9984195232391357,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.110004425048828e-05
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999998807907104,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.999999761581421,
+       "original_source": 2.0,
+       "transplant_at_destination": 1.9974277019500732,
+       "transplant_at_source": 1.999999761581421
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 3.674300193786621,
+       "after_at_source": 0.0,
+       "before_at_source": 4.4000678062438965
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9974277019500732,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.384185791015625e-07
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999967813491821,
+       "original_source": 2.0,
+       "transplant_at_destination": 1.9997670650482178,
+       "transplant_at_source": 1.9999967813491821
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.875460624694824,
+       "after_at_source": 0.0,
+       "before_at_source": 5.120875358581543
+      },
+      "destination": 2,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997670650482178,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 3.2186508178710938e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9997957944869995,
+       "original_source": 1.9999998807907104,
+       "transplant_at_destination": -1.9864921569824219,
+       "transplant_at_source": 1.9997957944869995
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.8436999320983887,
+       "after_at_source": 0.0,
+       "before_at_source": 5.576940536499023
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9864921569824219,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0002040863037109375
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 1.9999998807907104,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9895915985107422,
+       "original_source": 1.9999994039535522,
+       "transplant_at_destination": -1.9941128492355347,
+       "transplant_at_source": 1.9895915985107422
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -3.2599036693573,
+       "after_at_source": 0.0,
+       "before_at_source": 5.88698673248291
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9941128492355347,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.010407805442810059
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.9999994039535522,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999943971633911,
+       "original_source": 2.0,
+       "transplant_at_destination": 1.9992233514785767,
+       "transplant_at_source": 1.9999943971633911
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.273327350616455,
+       "after_at_source": 0.0,
+       "before_at_source": 4.712477207183838
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9992233514785767,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 5.602836608886719e-06
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999994039535522,
+       "original_source": 2.0,
+       "transplant_at_destination": 1.9994741678237915,
+       "transplant_at_source": 1.9999994039535522
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.468378067016602,
+       "after_at_source": 0.0,
+       "before_at_source": 4.982816219329834
+      },
+      "destination": 3,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9994741678237915,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 5.960464477539062e-07
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 2,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.895758867263794,
+       "original_source": 1.999987244606018,
+       "transplant_at_destination": 1.9997762441635132,
+       "transplant_at_source": 1.895758867263794
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.895576477050781,
+       "after_at_source": 0.0,
+       "before_at_source": 5.036773681640625
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997762441635132,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.10422837734222412
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.999987244606018,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.895758867263794,
+       "original_source": 1.999987244606018,
+       "transplant_at_destination": 1.9997762441635132,
+       "transplant_at_source": 1.895758867263794
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.895576477050781,
+       "after_at_source": 0.0,
+       "before_at_source": 5.036773681640625
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9997762441635132,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.10422837734222412
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 1.999987244606018,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999996423721313,
+       "original_source": 2.0,
+       "transplant_at_destination": 1.9996825456619263,
+       "transplant_at_source": 1.9999996423721313
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.720609188079834,
+       "after_at_source": 0.0,
+       "before_at_source": 5.039941787719727
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9996825456619263,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 3.5762786865234375e-07
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9998430013656616,
+       "original_source": 2.0,
+       "transplant_at_destination": -1.9937132596969604,
+       "transplant_at_source": 1.9998430013656616
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -3.2270190715789795,
+       "after_at_source": 0.0,
+       "before_at_source": 5.699200630187988
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9937132596969604,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0001569986343383789
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9918150901794434,
+       "original_source": 1.9999977350234985,
+       "transplant_at_destination": -1.9919904470443726,
+       "transplant_at_source": 1.9918150901794434
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -3.1057088375091553,
+       "after_at_source": 0.0,
+       "before_at_source": 4.993838310241699
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9919904470443726,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.008182644844055176
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 1,
+      "source_binding": 1.9999977350234985,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9982496500015259,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": -1.993839144706726,
+       "transplant_at_source": 1.9982496500015259
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -3.2371456623077393,
+       "after_at_source": 0.0,
+       "before_at_source": 5.830597877502441
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.993839144706726,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0017501115798950195
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 3,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9998661279678345,
+       "original_source": 2.0,
+       "transplant_at_destination": -1.987818717956543,
+       "transplant_at_source": 1.9998661279678345
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.8955471515655518,
+       "after_at_source": 0.0,
+       "before_at_source": 5.6819610595703125
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.987818717956543,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.00013387203216552734
+      },
+      "saturated": true,
+      "seed": 167,
+      "source": 4,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 15,
+    "share_follows_preserving_sign": 0.6,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 15,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   },
+   "168": {
+    "candidate_rows_examined": 377,
+    "class_counts": {
+     "follows_cue_preserving_sign": 5,
+     "follows_cue_reverses_sign": 4,
+     "not_isolable": 5
+    },
+    "class_counts_strict": {},
+    "class_counts_unsaturated": {},
+    "eligible_rows": 14,
+    "median_contrib_after_at_destination": -2.1771326065063477,
+    "median_contrib_before_at_source": 5.192155361175537,
+    "median_marginal_after_destination": -1.949244737625122,
+    "median_marginal_before_source": 0.0009533166885375977,
+    "rejected_by_criterion": {
+     "disjoint_destination": 2,
+     "has_a_positive_slot": 339,
+     "single_exact_positive_memory": 10,
+     "source_unsupported_by_others": 12
+    },
+    "rows": [
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9997094869613647,
+       "original_source": 1.9999998807907104,
+       "transplant_at_destination": 1.9996544122695923,
+       "transplant_at_source": 1.9997094869613647
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.678215026855469,
+       "after_at_source": 0.0,
+       "before_at_source": 5.101720333099365
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9996544122695923,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0002903938293457031
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9999998807907104,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9997276067733765,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": -1.9874881505966187,
+       "transplant_at_source": 1.9997276067733765
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.88212251663208,
+       "after_at_source": 0.0,
+       "before_at_source": 4.835593223571777
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9874881505966187,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0002721548080444336
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9998189210891724,
+       "original_source": 1.9999998807907104,
+       "transplant_at_destination": 1.9998334646224976,
+       "transplant_at_source": 1.9998189210891724
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.04340124130249,
+       "after_at_source": 0.0,
+       "before_at_source": 5.018439769744873
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998334646224976,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.00018095970153808594
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.9999998807907104,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 0.8115798830986023,
+       "original_source": 1.9998418092727661,
+       "transplant_at_destination": -1.9867596626281738,
+       "transplant_at_source": 0.8115798830986023
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.8537328243255615,
+       "after_at_source": 0.0,
+       "before_at_source": 4.7616071701049805
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9867596626281738,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 1.1882619857788086
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9998418092727661,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9634106159210205,
+       "original_source": 1.9999945163726807,
+       "transplant_at_destination": 1.9996956586837769,
+       "transplant_at_source": 1.9634106159210205
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.741857051849365,
+       "after_at_source": 0.0,
+       "before_at_source": 5.078390598297119
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9996956586837769,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.036583900451660156
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9999945163726807,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9990464448928833,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": -1.949244737625122,
+       "transplant_at_source": 1.9990464448928833
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.1771326065063477,
+       "after_at_source": 0.0,
+       "before_at_source": 5.393618583679199
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.949244737625122,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0009533166885375977
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9990464448928833,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": -1.949244737625122,
+       "transplant_at_source": 1.9990464448928833
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.1771326065063477,
+       "after_at_source": 0.0,
+       "before_at_source": 5.393618583679199
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.949244737625122,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0009533166885375977
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9634106159210205,
+       "original_source": 1.9999938011169434,
+       "transplant_at_destination": 1.9998306035995483,
+       "transplant_at_source": 1.9634106159210205
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 5.034667015075684,
+       "after_at_source": 0.0,
+       "before_at_source": 5.015213966369629
+      },
+      "destination": 6,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998306035995483,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.03658318519592285
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 3,
+      "source_binding": 1.9999938011169434,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9990464448928833,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": -1.949244737625122,
+       "transplant_at_source": 1.9990464448928833
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.1771326065063477,
+       "after_at_source": 0.0,
+       "before_at_source": 5.393618583679199
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.949244737625122,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0009533166885375977
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9990464448928833,
+       "original_source": 1.999999761581421,
+       "transplant_at_destination": -1.949244737625122,
+       "transplant_at_source": 1.9990464448928833
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.1771326065063477,
+       "after_at_source": 0.0,
+       "before_at_source": 5.393618583679199
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.949244737625122,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.0009533166885375977
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.999999761581421,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9999796152114868,
+       "original_source": 2.0,
+       "transplant_at_destination": -1.9591609239578247,
+       "transplant_at_source": 1.9999796152114868
+      },
+      "candidate": "eat",
+      "class": "not_isolable",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.2870736122131348,
+       "after_at_source": 0.0,
+       "before_at_source": 5.415688991546631
+      },
+      "destination": 5,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9591609239578247,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 2.0384788513183594e-05
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 2.0,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.9634106159210205,
+       "original_source": 1.9999940395355225,
+       "transplant_at_destination": 1.9998151063919067,
+       "transplant_at_source": 1.9634106159210205
+      },
+      "candidate": "eat",
+      "class": "follows_cue_preserving_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": 4.991037368774414,
+       "after_at_source": 0.0,
+       "before_at_source": 5.030189037322998
+      },
+      "destination": 7,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": 1.9998151063919067,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.03658342361450195
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 1,
+      "source_binding": 1.9999940395355225,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.997610092163086,
+       "original_source": 1.9999996423721313,
+       "transplant_at_destination": -1.9826899766921997,
+       "transplant_at_source": 1.997610092163086
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.7192142009735107,
+       "after_at_source": 0.0,
+       "before_at_source": 5.392575740814209
+      },
+      "destination": 4,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9826899766921997,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.00238955020904541
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 0,
+      "source_binding": 1.9999996423721313,
+      "tier": "relaxed_source_shared"
+     },
+     {
+      "aggregate_binding": {
+       "ablated_at_source": 1.982351541519165,
+       "original_source": 1.999997854232788,
+       "transplant_at_destination": -1.9869626760482788,
+       "transplant_at_source": 1.982351541519165
+      },
+      "candidate": "eat",
+      "class": "follows_cue_reverses_sign",
+      "contrib_selected_memory": {
+       "after_at_destination": -2.861483335494995,
+       "after_at_source": 0.0,
+       "before_at_source": 5.282590389251709
+      },
+      "destination": 1,
+      "destination_binding_before": 0.0,
+      "marginal_binding": {
+       "after_destination": -1.9869626760482788,
+       "after_source": 0.0,
+       "before_destination": 0.0,
+       "before_source": 0.017646312713623047
+      },
+      "saturated": true,
+      "seed": 168,
+      "source": 4,
+      "source_binding": 1.999997854232788,
+      "tier": "relaxed_source_shared"
+     }
+    ],
+    "saturated_rows": 14,
+    "share_follows_preserving_sign": 0.35714285714285715,
+    "strict_eligible_rows": 0,
+    "tier_counts": {
+     "relaxed_several_positives": 0,
+     "relaxed_source_shared": 14,
+     "strict": 0
+    },
+    "unsaturated_rows": 0
+   }
+  }
+ },
+ "checkpoint_file": "modules-v2-unregularised.pt",
+ "eligibility": {
+  "disjoint_destination": "a live destination slot exists whose appearance has zero overlap with every valid memory (no independent support) and differs from the source in BOTH shape and colour, so the transplanted cue cannot also match the source",
+  "measurable": "0.5 <= |binding[source]|: the source carries a real contribution",
+  "one_positive_slot": "exactly one live slot carries label +1 (the source), so 'the source' is unambiguous and its binding is not an average over several positives",
+  "single_exact_positive_memory": "exactly one valid memory carries positive evidence, matches the source appearance exactly (match == 1.0, both shape and colour), and was recorded with the candidate action",
+  "source_unsupported_by_others": "no other valid memory has any appearance overlap with the source (not even a 0.5 partial match), so editing the selected memory can clear the source completely"
+ },
+ "note": "B's weights are the original run's, reused verbatim; only control C was retrained. See train-log-v2-unregularised.json.",
+ "purpose": "corrected cue transplant (E11 v2) with per-memory causal ablation",
+ "relaxed_eligibility": {
+  "disjoint_destination": "a live destination slot exists whose appearance has zero overlap with every valid memory (no independent support) and differs from the source in BOTH shape and colour, so the transplanted cue cannot also match the source",
+  "measurable": "0.5 <= |binding[source]|: the source carries a real contribution",
+  "single_exact_positive_memory": "exactly one valid memory carries positive evidence, matches the source appearance exactly (match == 1.0, both shape and colour), and was recorded with the candidate action",
+  "source_is_largest_positive": "when several slots carry label +1, the source is the positive slot with the largest |binding|; declared as a rule, not chosen per row"
+ },
+ "suffix": "unregularised",
+ "synthetic_representational_probe": {
+  "description": "trained weights, constructed 2-slot world, all 16 appearance pairs",
+  "labelled": "synthetic_probe_not_evidence_of_learning",
+  "per_setting": {
+   "reward-s0": {
+    "outcomes": {
+     "follows_cue_preserving_sign": 37,
+     "follows_cue_reverses_sign": 72,
+     "no_contribution": 240,
+     "not_isolable": 130,
+     "stays_with_original_appearance": 1
+    },
+    "share_preserving_sign": 0.07708333333333334,
+    "trials": 480
+   },
+   "reward-s1": {
+    "outcomes": {
+     "follows_cue_preserving_sign": 38,
+     "follows_cue_reverses_sign": 74,
+     "no_contribution": 240,
+     "not_isolable": 128,
+     "stays_with_original_appearance": 0
+    },
+    "share_preserving_sign": 0.07916666666666666,
+    "trials": 480
+   },
+   "reward-s2": {
+    "outcomes": {
+     "follows_cue_preserving_sign": 39,
+     "follows_cue_reverses_sign": 76,
+     "no_contribution": 240,
+     "not_isolable": 125,
+     "stays_with_original_appearance": 0
+    },
+    "share_preserving_sign": 0.08125,
+    "trials": 480
+   },
+   "status-s0": {
+    "outcomes": {
+     "follows_cue_preserving_sign": 271,
+     "follows_cue_reverses_sign": 24,
+     "no_contribution": 0,
+     "not_isolable": 185,
+     "stays_with_original_appearance": 0
+    },
+    "share_preserving_sign": 0.5645833333333333,
+    "trials": 480
+   },
+   "status-s1": {
+    "outcomes": {
+     "follows_cue_preserving_sign": 307,
+     "follows_cue_reverses_sign": 0,
+     "no_contribution": 0,
+     "not_isolable": 168,
+     "stays_with_original_appearance": 5
+    },
+    "share_preserving_sign": 0.6395833333333333,
+    "trials": 480
+   },
+   "status-s2": {
+    "outcomes": {
+     "follows_cue_preserving_sign": 218,
+     "follows_cue_reverses_sign": 56,
+     "no_contribution": 0,
+     "not_isolable": 198,
+     "stays_with_original_appearance": 8
+    },
+    "share_preserving_sign": 0.45416666666666666,
+    "trials": 480
+   }
+  }
+ }
+}

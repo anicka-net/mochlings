@@ -14,6 +14,15 @@ Three constructions live here:
   BoundedBindingModule(use_memory=True,  evidence="status")   secondary: also reads the recorded status
   BoundedBindingModule(use_memory=False)                      control C: memory-blind visual prior
 
+**Correction (2026-10-31, see docs/BINDING-MODULE-CORRECTION-20261031.md).** The first version of this
+file was not actually memory-blind in the C branch: `h_act` was computed from `mem_verbs`, `mem_rewards`
+and `mem_status` *before* the branch, so C read remembered actions, rewards and statuses; and its weight
+was `1 / n_mem` without applying `mem_valid`, so padded slots and the retrieval count changed its output.
+The second review on PR #37 caught both. C now computes its contribution from the current entity
+appearance and the current candidate action only, in a single unconditional slot, and it does not receive
+`W_ra`, `w_R` or `w_S` at all. Its parameter count is therefore intentionally different from B's -- that is
+the point of the control, and it is recorded in the cache/train manifest.
+
 Architecture A from the previous study (a rank-8 update to the frozen pointer query) is included as
 `LowRankQuery` so all three baselines train and evaluate on exactly the same rows and labels.
 """
@@ -46,13 +55,17 @@ class BoundedBindingModule(nn.Module):
         self.rank = rank
         self.use_memory = use_memory
         self.evidence = evidence
-        self.W_m = nn.Linear(MEM_DIM, rank)
         self.W_e = nn.Linear(ENT_DIM, rank)
         self.W_a = nn.Linear(VERB_DIM, rank, bias=False)
-        self.W_ra = nn.Linear(VERB_DIM, rank, bias=False)
-        self.w_R = nn.Parameter(torch.zeros(1))
-        self.w_S = nn.Parameter(torch.zeros(1))
         self.W_out = nn.Linear(rank, 1)
+        # Memory-side parameters exist only for the memory-using arms. Control C must not merely
+        # ignore these inputs -- it must not have the capacity to read them, so a reviewer cannot
+        # argue that an unused path quietly changed. C's parameter count is therefore lower.
+        if use_memory:
+            self.W_m = nn.Linear(MEM_DIM, rank)
+            self.W_ra = nn.Linear(VERB_DIM, rank, bias=False)
+            self.w_R = nn.Parameter(torch.zeros(1))
+            self.w_S = nn.Parameter(torch.zeros(1))
         nn.init.zeros_(self.W_out.weight)   # exact frozen baseline at step 0
         nn.init.zeros_(self.W_out.bias)
         # control C: a learned constant stands in for the memory factor, so C has the same capacity
@@ -104,10 +117,6 @@ class BoundedBindingModule(nn.Module):
                     "conflict": torch.zeros(batch, slots, dtype=torch.bool)}
 
         h_e = torch.tanh(self.W_e(ent_features))                       # [N, 8, r]
-        h_act = (self.W_a(candidate_verb).unsqueeze(1)
-                 + self.W_ra(mem_verbs)
-                 + self.w_R * mem_rewards.unsqueeze(-1)
-                 + self.w_S * mem_status.unsqueeze(-1))                # [N, M, r]
 
         if self.use_memory:
             h_m = torch.tanh(self.W_m(memories))                       # [N, M, r]
@@ -115,28 +124,38 @@ class BoundedBindingModule(nn.Module):
             sign = self.outcome_sign(mem_rewards, mem_status)
             # bounded per-memory weight: ≤ 1, shrinks as memories compete for the same appearance
             weight = match / (1.0 + match.sum(dim=1, keepdim=True))
+            h_act = (self.W_a(candidate_verb).unsqueeze(1)
+                     + self.W_ra(mem_verbs)
+                     + self.w_R * mem_rewards.unsqueeze(-1)
+                     + self.w_S * mem_status.unsqueeze(-1))            # [N, M, r]
+            interaction = (h_m.unsqueeze(2) * h_e.unsqueeze(1)
+                           * (1.0 + h_act.unsqueeze(2)))               # [N, M, 8, r]
+            raw = self.W_out(interaction).squeeze(-1)                  # [N, M, 8]
+            signed = sign.unsqueeze(-1) * weight * raw
+            total = signed.sum(dim=1)                                  # [N, 8]
+            abs_signed = signed.abs()
+            share = abs_signed / (abs_signed.sum(dim=1, keepdim=True) + 1e-9)
+            # conflicting evidence on one appearance: a positive and a negative contributor
+            strong = match > 0.5
+            has_pos = ((sign > 0).unsqueeze(-1) & strong).any(dim=1)
+            has_neg = ((sign < 0).unsqueeze(-1) & strong).any(dim=1)
+            conflict = has_pos & has_neg
         else:
-            h_m = self.h_m_const.view(1, 1, self.rank).expand(batch, n_mem, self.rank)
-            match = torch.ones(batch, n_mem, slots) * mem_valid.unsqueeze(-1).float()
-            sign = torch.ones(batch, n_mem)
-            weight = torch.full((batch, n_mem, slots), 1.0 / max(n_mem, 1))
+            # Memory-blind: current entity appearance x current candidate action, nothing else.
+            # One unconditional slot -- no dependence on n_mem, on mem_valid, or on retrieval order.
+            h_act = self.W_a(candidate_verb)                           # [N, r]
+            interaction = (self.h_m_const.view(1, 1, self.rank) * h_e
+                           * (1.0 + h_act.unsqueeze(1)))               # [N, 8, r]
+            total = self.W_out(interaction).squeeze(-1)                # [N, 8]
+            signed = None
+            share = torch.zeros(batch, n_mem, slots)
+            conflict = torch.zeros(batch, slots, dtype=torch.bool)
 
-        interaction = (h_m.unsqueeze(2) * h_e.unsqueeze(1)
-                       * (1.0 + h_act.unsqueeze(2)))                   # [N, M, 8, r]
-        raw = self.W_out(interaction).squeeze(-1)                      # [N, M, 8]
-        signed = sign.unsqueeze(-1) * weight * raw
-        total = signed.sum(dim=1)                                      # [N, 8]
         binding = CAP * torch.tanh(total / TAU)
-
-        abs_signed = signed.abs()
-        share = abs_signed / (abs_signed.sum(dim=1, keepdim=True) + 1e-9)
-        # conflicting evidence on one appearance: at least one positive and one negative contributor
-        strong = match > 0.5
-        has_pos = ((sign > 0).unsqueeze(-1) & strong).any(dim=1)
-        has_neg = ((sign < 0).unsqueeze(-1) & strong).any(dim=1)
-        conflict = has_pos & has_neg
-        return {"binding": binding * entity_mask.float(), "per_memory": signed,
-                "match": match, "share": share, "conflict": conflict,
+        return {"binding": binding * entity_mask.float(),
+                "per_memory": signed if signed is not None else torch.zeros(batch, n_mem, slots),
+                "match": (match if self.use_memory else torch.zeros(batch, n_mem, slots)),
+                "share": share, "conflict": conflict,
                 "abstains": conflict & (binding.abs() < ABSTAIN)}
 
     def disable(self) -> None:
