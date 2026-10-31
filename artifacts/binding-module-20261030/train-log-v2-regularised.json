@@ -1,0 +1,364 @@
+{
+ "cache_sha256_records": "354fe3e5e6f8c7f8f00fb2e1636f781eadca764c9110c0919fb64e33c4912e7e",
+ "checkpoint": {
+  "id": "mvp-0.11",
+  "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+ },
+ "correction": "control C no longer receives mem_verbs, mem_rewards or mem_status, and does not depend on n_mem or mem_valid",
+ "data": {
+  "reward": {
+   "train_examples": 1927,
+   "train_examples_with_gradient": 321
+  },
+  "status": {
+   "train_examples": 1927,
+   "train_examples_with_gradient": 1164
+  }
+ },
+ "output_checkpoint": "modules-v2-regularised.pt",
+ "output_checkpoint_sha256": "101897d64a3acaeb0d2d9bf44f45803645e1618b4c5807afa2c807398efec75d",
+ "output_tensor_digests": {
+  "reward-A-s0": {
+   "U": "043e59331acda0ce",
+   "V": "ba7a0349c0d216c9"
+  },
+  "reward-A-s1": {
+   "U": "bd02be180beee8e5",
+   "V": "b61b952ef607e7c0"
+  },
+  "reward-A-s2": {
+   "U": "8138296f47c25650",
+   "V": "932cb01c51299b56"
+  },
+  "reward-B-s0": {
+   "W_a.weight": "c477ea2fac402395",
+   "W_e.bias": "9377322e1cfbf7c5",
+   "W_e.weight": "4120adbe7dce7b66",
+   "W_m.bias": "e384386db8164d0a",
+   "W_m.weight": "8c4c40825cdbd072",
+   "W_out.bias": "d9f348f07b6a97a0",
+   "W_out.weight": "e814a258582b3748",
+   "W_ra.weight": "b991cf7b4b2e2705",
+   "h_m_const": "2f20cd03c9cd392a",
+   "w_R": "3bdff543d13374a9",
+   "w_S": "dc5bb02c6a213ad6"
+  },
+  "reward-B-s1": {
+   "W_a.weight": "30eabf9dfbe05216",
+   "W_e.bias": "048fa1687726b62c",
+   "W_e.weight": "e2ea4b3ec7b6af36",
+   "W_m.bias": "c7431fdc48d1180c",
+   "W_m.weight": "9e276594c81125b5",
+   "W_out.bias": "1e1a147a6af5ad74",
+   "W_out.weight": "2e2bfc498f93b073",
+   "W_ra.weight": "d8c92d050fb13731",
+   "h_m_const": "2f20cd03c9cd392a",
+   "w_R": "36f433724f2eb602",
+   "w_S": "34338b7f0527aa82"
+  },
+  "reward-B-s2": {
+   "W_a.weight": "b3edc73af88cd231",
+   "W_e.bias": "88a46567cf99ab9c",
+   "W_e.weight": "ab7c82d2bfc437dc",
+   "W_m.bias": "2046fff1060d281f",
+   "W_m.weight": "f893f169beb172bb",
+   "W_out.bias": "dcb0160ce6586593",
+   "W_out.weight": "4536ddd4a1af2635",
+   "W_ra.weight": "409026e42dc4b4b9",
+   "h_m_const": "2f20cd03c9cd392a",
+   "w_R": "8479d7aeffa137c7",
+   "w_S": "e8f8b82622cdf73a"
+  },
+  "reward-C-s0": {
+   "W_a.weight": "5a8a6aa82048708e",
+   "W_e.bias": "081fdb63a83fdb29",
+   "W_e.weight": "92ca1d067e7fe6eb",
+   "W_out.bias": "b9a9d0ee7eafdf73",
+   "W_out.weight": "d7aed3910e340b78",
+   "h_m_const": "2fc0556299473a8a"
+  },
+  "reward-C-s1": {
+   "W_a.weight": "a4b80614b5920b9a",
+   "W_e.bias": "00940d8c5e747041",
+   "W_e.weight": "419ac1f3aa3afb58",
+   "W_out.bias": "49b11f5295bdb167",
+   "W_out.weight": "fa48459d7b45626b",
+   "h_m_const": "4695e27d3496be0c"
+  },
+  "reward-C-s2": {
+   "W_a.weight": "b351cdcd1cc04176",
+   "W_e.bias": "80982db32e6b4ad8",
+   "W_e.weight": "2e87138494cea583",
+   "W_out.bias": "4430d1901e6fe8c0",
+   "W_out.weight": "23c0323c23f3e383",
+   "h_m_const": "829af17a29fc8e57"
+  },
+  "status-A-s0": {
+   "U": "b8fa4cddb2b7d837",
+   "V": "1a3ce8cdf3f6b3c0"
+  },
+  "status-A-s1": {
+   "U": "b64fe9790adc3308",
+   "V": "596ff70ee5e146ff"
+  },
+  "status-A-s2": {
+   "U": "2a89583536a273f3",
+   "V": "500214b6f56d346a"
+  },
+  "status-B-s0": {
+   "W_a.weight": "b551d83a658c8d68",
+   "W_e.bias": "9378d68a4dbc2fed",
+   "W_e.weight": "8a67eeb77390f34c",
+   "W_m.bias": "0ed1ee34c1c31e3e",
+   "W_m.weight": "1858b0b3c0103c38",
+   "W_out.bias": "964d88204b6887ce",
+   "W_out.weight": "42a6d11a0301293c",
+   "W_ra.weight": "535b6f45fabe5e23",
+   "h_m_const": "2f20cd03c9cd392a",
+   "w_R": "b7a30ab323b21018",
+   "w_S": "1442461c7c6b868b"
+  },
+  "status-B-s1": {
+   "W_a.weight": "4e294346362bfad7",
+   "W_e.bias": "cdf5a4f07d998876",
+   "W_e.weight": "238586c810d61ae6",
+   "W_m.bias": "6c17c1d78575b360",
+   "W_m.weight": "b243dce6ffe7e5d5",
+   "W_out.bias": "f40ec01557d58a82",
+   "W_out.weight": "c3a213566b573ffd",
+   "W_ra.weight": "90f2ffd05ef743d1",
+   "h_m_const": "2f20cd03c9cd392a",
+   "w_R": "79769f78047339b5",
+   "w_S": "bb8c3815f809262d"
+  },
+  "status-B-s2": {
+   "W_a.weight": "76bffabd3f04ed8d",
+   "W_e.bias": "5291e958c94b1db3",
+   "W_e.weight": "bcae0920d398f7bd",
+   "W_m.bias": "7827be0072ccab10",
+   "W_m.weight": "05679412d47cbbbc",
+   "W_out.bias": "fe26818833783d90",
+   "W_out.weight": "cc180e850bb14f33",
+   "W_ra.weight": "1cbe42996c81b9bb",
+   "h_m_const": "2f20cd03c9cd392a",
+   "w_R": "80644156085cba7b",
+   "w_S": "5a4a07ecb5a5ddb2"
+  },
+  "status-C-s0": {
+   "W_a.weight": "a8646c36d403ea31",
+   "W_e.bias": "846e365ca420ab71",
+   "W_e.weight": "e0f7550eaf0e435e",
+   "W_out.bias": "885ecee18cb49cb2",
+   "W_out.weight": "6f72b511d9f52962",
+   "h_m_const": "990e2cbe69db0989"
+  },
+  "status-C-s1": {
+   "W_a.weight": "857056b66f2d7298",
+   "W_e.bias": "9503c803bdebed7b",
+   "W_e.weight": "9946c2863e9015e4",
+   "W_out.bias": "833ec766b8ebcfa1",
+   "W_out.weight": "1db73894649eb471",
+   "h_m_const": "434e3971934501a5"
+  },
+  "status-C-s2": {
+   "W_a.weight": "38588470bfc9e60a",
+   "W_e.bias": "c42a2d9a0acad118",
+   "W_e.weight": "68d5bef98abf6aee",
+   "W_out.bias": "242cf9ab52a5a6e2",
+   "W_out.weight": "14062634fc3865a7",
+   "h_m_const": "857501547f9c5436"
+  }
+ },
+ "penalty": 0.05,
+ "purpose": "retrain control C after the 2026-10-31 review correction; reuse B and A verbatim",
+ "retrained_keys": [
+  "reward-C-s0",
+  "reward-C-s1",
+  "reward-C-s2",
+  "status-C-s0",
+  "status-C-s1",
+  "status-C-s2"
+ ],
+ "reused_keys": {
+  "reward-A-s0": "copied from original checkpoint",
+  "reward-A-s1": "copied from original checkpoint",
+  "reward-A-s2": "copied from original checkpoint",
+  "reward-B-s0": "copied from original checkpoint",
+  "reward-B-s1": "copied from original checkpoint",
+  "reward-B-s2": "copied from original checkpoint",
+  "status-A-s0": "copied from original checkpoint",
+  "status-A-s1": "copied from original checkpoint",
+  "status-A-s2": "copied from original checkpoint",
+  "status-B-s0": "copied from original checkpoint",
+  "status-B-s1": "copied from original checkpoint",
+  "status-B-s2": "copied from original checkpoint"
+ },
+ "runs": {
+  "reward-C-s0": {
+   "has_memory_parameters": [],
+   "history_tail": [
+    {
+     "step": 800,
+     "train_loss": 0.08471,
+     "val_loss": 0.88878
+    },
+    {
+     "step": 1000,
+     "train_loss": 0.36147,
+     "val_loss": 0.87181
+    },
+    {
+     "step": 1199,
+     "train_loss": 0.17949,
+     "val_loss": 0.87026
+    }
+   ],
+   "parameters": 1281
+  },
+  "reward-C-s1": {
+   "has_memory_parameters": [],
+   "history_tail": [
+    {
+     "step": 800,
+     "train_loss": 0.51185,
+     "val_loss": 0.86657
+    },
+    {
+     "step": 1000,
+     "train_loss": 0.19443,
+     "val_loss": 0.90272
+    },
+    {
+     "step": 1199,
+     "train_loss": 0.08277,
+     "val_loss": 0.88455
+    }
+   ],
+   "parameters": 1281
+  },
+  "reward-C-s2": {
+   "has_memory_parameters": [],
+   "history_tail": [
+    {
+     "step": 800,
+     "train_loss": 0.51845,
+     "val_loss": 0.87441
+    },
+    {
+     "step": 1000,
+     "train_loss": 0.18665,
+     "val_loss": 0.88831
+    },
+    {
+     "step": 1199,
+     "train_loss": 0.76511,
+     "val_loss": 0.87435
+    }
+   ],
+   "parameters": 1281
+  },
+  "status-C-s0": {
+   "has_memory_parameters": [],
+   "history_tail": [
+    {
+     "step": 800,
+     "train_loss": 0.95711,
+     "val_loss": 0.40055
+    },
+    {
+     "step": 1000,
+     "train_loss": 0.58365,
+     "val_loss": 0.40177
+    },
+    {
+     "step": 1199,
+     "train_loss": 0.66575,
+     "val_loss": 0.40197
+    }
+   ],
+   "parameters": 1281
+  },
+  "status-C-s1": {
+   "has_memory_parameters": [],
+   "history_tail": [
+    {
+     "step": 800,
+     "train_loss": 0.85247,
+     "val_loss": 0.40362
+    },
+    {
+     "step": 1000,
+     "train_loss": 0.62111,
+     "val_loss": 0.40253
+    },
+    {
+     "step": 1199,
+     "train_loss": 0.66859,
+     "val_loss": 0.40197
+    }
+   ],
+   "parameters": 1281
+  },
+  "status-C-s2": {
+   "has_memory_parameters": [],
+   "history_tail": [
+    {
+     "step": 800,
+     "train_loss": 0.63241,
+     "val_loss": 0.39892
+    },
+    {
+     "step": 1000,
+     "train_loss": 0.68483,
+     "val_loss": 0.39962
+    },
+    {
+     "step": 1199,
+     "train_loss": 1.01378,
+     "val_loss": 0.40362
+    }
+   ],
+   "parameters": 1281
+  }
+ },
+ "source_checkpoint": "modules-regularised.pt",
+ "source_checkpoint_sha256": "124ff239d3b02fbeca9d00d96b6173c62e1c1c6c531836ce165e742fc0c0083f",
+ "source_tensor_digests": {
+  "reward-A-s0": "4fe8fba5caf89c55",
+  "reward-A-s1": "c50018d02bc1cda5",
+  "reward-A-s2": "d7f57c41e2f9ca74",
+  "reward-B-s0": "bb59eae0a7389141",
+  "reward-B-s1": "22652ed28c4e8800",
+  "reward-B-s2": "c0cbdc3e485b8eb4",
+  "reward-C-s0": "94467a60bcfe6298",
+  "reward-C-s1": "1a3f282cc5918360",
+  "reward-C-s2": "c27b27f9d7d2a033",
+  "status-A-s0": "9e391754c8bfd2aa",
+  "status-A-s1": "20448b7811a769d5",
+  "status-A-s2": "4d6654cedd1882e9",
+  "status-B-s0": "4097efeaa1d94c50",
+  "status-B-s1": "8841e3b4654f3992",
+  "status-B-s2": "41bbc8c426d668f3",
+  "status-C-s0": "932c45a620375034",
+  "status-C-s1": "0b28e51697c44047",
+  "status-C-s2": "5c388e08da1f4fff"
+ },
+ "splits": {
+  "test": [
+   167,
+   168
+  ],
+  "train": [
+   161,
+   162,
+   163,
+   164,
+   165
+  ],
+  "val": [
+   166
+  ]
+ },
+ "steps": 1200,
+ "suffix": "regularised"
+}
