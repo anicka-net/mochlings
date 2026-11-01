@@ -176,6 +176,22 @@ combos, no privileged affordance, **calibrated** timing with published supply ar
 determinism, persistence compatibility, shared-ecology neutrality, and no hidden identity
 channel. Staged rollout gated on H2. Not implemented.
 
+## 11b. PR sequence (prepared, blocked by §0)
+
+The mission's sequence, with what exists for each step:
+
+| step | branch | contents | status |
+|---|---|---|---|
+| A — design proposal | `design/environment-proposal-20261031` (`1adeff9`) | `docs/ENVIRONMENT-DESIGN-20261031.md` only | PR #38 open, unmerged, awaiting Anna; **not** updated with the garden code (it stays docs-only by design) |
+| B — backend | `garden/persistent-plants-20261031` (`9a7129a`) | garden module, wiring, persistence, IPC, CLI, 26 tests, harnesses, six documents | complete locally; **must not merge before review + green CI**; push blocked |
+| C — visuals | `visual/garden-presentation-20261031` (Gemini's worktree `/tmp/wt-garden-visual`) | art, guides, `garden_panel.gd`, `terrarium_view.gd`, presentation tests | in progress; merge only after its headless tests pass |
+| D — research | not created | H0/H2/H4 harnesses and results | not started; H2 runs first, after B is reviewed |
+| E — playtest handoff | `docs/PLAYTEST-GARDEN-20261031.md` (inside B) | kit and observation sheet | written, not run |
+
+The timing correction to A is carried as amendment E1 **inside B** (it edits A's document),
+so merging A then B leaves main consistent. B's history includes A's commit; a PR opened
+from B against `main` will show only B's diff once A is merged.
+
 ## 12. Ordered open items, reproduction, traps
 
 **Ordered:**
