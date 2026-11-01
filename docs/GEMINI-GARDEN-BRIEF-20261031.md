@@ -40,8 +40,13 @@ and each `entities[]` entry that is a plant carries:
 
 ```json
 "plant": {"species": "berry_bush", "portions": 0, "capacity": 1,
-          "ripe": false, "regrow_remaining": 35.0}
+          "ripe": false, "regrow_remaining": 35.0, "regrowth_seconds": 35.0}
 ```
+
+`regrowth_seconds` is the **whole** configured interval for that species and is present in
+both the `garden.plants[]` entries and the `EntityView.plant` sub-view. Use it for any
+progress/`regrowing` judgement: never hardcode a regrowth constant in GDScript, because the
+interval is a calibrated simulation parameter and will change when the world does.
 
 Legacy frames carry **no** `garden` key and **no** `plant` key. Your code must therefore
 treat both as optional and render the ordinary world when they are absent.
