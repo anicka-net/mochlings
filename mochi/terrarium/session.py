@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from mochi.terrarium.garden import GARDEN_MODE_TO_OBSERVATION
 from mochi.terrarium.care import care_view, hand_feed
 from mochi.terrarium.protocol import HandFeedCommand
 
@@ -74,8 +75,20 @@ PRIMARY_ACTOR_ID = "mochi-1"
 def build_entity_views(habitat: TerrariumHabitat) -> List[EntityView]:
     """Shared entity views; distances are relative to the primary creature."""
     views = []
+    garden = getattr(habitat, "garden", None)
     for eid, ent in habitat.entities.items():
         dist = habitat.creature_pos.distance_to(ent.position)
+        plant = None
+        if garden is not None and eid in garden.plants:
+            state = garden.plants[eid]
+            species = garden.species[state.species]
+            plant = {
+                "species": state.species,
+                "portions": int(state.portions),
+                "capacity": int(species.capacity),
+                "ripe": bool(state.portions > 0),
+                "regrow_remaining": round(float(state.regrow_remaining), 3),
+            }
         views.append(
             EntityView(
                 id=ent.id,
@@ -86,6 +99,7 @@ def build_entity_views(habitat: TerrariumHabitat) -> List[EntityView]:
                 is_movable=ent.affordances.is_movable,
                 is_held=(eid == habitat.held_entity_id),
                 distance_to_creature=round(dist, 3),
+                plant=plant,
             )
         )
     return views
@@ -327,6 +341,7 @@ class TerrariumSession:
         log_dir: str | Path = "logs/sessions",
         habitat_profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
         day_length: float = DAY_LENGTH_SECONDS,
+        garden_mode: str = "off",
     ) -> None:
         self.seed = seed
         self.device = device
@@ -340,6 +355,8 @@ class TerrariumSession:
 
         # 1. Physics & Terrarium Environment
         self.habitat = TerrariumHabitat(seed=seed, profile=habitat_profile, day_length=day_length)
+        if garden_mode != "off":
+            self.habitat.enable_garden(observation_mode=GARDEN_MODE_TO_OBSERVATION[garden_mode])
 
         # 2. Episodic Memory Bank
         memory_bank = EngramMemoryBank(capacity=memory_capacity)
@@ -1144,4 +1161,6 @@ class TerrariumSession:
             # recorded telemetry.
             learning_plane=build_learning_plane_view(self.primary_cognition),
             care=care_view(self.habitat, [(PRIMARY_ACTOR_ID, self.habitat.primary_creature)]),
+            garden=(self.habitat.garden.summary()
+                    if getattr(self.habitat, "garden", None) is not None else None),
         )
