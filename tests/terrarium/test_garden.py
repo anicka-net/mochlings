@@ -495,3 +495,51 @@ def test_plant_state_never_reaches_the_neural_encoder():
                 break
         assert not hasattr(ripe_batch, "is_edible")
         assert not hasattr(ripe_batch, "nutrition")
+
+
+# ------------------------------------------------- population persistence
+
+
+@pytest.fixture(scope="module")
+def real_checkpoint():
+    from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
+    return resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False)
+
+
+def test_population_save_and_load_preserve_shared_garden_state(tmp_path, real_checkpoint):
+    """The shared ecology, not just a single habitat, round-trips through a save."""
+    from mochi.terrarium.population import create_founders
+    from mochi.terrarium.population_persistence import PopulationSaveManager
+
+    runtime = create_founders(seed=42, count=2, checkpoint_path=real_checkpoint,
+                              profile=TerrariumHabitat.PROFILE_FLAT_DEBUG)
+    runtime.habitat.enable_garden(observation_mode="g1_visible")
+    primary = runtime.actors[0]
+    primary.state.position = copy.deepcopy(runtime.habitat.entities["bush_meadow"].position)
+    outcome, _ = runtime.habitat.apply_cognitive_action(
+        Action(ActionVerb.EAT, "bush_meadow"), creature=primary.state)
+    assert outcome.status == ActionStatus.SUCCESS
+    runtime.habitat.step_creatures_physics(DT, [actor.state for actor in runtime.actors])
+    remaining = runtime.habitat.garden.plants["bush_meadow"].regrow_remaining
+    assert 0.0 < remaining < BERRY_BUSH.regrowth_seconds
+
+    path = PopulationSaveManager.save_to_file(
+        tmp_path / "population.json", runtime, seed=42,
+        simulation_time=runtime.habitat.sim_clock, is_paused=False,
+        speed_multiplier=1.0, last_applied_player_seq=0)
+
+    fresh = create_founders(seed=42, count=2, checkpoint_path=real_checkpoint,
+                            profile=TerrariumHabitat.PROFILE_FLAT_DEBUG)
+    assert fresh.habitat.garden is None
+    PopulationSaveManager.load_from_file(path, fresh)
+    assert fresh.habitat.garden is not None
+    assert fresh.habitat.garden.observation_mode == "g1_visible"
+    assert fresh.habitat.garden.portions_of("bush_meadow") == 0
+    assert fresh.habitat.garden.plants["bush_meadow"].regrow_remaining == pytest.approx(remaining)
+    assert fresh.habitat.entities["bush_meadow"].shape == BERRY_BUSH.depleted_shape
+    assert fresh.habitat.entities["bush_meadow"].affordances.is_edible is False
+    # The restored configuration lets a reset rebuild the garden.
+    assert fresh.habitat.garden_config["observation_mode"] == "g1_visible"
+    fresh.habitat.reset(seed=42)
+    assert fresh.habitat.garden is not None
+    assert fresh.habitat.garden.portions_of("bush_meadow") == 1
