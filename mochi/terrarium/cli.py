@@ -148,6 +148,17 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Habitat world profile (layered_habitat or flat_debug)",
     )
     parser.add_argument(
+        "--garden",
+        type=str,
+        choices=("off", "g1", "g2"),
+        default="off",
+        help=("Opt-in persistent garden: two rooted berry bushes that keep their identity "
+              "across depletion and regrowth, replacing the ordinary standing berries. "
+              "off = legacy world (default). g1 = depleted bushes visibly change shape, so "
+              "ripeness is perceptible to the creature. g2 = a depleted bush looks identical "
+              "to a ripe one, so the creature can only know from its own history."),
+    )
+    parser.add_argument(
         "--day-length",
         type=float,
         default=240.0,
@@ -203,6 +214,12 @@ def main(args=None) -> int:
     print(f"[*] Server     : {parsed.host}:{parsed.port} (physics: {parsed.tick_rate} Hz)")
     print("[*] Cognition  : 2.5 Hz (0.4 s interval)")
     print(f"[*] GUI Mode   : {'Headless (server only)' if parsed.headless else 'Godot 4 Client'}")
+    garden_label = {
+        "off": "off (legacy world: ordinary berries)",
+        "g1": "g1_visible (depleted bushes look different; the creature can perceive ripeness)",
+        "g2": "g2_hidden (depleted and ripe bushes look identical; the creature must remember)",
+    }[parsed.garden]
+    print(f"[*] Garden     : {garden_label}")
     print("=" * 65)
 
     appearance = MochlingAppearance(pattern_seed=parsed.seed)
@@ -220,6 +237,7 @@ def main(args=None) -> int:
                 log_session=parsed.log_session,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,
+                garden_mode=parsed.garden,
             )
         else:
             from mochi.terrarium.population_session import PopulationSession
@@ -238,6 +256,7 @@ def main(args=None) -> int:
                 record_history=parsed.record_history,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,
+                garden_mode=parsed.garden,
             )
     except FileNotFoundError as err:
         print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")
