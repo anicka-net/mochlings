@@ -88,6 +88,7 @@ def build_entity_views(habitat: TerrariumHabitat) -> List[EntityView]:
                 "capacity": int(species.capacity),
                 "ripe": bool(state.portions > 0),
                 "regrow_remaining": round(float(state.regrow_remaining), 3),
+                "regrowth_seconds": float(species.regrowth_seconds),
             }
         views.append(
             EntityView(

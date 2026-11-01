@@ -301,6 +301,9 @@ class GardenState:
                     "capacity": self.species[plant.species].capacity,
                     "ripe": plant.portions > 0,
                     "regrow_remaining": round(plant.regrow_remaining, 6),
+                    # The whole interval travels with the frame, so no renderer needs
+                    # to duplicate the simulation constant.
+                    "regrowth_seconds": float(self.species[plant.species].regrowth_seconds),
                 }
                 for plant_id, plant in sorted(self.plants.items())
             ],

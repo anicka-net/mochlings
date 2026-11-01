@@ -457,6 +457,24 @@ def test_garden_summary_states_what_the_organism_can_perceive(mode):
     assert summary["organism_can_perceive_ripeness"] == (mode == "g1_visible")
     assert {plant["entity_id"] for plant in summary["plants"]} == {
         "bush_meadow", "bush_meadow_2"}
+    # A renderer must never duplicate the simulation constant: the interval travels
+    # with the frame.
+    for plant in summary["plants"]:
+        assert plant["regrowth_seconds"] == pytest.approx(BERRY_BUSH.regrowth_seconds)
+
+
+def test_entity_view_carries_the_full_regrowth_interval():
+    from mochi.terrarium.session import build_entity_views
+
+    habitat = _habitat()
+    views = {view.id: view for view in build_entity_views(habitat)}
+    plant_view = views["bush_meadow"]
+    assert plant_view.plant["regrowth_seconds"] == pytest.approx(BERRY_BUSH.regrowth_seconds)
+    assert plant_view.plant["capacity"] == 1
+    assert set(plant_view.plant) == {
+        "species", "portions", "capacity", "ripe", "regrow_remaining", "regrowth_seconds"}
+    # Non-plant entities still carry no plant key at all.
+    assert views["yellow_rock"].to_dict().get("plant") is None
 
 
 # ---------------------------------------------------------------- neural boundary
