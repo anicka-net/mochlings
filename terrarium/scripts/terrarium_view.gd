@@ -154,6 +154,20 @@ const COLOR_ENT_BLUE := Color("#457B9D")
 const COLOR_ENT_GREEN := Color("#2A9D8F")
 const COLOR_ENT_YELLOW := Color("#E9C46A")
 
+# Persistent garden presentation state (authoritative from WorldState.garden and EntityView.plant)
+var _has_garden: bool = false
+var _garden_observation_mode: String = ""
+var _garden_can_perceive_ripeness: bool = false
+var _prev_garden_mode: String = ""
+var _last_garden_epoch: int = -1
+var _prev_plant_portions: Dictionary = {}
+var _plant_visual_states: Dictionary = {}
+var _plant_state_history: Dictionary = {}
+var _plant_render_records: Dictionary = {}
+var _entity_draw_records: Array = []
+var _disabled_art_keys: Dictionary = {}
+var garden_panel: Control = null
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -171,9 +185,18 @@ func _ready() -> void:
 	fg.z_index = 1
 	add_child(fg)
 
+	var gp_script = load("res://scripts/garden_panel.gd")
+	if gp_script:
+		garden_panel = gp_script.new()
+		garden_panel.visible = false
+		garden_panel.z_index = 2
+		add_child(garden_panel)
+
 
 func set_science_mode(active: bool) -> void:
 	is_science_mode = active
+	if garden_panel and is_instance_valid(garden_panel):
+		garden_panel.visible = _has_garden and not is_science_mode
 	queue_redraw()
 
 
@@ -802,11 +825,117 @@ func reset_presentation_sync() -> void:
 	birth_cue_child_id = ""
 	birth_cue_timer = 0.0
 	_last_seen_birth_event_id = ""
+	_clear_garden_presentation()
 	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
 		mochling_node.reset_presentation_sync()
 	for rig in _mochling_views_by_id.values():
 		if rig != mochling_node and is_instance_valid(rig):
 			rig.reset_presentation_sync()
+
+
+func _clear_garden_presentation() -> void:
+	_has_garden = false
+	_garden_observation_mode = ""
+	_garden_can_perceive_ripeness = false
+	_prev_garden_mode = ""
+	_last_garden_epoch = -1
+	_prev_plant_portions.clear()
+	_plant_visual_states.clear()
+	_plant_state_history.clear()
+	_plant_render_records.clear()
+	if garden_panel and is_instance_valid(garden_panel) and garden_panel.has_method("clear_panel"):
+		garden_panel.clear_panel()
+
+
+func _update_garden_state(state: Dictionary) -> void:
+	if state.has("timeline_epoch"):
+		var epoch: int = int(state.get("timeline_epoch", _last_garden_epoch))
+		if _last_garden_epoch != -1 and epoch != _last_garden_epoch:
+			_prev_plant_portions.clear()
+			_plant_visual_states.clear()
+			_plant_state_history.clear()
+		_last_garden_epoch = epoch
+	if bool(state.get("presentation_sync", false)):
+		_prev_plant_portions.clear()
+		_plant_visual_states.clear()
+		_plant_state_history.clear()
+
+	var garden_val = state.get("garden", null)
+	if not (garden_val is Dictionary) or garden_val.is_empty():
+		_clear_garden_presentation()
+		_rebuild_entity_render_records()
+		return
+
+	var garden: Dictionary = garden_val
+	_has_garden = true
+	_garden_observation_mode = str(garden.get("observation_mode", ""))
+	_garden_can_perceive_ripeness = bool(garden.get("organism_can_perceive_ripeness", false))
+
+	if _prev_garden_mode != _garden_observation_mode:
+		_prev_garden_mode = _garden_observation_mode
+		_prev_plant_portions.clear()
+		_plant_visual_states.clear()
+		_plant_state_history.clear()
+
+	var plant_map: Dictionary = {}
+	var plants_list = garden.get("plants", [])
+	if plants_list is Array:
+		for p_entry in plants_list:
+			if p_entry is Dictionary:
+				var pid: String = str(p_entry.get("entity_id", ""))
+				if not pid.is_empty():
+					plant_map[pid] = p_entry
+	for ent in entities_data:
+		if ent is Dictionary and ent.get("plant", null) is Dictionary:
+			var eid: String = str(ent.get("id", ""))
+			if not eid.is_empty():
+				plant_map[eid] = ent["plant"]
+
+	for eid in plant_map.keys():
+		var p: Dictionary = plant_map[eid]
+		var portions: int = int(p.get("portions", 0))
+		var is_ripe: bool = bool(p.get("ripe", portions >= 1))
+		var regrow_rem: float = float(p.get("regrow_remaining", 0.0))
+		var regrow_sec_raw = p.get("regrowth_seconds", null)
+		var has_regrow_sec: bool = regrow_sec_raw != null
+		var regrow_sec: float = float(regrow_sec_raw) if has_regrow_sec else 0.0
+
+		var vstate := "ripe"
+		if _garden_can_perceive_ripeness:
+			var had_prev: bool = _prev_plant_portions.has(eid)
+			var prev_p: int = int(_prev_plant_portions.get(eid, portions))
+			var prev_vstate: String = str(_plant_visual_states.get(eid, ""))
+
+			if had_prev and portions < prev_p and prev_vstate != "depleting":
+				vstate = "depleting"
+			elif portions >= 1 or is_ripe:
+				if had_prev and prev_p == 0:
+					vstate = "ready"
+				else:
+					vstate = "ripe"
+			else:
+				if prev_vstate == "depleting":
+					vstate = "depleted"
+				elif has_regrow_sec and regrow_sec > 0.0 and regrow_rem > 0.0 and regrow_rem < regrow_sec:
+					vstate = "regrowing"
+				else:
+					vstate = "depleted"
+		else:
+			vstate = "ripe"
+
+		_prev_plant_portions[eid] = portions
+		_plant_visual_states[eid] = vstate
+		if not _plant_state_history.has(eid):
+			_plant_state_history[eid] = []
+		var hist: Array = _plant_state_history[eid]
+		if hist.is_empty() or hist.back() != vstate:
+			hist.append(vstate)
+
+	if garden_panel and is_instance_valid(garden_panel) and garden_panel.has_method("update_garden"):
+		garden_panel.update_garden(state)
+		garden_panel.visible = _has_garden and not is_science_mode
+
+	_rebuild_entity_render_records()
 
 
 func update_world_state(state: Dictionary) -> void:
@@ -987,6 +1116,7 @@ func update_world_state(state: Dictionary) -> void:
 			moch_dict["presentation_sync"] = state["presentation_sync"]
 		mochling_node.update_from_state(moch_dict, is_caretaker_touching)
 
+	_update_garden_state(state)
 	queue_redraw()
 	_update_debug_hud()
 
@@ -1059,6 +1189,8 @@ var _art_cache: Dictionary = {}
 
 func _art(name: String) -> Texture2D:
 	# TODO(export): switch to imported resources when an export preset exists.
+	if _disabled_art_keys.get(name, false):
+		return null
 	if _art_cache.has(name):
 		return _art_cache[name]
 	var res_path := "res://art/" + name
@@ -1073,6 +1205,15 @@ func _art(name: String) -> Texture2D:
 	var tex := ImageTexture.create_from_image(img)
 	_art_cache[name] = tex
 	return tex
+
+
+func set_missing_art_simulation(tex_name: String, is_missing: bool) -> void:
+	if is_missing:
+		_disabled_art_keys[tex_name] = true
+	else:
+		_disabled_art_keys.erase(tex_name)
+	_rebuild_entity_render_records()
+	queue_redraw()
 
 
 # Horizontal-to-vertical aspect of non-square tileable textures, so world-anchored UVs keep the painted proportions.
@@ -1169,6 +1310,9 @@ func _get_surface_material(zone_id: String) -> Dictionary:
 
 
 func _draw() -> void:
+	_plant_render_records.clear()
+	_entity_draw_records.clear()
+
 	if habitat_profile == "layered_habitat":
 		_draw_layered_habitat()
 	else:
@@ -1680,9 +1824,20 @@ func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, siz
 		_draw_sparkle_star(pos, size, col)
 
 
-func _draw_entity(ent: Dictionary) -> void:
+func _rebuild_entity_render_records() -> void:
+	_plant_render_records.clear()
+	_entity_draw_records.clear()
+	for ent in entities_data:
+		_draw_entity(ent, false)
+
+
+func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 	var eid: String = str(ent.get("id", ""))
 	if eid == "nest":
+		return
+
+	if _has_garden and ent.get("plant", null) is Dictionary:
+		_draw_garden_plant(ent, emit_canvas_ops)
 		return
 
 	var sim_pos := _get_ent_pos(ent)
@@ -1710,18 +1865,27 @@ func _draw_entity(ent: Dictionary) -> void:
 
 		var base_pos := Vector2(screen_pos.x, screen_pos.y + 2.0)
 		var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h, spr_w, spr_h)
-
-		# Contact shadow: flat ellipse under the base (rx = 0.45*sprite width, ry = 3 px, Color(0,0,0,0.35))
-		_draw_ellipse(base_pos, 0.45 * spr_w, 3.0, Color(0.0, 0.0, 0.0, 0.35))
-
-		# Ground marks for pointed/held at base of sprite
-		if eid == pointed_entity_id:
-			_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.55), 1.5)
-		if eid == held_entity_id:
-			_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.85), 2.0)
-
 		var src_rect := Rect2(float(col_idx) * col_w, 0.0, col_w, tex_h)
-		draw_texture_rect_region(tex, spr_rect, src_rect)
+
+		if emit_canvas_ops:
+			# Contact shadow: flat ellipse under the base (rx = 0.45*sprite width, ry = 3 px, Color(0,0,0,0.35))
+			_draw_ellipse(base_pos, 0.45 * spr_w, 3.0, Color(0.0, 0.0, 0.0, 0.35))
+
+			# Ground marks for pointed/held at base of sprite
+			if eid == pointed_entity_id:
+				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+			if eid == held_entity_id:
+				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+
+			draw_texture_rect_region(tex, spr_rect, src_rect)
+		_entity_draw_records.append({
+			"id": eid,
+			"kind": "legacy_sprite",
+			"sprite": "obj_" + shape + ".png",
+			"col_idx": col_idx,
+			"spr_rect": spr_rect,
+			"src_rect": src_rect,
+		})
 	else:
 		var size: float = ent_size * meter_to_pixels * 0.85
 		var col := COLOR_ENT_RED
@@ -1732,22 +1896,280 @@ func _draw_entity(ent: Dictionary) -> void:
 		elif color_name == "yellow":
 			col = COLOR_ENT_YELLOW
 
-		_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
+		if emit_canvas_ops:
+			_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
+
+			if eid == pointed_entity_id:
+				_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+
+			if eid == held_entity_id:
+				_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+
+			if shape == "circle":
+				_draw_glossy_berry(screen_pos, size, col)
+			elif shape == "square":
+				_draw_wooden_block(screen_pos, size, col)
+			elif shape == "triangle":
+				_draw_herb_sprig(screen_pos, size, col)
+			elif shape == "star":
+				_draw_sparkle_star(screen_pos, size, col)
+		_entity_draw_records.append({
+			"id": eid,
+			"kind": "legacy_polygon",
+			"shape": shape,
+			"color": col,
+			"screen_pos": screen_pos,
+			"size": size,
+		})
+
+
+func _draw_garden_plant(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
+	var eid: String = str(ent.get("id", ""))
+	var plant: Dictionary = ent.get("plant", {})
+	var species: String = str(plant.get("species", "berry_bush"))
+	var sim_pos := _get_ent_pos(ent)
+	var screen_pos := _sim_to_screen(sim_pos)
+	var ent_size: float = float(ent.get("size", 0.5))
+
+	# Epistemic invariant (g2_hidden): when organism_can_perceive_ripeness is false,
+	# the renderer does NOT branch on portions, ripe, or regrow_remaining.
+	var vstate := "ripe"
+	var sprite_name := "garden/bush_ripe.png"
+	var modulate_col := Color.WHITE
+	var fallback_shape := "circle"
+
+	if _garden_can_perceive_ripeness:
+		vstate = str(_plant_visual_states.get(eid, "ripe"))
+		if vstate == "ripe" or vstate == "ready":
+			sprite_name = "garden/bush_ripe.png"
+		elif vstate == "depleting" or vstate == "depleted":
+			sprite_name = "garden/bush_depleted.png"
+		else:
+			sprite_name = "garden/bush_regrowing.png"
+		fallback_shape = str(ent.get("shape", "circle"))
+
+	var spr_h := ent_size * meter_to_pixels * 1.5
+	var spr_w := spr_h
+	var base_pos := Vector2(screen_pos.x, screen_pos.y + 2.0)
+	var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h, spr_w, spr_h)
+	var shadow_rx := 0.45 * spr_w
+	var shadow_ry := 3.0
+	var shadow_col := Color(0.0, 0.0, 0.0, 0.35)
+
+	var draw_calls: Array = []
+	var tex := _art(sprite_name)
+	if tex != null:
+		var tex_w := float(tex.get_width())
+		var tex_h := float(tex.get_height())
+		var src_rect := Rect2(0.0, 0.0, tex_w, tex_h)
+
+		if emit_canvas_ops:
+			_draw_ellipse(base_pos, shadow_rx, shadow_ry, shadow_col)
+		draw_calls.append({
+			"op": "draw_ellipse",
+			"center": base_pos,
+			"rx": shadow_rx,
+			"ry": shadow_ry,
+			"color": shadow_col,
+		})
 
 		if eid == pointed_entity_id:
-			_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.55), 1.5)
-
+			if emit_canvas_ops:
+				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+			draw_calls.append({
+				"op": "draw_ground_mark",
+				"center": base_pos,
+				"rx": spr_w * 0.55,
+				"ry": 4.0,
+				"color": Color(0.92, 0.90, 0.82, 0.55),
+				"width": 1.5,
+			})
 		if eid == held_entity_id:
-			_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+			if emit_canvas_ops:
+				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+			draw_calls.append({
+				"op": "draw_ground_mark",
+				"center": base_pos,
+				"rx": spr_w * 0.55,
+				"ry": 4.0,
+				"color": Color(0.92, 0.90, 0.82, 0.85),
+				"width": 2.0,
+			})
 
-		if shape == "circle":
-			_draw_glossy_berry(screen_pos, size, col)
-		elif shape == "square":
-			_draw_wooden_block(screen_pos, size, col)
-		elif shape == "triangle":
-			_draw_herb_sprig(screen_pos, size, col)
-		elif shape == "star":
-			_draw_sparkle_star(screen_pos, size, col)
+		if emit_canvas_ops:
+			draw_texture_rect_region(tex, spr_rect, src_rect, modulate_col)
+		draw_calls.append({
+			"op": "draw_texture_rect_region",
+			"sprite": sprite_name,
+			"rect": spr_rect,
+			"src_rect": src_rect,
+			"modulate": modulate_col,
+		})
+	else:
+		var size: float = ent_size * meter_to_pixels * 0.85
+		var col := COLOR_ENT_GREEN
+		var fb_shadow_pos := screen_pos + Vector2(0.0, size * 0.55)
+		if emit_canvas_ops:
+			_draw_ellipse(fb_shadow_pos, size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
+		draw_calls.append({
+			"op": "draw_ellipse",
+			"center": fb_shadow_pos,
+			"rx": size * 0.85,
+			"ry": size * 0.35,
+			"color": Color(0.0, 0.0, 0.0, 0.26),
+		})
+
+		if eid == pointed_entity_id and emit_canvas_ops:
+			_draw_ground_mark(fb_shadow_pos, size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+		if eid == held_entity_id and emit_canvas_ops:
+			_draw_ground_mark(fb_shadow_pos, size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+
+		if emit_canvas_ops:
+			if fallback_shape == "circle":
+				_draw_glossy_berry(screen_pos, size, col)
+			elif fallback_shape == "square":
+				_draw_wooden_block(screen_pos, size, col)
+			elif fallback_shape == "triangle":
+				_draw_herb_sprig(screen_pos, size, col)
+			elif fallback_shape == "star":
+				_draw_sparkle_star(screen_pos, size, col)
+		draw_calls.append({
+			"op": "draw_fallback_polygon",
+			"shape": fallback_shape,
+			"pos": screen_pos,
+			"size": size,
+			"color": col,
+		})
+
+	var record := {
+		"entity_id": eid,
+		"species": species,
+		"visual_state": vstate,
+		"sprite": sprite_name if tex != null else "",
+		"requested_sprite": sprite_name,
+		"modulate": modulate_col,
+		"used_fallback": tex == null,
+		"fallback_color": COLOR_ENT_GREEN,
+		"fallback_shape": fallback_shape,
+		"spr_rect": spr_rect,
+		"shadow_center": base_pos,
+		"shadow_rx": shadow_rx,
+		"shadow_ry": shadow_ry,
+		"shadow_color": shadow_col,
+		"draw_calls": draw_calls,
+	}
+	_plant_render_records[eid] = record
+	_entity_draw_records.append({
+		"id": eid,
+		"kind": "garden_plant",
+		"record": record,
+	})
+
+
+func has_garden() -> bool:
+	return _has_garden
+
+
+func get_garden_observation_mode() -> String:
+	return _garden_observation_mode
+
+
+func can_organism_perceive_ripeness() -> bool:
+	return _garden_can_perceive_ripeness
+
+
+func get_garden_panel() -> Control:
+	return garden_panel
+
+
+func get_plant_visual_state(eid: String) -> String:
+	return str(_plant_visual_states.get(eid, ""))
+
+
+func get_plant_state_history(eid: String) -> Array:
+	return _plant_state_history.get(eid, []).duplicate()
+
+
+func get_plant_render_record(eid: String) -> Dictionary:
+	return _plant_render_records.get(eid, {}).duplicate(true)
+
+
+func get_plant_render_count() -> int:
+	return _plant_render_records.size()
+
+
+func get_entity_draw_records() -> Array:
+	return _entity_draw_records.duplicate(true)
+
+
+func render_plant_to_image(eid: String, canvas_size: int = 256) -> Image:
+	var img := Image.create(canvas_size, canvas_size, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	if not _plant_render_records.has(eid):
+		return img
+
+	var rec: Dictionary = _plant_render_records[eid]
+	var cx := float(canvas_size) * 0.5
+	var base_y := float(canvas_size) - 6.0
+
+	# 1. Rasterize contact shadow ellipse
+	var s_rx := float(rec.get("shadow_rx", 20.0))
+	var s_ry := float(rec.get("shadow_ry", 3.0))
+	var s_col: Color = rec.get("shadow_color", Color(0, 0, 0, 0.35))
+	var min_sx := maxi(0, int(floor(cx - s_rx - 1.0)))
+	var max_sx := mini(canvas_size - 1, int(ceil(cx + s_rx + 1.0)))
+	var min_sy := maxi(0, int(floor(base_y - s_ry - 1.0)))
+	var max_sy := mini(canvas_size - 1, int(ceil(base_y + s_ry + 1.0)))
+	for py in range(min_sy, max_sy + 1):
+		var dy := (float(py) - base_y) / maxf(0.1, s_ry)
+		for px in range(min_sx, max_sx + 1):
+			var dx := (float(px) - cx) / maxf(0.1, s_rx)
+			if dx * dx + dy * dy <= 1.0:
+				img.set_pixel(px, py, s_col)
+
+	# 2. Rasterize either sprite texture or fallback polygon
+	if not bool(rec.get("used_fallback", false)):
+		var sprite_name: String = str(rec.get("sprite", ""))
+		var modulate_col: Color = rec.get("modulate", Color.WHITE)
+		var res_path := "res://art/" + sprite_name
+		var global_path := ProjectSettings.globalize_path(res_path)
+		var src_img := Image.load_from_file(global_path)
+		if src_img != null:
+			if src_img.get_width() != canvas_size or src_img.get_height() != canvas_size:
+				src_img.resize(canvas_size, canvas_size, Image.INTERPOLATE_BILINEAR)
+			for py in range(canvas_size):
+				for px in range(canvas_size):
+					var c := src_img.get_pixel(px, py) * modulate_col
+					if c.a > 0.0:
+						var dst := img.get_pixel(px, py)
+						var out_a := c.a + dst.a * (1.0 - c.a)
+						if out_a > 0.0:
+							var out_r := (c.r * c.a + dst.r * dst.a * (1.0 - c.a)) / out_a
+							var out_g := (c.g * c.a + dst.g * dst.a * (1.0 - c.a)) / out_a
+							var out_b := (c.b * c.a + dst.b * dst.a * (1.0 - c.a)) / out_a
+							img.set_pixel(px, py, Color(out_r, out_g, out_b, out_a))
+	else:
+		var fb_col: Color = rec.get("fallback_color", COLOR_ENT_GREEN)
+		var fb_shape: String = str(rec.get("fallback_shape", "circle"))
+		var r := float(canvas_size) * 0.25
+		var cy := float(canvas_size) * 0.55
+		var min_px := maxi(0, int(floor(cx - r)))
+		var max_px := mini(canvas_size - 1, int(ceil(cx + r)))
+		var min_py := maxi(0, int(floor(cy - r)))
+		var max_py := mini(canvas_size - 1, int(ceil(cy + r)))
+		for py in range(min_py, max_py + 1):
+			for px in range(min_px, max_px + 1):
+				var inside := false
+				if fb_shape == "square":
+					inside = absf(float(px) - cx) <= r and absf(float(py) - cy) <= r
+				else:
+					var dx := float(px) - cx
+					var dy := float(py) - cy
+					inside = (dx * dx + dy * dy) <= r * r
+				if inside:
+					img.set_pixel(px, py, fb_col)
+
+	return img
 
 
 func _draw_glossy_berry(pos: Vector2, size: float, col: Color) -> void:
