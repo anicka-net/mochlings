@@ -1,0 +1,403 @@
+extends SceneTree
+
+# Headless tests for ExplanationCard (living-lab-explain/1)
+# Driven strictly by `artifacts/living-lab-20261102/explanation_events.json` (assembled events).
+# Run with: godot --headless --path terrarium -s scripts/explanation_card_tests.gd
+
+const ExplanationCardScript = preload("res://scripts/explanation_card.gd")
+
+const EXPECTED_WEAKEST_CLASS := {
+	"mochi-1/1/3/action_executed": "computed",
+	"mochi-1/1/30/care_hand_feed": "computed",
+	"mochi-2/1/126/body_gate_fired": "computed",
+	"mochi-1/1/4/action_executed": "computed",
+	"mochi-1/1/48/action_quiet": "observed",
+	"mochi-1/1/2/action_rejected": "computed",
+}
+
+const FORBIDDEN_CAUSAL_VERBS := [
+	"wanted",
+	"wants",
+	"chose",
+	"decided",
+	"decides",
+	"knew",
+	"felt",
+	"learned",
+	"understood",
+	"preferred",
+	"tried to",
+	"because it",
+	"in order to",
+]
+
+var _failures: int = 0
+var _checks: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run_all")
+
+
+func _assert(cond: bool, msg: String) -> void:
+	_checks += 1
+	if not cond:
+		_failures += 1
+		printerr("FAIL: " + msg)
+	else:
+		print("PASS: " + msg)
+
+
+func _load_explanation_events() -> Dictionary:
+	var path := ProjectSettings.globalize_path("res://../artifacts/living-lab-20261102/explanation_events.json")
+	var f := FileAccess.open(path, FileAccess.READ)
+	_assert(f != null, "explanation_events.json exists and is readable at " + path)
+	if f == null:
+		return {}
+	var raw_text := f.get_as_text()
+	f.close()
+	var parsed = JSON.parse_string(raw_text)
+	_assert(parsed is Dictionary, "explanation_events.json parses as JSON Dictionary")
+	return parsed if parsed is Dictionary else {}
+
+
+func _format_doc_key(doc_keys: Dictionary, key_name: String, params: Dictionary) -> String:
+	var out := str(doc_keys.get(key_name, ""))
+	for k in params.keys():
+		var k_str := str(k)
+		var val = params[k]
+		var plain_s := ""
+		if k_str == "decisions" and (val is int or val is float):
+			plain_s = "%d" % int(val)
+		elif val is float:
+			plain_s = str(val)
+			if not plain_s.contains(".") and not plain_s.contains("e"):
+				plain_s += ".0"
+		else:
+			plain_s = str(val)
+		var signed_s := plain_s
+		if (val is float or val is int) and float(val) >= 0.0 and not signed_s.begins_with("+"):
+			signed_s = "+" + signed_s
+		out = out.replace("{" + k_str + ":+}", signed_s)
+		out = out.replace("{" + k_str + "}", plain_s)
+	return out
+
+
+func _run_all() -> void:
+	print("=== Living Lab ExplanationCard Headless Tests (explanation_events.json) ===")
+	var doc := _load_explanation_events()
+	if doc.is_empty():
+		quit(1)
+		return
+
+	_assert(str(doc.get("schema_version", "")) == "living-lab-explain/1", "Top-level schema_version is living-lab-explain/1")
+	var doc_keys: Dictionary = doc.get("keys", {}) if doc.get("keys") is Dictionary else {}
+	_assert(not doc_keys.is_empty(), "explanation_events.json contains non-empty 'keys' registry")
+	var events_list: Array = doc.get("events", []) if doc.get("events") is Array else []
+	_assert(events_list.size() >= 6, "explanation_events.json contains 6 assembled events")
+
+	var by_id: Dictionary = {}
+	for ev in events_list:
+		if ev is Dictionary and ev.has("event_id"):
+			by_id[str(ev["event_id"])] = ev
+
+	var required_ids := [
+		"mochi-1/1/3/action_executed",   # A_self_eat
+		"mochi-1/1/30/care_hand_feed",   # B_hand_feed
+		"mochi-2/1/126/body_gate_fired", # C_exhaustion
+		"mochi-1/1/4/action_executed",   # D_mask_selected_eat
+		"mochi-1/1/48/action_quiet",     # E_honest_negative
+		"mochi-1/1/2/action_rejected",   # F_rejected
+	]
+
+	var host := Control.new()
+	host.name = "TestHost"
+	host.size = Vector2(1280, 720)
+	root.add_child(host)
+
+	var card = ExplanationCardScript.new()
+	host.add_child(card)
+	var loaded_keys: Dictionary = card.load_key_registry_from_document(doc)
+	_assert(loaded_keys.size() == doc_keys.size(), "ExplanationCard loads runtime keys from doc['keys'] without a local GDScript mirror")
+
+	var seen_ambient_glyphs := {}
+
+	# 1. Render all assembled events from explanation_events.json and assert title, caption, chips, numerals, absence
+	for eid in required_ids:
+		_assert(by_id.has(eid), "explanation_events.json contains event_id " + eid)
+		var event: Dictionary = by_id.get(eid, {})
+		var t_key := str(event.get("title_key", ""))
+		var c_key := str(event.get("caption_key", ""))
+		var ev_params: Dictionary = event.get("parameters", {}) if event.get("parameters") is Dictionary else {}
+		_assert(doc_keys.has(t_key), eid + ": doc['keys'] contains title_key '" + t_key + "'")
+		_assert(doc_keys.has(c_key), eid + ": doc['keys'] contains caption_key '" + c_key + "'")
+
+		card.render_event(event, doc_keys)
+		_assert(card.visible, eid + ": card is visible after render_event")
+
+		# Title & Caption exact match against doc["keys"] + parameters
+		var got_title: String = card.get_title_text()
+		var expected_title: String = _format_doc_key(doc_keys, t_key, ev_params)
+		_assert(
+			not got_title.is_empty() and got_title == expected_title,
+			eid + ": title text equals rendered doc['keys']['" + t_key + "'] ('" + got_title + "')"
+		)
+
+		var got_caption: String = card.get_caption_text()
+		var expected_caption: String = _format_doc_key(doc_keys, c_key, ev_params)
+		_assert(
+			not got_caption.is_empty() and got_caption == expected_caption,
+			eid + ": caption text equals rendered doc['keys']['" + c_key + "'] ('" + got_caption + "')"
+		)
+
+		# Uniform ambient glyph check (one glyph for every notable event kind; "none" on quiet ticks)
+		var amb_glyph: String = card.get_ambient_glyph()
+		if str(event.get("severity", "")) == "quiet":
+			_assert(amb_glyph == "none", eid + ": quiet event has no ambient glyph ('none')")
+			_assert(card.get_ambient_text() == "", eid + ": quiet event has empty ambient one-liner")
+		else:
+			_assert(amb_glyph == "notebook_pin", eid + ": notable event uses uniform ambient glyph 'notebook_pin'")
+			_assert(card.get_ambient_text() == expected_title, eid + ": ambient hover text equals rendered title_key")
+			seen_ambient_glyphs[amb_glyph] = true
+
+		# Evidence chips:
+		#  - Chip 0 shows WEAKEST class in evidence_classes
+		#  - Chip 1 is "partial" ("Partial / not recorded", glyph "half_eye") whenever absence is non-empty
+		var chips: Array = card.get_evidence_chips()
+		var exp_weakest: String = str(EXPECTED_WEAKEST_CLASS.get(eid, "observed"))
+		_assert(not chips.is_empty(), eid + ": renders primary evidence chip")
+		_assert(
+			str(chips[0].get("evidence_class", "")) == exp_weakest,
+			eid + ": primary chip shows weakest class '" + exp_weakest + "' (got '" + str(chips[0].get("evidence_class", "")) + "')"
+		)
+
+		var abs_entries: Array = event.get("absence", []) if event.get("absence") is Array else []
+		if not abs_entries.is_empty():
+			_assert(chips.size() == 2, eid + ": renders second chip when absence is non-empty")
+			_assert(
+				str(chips[1].get("evidence_class", "")) == "partial" and str(chips[1].get("glyph", "")) == "half_eye",
+				eid + ": second chip is 'partial' with glyph 'half_eye'"
+			)
+			_assert(
+				str(chips[1].get("label", "")) == "Partial / not recorded",
+				eid + ": second chip label is 'Partial / not recorded'"
+			)
+
+		# Numerals equal typographic weight (equal font size across all rows, no up-arrow or hero number)
+		var num_lines: Array[String] = card.get_numeral_lines()
+		var num_sizes: Array[int] = card.get_numeral_font_sizes()
+		_assert(
+			num_lines.size() >= 2 and num_lines.size() <= 5,
+			eid + ": compact numerals block has 2..5 rows (got %d)" % num_lines.size()
+		)
+		for sz in num_sizes:
+			_assert(sz == num_sizes[0], eid + ": all numeral rows have equal font size (%d px, no hero number)" % sz)
+		var joined_num: String = card.get_numerals_text()
+		_assert(not joined_num.contains("\u2191"), eid + ": numerals contain no up-arrow (\u2191)")
+
+		# Absence lines: each entry rendered as "Not recorded: <what> — <why>"
+		var rendered_abs: Array[String] = card.get_absence_lines()
+		_assert(
+			rendered_abs.size() == abs_entries.size(),
+			eid + ": renders each absence entry on its own line (%d lines)" % rendered_abs.size()
+		)
+		for idx in range(abs_entries.size()):
+			var entry: Dictionary = abs_entries[idx]
+			var expected_line := "Not recorded: %s \u2014 %s" % [str(entry.get("what", "")), str(entry.get("why", ""))]
+			_assert(
+				rendered_abs[idx] == expected_line,
+				eid + ": absence line %d matches 'Not recorded: <what> — <why>'" % idx
+			)
+
+		# Sources drawer toggle
+		var src_lines: Array[String] = card.get_source_lines()
+		_assert(src_lines.size() == (event.get("source_refs", []) as Array).size(), eid + ": all source_refs rendered")
+		_assert(not card._sources_panel.visible, eid + ": sources drawer starts collapsed")
+		card.toggle_sources()
+		_assert(card._sources_panel.visible, eid + ": sources drawer expands on toggle_sources()")
+		card.toggle_sources()
+		_assert(not card._sources_panel.visible, eid + ": sources drawer collapses on second toggle_sources()")
+
+	_assert(seen_ambient_glyphs.size() == 1, "All notable events share one uniform ambient glyph ('notebook_pin'); no entity-type-specific ambient glyph")
+
+	# 2. Same-line masked-out top raw verb check when |post_eat - raw_eat| > 0.15 (Screen A & Screen D)
+	card.render_event(by_id["mochi-1/1/3/action_executed"])
+	var lines_a: Array[String] = card.get_numeral_lines()
+	_assert(
+		lines_a[0].contains("raw APPROACH 0.8987 \u2192 masked 0.0000") and lines_a[0].contains("raw EAT 0.0957 \u2192 post-mask 0.9450"),
+		"A_self_eat shows masked-out top raw verb (APPROACH 0.8987 -> 0.0000) on the SAME line as EAT (0.0957 -> 0.9450)"
+	)
+	_assert(
+		card.get_numerals_text().contains("engram eng_00000000 \u00b7 cue \"red circle\""),
+		"A_self_eat renders neutral archival engram row"
+	)
+
+	# 3. Screen F (rejected attempt) cue & simulator world-truth check + neutral engram row
+	card.render_event(by_id["mochi-1/1/2/action_rejected"])
+	var cap_f: String = card.get_caption_text()
+	_assert(cap_f.contains("yellow square") and cap_f.contains("0.28"), "F_rejected caption names observable cue 'yellow square' and distance '0.28'")
+	_assert(
+		cap_f.contains("world truth, not something the creature can see"),
+		"F_rejected caption labels rejected_not_edible as simulator world truth, not creature perception"
+	)
+	_assert(
+		card.get_numerals_text().contains("engram eng_00000000 \u00b7 cue \"yellow square\""),
+		"F_rejected uses identical neutral archival engram row format"
+	)
+
+	# 4. Screen E (honest negative) — zero causal verbs from forbidden list
+	card.render_event(by_id["mochi-1/1/48/action_quiet"])
+	var e_all_text := (
+		card.get_title_text() + " " +
+		card.get_caption_text() + " " +
+		card.get_numerals_text()
+	).to_lower()
+	for verb in FORBIDDEN_CAUSAL_VERBS:
+		var rx := RegEx.new()
+		rx.compile("\\b" + verb + "\\b")
+		_assert(
+			rx.search(e_all_text) == null,
+			"E_honest_negative contains no forbidden causal phrase '" + verb + "'"
+		)
+
+	# 5. Utterance exclusion check: action card must NEVER display last_mochi_utterance or last_caretaker_utterance
+	var poisoned_action_event: Dictionary = (by_id["mochi-1/1/3/action_executed"] as Dictionary).duplicate(true)
+	poisoned_action_event["last_mochi_utterance"] = "more cookie please"
+	poisoned_action_event["last_caretaker_utterance"] = "eat the red berry"
+	poisoned_action_event["parameters"]["last_mochi_utterance"] = "more cookie please"
+	poisoned_action_event["provenance"]["last_caretaker_utterance"] = "eat the red berry"
+	card.render_event(poisoned_action_event)
+	var dumped_card_text := (
+		card.get_title_text() + " " +
+		card.get_caption_text() + " " +
+		card.get_numerals_text() + " " +
+		card.get_absence_text() + " " +
+		"\n".join(card.get_lab_lines())
+	).to_lower()
+	_assert(
+		not dumped_card_text.contains("more cookie please") and not dumped_card_text.contains("eat the red berry"),
+		"Action card strips and never displays last_mochi_utterance or last_caretaker_utterance"
+	)
+
+	# 6. Evidence chip glyph distinctness across all classes (observed, computed, partial, hypothesis_unknown)
+	var distinct_glyphs := {}
+	var distinct_labels := {}
+	for cls in ["observed", "computed", "partial", "hypothesis_unknown"]:
+		var probe_ev := {
+			"schema_version": "living-lab-explain/1",
+			"event_id": "mochi-1/1/1/probe_" + cls,
+			"title_key": "title.action.quiet",
+			"caption_key": "caption.action.quiet",
+			"parameters": {"post_wait": 0.5488},
+			"evidence_classes": [cls],
+			"source_refs": [],
+			"absence": [],
+		}
+		card.render_event(probe_ev)
+		var c_list: Array = card.get_evidence_chips()
+		_assert(c_list.size() == 1, "Probe with empty absence renders exactly 1 chip for class " + cls)
+		distinct_glyphs[str(c_list[0].get("glyph", ""))] = true
+		distinct_labels[str(c_list[0].get("label", ""))] = true
+		_assert(not card.is_absence_visible(), "Absence panel is hidden when absence is empty")
+
+	_assert(distinct_glyphs.size() == 4, "All 4 L1a evidence chip classes have distinct glyphs: " + str(distinct_glyphs.keys()))
+	_assert(distinct_labels.size() == 4, "All 4 L1a evidence chip classes have distinct labels: " + str(distinct_labels.keys()))
+
+	# 7. Bounding rect non-intersection with creature rect & UI rects at 1280x720 and 1280x1280
+	card.render_event(by_id["mochi-1/1/3/action_executed"])
+	var viewports := [
+		Rect2(0, 0, 1280, 720),
+		Rect2(0, 0, 1280, 1280),
+	]
+	var creature_positions := [
+		Vector2(640, 420),
+		Vector2(360, 420),
+		Vector2(980, 420),
+		Vector2(640, 180),
+		Vector2(640, 620),
+	]
+	var avoid_ui := [
+		Rect2(8, 36, 290, 560),
+		Rect2(1214, 44, 58, 28),
+	]
+	for vp_rect in viewports:
+		for c_pos in creature_positions:
+			var creature_rect := Rect2(c_pos - Vector2(64, 64), Vector2(128, 128))
+			var placed_rect: Rect2 = card.place_card_avoiding(c_pos, creature_rect, vp_rect, avoid_ui)
+			_assert(
+				placed_rect.size.x >= 220.0 and placed_rect.size.x <= 320.0,
+				"Card width within 220..320 px (got %.1f) at vp %s" % [placed_rect.size.x, str(vp_rect.size)]
+			)
+			_assert(
+				not placed_rect.intersects(creature_rect),
+				"Card rect %s does not intersect creature rect %s at vp %s" % [
+					str(placed_rect), str(creature_rect), str(vp_rect.size)
+				]
+			)
+			_assert(
+				vp_rect.encloses(placed_rect),
+				"Card rect %s stays inside viewport %s" % [str(placed_rect), str(vp_rect.size)]
+			)
+
+	# 8. Reduced motion & keyboard accessibility (Esc dismissal, no focus trap)
+	card.set_reduced_motion(true)
+	card.show_card(true)
+	_assert(card.scale == Vector2.ONE, "reduced_motion keeps card scale at Vector2.ONE (no scale animation)")
+	_assert(
+		card.get_last_transition_duration() <= 0.12,
+		"reduced_motion fade duration <= 120 ms (got %.3f s)" % card.get_last_transition_duration()
+	)
+	_assert(card._btn_dismiss.focus_mode == Control.FOCUS_ALL, "Dismiss button is keyboard focusable (FOCUS_ALL)")
+	_assert(card._btn_sources.focus_mode == Control.FOCUS_ALL, "Sources button is keyboard focusable (FOCUS_ALL)")
+	_assert(card._btn_lab.focus_mode == Control.FOCUS_ALL, "Lab button is keyboard focusable (FOCUS_ALL)")
+
+	card.grab_focus()
+	var esc_ev := InputEventKey.new()
+	esc_ev.pressed = true
+	esc_ev.keycode = KEY_ESCAPE
+	card._unhandled_input(esc_ev)
+	_assert(not card.visible, "Pressing Esc dismisses visible ExplanationCard")
+	_assert(not card.has_focus(), "Dismissing card via Esc releases focus (never traps focus)")
+
+	# 9. Verify that an unregistered key renders empty string (proving no local GDScript KEYS mirror exists)
+	#    and optional g2_hidden_plant numerals contain no ripeness or portion leakage.
+	var g2_event := {
+		"schema_version": "living-lab-explain/1",
+		"event_id": "mochi-1/1/18/garden_plant_inspect",
+		"timeline_epoch": 1,
+		"tick": 18,
+		"sim_time": 9.0,
+		"actor_id": "mochi-1",
+		"domain": "ecology",
+		"event_kind": "garden_plant_inspect",
+		"severity": "ordinary",
+		"title_key": "title.garden.g2_hidden_plant",
+		"caption_key": "caption.garden.g2_hidden_plant",
+		"parameters": {"entity_id": "berry_bush_1", "species": "berry_bush"},
+		"evidence_classes": ["observed", "hypothesis_unknown"],
+		"source_refs": [{"source": "WorldState.garden", "field_path": "organism_can_perceive_ripeness"}],
+		"absence": [{"what": "plant ripeness and portion state", "why": "withheld when organism_can_perceive_ripeness=false"}],
+	}
+	card.render_event(g2_event, doc_keys)
+	_assert(
+		card.get_title_text() == "" and card.get_caption_text() == "",
+		"Unregistered key not in doc['keys'] renders empty (no local GDScript mirror)"
+	)
+	var g2_text := (
+		card.get_title_text() + " " +
+		card.get_caption_text() + " " +
+		card.get_numerals_text()
+	).to_lower()
+	var ratio_rx := RegEx.new()
+	ratio_rx.compile("\\b\\d+\\s*/\\s*\\d+\\b")
+	_assert(ratio_rx.search(g2_text) == null, "g2_hidden_plant contains no N/M portion ratio")
+	for forbidden_plant_word in ["ripe", "empty", "depleted", "regrowing"]:
+		var prx := RegEx.new()
+		prx.compile("\\b" + forbidden_plant_word + "\\b")
+		_assert(
+			prx.search(g2_text) == null,
+			"g2_hidden_plant contains no leaked ripeness word '" + forbidden_plant_word + "'"
+		)
+
+	print("=== Summary: %d checks, %d failures ===" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
