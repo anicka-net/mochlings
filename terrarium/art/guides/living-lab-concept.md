@@ -28,7 +28,8 @@ The visual language treats the terrarium as a **living garden** and every explan
 |---|---|
 | Render **only** from the assembled `ExplanationEvent` dicts in `explanation_events.json` (`title_key`, `caption_key`, `parameters`, `evidence_classes`, `source_refs`, `absence`). | **Never** build or join a card from `fixtures.json` (raw telemetry) or `WorldState` fields outside the assembled event. |
 | Render **both** title and caption strictly from `doc["keys"][title_key]` / `doc["keys"][caption_key]` + `parameters` loaded at runtime from `explanation_events.json` (single source of truth). | **Never** keep a mirrored `KEYS` dict in GDScript, author free-text titles, paraphrase claim text, or bake literal numbers into templates. |
-| Use **one uniform ambient glyph** (`notebook_pin`) on the creature for all notable events (and no mark on quiet ticks). | **Never** draw entity-type-specific ambient marks (no ring on a berry, no plant glyph, no rock badge) that would leak world truth on the playfield before inspection. |
+| Render actor display names strictly from the recorded `actor_name` / `parameters.actor_label` (seed 42: `mochi-1` = `"Rezishae"`, `mochi-2` = `"Maeni"`), falling back to `actor_id`. | **Never** print an invented actor or entity name that the record does not contain. |
+| Use **one uniform ambient glyph** (`notebook_pin`) on the creature for all notable events (and no mark on quiet ticks), clamped inside the viewport with full right-cap padding so text is never truncated. | **Never** draw entity-type-specific ambient marks (no ring on a berry, no plant glyph, no rock badge) that would leak world truth on the playfield before inspection. |
 | Show an **Evidence chip** for the **weakest** class present in `evidence_classes` (`Observed`, `Computed`, `Partial`, `Unknown`), **plus** a second **`Partial / not recorded`** chip (`half-eye` glyph) whenever `absence` is non-empty. | **Never** use colour alone to distinguish evidence classes, and never let a card with non-empty `absence` look fully observed. |
 | Give raw and post-mask probabilities **equal typographic weight** (identical font size, weight, and ink). When `abs(post_mask - raw) > 0.15` for the selected verb, show the masked-out top raw verb on the **same line**. | **Never** render a "hero" number, a growth bar, or an up-arrow (`↑`), which visually misrepresent action masking as learning. |
 | Style the engram row in **neutral archival ink** identically for eaten meals (`A_self_eat`) and rejected attempts (`F_rejected`). | **Never** style a rejection engram as an error banner or a meal engram as a celebratory badge. |
@@ -42,7 +43,7 @@ The visual language treats the terrarium as a **living garden** and every explan
 ### Mode 1: Ambient Mark (Default, Rate-Limited, Uniform)
 - **Visual form:** A single uniform `18×18 px` parchment pin badge (`#F2EAD9` fill, `#5C4033` border, uniform `notebook_pin` nib icon) positioned `14 px` above the creature's head anchor.
 - **Strict uniformity:** Every notable event (`action_executed`, `care_hand_feed`, `body_gate_fired`, `action_rejected`) uses the **exact same glyph** on the creature. Quiet events (`severity == "quiet"`, e.g. `E_honest_negative`) show **no** ambient mark unless the player explicitly taps the creature to inspect. World entities (`red_berry`, `yellow_rock`, `berry_bush_1`) carry **zero** ambient rings or badges.
-- **Hover / Tap:** Hovering shows the rendered `title_key` one-liner (`"EAT executed (mask-selected)"`, `"Caretaker fed Maeni"`, `"Body gate: WAIT"`, `"EAT rejected"`). Tapping opens Mode 2 (`ExplanationCard`).
+- **Hover / Tap:** Hovering shows the rendered `title_key` one-liner (`"EAT executed (mask-selected)"`, `"Caretaker fed Rezishae"`, `"Body gate: WAIT"`, `"EAT rejected"`), sized to the measured string width + `44 px` icon/cap padding and clamped inside the viewport so it is never truncated. Tapping opens Mode 2 (`ExplanationCard`).
 
 ### Mode 2: Explain — Pinned Contextual Card (`ExplanationCard`)
 - **Geometry & Placement:** Width `220–320 px` (`296 px` standard), placed via `place_card_avoiding(anchor_screen, creature_rect, viewport_rect, avoid_rects)` so its `Rect2` **never intersects** the creature's bounding rect or caretaker UI controls at both `1280×720` and `1280×1280`.
@@ -61,7 +62,7 @@ The visual language treats the terrarium as a **living garden** and every explan
   6. **Absence lines:** Each entry in `absence` rendered on its own line: `"Not recorded: <what> — <why>"`.
 
 ### Mode 3: Lab Expansion (Expert Drawer)
-- **Visual form:** Toggled via `"Lab view"` on the card footer; expands a ruled technical drawer (`#E4DCC6` background) inside the card.
+- **Visual form:** Toggled via `"Lab view"` on the card footer; expands a ruled technical drawer (`#E4DCC6` background) clamped inside the viewport with every line wrapped to fit within the inner panel width.
 - **Contents:** Full raw and post-mask probability breakdown, `proposed_action`, `executed_action`, `action_status`, `execution_source`, `body_gate`, `observed_changes`, `provenance` (`checkpoint_id`, `care_profile`, `environment_profile`), and `source_refs` paths.
 - **Utterance exclusion:** `last_mochi_utterance` and `last_caretaker_utterance` are never rendered in action cards.
 
@@ -115,9 +116,9 @@ The visual language treats the terrarium as a **living garden** and every explan
   - `Not recorded: why APPROACH was masked — the decision row records the post-mask probabilities but not the per-verb mask reason; the reason must come from the validator rule, not from the row`
 
 ### Screen 2 — `B_hand_feed` (`mochi-1/1/30/care_hand_feed`)
-- **Title (`title.care.hand_feed`):** `Caretaker fed Maeni`
+- **Title (`title.care.hand_feed`):** `Caretaker fed Rezishae`
 - **Caption (`caption.care.hand_feed`):**
-  > "The caretaker fed Maeni with red_berry. Energy 0.0 to 0.45; hunger 0.975 to 0.3; nutrition 0.45. The decision history did not change (30 rows before and after), so no neural decision ran, and no memory was written."
+  > "The caretaker fed Rezishae with red_berry. Energy 0.0 to 0.45; hunger 0.975 to 0.3; nutrition 0.45. The decision history did not change (30 rows before and after), so no neural decision ran, and no memory was written."
 - **Evidence chips:** `[ [#] Computed ]` + `[ (◐) Partial / not recorded ]`
 - **Numerals:**
   - `energy 0.000 → 0.450 · hunger 0.975 → 0.300 · nutrition 0.45`
