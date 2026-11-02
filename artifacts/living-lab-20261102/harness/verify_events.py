@@ -200,6 +200,9 @@ def main() -> int:
     fixtures = json.loads(FIXTURES.read_text())
     doc = json.loads(EVENTS.read_text())
     events = doc.get("events") or []
+    # The document must carry the one and only copy of the rendered strings.
+    if doc.get("keys") != KEYS:
+        fail("explanation_events.json keys block does not match the assembler KEYS registry")
     seen: set = set()
     for ev in events:
         check_event(fixtures, ev, seen)

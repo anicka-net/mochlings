@@ -346,8 +346,12 @@ def build(fixtures: dict) -> list:
 def main() -> int:
     fixtures = json.loads(FIXTURES.read_text())
     events = build(fixtures)
+    # The rendered strings live in ONE place. Clients must read them from this
+    # document, never keep a mirror copy: a second copy of the claim text in the
+    # presentation layer is exactly the drift the contract exists to prevent.
     OUT.write_text(json.dumps({"schema_version": SCHEMA,
                                "checkpoint_id": CHECKPOINT,
+                               "keys": KEYS,
                                "events": events}, indent=2) + "\n")
     for ev in events:
         print("\n", ev["event_id"], "|", ev["severity"], "|", ev["evidence_classes"])
