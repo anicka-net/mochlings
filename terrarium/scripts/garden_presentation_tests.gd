@@ -278,8 +278,9 @@ func _test_4_g2_regrow_remaining_zero_pixel_diff(view: Control) -> void:
 	_assert(all_pixels_identical, "regrow_remaining 35.0 -> 0.0 changes zero pixels in g2_hidden")
 
 
-# 5. `garden_panel.gd`: shows `portions/capacity` in both `g1` and `g2`;
-#    shows ripeness word only in `g1`; never contains "ripe" or "empty" in `g2`.
+# 5. `garden_panel.gd`: shows species, `portions/capacity`, and ripeness word in `g1`;
+#    in `g2` shows species and 'state unknown to the creature' ONLY (no 'N/M' digit-ratio
+#    token and none of the words ripe/empty/depleted/regrowing).
 func _test_5_garden_panel_epistemic_honesty(view: Control) -> void:
 	print("\n--- Test 5: garden_panel.gd epistemic honesty in g1 vs g2 ---")
 	var panel: Control = view.get_garden_panel()
@@ -296,6 +297,7 @@ func _test_5_garden_panel_epistemic_honesty(view: Control) -> void:
 
 	var text_g1: String = panel.get_rendered_text().to_lower()
 	_assert(panel.visible, "garden_panel is visible in g1_visible")
+	_assert(text_g1.contains("berry_bush"), "garden_panel shows species in g1_visible")
 	_assert(text_g1.contains("1/1") and text_g1.contains("0/1"), "garden_panel shows portions/capacity in g1_visible")
 	_assert(text_g1.contains("ripe"), "garden_panel shows 'ripe' in g1_visible when ripe")
 	_assert(text_g1.contains("depleted"), "garden_panel shows 'depleted' in g1_visible when newly depleted")
@@ -310,10 +312,14 @@ func _test_5_garden_panel_epistemic_honesty(view: Control) -> void:
 	view.update_world_state(frame_g2)
 	_pump_view(view)
 
-	var text_g2: String = panel.get_rendered_text().to_lower()
+	var raw_text_g2: String = panel.get_rendered_text()
+	var text_g2: String = raw_text_g2.to_lower()
+	var ratio_regex := RegEx.new()
+	ratio_regex.compile("\\d+\\s*/\\s*\\d+")
 	_assert(panel.visible, "garden_panel is visible in g2_hidden")
-	_assert(text_g2.contains("1/1") and text_g2.contains("0/1"), "garden_panel shows portions/capacity in g2_hidden")
+	_assert(text_g2.contains("berry_bush"), "garden_panel shows species in g2_hidden")
 	_assert(text_g2.contains("state unknown to the creature"), "garden_panel states 'state unknown to the creature' in g2_hidden")
+	_assert(ratio_regex.search(text_g2) == null, "garden_panel contains no 'N/M' digit-ratio token in g2_hidden")
 	_assert(not text_g2.contains("ripe"), "garden_panel never contains 'ripe' in g2_hidden")
 	_assert(not text_g2.contains("empty"), "garden_panel never contains 'empty' in g2_hidden")
 	_assert(not text_g2.contains("depleted"), "garden_panel never contains 'depleted' in g2_hidden")
