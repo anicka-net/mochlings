@@ -137,24 +137,25 @@ func update_garden(state: Dictionary) -> void:
 		var p: Dictionary = entry
 		var eid: String = str(p.get("entity_id", ""))
 		var species: String = str(p.get("species", ""))
-		var portions: int = int(p.get("portions", 0))
-		var capacity: int = int(p.get("capacity", 1))
-		var is_ripe: bool = bool(p.get("ripe", false))
-		var regrow_rem: float = float(p.get("regrow_remaining", 0.0))
-		var regrow_sec_raw = p.get("regrowth_seconds", null)
-		var has_regrow_sec: bool = regrow_sec_raw != null
-		var regrow_sec: float = float(regrow_sec_raw) if has_regrow_sec else 0.0
 
-		var line := "%s (%s) · %d/%d" % [eid, species, portions, capacity]
+		var line := ""
 		if _can_perceive_ripeness:
+			var portions: int = int(p.get("portions", 0))
+			var capacity: int = int(p.get("capacity", 1))
+			var is_ripe: bool = bool(p.get("ripe", false))
+			var regrow_rem: float = float(p.get("regrow_remaining", 0.0))
+			var regrow_sec_raw = p.get("regrowth_seconds", null)
+			var has_regrow_sec: bool = regrow_sec_raw != null
+			var regrow_sec: float = float(regrow_sec_raw) if has_regrow_sec else 0.0
+
 			var ripeness_word := "depleted"
 			if is_ripe:
 				ripeness_word = "ripe"
 			elif has_regrow_sec and regrow_sec > 0.0 and regrow_rem > 0.0 and regrow_rem < regrow_sec:
 				ripeness_word = "regrowing (%.1fs)" % regrow_rem
-			line += " · " + ripeness_word
+			line = "%s (%s) · %d/%d · %s" % [eid, species, portions, capacity, ripeness_word]
 		else:
-			line += " · " + UNKNOWN_TEXT
+			line = "%s (%s) · %s" % [eid, species, UNKNOWN_TEXT]
 
 		_plant_texts.append(line)
 		if _rows_box:

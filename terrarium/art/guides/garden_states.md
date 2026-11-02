@@ -62,7 +62,7 @@ Specifically, when `organism_can_perceive_ripeness == false`:
 2. **Same Geometry & Pivot:** Identical `spr_rect` (256×256 canvas, bottom-center pivot aligned to `screen_pos + Vector2(0, 2)`), identical contact shadow ellipse, zero scale/position offset.
 3. **Same Modulate:** Always `Color.WHITE` (`Color(1, 1, 1, 1)`).
 4. **Same Draw Calls:** Zero extra draw calls—no badge, no dimming, no counter, no colour shift, no animation, no shadow change, and no particle effect. Decreasing `regrow_remaining` across frames changes **zero pixels** in `g2_hidden`.
-5. **Side Panel (`garden_panel.gd`):** Shows `species` and `portions/capacity` (`%d/%d`), and for ripeness states explicitly `"state unknown to the creature"` (never `"ripe"`, `"empty"`, `"depleted"`, or `"regrowing"`).
+5. **Side Panel (`garden_panel.gd`):** In `g2_hidden`, shows `species` and `"state unknown to the creature"` **only**—no portion count, no capacity (`N/M`), no regrowing progress, and never `"ripe"`, `"empty"`, `"depleted"`, or `"regrowing"`.
 
 ---
 
