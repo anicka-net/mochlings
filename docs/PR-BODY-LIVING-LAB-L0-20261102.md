@@ -97,7 +97,8 @@ All in `artifacts/living-lab-20261102/`:
 - `explanation_events.json` — the six assembled events (the visual tests read this file).
 - `harness/verify_events.py` — the mechanical guard: every `source_ref` resolves; every caption
   number equals a fixture value; templates contain no literal digits; no forbidden causal phrase;
-  a caption with non-empty `absence` contains no "because". Currently **OK: 6 events verified**.
+  a caption with non-empty `absence` contains no "because"; the document's `keys` registry equals
+  the assembler's. Currently **OK: 6 events verified**.
 
 Captions, verbatim:
 
@@ -121,6 +122,36 @@ Captions, verbatim:
 - **F** "The brain proposed EAT on the yellow square at distance 0.28. The world refused it: the
   validator returned rejected_not_edible. That status is the simulator's own rule (world truth,
   not something the creature can see). The refusal itself was recorded as engram eng_00000000."
+
+## Visual layer (delegated to Gemini, integrated and verified here)
+
+`terrarium/art/guides/living-lab-concept.md` and six concept boards
+(`A_self_eat`, `B_hand_feed`, `C_exhaustion`, `E_honest_negative`, `F_rejected`,
+`g2_hidden_plant`) come from Gemini via `paseo`/`antigravity`, under the brief in
+`docs/GEMINI-LIVING-LAB-BRIEF-20261102.md`. The card is a "field notebook" material
+(parchment, graphite ink, rule lines) rather than a debug overlay, and boring/negative states
+are designed as first-class entries, not error banners.
+
+Integration found and removed the defect that matters most: the first version kept its own
+`EXPLANATION_TEMPLATES` dict in GDScript and its tests defaulted to the stale `0.55 → 1.00`
+numbers. A presentation-layer copy of the claim text is exactly the drift the contract exists
+to prevent, so the assembler now emits the one `keys` registry inside
+`explanation_events.json`, the card loads `doc["keys"]` at runtime, and there is a test
+("unregistered key renders empty — no local GDScript mirror"). `verify_events.py` fails if the
+document's registry diverges from the assembler.
+
+Evidence chips show the **weakest** class present plus a `Partial / not recorded` chip whenever
+`absence` is non-empty; raw and post-mask numerals have equal weight, with the masked-out top raw
+verb shown next to the selected verb; ambient marks are one uniform glyph on the creature; no
+utterance text in action cards; the `g2` plant board carries no portion ratio and none of
+`ripe`/`empty`/`depleted`/`regrowing`.
+
+**Verification:** `godot --headless --path terrarium -s scripts/explanation_card_tests.gd` →
+**226 checks, 0 failures**; the eleven Godot validators all `[ALL PASS]`.
+
+**Limitation:** the `see` vision channel was unavailable, so the concept boards were reviewed
+through the concept document and the headless tests, not by looking at the images. A human
+should look at the six PNGs before this is treated as an accepted visual.
 
 ## Independent review and triage
 
