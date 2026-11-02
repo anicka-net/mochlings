@@ -185,7 +185,7 @@
       "title_key": "title.care.hand_feed",
       "caption_key": "caption.care.hand_feed",
       "parameters": {
-        "actor_label": "Maeni",
+        "actor_label": "Rezishae",
         "entity_id": "red_berry",
         "energy_before": 0.0,
         "energy_after": 0.45,

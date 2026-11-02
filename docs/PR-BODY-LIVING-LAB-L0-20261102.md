@@ -107,7 +107,7 @@ Captions, verbatim:
   distance 0.28 (EAT is allowed within 1.0 units, so the target was in reach). Energy +0.443,
   hunger −0.668, reward 1.9. Engram eng_00000000 was written." *Not recorded: why APPROACH was
   masked.*
-- **B** "The caretaker fed Maeni with red_berry. Energy 0.0 to 0.45; hunger 0.975 to 0.3;
+- **B** "The caretaker fed Rezishae with red_berry. Energy 0.0 to 0.45; hunger 0.975 to 0.3;
   nutrition 0.45. The decision history did not change (30 rows before and after), so no neural
   decision ran, and no memory was written."
 - **C** "The brain proposed APPROACH on red_berry_2. The body gate exhaustion was active, so the

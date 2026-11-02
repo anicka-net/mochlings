@@ -63,7 +63,7 @@ write the claims.
 2. **Explain** — a pinned card, 220–320 px wide, anchored near the event but never covering
    the creature or the controls. Contents (in this order):
    - title line: rendered from `title_key` + parameters only (e.g. "EAT executed
-     (mask-selected)", "Body gate: WAIT", "Caretaker fed Maeni") — no free-text titles;
+     (mask-selected)", "Body gate: WAIT", "Caretaker fed Rezishae") — no free-text titles;
    - the licensed caption from `caption_key` + parameters (2–4 lines);
    - an **Evidence** chip showing the **weakest** class present in `evidence_classes`
      (`Observed`, `Computed`, `Partial`, `Unknown`), text + glyph, never colour-only;
