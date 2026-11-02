@@ -100,6 +100,11 @@ var _key_registry: Dictionary = {}
 var _active_tween: Tween = null
 var _last_transition_kind: String = "none"
 var _last_transition_duration: float = 0.0
+var _last_anchor_screen: Vector2 = Vector2(480.0, 400.0)
+var _last_creature_rect: Rect2 = Rect2(416.0, 356.0, 128.0, 128.0)
+var _last_viewport_rect: Rect2 = Rect2(0.0, 0.0, 1280.0, 720.0)
+var _last_avoid_rects: Array = []
+var _ambient_rect: Rect2 = Rect2()
 
 var _lbl_ambient: Label
 var _lbl_title: Label
@@ -313,10 +318,13 @@ func _build_ui() -> void:
 	main_vbox.add_theme_constant_override("separation", 6)
 	add_child(main_vbox)
 
-	# 0. Ambient one-line header pill (kept synced for ambient inspection)
+	# 0. Ambient one-line header pill (kept synced for ambient inspection; never clipped)
 	_lbl_ambient = Label.new()
 	_lbl_ambient.name = "LblAmbient"
 	_lbl_ambient.visible = false
+	_lbl_ambient.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_lbl_ambient.clip_text = false
+	_lbl_ambient.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	_lbl_ambient.add_theme_color_override("font_color", COLOR_INK_META)
 	_lbl_ambient.add_theme_font_size_override("font_size", 11)
 	main_vbox.add_child(_lbl_ambient)
@@ -574,6 +582,7 @@ func toggle_sources() -> void:
 	is_sources_expanded = not is_sources_expanded
 	_sources_panel.visible = is_sources_expanded and not _rendered_source_lines.is_empty()
 	_update_action_button_labels()
+	place_card_avoiding(_last_anchor_screen, _last_creature_rect, _last_viewport_rect, _last_avoid_rects)
 	sources_toggled.emit(is_sources_expanded)
 
 
@@ -581,6 +590,7 @@ func toggle_lab() -> void:
 	is_lab_expanded = not is_lab_expanded
 	_lab_panel.visible = is_lab_expanded and not _rendered_lab_lines.is_empty()
 	_update_action_button_labels()
+	place_card_avoiding(_last_anchor_screen, _last_creature_rect, _last_viewport_rect, _last_avoid_rects)
 	lab_toggled.emit(is_lab_expanded)
 
 
@@ -603,9 +613,15 @@ func place_card_avoiding(
 	viewport_rect: Rect2 = Rect2(0, 0, 1280, 720),
 	avoid_rects: Array = []
 ) -> Rect2:
+	_last_anchor_screen = anchor_screen
+	_last_creature_rect = creature_rect
+	_last_viewport_rect = viewport_rect
+	_last_avoid_rects = avoid_rects.duplicate()
+
 	var card_w := clampf(size.x if size.x >= CARD_MIN_WIDTH else CARD_DEFAULT_WIDTH, CARD_MIN_WIDTH, CARD_MAX_WIDTH)
 	var min_sz := get_combined_minimum_size()
-	var card_h := maxf(min_sz.y, 180.0)
+	var max_avail_h := maxf(180.0, viewport_rect.size.y - 48.0)
+	var card_h := clampf(maxf(min_sz.y, 180.0), 180.0, max_avail_h)
 	var card_sz := Vector2(card_w, card_h)
 
 	var margin := 14.0
@@ -643,7 +659,30 @@ func place_card_avoiding(
 
 	position = chosen_pos
 	size = card_sz
+	place_ambient_mark(anchor_screen, viewport_rect)
 	return Rect2(position, size)
+
+
+# Places the Mode 1 ambient mark badge above `creature_anchor` and clamps it inside `viewport_rect`
+# with full horizontal padding so the ambient text is never truncated or clipped.
+func place_ambient_mark(
+	creature_anchor: Vector2,
+	viewport_rect: Rect2 = Rect2(0, 0, 1280, 720)
+) -> Rect2:
+	if get_ambient_glyph() == "none" or _lbl_ambient == null or _lbl_ambient.text.is_empty():
+		_ambient_rect = Rect2(creature_anchor, Vector2.ZERO)
+		return _ambient_rect
+	var text_w := get_ambient_text_measured_width()
+	var pill_w := text_w + 44.0  # 24 px left icon + 20 px right rounded-cap clearance
+	var pill_h := 24.0
+	var raw_x := creature_anchor.x - pill_w * 0.5
+	var raw_y := creature_anchor.y - 74.0 - pill_h * 0.5
+	var clamped_x := clampf(raw_x, 12.0, maxf(12.0, viewport_rect.size.x - pill_w - 12.0))
+	var clamped_y := clampf(raw_y, 36.0, maxf(36.0, viewport_rect.size.y - pill_h - 12.0))
+	_lbl_ambient.custom_minimum_size = Vector2(text_w + 8.0, pill_h)
+	_lbl_ambient.size = Vector2(text_w + 8.0, pill_h)
+	_ambient_rect = Rect2(Vector2(clamped_x, clamped_y), Vector2(pill_w, pill_h))
+	return _ambient_rect
 
 
 # Resolves the weakest evidence class in `ev_classes` according to EVIDENCE_WEAKNESS_RANK.
@@ -667,6 +706,20 @@ static func get_uniform_ambient_glyph_for_event(event: Dictionary) -> String:
 	if str(event.get("severity", "")) == "quiet":
 		return "none"
 	return UNIFORM_AMBIENT_GLYPH
+
+
+# Resolves the recorded actor display name from `actor_name` or `parameters.actor_label`,
+# falling back to `actor_id`. Never returns an invented name not present in the record.
+static func resolve_actor_label(event: Dictionary) -> String:
+	var direct_name := str(event.get("actor_name", "")).strip_edges()
+	if not direct_name.is_empty() and direct_name != "<null>":
+		return direct_name
+	var params = event.get("parameters", {})
+	if params is Dictionary:
+		var param_label := str((params as Dictionary).get("actor_label", "")).strip_edges()
+		if not param_label.is_empty() and param_label != "<null>":
+			return param_label
+	return str(event.get("actor_id", "")).strip_edges()
 
 
 # Sets the runtime key registry loaded from `doc["keys"]` in `explanation_events.json`.
@@ -729,8 +782,14 @@ func render_event(event: Dictionary, keys: Dictionary = {}) -> void:
 	_lbl_title.text = rendered_title
 	_lbl_title.add_theme_font_size_override("font_size", int(round(14.0 * font_scale)))
 
-	# Metadata line (actor · epoch · tick · sim_time)
-	var actor_str := str(_event.get("actor_id", ""))
+	# Metadata line (actor_name/actor_id · epoch · tick · sim_time; never an invented name)
+	var actor_id_str := str(_event.get("actor_id", "")).strip_edges()
+	var actor_label_str := resolve_actor_label(_event)
+	var actor_str := actor_id_str
+	if not actor_label_str.is_empty() and actor_label_str != actor_id_str and not actor_id_str.is_empty():
+		actor_str = "%s (%s)" % [actor_label_str, actor_id_str]
+	elif not actor_label_str.is_empty():
+		actor_str = actor_label_str
 	var epoch_val = _event.get("timeline_epoch", null)
 	var tick_val = _event.get("tick", null)
 	var sim_val = _event.get("sim_time", null)
@@ -748,10 +807,12 @@ func render_event(event: Dictionary, keys: Dictionary = {}) -> void:
 	_lbl_meta.add_theme_font_size_override("font_size", int(round(11.0 * font_scale)))
 
 	# Ambient one-liner (from title_key; empty on quiet ticks)
+	_lbl_ambient.add_theme_font_size_override("font_size", int(round(11.0 * font_scale)))
 	if str(_event.get("severity", "")) == "quiet":
 		_lbl_ambient.text = ""
 	else:
 		_lbl_ambient.text = rendered_title
+	place_ambient_mark(_last_anchor_screen, _last_viewport_rect)
 
 	# 2. Licensed caption rendered strictly from runtime doc["keys"][caption_key] + parameters
 	_lbl_caption.text = format_from_keys(_key_registry, caption_key, params)
@@ -826,19 +887,25 @@ func render_event(event: Dictionary, keys: Dictionary = {}) -> void:
 				_absence_box.add_child(al)
 	_absence_panel.visible = not _rendered_absence_lines.is_empty()
 
-	# 7. Lab expansion rows (Mode 3)
+	# 7. Lab expansion rows (Mode 3) — each line wrapped to fit inside get_lab_inner_width()
 	for child in _lab_box.get_children():
 		child.free()
-	var lab_rows: Array[String] = _build_lab_rows_from_event(_event)
-	for l_str in lab_rows:
-		_rendered_lab_lines.append(l_str)
-		var ll := Label.new()
-		ll.text = l_str
-		ll.custom_minimum_size = Vector2(CARD_DEFAULT_WIDTH - 44.0, 0.0)
-		ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ll.add_theme_color_override("font_color", COLOR_INK_NUMERALS)
-		ll.add_theme_font_size_override("font_size", int(round(10.0 * font_scale)))
-		_lab_box.add_child(ll)
+	var lab_font_sz := int(round(10.0 * font_scale))
+	var max_lab_px := get_lab_inner_width()
+	var raw_lab_rows: Array[String] = _build_lab_rows_from_event(_event)
+	for raw_l in raw_lab_rows:
+		var wrapped_lines: Array[String] = _wrap_line_to_pixel_width(raw_l, max_lab_px, lab_font_sz)
+		for l_str in wrapped_lines:
+			_rendered_lab_lines.append(l_str)
+			var ll := Label.new()
+			ll.text = l_str
+			ll.custom_minimum_size = Vector2(max_lab_px, 0.0)
+			ll.autowrap_mode = TextServer.AUTOWRAP_OFF
+			ll.clip_text = false
+			ll.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			ll.add_theme_color_override("font_color", COLOR_INK_NUMERALS)
+			ll.add_theme_font_size_override("font_size", lab_font_sz)
+			_lab_box.add_child(ll)
 	_lab_panel.visible = is_lab_expanded and not _rendered_lab_lines.is_empty()
 
 	_update_action_button_labels()
@@ -1031,6 +1098,8 @@ func _build_lab_rows_from_event(ev: Dictionary) -> Array[String]:
 			var f_name := str(ch.get("field", ""))
 			if ch.get("delta") != null:
 				rows.append("change %s: delta %s (%s)" % [f_name, _py_num(ch.get("delta"), true), str(ch.get("units", ""))])
+			elif ch.get("before") == null:
+				rows.append("change %s: after=%s (%s)" % [f_name, _py_num(ch.get("after")), str(ch.get("units", ""))])
 			else:
 				rows.append(
 					"change %s: %s \u2192 %s (%s)" % [
@@ -1144,6 +1213,80 @@ func get_ambient_text() -> String:
 
 func get_ambient_glyph() -> String:
 	return get_uniform_ambient_glyph_for_event(_event)
+
+
+func get_ambient_rect() -> Rect2:
+	return _ambient_rect
+
+
+func get_ambient_text_measured_width() -> float:
+	if _lbl_ambient == null or _lbl_ambient.text.is_empty():
+		return 0.0
+	var fnt: Font = _lbl_ambient.get_theme_default_font()
+	var fsz: int = int(round(11.0 * font_scale))
+	if fnt == null:
+		return float(_lbl_ambient.text.length()) * 7.0
+	return fnt.get_string_size(_lbl_ambient.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
+
+
+func is_ambient_text_truncated() -> bool:
+	if _lbl_ambient == null or _lbl_ambient.text.is_empty():
+		return false
+	if _lbl_ambient.clip_text or _lbl_ambient.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
+		return true
+	var req_w := get_ambient_text_measured_width() + 36.0
+	return _ambient_rect.size.x + 0.5 < req_w
+
+
+func get_lab_inner_width() -> float:
+	var card_w := size.x if size.x >= CARD_MIN_WIDTH else CARD_DEFAULT_WIDTH
+	# Subtract card content margins (12 + 12) + lab panel content margins (7 + 7) + borders (4)
+	return maxf(140.0, card_w - 42.0)
+
+
+func get_lab_panel_rect() -> Rect2:
+	if _lab_panel == null or not _lab_panel.visible:
+		return Rect2(position, Vector2.ZERO)
+	var min_lab := _lab_panel.get_combined_minimum_size()
+	var lab_w := minf(size.x - 24.0, maxf(min_lab.x, get_lab_inner_width() + 14.0))
+	var lab_h := maxf(min_lab.y, float(_rendered_lab_lines.size()) * 14.0 + 10.0)
+	var lab_x := position.x + 12.0
+	var lab_y := position.y + maxf(0.0, size.y - lab_h - 10.0)
+	return Rect2(Vector2(lab_x, lab_y), Vector2(lab_w, lab_h))
+
+
+func get_lab_line_measured_widths() -> Array[float]:
+	var widths: Array[float] = []
+	var fnt: Font = get_theme_default_font()
+	var fsz: int = int(round(10.0 * font_scale))
+	for line_s in _rendered_lab_lines:
+		if fnt != null:
+			widths.append(fnt.get_string_size(line_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x)
+		else:
+			widths.append(float(line_s.length()) * 6.0)
+	return widths
+
+
+func _wrap_line_to_pixel_width(text: String, max_px: float, font_size: int) -> Array[String]:
+	var fnt: Font = get_theme_default_font()
+	if text.is_empty():
+		return []
+	if fnt != null and fnt.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_px:
+		return [text]
+	var words := text.split(" ", false)
+	var out: Array[String] = []
+	var cur := ""
+	for w in words:
+		var cand := w if cur.is_empty() else (cur + " " + w)
+		var cand_w := fnt.get_string_size(cand, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if fnt != null else float(cand.length()) * 6.0
+		if cand_w <= max_px or cur.is_empty():
+			cur = cand
+		else:
+			out.append(cur)
+			cur = "  " + w
+	if not cur.is_empty():
+		out.append(cur)
+	return out
 
 
 func get_caption_text() -> String:
