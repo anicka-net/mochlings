@@ -174,6 +174,12 @@ func _run_all() -> void:
 					amb_rect.size.x, card.get_ambient_text_measured_width()
 				]
 			)
+			_assert(
+				card.get_ambient_text_measured_width() <= card.get_ambient_bubble_inner_width() + 0.5,
+				eid + ": ambient text width (%.1f px) fits strictly inside bubble inner width (%.1f px)" % [
+					card.get_ambient_text_measured_width(), card.get_ambient_bubble_inner_width()
+				]
+			)
 			seen_ambient_glyphs[amb_glyph] = true
 
 		# Never print invented actor name "Vlček" anywhere on the card
@@ -396,6 +402,10 @@ func _run_all() -> void:
 			Rect2(0, 0, 1280, 720).encloses(placed_with_lab) and Rect2(0, 0, 1280, 720).encloses(lab_rect),
 			eid + ": lab panel rect %s is inside viewport (1280x720)" % str(lab_rect)
 		)
+		_assert(
+			not lab_rect.intersects(placed_with_lab),
+			eid + ": lab panel rect %s does not intersect card rect %s" % [str(lab_rect), str(placed_with_lab)]
+		)
 		var max_inner_w: float = card.get_lab_inner_width()
 		var line_widths: Array[float] = card.get_lab_line_measured_widths()
 		var lab_lines: Array[String] = card.get_lab_lines()
@@ -407,6 +417,110 @@ func _run_all() -> void:
 				]
 			)
 		card.toggle_lab()
+
+	# 7b-2. Longest ambient title ("EAT executed (mask-selected)") shrink-to-fit inside a tight bubble (180 px)
+	card.render_event(by_id["mochi-1/1/3/action_executed"], doc_keys)
+	var tight_amb_rect: Rect2 = card.place_ambient_mark(Vector2(440.0, 420.0), Rect2(0.0, 0.0, 1280.0, 720.0), 180.0)
+	_assert(
+		tight_amb_rect.size.x <= 180.0 and card.get_ambient_text_measured_width() <= card.get_ambient_bubble_inner_width() + 0.5,
+		"Longest ambient title ('EAT executed (mask-selected)') shrinks font (%d px) so text width (%.1f px) fits inside bubble inner width (%.1f px)" % [
+			card.get_ambient_font_size(), card.get_ambient_text_measured_width(), card.get_ambient_bubble_inner_width()
+		]
+	)
+
+	# 7b-3. Field labels (actor pill, entity cue label, ambient mark) never intersect and each label's text width fits inside its own bubble
+	var field_cases := [
+		{
+			"name": "A_self_eat",
+			"event_id": "mochi-1/1/3/action_executed",
+			"actor_pill": "Rezishae (mochi-1)",
+			"cue": "red circle",
+			"distance": 0.28,
+			"expected_entity_label": "red circle (0.28)",
+			"cre_pos": Vector2(368.0, 418.0),
+			"ent_pos": Vector2(490.0, 495.0),
+		},
+		{
+			"name": "B_hand_feed",
+			"event_id": "mochi-1/1/30/care_hand_feed",
+			"actor_pill": "Rezishae (mochi-1)",
+			"cue": "red circle",
+			"distance": null,
+			"expected_entity_label": "red circle",
+			"cre_pos": Vector2(368.0, 418.0),
+			"ent_pos": Vector2(490.0, 495.0),
+		},
+		{
+			"name": "C_exhaustion",
+			"event_id": "mochi-2/1/126/body_gate_fired",
+			"actor_pill": "Maeni (mochi-2)",
+			"cue": "red circle",
+			"distance": null,
+			"expected_entity_label": "red circle",
+			"cre_pos": Vector2(368.0, 418.0),
+			"ent_pos": Vector2(490.0, 495.0),
+		},
+		{
+			"name": "F_rejected",
+			"event_id": "mochi-1/1/2/action_rejected",
+			"actor_pill": "Rezishae (mochi-1)",
+			"cue": "yellow square",
+			"distance": 0.28,
+			"expected_entity_label": "yellow square (0.28)",
+			"cre_pos": Vector2(368.0, 418.0),
+			"ent_pos": Vector2(490.0, 495.0),
+		},
+		{
+			"name": "F_rejected_close_entity",
+			"event_id": "mochi-1/1/2/action_rejected",
+			"actor_pill": "Rezishae (mochi-1)",
+			"cue": "yellow square",
+			"distance": 0.28,
+			"expected_entity_label": "yellow square (0.28)",
+			"cre_pos": Vector2(430.0, 420.0),
+			"ent_pos": Vector2(488.0, 432.0),
+		},
+	]
+	for fc in field_cases:
+		var fc_name: String = fc["name"]
+		var fc_ev: Dictionary = by_id[fc["event_id"]]
+		card.render_event(fc_ev, doc_keys)
+		card.place_ambient_mark(fc["cre_pos"], Rect2(0.0, 0.0, 1280.0, 720.0))
+		var ent_lbl_str: String = ExplanationCardScript.format_field_entity_label(fc["cue"], fc["distance"])
+		_assert(
+			ent_lbl_str == fc["expected_entity_label"] and not ent_lbl_str.contains("_"),
+			fc_name + ": entity label uses cue (+ distance) rule ('%s'), never raw simulator id" % ent_lbl_str
+		)
+		var fl: Dictionary = card.place_field_labels(
+			fc["cre_pos"],
+			fc["actor_pill"],
+			fc["ent_pos"],
+			ent_lbl_str,
+			Rect2(0.0, 0.0, 1280.0, 720.0)
+		)
+		var r_actor: Rect2 = fl["actor_rect"]
+		var r_entity: Rect2 = fl["entity_rect"]
+		var r_amb: Rect2 = fl["ambient_rect"]
+		_assert(
+			r_actor.intersects(r_entity) == false,
+			fc_name + ": actor pill rect %s does not intersect entity label rect %s" % [str(r_actor), str(r_entity)]
+		)
+		_assert(
+			r_actor.intersects(r_amb) == false and r_entity.intersects(r_amb) == false,
+			fc_name + ": ambient mark rect %s does not intersect actor pill or entity label" % str(r_amb)
+		)
+		_assert(
+			card.get_actor_label_text_measured_width() <= card.get_actor_label_bubble_inner_width() + 0.5,
+			fc_name + ": actor pill text width (%.1f px) fits inside its bubble inner width (%.1f px)" % [
+				card.get_actor_label_text_measured_width(), card.get_actor_label_bubble_inner_width()
+			]
+		)
+		_assert(
+			card.get_entity_label_text_measured_width() <= card.get_entity_label_bubble_inner_width() + 0.5,
+			fc_name + ": entity label text width (%.1f px) fits inside its bubble inner width (%.1f px)" % [
+				card.get_entity_label_text_measured_width(), card.get_entity_label_bubble_inner_width()
+			]
+		)
 
 	# 7c. Actor name resolution strictly from actor_name / parameters.actor_label (fallback actor_id)
 	var hand_feed_ev: Dictionary = by_id["mochi-1/1/30/care_hand_feed"]
