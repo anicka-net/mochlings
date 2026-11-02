@@ -16,7 +16,9 @@ Companion files in this PR:
 - `artifacts/living-lab-20261102/harness/assemble_fixture_events.py`, `verify_events.py` and
   `explanation_events.json` — the reference assembler, its mechanical verifier (source refs
   resolve, captions parameter-clean, no forbidden phrases), and the six assembled events with
-  the exact captions this document quotes.
+  the exact captions this document quotes. The document also carries the single `keys` registry;
+  a client that keeps its own copy of the claim text is a defect, and the verifier fails if the
+  document's copy diverges.
 - `docs/L1A-PLAN-20261102.md` — the proposed first implementation slice.
 
 ---
@@ -243,7 +245,8 @@ must not fill the gap.
 2. Resolve sources in a fixed order; the first missing required source downgrades the event.
 3. `severity` is decided by a declared predicate table (executed ≠ proposed, status ≠
    success, engram written, body gate fired, birth, plant state change), not by aesthetics.
-4. Text is rendered from `title_key`/`caption_key` + `parameters` only. No string formatting may
+4. Text is rendered from `title_key`/`caption_key` + `parameters` only, using the one `keys`
+   registry (in the shipped document, not a copy in the client). No string formatting may
    introduce a claim that is not a parameter.
 5. The assembler is pure: no RNG, no time, no writes; same inputs → byte-identical output
    (tested).

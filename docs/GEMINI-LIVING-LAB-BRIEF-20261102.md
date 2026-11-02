@@ -124,8 +124,9 @@ not as something the creature sees.
 2. Concept boards as PNGs under `terrarium/art/guides/living-lab/` (one per screen), 1280 px
    wide, readable at 50 % zoom.
 3. `terrarium/scripts/explanation_card.gd` — the Godot implementation, reading only the
-   assembled event dict from `explanation_events.json` (fields in the contract; no derivation,
-   no defaults that invent data, no title or caption authored in GDScript).
+   assembled event dict **and** the `keys` registry from `explanation_events.json` (fields in
+   the contract; no derivation, no defaults that invent data, no title or caption strings
+   authored in GDScript — a mirrored copy of the claim text is a defect, not a convenience).
 4. `terrarium/scripts/explanation_card_tests.gd` — headless tests: renders A, B, C, E, F from
    `explanation_events.json`; **title and caption** text equal the licensed strings; E contains
    no causal verb; evidence chips present, glyph-distinct and showing the weakest class;
