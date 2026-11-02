@@ -16,10 +16,10 @@ implementation, not a document. Line references are to `main` at `c86119e`.
 | `mvp-0.11` is the frozen normal controller | verified | `checkpoints/grounding/childes_mvp011_bridge.pt`, `mochi/checkpoints.py`; frozen hash recorded in the garden mission and the binding-study docs |
 | `cozy-v2` is the normal family-demo care profile; `cozy-v3` is research-only opt-in | verified | `mochi/terrarium/day_cycle.py:41–61`; `profile_has_energy_exhaustion` at `:156`; freeze pinned by `tests/terrarium/test_care_profile_freeze.py` |
 | `cozy-v3` constants frozen | verified | freeze test; `docs/CARE-PROFILE-FREEZE-20261030.md` |
-| `LearningPlaneView` exists with a bounded 32-decision history, latest engram, ≤8 consolidation events | **partly verified** | `protocol.py:178–187` defines the view; `session.py:971–990` and `population.py:620–632` enforce the 32-row trim. Consolidation list is bounded elsewhere (see `cognition.py`); the brief's "up to eight" should be re-checked against `sleep consolidation` capacity before any UI relies on it |
+| `LearningPlaneView` exists with a bounded 32-decision history, latest engram, ≤8 consolidation events | **partly verified** | `protocol.py:178–187` defines the view; `session.py:971–990` and `population.py:620–632` enforce the 32-row trim. Consolidation list is trimmed to 8 in `session.py:902` and `population.py:573`, not on `CognitionState`; the brief's "up to eight" should be re-checked against `sleep consolidation` capacity before any UI relies on it |
 | the documented `Why?`/counterfactual slice is not implemented | verified | `docs/learning_plane.md:26` describes it; `grep -rn counterfactual mochi/terrarium/` returns nothing |
-| per-creature envelopes in population protocol 1.5; inspection, telemetry, family/lineage | verified | `protocol.py:199–231` (`MochlingEnvelope`), `protocol.py:266` (`inspected_actor`), `population.py:789–814` (`family_view`), `population.py:818–840` (`lineage_view`) |
-| preserve 1.4 single-creature compatibility | verified as an active constraint | `protocol.py:10` (`1.4`) and `:14` (`1.5`); `WorldState.to_dict` drops population-only keys for 1.4 frames (`protocol.py:268–285`) |
+| per-creature envelopes in population protocol 1.5; inspection, telemetry, family/lineage | verified | `protocol.py:190–220` (`MochlingEnvelope`), `protocol.py:254` (`inspected_actor`), `population.py:789–816` (`family_view`), `population.py:818–843` (`lineage_view`). In a 1.5 frame the per-actor state view is under the envelope's `state` key, not `mochling` |
+| preserve 1.4 single-creature compatibility | verified as an active constraint | `protocol.py:10` (`1.4`) and `:14` (`1.5`); `WorldState.to_dict` drops `mochlings` for 1.4 frames (`protocol.py:256–271`); `care` is present in 1.4 frames too (`session.py:1146`) |
 | independent controllers and memories in one shared deterministic world | verified | `population.py` (`SharedWorldRuntime`), per-actor `CognitionState` with separate banks |
 | explicit player-initiated pairing; no mutation | verified | `population.py:770–787` (pairing/pending birth), `genetics.py:70` ("no mutation") |
 | inherited coat/metabolism/recovery loci | verified | `genetics.py:37–39` (`COAT_LOCI`, `NUMERIC_LOCI`) |
@@ -40,8 +40,8 @@ implementation, not a document. Line references are to `main` at `c86119e`.
 | brief claim | verdict | consequence for L0 |
 |---|---|---|
 | "the client should not rediscover causal truth" | **agreed, and stronger than stated** | the fixtures show that raw preference and executed action can be opposites (fixture A: raw `approach` 0.90 → executed `eat`), so a client reading `mochling.action` alone would caption the wrong thing. L0 therefore mandates an assembler with `source_refs`, not client-side joins |
-| `learning_plane.decision_history` alone cannot reconstruct proposed → executed → body-change | **verified and worse than stated** | rows lack `sim_time`, `timeline_epoch`, `actor_id`, `body_gates`, the validator's reason, and the outcome deltas (§5.1). Additionally `body_gates` lives only in `last_step_audits`, cleared each step (`population.py:650` (set), `:885` (cleared)) |
-| "join authoritative existing sources at the same actor/timeline/tick" | **necessary but not sufficient** | the population frame's top-level `mochling`/`learning_plane`/`debug_telemetry` are the PRIMARY actor's only (`protocol.py:233–263`); joining another actor's audit against them yields a wrong-actor caption — demonstrated while collecting fixture C |
+| `learning_plane.decision_history` alone cannot reconstruct proposed → executed → body-change | **verified and worse than stated** | rows lack `sim_time`, `timeline_epoch`, `actor_id`, `body_gates`, the validator's reason, and the outcome deltas (§5.1). Additionally `body_gates` lives only in `last_step_audits`, cleared each step (`population.py:650` (set); the only assignment back to `None` is `:885` inside `reset_family`, so the audits are **stale, not empty**, between cognitive boundaries) |
+| "join authoritative existing sources at the same actor/timeline/tick" | **necessary but not sufficient** | the population frame's top-level `mochling`/`learning_plane`/`debug_telemetry` are the PRIMARY actor's only (`protocol.py:222–251`); joining another actor's audit against them yields a wrong-actor caption — demonstrated while collecting fixture C |
 | "add additive read-side receipt fields with tests" | **agreed; this is the whole of L0's telemetry ask** | §5 of the L0 doc lists 8 additive fields/sets, all computed in the same scope as the existing rows |
 | "never fill a missing causal link by guessing" | agreed, made mechanical | the `absence` list and the `hypothesis_unknown` downgrade (§3.4–3.5) |
 | evidence vocabulary (observed / computed / counterfactual / experimentally supported / hypothesis) | adopted nearly verbatim | §3.2; `counterfactual_model_input` is reserved for L3 and is not emittable in L1a |
@@ -74,7 +74,7 @@ implementation, not a document. Line references are to `main` at `c86119e`.
    decision rows, so a presenter cannot tell whether a row predates a reset without extra
    bookkeeping.
 5. **`action_event_seq` already provides a per-actor monotonic counter** (`cognition.py:60`,
-   persisted in `persistence.py:186`), which is a better event anchor than tick alone when a
+   serialised at `persistence.py:182`), which is a better event anchor than tick alone when a
    tick can produce more than one event (e.g. care + decision).
 6. **`history_snapshot()` exists but is not carried by `WorldState` and is not read by any
    client** (`population_session.py:334`). The brief treats world history as a player surface

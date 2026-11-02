@@ -16,17 +16,24 @@ by recorded telemetry. The goal is that education feels like **a scientist's fie
 inside a living garden**, not a debug dashboard pasted onto a pet game — and never like a
 narrator inventing feelings.
 
-The authoritative text and numbers come from `docs/LIVING-LAB-L0-20261102.md` and
-`artifacts/living-lab-20261102/fixtures.json`. You design how it *looks*; you do not write
-the claims.
+The authoritative text and numbers come from
+`artifacts/living-lab-20261102/explanation_events.json` (assembled `ExplanationEvent` dicts with
+`title_key`, `caption_key`, `parameters`, `evidence_classes`, `source_refs`, `absence`) and from
+`docs/LIVING-LAB-L0-20261102.md` §3 and §7. The rendered strings are in
+`artifacts/living-lab-20261102/harness/assemble_fixture_events.py` (`KEYS`). Do **not** build a
+card from `fixtures.json`: that file is raw telemetry, and joining it in GDScript would be
+client-side derivation, which this brief forbids. You design how the card *looks*; you do not
+write the claims.
 
 ## 2. Hard boundaries
 
 **You must not:**
 
 - invent telemetry, numbers, field names or events;
-- write or paraphrase claim text; the strings are `explanation_key` + parameters and are
-  rendered by the contract layer;
+- derive any state on the client: read only the assembled event dict, never `fixtures.json`,
+  never `WorldState` fields outside the event;
+- write or paraphrase claim text; the strings are `title_key`/`caption_key` + parameters and
+  are rendered by the contract layer;
 - depict emotion, intention or social meaning (no hearts, no "wants", no speech bubbles that
   imply thoughts, no friendship icons, no affection animation);
 - imply that the Mochling is a person, a pet with feelings, or an AI assistant;
@@ -42,24 +49,39 @@ the claims.
   (`terrarium/scripts/terrarium_view.gd` colours; `terrarium/art/*`);
 - keep captions away from the creature and from the care controls;
 - support keyboard focus, dismissal, pause, `reduced_motion`, and scalable font;
-- show boring and negative states as deliberately designed screens, not gaps.
+- show boring and negative states as deliberately designed screens, not gaps;
+- show a second "partial / not recorded" chip whenever `absence` is non-empty, so a card never
+  looks fully observed while it also admits something is missing.
 
 ## 3. The three modes to design
 
-1. **Ambient** — a small, quiet mark near the event (dot on the creature, ring on a fed
-   berry, tiny glyph near a plant). One line on hover/tap. Rate-limited; dismissible;
-   auto-fades. It must be readable at a glance without stealing focus during play.
+1. **Ambient** — a small, quiet, **uniform** mark on the creature (one glyph for every event
+   kind). One line on hover/tap. Rate-limited; dismissible; auto-fades. It must be readable at
+   a glance without stealing focus during play.
+   **No entity-type-specific marks** (no ring on "the edible berry", no plant glyph): a
+   differentiated ambient mark would leak world truth on the playfield before inspection.
 2. **Explain** — a pinned card, 220–320 px wide, anchored near the event but never covering
    the creature or the controls. Contents (in this order):
-   - title line: the event in plain words ("EAT executed", "Body gate: WAIT", "Caretaker fed");
-   - the licensed caption (2–4 lines);
-   - one **Evidence** chip: `Observed`, `Computed`, `Unknown` (text + icon, not colour-only);
-   - a compact numbers block (2–5 rows, monospace numerals): e.g.
-     `raw EAT 0.10 → post-mask 0.95`, `energy +0.44`, `engram eng_00000000`;
-   - a link to "show sources" that expands a small list of receipt references;
-   - optional absence line: "Not recorded: why approach was masked at contact".
-3. **Lab expansion** — the same card, expanded with the raw probability table, both masks,
-   checkpoint id, profile, and JSON paths. Expert instrument, same vocabulary.
+   - title line: rendered from `title_key` + parameters only (e.g. "EAT executed
+     (mask-selected)", "Body gate: WAIT", "Caretaker fed Maeni") — no free-text titles;
+   - the licensed caption from `caption_key` + parameters (2–4 lines);
+   - an **Evidence** chip showing the **weakest** class present in `evidence_classes`
+     (`Observed`, `Computed`, `Partial`, `Unknown`), text + glyph, never colour-only;
+   - a second **Partial / not recorded** chip whenever `absence` is non-empty;
+   - a compact numbers block (2–5 rows, monospace numerals, **equal typographic weight** for
+     raw and post-mask, no hero number, no growth bar or up-arrow), e.g.
+     `raw APPROACH 0.8987 → masked 0.0000` / `raw EAT 0.0957 → post-mask 0.9450` /
+     `energy +0.443` / `engram eng_00000000` (neutral archival styling, identical for
+     rejections);
+   - when the post-mask probability of the selected verb differs from raw by more than 0.15,
+     the masked-out top raw verb **must** be shown on the same line;
+   - a link to "show sources" that expands the `source_refs` list;
+   - each `absence` entry as its own line: "Not recorded: <what> — <why>".
+3. **Lab expansion** — the same card, expanded with the full probability vectors (raw and
+   post-mask), the verb mask, the body before/after, checkpoint id, profile, and JSON paths.
+   Expert instrument, same vocabulary.
+   `last_mochi_utterance` / `last_caretaker_utterance` must **not** appear in an action card:
+   a CHILDES utterance beside an action reads as a stated reason.
 
 ## 4. Required screens (deliver these as boards + a Godot prototype)
 
@@ -75,16 +97,19 @@ the claims.
    *cannot* perceive ripeness: no portion count, no badge; the card states what is not known.
    (Contract: `organism_can_perceive_ripeness=false` ⇒ no state-revealing visual.)
 
-Use the exact fixture values. Screens that contradict the numbers are rejected even if they
-look good.
+Use the exact values from `explanation_events.json` (they are the recorded fixtures, not
+illustrative text). Screens that contradict the numbers are rejected even if they look good.
+Screen F must name the cue ("yellow square") and label `rejected_not_edible` as simulator truth,
+not as something the creature sees.
 
 ## 5. Design tokens and accessibility
 
 - One shared token set: type scale (card title / body / numerals / metadata), spacing, corner
   radius, paper texture, ink colours, evidence-chip shapes. Reuse the terrarium palette;
   the notebook should look like paper and pencil, not neon UI.
-- Evidence classes must be distinguishable with colour vision deficiency: distinct glyphs
-  (`eye` = observed, `calculator` = computed, `question` = unknown).
+- Distinguish with colour vision deficiency: distinct glyphs — `eye` = observed,
+  `calculator` = computed, `half-eye` = partial / not recorded, `question` = unknown,
+  `flask` = experimental, `rewind` = counterfactual (the last two reserved, not used in L1a).
 - Contrast: body text ≥ 4.5:1 on the card surface; numerals ≥ 7:1 for the primary number.
 - `reduced_motion`: no sliding/scale animations; fade only, ≤120 ms.
 - Focus ring visible on keyboard navigation; `Esc` dismisses; the card never traps focus.
@@ -99,11 +124,14 @@ look good.
 2. Concept boards as PNGs under `terrarium/art/guides/living-lab/` (one per screen), 1280 px
    wide, readable at 50 % zoom.
 3. `terrarium/scripts/explanation_card.gd` — the Godot implementation, reading only the
-   assembled event dict (fields in the contract; no derivation, no defaults that invent data).
+   assembled event dict from `explanation_events.json` (fields in the contract; no derivation,
+   no defaults that invent data, no title or caption authored in GDScript).
 4. `terrarium/scripts/explanation_card_tests.gd` — headless tests: renders A, B, C, E, F from
-   fixtures; caption text equals the licensed string; E contains no causal verb; evidence
-   chips present and glyph-distinct; card rect does not intersect the creature rect; absence
-   line renders when the field is present.
+   `explanation_events.json`; **title and caption** text equal the licensed strings; E contains
+   no causal verb; evidence chips present, glyph-distinct and showing the weakest class;
+   a second partial chip when `absence` is non-empty; card rect does not intersect the creature
+   rect; each absence line renders; raw/post-mask numerals have equal font size; no hero number;
+   no utterance text in action cards; no entity-type-specific ambient glyph.
 5. Run and report: `godot --headless --path terrarium -s scripts/explanation_card_tests.gd`
    plus the eleven existing validators.
 
