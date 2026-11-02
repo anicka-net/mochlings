@@ -151,14 +151,40 @@ func _run_all() -> void:
 		)
 
 		# Uniform ambient glyph check (one glyph for every notable event kind; "none" on quiet ticks)
+		# Plus ambient label rect inside viewport and text not truncated.
 		var amb_glyph: String = card.get_ambient_glyph()
+		var amb_rect: Rect2 = card.place_ambient_mark(Vector2(440.0, 420.0), Rect2(0.0, 0.0, 1280.0, 720.0))
 		if str(event.get("severity", "")) == "quiet":
 			_assert(amb_glyph == "none", eid + ": quiet event has no ambient glyph ('none')")
 			_assert(card.get_ambient_text() == "", eid + ": quiet event has empty ambient one-liner")
 		else:
 			_assert(amb_glyph == "notebook_pin", eid + ": notable event uses uniform ambient glyph 'notebook_pin'")
 			_assert(card.get_ambient_text() == expected_title, eid + ": ambient hover text equals rendered title_key")
+			_assert(
+				Rect2(0.0, 0.0, 1280.0, 720.0).encloses(amb_rect),
+				eid + ": ambient label rect %s is inside viewport (1280x720)" % str(amb_rect)
+			)
+			_assert(
+				not card.is_ambient_text_truncated(),
+				eid + ": ambient label text ('" + card.get_ambient_text() + "') is not truncated"
+			)
+			_assert(
+				amb_rect.size.x >= card.get_ambient_text_measured_width() + 36.0,
+				eid + ": ambient pill width (%.1f) fits full text width (%.1f) + icon/cap padding" % [
+					amb_rect.size.x, card.get_ambient_text_measured_width()
+				]
+			)
 			seen_ambient_glyphs[amb_glyph] = true
+
+		# Never print invented actor name "Vlček" anywhere on the card
+		var full_rendered := (
+			card.get_title_text() + " " +
+			card.get_meta_text() + " " +
+			card.get_caption_text() + " " +
+			card.get_numerals_text() + " " +
+			"\n".join(card.get_lab_lines())
+		)
+		_assert(not full_rendered.contains("Vl\u010dek"), eid + ": never prints invented actor name 'Vlček'")
 
 		# Evidence chips:
 		#  - Chip 0 shows WEAKEST class in evidence_classes
@@ -303,8 +329,10 @@ func _run_all() -> void:
 	_assert(distinct_glyphs.size() == 4, "All 4 L1a evidence chip classes have distinct glyphs: " + str(distinct_glyphs.keys()))
 	_assert(distinct_labels.size() == 4, "All 4 L1a evidence chip classes have distinct labels: " + str(distinct_labels.keys()))
 
-	# 7. Bounding rect non-intersection with creature rect & UI rects at 1280x720 and 1280x1280
-	card.render_event(by_id["mochi-1/1/3/action_executed"])
+	# 7. Bounding rect non-intersection with creature rect & UI rects at 1280x720 and 1280x1280,
+	#    plus ambient label rect inside viewport & non-truncated at edge positions,
+	#    plus Mode 3 Lab expansion panel rect inside viewport & every rendered line width fitting.
+	card.render_event(by_id["mochi-1/1/3/action_executed"], doc_keys)
 	var viewports := [
 		Rect2(0, 0, 1280, 720),
 		Rect2(0, 0, 1280, 1280),
@@ -315,6 +343,8 @@ func _run_all() -> void:
 		Vector2(980, 420),
 		Vector2(640, 180),
 		Vector2(640, 620),
+		Vector2(48, 80),
+		Vector2(1232, 80),
 	]
 	var avoid_ui := [
 		Rect2(8, 36, 290, 560),
@@ -338,6 +368,65 @@ func _run_all() -> void:
 				vp_rect.encloses(placed_rect),
 				"Card rect %s stays inside viewport %s" % [str(placed_rect), str(vp_rect.size)]
 			)
+			var amb_r: Rect2 = card.get_ambient_rect()
+			_assert(
+				vp_rect.encloses(amb_r),
+				"Ambient label rect %s stays inside viewport %s at pos %s" % [str(amb_r), str(vp_rect.size), str(c_pos)]
+			)
+			_assert(
+				not card.is_ambient_text_truncated(),
+				"Ambient label text is not truncated at pos %s" % str(c_pos)
+			)
+
+	# 7b. Mode 3 Lab expansion panel rect inside viewport and every rendered line width fits
+	for eid in required_ids:
+		var ev_lab: Dictionary = by_id[eid]
+		card.is_lab_expanded = false
+		card.render_event(ev_lab, doc_keys)
+		card.toggle_lab()
+		_assert(card.is_lab_expanded and card._lab_panel.visible, eid + ": lab expansion panel visible after toggle_lab()")
+		var placed_with_lab: Rect2 = card.place_card_avoiding(
+			Vector2(640, 420),
+			Rect2(576, 356, 128, 128),
+			Rect2(0, 0, 1280, 720),
+			avoid_ui
+		)
+		var lab_rect: Rect2 = card.get_lab_panel_rect()
+		_assert(
+			Rect2(0, 0, 1280, 720).encloses(placed_with_lab) and Rect2(0, 0, 1280, 720).encloses(lab_rect),
+			eid + ": lab panel rect %s is inside viewport (1280x720)" % str(lab_rect)
+		)
+		var max_inner_w: float = card.get_lab_inner_width()
+		var line_widths: Array[float] = card.get_lab_line_measured_widths()
+		var lab_lines: Array[String] = card.get_lab_lines()
+		for i in range(line_widths.size()):
+			_assert(
+				line_widths[i] <= max_inner_w + 0.5,
+				eid + ": lab line %d width (%.1f px) fits inside lab inner width (%.1f px): '%s'" % [
+					i, line_widths[i], max_inner_w, lab_lines[i]
+				]
+			)
+		card.toggle_lab()
+
+	# 7c. Actor name resolution strictly from actor_name / parameters.actor_label (fallback actor_id)
+	var hand_feed_ev: Dictionary = by_id["mochi-1/1/30/care_hand_feed"]
+	card.render_event(hand_feed_ev, doc_keys)
+	_assert(
+		card.get_title_text() == "Caretaker fed Rezishae",
+		"B_hand_feed title renders 'Caretaker fed Rezishae' from parameters.actor_label"
+	)
+	_assert(
+		ExplanationCardScript.resolve_actor_label({"actor_id": "mochi-1", "actor_name": "Rezishae"}) == "Rezishae",
+		"resolve_actor_label uses actor_name 'Rezishae' for mochi-1"
+	)
+	_assert(
+		ExplanationCardScript.resolve_actor_label({"actor_id": "mochi-2", "actor_name": "Maeni"}) == "Maeni",
+		"resolve_actor_label uses actor_name 'Maeni' for mochi-2"
+	)
+	_assert(
+		ExplanationCardScript.resolve_actor_label({"actor_id": "mochi-2"}) == "mochi-2",
+		"resolve_actor_label falls back to actor_id when actor_name is absent (never invents a name)"
+	)
 
 	# 8. Reduced motion & keyboard accessibility (Esc dismissal, no focus trap)
 	card.set_reduced_motion(true)
