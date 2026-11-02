@@ -1880,7 +1880,7 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 			draw_texture_rect_region(tex, spr_rect, src_rect)
 		_entity_draw_records.append({
 			"id": eid,
-			"kind": "legacy_sprite",
+			"render_path": "legacy_sprite",
 			"sprite": "obj_" + shape + ".png",
 			"col_idx": col_idx,
 			"spr_rect": spr_rect,
@@ -1915,7 +1915,7 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 				_draw_sparkle_star(screen_pos, size, col)
 		_entity_draw_records.append({
 			"id": eid,
-			"kind": "legacy_polygon",
+			"render_path": "legacy_polygon",
 			"shape": shape,
 			"color": col,
 			"screen_pos": screen_pos,
@@ -2061,7 +2061,7 @@ func _draw_garden_plant(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 	_plant_render_records[eid] = record
 	_entity_draw_records.append({
 		"id": eid,
-		"kind": "garden_plant",
+		"render_path": "garden_plant",
 		"record": record,
 	})
 

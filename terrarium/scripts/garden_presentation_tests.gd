@@ -176,8 +176,8 @@ func _test_1_legacy_frame(view: Control) -> void:
 	var draw_recs: Array = view.get_entity_draw_records()
 	_assert(draw_recs.size() == 2, "Legacy frame draws both loose entities normally")
 	if draw_recs.size() == 2:
-		_assert(str(draw_recs[0].get("kind", "")) != "garden_plant", "Legacy entity 0 uses legacy draw path")
-		_assert(str(draw_recs[1].get("kind", "")) != "garden_plant", "Legacy entity 1 uses legacy draw path")
+		_assert(str(draw_recs[0].get("render_path", "")) != "garden_plant", "Legacy entity 0 uses legacy draw path")
+		_assert(str(draw_recs[1].get("render_path", "")) != "garden_plant", "Legacy entity 1 uses legacy draw path")
 
 
 # 2. `g1` ripe vs depleted: renders differ (different sprite or fallback shape).
