@@ -1,6 +1,20 @@
 {
   "schema_version": "living-lab-explain/1",
   "checkpoint_id": "mvp-0.11",
+  "keys": {
+    "title.action.executed": "EAT executed",
+    "title.action.masked_selected": "EAT executed (mask-selected)",
+    "title.action.rejected": "EAT rejected",
+    "title.action.quiet": "Nothing notable",
+    "title.body.gate": "Body gate: WAIT",
+    "title.care.hand_feed": "Caretaker fed {actor_label}",
+    "caption.action.executed": "The brain proposed EAT on the {cue}. Its raw EAT preference was {raw_eat} and its post-mask EAT preference was {post_eat}. The world executed EAT: energy {d_energy:+}, hunger {d_hunger:+}, reward {reward}. Engram {engram_id} was written (cue {engram_cue}).",
+    "caption.action.masked_selected": "The brain's raw preference put APPROACH first ({raw_approach}) and EAT low ({raw_eat}). After the action mask, EAT was {post_eat} and APPROACH was {post_approach}. The world executed EAT on the {cue} at distance {distance} ({reach_note}). Energy {d_energy:+}, hunger {d_hunger:+}, reward {reward}. Engram {engram_id} was written.",
+    "caption.action.rejected": "The brain proposed EAT on the {cue} at distance {distance}. The world refused it: the validator returned {status}. That status is the simulator's own rule (world truth, not something the creature can see). The refusal itself was recorded as engram {engram_id}.",
+    "caption.action.quiet": "The brain proposed WAIT and the world executed WAIT. WAIT was also the highest post-mask verb ({post_wait}); no mask changed the winner and no exploration was drawn. No target was selected, no memory was written and no body gate fired.",
+    "caption.body.gate": "The brain proposed {proposed_verb} on {proposed_target}. The body gate {gate} was active, so the world executed WAIT instead (source {source}). Energy after the step {energy_after}. No memory was written.",
+    "caption.care.hand_feed": "The caretaker fed {actor_label} with {entity_id}. Energy {energy_before} to {energy_after}; hunger {hunger_before} to {hunger_after}; nutrition {nutrition}. The decision history did not change ({decisions} rows before and after), so no neural decision ran, and no memory was written."
+  },
   "events": [
     {
       "schema_version": "living-lab-explain/1",
