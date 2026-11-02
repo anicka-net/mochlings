@@ -43,6 +43,17 @@ def _row_for(frame_state: dict, tick: int) -> dict | None:
     return None
 
 
+def _actor_name(frame: dict, actor_id: str) -> str | None:
+    """The actor's recorded display name, never an invented label."""
+    inspected = frame.get("inspected_actor") or {}
+    if inspected.get("id") == actor_id:
+        return inspected.get("name")
+    for env in frame.get("mochlings", []) or []:
+        if env.get("id") == actor_id:
+            return env.get("name")
+    return None
+
+
 def _frame(session) -> dict:
     return session.get_world_state().to_dict()
 
@@ -178,6 +189,7 @@ def case_self_eat() -> dict:
                 "case": "A_self_eat",
                 "placement": f"creature placed 0.6 units from {berry} (fixture setup)",
                 "actor_id": "mochi-1",
+                "actor_name": _actor_name(frame, "mochi-1"),
                 "timeline_epoch": int(frame.get("timeline_epoch", 1)),
                 "tick": tick,
                 "sim_time": float(frame.get("sim_time", 0.0)),
@@ -232,6 +244,7 @@ def case_hand_feed() -> dict:
     return {
         "case": "B_hand_feed",
         "actor_id": "mochi-1",
+        "actor_name": _actor_name(frame, "mochi-1"),
         "timeline_epoch": int(frame.get("timeline_epoch", 1)),
         "tick": int(frame.get("tick", 0)),
         "sim_time": float(frame.get("sim_time", 0.0)),
@@ -271,6 +284,7 @@ def case_exhaustion() -> dict:
                 return {
                     "case": "C_exhaustion",
                     "actor_id": actor_id,
+                    "actor_name": _actor_name(frame, actor_id),
                     "timeline_epoch": int(audit.get("timeline_epoch", 1)),
                     "tick": tick,
                     "sim_time": float(frame.get("sim_time", 0.0)),
@@ -332,6 +346,7 @@ def case_mask_selected_eat() -> dict:
                 and post - raw > 0.15:
             best = {
                 "case": "D_mask_selected_eat",
+                "actor_name": _actor_name(frame, "mochi-1"),
                 "placement": f"separate session; creature placed 0.9 units from {berry} "
                              "(fixture setup, not the same run as case A)",
                 "distance_to_target_before_step": prev_distance,
@@ -407,6 +422,7 @@ def case_honest_negative() -> dict:
             spreads.sort()
             return {
                 "case": "E_honest_negative",
+                "actor_name": _actor_name(frame, "mochi-1"),
                 "placement": "creature starts at (14.0, 14.0), far from every target so "
                              "no entity is in reach; the selected tick is the first "
                              "decision meeting the boring criterion below",
@@ -458,6 +474,7 @@ def case_rejected_eat() -> dict:
         if row.get("selected_verb") == "eat" and status.startswith("rejected"):
             return {
                 "case": "F_rejected_eat",
+                "actor_name": _actor_name(frame, "mochi-1"),
                 "placement": f"creature placed 0.6 units from {rock} (fixture setup)",
                 "actor_id": "mochi-1",
                 "timeline_epoch": int(frame.get("timeline_epoch", 1)),

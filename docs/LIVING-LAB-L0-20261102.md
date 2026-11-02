@@ -160,6 +160,15 @@ SourceRef v1
   field_path?: str               # optional exact path inside the source object
 ```
 
+**Invariant S0 (no invented labels).** An event may print only values that the record
+contains. The actor's display name comes from `actor_name` (the frame's `inspected_actor.name`
+for a single creature, the envelope's `name` in a population frame); if the record does not
+carry it, the actor id is printed instead. An earlier revision of the reference assembler
+mapped `mochi-1 → "Maeni"` and `mochi-2 → "Vlček"`; both were invented — the seeded generator
+gives `mochi-1 = Rezishae` and `mochi-2 = Maeni`, and "Vlček" existed nowhere. Same rule for
+entity labels: the cue (colour + shape) may be printed, the simulator id may be printed when it
+is the reference, and nothing else.
+
 **Invariant S1.** Every `ExplanationEvent` has ≥ 1 `SourceRef`, and every referenced
 (source, key) tuple resolves to a value that exists in the frame or in a declared sidecar at
 assembly time. If it does not resolve, the event is *downgraded* to
@@ -410,7 +419,7 @@ per-verb mask reason. The caption must not say "because it was at contact".
 | decision rows | **30 before, 30 after** — unchanged |
 | memory | bank unchanged |
 
-**Licensed caption:** "The caretaker fed Maeni with red_berry. Energy 0.0 to 0.45; hunger 0.975
+**Licensed caption:** "The caretaker fed Rezishae with red_berry. Energy 0.0 to 0.45; hunger 0.975
 to 0.3; nutrition 0.45. The decision history did not change (30 rows before and after), so no
 neural decision ran, and no memory was written."
 
@@ -496,7 +505,7 @@ entity-type-specific glyph — an ambient ring on "the edible berry" would leak 
 inspection). One line on hover/tap, from `title_key`:
 
 - body gate: "Body gate: WAIT"
-- hand-feed: "Caretaker fed Maeni"
+- hand-feed: "Caretaker fed Rezishae"
 - self-meal: "EAT executed (mask-selected)"
 - quiet tick: no mark at all.
 

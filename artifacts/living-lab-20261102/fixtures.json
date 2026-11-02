@@ -7,6 +7,7 @@
       "case": "A_self_eat",
       "placement": "creature placed 0.6 units from red_berry (fixture setup)",
       "actor_id": "mochi-1",
+      "actor_name": "Rezishae",
       "timeline_epoch": 1,
       "tick": 3,
       "sim_time": 1.2,
@@ -105,6 +106,7 @@
     {
       "case": "B_hand_feed",
       "actor_id": "mochi-1",
+      "actor_name": "Rezishae",
       "timeline_epoch": 1,
       "tick": 30,
       "sim_time": 12.0,
@@ -237,6 +239,7 @@
     {
       "case": "C_exhaustion",
       "actor_id": "mochi-2",
+      "actor_name": "Maeni",
       "timeline_epoch": 1,
       "tick": 126,
       "sim_time": 50.4,
@@ -334,6 +337,7 @@
     },
     {
       "case": "D_mask_selected_eat",
+      "actor_name": "Rezishae",
       "placement": "separate session; creature placed 0.9 units from red_berry (fixture setup, not the same run as case A)",
       "distance_to_target_before_step": 0.26,
       "entity_cue": {
@@ -447,7 +451,7 @@
         ],
         "exploration_probability": 0.4,
         "exploration_fired": false,
-        "decision_latency_ms": 24.83,
+        "decision_latency_ms": 18.14,
         "model_name": "qyxu1994/instanton-childes-heavy",
         "ancestor_hash": "a46ef8a6c119f733",
         "trainable_parameters": 1018986,
@@ -470,6 +474,7 @@
     },
     {
       "case": "E_honest_negative",
+      "actor_name": "Rezishae",
       "placement": "creature starts at (14.0, 14.0), far from every target so no entity is in reach; the selected tick is the first decision meeting the boring criterion below",
       "selection_rule": "executed verb is the raw and post-mask argmax (greedy, unmasked), exploration_fired false, no target, no engram written, execution_source controller",
       "actor_id": "mochi-1",
@@ -529,6 +534,7 @@
     },
     {
       "case": "F_rejected_eat",
+      "actor_name": "Rezishae",
       "placement": "creature placed 0.6 units from yellow_rock (fixture setup)",
       "actor_id": "mochi-1",
       "timeline_epoch": 1,

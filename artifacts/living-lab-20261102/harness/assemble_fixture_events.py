@@ -92,8 +92,15 @@ def _ref(source: str, **kw) -> dict:
     return {"source": source, **kw}
 
 
-def _pct(actor: str) -> str:
-    return {"mochi-1": "Maeni", "mochi-2": "Vlček"}.get(actor, actor)
+def _name(case: dict) -> str:
+    """The recorded display name, or the actor id. Never an invented label.
+
+    An earlier revision of this file mapped mochi-1 -> "Maeni" and mochi-2 ->
+    "Vlček"; both were wrong (the generator gives mochi-1 = Rezishae, mochi-2 =
+    Maeni, and "Vlček" existed nowhere). An explanation card must not print a
+    name that the record does not contain.
+    """
+    return case.get("actor_name") or case["actor_id"]
 
 
 def _event(case: dict, *, event_kind: str, domain: str, severity: str,
@@ -188,7 +195,7 @@ def build(fixtures: dict) -> list:
         title_key="title.care.hand_feed", caption_key="caption.care.hand_feed",
         status="success", source="caretaker",
         params={
-            "actor_label": _pct(b["actor_id"]), "entity_id": ev["entity_id"],
+            "actor_label": _name(b), "entity_id": ev["entity_id"],
             "energy_before": round(bb["energy"], 3), "energy_after": round(ba["energy"], 3),
             "hunger_before": round(bb["hunger"], 3), "hunger_after": round(ba["hunger"], 3),
             "nutrition": ev["nutrition"], "decisions": b["decision_rows_before"],
