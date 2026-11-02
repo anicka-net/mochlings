@@ -77,6 +77,18 @@
       },
       "frame_execution_source": "controller",
       "care_events": [],
+      "distance_to_target_before_step": 0.28,
+      "entity_cue": {
+        "shape": "circle",
+        "color": "red",
+        "size": 0.4,
+        "distance_to_creature": 0.28
+      },
+      "entity_consumed_by_decision": true,
+      "nearest_entity_before_step": {
+        "id": "red_berry",
+        "distance": 0.28
+      },
       "sources_present": [
         "learning_plane.decision_history[tick]",
         "learning_plane.last_engram_write",
@@ -182,7 +194,35 @@
         ],
         "memory_written": null
       },
-      "last_applied_player_seq": 0,
+      "last_applied_player_seq": 1,
+      "care_ack": {
+        "type": "player_ack",
+        "status": "ok",
+        "event": {
+          "source": "caretaker",
+          "kind": "hand_feed",
+          "mochling_id": "mochi-1",
+          "entity_id": "red_berry",
+          "tick": 30,
+          "sim_time": 12.000000000000005,
+          "nutrition": 0.45,
+          "body_before": {
+            "energy": 0.0,
+            "hunger": 0.9749999999999985,
+            "fatigue": 0.8400000000000005,
+            "curiosity": 0.5649999999999996
+          },
+          "body_after": {
+            "energy": 0.45,
+            "hunger": 0.2999999999999985,
+            "fatigue": 0.8400000000000005,
+            "curiosity": 0.5649999999999996
+          },
+          "player_seq": 1
+        },
+        "command": "hand_feed",
+        "last_applied_player_seq": 1
+      },
       "sources_present": [
         "care.events[hand_feed]",
         "mochling.body",
@@ -272,8 +312,14 @@
       },
       "row_source": "frame.mochlings[id=mochi-2].learning_plane (per-actor envelope)",
       "frame_flags": {
-        "is_exhausted": null,
-        "execution_source": "controller"
+        "is_exhausted": true,
+        "execution_source": "physiology",
+        "body": {
+          "energy": 0.001,
+          "hunger": 0.998,
+          "fatigue": 0.327,
+          "curiosity": 0.0
+        }
       },
       "sources_present": [
         "runtime.last_step_audits[actor].body_gates (LAST STEP ONLY)",
@@ -288,7 +334,18 @@
     },
     {
       "case": "D_mask_selected_eat",
-      "placement": "creature placed 0.9 units from red_berry (fixture setup)",
+      "placement": "separate session; creature placed 0.9 units from red_berry (fixture setup, not the same run as case A)",
+      "distance_to_target_before_step": 0.26,
+      "entity_cue": {
+        "shape": "circle",
+        "color": "red",
+        "size": 0.4,
+        "distance_to_creature": 0.26
+      },
+      "nearest_entity_before_step": {
+        "id": "red_berry",
+        "distance": 0.26
+      },
       "actor_id": "mochi-1",
       "timeline_epoch": 1,
       "tick": 4,
@@ -323,6 +380,35 @@
         "retrieved_memories": [],
         "memory_written": "eng_00000000"
       },
+      "engram_write": {
+        "tick": 4,
+        "id": "eng_00000000",
+        "cue": "red circle",
+        "action_verb": "eat",
+        "target_id": "red_berry",
+        "outcome_status": "success",
+        "delta_hunger": -0.668,
+        "delta_energy": 0.443,
+        "reward": 1.9,
+        "salience": 0.7
+      },
+      "recent_engrams": [
+        {
+          "id": "eng_00000000",
+          "cue": "red circle",
+          "action": "eat",
+          "target_id": "red_berry",
+          "outcome": {
+            "status": "success",
+            "delta_hunger": -0.668,
+            "delta_energy": 0.443,
+            "reward": 1.9
+          },
+          "salience": 0.7,
+          "strength": 1.0,
+          "retrieval_count": 0
+        }
+      ],
       "debug_telemetry": {
         "raw_verb_probs": {
           "look": 0.0037,
@@ -361,7 +447,7 @@
         ],
         "exploration_probability": 0.4,
         "exploration_fired": false,
-        "decision_latency_ms": 23.26,
+        "decision_latency_ms": 24.83,
         "model_name": "qyxu1994/instanton-childes-heavy",
         "ancestor_hash": "a46ef8a6c119f733",
         "trainable_parameters": 1018986,
@@ -384,13 +470,14 @@
     },
     {
       "case": "E_honest_negative",
-      "placement": "creature placed at (2.0, 2.0), far from every target (fixture setup)",
+      "placement": "creature starts at (14.0, 14.0), far from every target so no entity is in reach; the selected tick is the first decision meeting the boring criterion below",
+      "selection_rule": "executed verb is the raw and post-mask argmax (greedy, unmasked), exploration_fired false, no target, no engram written, execution_source controller",
       "actor_id": "mochi-1",
       "timeline_epoch": 1,
-      "tick": 49,
-      "sim_time": 19.6,
+      "tick": 48,
+      "sim_time": 19.2,
       "decision_row": {
-        "tick": 49,
+        "tick": 48,
         "selected_verb": "wait",
         "target_id": null,
         "action_status": "success",
@@ -400,60 +487,44 @@
           "target_id": null
         },
         "raw_verb_probs": {
-          "look": 0.0,
-          "approach": 1.0,
+          "look": 0.0013,
+          "approach": 0.4498,
           "retreat": 0.0,
           "eat": 0.0,
-          "push": 0.0,
-          "wait": 0.0
+          "push": 0.0002,
+          "wait": 0.5488
         },
         "post_mask_verb_probs": {
-          "look": 0.0444,
-          "approach": 0.0,
-          "retreat": 0.4359,
-          "eat": 0.0443,
-          "push": 0.1967,
-          "wait": 0.2787
+          "look": 0.0013,
+          "approach": 0.4498,
+          "retreat": 0.0,
+          "eat": 0.0,
+          "push": 0.0002,
+          "wait": 0.5488
         },
-        "exploration_fired": true,
-        "retrieved_memories": [
-          {
-            "id": "eng_00000004",
-            "similarity": 0.995
-          },
-          {
-            "id": "eng_00000001",
-            "similarity": 0.938
-          },
-          {
-            "id": "eng_00000002",
-            "similarity": 0.931
-          },
-          {
-            "id": "eng_00000003",
-            "similarity": 0.924
-          }
-        ],
+        "exploration_fired": false,
+        "retrieved_memories": [],
         "memory_written": null
       },
       "body": {
-        "energy": 0.0,
-        "hunger": 1.0,
+        "energy": 0.346,
+        "hunger": 0.173,
         "fatigue": 0.94,
-        "curiosity": 0.355
+        "curiosity": 0.55
       },
-      "raw_spread_this_decision": 1.0,
-      "raw_spread_median_over_run": 0.9999,
-      "selection_rule": "executed wait, no engram written, no body gate (ordinary retrieval is allowed and recorded)",
+      "distance_to_nearest_entity": 0.2654,
+      "nearest_entity_id": "wandering_mote",
+      "raw_spread_this_decision": 0.5488,
+      "raw_spread_median_over_run": 0.9944,
       "sources_present": [
         "learning_plane.decision_history[tick] (the negative itself)",
         "mochling.body",
-        "learning_plane.last_engram_write is absent for this tick"
+        "habitat entity positions (distance evidence)"
       ],
       "missing_for_clean_caption": [
         "no field states that the record does not support a motive; the caption rule must make 'unknown' a first-class outcome rather than an absence",
         "retrieval is recorded but its influence is not: the card must not upgrade 'memories were retrieved' into 'they changed the choice'",
-        "an absent last_engram_write is a NEGATIVE lookup: the client must check the tick, not merely whether the field exists"
+        "an absent memory_written is a NEGATIVE lookup: the client must check the tick, not merely whether the field exists"
       ]
     },
     {
@@ -493,9 +564,47 @@
         "retrieved_memories": [],
         "memory_written": "eng_00000000"
       },
+      "engram_write": {
+        "tick": 2,
+        "id": "eng_00000000",
+        "cue": "yellow square",
+        "action_verb": "eat",
+        "target_id": "yellow_rock",
+        "outcome_status": "rejected_not_edible",
+        "delta_hunger": 0.007,
+        "delta_energy": -0.007,
+        "reward": 0.0,
+        "salience": 0.306
+      },
+      "recent_engrams": [
+        {
+          "id": "eng_00000000",
+          "cue": "yellow square",
+          "action": "eat",
+          "target_id": "yellow_rock",
+          "outcome": {
+            "status": "rejected_not_edible",
+            "delta_hunger": 0.007,
+            "delta_energy": -0.007,
+            "reward": 0.0
+          },
+          "salience": 0.306,
+          "strength": 1.0,
+          "retrieval_count": 0
+        }
+      ],
+      "distance_to_target_at_decision": 0.28,
+      "entity_cue": {
+        "shape": "square",
+        "color": "yellow",
+        "size": 0.6,
+        "distance_to_creature": 0.28
+      },
+      "world_truth_note": "the entity id, EntityType.FOOD=False and the validator's reason are simulator truth; the observation shows only a cue (shape/colour)",
       "sources_present": [
         "learning_plane.decision_history[tick].action_status",
-        "learning_plane.decision_history[tick].executed_action"
+        "learning_plane.decision_history[tick].executed_action",
+        "learning_plane.last_engram_write (rejection wrote an engram)"
       ],
       "missing_for_clean_caption": [
         "decision row carries the status enum but NOT the validator's human reason string (ActionOutcome.message), so 'too far' vs 'not edible' must be re-derived, which L0 forbids",

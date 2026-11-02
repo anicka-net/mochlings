@@ -13,6 +13,10 @@ Companion files in this PR:
   visual concepts; this document owns data).
 - `artifacts/living-lab-20261102/harness/collect_fixtures.py` and `fixtures.json` — six
   explanation fixtures collected from the **real frozen controller**, not written by hand.
+- `artifacts/living-lab-20261102/harness/assemble_fixture_events.py`, `verify_events.py` and
+  `explanation_events.json` — the reference assembler, its mechanical verifier (source refs
+  resolve, captions parameter-clean, no forbidden phrases), and the six assembled events with
+  the exact captions this document quotes.
 - `docs/L1A-PLAN-20261102.md` — the proposed first implementation slice.
 
 ---
@@ -47,7 +51,7 @@ matter, and three of them change the design. Full table in
 | `LearningPlaneView` has a bounded 32-decision history | **true**: `mochi/terrarium/session.py:971–990` appends one row per decision and trims to 32; population does the same at `population.py:620–632` | every card must survive its row ageing out: either a bounded presenter cache or an explicit "history no longer retained" |
 | Slice 3 `Why?` is documented, not implemented | **true**: `docs/learning_plane.md:26`; no counterfactual code anywhere in `mochi/terrarium/` | L3 is future work, not a gap L0 repairs |
 | decision rows carry proposed vs executed | **partly true**: rows carry `selected_verb`, `executed_action`, `action_status`, `execution_source` | they do **not** carry `sim_time`, `timeline_epoch`, `actor_id`, `body_gates`, the validator's reason string, or the outcome deltas |
-| body-gate provenance exists | **true but volatile**: `population.py:633–650` builds `body_gates` (at `:642`) inside `last_step_audits`, kept for exactly one step (set at `:650`, cleared at `:885`) | the "why" for an exhaustion caption is destroyed on the next tick unless captured |
+| body-gate provenance exists | **true but volatile**: `population.py:633–650` builds `body_gates` (at `:642`) inside `last_step_audits` (set at `:650`); the only reset to `None` is at `:885` inside `reset_family`, so between cognitive boundaries the audit is **stale, not empty** | the "why" for an exhaustion caption is destroyed on the next tick unless captured |
 | engram ids are usable as global keys | **false**: `mochi/memory/bank.py:56` numbers engrams `eng_00000000` **per bank**, so every actor's bank starts at `eng_00000000` | any cross-actor join must key on `(actor_id, engram_id, bank epoch)`; the fixtures prove the collision |
 | care events are addressable | **partly**: `care.py:136–143` writes a dict into `habitat.care_events`, trimmed to the last 24 | no stable event id, no per-event actor epoch, no statement of neural non-participation |
 | lineage includes allele provenance | **true**: `genetics.py:56–68` (`Allele`) stores `origin_parent_id` + `origin_allele_index`; `population.py:818–840` exposes it | birth/family cards can cite real allele origins today |
@@ -98,8 +102,12 @@ claims, and nothing here is an input to the brain.
 ```
 ExplanationEvent v1
   schema_version: "living-lab-explain/1"
-  event_id:        "<actor_id>/<timeline_epoch>/<tick>/<event_kind>"      # stable, unique
-  timeline_epoch:  int            # from the frame; invalidates across reset/load
+  event_id:        "<actor_id>/<own timeline_epoch>/<tick>/<event_kind>[/<care_seq>]"
+  timeline_epoch:  int            # the epoch recorded WHEN the event was produced,
+                                  # not the frame's current epoch (archiving another
+                                  # actor or loading a save increments the frame epoch
+                                  # without clearing history: population_session.py:524,
+                                  # :607)
   tick:            int            # cognition boundary tick
   sim_time:        float          # seconds of simulated time (NEW, see §5.1)
   actor_id:        str | null     # subject creature when applicable
@@ -116,9 +124,13 @@ ExplanationEvent v1
   execution_source: "controller" | "physiology" | "family" | "caretaker" | null
   body_gate:       "exhaustion" | "fatigue_rest" | "family_ceremony" | null   # NEW
   observed_changes: [{field, before, after, units}]   # e.g. energy, hunger, portions
-  evidence_class:  "observed" | "computed" | "counterfactual_model_input" |
-                   "experimentally_supported" | "hypothesis_unknown"
-  explanation_key: str            # i18n key, not prose
+  evidence_classes: [ "observed" | "computed" | "counterfactual_model_input" |
+                      "experimentally_supported" | "hypothesis_unknown" ]
+                                  # ordered, most-certain first; the card shows the
+                                  # WEAKEST class present plus a "partial / not
+                                  # recorded" chip whenever absence is non-empty
+  title_key:       str            # i18n key for the card title, never free text
+  caption_key:     str            # i18n key for the caption, not prose
   parameters:      { ... }        # values interpolated into the key
   certainty_limit: str | null     # mandatory text for non-"observed" classes
   provenance: {
@@ -138,16 +150,19 @@ SourceRef v1
   actor_id?: str
   timeline_epoch?: int
   decision_tick?: int
-  engram_id?: str
-  care_seq?: int
-  history_event_index?: int
+  engram_id?: str               # scoped by actor + epoch (see Invariant S4)
+  care_seq?: int                # monotonic per habitat, NOT player_seq
+  family_event_id?: str         # always paired with family_event_kind
+  family_event_kind?: str       # pairing and birth share the same pending id today
+  history_event_seq?: int       # monotonic at emit time; the deque index is unstable
   field_path?: str               # optional exact path inside the source object
 ```
 
 **Invariant S1.** Every `ExplanationEvent` has ≥ 1 `SourceRef`, and every referenced
 (source, key) tuple resolves to a value that exists in the frame or in a declared sidecar at
 assembly time. If it does not resolve, the event is *downgraded* to
-`evidence_class="hypothesis_unknown"` with `absence` entries, or dropped (§3.5).
+`evidence_classes=["hypothesis_unknown"]` with `absence` entries and `certainty_limit`, or
+dropped (§3.5).
 
 **Invariant S2.** `event_id` is unique within a `timeline_epoch` and stable across frames:
 `(actor_id, epoch, tick, event_kind)`. One decision per actor per tick guarantees
@@ -156,6 +171,21 @@ disambiguator (`care_seq`).
 
 **Invariant S3.** No field of an `ExplanationEvent` is ever read by the encoder, the brain,
 the reward path or the memory bank. The assembler consumes telemetry; nothing flows back.
+
+**Invariant S4 (engram scope).** An engram reference is `(actor_id, timeline_epoch,
+engram_id)`. `EngramMemoryBank` numbers ids per bank (`memory/bank.py:56`), `clear()` resets
+`_next_id` to 0 (`:41`), and `reset_family()` resets the actor counter so a later child can be
+`mochi-3` again (`population.py:878`). Without the epoch, `eng_00000000` is ambiguous.
+
+**Invariant S5 (causal clauses must be field-backed).** A caption may contain a causal clause
+only if a parameter is filled from a resolved source field that states it. If the
+corresponding fact is listed in `absence`, the caption must not assert it. Mechanical test:
+caption templates contain no literal digits, and the rendered text contains no "because"
+whenever `absence` is non-empty (`artifacts/living-lab-20261102/harness/verify_events.py`).
+
+**Invariant S6 (pinned event, not per-frame assembly).** In L1a the assembler runs only on a
+notable tick and the resulting event is pinned for that actor; the frame carries at most one
+assembled event per actor. No per-frame assembly for all actors, and no client-side joins.
 
 ### 3.2 Evidence classes (persistent, visible on expansion)
 
@@ -166,6 +196,13 @@ the reward path or the memory bank. The assembler consumes telemetry; nothing fl
 | `counterfactual_model_input` | a read-only replay with one input changed | "removing this memory changed the EAT probability to X *in this replay*" — never "it would have" |
 | `experimentally_supported` | a named protocol, comparison and limitation | only with the protocol reference and the model/profile it applies to |
 | `hypothesis_unknown` | inference not established by the record | "the record does not establish why" |
+
+`evidence_classes` is a list because one card mixes classes: an executed action is observed,
+its energy delta is computed, and the mask reason is unknown. The card's chip shows the
+**weakest** class present (`hypothesis_unknown` < `counterfactual_model_input` <
+`experimentally_supported` < `computed` < `observed`), and a second "partial / not recorded"
+state whenever `absence` is non-empty, so a card never looks fully observed while it also says
+something is missing.
 
 ### 3.3 Agent vocabulary
 
@@ -206,7 +243,7 @@ must not fill the gap.
 2. Resolve sources in a fixed order; the first missing required source downgrades the event.
 3. `severity` is decided by a declared predicate table (executed ≠ proposed, status ≠
    success, engram written, body gate fired, birth, plant state change), not by aesthetics.
-4. Text is rendered from `explanation_key` + `parameters` only. No string formatting may
+4. Text is rendered from `title_key`/`caption_key` + `parameters` only. No string formatting may
    introduce a claim that is not a parameter.
 5. The assembler is pure: no RNG, no time, no writes; same inputs → byte-identical output
    (tested).
@@ -228,103 +265,154 @@ must not fill the gap.
 
 ## 5. Missing telemetry (additive, read-side only)
 
-These are the smallest changes that let honest captions exist. Every one is additive to an
-existing structure, optional in the schema, and covered by a test that proves it cannot
-reach the controller.
+Two shapes are distinguished because they cost very different amounts: the **pinned event**
+(L1a) and the **receipt ring** (L1b, for browsing older events).
 
-**5.1 A separate, bounded action-receipt ring** (`LearningPlaneView`).
+### 5.1 Pinned event (L1a) — one assembled event per actor per notable tick
 
-Measured payload first: today's single-creature frame is **22,796 bytes**, of which the 32-row
-`learning_plane` is **17,585 bytes** (a decision row is 568 bytes). Enriching every row with
-the receipt fields below costs **+303 bytes per row = +9,696 bytes per frame (+43 %)**; an
-eight-row receipts ring costs **+2,424 bytes (+11 %)**. That measurement decides the shape:
+The frame gains one optional block per actor:
 
 ```
-LearningPlaneView v1.1 (additive):
-  action_receipts: [ActionReceipt]   # bounded to 8, newest last
-ActionReceipt:
+MochlingEnvelope.explanation | WorldState.explanation      # additive, omitted when None
+```
+
+It holds the §3.1 `ExplanationEvent` assembled at the tick where the notable event fired, from
+values already in scope at that moment (row, outcome, gate, body before/after, engram write).
+Measured cost: an event is **~700–900 bytes**; one per actor, not one per decision. This avoids
+two failure modes a ring cannot avoid: `last_engram_write` and `valid_verb_mask` are
+current-tick-only fields, and the frame's `mochling.body` is the current body, not the body at
+the event.
+
+### 5.2 Receipt ring (L1b) — bounded history, additive fields only
+
+Only if the player must browse older events. Measured payload first: today's
+single-creature frame is **22,796 bytes**, of which the 32-row `learning_plane` is **17,585
+bytes** (one row ≈ 568 bytes).
+
+| design | measured / estimated cost | verdict |
+|---|---|---|
+| add the seven receipt fields to every one of the 32 rows | **+303 B/row → +9,696 B (+43 %)** | rejected |
+| standalone receipt **duplicating** tick, proposed/executed, status, source | ≈ 525 B/receipt → **+4,200 B (+19 %)** | rejected: it breaks the L1a frame budget and is redundant |
+| standalone receipt with **only** the additive fields, joined to the decision row on `tick` | ≈ 305 B/receipt → **+2,440 B for 8 (+11 %)**, +4,880 B for 16 (+21 %) | **chosen for L1b** |
+
+```
+ActionReceipt (additive only; join on tick):
   tick, sim_time, timeline_epoch, actor_id
-  proposed_action, executed_action, action_status
-  execution_source, body_gate ("exhaustion"|"fatigue_rest"|"family_ceremony"|null)
+  body_gate ("exhaustion"|"fatigue_rest"|"family_ceremony"|null)
   outcome_message            # the validator's own reason string
   outcome_deltas             # delta_energy, delta_hunger, reward, nutrition_gained, displacement
+  body_before, body_after    # needed because the frame's body is the CURRENT body
+  engram_written             # the small last_engram_write summary at that tick
   targets_present            # ids within the decision's relevant range
 ```
 
-Rationale: the 32-row history stays byte-compatible for existing consumers, while honest
-captions get a declared, bounded window. A card older than eight decisions says
-**"action receipt no longer retained"** through the `absence` mechanism (§3.4) rather than
-pretending. Every field above is already computed in the same scope as the existing row; none
-is a neural input. `outcome.message` is the honest replacement for re-deriving "too far" vs
-"not edible" — the brief forbids re-deriving, and this string already exists on the outcome
-object.
+A card older than the ring says **"action receipt no longer retained"** through `absence`
+(§3.4). In a 3-actor population frame the primary's plane is also mirrored at top level
+(`population_session.py:456`), so a ring is serialised up to 4× — which is another reason the
+ring is L1b and the pinned event is L1a.
 
-**5.2 Keep the gate receipt with the receipt.** The `body_gates` block exists only in
-`last_step_audits`, cleared every step. The `ActionReceipt.body_gate` field above carries it;
-the volatile audit stays a last-step debugging view and is never cited by a caption.
+### 5.3 Care-event identity
 
-**5.3 Care-event identity.** Add `care_seq` (monotonic, already implicit in `player_seq` for
-player actions) plus `neural_eat_tick: null` semantics: the event must record
-`"neural_action": "none"` explicitly rather than requiring the client to prove a negative by
-looking for a missing decision row. Also `entity_kind_at_feed` = `"world_food"` |
-`"garden_plant"` (the latter only when the garden is enabled), and `portions_after` for
-plants.
+Add `care_seq` (monotonic on the habitat), `actor_timeline_epoch`, `neural_action: "none"`,
+`memory_written: null`, `entity_kind_at_feed` (`world_food`; a plant kind only when the garden
+lands) and `portions_after` (garden only). `care_seq` must **not** be `player_seq`:
+`player_seq` resets whenever a new client claims ownership (`server.py:134–135`) and on load
+(`population_session.py:522`). The 24-event ring still drops old events; `care_seq` makes the
+drop detectable rather than silently renumbering.
 
-**5.4 Engram scope.** Every engram reference in the contract is `(actor_id, engram_id)`
-plus `bank_epoch`; `recent_engrams` entries gain `actor_id` and `bank_epoch` so a presenter
-cannot conflate banks.
+### 5.4 Engram scope
 
-**5.5 Retrieval influence is not a field.** Deliberately not added: whether a retrieved
-memory changed the choice is only establishable by L3's replay. Until then the caption says
-"four memories were retrieved; whether any of them influenced this choice is not recorded".
+Every engram reference is `(actor_id, timeline_epoch, engram_id)`; `recent_engrams` entries
+gain `actor_id`, `timeline_epoch`, and `tick` so a presenter cannot conflate banks or read a
+later write as the event's write. This is a naming/serialisation change only, no bank logic.
 
-**5.6 History sidecar read path.** For L1b: expose `history_snapshot()` through the existing
-read-only command channel (or an additive `WorldState.history_summary` block with counts and
-the last N events). Never write it into the save.
+### 5.5 Retrieval influence is not a field
 
-**5.7 Family/birth evidence.** Add to a birth event: `child_id`, `generation`,
-`alleles_received` (locus → {value, origin_parent_id}), and `child_engram_count: 0` recorded
-at birth. All are already available in `genetics.py`/`population.py`.
+Deliberately not added: whether a retrieved memory changed the choice is only establishable by
+L3's replay. Until then the caption says "four memories were retrieved; whether any of them
+influenced this choice is not recorded".
 
-**5.8 Plant depletion attribution (garden branch, only if it ships).** Record
-`(entity_id, actor_id, tick, portions_before, portions_after)` in a bounded world-event list
-so "the patch was depleted when A ate; B's later attempt failed" is a recorded fact rather
+### 5.6 History sidecar read path (L1b)
+
+`SpatialHistory.events` is a `deque(maxlen=4096)` with no stable id, and `epoch + tick + kind`
+is not unique because `_emit` records one `actor_activity` per actor per tick. Add a monotonic
+`history_event_seq` at emit time (`spatial_history.py:242–255`), expose `history_snapshot()`
+through the existing read-only command channel (it exists at `population_session.py:334` but
+is not in `WorldState` and no client reads it), and never write history into the save.
+
+### 5.7 Family/birth evidence (L2 preparation)
+
+`pairing` and `birth` share the same pending `id` (`population.py:779`, `:979`), and neither
+carries `tick` or `timeline_epoch`. A family card must key on `(family_event_id, kind)`; add
+`tick` and `timeline_epoch` at record time, plus `alleles_received` (locus → value +
+`origin_parent_id`) and `child_engram_count: 0` at birth (all already available in
+`genetics.py`/`population.py`).
+
+### 5.8 Plant depletion attribution (garden branch, only if it ships)
+
+Record `(entity_id, actor_id, tick, portions_before, portions_after)` in a bounded world-event
+list so "the patch was depleted when A ate; B's later attempt failed" is a recorded fact rather
 than a reconstruction.
+
+### 5.9 Runtime bugs the contract exposes (fix in L1a, additive)
+
+1. `SharedWorldRuntime.timeline_epoch` is only set by `PopulationSession`; headless use falls
+   back to `getattr(self, 'timeline_epoch', 1)` (`population.py:635`) and `reset_family()` does
+   not increment it. Initialise it on the runtime and increment on `reset_family`.
+2. `ArchiveMochlingCommand` and `load_world` increment the session epoch without clearing
+   history (`population_session.py:524`, `:607`) — hence Invariant S2's "own epoch" rule.
 
 ## 6. Fixtures: six real cases, with the caption each licenses
 
 Collected by `artifacts/living-lab-20261102/harness/collect_fixtures.py` against the frozen
-`mvp-0.11` checkpoint, seed 42, `flat_debug`, CPU. Full rows in `fixtures.json`. Placement
-is recorded in each case: the creature is put near a target so the case exists. **None of
-these cases claims the creature found the target autonomously.**
+`mvp-0.11` checkpoint, seed 42, `flat_debug` profile, CPU. Full rows in `fixtures.json`;
+assembled events and their captions in `explanation_events.json`, produced by the reference
+assembler `assemble_fixture_events.py` and checked by `verify_events.py` (every `source_ref`
+resolves, every number in a caption is a parameter equal to a fixture value, no forbidden
+causal phrase, no literal digits in templates).
 
-### A. Self-meal at contact (mask-selected), tick 3, sim 1.2
+Placement is recorded in every case: the creature is put near a target so the case exists.
+**None of these cases claims the creature found its target autonomously.** An earlier draft of
+these captions was wrong in four ways (inherited illustrative numbers, an invented mask reason,
+a "boring" case that was actually exploration-sampled, and simulator truth in a caption);
+those corrections are part of the record.
+
+### A. Self-meal at close range (mask-selected), tick 3, sim 1.2, actor `mochi-1`
 
 | field | value |
 |---|---|
-| proposed verb | `eat` (raw p: eat **0.0957**, approach 0.8987) |
-| post-mask | eat **0.945**, approach 0.0 |
+| placement | 0.6 units from `red_berry`; distance at the decision **0.28** |
+| proposed verb | `eat` (raw: approach **0.8987**, eat **0.0957**) |
+| post-mask | approach **0.0**, eat **0.945** |
 | executed | `eat` on `red_berry`, status `success`, source `controller` |
-| engram | `eng_00000000`, cue "red circle", reward 1.90, Δenergy +0.443, Δhunger −0.668, salience 0.70 |
+| body | Δenergy **+0.443**, Δhunger **−0.668** |
+| engram | `eng_00000000`, cue "red circle", reward **1.90** |
 
-**Licensed caption:** "The brain proposed EAT on the red berry. Its raw preference was low
-(0.10); after the action mask it was 0.95, because approach was not allowed at contact. The
-world executed EAT: energy +0.44, and engram `eng_00000000` was written."
+**Licensed caption:** "The brain's raw preference put APPROACH first (0.8987) and EAT low
+(0.0957). After the action mask, EAT was 0.945 and APPROACH was 0.0. The world executed EAT on
+the red circle at distance 0.28 (EAT is allowed within 1.0 units, so the target was in reach).
+Energy +0.443, hunger −0.668, reward 1.9. Engram eng_00000000 was written."
+**Not recorded:** why APPROACH was masked — the row stores post-mask probabilities, not the
+per-verb mask reason. The caption must not say "because it was at contact".
 
-**Forbidden:** "it wanted to eat", "it chose wisely", "it learned that berries are food".
+**Forbidden:** "it wanted to eat", "it chose wisely", "it learned that berries are food",
+"because approach was not allowed at contact".
 
-### B. Caretaker hand-feeding, tick 30, sim 12.0
+### B. Caretaker hand-feeding, tick 30, sim 12.0, actor `mochi-1`
 
 | field | value |
 |---|---|
-| care event | `kind=hand_feed`, `entity_id=red_berry`, `nutrition=0.45`, `player_seq=1` |
-| body | 0.55 → 1.00 energy, hunger 0.75 → 0.075 |
-| decision rows | 30 before, 30 after → **unchanged** |
-| engrams | bank size unchanged |
+| care event | `kind=hand_feed`, entity `red_berry`, nutrition **0.45**, `player_seq` 1 (applied seq 1) |
+| body | energy **0.0 → 0.45**; hunger **0.975 → 0.30** |
+| decision rows | **30 before, 30 after** — unchanged |
+| memory | bank unchanged |
 
-**Licensed caption:** "You fed Maeni. Energy rose 0.55 → 1.00 and the berry was consumed.
-The feeding did not run a neural decision (no decision row was created) and no episodic
-memory was written."
+**Licensed caption:** "The caretaker fed Maeni with red_berry. Energy 0.0 to 0.45; hunger 0.975
+to 0.3; nutrition 0.45. The decision history did not change (30 rows before and after), so no
+neural decision ran, and no memory was written."
+
+**Forbidden:** "it enjoyed being fed", "it asked for food". The energy values are the
+previously recorded 0.0 → 0.45, not the illustrative 0.55 → 1.00 that the external brief used.
 
 ### C. Exhaustion gate, actor `mochi-2`, tick 126, sim 50.4
 
@@ -332,139 +420,172 @@ memory was written."
 |---|---|
 | proposal (audit) | `approach` on `red_berry_2` |
 | executed (audit) | `wait`, status `physiological_exhaustion`, source `physiology` |
-| gate | `exhaustion.active=true`, `ticks=1`; energy after = 0.0012 |
-| engram | none (`memory_written: null`) |
-
-**Licensed caption:** "The model proposed APPROACH. The body was exhausted (energy 0.001), so
-the world executed WAIT. No neural meal and no memory write occurred."
-
-**Forbidden:** "it wanted to eat but was too tired" (motive) — the record supports the
-proposal and the gate, not a desire.
-
-### D. Raw-vs-mask asymmetry, tick 4, sim 1.6
-
-Same session as A, one decision later: raw eat 0.0997 → post-mask 0.9479, executed eat.
-**Licensed caption:** the same as A without the memory sentence. **Purpose:** proves the
-contract needs both probability vectors, and that a caption built from `mochling.action`
-alone is insufficient.
-
-### E. Honest negative, tick 49, sim 19.6
-
-| field | value |
-|---|---|
-| executed | `wait`, no target, status `success` |
-| raw | approach 1.00, eat 0.00; post-mask eat 0.044 |
+| gate | `exhaustion.active = true`, `ticks = 1`; energy after the step **0.001** |
 | engram | none |
-| retrieved | four engrams (`eng_00000004`, `eng_00000001`, `eng_00000002`, `eng_00000003`) |
 
-**Licensed caption:** "The brain proposed WAIT and the world executed it. No memory was
-written and no body gate fired. Four memories were retrieved in the ordinary way; whether any
-influenced this choice is not recorded. This trace does not support an interpretable motive."
+**Licensed caption:** "The brain proposed APPROACH on red_berry_2. The body gate exhaustion was
+active, so the world executed WAIT instead (source physiology). Energy after the step 0.001. No
+memory was written."
 
-**Forbidden:** any sentence that turns retrieval into causation.
+**Forbidden:** "it wanted to eat but was too tired". The record holds a proposal and a gate,
+not a motive. Note also that reading the top-level frame for this actor returns the primary
+actor's state — the event must come from the envelope (`state` key), which the fixture harness
+now does.
 
-### F. Rejected attempt, tick 2, sim 0.8
+### D. Raw-vs-mask asymmetry, tick 4, sim 1.6, actor `mochi-1`
+
+A **separate session**, creature placed 0.9 units from `red_berry`; distance at the decision
+**0.26**; raw approach 0.8949 → post-mask 0.0; raw eat 0.0997 → post-mask 0.9479; executed
+`eat`; an engram **was** written (`eng_00000000`). Its purpose is to show that one row is not
+enough: the same decision shape appears at two different distances, and the caption must carry
+both probability vectors and the distance.
+
+**Licensed caption:** the same template as A, with these numbers. It is *not* "the same as A
+without the memory sentence" — an earlier draft said so and was wrong.
+
+### E. Honest negative, tick 48, sim 19.2, actor `mochi-1`
 
 | field | value |
 |---|---|
+| placement | starts at (14.0, 14.0); the selected tick is the first decision meeting the rule |
+| selection rule | executed verb is the **raw and post-mask argmax** (greedy, unmasked), `exploration_fired` **false**, no target, no engram |
+| raw = post-mask | wait **0.5488** (argmax), approach 0.4498, look 0.0013 |
+| body | energy 0.0, hunger 1.0, fatigue 0.94 |
+| nearest entity | 0.2654 units (a `wandering_mote`) |
+
+**Licensed caption:** "The brain proposed WAIT and the world executed WAIT. WAIT was also the
+highest post-mask verb (0.5488); no mask changed the winner and no exploration was drawn. No
+target was selected, no memory was written and no body gate fired."
+**Not recorded:** what the creature was doing or why; whether retrieved memories influenced the
+choice.
+
+**Forbidden:** any motive sentence, and any claim that the creature was "far from everything" —
+an entity was 0.27 units away. The earlier draft selected a *different* tick where exploration
+had sampled WAIT over a higher-probability RETREAT at contact; that was not a boring case and
+the caption would have been false.
+
+### F. Rejected attempt, tick 2, sim 0.8, actor `mochi-1`
+
+| field | value |
+|---|---|
+| placement | 0.6 units from `yellow_rock`; distance at the decision **0.28** |
 | proposed | `eat` on `yellow_rock` (raw eat 0.7266) |
 | executed | `wait`; status `rejected_not_edible` |
-| engram | `eng_00000000` **was written** (rejections are salient) |
+| cue the creature can see | **yellow square**, size 0.6 |
+| engram | `eng_00000000` **was written** (rejection status, reward 0.0, salience 0.306) |
 
-**Licensed caption:** "The brain proposed EAT on the yellow rock. The world refused it: a
-rock is not edible. The failed attempt was itself recorded as engram `eng_00000000`."
+**Licensed caption:** "The brain proposed EAT on the yellow square at distance 0.28. The world
+refused it: the validator returned rejected_not_edible. That status is the simulator's own rule
+(world truth, not something the creature can see). The refusal itself was recorded as engram
+eng_00000000."
 
-**Note the trap:** a rejection is a *real* memory, and its id collides with A's engram id in
-a different bank. The caption must carry the actor.
+**Trap:** the entity is named `yellow_rock` in the simulator and "not edible" is world truth;
+the caption names the **cue** and labels the validator's reason as world truth. And the
+rejection engram id collides with A's id in a different bank, so the actor must be carried.
 
 ## 7. Representative UI examples
 
-Three presentation modes, one vocabulary. Text below is what the assembler may output for
-the fixtures above; nothing else is allowed.
+One vocabulary, three presentation modes. The text below is exactly what the reference assembler
+emits for the fixtures (`explanation_events.json`); nothing else is allowed.
 
-**Ambient (default, rate-limited):** an unobtrusive dot on the creature with one line on
-hover/tap:
+**Ambient (default, rate-limited):** one uniform event mark on the creature (never an
+entity-type-specific glyph — an ambient ring on "the edible berry" would leak world truth before
+inspection). One line on hover/tap, from `title_key`:
 
-- exhaustion: "Body gate: WAIT (exhausted)."
-- hand-feed: "Caretaker fed Maeni. No neural EAT."
-- self-meal: "EAT executed · engram written."
+- body gate: "Body gate: WAIT"
+- hand-feed: "Caretaker fed Maeni"
+- self-meal: "EAT executed (mask-selected)"
+- quiet tick: no mark at all.
 
-**Explain (pinned card, 2–4 lines):** the licensed captions in §6, plus an `Evidence` row
-whose label is the evidence class (`Observed`, `Computed`, `Unknown`) and which expands to
-exact numbers:
+**Explain (pinned card, 2–4 lines):** the licensed caption in §6, then:
 
 ```
-Brain proposed     eat (raw 0.10 → post-mask 0.95)
-World executed     eat · red_berry · success
-Body               energy +0.44 · hunger −0.67
-Memory written     eng_00000000 · "red circle" · reward 1.90
-Evidence           Observed + Computed
-Why we know        decision row @ tick 3 · engram write @ tick 3
-Not recorded       why approach was masked at contact
+Evidence        Observed + Computed · [question glyph] Not recorded: why APPROACH was masked
+Numbers         raw APPROACH 0.8987 → masked 0.0000     (equal weight, same line)
+                raw EAT      0.0957 → post-mask 0.9450
+                energy +0.443 · hunger −0.668 · reward 1.90
+                engram eng_00000000 · cue "red circle"   (neutral archival styling,
+                                                          identical for rejections)
+Why we know     decision row @ tick 3 · engram write @ tick 3 · entity cue · distance 0.28
+Not recorded    why APPROACH was masked; the row keeps post-mask probabilities only
 ```
 
-**Lab (expert):** the same event with the raw probability table, both masks, the checkpoint
-identity, the profile, and links to the exact JSON paths (`source_refs`). No new claims.
+The **masked-out top raw verb is always shown next to the selected verb** when the post-mask
+probability differs from raw by more than 0.15: hiding it would make "EAT 0.10 → 0.95" look like
+learning rather than a contact mask. The raw and post-mask numerals have equal typographic
+weight; there is no "hero" number and no growth bar or up-arrow. The engram row is styled
+neutrally whether the outcome was a success or a rejection.
+
+**Lab (expert):** the same card expanded: both full probability vectors, the verb mask, the body
+before/after, the checkpoint identity and profile, and the exact JSON paths in `source_refs`. No
+new claims. `last_mochi_utterance` and `last_caretaker_utterance` are **excluded** from action
+explanations: a CHILDES utterance displayed beside an action reads as a stated reason.
 
 **Negative / boring rendering** (a first-class requirement, not an edge case):
 
 ```
 Nothing notable.
-Brain proposed wait · world executed wait · no memory written · no body gate.
-This trace does not support an interpretable motive.
+Brain proposed WAIT · world executed WAIT (0.5488, also the raw argmax; no mask, no exploration).
+No target · no memory written · no body gate.
+Not recorded: what it was doing or why; whether retrieved memories influenced the choice.
+[question glyph] Not recorded
 ```
 
-**Accessibility and i18n:** every string is an `explanation_key` + parameters, English base
-with Czech keys reserved; evidence classes are also icons and text (never colour-only);
-cards never cover the creature or the controls; keyboard navigation and pause are supported;
-`reduced_motion` disables transitions; verbosity is a player preference (`off` /
-`occasional` / `detailed`), stored per player, never in creature history.
+**Accessibility and i18n:** every string is a `title_key`/`caption_key` + parameters, English
+base with Czech keys reserved; evidence is glyph **and** text (never colour-only); the "partial /
+not recorded" state is a second chip whenever `absence` is non-empty; cards never cover the
+creature or the controls; keyboard navigation and pause work; `reduced_motion` disables
+transitions; verbosity is a player preference (`off` / `occasional` / `detailed`), stored per
+player, never in creature history.
 
 ## 8. Measurable acceptance criteria
 
-L0 and L1a must each demonstrate these, with named tests:
-
 | # | criterion | how it is measured |
 |---|---|---|
-| 1 | **Trajectory invariance** | same seed/config, UI+recording on vs off: per-actor `proposed_action`, `executed_action`, `action_status`, `memory_written`, and the Python/NumPy/Torch RNG states are identical. Test compares hashes of the decision logs, not prose. |
-| 2 | **Reference integrity** | every emitted event's `source_refs` resolve in the same frame; a deliberately broken ref must downgrade to `hypothesis_unknown` rather than raise or invent. |
-| 3 | **Actor isolation** | joining `mochi-2`'s audit against the top-level plane must be impossible through the API: the assembler takes `(actor_id, frame)` and returns `mochi-2`'s row or `None`. Fixture C is the regression case. |
-| 4 | **Honest negatives** | fixtures E and F render as specified; a caption with a non-empty `absence` list must not contain a causal verb. Asserted by a forbidden-phrase list per class. |
-| 5 | **No leakage** | no `ExplanationEvent` field is imported by `mochi/perception`, `mochi/brain`, the reward path or `EngramMemoryBank`; an import-graph test enforces the direction. |
-| 6 | **Contract compatibility** | a 1.4 single-creature frame and a 1.5 population frame both assemble; optional fields absent → degraded caption, never a crash. |
-| 7 | **Determinism** | assembling the same tick twice yields byte-identical JSON; no wall-clock or RNG in the assembler. |
-| 8 | **CPU budget** | measured: card assembly for one tick < 2 ms on CPU; 32-row timeline build < 5 ms; no per-frame assembly for all actors. Numbers recorded in the L1a result doc. |
-| 9 | **Boring coverage** | the fixture set contains at least one negative, one rejected, one gate and one caretaker case; the Godot presentation test renders all of them. |
-| 10 | **Visual validation** | Gemini's screens: ordinary, unusual, boring; text compared against `fixtures.json`; keyboard, overlap and colour-independence checks. |
+| 1 | **Trajectory invariance** | run A with the assembler+emitter on, run B with a flag that disables emission; compare SHA-256 of the full decision rows, `body_state`, `memory_bank.to_dict()` and every RNG state (`torch`, `random`, habitat, selector, birth). Must be identical. Calling the assembler on every tick must not change any of them. |
+| 2 | **Reference integrity** | every emitted event's `source_refs` resolve in the same frame; a deliberately broken ref downgrades to `hypothesis_unknown` (never raises, never invents). `verify_events.py` is the fixture-level guard. |
+| 3 | **Actor isolation** | the assembler takes `(actor_id, frame)` and returns that actor's row or `None`; joining `mochi-2` against the top-level primary block is impossible through the API. Fixture C is the regression case, including the envelope's `state` key. |
+| 4 | **Honest negatives** | fixtures E and F render as specified; a caption with a non-empty `absence` list must contain no "because" and no motive verb (forbidden-phrase test per evidence class). |
+| 5 | **Caption/receipt agreement** | every number in a caption is a parameter that equals the fixture value; templates contain no literal digits; title text is asserted as well as caption text. |
+| 6 | **No leakage** | no `ExplanationEvent` field is imported by `mochi/perception`, `mochi/brain`, the reward path or `EngramMemoryBank`; an import-graph test enforces the direction. No entity-type-specific ambient glyphs; no utterances in action cards. |
+| 7 | **Contract compatibility** | a 1.4 single-creature frame and a 1.5 population frame both assemble; missing optional fields produce a degraded caption, never a crash. |
+| 8 | **Determinism** | assembling the same tick twice yields byte-identical JSON; no wall-clock or RNG in the assembler. |
+| 9 | **CPU budget** | measured: card assembly for one tick < 2 ms CPU; 32-row timeline build < 5 ms; no per-frame assembly for all actors. Numbers recorded in the L1a result doc. |
+| 10 | **Payload budget** | pinned event ≤ +900 B per actor; if the L1b ring lands, per-receipt ≤ 320 B and the ring bound is tested (oldest receipt drops, card reports absence). |
+| 11 | **Boring coverage** | the fixture set contains at least one negative, one rejected, one gate and one caretaker case, each rendered by the Godot presentation test. |
+| 12 | **Visual validation** | Gemini's screens: ordinary, unusual, boring; text compared against `explanation_events.json`; keyboard, overlap and colour-independence checks; raw/post-mask numerals equal weight; masked-out top verb shown. |
 
-**Stop conditions** (from the brief, made mechanical): if a caption cannot cite a receipt,
-omit or downgrade it; if replay fidelity fails, disable the L3 control; if a feature harms
-playability or CPU, reduce automatic display before changing the creature.
+**Stop conditions** (from the brief, made mechanical): if a caption cannot cite a receipt, omit
+or downgrade it; if replay fidelity fails, disable the L3 control; if a feature harms playability
+or CPU, reduce automatic display before changing the creature.
 
 ## 9. L1a — the first implementation slice (plan)
 
-Scope: **three events only** — exhaustion, hand-feeding, self-eating — in ambient and explain
-modes, plus the shared assembler. No timeline, no biography, no lab, no counterfactuals.
+Scope: **three events only** — exhaustion, hand-feeding, self-eating — pinned per actor, in
+ambient and explain modes. No timeline, no biography, no lab expansion, no counterfactuals, no
+history browsing (that is L1b's receipt ring).
 
-Deliverables (see `docs/L1A-PLAN-20261102.md` for the file-level plan):
+Deliverables (file-level detail in `docs/L1A-PLAN-20261102.md`):
 
-1. `mochi/terrarium/explanation.py` — pure assembler: `assemble_events(frame, actor_id)`,
-   `explanation_for(frame, actor_id, tick, kind)`, the §3.1 dataclasses, the absence builder.
-   No imports from brain/memory/perception.
-2. Additive receipt fields from §5.1–5.3 in `session.py` and `population.py` (7 + 3 fields),
-   with tests proving identical decisions before/after.
-3. Python tests: `tests/terrarium/test_explanation_contract.py` — fixtures A–F as unit
-   fixtures (committed JSON), reference integrity, actor isolation, determinism, absence,
-   no-leakage import graph, trajectory invariance.
-4. Godot: `terrarium/scripts/explanation_card.gd` rendering from the assembled event only
-   (Gemini's visual layer), plus `explanation_card_tests.gd` for the three cases and the
-   negative.
-5. Docs: `docs/L1A-RESULT-20261102.md` with CPU numbers and the three captions beside their
-   receipts.
+1. `mochi/terrarium/explanation.py` — pure assembler with the §3.1 dataclasses, the severity
+   predicate table, the absence builder, the key registry and `render_key(event)`.
+2. Additive receipt fields (§5.1 pinned event; §5.3 care identity; §5.4 engram scope) in
+   `session.py`, `population.py`, `cognition.py` (buffers live on `CognitionState`),
+   `population_session.py` and `population_persistence.py` (save/load/archive of the pinned
+   event), plus `care.py` (`care_seq`, `neural_action`).
+3. A read-only transport: the pinned event travels inside the existing frame; no new command and
+   no client-side join.
+4. Python tests: fixtures A–F as unit fixtures, reference integrity, actor isolation,
+   determinism, absence, no-leakage import graph, full-state trajectory invariance, ring-free
+   payload budget.
+5. Godot `explanation_card.gd` + tests driven by `explanation_events.json` (assembled events, not
+   raw telemetry) — Gemini's visuals, Jantar's integration.
+6. `docs/L1A-RESULT-20261102.md` with the measured CPU and payload numbers beside the captions.
 
-Exit evidence: manual play through each of the three cases with the card open, CPU
-measurements, the full Python suite green, headless Godot tests green, and **no change to
-`mvp-0.11`, the care profiles, the garden defaults or any reward**.
+Exit evidence: the Python suite green with no changed existing expectations; headless Godot
+tests green plus the eleven existing validators; a manual run of the three cases with the card
+open and text equal to `explanation_events.json`; payload/CPU numbers recorded; **no change** to
+`mvp-0.11`, the care profiles, the garden defaults or any reward.
 
 ## 10. Visual delegation
 
@@ -476,15 +597,14 @@ states shown explicitly.
 
 ## 11. Decisions for Anna
 
-1. **Default verbosity:** occasional dismissible marks (suggested) vs all explanations
-   opt-in.
+1. **Default verbosity:** occasional dismissible marks (suggested) vs all explanations opt-in.
 2. **World truth for players:** may a non-research player inspect `is_edible`/nutrition by
    explicit request ("inspect" mode), or only the creature's perceptible view? Suggested:
    explicit request only, clearly labelled, never in blind study mode.
-3. **Timeline retention:** presenter cache only (bounded, lost on reload) vs an opt-in
-   sidecar journal. Suggested: cache first, sidecar later and separate from the save.
-4. **Garden:** resume the paused branch (needs push + review) before L1b's plant card, or
-   ship L1a without plant cards?
+3. **History browsing:** pinned event only (L1a, suggested) vs a bounded receipt ring in L1b
+   (8 receipts +11 % frame, 16 +21 %, with the ring storing only additive fields).
+4. **Garden:** resume the paused branch (needs push + review) before L1b's plant card, or ship
+   L1a without plant cards?
 
 ## 12. Explicitly out of scope
 

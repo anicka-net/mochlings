@@ -1,0 +1,514 @@
+{
+  "schema_version": "living-lab-explain/1",
+  "checkpoint_id": "mvp-0.11",
+  "events": [
+    {
+      "schema_version": "living-lab-explain/1",
+      "event_id": "mochi-1/1/3/action_executed",
+      "timeline_epoch": 1,
+      "tick": 3,
+      "sim_time": 1.2,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [
+        "red_berry"
+      ],
+      "domain": "action",
+      "event_kind": "action_executed",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "decision_tick": 3,
+          "field_path": "raw_verb_probs"
+        },
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "decision_tick": 3,
+          "field_path": "post_mask_verb_probs"
+        },
+        {
+          "source": "engram_write",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "engram_id": "eng_00000000"
+        },
+        {
+          "source": "world_entity",
+          "entity_id": "red_berry"
+        },
+        {
+          "source": "case",
+          "actor_id": "mochi-1",
+          "decision_tick": 3,
+          "field_path": "distance_to_target_before_step"
+        }
+      ],
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "action_status": "success",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [
+        {
+          "field": "energy",
+          "before": null,
+          "after": null,
+          "units": "delta",
+          "delta": 0.443
+        },
+        {
+          "field": "hunger",
+          "before": null,
+          "after": null,
+          "units": "delta",
+          "delta": -0.668
+        }
+      ],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.action.masked_selected",
+      "caption_key": "caption.action.masked_selected",
+      "parameters": {
+        "cue": "red circle",
+        "raw_approach": 0.8987,
+        "raw_eat": 0.0957,
+        "post_approach": 0.0,
+        "post_eat": 0.945,
+        "distance": 0.28,
+        "reach_note": "EAT is allowed within 1.0 units, so the target was in reach",
+        "d_energy": 0.443,
+        "d_hunger": -0.668,
+        "reward": 1.9,
+        "engram_id": "eng_00000000",
+        "engram_cue": "red circle"
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null
+      },
+      "absence": [
+        {
+          "what": "why APPROACH was masked",
+          "why": "the decision row records the post-mask probabilities but not the per-verb mask reason; the reason must come from the validator rule, not from the row"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1",
+      "event_id": "mochi-1/1/30/care_hand_feed",
+      "timeline_epoch": 1,
+      "tick": 30,
+      "sim_time": 12.0,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [],
+      "domain": "care",
+      "event_kind": "care_hand_feed",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "care_event",
+          "actor_id": "mochi-1",
+          "care_seq": null,
+          "field_path": "body_before"
+        },
+        {
+          "source": "care_event",
+          "actor_id": "mochi-1",
+          "care_seq": null,
+          "field_path": "body_after"
+        },
+        {
+          "source": "care_event",
+          "actor_id": "mochi-1",
+          "care_seq": null,
+          "field_path": "nutrition"
+        },
+        {
+          "source": "case",
+          "actor_id": "mochi-1",
+          "decision_tick": 30,
+          "field_path": "decision_rows_before"
+        }
+      ],
+      "proposed_action": null,
+      "executed_action": null,
+      "action_status": "success",
+      "execution_source": "caretaker",
+      "body_gate": null,
+      "observed_changes": [
+        {
+          "field": "energy",
+          "before": 0.0,
+          "after": 0.45,
+          "units": "0..1"
+        },
+        {
+          "field": "hunger",
+          "before": 0.975,
+          "after": 0.3,
+          "units": "0..1"
+        }
+      ],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.care.hand_feed",
+      "caption_key": "caption.care.hand_feed",
+      "parameters": {
+        "actor_label": "Maeni",
+        "entity_id": "red_berry",
+        "energy_before": 0.0,
+        "energy_after": 0.45,
+        "hunger_before": 0.975,
+        "hunger_after": 0.3,
+        "nutrition": 0.45,
+        "decisions": 30
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null
+      },
+      "absence": [
+        {
+          "what": "whether a neural decision was skipped",
+          "why": "the care event does not yet record neural_action=none; the caption uses the unchanged decision-row count as the receipt"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1",
+      "event_id": "mochi-2/1/126/body_gate_fired",
+      "timeline_epoch": 1,
+      "tick": 126,
+      "sim_time": 50.4,
+      "actor_id": "mochi-2",
+      "related_entity_ids": [],
+      "domain": "body",
+      "event_kind": "body_gate_fired",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "body_state",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "decision_tick": 126,
+          "field_path": "body_gates"
+        },
+        {
+          "source": "body_state",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "decision_tick": 126,
+          "field_path": "body_state_after"
+        },
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "decision_tick": 126,
+          "field_path": "executed_action"
+        }
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_2"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "action_status": "physiological_exhaustion",
+      "execution_source": "physiology",
+      "body_gate": "exhaustion",
+      "observed_changes": [
+        {
+          "field": "energy",
+          "before": null,
+          "after": 0.001,
+          "units": "0..1"
+        }
+      ],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.body.gate",
+      "caption_key": "caption.body.gate",
+      "parameters": {
+        "proposed_verb": "APPROACH",
+        "proposed_target": "red_berry_2",
+        "gate": "exhaustion",
+        "source": "physiology",
+        "energy_after": 0.001
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null
+      },
+      "absence": [
+        {
+          "what": "the creature's reason for proposing APPROACH",
+          "why": "the record contains a proposal, not a motive"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1",
+      "event_id": "mochi-1/1/4/action_executed",
+      "timeline_epoch": 1,
+      "tick": 4,
+      "sim_time": 1.6,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [],
+      "domain": "action",
+      "event_kind": "action_executed",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "decision_tick": 4,
+          "field_path": "raw_verb_probs"
+        },
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "decision_tick": 4,
+          "field_path": "post_mask_verb_probs"
+        },
+        {
+          "source": "case",
+          "actor_id": "mochi-1",
+          "decision_tick": 4,
+          "field_path": "distance_to_target_before_step"
+        },
+        {
+          "source": "engram_write",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "engram_id": "eng_00000000"
+        },
+        {
+          "source": "case",
+          "actor_id": "mochi-1",
+          "decision_tick": 4,
+          "field_path": "distance_to_target_before_step"
+        }
+      ],
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "action_status": "success",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.action.masked_selected",
+      "caption_key": "caption.action.masked_selected",
+      "parameters": {
+        "cue": "red circle",
+        "raw_approach": 0.8949,
+        "raw_eat": 0.0997,
+        "post_approach": 0.0,
+        "post_eat": 0.9479,
+        "distance": 0.26,
+        "reach_note": "EAT is allowed within 1.0 units, so the target was in reach",
+        "d_energy": 0.443,
+        "d_hunger": -0.668,
+        "reward": 1.9,
+        "engram_id": "eng_00000000",
+        "engram_cue": "red circle"
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null
+      },
+      "absence": [
+        {
+          "what": "why APPROACH was masked",
+          "why": "the decision row records the post-mask probabilities but not the per-verb mask reason"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1",
+      "event_id": "mochi-1/1/48/action_quiet",
+      "timeline_epoch": 1,
+      "tick": 48,
+      "sim_time": 19.2,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [],
+      "domain": "action",
+      "event_kind": "action_quiet",
+      "severity": "quiet",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "decision_tick": 48,
+          "field_path": "post_mask_verb_probs"
+        },
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "decision_tick": 48,
+          "field_path": "memory_written"
+        }
+      ],
+      "proposed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "action_status": "success",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [],
+      "evidence_classes": [
+        "observed"
+      ],
+      "title_key": "title.action.quiet",
+      "caption_key": "caption.action.quiet",
+      "parameters": {
+        "post_wait": 0.5488
+      },
+      "certainty_limit": null,
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null
+      },
+      "absence": [
+        {
+          "what": "what the creature was doing or why",
+          "why": "the record supports the proposed and executed action only; there is no motive field"
+        },
+        {
+          "what": "whether retrieved memories influenced this choice",
+          "why": "retrieval is recorded; influence requires the L3 replay, which does not exist"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1",
+      "event_id": "mochi-1/1/2/action_rejected",
+      "timeline_epoch": 1,
+      "tick": 2,
+      "sim_time": 0.8,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [
+        "yellow_rock"
+      ],
+      "domain": "action",
+      "event_kind": "action_rejected",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "decision_tick": 2,
+          "field_path": "action_status"
+        },
+        {
+          "source": "engram_write",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "engram_id": "eng_00000000"
+        },
+        {
+          "source": "world_entity",
+          "entity_id": "yellow_rock"
+        },
+        {
+          "source": "case",
+          "actor_id": "mochi-1",
+          "decision_tick": 2,
+          "field_path": "distance_to_target_at_decision"
+        }
+      ],
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "yellow_rock"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "action_status": "rejected_not_edible",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.action.rejected",
+      "caption_key": "caption.action.rejected",
+      "parameters": {
+        "cue": "yellow square",
+        "distance": 0.28,
+        "status": "rejected_not_edible",
+        "engram_id": "eng_00000000"
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null
+      },
+      "absence": [
+        {
+          "what": "the validator's own human-readable reason",
+          "why": "the decision row stores the status enum but not the reason string; 'not edible' is world truth inferred from the status, not read"
+        },
+        {
+          "what": "whether the creature understood anything",
+          "why": "a recorded refusal is not evidence of understanding"
+        }
+      ]
+    }
+  ]
+}
