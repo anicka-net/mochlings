@@ -147,11 +147,22 @@ utterance text in action cards; the `g2` plant board carries no portion ratio an
 `ripe`/`empty`/`depleted`/`regrowing`.
 
 **Verification:** `godot --headless --path terrarium -s scripts/explanation_card_tests.gd` →
-**226 checks, 0 failures**; the eleven Godot validators all `[ALL PASS]`.
+**374 checks, 0 failures**; the eleven Godot validators all `[ALL PASS]`; Python suite on the
+merged head **922 passed, 5 xfailed** (same as `main`).
 
-**Limitation:** the `see` vision channel was unavailable, so the concept boards were reviewed
-through the concept document and the headless tests, not by looking at the images. A human
-should look at the six PNGs before this is treated as an accepted visual.
+**Visual review, twice.** The first pass happened while the vision channel was down: the boards
+were reviewed through the concept document and the headless tests only, and the PR body recorded
+that as a limitation. When native image reading became available the boards were looked at
+directly, and that pass found three defects the tests had missed — invented actor names
+(`Maeni (mochi-1)`, `Vlček (mochi-2)`; the seeded generator gives `Rezishae` and `Maeni`), an
+ambient label clipped for the longest title, and field labels colliding with the actor pill
+("d circle (0.28)", "low square (0.28)"). All three are fixed: the harness records
+`actor_name` from the frame, Invariant S0 forbids printing a value the record does not contain,
+and the card tests now measure text width inside its own bubble and assert that no two field
+labels overlap.
+
+**Lesson carried into the contract:** a test that checks "the bubble is inside the viewport"
+passes while "the text is inside the bubble" clips. Text-fit needs its own assertion.
 
 ## Independent review and triage
 
