@@ -44,6 +44,8 @@ const COLOR_FOCUS_RING := Color("#2A9D8F")
 const CARD_MIN_WIDTH: float = 220.0
 const CARD_DEFAULT_WIDTH: float = 296.0
 const CARD_MAX_WIDTH: float = 320.0
+const AMBIENT_MAX_BUBBLE_WIDTH: float = 216.0
+const AMBIENT_H_PADDING: float = 44.0
 const REDUCED_MOTION_FADE_MAX_SEC: float = 0.12
 const BASE_NUMERAL_FONT_SIZE: int = 11
 
@@ -105,6 +107,12 @@ var _last_creature_rect: Rect2 = Rect2(416.0, 356.0, 128.0, 128.0)
 var _last_viewport_rect: Rect2 = Rect2(0.0, 0.0, 1280.0, 720.0)
 var _last_avoid_rects: Array = []
 var _ambient_rect: Rect2 = Rect2()
+var _ambient_font_size: int = 11
+var _lab_panel_rect: Rect2 = Rect2()
+var _actor_label_rect: Rect2 = Rect2()
+var _actor_label_text: String = ""
+var _entity_label_rect: Rect2 = Rect2()
+var _entity_label_text: String = ""
 
 var _lbl_ambient: Label
 var _lbl_title: Label
@@ -459,10 +467,11 @@ func _build_ui() -> void:
 	_absence_box.add_theme_constant_override("separation", 3)
 	_absence_panel.add_child(_absence_box)
 
-	# 7. Expandable Lab drawer (Mode 3)
+	# 7. Expandable Lab drawer (Mode 3 — anchored relative to card rect so it never overlaps the card)
 	_lab_panel = PanelContainer.new()
 	_lab_panel.name = "LabPanel"
 	_lab_panel.visible = false
+	_lab_panel.top_level = true
 	var lab_style := StyleBoxFlat.new()
 	lab_style.bg_color = COLOR_LAB_BG
 	lab_style.border_color = COLOR_BORDER_WOOD
@@ -660,20 +669,36 @@ func place_card_avoiding(
 	position = chosen_pos
 	size = card_sz
 	place_ambient_mark(anchor_screen, viewport_rect)
+	_place_lab_panel_relative_to_card(viewport_rect)
 	return Rect2(position, size)
 
 
-# Places the Mode 1 ambient mark badge above `creature_anchor` and clamps it inside `viewport_rect`
-# with full horizontal padding so the ambient text is never truncated or clipped.
+# Places the Mode 1 ambient mark badge above `creature_anchor` and clamps it inside `viewport_rect`.
+# Shrinks font size if needed so the measured text width always fits inside the bubble's inner width.
 func place_ambient_mark(
 	creature_anchor: Vector2,
-	viewport_rect: Rect2 = Rect2(0, 0, 1280, 720)
+	viewport_rect: Rect2 = Rect2(0, 0, 1280, 720),
+	max_bubble_width: float = AMBIENT_MAX_BUBBLE_WIDTH
 ) -> Rect2:
 	if get_ambient_glyph() == "none" or _lbl_ambient == null or _lbl_ambient.text.is_empty():
 		_ambient_rect = Rect2(creature_anchor, Vector2.ZERO)
 		return _ambient_rect
-	var text_w := get_ambient_text_measured_width()
-	var pill_w := text_w + 44.0  # 24 px left icon + 20 px right rounded-cap clearance
+	var max_inner_w := maxf(60.0, max_bubble_width - AMBIENT_H_PADDING)
+	var fnt: Font = _lbl_ambient.get_theme_default_font()
+	var chosen_fsz := int(round(11.0 * font_scale))
+	var text_w := 0.0
+	while chosen_fsz >= 7:
+		if fnt != null:
+			text_w = fnt.get_string_size(_lbl_ambient.text, HORIZONTAL_ALIGNMENT_LEFT, -1, chosen_fsz).x
+		else:
+			text_w = float(_lbl_ambient.text.length()) * float(chosen_fsz) * 0.6
+		if text_w <= max_inner_w or chosen_fsz == 7:
+			break
+		chosen_fsz -= 1
+	_ambient_font_size = chosen_fsz
+	_lbl_ambient.add_theme_font_size_override("font_size", _ambient_font_size)
+
+	var pill_w := clampf(text_w + AMBIENT_H_PADDING, 84.0, max_bubble_width)
 	var pill_h := 24.0
 	var raw_x := creature_anchor.x - pill_w * 0.5
 	var raw_y := creature_anchor.y - 74.0 - pill_h * 0.5
@@ -683,6 +708,45 @@ func place_ambient_mark(
 	_lbl_ambient.size = Vector2(text_w + 8.0, pill_h)
 	_ambient_rect = Rect2(Vector2(clamped_x, clamped_y), Vector2(pill_w, pill_h))
 	return _ambient_rect
+
+
+# Anchors the Mode 3 Lab panel relative to the card's actual rect (`Rect2(position, size)`):
+# prefers below the card with an 8 px gap when vertical space permits, otherwise to the right
+# or left of the card with a 12 px gap so it never intersects `get_card_rect()`.
+func _place_lab_panel_relative_to_card(viewport_rect: Rect2 = Rect2(0, 0, 1280, 720)) -> Rect2:
+	if _lab_panel == null or not _lab_panel.visible:
+		_lab_panel_rect = Rect2(position, Vector2.ZERO)
+		return _lab_panel_rect
+	var card_rect := Rect2(position, size)
+	var min_lab := _lab_panel.get_combined_minimum_size()
+	var lab_w := clampf(maxf(min_lab.x, get_lab_inner_width() + 16.0), 200.0, size.x)
+	var lab_h := maxf(min_lab.y, float(_rendered_lab_lines.size()) * 14.0 + 12.0)
+	var gap := 10.0
+
+	var cand_below := Vector2(
+		clampf(card_rect.position.x, 12.0, maxf(12.0, viewport_rect.size.x - lab_w - 12.0)),
+		card_rect.end.y + gap
+	)
+	var cand_right := Vector2(
+		card_rect.end.x + gap,
+		clampf(card_rect.end.y - lab_h, 36.0, maxf(36.0, viewport_rect.size.y - lab_h - 12.0))
+	)
+	var cand_left := Vector2(
+		card_rect.position.x - lab_w - gap,
+		clampf(card_rect.end.y - lab_h, 36.0, maxf(36.0, viewport_rect.size.y - lab_h - 12.0))
+	)
+
+	var chosen := cand_right
+	for c in [cand_below, cand_right, cand_left]:
+		var r := Rect2(c, Vector2(lab_w, lab_h))
+		if viewport_rect.encloses(r) and not r.intersects(card_rect):
+			chosen = c
+			break
+
+	_lab_panel.position = chosen
+	_lab_panel.size = Vector2(lab_w, lab_h)
+	_lab_panel_rect = Rect2(chosen, Vector2(lab_w, lab_h))
+	return _lab_panel_rect
 
 
 # Resolves the weakest evidence class in `ev_classes` according to EVIDENCE_WEAKNESS_RANK.
@@ -1219,11 +1283,21 @@ func get_ambient_rect() -> Rect2:
 	return _ambient_rect
 
 
+func get_ambient_font_size() -> int:
+	return _ambient_font_size
+
+
+func get_ambient_bubble_inner_width() -> float:
+	if _ambient_rect.size.x <= 0.0:
+		return 0.0
+	return maxf(0.0, _ambient_rect.size.x - AMBIENT_H_PADDING)
+
+
 func get_ambient_text_measured_width() -> float:
 	if _lbl_ambient == null or _lbl_ambient.text.is_empty():
 		return 0.0
 	var fnt: Font = _lbl_ambient.get_theme_default_font()
-	var fsz: int = int(round(11.0 * font_scale))
+	var fsz: int = _ambient_font_size if _ambient_font_size > 0 else int(round(11.0 * font_scale))
 	if fnt == null:
 		return float(_lbl_ambient.text.length()) * 7.0
 	return fnt.get_string_size(_lbl_ambient.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
@@ -1234,8 +1308,7 @@ func is_ambient_text_truncated() -> bool:
 		return false
 	if _lbl_ambient.clip_text or _lbl_ambient.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
 		return true
-	var req_w := get_ambient_text_measured_width() + 36.0
-	return _ambient_rect.size.x + 0.5 < req_w
+	return get_ambient_text_measured_width() > get_ambient_bubble_inner_width() + 0.5
 
 
 func get_lab_inner_width() -> float:
@@ -1247,12 +1320,7 @@ func get_lab_inner_width() -> float:
 func get_lab_panel_rect() -> Rect2:
 	if _lab_panel == null or not _lab_panel.visible:
 		return Rect2(position, Vector2.ZERO)
-	var min_lab := _lab_panel.get_combined_minimum_size()
-	var lab_w := minf(size.x - 24.0, maxf(min_lab.x, get_lab_inner_width() + 14.0))
-	var lab_h := maxf(min_lab.y, float(_rendered_lab_lines.size()) * 14.0 + 10.0)
-	var lab_x := position.x + 12.0
-	var lab_y := position.y + maxf(0.0, size.y - lab_h - 10.0)
-	return Rect2(Vector2(lab_x, lab_y), Vector2(lab_w, lab_h))
+	return _lab_panel_rect
 
 
 func get_lab_line_measured_widths() -> Array[float]:
@@ -1339,3 +1407,135 @@ func get_last_transition_duration() -> float:
 
 func get_card_rect() -> Rect2:
 	return Rect2(position, size)
+
+
+# Formats a playfield entity label using ONE rule everywhere:
+# perceptible cue (colour + shape) plus distance when distance is recorded.
+# Never prints raw simulator entity IDs (e.g. "red_berry", "berry_bush_1") or portion counts.
+static func format_field_entity_label(cue: String, distance: Variant = null) -> String:
+	var clean_cue := cue.strip_edges()
+	if clean_cue.is_empty():
+		return ""
+	if distance != null and str(distance) != "":
+		return "%s (%s)" % [clean_cue, _py_num(distance, false)]
+	return clean_cue
+
+
+# Places the actor name pill and the perceptible entity cue label with separate anchors
+# so no two field labels (actor pill, entity cue label, ambient mark) ever intersect,
+# and each label's measured text width fits strictly inside its own bubble.
+func place_field_labels(
+	creature_pos: Vector2,
+	actor_pill_text: String,
+	entity_pos: Vector2 = Vector2.ZERO,
+	entity_cue_label: String = "",
+	viewport_rect: Rect2 = Rect2(0, 0, 1280, 720)
+) -> Dictionary:
+	_actor_label_text = actor_pill_text
+	_entity_label_text = entity_cue_label
+	var fnt: Font = get_theme_default_font()
+	var actor_fsz: int = int(round(10.0 * font_scale))
+	var entity_fsz: int = int(round(10.0 * font_scale))
+
+	var actor_tw: float = (
+		fnt.get_string_size(actor_pill_text, HORIZONTAL_ALIGNMENT_LEFT, -1, actor_fsz).x
+		if fnt != null else float(actor_pill_text.length()) * 6.0
+	)
+	var actor_pad_x := 14.0
+	var actor_w := actor_tw + actor_pad_x
+	var actor_h := 18.0
+	# Anchor actor pill below-left of the creature
+	var actor_x := clampf(
+		creature_pos.x - actor_w * 0.5 - 6.0,
+		viewport_rect.position.x + 8.0,
+		maxf(viewport_rect.position.x + 8.0, viewport_rect.end.x - actor_w - 8.0)
+	)
+	var actor_y := clampf(
+		creature_pos.y + 36.0,
+		viewport_rect.position.y + 38.0,
+		maxf(viewport_rect.position.y + 38.0, viewport_rect.end.y - actor_h - 8.0)
+	)
+	_actor_label_rect = Rect2(Vector2(actor_x, actor_y), Vector2(actor_w, actor_h))
+
+	if entity_cue_label.is_empty():
+		_entity_label_rect = Rect2()
+	else:
+		var ent_tw: float = (
+			fnt.get_string_size(entity_cue_label, HORIZONTAL_ALIGNMENT_LEFT, -1, entity_fsz).x
+			if fnt != null else float(entity_cue_label.length()) * 6.0
+		)
+		var ent_pad_x := 12.0
+		var ent_w := ent_tw + ent_pad_x
+		var ent_h := 16.0
+		# Try separate anchors (below entity, above entity, right of entity) so it never intersects actor pill or ambient mark
+		var candidates: Array[Vector2] = [
+			Vector2(entity_pos.x - ent_w * 0.5, entity_pos.y + 26.0),
+			Vector2(entity_pos.x - ent_w * 0.5, entity_pos.y - 20.0 - ent_h - 5.0),
+			Vector2( _actor_label_rect.end.x + 10.0, entity_pos.y + 26.0),
+			Vector2(entity_pos.x - ent_w * 0.5, _actor_label_rect.end.y + 8.0),
+		]
+		var chosen := candidates[0]
+		for cand in candidates:
+			var cx := clampf(
+				cand.x,
+				viewport_rect.position.x + 8.0,
+				maxf(viewport_rect.position.x + 8.0, viewport_rect.end.x - ent_w - 8.0)
+			)
+			var cy := clampf(
+				cand.y,
+				viewport_rect.position.y + 38.0,
+				maxf(viewport_rect.position.y + 38.0, viewport_rect.end.y - ent_h - 8.0)
+			)
+			var cand_r := Rect2(Vector2(cx, cy), Vector2(ent_w, ent_h))
+			var hits_actor := cand_r.intersects(_actor_label_rect.grow(2.0))
+			var hits_amb := (_ambient_rect.size.x > 0.0 and cand_r.intersects(_ambient_rect.grow(2.0)))
+			if not hits_actor and not hits_amb:
+				chosen = Vector2(cx, cy)
+				break
+		_entity_label_rect = Rect2(chosen, Vector2(ent_w, ent_h))
+
+	return {
+		"actor_rect": _actor_label_rect,
+		"entity_rect": _entity_label_rect,
+		"ambient_rect": _ambient_rect,
+	}
+
+
+func get_actor_label_rect() -> Rect2:
+	return _actor_label_rect
+
+
+func get_actor_label_bubble_inner_width() -> float:
+	if _actor_label_rect.size.x <= 0.0:
+		return 0.0
+	return maxf(0.0, _actor_label_rect.size.x - 14.0)
+
+
+func get_actor_label_text_measured_width() -> float:
+	if _actor_label_text.is_empty():
+		return 0.0
+	var fnt: Font = get_theme_default_font()
+	var fsz: int = int(round(10.0 * font_scale))
+	if fnt == null:
+		return float(_actor_label_text.length()) * 6.0
+	return fnt.get_string_size(_actor_label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
+
+
+func get_entity_label_rect() -> Rect2:
+	return _entity_label_rect
+
+
+func get_entity_label_bubble_inner_width() -> float:
+	if _entity_label_rect.size.x <= 0.0:
+		return 0.0
+	return maxf(0.0, _entity_label_rect.size.x - 12.0)
+
+
+func get_entity_label_text_measured_width() -> float:
+	if _entity_label_text.is_empty():
+		return 0.0
+	var fnt: Font = get_theme_default_font()
+	var fsz: int = int(round(10.0 * font_scale))
+	if fnt == null:
+		return float(_entity_label_text.length()) * 6.0
+	return fnt.get_string_size(_entity_label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
