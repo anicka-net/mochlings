@@ -98,22 +98,38 @@ carry neither key and remain byte-identical (4091 bytes, verified).
 
 ## Tests
 
-`tests/terrarium/test_garden.py`: **26 tests**, all passing, no mocks — harvest, nutrition,
+`tests/terrarium/test_garden.py`: **27 tests**, all passing, no mocks — harvest, nutrition,
 identity preservation, capacity, depletion rejection, regrowth timing, pause, save/load,
 legacy save, shared ecology (1 vs 2 vs 3 actors), contested resource, no double harvest,
 determinism, legacy world unchanged, entity count, reset, caregiver hand-feed (ripe and
-depleted), `g2` appearance identity, observation-mode reporting, encoder boundary, and a
-two-creature population save/load round trip.
+depleted), `g2` appearance identity, observation-mode reporting, regrowth interval carried in
+the entity view, encoder boundary, and a two-creature population save/load round trip.
 
-Full local suite: **949 passed, 5 xfailed** (285.44 s; none of the xfails is a garden test).
+Full local suite on this branch: **949 passed, 5 xfailed** (289.16 s). That is `main`'s 922
+plus the 27 garden tests; none of the xfails is a garden test.
+
+Godot presentation: `garden_presentation_tests.gd` **53 passed, 0 failed**, and all twelve
+headless validators `[ALL PASS]` (the eleven existing ones plus the garden one).
 
 ## Docs
 
 `docs/GARDEN-20261031.md` (build + measurements), `docs/GARDEN-PROTOCOL-H0-H6-20261031.md`
 (preregistered, unrun), `docs/GARDEN-EDUCATION-20261031.md`,
 `docs/GARDEN-MULTISPECIES-20261031.md`, `docs/GEMINI-GARDEN-BRIEF-20261031.md`,
-`docs/PLAYTEST-GARDEN-20261031.md`, `docs/HANDOFF-GARDEN-20261031.md`, plus amendment E1 to
-`docs/ENVIRONMENT-DESIGN-20261031.md`.
+`docs/HANDOFF-GARDEN-20261031.md`, `docs/PLAYTEST-GARDEN-20261031.md`,
+`docs/PLAYTEST-COZY-V3-20261031.md`.
+
+The amendment E1 that corrects the environment proposal's 4.0-unit regrowth window is **not**
+in this PR: that proposal is itself unmerged (PR #38), so its amendment travels with it.
+
+## Presentation (delegated, then reviewed)
+
+Gemini delivered the plant art, the `garden_panel.gd` panel and the headless presentation
+tests; I reviewed the work and fixed three integration defects: the panel carried a hardcoded
+`GARDEN_DEFAULT_REGROW_SECONDS` copy (the frame now carries the configured interval), the
+panel leaked `portions/capacity` in `g2_hidden` (a portion count *is* the hidden ripeness), and
+a diagnostic key named `kind` tripped the static guard against branching on simulator truth
+(renamed `render_path`). In `g2_hidden` the renderer is pixel-identical across plant states.
 
 ## Invariants
 
@@ -124,8 +140,8 @@ dialogue or fabricated memories; no paid compute, no checkpoint uploads; PR #34 
 ## Not in this PR
 
 Experiments (H0–H6 are preregistered, not run; **H2 memory ablation runs first** because it
-can kill the design cheapest), visuals (delegated to Gemini, separate branch), educational UI,
-multi-species gardens. Nothing here claims learning or improved viability.
+can kill the design cheapest), educational UI, multi-species gardens, and any L1b explanation
+receipt ring (L0 is a separate design PR). Nothing here claims learning or improved viability.
 
 ## Review focus
 
