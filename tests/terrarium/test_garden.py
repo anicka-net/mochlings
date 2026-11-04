@@ -569,6 +569,43 @@ def test_reconfiguration_never_touches_the_legacy_world_or_the_default_placement
     assert legacy.entities["red_berry"].regrows is True
 
 
+def test_default_placement_follows_the_berries_wherever_they_are():
+    """The garden must take the place of the food source that is actually there.
+
+    An authored founder scenario relocates `red_berry` and `red_berry_2` next to the
+    founders. Placing plants at the static class table instead would delete the nest-side
+    meals and plant the bushes on a far terrace, which measured as a playability
+    regression (0 garden portions in 600 simulated seconds). The default placement
+    therefore adopts the current berry positions and keeps the plant ids.
+    """
+    habitat = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    habitat.move_entity("red_berry", 5.0, 12.2)
+    habitat.move_entity("red_berry_2", 7.0, 12.5)
+
+    state = habitat.enable_garden()
+
+    assert sorted(state.plants) == ["bush_terrace", "bush_terrace_2"]
+    assert (habitat.entities["bush_terrace"].position.x,
+            habitat.entities["bush_terrace"].position.y) == pytest.approx((5.0, 12.2))
+    assert (habitat.entities["bush_terrace_2"].position.x,
+            habitat.entities["bush_terrace_2"].position.y) == pytest.approx((7.0, 12.5))
+    # Same entity count as the legacy world: the plants replace, not add.
+    assert len(habitat.entities) == 8
+    assert "red_berry" not in habitat.entities and "red_berry_2" not in habitat.entities
+    assert habitat.garden_config["positions"] == {
+        "bush_terrace": (5.0, 12.2), "bush_terrace_2": (7.0, 12.5)}
+
+
+def test_explicit_positions_still_override_the_adopted_default():
+    habitat = _habitat(profile=TerrariumHabitat.PROFILE_LAYERED_HABITAT)
+    moved = {"bush_terrace": (18.0, 3.5), "bush_terrace_2": (26.0, 3.5)}
+    state = habitat.enable_garden(positions=moved)
+    for entity_id, (x, y) in moved.items():
+        assert habitat.entities[entity_id].position.x == pytest.approx(x)
+        assert habitat.entities[entity_id].position.y == pytest.approx(y)
+    assert sorted(state.plants) == ["bush_terrace", "bush_terrace_2"]
+
+
 def test_reconfiguration_drops_references_to_the_removed_plants():
     """A caretaker holding or a creature aiming at a replaced plant must not keep a dangling id."""
     habitat = _habitat()

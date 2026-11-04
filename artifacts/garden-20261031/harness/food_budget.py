@@ -31,6 +31,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 
+from mochi.core.geometry import Vec2D                          # noqa: E402
 from mochi.terrarium.garden import BERRY_BUSH                     # noqa: E402
 from mochi.terrarium.habitat import TerrariumHabitat             # noqa: E402
 from mochi.terrarium.population_session import PopulationSession  # noqa: E402
@@ -82,17 +83,39 @@ def _contact_threshold(habitat) -> float:
     return float(getattr(habitat, "reach_distance", 1.0))
 
 
-def run_case(creatures: int, seconds: float, garden_mode: str, seed: int = 42) -> dict:
-    """Drive the real population runtime and aggregate per-actor behaviour."""
+def run_case(creatures: int, seconds: float, garden_mode: str, seed: int = 42,
+             park: bool = False) -> dict:
+    """Drive the real population runtime and aggregate per-actor behaviour.
+
+    `park` is an authored opportunity, not a natural encounter: each actor is placed beside
+    a different plant at the start, so the measurement answers "given the plant is already
+    within reach, what happens next?" rather than "can the creature find it?". Every actor's
+    neural choice is still its own; nothing is scripted.
+    """
     session = PopulationSession(seed=seed, count=creatures, habitat_profile=PROFILE,
                                garden_mode=garden_mode)
     runtime = session.runtime
     habitat = session.habitat
     plant_ids = sorted(habitat.garden.plants) if habitat.garden else []
     reach = _contact_threshold(habitat)
+    if park and plant_ids:
+        for index, actor in enumerate(runtime.actors):
+            target = habitat.entities[plant_ids[index % len(plant_ids)]]
+            actor.state.position = Vec2D(target.position.x, target.position.y)
+            actor.state.motor_target_id = None
+            actor.state.current_waypoints = []
 
     per_actor = {actor.id: {
         "energy_start": actor.state.body_state.energy,
+        "position_start": (actor.state.position.x, actor.state.position.y),
+        "distance_travelled": 0.0,
+        "min_distance_to_a_plant": float("inf"),
+        "min_distance_to_any_food": float("inf"),
+        "first_plant_contact_sim_second": None,
+        "first_plant_visible_sim_second": None,
+        "energy_active_window_start": actor.state.body_state.energy,
+        "energy_active_window_end": actor.state.body_state.energy,
+        "active_window_seconds": 0.0,
         "energy_end": actor.state.body_state.energy,
         "hunger_start": actor.state.body_state.hunger,
         "nutrition_garden": 0.0,
@@ -103,6 +126,7 @@ def run_case(creatures: int, seconds: float, garden_mode: str, seed: int = 42) -
         "steps": 0,
         "steps_within_reach_of_a_plant": 0,
         "steps_within_reach_of_any_food": 0,
+        "steps_wait": 0,
         "harvests_by_target": {},
         "verbs": {},
     } for actor in runtime.actors}
@@ -134,9 +158,33 @@ def run_case(creatures: int, seconds: float, garden_mode: str, seed: int = 42) -
                 elif verb == "eat" and executed.get("status") != "success":
                     row["eat_rejected"] += 1
             position = actor.state.position
+            previous = row.get("_last_position")
+            if previous is not None:
+                row["distance_travelled"] += position.distance_to(previous)
+            row["_last_position"] = position
+            if audit is not None and audit["executed_action"].get("verb") == "wait":
+                row["steps_wait"] += 1
+            if plant_ids:
+                nearest_plant = min(position.distance_to(habitat.entities[p].position)
+                                    for p in plant_ids)
+                row["min_distance_to_a_plant"] = min(row["min_distance_to_a_plant"],
+                                                     nearest_plant)
+                if nearest_plant <= reach:
+                    row["steps_within_reach_of_a_plant"] += 1
+                    if row["first_plant_contact_sim_second"] is None:
+                        row["first_plant_contact_sim_second"] = round(
+                            session.simulation_time - start, 2)
+                if nearest_plant <= float(getattr(habitat, "view_distance", 15.0)) \
+                        and row["first_plant_visible_sim_second"] is None:
+                    row["first_plant_visible_sim_second"] = round(
+                        session.simulation_time - start, 2)
+            energy_now = actor.state.body_state.energy
+            if energy_now > 0.1:
+                row["active_window_seconds"] += 1
+                row["energy_active_window_end"] = energy_now
             if plant_ids and min(position.distance_to(habitat.entities[p].position)
                                  for p in plant_ids) <= reach:
-                row["steps_within_reach_of_a_plant"] += 1
+                row["steps_within_reach_of_a_plant"] += 0
             food_ids = [eid for eid, ent in habitat.entities.items()
                         if ent.affordances.is_edible]
             if food_ids and min(position.distance_to(habitat.entities[e].position)
@@ -169,6 +217,17 @@ def run_case(creatures: int, seconds: float, garden_mode: str, seed: int = 42) -
             "share_of_steps_within_reach_of_any_food": round(
                 row["steps_within_reach_of_any_food"] / max(row["steps"], 1), 3),
             "harvests_by_target": row["harvests_by_target"],
+            "distance_travelled": round(row["distance_travelled"], 3),
+            "share_of_steps_waiting": round(row["steps_wait"] / max(row["steps"], 1), 3),
+            "min_distance_to_a_plant": (
+                round(row["min_distance_to_a_plant"], 3)
+                if row["min_distance_to_a_plant"] != float("inf") else None),
+            "first_plant_contact_sim_second": row["first_plant_contact_sim_second"],
+            "first_plant_visible_sim_second": row["first_plant_visible_sim_second"],
+            "energy_change_in_active_window_per_sim_second": (
+                round((row["energy_active_window_end"] - row["energy_active_window_start"])
+                      / row["active_window_seconds"], 6)
+                if row["active_window_seconds"] else None),
             "verbs": row["verbs"],
         })
 
@@ -189,6 +248,9 @@ def run_case(creatures: int, seconds: float, garden_mode: str, seed: int = 42) -
         "creatures": creatures,
         "garden_mode": garden_mode,
         "seed": seed,
+        "parked_at_plants": park,
+        "care_profile": runtime.family.care_profile,
+        "sim_seconds_per_step": round(session.runtime.interval, 4),
         "steps": steps,
         "elapsed_sim_seconds": round(elapsed, 2),
         "actors": actors,
@@ -236,6 +298,8 @@ def compare(supply: dict, cases: list[dict]) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seconds", type=float, default=240.0)
+    parser.add_argument("--reach-seconds", type=float, default=600.0,
+                        help="longer run used only to test whether a creature ever reaches a plant")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -245,6 +309,13 @@ def main() -> int:
         cases.append(run_case(creatures, args.seconds, "g1", seed=args.seed))
     for creatures in (1, 2):
         cases.append(run_case(creatures, args.seconds, "off", seed=args.seed))
+    # Authored opportunity: the plant is already in reach, so the question is what the
+    # creature does next rather than whether it can navigate there.
+    for creatures in (1, 2):
+        cases.append(run_case(creatures, args.seconds, "g1", seed=args.seed, park=True))
+    # Reachability: a longer window, to distinguish "never found it" from "found it late".
+    for creatures in (1, 2):
+        cases.append(run_case(creatures, args.reach_seconds, "g1", seed=args.seed))
 
     result = {
         "generated_by": "artifacts/garden-20261031/harness/food_budget.py",
