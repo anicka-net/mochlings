@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import replace
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from mochi.actions.schema import Action, ActionOutcome, ActionStatus, ActionVerb
 from mochi.actions.validator import ActionValidator, within_contact
@@ -408,6 +408,36 @@ class TerrariumHabitat(ToyWorld):
             self.enable_garden(**self.garden_config)
         return self.get_observation()
 
+    def _drop_entity_references(self, entity_ids: Set[str]) -> None:
+        """Forget every reference the world itself holds to entities being removed.
+
+        Only aim is dropped, not history: `seen_entity_ids`/`inspected_entity_ids` are a
+        record that the creature once encountered the entity, and deleting a plant does not
+        un-happen that. What must not survive is a pointer at something that no longer
+        exists — a held or pointed caretaker target, a queued spawn, a motor target or a
+        waypoint.
+        """
+        if not entity_ids:
+            return
+        if self.held_entity_id in entity_ids:
+            self.held_entity_id = None
+        if self.pointed_entity_id in entity_ids:
+            self.pointed_entity_id = None
+        # A queued replenishment for a removed entity would spawn a stray food item later.
+        self.replenishment_queue = [
+            item for item in self.replenishment_queue
+            if item.get("prefix") not in entity_ids
+        ]
+        creature = self.primary_creature
+        if creature.motor_target_id in entity_ids:
+            creature.motor_target_id = None
+            creature.motor_mode = "stopped"
+            creature.motor_velocity = Vec2D(0.0, 0.0)
+        creature.current_waypoints = [
+            waypoint for waypoint in creature.current_waypoints
+            if waypoint[0] not in entity_ids
+        ]
+
     def enable_garden(
         self,
         *,
@@ -415,30 +445,73 @@ class TerrariumHabitat(ToyWorld):
         observation_mode: str = DEFAULT_OBSERVATION_MODE,
         positions: Optional[Dict[str, Tuple[float, float]]] = None,
     ) -> GardenState:
-        """Turn the ordinary standing berries into persistent plants. Opt-in only.
+        """Turn the ordinary standing berries into persistent plants, or reconfigure them.
 
-        Idempotent: calling it twice replaces the garden configuration rather than
-        stacking a second set of plants. The replaced entities are removed first, so an
-        enabled garden never contains both a bush and the old berry at the same place.
+        Semantics (documented and tested):
 
-        `observation_mode` decides only whether ripeness is perceptible; the lifecycle
-        is identical in both modes.
+        * **Same configuration** — species, observation mode and placement all equal to
+          the active garden — is a genuine no-op: the existing `GardenState` is returned
+          unchanged, so plants keep their identity, their remaining fruit and their running
+          regrowth timers. Repeating startup wiring is therefore harmless.
+        * **Different configuration** — the previous garden is removed first (its entities,
+          its state, and everything in the world that pointed at them), then the new garden
+          is built fresh at full capacity, deterministically. A reconfiguration is a reset
+          of the garden, not a migration: fruit and timers do not carry across a change of
+          species, mode or placement.
+        * **Collision** — a new plant may take over an ordinary berry's id (that is what the
+          garden is for) or a previous plant's id, but never the id of an unrelated entity
+          such as the rock or the mote. That raises instead of silently deleting world
+          content.
+
+        `observation_mode` decides only whether ripeness is perceptible; the lifecycle is
+        identical in both modes. The legacy world is untouched: while `self.garden is None`
+        no plant id exists and the ordinary berries keep delete-on-eat replenishment.
         """
         if observation_mode not in GARDEN_OBSERVATION_MODES:
             raise ValueError(f"unknown garden observation mode {observation_mode!r}")
-        placement = positions or self.GARDEN_POSITIONS[self.profile]
-        replaced = self.GARDEN_REPLACED_ENTITIES[self.profile]
+        placement = {
+            entity_id: (float(xy[0]), float(xy[1]))
+            for entity_id, xy in (positions or self.GARDEN_POSITIONS[self.profile]).items()
+        }
+        config = {"species": species, "observation_mode": observation_mode,
+                  "positions": placement}
+        if self.garden is not None and self.garden_config == config:
+            return self.garden
+
+        previous = set(self.garden.plants) if self.garden is not None else set()
+        replaced = set(self.GARDEN_REPLACED_ENTITIES[self.profile])
+
+        # Validate before mutating anything: a refused call must leave the world exactly as
+        # it was, including the garden that was already there.
+        prospective = set(self.entities) - previous - replaced
+        conflicts = sorted(set(placement) & prospective)
+        if conflicts:
+            raise ValueError(
+                f"garden placement collides with existing entities {conflicts}; "
+                f"a plant may only replace an ordinary berry or another plant"
+            )
+
+        # Remove the previous garden before building the replacement, so a reconfiguration
+        # can never leave two plants on one id or a stale plant-state entry.
+        if previous:
+            self._drop_entity_references(previous)
+            for entity_id in previous:
+                self.entities.pop(entity_id, None)
+            self.garden = None
+            self.garden_config = None
+
+        self._drop_entity_references(replaced)
         for entity_id in replaced:
             self.entities.pop(entity_id, None)
+
         state = GardenState(observation_mode=observation_mode)
         for entity_id, (x, y) in placement.items():
-            position = Vec2D(float(x), float(y))
+            position = Vec2D(x, y)
             if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
                 position = self.topology.settle_position(position)
             state.add_plant(self, species, entity_id, position)
         self.garden = state
-        self.garden_config = {"species": species, "observation_mode": observation_mode,
-                              "positions": placement}
+        self.garden_config = config
         return state
 
     def garden_plants(self) -> Dict[str, GardenPlant]:
