@@ -426,3 +426,5 @@ func _sync_mode_buttons() -> void:
 		_family_ui.visible = not (science or memory or learning) and _family_ui.has_family_data()
 	if _hand_feed_control:
 		_hand_feed_control.visible = not (science or memory or learning) and _hand_feed_control.has_care_data()
+	if terrarium_view and terrarium_view.get("garden_panel") != null:
+		terrarium_view.garden_panel.visible = not (science or memory or learning) and terrarium_view.has_garden()
