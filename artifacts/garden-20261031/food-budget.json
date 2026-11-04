@@ -1,0 +1,1214 @@
+{
+  "generated_by": "artifacts/garden-20261031/harness/food_budget.py",
+  "supply": {
+    "plant_ids": [
+      "bush_terrace",
+      "bush_terrace_2"
+    ],
+    "plant_capacity": 1,
+    "nutrition_per_portion": 0.4,
+    "regrowth_seconds": 35.0,
+    "supply_per_plant_nutrition_per_sim_second": 0.011429,
+    "garden_supply_nutrition_per_sim_second": 0.022857,
+    "ordinary_herb": {
+      "nutrition": 0.35,
+      "replenish_seconds": 10.0,
+      "supply_nutrition_per_sim_second": 0.035
+    },
+    "legacy_food": {
+      "red_berry": {
+        "nutrition": 0.45,
+        "regrows": true
+      },
+      "red_berry_2": {
+        "nutrition": 0.4,
+        "regrows": true
+      },
+      "green_herb": {
+        "nutrition": 0.35,
+        "regrows": true
+      }
+    },
+    "legacy_supply_if_every_spawn_reached": 0.12,
+    "garden_world_supply_if_every_spawn_reached": 0.057857,
+    "note": "Ceilings assume every portion is harvested the instant it becomes available and every respawn found. They are upper bounds, not rates a creature can achieve."
+  },
+  "cases": [
+    {
+      "creatures": 1,
+      "garden_mode": "g1",
+      "seed": 42,
+      "steps": 600,
+      "elapsed_sim_seconds": 240.0,
+      "actors": [
+        {
+          "actor_id": "mochi-1",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.0,
+          "energy_change_per_sim_second": -0.002292,
+          "hunger_start": 0.75,
+          "hunger_end": 1.0,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 0.35,
+          "intake_per_sim_second": 0.001458,
+          "harvests_garden": 0,
+          "harvests_other": 1,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.003,
+          "harvests_by_target": {
+            "green_herb": 1
+          },
+          "verbs": {
+            "approach": 571,
+            "wait": 28,
+            "eat": 1
+          }
+        }
+      ],
+      "totals": {
+        "nutrition_garden": 0.0,
+        "nutrition_other": 0.35,
+        "garden_harvests": 0,
+        "other_harvests": 1,
+        "total_intake_nutrition": 0.35,
+        "total_intake_per_sim_second": 0.001458
+      },
+      "monopoly": {
+        "harvests_by_plant": {
+          "green_herb": [
+            [
+              "mochi-1",
+              1
+            ]
+          ]
+        },
+        "max_share_of_one_plant": 1.0
+      }
+    },
+    {
+      "creatures": 2,
+      "garden_mode": "g1",
+      "seed": 42,
+      "steps": 600,
+      "elapsed_sim_seconds": 240.0,
+      "actors": [
+        {
+          "actor_id": "mochi-1",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.0,
+          "energy_change_per_sim_second": -0.002292,
+          "hunger_start": 0.75,
+          "hunger_end": 1.0,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 0.0,
+          "intake_per_sim_second": 0.0,
+          "harvests_garden": 0,
+          "harvests_other": 0,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.03,
+          "harvests_by_target": {},
+          "verbs": {
+            "approach": 473,
+            "wait": 123,
+            "retreat": 1,
+            "push": 2,
+            "look": 1
+          }
+        },
+        {
+          "actor_id": "mochi-2",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.0,
+          "energy_change_per_sim_second": -0.002292,
+          "hunger_start": 0.75,
+          "hunger_end": 1.0,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 0.35,
+          "intake_per_sim_second": 0.001458,
+          "harvests_garden": 0,
+          "harvests_other": 1,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.038,
+          "harvests_by_target": {
+            "green_herb": 1
+          },
+          "verbs": {
+            "approach": 491,
+            "wait": 108,
+            "eat": 1
+          }
+        }
+      ],
+      "totals": {
+        "nutrition_garden": 0.0,
+        "nutrition_other": 0.35,
+        "garden_harvests": 0,
+        "other_harvests": 1,
+        "total_intake_nutrition": 0.35,
+        "total_intake_per_sim_second": 0.001458
+      },
+      "monopoly": {
+        "harvests_by_plant": {
+          "green_herb": [
+            [
+              "mochi-2",
+              1
+            ]
+          ]
+        },
+        "max_share_of_one_plant": 1.0
+      }
+    },
+    {
+      "creatures": 3,
+      "garden_mode": "g1",
+      "seed": 42,
+      "steps": 600,
+      "elapsed_sim_seconds": 240.0,
+      "actors": [
+        {
+          "actor_id": "mochi-1",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.0,
+          "energy_change_per_sim_second": -0.002292,
+          "hunger_start": 0.75,
+          "hunger_end": 1.0,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 0.0,
+          "intake_per_sim_second": 0.0,
+          "harvests_garden": 0,
+          "harvests_other": 0,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.01,
+          "harvests_by_target": {},
+          "verbs": {
+            "approach": 574,
+            "wait": 24,
+            "retreat": 2
+          }
+        },
+        {
+          "actor_id": "mochi-2",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.0,
+          "energy_change_per_sim_second": -0.002292,
+          "hunger_start": 0.75,
+          "hunger_end": 1.0,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 0.35,
+          "intake_per_sim_second": 0.001458,
+          "harvests_garden": 0,
+          "harvests_other": 1,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.003,
+          "harvests_by_target": {
+            "green_herb_3": 1
+          },
+          "verbs": {
+            "approach": 573,
+            "wait": 25,
+            "eat": 1,
+            "retreat": 1
+          }
+        },
+        {
+          "actor_id": "mochi-3",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.0,
+          "energy_change_per_sim_second": -0.002292,
+          "hunger_start": 0.75,
+          "hunger_end": 1.0,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 0.35,
+          "intake_per_sim_second": 0.001458,
+          "harvests_garden": 0,
+          "harvests_other": 1,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.005,
+          "harvests_by_target": {
+            "green_herb": 1
+          },
+          "verbs": {
+            "approach": 580,
+            "eat": 1,
+            "look": 2,
+            "wait": 17
+          }
+        }
+      ],
+      "totals": {
+        "nutrition_garden": 0.0,
+        "nutrition_other": 0.7,
+        "garden_harvests": 0,
+        "other_harvests": 2,
+        "total_intake_nutrition": 0.7,
+        "total_intake_per_sim_second": 0.002917
+      },
+      "monopoly": {
+        "harvests_by_plant": {
+          "green_herb_3": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb": [
+            [
+              "mochi-3",
+              1
+            ]
+          ]
+        },
+        "max_share_of_one_plant": 1.0
+      }
+    },
+    {
+      "creatures": 1,
+      "garden_mode": "off",
+      "seed": 42,
+      "steps": 600,
+      "elapsed_sim_seconds": 240.0,
+      "actors": [
+        {
+          "actor_id": "mochi-1",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.0,
+          "energy_change_per_sim_second": -0.002292,
+          "hunger_start": 0.75,
+          "hunger_end": 1.0,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 0.35,
+          "intake_per_sim_second": 0.001458,
+          "harvests_garden": 0,
+          "harvests_other": 1,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.003,
+          "harvests_by_target": {
+            "green_herb": 1
+          },
+          "verbs": {
+            "approach": 571,
+            "wait": 28,
+            "eat": 1
+          }
+        }
+      ],
+      "totals": {
+        "nutrition_garden": 0.0,
+        "nutrition_other": 0.35,
+        "garden_harvests": 0,
+        "other_harvests": 1,
+        "total_intake_nutrition": 0.35,
+        "total_intake_per_sim_second": 0.001458
+      },
+      "monopoly": {
+        "harvests_by_plant": {
+          "green_herb": [
+            [
+              "mochi-1",
+              1
+            ]
+          ]
+        },
+        "max_share_of_one_plant": 1.0
+      }
+    },
+    {
+      "creatures": 2,
+      "garden_mode": "off",
+      "seed": 42,
+      "steps": 600,
+      "elapsed_sim_seconds": 240.0,
+      "actors": [
+        {
+          "actor_id": "mochi-1",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.99,
+          "energy_change_per_sim_second": 0.001833,
+          "hunger_start": 0.75,
+          "hunger_end": 0.015,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 24.55,
+          "intake_per_sim_second": 0.102292,
+          "harvests_garden": 0,
+          "harvests_other": 55,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.035,
+          "harvests_by_target": {
+            "red_berry": 1,
+            "red_berry_4": 1,
+            "red_berry_6": 1,
+            "red_berry_8": 1,
+            "red_berry_9": 1,
+            "red_berry_10": 1,
+            "red_berry_12": 1,
+            "red_berry_11": 1,
+            "red_berry_15": 1,
+            "red_berry_16": 1,
+            "red_berry_18": 1,
+            "red_berry_20": 1,
+            "red_berry_22": 1,
+            "red_berry_24": 1,
+            "red_berry_26": 1,
+            "red_berry_28": 1,
+            "red_berry_30": 1,
+            "red_berry_32": 1,
+            "red_berry_34": 1,
+            "red_berry_36": 1,
+            "red_berry_38": 1,
+            "red_berry_40": 1,
+            "red_berry_42": 1,
+            "red_berry_44": 1,
+            "red_berry_46": 1,
+            "red_berry_48": 1,
+            "red_berry_50": 1,
+            "red_berry_52": 1,
+            "red_berry_54": 1,
+            "red_berry_56": 1,
+            "red_berry_58": 1,
+            "red_berry_60": 1,
+            "red_berry_62": 1,
+            "red_berry_64": 1,
+            "red_berry_66": 1,
+            "red_berry_68": 1,
+            "red_berry_70": 1,
+            "red_berry_72": 1,
+            "red_berry_74": 1,
+            "red_berry_76": 1,
+            "red_berry_78": 1,
+            "red_berry_80": 1,
+            "red_berry_82": 1,
+            "red_berry_84": 1,
+            "red_berry_86": 1,
+            "red_berry_88": 1,
+            "red_berry_90": 1,
+            "red_berry_92": 1,
+            "red_berry_94": 1,
+            "red_berry_96": 1,
+            "red_berry_98": 1,
+            "red_berry_100": 1,
+            "red_berry_102": 1,
+            "red_berry_104": 1,
+            "red_berry_106": 1
+          },
+          "verbs": {
+            "approach": 44,
+            "eat": 55,
+            "look": 491,
+            "wait": 10
+          }
+        },
+        {
+          "actor_id": "mochi-2",
+          "elapsed_sim_seconds": 240.0,
+          "energy_start": 0.55,
+          "energy_end": 0.9738,
+          "energy_change_per_sim_second": 0.001766,
+          "hunger_start": 0.75,
+          "hunger_end": 0.0394,
+          "nutrition_garden_total": 0.0,
+          "nutrition_other_total": 18.3,
+          "intake_per_sim_second": 0.07625,
+          "harvests_garden": 0,
+          "harvests_other": 51,
+          "eat_rejected": 0,
+          "share_of_steps_within_reach_of_a_plant": 0.0,
+          "share_of_steps_within_reach_of_any_food": 0.057,
+          "harvests_by_target": {
+            "red_berry_2": 1,
+            "red_berry_3": 1,
+            "red_berry_5": 1,
+            "red_berry_7": 1,
+            "green_herb": 1,
+            "green_herb_14": 1,
+            "green_herb_17": 1,
+            "green_herb_19": 1,
+            "green_herb_21": 1,
+            "green_herb_23": 1,
+            "green_herb_25": 1,
+            "green_herb_27": 1,
+            "green_herb_29": 1,
+            "green_herb_31": 1,
+            "green_herb_33": 1,
+            "green_herb_35": 1,
+            "green_herb_37": 1,
+            "green_herb_39": 1,
+            "green_herb_41": 1,
+            "green_herb_43": 1,
+            "green_herb_45": 1,
+            "green_herb_47": 1,
+            "green_herb_49": 1,
+            "green_herb_51": 1,
+            "green_herb_53": 1,
+            "green_herb_55": 1,
+            "green_herb_57": 1,
+            "green_herb_59": 1,
+            "green_herb_61": 1,
+            "green_herb_63": 1,
+            "green_herb_65": 1,
+            "green_herb_67": 1,
+            "green_herb_69": 1,
+            "green_herb_71": 1,
+            "green_herb_73": 1,
+            "green_herb_75": 1,
+            "green_herb_77": 1,
+            "green_herb_79": 1,
+            "green_herb_81": 1,
+            "green_herb_83": 1,
+            "green_herb_85": 1,
+            "green_herb_87": 1,
+            "green_herb_89": 1,
+            "green_herb_91": 1,
+            "green_herb_93": 1,
+            "green_herb_95": 1,
+            "green_herb_97": 1,
+            "green_herb_99": 1,
+            "red_berry_13": 1,
+            "red_berry_103": 1,
+            "red_berry_105": 1
+          },
+          "verbs": {
+            "approach": 65,
+            "eat": 51,
+            "look": 455,
+            "wait": 29
+          }
+        }
+      ],
+      "totals": {
+        "nutrition_garden": 0.0,
+        "nutrition_other": 42.85,
+        "garden_harvests": 0,
+        "other_harvests": 106,
+        "total_intake_nutrition": 42.85,
+        "total_intake_per_sim_second": 0.178542
+      },
+      "monopoly": {
+        "harvests_by_plant": {
+          "red_berry": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_4": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_6": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_8": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_9": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_10": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_12": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_11": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_15": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_16": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_18": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_20": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_22": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_24": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_26": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_28": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_30": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_32": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_34": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_36": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_38": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_40": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_42": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_44": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_46": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_48": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_50": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_52": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_54": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_56": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_58": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_60": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_62": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_64": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_66": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_68": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_70": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_72": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_74": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_76": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_78": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_80": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_82": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_84": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_86": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_88": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_90": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_92": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_94": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_96": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_98": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_100": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_102": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_104": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_106": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "red_berry_2": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "red_berry_3": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "red_berry_5": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "red_berry_7": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_14": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_17": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_19": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_21": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_23": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_25": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_27": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_29": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_31": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_33": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_35": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_37": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_39": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_41": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_43": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_45": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_47": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_49": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_51": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_53": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_55": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_57": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_59": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_61": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_63": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_65": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_67": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_69": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_71": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_73": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_75": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_77": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_79": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_81": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_83": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_85": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_87": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_89": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_91": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_93": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_95": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_97": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_99": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "red_berry_13": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "red_berry_103": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "red_berry_105": [
+            [
+              "mochi-2",
+              1
+            ]
+          ]
+        },
+        "max_share_of_one_plant": 1.0
+      }
+    }
+  ],
+  "comparison": {
+    "rows": [
+      {
+        "creatures": 1,
+        "garden_mode": "g1",
+        "ceiling_nutrition_per_sim_second": 0.022857,
+        "observed_total_intake_per_sim_second": 0.001458,
+        "observed_over_ceiling": 0.0638,
+        "max_single_actor_intake_per_sim_second": 0.001458,
+        "drain_per_actor_per_sim_second": [
+          -0.002292
+        ]
+      },
+      {
+        "creatures": 2,
+        "garden_mode": "g1",
+        "ceiling_nutrition_per_sim_second": 0.022857,
+        "observed_total_intake_per_sim_second": 0.001458,
+        "observed_over_ceiling": 0.0638,
+        "max_single_actor_intake_per_sim_second": 0.001458,
+        "drain_per_actor_per_sim_second": [
+          -0.002292,
+          -0.002292
+        ]
+      },
+      {
+        "creatures": 3,
+        "garden_mode": "g1",
+        "ceiling_nutrition_per_sim_second": 0.022857,
+        "observed_total_intake_per_sim_second": 0.002917,
+        "observed_over_ceiling": 0.1276,
+        "max_single_actor_intake_per_sim_second": 0.001458,
+        "drain_per_actor_per_sim_second": [
+          -0.002292,
+          -0.002292,
+          -0.002292
+        ]
+      },
+      {
+        "creatures": 1,
+        "garden_mode": "off",
+        "ceiling_nutrition_per_sim_second": 0.12,
+        "observed_total_intake_per_sim_second": 0.001458,
+        "observed_over_ceiling": 0.0122,
+        "max_single_actor_intake_per_sim_second": 0.001458,
+        "drain_per_actor_per_sim_second": [
+          -0.002292
+        ]
+      },
+      {
+        "creatures": 2,
+        "garden_mode": "off",
+        "ceiling_nutrition_per_sim_second": 0.12,
+        "observed_total_intake_per_sim_second": 0.178542,
+        "observed_over_ceiling": 1.4879,
+        "max_single_actor_intake_per_sim_second": 0.102292,
+        "drain_per_actor_per_sim_second": [
+          0.001833,
+          0.001766
+        ]
+      }
+    ],
+    "interpretation": "`observed_over_ceiling` is how much of the theoretical supply the family actually captured. A value well below 1 means behaviour, not scarcity, is the binding constraint; values near 1 mean the plants are being emptied as fast as they refill."
+  },
+  "caveats": [
+    "One seed per cell. These are descriptive measurements of the frozen model's behaviour, not a viability claim and not a learning claim.",
+    "The ceiling assumes perfect harvest timing and that every respawn is found; no creature can approach it.",
+    "Physiological sustainability is not learned foraging: a family can be fed and still fail to learn anything about the plants."
+  ]
+}

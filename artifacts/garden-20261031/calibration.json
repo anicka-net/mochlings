@@ -1,0 +1,76 @@
+{
+  "generated_by": "artifacts/garden-20261031/harness/calibrate_regrowth.py",
+  "clock": {
+    "sim_seconds": 30.0,
+    "decisions": 75,
+    "decisions_per_sim_second": 2.5,
+    "sim_seconds_per_decision": 0.4,
+    "distance_travelled": 18.116,
+    "units_per_decision": 0.245,
+    "units_per_sim_second": 0.604,
+    "cognition_interval": 0.4,
+    "habitat_tick_delta": 75
+  },
+  "geometry": {
+    "plant_ids": [
+      "bush_terrace",
+      "bush_terrace_2"
+    ],
+    "plant_positions": {
+      "bush_terrace": [
+        20.0,
+        3.5
+      ],
+      "bush_terrace_2": [
+        28.0,
+        3.5
+      ]
+    },
+    "separation_units": 8.0,
+    "creature_start": [
+      4.5,
+      12.2
+    ],
+    "start_to_nearest_plant_units": 17.775,
+    "view_distance": 12.0,
+    "reach_distance": 1.0,
+    "move_speed": 1.5,
+    "profile": "layered_habitat"
+  },
+  "round_trip": {
+    "plant_to_plant_travel_seconds": 13.245,
+    "dwell_seconds_per_harvest": 0.4,
+    "round_trip_seconds_lower_bound": 27.29,
+    "note": "Lower bound: no searching, no pauses, no route error. A creature that behaves worse than this takes longer."
+  },
+  "revisit": {
+    "seconds_between_decisions": 0.4,
+    "one_plant_farming_possible_if_regrowth_below": 0.4
+  },
+  "decision": {
+    "binding_lower_bound_seconds": 27.29,
+    "margin_factor": 1.25,
+    "recommended_regrowth_seconds": 35,
+    "decisions_between_refills": 87.5,
+    "refills_per_hour_of_play": 102.86,
+    "pr38_proposal_seconds": 4.0,
+    "pr38_proposal_rejected_because": "4.0 s is 2.42 units of travel: less than half the planted separation, so both plants stay ripe forever and the garden never depletes.",
+    "original_provisional_seconds": 6.0,
+    "original_provisional_rejected_because": "6.0 s is 3.62 units of travel: still below the round trip, so a two-plant garden cannot deplete."
+  },
+  "energy_budget": {
+    "sim_seconds": 40.4,
+    "energy_before": 0.55,
+    "energy_after": 0.0,
+    "energy_per_sim_second": -0.01361,
+    "note": "Measured with the garden disabled, so no harvest can mask the drain. The figure is the body's baseline metabolic cost per simulated second."
+  },
+  "energy_check": {
+    "garden_supply_nutrition_per_sim_second": 0.02286,
+    "body_drain_energy_per_sim_second": 0.01361,
+    "supply_over_drain": 1.679,
+    "single_plant_supply_over_drain": 0.84,
+    "seconds_of_energy_per_portion": 29.39,
+    "interpretation": "One plant alone supplies less than the body burns, so a creature parked at one bush cannot sustain itself; both plants together only just exceed the drain. That is the intended scarcity: the garden is a reason to move, not a feeding station."
+  }
+}
