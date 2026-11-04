@@ -393,6 +393,202 @@ def test_reset_rebuilds_the_garden_and_restores_full_fruit():
     assert habitat.entities[bush].affordances.is_edible is True
 
 
+# ------------------------------------------------ reconfiguration (enable_garden)
+
+
+def test_enabling_the_same_garden_twice_is_a_genuine_no_op():
+    """Repeating startup wiring must not reset fruit, identity or running timers."""
+    habitat = _habitat()
+    bush = "bush_meadow"
+    habitat.primary_creature.position = habitat.entities[bush].position
+    _eat(habitat, bush)
+    _advance(habitat, 2.0)
+    state = habitat.garden
+    plant = state.plants[bush]
+    portions = state.portions_of(bush)
+    remaining = plant.regrow_remaining
+    assert portions == 0 and 0.0 < remaining < BERRY_BUSH.regrowth_seconds
+
+    again = habitat.enable_garden(observation_mode="g1_visible")
+
+    assert again is state, "the same configuration must return the existing garden"
+    assert habitat.garden is state
+    assert habitat.garden.plants[bush] is plant, "plant identity must survive"
+    assert habitat.garden.portions_of(bush) == portions
+    assert habitat.garden.plants[bush].regrow_remaining == pytest.approx(remaining)
+    assert habitat.entities[bush].affordances.is_edible is False
+    assert len(habitat.entities) == 8, "no duplicated or orphaned entity"
+
+
+def test_reconfiguring_from_g1_to_g2_rebuilds_the_garden_fresh():
+    habitat = _habitat("g1_visible")
+    bush = "bush_meadow"
+    habitat.primary_creature.position = habitat.entities[bush].position
+    _eat(habitat, bush)
+    _advance(habitat, 5.0)
+    assert habitat.garden.portions_of(bush) == 0
+
+    state = habitat.enable_garden(observation_mode="g2_hidden")
+
+    assert state is habitat.garden
+    assert state.observation_mode == "g2_hidden"
+    assert habitat.garden_config["observation_mode"] == "g2_hidden"
+    # A reconfiguration resets the garden: fresh fruit, no carried timers.
+    assert state.portions_of(bush) == 1
+    assert state.plants[bush].regrow_remaining == 0.0
+    assert habitat.entities[bush].affordances.is_edible is True
+    assert sorted(e for e in habitat.entities if e.startswith("bush_")) == [
+        "bush_meadow", "bush_meadow_2"]
+    assert "red_berry" not in habitat.entities
+    assert len(habitat.entities) == 8
+
+
+def test_reconfiguring_from_g2_to_g1_rebuilds_the_garden_fresh():
+    habitat = _habitat("g2_hidden")
+    bush = "bush_meadow_2"
+    habitat.primary_creature.position = habitat.entities[bush].position
+    _eat(habitat, bush)
+    _advance(habitat, 3.0)
+    assert habitat.garden.portions_of(bush) == 0
+
+    state = habitat.enable_garden(observation_mode="g1_visible")
+
+    assert state.observation_mode == "g1_visible"
+    assert habitat.garden_config["observation_mode"] == "g1_visible"
+    assert state.portions_of(bush) == 1
+    assert habitat.entities[bush].shape == BERRY_BUSH.ripe_shape
+    assert habitat.entities[bush].affordances.is_edible is True
+    assert len(habitat.entities) == 8
+
+
+def test_changing_the_plant_placement_moves_the_garden_without_orphans():
+    habitat = _habitat()
+    moved = {"bush_meadow": (11.5, 7.5), "bush_meadow_2": (14.0, 9.0)}
+
+    state = habitat.enable_garden(positions=moved)
+
+    assert sorted(state.plants) == ["bush_meadow", "bush_meadow_2"]
+    for entity_id, (x, y) in moved.items():
+        assert habitat.entities[entity_id].position.x == pytest.approx(x)
+        assert habitat.entities[entity_id].position.y == pytest.approx(y)
+        assert state.portions_of(entity_id) == 1
+    assert habitat.garden_config["positions"] == {
+        entity_id: (float(xy[0]), float(xy[1])) for entity_id, xy in moved.items()}
+    # Exactly the two plants and the six ordinary entities; nothing left behind.
+    assert len(habitat.entities) == 8
+    assert sorted(habitat.entities) == [
+        "blue_star", "bush_meadow", "bush_meadow_2", "green_herb", "nest",
+        "wandering_mote", "yellow_rock", "yellow_rock_2"]
+
+    # A placement with different ids replaces the old plants entirely.
+    renamed = habitat.enable_garden(positions={"bush_north": (9.0, 5.0)})
+    assert sorted(renamed.plants) == ["bush_north"]
+    assert "bush_meadow" not in habitat.entities
+    assert "bush_meadow_2" not in habitat.entities
+
+
+def test_a_placement_collision_is_refused_instead_of_deleting_world_content():
+    habitat = _habitat()
+    before = dict(habitat.entities)
+    with pytest.raises(ValueError, match="collides with existing entities"):
+        habitat.enable_garden(positions={"bush_x": (10.5, 6.5), "yellow_rock": (11.0, 4.0)})
+    # The failed call must not have half-applied: the old garden and the world are intact.
+    assert sorted(habitat.entities) == sorted(before)
+    assert habitat.garden.observation_mode == "g1_visible"
+    assert habitat.garden.portions_of("bush_meadow") == 1
+
+
+def test_reset_after_reconfiguration_rebuilds_the_new_configuration():
+    habitat = _habitat()
+    habitat.enable_garden(observation_mode="g2_hidden",
+                          positions={"bush_meadow": (10.5, 6.5), "bush_meadow_2": (13.0, 8.5)})
+    habitat.primary_creature.position = habitat.entities["bush_meadow"].position
+    _eat(habitat, "bush_meadow")
+    assert habitat.garden.portions_of("bush_meadow") == 0
+
+    habitat.reset(seed=42)
+
+    assert habitat.garden is not None
+    assert habitat.garden.observation_mode == "g2_hidden"
+    assert habitat.garden.portions_of("bush_meadow") == 1
+    assert habitat.entities["bush_meadow"].position.x == pytest.approx(10.5)
+    assert habitat.entities["bush_meadow"].position.y == pytest.approx(6.5)
+    assert len(habitat.entities) == 8
+
+
+def test_save_and_load_after_reconfiguration_keep_the_new_configuration(tmp_path):
+    from mochi.terrarium.persistence import TerrariumSaveManager
+
+    habitat = _habitat()
+    habitat.enable_garden(observation_mode="g2_hidden")
+    habitat.primary_creature.position = habitat.entities["bush_meadow"].position
+    _eat(habitat, "bush_meadow")
+    _advance(habitat, 1.0)
+    remaining = habitat.garden.plants["bush_meadow"].regrow_remaining
+
+    path = TerrariumSaveManager.save_to_file(
+        tmp_path / "reconfigured.json", habitat,
+        memory_bank=EngramMemoryBank(capacity=50),
+        appearance=MochlingAppearance(pattern_seed=42),
+        checkpoint_id="checkpoints/test.pt", seed=42)
+    data = json.loads(path.read_text())
+    assert data["garden"]["observation_mode"] == "g2_hidden"
+
+    restored = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_FLAT_DEBUG)
+    TerrariumSaveManager.load_from_file(path, habitat=restored)
+    assert restored.garden.observation_mode == "g2_hidden"
+    assert restored.garden.portions_of("bush_meadow") == 0
+    assert restored.garden.plants["bush_meadow"].regrow_remaining == pytest.approx(remaining)
+    assert restored.garden_config["observation_mode"] == "g2_hidden"
+    assert len(restored.entities) == 8
+
+    # Reset after the load reproduces the reconfiguration, not the pre-load default.
+    restored.reset(seed=42)
+    assert restored.garden.observation_mode == "g2_hidden"
+    assert restored.garden.portions_of("bush_meadow") == 1
+
+
+def test_reconfiguration_never_touches_the_legacy_world_or_the_default_placement():
+    default_positions = copy.deepcopy(TerrariumHabitat.GARDEN_POSITIONS)
+    default_replaced = copy.deepcopy(TerrariumHabitat.GARDEN_REPLACED_ENTITIES)
+
+    configured = _habitat()
+    configured.enable_garden(observation_mode="g2_hidden", positions={"bush_north": (9.0, 5.0)})
+
+    # The class-level defaults are read-only facts, never mutated by a reconfiguration.
+    assert TerrariumHabitat.GARDEN_POSITIONS == default_positions
+    assert TerrariumHabitat.GARDEN_REPLACED_ENTITIES == default_replaced
+
+    # A legacy habitat built afterwards is untouched: same entities, same berry lifecycle.
+    legacy = TerrariumHabitat(seed=42, profile=TerrariumHabitat.PROFILE_FLAT_DEBUG)
+    assert legacy.garden is None and legacy.garden_config is None
+    assert sorted(legacy.entities) == [
+        "blue_star", "green_herb", "nest", "red_berry", "red_berry_2",
+        "wandering_mote", "yellow_rock", "yellow_rock_2"]
+    assert legacy.entities["red_berry"].affordances.is_edible is True
+    assert legacy.entities["red_berry"].regrows is True
+
+
+def test_reconfiguration_drops_references_to_the_removed_plants():
+    """A caretaker holding or a creature aiming at a replaced plant must not keep a dangling id."""
+    habitat = _habitat()
+    bush = "bush_meadow"
+    habitat.caretaker_pos = copy.deepcopy(habitat.entities[bush].position)
+    assert habitat.begin_grab(bush)
+    assert habitat.held_entity_id == bush
+    assert habitat.point_at(bush)
+    assert habitat.pointed_entity_id == bush
+    habitat.primary_creature.motor_target_id = bush
+    habitat.primary_creature.current_waypoints = [(bush, Vec2D(11.0, 7.0))]
+
+    habitat.enable_garden(observation_mode="g2_hidden")
+
+    assert habitat.held_entity_id is None
+    assert habitat.pointed_entity_id is None
+    assert habitat.primary_creature.motor_target_id is None
+    assert habitat.primary_creature.current_waypoints == []
+
+
 # ---------------------------------------------------------------- caregiver
 
 
