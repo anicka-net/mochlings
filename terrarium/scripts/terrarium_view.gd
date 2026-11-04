@@ -1937,21 +1937,33 @@ func _draw_garden_plant(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 	var sprite_name := "garden/bush_ripe.png"
 	var modulate_col := Color.WHITE
 	var fallback_shape := "circle"
+	var settle_offset_y := 0.0
 
 	if _garden_can_perceive_ripeness:
 		vstate = str(_plant_visual_states.get(eid, "ripe"))
-		if vstate == "ripe" or vstate == "ready":
+		if vstate == "ready":
 			sprite_name = "garden/bush_ripe.png"
-		elif vstate == "depleting" or vstate == "depleted":
+			modulate_col = Color(1.06, 1.05, 0.95, 1.0)
+			settle_offset_y = -1.0
+		elif vstate == "ripe":
+			sprite_name = "garden/bush_ripe.png"
+		elif vstate == "depleting":
+			sprite_name = "garden/bush_depleted.png"
+			modulate_col = Color(0.91, 0.95, 0.88, 1.0)
+			settle_offset_y = 2.0
+		elif vstate == "depleted":
 			sprite_name = "garden/bush_depleted.png"
 		else:
 			sprite_name = "garden/bush_regrowing.png"
 		fallback_shape = str(ent.get("shape", "circle"))
 
-	var spr_h := ent_size * meter_to_pixels * 1.5
+	# Keep bush dimensions constant across circle (0.5) and square (0.6) sensory encodings
+	# so g1 bushes never jump 20% in scale on harvest/refill, and read clearly as shrubs
+	# larger than a single loose berry (64 px tall) beside a Mochling (~95 px tall).
+	var spr_h := 1.05 * meter_to_pixels
 	var spr_w := spr_h
-	var base_pos := Vector2(screen_pos.x, screen_pos.y + 2.0)
-	var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h, spr_w, spr_h)
+	var base_pos := Vector2(screen_pos.x, screen_pos.y + 4.0)
+	var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h + settle_offset_y, spr_w, spr_h)
 	var shadow_rx := 0.45 * spr_w
 	var shadow_ry := 3.0
 	var shadow_col := Color(0.0, 0.0, 0.0, 0.35)

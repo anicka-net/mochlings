@@ -29,12 +29,12 @@ var _rows_box: VBoxContainer
 func _init() -> void:
 	name = "GardenPanel"
 	visible = false
-	position = Vector2(16, 560)
+	position = Vector2(912, 36)
 	size = Vector2(280, 120)
 	custom_minimum_size = Vector2(280, 96)
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.12, 0.14, 0.88)
+	style.bg_color = Color(0.08, 0.12, 0.14, 0.94)
 	style.border_color = Color(ACCENT.r, ACCENT.g, ACCENT.b, 0.85)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
@@ -119,7 +119,16 @@ func update_garden(state: Dictionary) -> void:
 			_lbl_header.text = "Garden · %s" % _observation_mode
 
 	if _can_perceive_ripeness:
-		_epistemic_text = "Plant state: perceptible"
+		var frame_regrow_sec := 0.0
+		for entry_check in plants_raw:
+			if entry_check is Dictionary and entry_check.get("regrowth_seconds", null) != null:
+				frame_regrow_sec = float(entry_check.get("regrowth_seconds", 0.0))
+				if frame_regrow_sec > 0.0:
+					break
+		if frame_regrow_sec > 0.0:
+			_epistemic_text = "Plant state: perceptible · regrowth %.0fs" % frame_regrow_sec
+		else:
+			_epistemic_text = "Plant state: perceptible"
 	else:
 		_epistemic_text = "Plant state: " + UNKNOWN_TEXT
 	if _lbl_epistemic:

@@ -297,7 +297,9 @@ func _test_5_garden_panel_epistemic_honesty(view: Control) -> void:
 
 	var text_g1: String = panel.get_rendered_text().to_lower()
 	_assert(panel.visible, "garden_panel is visible in g1_visible")
+	_assert(panel.position.x >= 320.0 and panel.position.x + panel.custom_minimum_size.x <= 1208.0, "garden_panel position avoids left HUD column and right supplies shelf")
 	_assert(text_g1.contains("berry_bush"), "garden_panel shows species in g1_visible")
+	_assert(text_g1.contains("regrowth 35s"), "garden_panel shows regrowth interval read from frame in g1_visible")
 	_assert(text_g1.contains("1/1") and text_g1.contains("0/1"), "garden_panel shows portions/capacity in g1_visible")
 	_assert(text_g1.contains("ripe"), "garden_panel shows 'ripe' in g1_visible when ripe")
 	_assert(text_g1.contains("depleted"), "garden_panel shows 'depleted' in g1_visible when newly depleted")
