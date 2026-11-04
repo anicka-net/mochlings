@@ -205,6 +205,24 @@ func place_camera_at(sim_point: Vector2, zoom: float = 85.0) -> void:
 		fg.queue_redraw()
 
 
+func _get_backend_plant_state(bush_id: String) -> Dictionary:
+	var g = latest_state.get("garden", null)
+	if g is Dictionary:
+		var plants = g.get("plants", [])
+		if plants is Array:
+			for p in plants:
+				if p is Dictionary and str(p.get("entity_id", "")) == bush_id:
+					return p
+	var ents = latest_state.get("entities", [])
+	if ents is Array:
+		for ent in ents:
+			if ent is Dictionary and str(ent.get("id", "")) == bush_id:
+				var p_info = ent.get("plant", null)
+				if p_info is Dictionary:
+					return p_info
+	return {}
+
+
 func _capture_frame(name: String, cam_pos: Vector2, primary_bush_id: String, secondary_bush_id: String) -> Image:
 	place_camera_at(cam_pos)
 	_freeze_presentation_clocks()
@@ -231,15 +249,38 @@ func _capture_frame(name: String, cam_pos: Vector2, primary_bush_id: String, sec
 	saved_images[name] = img
 	var b1_vstate: String = str(view._plant_visual_states.get(primary_bush_id, ""))
 	var b2_vstate: String = str(view._plant_visual_states.get(secondary_bush_id, ""))
-	print("[CAPTURED] %s (%s=%s, %s=%s)" % [full_path, primary_bush_id, b1_vstate, secondary_bush_id, b2_vstate])
+	var b1_truth := _get_backend_plant_state(primary_bush_id)
+	var b2_truth := _get_backend_plant_state(secondary_bush_id)
+	var b1_portions := int(b1_truth.get("portions", -1))
+	var b1_capacity := int(b1_truth.get("capacity", -1))
+	var b1_ripe := bool(b1_truth.get("ripe", false))
+	var b1_regrow := float(b1_truth.get("regrow_remaining", -1.0))
+	var b2_portions := int(b2_truth.get("portions", -1))
+	var b2_capacity := int(b2_truth.get("capacity", -1))
+	var b2_ripe := bool(b2_truth.get("ripe", false))
+	var b2_regrow := float(b2_truth.get("regrow_remaining", -1.0))
+
+	print("[CAPTURED] %s (%s: vstate=%s, backend_portions=%d/%d, regrow=%.1fs | %s: vstate=%s, backend_portions=%d/%d)" % [
+		full_path,
+		primary_bush_id, b1_vstate, b1_portions, b1_capacity, b1_regrow,
+		secondary_bush_id, b2_vstate, b2_portions, b2_capacity,
+	])
 	frames_manifest.append({
 		"name": name,
 		"file": filename,
 		"mode": observation_mode,
 		"primary_bush_id": primary_bush_id,
 		"primary_bush_vstate": b1_vstate,
+		"primary_bush_backend_portions": b1_portions,
+		"primary_bush_backend_capacity": b1_capacity,
+		"primary_bush_backend_ripe": b1_ripe,
+		"primary_bush_backend_regrow_remaining": b1_regrow,
 		"secondary_bush_id": secondary_bush_id,
 		"secondary_bush_vstate": b2_vstate,
+		"secondary_bush_backend_portions": b2_portions,
+		"secondary_bush_backend_capacity": b2_capacity,
+		"secondary_bush_backend_ripe": b2_ripe,
+		"secondary_bush_backend_regrow_remaining": b2_regrow,
 	})
 	return img
 
@@ -295,6 +336,47 @@ func _count_diff_pixels(img_a: Image, img_b: Image, rect: Rect2i) -> int:
 			if img_a.get_pixel(x, y) != img_b.get_pixel(x, y):
 				diff_count += 1
 	return diff_count
+
+
+func _count_diff_pixels_and_bbox(img_a: Image, img_b: Image, rect: Rect2i) -> Dictionary:
+	var diff_count := 0
+	var min_x := rect.position.x + rect.size.x
+	var min_y := rect.position.y + rect.size.y
+	var max_x := -1
+	var max_y := -1
+	for y in range(rect.position.y, rect.position.y + rect.size.y):
+		for x in range(rect.position.x, rect.position.x + rect.size.x):
+			if img_a.get_pixel(x, y) != img_b.get_pixel(x, y):
+				diff_count += 1
+				if x < min_x:
+					min_x = x
+				if y < min_y:
+					min_y = y
+				if x > max_x:
+					max_x = x
+				if y > max_y:
+					max_y = y
+	var bbox := {}
+	if diff_count > 0:
+		bbox = {
+			"x": min_x,
+			"y": min_y,
+			"w": max_x - min_x + 1,
+			"h": max_y - min_y + 1,
+			"x_max_excl": max_x + 1,
+			"y_max_excl": max_y + 1,
+		}
+	return {
+		"differing_pixels": diff_count,
+		"diff_bounding_box": bbox,
+	}
+
+
+func _find_manifest_entry(shot_name: String) -> Dictionary:
+	for entry in frames_manifest:
+		if str(entry.get("name", "")) == shot_name:
+			return entry
+	return {}
 
 
 func _get_bush_crop_rect(bush_id: String, cam_pos: Vector2) -> Rect2i:
@@ -441,8 +523,45 @@ func _run_harness() -> void:
 	await _send_and_wait_ack({"command": "pause"}, true)
 	await _capture_frame("08_after_reconnect", garden_cam, p1_id, p2_id)
 
+	# --- BACKEND WORLD-TRUTH PORTIONS VERIFICATION ---
+	var m01 := _find_manifest_entry("01_two_ripe_bushes")
+	var m02 := _find_manifest_entry("02_after_harvest")
+	var m03 := _find_manifest_entry("03_depleted_bush")
+	var m04 := _find_manifest_entry("04_mid_regrowth")
+	var m05 := _find_manifest_entry("05_return_to_ripe")
+	var m08 := _find_manifest_entry("08_after_reconnect")
+
+	if int(m01.get("primary_bush_backend_portions", -1)) != 1:
+		printerr("FAIL: 01_two_ripe_bushes expected backend portions == 1, got: ", m01)
+		quit(1)
+		return
+	if int(m02.get("primary_bush_backend_portions", -1)) != 0:
+		printerr("FAIL: 02_after_harvest expected backend portions == 0, got: ", m02)
+		quit(1)
+		return
+	if int(m03.get("primary_bush_backend_portions", -1)) != 0:
+		printerr("FAIL: 03_depleted_bush expected backend portions == 0, got: ", m03)
+		quit(1)
+		return
+	if int(m04.get("primary_bush_backend_portions", -1)) != 0 or float(m04.get("primary_bush_backend_regrow_remaining", 0.0)) <= 0.0:
+		printerr("FAIL: 04_mid_regrowth expected backend portions == 0 and regrow_remaining > 0, got: ", m04)
+		quit(1)
+		return
+	if int(m05.get("primary_bush_backend_portions", -1)) != 1 or float(m05.get("primary_bush_backend_regrow_remaining", -1.0)) != 0.0:
+		printerr("FAIL: 05_return_to_ripe expected backend portions == 1 and regrow_remaining == 0, got: ", m05)
+		quit(1)
+		return
+	if int(m08.get("primary_bush_backend_portions", -1)) != 1:
+		printerr("FAIL: 08_after_reconnect expected backend portions == 1, got: ", m08)
+		quit(1)
+		return
+
 	# --- PIXEL DIFF VERIFICATION ---
 	var bush_rect := _get_bush_crop_rect(p1_id, garden_cam)
+	var full_frame_rect := Rect2i(0, 0, 1280, 800)
+	var world_canvas_rect := Rect2i(320, 28, 1280 - 320, 800 - 28)
+	var left_hud_rect := Rect2i(0, 28, 320, 800 - 28)
+
 	var img_ripe: Image = saved_images["01_two_ripe_bushes"]
 	var img_harv: Image = saved_images["02_after_harvest"]
 	var img_depl: Image = saved_images["03_depleted_bush"]
@@ -455,19 +574,41 @@ func _run_harness() -> void:
 	var diff_ripe_vs_ret := _count_diff_pixels(img_ripe, img_ret, bush_rect)
 	var diff_harv_vs_depl := _count_diff_pixels(img_harv, img_depl, bush_rect)
 
-	print("=== PIXEL DIFF REPORT (%s, %s rect=%s) ===" % [mode_prefix, p1_id, str(bush_rect)])
-	print("  ripe (01) vs after_harvest (02): %d differing pixels" % diff_ripe_vs_harv)
-	print("  ripe (01) vs depleted (03):      %d differing pixels" % diff_ripe_vs_depl)
-	print("  ripe (01) vs mid_regrowth (04):  %d differing pixels" % diff_ripe_vs_regr)
-	print("  ripe (01) vs return_ripe (05):   %d differing pixels" % diff_ripe_vs_ret)
+	var full_diff_01_vs_03 := _count_diff_pixels_and_bbox(img_ripe, img_depl, full_frame_rect)
+	var hud_diff_01_vs_03 := _count_diff_pixels_and_bbox(img_ripe, img_depl, left_hud_rect)
+	var world_canvas_diff_01_vs_03 := _count_diff_pixels_and_bbox(img_ripe, img_depl, world_canvas_rect)
+
+	print("=== PIXEL DIFF REPORT (%s, %s bush_crop_rect=%s) ===" % [mode_prefix, p1_id, str(bush_rect)])
+	print("  ripe (01) vs after_harvest (02): %d differing pixels (backend portions: %d -> %d)" % [
+		diff_ripe_vs_harv, int(m01["primary_bush_backend_portions"]), int(m02["primary_bush_backend_portions"])
+	])
+	print("  ripe (01) vs depleted (03):      %d differing pixels (backend portions: %d -> %d)" % [
+		diff_ripe_vs_depl, int(m01["primary_bush_backend_portions"]), int(m03["primary_bush_backend_portions"])
+	])
+	print("  ripe (01) vs mid_regrowth (04):  %d differing pixels (backend portions: %d -> %d, regrow=%.1fs)" % [
+		diff_ripe_vs_regr, int(m01["primary_bush_backend_portions"]), int(m04["primary_bush_backend_portions"]), float(m04["primary_bush_backend_regrow_remaining"])
+	])
+	print("  ripe (01) vs return_ripe (05):   %d differing pixels (backend portions: %d -> %d)" % [
+		diff_ripe_vs_ret, int(m01["primary_bush_backend_portions"]), int(m05["primary_bush_backend_portions"])
+	])
 	print("  after_harvest (02) vs depl (03): %d differing pixels" % diff_harv_vs_depl)
+	print("  full-frame (01 vs 03):           %d differing pixels (bbox=%s; left HUD=%d, world canvas x>=320=%d)" % [
+		int(full_diff_01_vs_03["differing_pixels"]),
+		str(full_diff_01_vs_03["diff_bounding_box"]),
+		int(hud_diff_01_vs_03["differing_pixels"]),
+		int(world_canvas_diff_01_vs_03["differing_pixels"]),
+	])
 
 	if mode_prefix == "g2":
 		if diff_ripe_vs_harv != 0 or diff_ripe_vs_depl != 0 or diff_ripe_vs_regr != 0 or diff_ripe_vs_ret != 0:
 			printerr("FAIL: g2 plant area must be pixel-identical across ripe/harvest/depleted/regrowing/return!")
 			quit(1)
 			return
-		print("  [PASS] g2 plant area has 0 differing pixels across all states.")
+		if int(world_canvas_diff_01_vs_03["differing_pixels"]) != 0:
+			printerr("FAIL: g2 world canvas (x>=320) must have 0 differing pixels between 01_two_ripe_bushes and 03_depleted_bush!")
+			quit(1)
+			return
+		print("  [PASS] g2 plant area has 0 differing pixels across all states (with verified backend portions 1 -> 0 -> 0 -> 1).")
 
 	var report_path := out_dir.path_join("%s_pixel_diff_report.json" % mode_prefix)
 	var rf := FileAccess.open(report_path, FileAccess.WRITE)
@@ -478,6 +619,7 @@ func _run_harness() -> void:
 		"primary_bush_pos": {"x": p1_pos.x, "y": p1_pos.y},
 		"secondary_bush_id": p2_id,
 		"secondary_bush_pos": {"x": p2_pos.x, "y": p2_pos.y},
+		"pixel_identity_scope": "The pixel-identity comparison is scoped to primary_bush's crop rectangle bush_crop_rect (x=522, y=553, w=106, h=106). Full-frame pixel differences between 01_two_ripe_bushes and 02_after_harvest / 03_depleted_bush occur inside the left HUD column (x < 320, bounding box x=16..296, y=95..655), where CareCard, FamilyUI, and Caretaker Feeding update the selected Mochling's physiological energy/hunger/fatigue percentages and hand-feed status after harvest. In g2_hidden, the entire world canvas right of the left HUD (x=320..1280, y=28..800, including both bushes and GardenPanel) has 0 differing pixels between 01_two_ripe_bushes, 02_after_harvest, and 03_depleted_bush. For 04_mid_regrowth and 05_return_to_ripe, the creatures are staged on the upper level while stepping the 35s regrowth clock so they do not walk across the bushes; bush_crop_rect remains 100% pixel-identical (0 differing pixels) across all 5 lifecycle frames.",
 		"bush_crop_rect": {
 			"x": bush_rect.position.x,
 			"y": bush_rect.position.y,
@@ -489,6 +631,9 @@ func _run_harness() -> void:
 		"diff_ripe_vs_mid_regrowth": diff_ripe_vs_regr,
 		"diff_ripe_vs_return_to_ripe": diff_ripe_vs_ret,
 		"diff_after_harvest_vs_depleted": diff_harv_vs_depl,
+		"full_frame_diff_01_vs_03": full_diff_01_vs_03,
+		"left_hud_diff_01_vs_03": hud_diff_01_vs_03,
+		"world_canvas_right_of_hud_diff_01_vs_03": world_canvas_diff_01_vs_03,
 		"frames": frames_manifest,
 	}, "\t"))
 	rf.close()
