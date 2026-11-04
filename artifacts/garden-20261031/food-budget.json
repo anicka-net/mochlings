@@ -114,27 +114,28 @@
           "energy_change_per_sim_second": -0.002292,
           "hunger_start": 0.75,
           "hunger_end": 1.0,
-          "nutrition_garden_total": 0.0,
+          "nutrition_garden_total": 0.4,
           "nutrition_other_total": 0.0,
-          "intake_per_sim_second": 0.0,
-          "harvests_garden": 0,
+          "intake_per_sim_second": 0.001667,
+          "harvests_garden": 1,
           "harvests_other": 0,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.0,
-          "share_of_steps_within_reach_of_any_food": 0.03,
-          "harvests_by_target": {},
-          "distance_travelled": 151.146,
-          "share_of_steps_waiting": 0.205,
-          "min_distance_to_a_plant": 9.0,
-          "first_plant_contact_sim_second": null,
-          "first_plant_visible_sim_second": 20.8,
-          "energy_change_in_active_window_per_sim_second": -0.023944,
+          "share_of_steps_within_reach_of_a_plant": 0.11,
+          "share_of_steps_within_reach_of_any_food": 0.47,
+          "harvests_by_target": {
+            "bush_terrace": 1
+          },
+          "distance_travelled": 174.357,
+          "share_of_steps_waiting": 0.088,
+          "min_distance_to_a_plant": 0.024,
+          "first_plant_contact_sim_second": 0.4,
+          "first_plant_visible_sim_second": 0.4,
+          "energy_change_in_active_window_per_sim_second": -0.006414,
           "verbs": {
-            "approach": 473,
-            "wait": 123,
-            "retreat": 1,
-            "push": 2,
-            "look": 1
+            "approach": 545,
+            "eat": 1,
+            "wait": 53,
+            "retreat": 1
           }
         },
         {
@@ -144,42 +145,98 @@
           "energy_end": 0.0,
           "energy_change_per_sim_second": -0.002292,
           "hunger_start": 0.75,
-          "hunger_end": 1.0,
-          "nutrition_garden_total": 0.0,
-          "nutrition_other_total": 0.35,
-          "intake_per_sim_second": 0.001458,
-          "harvests_garden": 0,
-          "harvests_other": 1,
+          "hunger_end": 0.6561,
+          "nutrition_garden_total": 0.4,
+          "nutrition_other_total": 2.45,
+          "intake_per_sim_second": 0.011875,
+          "harvests_garden": 1,
+          "harvests_other": 7,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.0,
-          "share_of_steps_within_reach_of_any_food": 0.038,
+          "share_of_steps_within_reach_of_a_plant": 0.103,
+          "share_of_steps_within_reach_of_any_food": 0.503,
           "harvests_by_target": {
-            "green_herb": 1
+            "bush_terrace_2": 1,
+            "green_herb": 1,
+            "green_herb_3": 1,
+            "green_herb_4": 1,
+            "green_herb_5": 1,
+            "green_herb_6": 1,
+            "green_herb_7": 1,
+            "green_herb_8": 1
           },
-          "distance_travelled": 156.342,
-          "share_of_steps_waiting": 0.18,
-          "min_distance_to_a_plant": 9.0,
-          "first_plant_contact_sim_second": null,
-          "first_plant_visible_sim_second": 20.4,
-          "energy_change_in_active_window_per_sim_second": -0.015518,
+          "distance_travelled": 140.473,
+          "share_of_steps_waiting": 0.252,
+          "min_distance_to_a_plant": 0.078,
+          "first_plant_contact_sim_second": 0.4,
+          "first_plant_visible_sim_second": 0.4,
+          "energy_change_in_active_window_per_sim_second": -0.002537,
           "verbs": {
-            "approach": 491,
-            "wait": 108,
-            "eat": 1
+            "approach": 440,
+            "eat": 8,
+            "wait": 151,
+            "look": 1
           }
         }
       ],
       "totals": {
-        "nutrition_garden": 0.0,
-        "nutrition_other": 0.35,
-        "garden_harvests": 0,
-        "other_harvests": 1,
-        "total_intake_nutrition": 0.35,
-        "total_intake_per_sim_second": 0.001458
+        "nutrition_garden": 0.8,
+        "nutrition_other": 2.45,
+        "garden_harvests": 2,
+        "other_harvests": 7,
+        "total_intake_nutrition": 3.25,
+        "total_intake_per_sim_second": 0.013542
       },
       "monopoly": {
         "harvests_by_plant": {
+          "bush_terrace": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "bush_terrace_2": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
           "green_herb": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_3": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_4": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_5": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_6": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_7": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_8": [
             [
               "mochi-2",
               1
@@ -203,29 +260,36 @@
           "actor_id": "mochi-1",
           "elapsed_sim_seconds": 240.0,
           "energy_start": 0.55,
-          "energy_end": 0.0,
-          "energy_change_per_sim_second": -0.002292,
+          "energy_end": 0.435,
+          "energy_change_per_sim_second": -0.000479,
           "hunger_start": 0.75,
-          "hunger_end": 1.0,
-          "nutrition_garden_total": 0.0,
-          "nutrition_other_total": 0.0,
-          "intake_per_sim_second": 0.0,
-          "harvests_garden": 0,
-          "harvests_other": 0,
+          "hunger_end": 0.0375,
+          "nutrition_garden_total": 0.4,
+          "nutrition_other_total": 1.05,
+          "intake_per_sim_second": 0.006042,
+          "harvests_garden": 1,
+          "harvests_other": 3,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.0,
-          "share_of_steps_within_reach_of_any_food": 0.01,
-          "harvests_by_target": {},
-          "distance_travelled": 132.691,
-          "share_of_steps_waiting": 0.04,
-          "min_distance_to_a_plant": 9.031,
-          "first_plant_contact_sim_second": null,
-          "first_plant_visible_sim_second": 22.8,
-          "energy_change_in_active_window_per_sim_second": -0.023,
+          "share_of_steps_within_reach_of_a_plant": 0.098,
+          "share_of_steps_within_reach_of_any_food": 0.243,
+          "harvests_by_target": {
+            "bush_terrace": 1,
+            "green_herb_11": 1,
+            "green_herb_12": 1,
+            "green_herb_13": 1
+          },
+          "distance_travelled": 130.484,
+          "share_of_steps_waiting": 0.31,
+          "min_distance_to_a_plant": 0.0,
+          "first_plant_contact_sim_second": 0.4,
+          "first_plant_visible_sim_second": 0.4,
+          "energy_change_in_active_window_per_sim_second": -0.001198,
           "verbs": {
-            "approach": 574,
-            "wait": 24,
-            "retreat": 2
+            "approach": 405,
+            "eat": 4,
+            "wait": 186,
+            "retreat": 4,
+            "look": 1
           }
         },
         {
@@ -236,28 +300,32 @@
           "energy_change_per_sim_second": -0.002292,
           "hunger_start": 0.75,
           "hunger_end": 1.0,
-          "nutrition_garden_total": 0.0,
-          "nutrition_other_total": 0.35,
-          "intake_per_sim_second": 0.001458,
-          "harvests_garden": 0,
-          "harvests_other": 1,
+          "nutrition_garden_total": 0.4,
+          "nutrition_other_total": 1.75,
+          "intake_per_sim_second": 0.008958,
+          "harvests_garden": 1,
+          "harvests_other": 5,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.0,
-          "share_of_steps_within_reach_of_any_food": 0.003,
+          "share_of_steps_within_reach_of_a_plant": 0.097,
+          "share_of_steps_within_reach_of_any_food": 0.665,
           "harvests_by_target": {
-            "green_herb_3": 1
+            "bush_terrace_2": 1,
+            "green_herb_3": 1,
+            "green_herb_6": 1,
+            "green_herb_7": 1,
+            "green_herb_8": 1,
+            "green_herb_9": 1
           },
-          "distance_travelled": 182.145,
-          "share_of_steps_waiting": 0.042,
-          "min_distance_to_a_plant": 6.945,
-          "first_plant_contact_sim_second": null,
-          "first_plant_visible_sim_second": 14.0,
-          "energy_change_in_active_window_per_sim_second": -0.014983,
+          "distance_travelled": 151.638,
+          "share_of_steps_waiting": 0.198,
+          "min_distance_to_a_plant": 0.078,
+          "first_plant_contact_sim_second": 0.4,
+          "first_plant_visible_sim_second": 0.4,
+          "energy_change_in_active_window_per_sim_second": -0.003778,
           "verbs": {
-            "approach": 573,
-            "wait": 25,
-            "eat": 1,
-            "retreat": 1
+            "approach": 475,
+            "eat": 6,
+            "wait": 119
           }
         },
         {
@@ -269,47 +337,122 @@
           "hunger_start": 0.75,
           "hunger_end": 1.0,
           "nutrition_garden_total": 0.0,
-          "nutrition_other_total": 0.35,
-          "intake_per_sim_second": 0.001458,
+          "nutrition_other_total": 1.4,
+          "intake_per_sim_second": 0.005833,
           "harvests_garden": 0,
-          "harvests_other": 1,
+          "harvests_other": 4,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.0,
-          "share_of_steps_within_reach_of_any_food": 0.005,
+          "share_of_steps_within_reach_of_a_plant": 0.062,
+          "share_of_steps_within_reach_of_any_food": 0.597,
           "harvests_by_target": {
-            "green_herb": 1
+            "green_herb": 1,
+            "green_herb_4": 1,
+            "green_herb_5": 1,
+            "green_herb_10": 1
           },
-          "distance_travelled": 184.914,
-          "share_of_steps_waiting": 0.028,
-          "min_distance_to_a_plant": 9.001,
-          "first_plant_contact_sim_second": null,
-          "first_plant_visible_sim_second": 19.2,
-          "energy_change_in_active_window_per_sim_second": -0.012222,
+          "distance_travelled": 75.834,
+          "share_of_steps_waiting": 0.595,
+          "min_distance_to_a_plant": 0.1,
+          "first_plant_contact_sim_second": 4.8,
+          "first_plant_visible_sim_second": 0.4,
+          "energy_change_in_active_window_per_sim_second": -0.004696,
           "verbs": {
-            "approach": 580,
-            "eat": 1,
-            "look": 2,
-            "wait": 17
+            "approach": 238,
+            "eat": 4,
+            "wait": 357,
+            "look": 1
           }
         }
       ],
       "totals": {
-        "nutrition_garden": 0.0,
-        "nutrition_other": 0.7,
-        "garden_harvests": 0,
-        "other_harvests": 2,
-        "total_intake_nutrition": 0.7,
-        "total_intake_per_sim_second": 0.002917
+        "nutrition_garden": 0.8,
+        "nutrition_other": 4.2,
+        "garden_harvests": 2,
+        "other_harvests": 12,
+        "total_intake_nutrition": 5.0,
+        "total_intake_per_sim_second": 0.020833
       },
       "monopoly": {
         "harvests_by_plant": {
+          "bush_terrace": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "green_herb_11": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "green_herb_12": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "green_herb_13": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "bush_terrace_2": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
           "green_herb_3": [
             [
               "mochi-2",
               1
             ]
           ],
+          "green_herb_6": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_7": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_8": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_9": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
           "green_herb": [
+            [
+              "mochi-3",
+              1
+            ]
+          ],
+          "green_herb_4": [
+            [
+              "mochi-3",
+              1
+            ]
+          ],
+          "green_herb_5": [
+            [
+              "mochi-3",
+              1
+            ]
+          ],
+          "green_herb_10": [
             [
               "mochi-3",
               1
@@ -1297,22 +1440,22 @@
           "harvests_garden": 1,
           "harvests_other": 0,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.013,
-          "share_of_steps_within_reach_of_any_food": 0.003,
+          "share_of_steps_within_reach_of_a_plant": 0.047,
+          "share_of_steps_within_reach_of_any_food": 0.655,
           "harvests_by_target": {
             "bush_terrace": 1
           },
-          "distance_travelled": 184.0,
-          "share_of_steps_waiting": 0.035,
+          "distance_travelled": 182.995,
+          "share_of_steps_waiting": 0.04,
           "min_distance_to_a_plant": 0.0,
           "first_plant_contact_sim_second": 0.4,
           "first_plant_visible_sim_second": 0.4,
-          "energy_change_in_active_window_per_sim_second": -0.0109,
+          "energy_change_in_active_window_per_sim_second": -0.0108,
           "verbs": {
-            "wait": 21,
-            "look": 1,
+            "wait": 24,
+            "look": 2,
             "eat": 1,
-            "approach": 577
+            "approach": 573
           }
         },
         {
@@ -1329,22 +1472,23 @@
           "harvests_garden": 1,
           "harvests_other": 0,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.013,
-          "share_of_steps_within_reach_of_any_food": 0.003,
+          "share_of_steps_within_reach_of_a_plant": 0.055,
+          "share_of_steps_within_reach_of_any_food": 0.567,
           "harvests_by_target": {
             "bush_terrace_2": 1
           },
-          "distance_travelled": 186.203,
-          "share_of_steps_waiting": 0.023,
+          "distance_travelled": 177.6,
+          "share_of_steps_waiting": 0.07,
           "min_distance_to_a_plant": 0.0,
           "first_plant_contact_sim_second": 0.4,
           "first_plant_visible_sim_second": 0.4,
-          "energy_change_in_active_window_per_sim_second": -0.01115,
+          "energy_change_in_active_window_per_sim_second": -0.008173,
           "verbs": {
-            "wait": 14,
+            "wait": 42,
+            "retreat": 1,
+            "approach": 555,
             "look": 1,
-            "eat": 1,
-            "approach": 584
+            "eat": 1
           }
         }
       ],
@@ -1454,27 +1598,28 @@
           "energy_change_per_sim_second": -0.000916,
           "hunger_start": 0.75,
           "hunger_end": 1.0,
-          "nutrition_garden_total": 0.0,
+          "nutrition_garden_total": 0.4,
           "nutrition_other_total": 0.0,
-          "intake_per_sim_second": 0.0,
-          "harvests_garden": 0,
+          "intake_per_sim_second": 0.000666,
+          "harvests_garden": 1,
           "harvests_other": 0,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.0,
-          "share_of_steps_within_reach_of_any_food": 0.012,
-          "harvests_by_target": {},
-          "distance_travelled": 411.928,
-          "share_of_steps_waiting": 0.139,
-          "min_distance_to_a_plant": 8.7,
-          "first_plant_contact_sim_second": null,
-          "first_plant_visible_sim_second": 20.8,
-          "energy_change_in_active_window_per_sim_second": -0.023944,
+          "share_of_steps_within_reach_of_a_plant": 0.044,
+          "share_of_steps_within_reach_of_any_food": 0.399,
+          "harvests_by_target": {
+            "bush_terrace": 1
+          },
+          "distance_travelled": 462.677,
+          "share_of_steps_waiting": 0.035,
+          "min_distance_to_a_plant": 0.024,
+          "first_plant_contact_sim_second": 0.4,
+          "first_plant_visible_sim_second": 0.4,
+          "energy_change_in_active_window_per_sim_second": -0.006414,
           "verbs": {
-            "approach": 1288,
-            "wait": 209,
-            "retreat": 1,
-            "push": 2,
-            "look": 1
+            "approach": 1446,
+            "eat": 1,
+            "wait": 53,
+            "retreat": 1
           }
         },
         {
@@ -1485,41 +1630,132 @@
           "energy_change_per_sim_second": -0.000916,
           "hunger_start": 0.75,
           "hunger_end": 1.0,
-          "nutrition_garden_total": 0.0,
-          "nutrition_other_total": 0.35,
-          "intake_per_sim_second": 0.000583,
-          "harvests_garden": 0,
-          "harvests_other": 1,
+          "nutrition_garden_total": 0.4,
+          "nutrition_other_total": 4.2,
+          "intake_per_sim_second": 0.007662,
+          "harvests_garden": 1,
+          "harvests_other": 12,
           "eat_rejected": 0,
-          "share_of_steps_within_reach_of_a_plant": 0.0,
-          "share_of_steps_within_reach_of_any_food": 0.015,
+          "share_of_steps_within_reach_of_a_plant": 0.041,
+          "share_of_steps_within_reach_of_any_food": 0.44,
           "harvests_by_target": {
-            "green_herb": 1
+            "bush_terrace_2": 1,
+            "green_herb": 1,
+            "green_herb_3": 1,
+            "green_herb_4": 1,
+            "green_herb_5": 1,
+            "green_herb_6": 1,
+            "green_herb_7": 1,
+            "green_herb_8": 1,
+            "green_herb_9": 1,
+            "green_herb_10": 1,
+            "green_herb_11": 1,
+            "green_herb_12": 1,
+            "green_herb_13": 1
           },
-          "distance_travelled": 410.913,
-          "share_of_steps_waiting": 0.142,
-          "min_distance_to_a_plant": 8.7,
-          "first_plant_contact_sim_second": null,
-          "first_plant_visible_sim_second": 20.4,
-          "energy_change_in_active_window_per_sim_second": -0.015518,
+          "distance_travelled": 388.708,
+          "share_of_steps_waiting": 0.179,
+          "min_distance_to_a_plant": 0.078,
+          "first_plant_contact_sim_second": 0.4,
+          "first_plant_visible_sim_second": 0.4,
+          "energy_change_in_active_window_per_sim_second": -0.001903,
           "verbs": {
-            "approach": 1287,
-            "wait": 213,
-            "eat": 1
+            "approach": 1218,
+            "eat": 13,
+            "wait": 269,
+            "look": 1
           }
         }
       ],
       "totals": {
-        "nutrition_garden": 0.0,
-        "nutrition_other": 0.35,
-        "garden_harvests": 0,
-        "other_harvests": 1,
-        "total_intake_nutrition": 0.35,
-        "total_intake_per_sim_second": 0.000583
+        "nutrition_garden": 0.8,
+        "nutrition_other": 4.2,
+        "garden_harvests": 2,
+        "other_harvests": 12,
+        "total_intake_nutrition": 5.0,
+        "total_intake_per_sim_second": 0.008328
       },
       "monopoly": {
         "harvests_by_plant": {
+          "bush_terrace": [
+            [
+              "mochi-1",
+              1
+            ]
+          ],
+          "bush_terrace_2": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
           "green_herb": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_3": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_4": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_5": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_6": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_7": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_8": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_9": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_10": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_11": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_12": [
+            [
+              "mochi-2",
+              1
+            ]
+          ],
+          "green_herb_13": [
             [
               "mochi-2",
               1
@@ -1547,9 +1783,9 @@
         "creatures": 2,
         "garden_mode": "g1",
         "ceiling_nutrition_per_sim_second": 0.022857,
-        "observed_total_intake_per_sim_second": 0.001458,
-        "observed_over_ceiling": 0.0638,
-        "max_single_actor_intake_per_sim_second": 0.001458,
+        "observed_total_intake_per_sim_second": 0.013542,
+        "observed_over_ceiling": 0.5925,
+        "max_single_actor_intake_per_sim_second": 0.011875,
         "drain_per_actor_per_sim_second": [
           -0.002292,
           -0.002292
@@ -1559,11 +1795,11 @@
         "creatures": 3,
         "garden_mode": "g1",
         "ceiling_nutrition_per_sim_second": 0.022857,
-        "observed_total_intake_per_sim_second": 0.002917,
-        "observed_over_ceiling": 0.1276,
-        "max_single_actor_intake_per_sim_second": 0.001458,
+        "observed_total_intake_per_sim_second": 0.020833,
+        "observed_over_ceiling": 0.9114,
+        "max_single_actor_intake_per_sim_second": 0.008958,
         "drain_per_actor_per_sim_second": [
-          -0.002292,
+          -0.000479,
           -0.002292,
           -0.002292
         ]
@@ -1629,9 +1865,9 @@
         "creatures": 2,
         "garden_mode": "g1",
         "ceiling_nutrition_per_sim_second": 0.022857,
-        "observed_total_intake_per_sim_second": 0.000583,
-        "observed_over_ceiling": 0.0255,
-        "max_single_actor_intake_per_sim_second": 0.000583,
+        "observed_total_intake_per_sim_second": 0.008328,
+        "observed_over_ceiling": 0.3644,
+        "max_single_actor_intake_per_sim_second": 0.007662,
         "drain_per_actor_per_sim_second": [
           -0.000916,
           -0.000916
