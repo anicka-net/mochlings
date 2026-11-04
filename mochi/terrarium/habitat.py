@@ -469,10 +469,35 @@ class TerrariumHabitat(ToyWorld):
         """
         if observation_mode not in GARDEN_OBSERVATION_MODES:
             raise ValueError(f"unknown garden observation mode {observation_mode!r}")
-        placement = {
-            entity_id: (float(xy[0]), float(xy[1]))
-            for entity_id, xy in (positions or self.GARDEN_POSITIONS[self.profile]).items()
-        }
+        if positions is None:
+            # Default placement is "where the two ordinary food sources actually are":
+            # a plant takes over the berry's current position, so the garden changes the
+            # lifecycle of that food source and nothing else about the geometry. The
+            # class table is only a fallback for a world that no longer has the berry
+            # (for example a custom world, or a save written after a manual move).
+            #
+            # This matters because an authored founder scenario relocates `red_berry`
+            # and `red_berry_2` next to the founders (`prepare_founder_scenario`). Placing
+            # the plants at the static table instead would delete the nest-side meals and
+            # plant the bushes far away, which is a playability regression: measured in
+            # `artifacts/garden-20261031/food-budget.json`, the frozen model harvested
+            # 0 garden portions in 240 s and 600 s while standing 6-9 units away.
+            table = self.GARDEN_POSITIONS[self.profile]
+            replaced_ids = self.GARDEN_REPLACED_ENTITIES[self.profile]
+            placement = {}
+            for plant_id, replaced_id in zip(table, replaced_ids):
+                existing = self.entities.get(replaced_id)
+                if existing is not None:
+                    placement[plant_id] = (float(existing.position.x),
+                                           float(existing.position.y))
+                else:
+                    fallback = table[plant_id]
+                    placement[plant_id] = (float(fallback[0]), float(fallback[1]))
+        else:
+            placement = {
+                entity_id: (float(xy[0]), float(xy[1]))
+                for entity_id, xy in positions.items()
+            }
         config = {"species": species, "observation_mode": observation_mode,
                   "positions": placement}
         if self.garden is not None and self.garden_config == config:
