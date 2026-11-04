@@ -1,0 +1,99 @@
+{
+	"bush_crop_rect": {
+		"h": 106,
+		"w": 106,
+		"x": 522,
+		"y": 553
+	},
+	"diff_after_harvest_vs_depleted": 4034,
+	"diff_ripe_vs_after_harvest": 5244,
+	"diff_ripe_vs_depleted": 4885,
+	"diff_ripe_vs_mid_regrowth": 4885,
+	"diff_ripe_vs_return_to_ripe": 5283,
+	"frames": [
+		{
+			"file": "g1_01_two_ripe_bushes.png",
+			"mode": "g1_visible",
+			"name": "01_two_ripe_bushes",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "ripe",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		},
+		{
+			"file": "g1_06_mochling_beside_bush_scale.png",
+			"mode": "g1_visible",
+			"name": "06_mochling_beside_bush_scale",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "ripe",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		},
+		{
+			"file": "g1_02_after_harvest.png",
+			"mode": "g1_visible",
+			"name": "02_after_harvest",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "depleting",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		},
+		{
+			"file": "g1_03_depleted_bush.png",
+			"mode": "g1_visible",
+			"name": "03_depleted_bush",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "depleted",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		},
+		{
+			"file": "g1_07_garden_panel_open.png",
+			"mode": "g1_visible",
+			"name": "07_garden_panel_open",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "depleted",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		},
+		{
+			"file": "g1_04_mid_regrowth.png",
+			"mode": "g1_visible",
+			"name": "04_mid_regrowth",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "regrowing",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		},
+		{
+			"file": "g1_05_return_to_ripe.png",
+			"mode": "g1_visible",
+			"name": "05_return_to_ripe",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "ready",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		},
+		{
+			"file": "g1_08_after_reconnect.png",
+			"mode": "g1_visible",
+			"name": "08_after_reconnect",
+			"primary_bush_id": "bush_terrace",
+			"primary_bush_vstate": "ripe",
+			"secondary_bush_id": "bush_terrace_2",
+			"secondary_bush_vstate": "ripe"
+		}
+	],
+	"mode": "g1_visible",
+	"mode_prefix": "g1",
+	"primary_bush_id": "bush_terrace",
+	"primary_bush_pos": {
+		"x": 3.0,
+		"y": 12.1999998092651
+	},
+	"secondary_bush_id": "bush_terrace_2",
+	"secondary_bush_pos": {
+		"x": 5.0,
+		"y": 12.1999998092651
+	}
+}
