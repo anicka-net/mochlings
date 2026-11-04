@@ -123,14 +123,21 @@ Captions, verbatim:
   validator returned rejected_not_edible. That status is the simulator's own rule (world truth,
   not something the creature can see). The refusal itself was recorded as engram eng_00000000."
 
-## Visual layer (delegated to Gemini, integrated and verified here)
+## Visual layer (delegated to Gemini): concepts only in this PR
 
 `terrarium/art/guides/living-lab-concept.md` and six concept boards
 (`A_self_eat`, `B_hand_feed`, `C_exhaustion`, `E_honest_negative`, `F_rejected`,
 `g2_hidden_plant`) come from Gemini via `paseo`/`antigravity`, under the brief in
-`docs/GEMINI-LIVING-LAB-BRIEF-20261102.md`. The card is a "field notebook" material
+`docs/GEMINI-LIVING-LAB-BRIEF-20261102.md`. The boards are field-notebook material
 (parchment, graphite ink, rule lines) rather than a debug overlay, and boring/negative states
-are designed as first-class entries, not error banners.
+are designed as first-class entries, not error banners. They stay here as design evidence for
+the contract, because each board renders one real recorded event with the fixture values on it.
+
+**What was removed from this PR.** The ~1,500-line Godot card and its 374-check test suite were
+developed alongside the contract, which made a design-and-provenance PR also a substantial
+presentation implementation. They now live on `visual/living-lab-card-prototype` with their own
+PR, explicitly as an experimental prototype rather than an integrated feature. This PR is now
+design, contract, fixtures and boards only.
 
 Integration found and removed the defect that matters most: the first version kept its own
 `EXPLANATION_TEMPLATES` dict in GDScript and its tests defaulted to the stale `0.55 → 1.00`
@@ -146,9 +153,17 @@ verb shown next to the selected verb; ambient marks are one uniform glyph on the
 utterance text in action cards; the `g2` plant board carries no portion ratio and none of
 `ripe`/`empty`/`depleted`/`regrowing`.
 
-**Verification:** `godot --headless --path terrarium -s scripts/explanation_card_tests.gd` →
-**374 checks, 0 failures**; the eleven Godot validators all `[ALL PASS]`; Python suite on the
-merged head **922 passed, 5 xfailed** (same as `main`).
+**Verification of this PR:** Python suite **922 passed, 5 xfailed** (same as `main`); the ten
+remaining Godot validators all `[ALL PASS]`. `verify_events.py` reports 6 events, 6 unique ids,
+all `source_refs` resolve, captions parameter-clean. The card's own suite (374 checks) moved with
+the prototype.
+
+**Packaging is not solved here.** The prototype resolves
+`res://../artifacts/living-lab-20261102/explanation_events.json`, which is acceptable for
+development tests and not something an exported game can rely on. A runtime needs a packaging
+step that ships the single `keys` registry with the build and resolves it inside the exported
+resource tree. There must never be a second copy of claim text in GDScript; the registry stays
+authoritative.
 
 **Visual review, twice.** The first pass happened while the vision channel was down: the boards
 were reviewed through the concept document and the headless tests only, and the PR body recorded
@@ -195,9 +210,12 @@ and one line reference (`persistence.py:186` → `182`) was slightly off.
   since been rebuilt as `garden/clean-20261103` (PR #40) so a plant card can cite a garden that
   is on `main`.
 
-## Decisions (answered 2026-11-03)
+## Recommendations (provisionally chosen 2026-11-03, awaiting this PR's review)
 
-All four questions are settled, each as recommended, and recorded in the L0 doc §11:
+The four questions were put to Anna in conversation and she chose the option recommended in
+each case. Those choices are recorded in the L0 doc §11 as the **intended scope** for L1a and
+L1b — not as approved decisions, because this PR has not been reviewed as a concrete proposal
+yet, and no implementation should treat them as settled:
 
 1. **Verbosity:** occasional dismissible marks — one uniform glyph on the creature on notable
    ticks, the card only on request.

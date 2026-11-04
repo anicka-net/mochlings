@@ -603,14 +603,30 @@ open and text equal to `explanation_events.json`; payload/CPU numbers recorded; 
 
 `docs/GEMINI-LIVING-LAB-BRIEF-20261102.md` is the contract: Gemini owns concepts, layout,
 typography, motion and the three modes' visual language; the data contract above is fixed
-and Gemini may not invent fields, derive state, or write claim text. Deliverables are concept
-boards plus a Godot layout prototype driven by `fixtures.json`, with boring and negative
-states shown explicitly.
+and Gemini may not invent fields, derive state, or write claim text.
 
-## 11. Decisions (answered 2026-11-03)
+**What this PR carries, and what it does not.** This PR carries the concept document and the
+six boards (`terrarium/art/guides/living-lab/*.png`) as source material, because they are
+design evidence for the contract: each board renders one real recorded event, and the
+numbers on them are the fixture values. It does **not** carry a runtime implementation. The
+~1,500-line Godot card that was developed here is a prototype, not an integrated feature; it
+now lives on `visual/living-lab-card-prototype` with its own PR, so a design-and-fixtures PR
+is not also a large presentation implementation.
 
-The four open questions are settled. Each answer is the option this document recommended;
-they are recorded here as the binding scope for L1a and L1b.
+The packaging question the prototype exposes is a real one and is not solved here: the
+prototype reads `res://../artifacts/living-lab-20261102/explanation_events.json`, which is
+fine for development tests and unsafe to assume for an exported game. A runtime needs a
+packaging step that ships the `keys` registry (one authoritative copy) with the build and
+resolves it inside the exported resource tree; no second copy of claim text may be embedded
+in GDScript.
+
+## 11. Recommendations (provisionally chosen 2026-11-03, awaiting PR review)
+
+These four were the open questions. In conversation on 2026-11-03 Anna chose the option this
+document recommended in each case; those choices are recorded below as the **intended scope**
+for L1a and L1b. They are *not* approved decisions until this design PR is reviewed: nothing
+here has been reviewed as a concrete proposal yet, and no implementation should treat them as
+settled. Wording is deliberately "recommended" rather than "decided".
 
 1. **Default verbosity — occasional dismissible marks.** A single uniform glyph appears on the
    creature on notable ticks; the full card only on explicit request. The glyph stays uniform
@@ -628,7 +644,8 @@ they are recorded here as the binding scope for L1a and L1b.
    on `origin/main`, PR #40), so the plant card in L1b can cite a garden summary that is
    actually on `main` once that PR is merged.
 
-L1a therefore ships without plant cards, and picks up the plant card only after PR #40 merges.
+If these recommendations are accepted, L1a ships without plant cards and picks up the plant
+card only after PR #40 merges.
 
 ## 12. Explicitly out of scope
 
