@@ -607,16 +607,28 @@ and Gemini may not invent fields, derive state, or write claim text. Deliverable
 boards plus a Godot layout prototype driven by `fixtures.json`, with boring and negative
 states shown explicitly.
 
-## 11. Decisions for Anna
+## 11. Decisions (answered 2026-11-03)
 
-1. **Default verbosity:** occasional dismissible marks (suggested) vs all explanations opt-in.
-2. **World truth for players:** may a non-research player inspect `is_edible`/nutrition by
-   explicit request ("inspect" mode), or only the creature's perceptible view? Suggested:
-   explicit request only, clearly labelled, never in blind study mode.
-3. **History browsing:** pinned event only (L1a, suggested) vs a bounded receipt ring in L1b
-   (8 receipts +11 % frame, 16 +21 %, with the ring storing only additive fields).
-4. **Garden:** resume the paused branch (needs push + review) before L1b's plant card, or ship
-   L1a without plant cards?
+The four open questions are settled. Each answer is the option this document recommended;
+they are recorded here as the binding scope for L1a and L1b.
+
+1. **Default verbosity — occasional dismissible marks.** A single uniform glyph appears on the
+   creature on notable ticks; the full card only on explicit request. The glyph stays uniform
+   across every event kind, so the ambient layer carries "something was recorded here" and
+   nothing about the world.
+2. **World truth — perceptible view only.** A non-research play card shows what the creature
+   could see. `is_edible` and nutrition stay in the research/lab mode; the play surface never
+   renders an answer key. This is stricter than "explicit request, clearly labelled" and
+   removes the incentive to optimise against labels instead of perception.
+3. **History browsing — one pinned event per actor in L1a.** The receipt ring stays deferred to
+   L1b; its ageing and volatility questions (a receipt that cites a volatile source is not
+   stable) are unsolved, and the pinned event is ~700–900 B per actor.
+4. **Garden — rebuilt as a reviewable PR before L1b's plant card.** The original branch had
+   drifted 114 commits from `#20`; it now exists as `garden/clean-20261103` (six garden commits
+   on `origin/main`, PR #40), so the plant card in L1b can cite a garden summary that is
+   actually on `main` once that PR is merged.
+
+L1a therefore ships without plant cards, and picks up the plant card only after PR #40 merges.
 
 ## 12. Explicitly out of scope
 
