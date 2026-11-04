@@ -191,16 +191,21 @@ and one line reference (`persistence.py:186` → `182`) was slightly off.
 - No change to `mvp-0.11`, care-profile constants, garden defaults or rewards.
 - No L2 (timeline/biography), L3 (`Why?` replay), L4 (experiments), L5 (social), L6 (steering).
 - No LLM anywhere in the caption path.
-- The paused garden branch (`garden/persistent-plants-20261031`, head recorded in the L0 doc §0)
-  is untouched; this branch is based on `main`, so the two are independent.
+- The garden branch (`garden/persistent-plants-20261031`) is untouched by this branch; it has
+  since been rebuilt as `garden/clean-20261103` (PR #40) so a plant card can cite a garden that
+  is on `main`.
 
-## Review questions for Anna
+## Decisions (answered 2026-11-03)
 
-1. Default verbosity: occasional dismissible marks (suggested) vs all explanations opt-in?
-2. May a non-research player inspect world-truth edibility/nutrition by explicit request, or only
-   the creature's perceptible view?
-3. History: pinned event only in L1a (suggested), with the receipt ring deferred to L1b?
-4. Garden: resume the paused branch before L1b's plant card, or ship L1a without plant cards?
+All four questions are settled, each as recommended, and recorded in the L0 doc §11:
+
+1. **Verbosity:** occasional dismissible marks — one uniform glyph on the creature on notable
+   ticks, the card only on request.
+2. **World truth:** perceptible view only. `is_edible` and nutrition stay in the research/lab
+   mode; the play surface never renders an answer key.
+3. **History:** one pinned event per actor in L1a; the receipt ring stays deferred to L1b.
+4. **Garden:** rebuilt as PR #40 first; L1a ships without plant cards and gains them after
+   #40 merges.
 
 ## Reproduce
 
