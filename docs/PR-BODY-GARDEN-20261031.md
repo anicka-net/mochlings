@@ -44,6 +44,52 @@ present before and after an outcome.
   binding study needs (same appearance, different history).
 * Hand-feeding a plant harvests one portion instead of deleting the plant.
 
+## Review round: three defects found and fixed
+
+**1. `enable_garden` was not idempotent.** The docstring claimed it was, but a second call removed
+only the two ordinary berries and left the first garden's plants in `habitat.entities`;
+`GardenState.add_plant` then rejected their ids, so repeating activation raised. The semantics are
+now explicit and tested: the same configuration returns the existing state untouched (plants keep
+identity, fruit and running timers); a different configuration removes the previous garden and
+everything in the world that pointed at it (caretaker hold/point, queued spawn, motor target,
+waypoints) and rebuilds fresh at capacity; a placement that would take an unrelated entity's id
+raises *before* any mutation, so a refused call leaves the world as it was.
+
+**2. The garden deleted the family's meals.** `prepare_founder_scenario` relocates `red_berry` and
+`red_berry_2` next to the founders (in the family demo, around (5.0, 12.2) and (7.0, 12.5)), but
+`enable_garden` planted at the static class table (20.0, 3.5) / (28.0, 3.5). Enabling the garden
+therefore deleted the nest-side food and put the bushes 15+ units away. Measured before the fix:
+**0 garden portions in 240 s and in 600 s**, for 1, 2 and 3 creatures, never closer than 6.2 units
+to a plant, while the legacy world at the same seed harvested 106 times. The docs already promised
+"the plant replaces the berry at its exact existing position"; the code only did that in a bare
+habitat. Fix: default placement adopts the replaced berries' current positions (ids unchanged);
+the static table is a fallback; explicit `positions` still overrides both. Nutrition, regrowth
+interval and physiology untouched.
+
+After the fix: two creatures reach the bushes within 0.4 s and take one portion each (garden intake
+0.01354/s); three creatures capture 0.02083/s, i.e. 91 % of the 0.02286/s ceiling; nobody camps
+(parked creatures also take exactly one portion per 240 s). One creature gains nothing and loses
+nothing — with a single founder the scenario never relocated the berries, so it keeps eating the
+nearby herb exactly as it does with the garden off.
+
+**3. The family budget was never analysed, only the single-body ratio.** New harness
+`artifacts/garden-20261031/harness/food_budget.py` separates supply ceilings computed from
+constants (two plants 0.02286/s, ordinary herb +0.035/s, legacy world 0.12/s) from observed intake
+measured by driving the real population runtime. A family's need at the measured per-body drain is
+0.01361/s × N: the garden alone covers one body, garden plus herb covers three at the ceiling. The
+legacy world is much richer (observed 0.17854/s) because every eaten item queues a respawn somewhere
+— food keeps arriving. The garden deliberately replaces that "food comes to you" chain for the two
+replaced sources with a fixed plant on a measured schedule, so a family eats less than before. That
+is the intended ecology change, visible in numbers rather than argued. Physiology, nutrition and
+regrowth constants were not adjusted to reach any viability target.
+
+### Reconfiguration semantics (documented in `docs/GARDEN-20261031.md`)
+
+Same configuration → no-op preserving state; different configuration → clean removal then a fresh
+deterministic garden (fruit and timers do not migrate across a species/mode/placement change);
+collision with an unrelated entity → raise before mutating; reset and save/load reproduce a
+reconfigured garden; the legacy world and the class-level placement tables are never mutated.
+
 ## Regrowth timings: measured, and two proposals rejected
 
 `artifacts/garden-20261031/calibration.json`:
@@ -98,15 +144,15 @@ carry neither key and remain byte-identical (4091 bytes, verified).
 
 ## Tests
 
-`tests/terrarium/test_garden.py`: **27 tests**, all passing, no mocks — harvest, nutrition,
+`tests/terrarium/test_garden.py`: **38 tests**, all passing, no mocks — harvest, nutrition,
 identity preservation, capacity, depletion rejection, regrowth timing, pause, save/load,
 legacy save, shared ecology (1 vs 2 vs 3 actors), contested resource, no double harvest,
 determinism, legacy world unchanged, entity count, reset, caregiver hand-feed (ripe and
 depleted), `g2` appearance identity, observation-mode reporting, regrowth interval carried in
 the entity view, encoder boundary, and a two-creature population save/load round trip.
 
-Full local suite on this branch: **949 passed, 5 xfailed** (289.16 s). That is `main`'s 922
-plus the 27 garden tests; none of the xfails is a garden test.
+Full local suite on this branch: **960 passed, 5 xfailed** (308.90 s). That is `main`'s 922
+plus the 38 garden tests; none of the xfails is a garden test.
 
 Godot presentation: `garden_presentation_tests.gd` **53 passed, 0 failed**, and all twelve
 headless validators `[ALL PASS]` (the eleven existing ones plus the garden one).
