@@ -154,8 +154,9 @@ the entity view, encoder boundary, and a two-creature population save/load round
 Full local suite on this branch: **960 passed, 5 xfailed** (308.90 s). That is `main`'s 922
 plus the 38 garden tests; none of the xfails is a garden test.
 
-Godot presentation: `garden_presentation_tests.gd` **53 passed, 0 failed**, and all twelve
-headless validators `[ALL PASS]` (the eleven existing ones plus the garden one).
+Godot presentation: `garden_presentation_tests.gd` **55 passed, 0 failed** (grew from 53 with the
+panel non-intersection and bush scale-stability checks), and all eleven other headless validators
+`[ALL PASS]`.
 
 ## Docs
 
@@ -165,17 +166,35 @@ headless validators `[ALL PASS]` (the eleven existing ones plus the garden one).
 `docs/HANDOFF-GARDEN-20261031.md`, `docs/PLAYTEST-GARDEN-20261031.md`,
 `docs/PLAYTEST-COZY-V3-20261031.md`.
 
-The amendment E1 that corrects the environment proposal's 4.0-unit regrowth window is **not**
-in this PR: that proposal is itself unmerged (PR #38), so its amendment travels with it.
+`docs/PLAY-HANDOFF-20261104.md` (verified play handoff for a human playtest) and the visual
+verification record in `docs/GARDEN-20261031.md` §9a.
+
+**Relationship to PR #38.** `docs/ENVIRONMENT-DESIGN-20261031.md` (PR #38) is the proposal this
+feature grew out of and stays as research history; #38 is now **closed as superseded, not merged**,
+because two of its concrete rules were measured to be wrong for this world: its 4.0-unit regrowth
+window is 2.42 units of travel against a 27.29 s round trip (so the garden would never deplete), and
+its static placement would have deleted the family's nest-side meals. `docs/GARDEN-20261031.md` §9
+records the comparison and links back.
 
 ## Presentation (delegated, then reviewed)
 
-Gemini delivered the plant art, the `garden_panel.gd` panel and the headless presentation
-tests; I reviewed the work and fixed three integration defects: the panel carried a hardcoded
+Gemini delivered the plant art, the `garden_panel.gd` panel, the headless presentation tests and
+the screenshot harness; I inspected the frames myself and fixed three integration defects: the panel carried a hardcoded
 `GARDEN_DEFAULT_REGROW_SECONDS` copy (the frame now carries the configured interval), the
 panel leaked `portions/capacity` in `g2_hidden` (a portion count *is* the hidden ripeness), and
 a diagnostic key named `kind` tripped the static guard against branching on simulator truth
-(renamed `render_path`). In `g2_hidden` the renderer is pixel-identical across plant states.
+(renamed `render_path`).
+
+The verification is in `docs/GARDEN-20261031.md` §9a. Eight deterministic frames per mode were
+captured against a real backend with **per-frame backend truth** recorded; in `g2` the recorded
+sequence is portions 1 → 0 (35.0 s regrow) → 0 (19.0 s left) → 1 while the plant renders
+identically, so the pixel-identity claim is not vacuous. I re-measured it independently on the
+committed PNGs: primary bush 0 differing pixels in every state pair, second bush 0, the region
+between them 0, against 4,885 / 5,283 pixels in `g1`. The whole-frame differences that remain in
+`g2` are the left HUD panel (body-state percentages) and the moving creatures, outside the plant
+region. Inspected by eye: bushes read as green mounds with red berries, depletion leaves the mound
+standing, regrowth shows sprouts and the panel's remaining seconds, `g1` shows `1/1 ripe` /
+`0/1 depleted`, `g2` shows `state unknown to the creature` with **no portion count**.
 
 ## Invariants
 
@@ -185,9 +204,19 @@ dialogue or fabricated memories; no paid compute, no checkpoint uploads; PR #34 
 
 ## Not in this PR
 
-Experiments (H0–H6 are preregistered, not run; **H2 memory ablation runs first** because it
-can kill the design cheapest), educational UI, multi-species gardens, and any L1b explanation
-receipt ring (L0 is a separate design PR). Nothing here claims learning or improved viability.
+Experiments (H0–H6 are preregistered; H2 was run separately and is PR #42, research-only and
+unmerged), educational UI, multi-species gardens, and any L1b explanation receipt ring (L0 is a
+separate design PR). Nothing here claims learning or improved viability.
+
+**H2, briefly, because it bears on what this PR is worth:** at frozen `mvp-0.11`, retrieved memory
+moves the proposed verb to EAT (TV 0.93 in `g1`, 0.89 in `g2`) but never changes the selected
+target, which stays the nest; the genuine harvest engram is evicted at 24.0 s (`g1`) / 34.4 s
+(`g2`), before the 35.0 s regrowth; later, `g1` holds no plant memory at all while `g2` holds 50
+identical rejection memories that drive EAT at an empty plant. The garden's premise — a remembered
+object gives a reason to act differently — is therefore **not supported in the form it was
+stated**; what supplies the reason is accumulated failure. The world itself is unchanged by that
+finding: it is the same persistent plant with the same measured timings, and the H2 result is what
+tells us what the creature does with it.
 
 ## Review focus
 
