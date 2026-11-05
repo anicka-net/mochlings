@@ -38,10 +38,10 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONPATH=. \
 The banner prints which epistemic situation is active, e.g.
 `[*] Garden : g1_visible (depleted bushes look different; the creature can perceive ripeness)`.
 
-The Godot client connects to `127.0.0.1:8765` as usual. If the visuals are not yet updated
-for plants (visual work is delegated to Gemini), the client draws the plants with the
-ordinary shape/colour path — the playtest can still be run, and that is worth noting on the
-sheet.
+The Godot client connects to `127.0.0.1:8765` as usual. The plants now have their own drawn
+art (mound, berries, sprouts) and the garden panel reads the live frame; see
+`docs/PLAY-HANDOFF-20261104.md` for the current verified commands, the panel behaviour, and the
+save/load/reset/reconnect checks.
 
 Verified at the time of writing: the CLI starts, loads `mvp-0.11` in ~0.3 s on CPU, prints
 the garden line, and listens on the chosen port.
@@ -49,7 +49,9 @@ the garden line, and listens on the chosen port.
 ## 2. What you are looking at
 
 * Two rooted bushes replace the ordinary standing berries. In `g1` a bush with fruit is a
-  **green circle**; an empty one is a **green square**.
+  **green mound carrying red berries**; an empty one is the **same mound with no berries**;
+  a regrowing one shows pale sprouts. The older shape/colour description (green circle vs green
+  square) predates the delegated visual pass and is no longer what you will see.
 * Eating a ripe bush takes its fruit and **leaves the bush standing**. The bush refills after
   **35 simulated seconds** (≈ 35 s at normal speed, ≈ 87 decisions). Measured: the body burns
   ≈ 0.0136 energy per simulated second, and one fruit is ≈ 29.4 s of body time, so two bushes
