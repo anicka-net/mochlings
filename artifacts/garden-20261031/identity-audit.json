@@ -1,0 +1,102 @@
+{
+  "generated_by": "artifacts/garden-20261031/harness/identity_audit.py",
+  "observation_mode": "g2_hidden",
+  "same_offset": [
+    -1.2,
+    0.4
+  ],
+  "other_offset": [
+    0.55,
+    0.75
+  ],
+  "target_id_in_vector": {
+    "vectors_bit_identical": true,
+    "max_abs_difference": 0.0,
+    "vector_dim": 24,
+    "target_id_is_a_field_of_content": true,
+    "target_id_is_in_the_vector": false,
+    "conclusion": "The engram remembers which entity it involved as bookkeeping only: the 24-d neural projection is identical for two different plants."
+  },
+  "retrieval_key": {
+    "plant_ids": [
+      "bush_terrace",
+      "bush_terrace_2"
+    ],
+    "plant_separation_units": 8.0,
+    "cosine_matrix": {
+      "first_same_offset|second_same_offset": 0.999999940395,
+      "first_same_offset|first_other_view": 0.997751891613,
+      "first_same_offset|second_other_view": 0.997751891613,
+      "second_same_offset|first_other_view": 0.997751891613,
+      "second_same_offset|second_other_view": 0.997751891613,
+      "first_other_view|second_other_view": 1.000000119209
+    },
+    "cross_instance_same_geometry_cosine": 0.999999940395,
+    "same_instance_different_view_cosine": 0.997751891613,
+    "cross_instance_different_view_cosine": 1.000000119209,
+    "instance_channel_exists": false,
+    "viewpoint_sensitivity": 0.002248,
+    "conclusion": "Two distinct plants observed from the same relative offset produce the same retrieval key; the same plant observed from a different offset does not. The memory system's notion of 'which thing' is therefore geometric, not object-bound."
+  },
+  "retrieval_behaviour": {
+    "engrams_written": {
+      "engram_at_first": {
+        "target_id": "bush_terrace",
+        "timestamp": 0,
+        "salience": 0.3,
+        "reasons": [
+          "outcome(status=success, reward=1.80, displacement=0.00)"
+        ]
+      },
+      "engram_at_second": {
+        "target_id": "bush_terrace_2",
+        "timestamp": 0,
+        "salience": 0.3,
+        "reasons": [
+          "outcome(status=success, reward=1.80, displacement=0.00)"
+        ]
+      }
+    },
+    "query_from_first_same_offset": [
+      [
+        "bush_terrace",
+        1.0
+      ],
+      [
+        "bush_terrace_2",
+        0.9978
+      ]
+    ],
+    "query_from_second_same_offset": [
+      [
+        "bush_terrace",
+        1.0
+      ],
+      [
+        "bush_terrace_2",
+        0.9978
+      ]
+    ],
+    "query_from_first_other_view": [
+      [
+        "bush_terrace_2",
+        1.0
+      ],
+      [
+        "bush_terrace",
+        0.9978
+      ]
+    ],
+    "query_from_second_other_view": [
+      [
+        "bush_terrace_2",
+        1.0
+      ],
+      [
+        "bush_terrace",
+        0.9978
+      ]
+    ],
+    "note": "Rank 1 at a plant is whichever engram best matches the current geometry, not whichever engram was written at that plant."
+  }
+}

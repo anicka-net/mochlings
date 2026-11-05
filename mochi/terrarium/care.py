@@ -125,9 +125,22 @@ def hand_feed(habitat, creature, mochling_id, entity_id, player_seq, *, regrow_a
     nutrition = target.affordances.nutrition
     after = BodyState(energy=before.energy + nutrition, hunger=before.hunger - nutrition * 1.5,
                       fatigue=before.fatigue, curiosity=before.curiosity)
-    habitat.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
-                                at_origin=regrow_at_origin)
-    del habitat.entities[entity_id]
+    garden = getattr(habitat, 'garden', None)
+    if garden is not None and entity_id in garden.plants:
+        # A persistent plant keeps its entity, position and identity; hand-feeding takes
+        # one portion and lets the garden own regrowth (no delete, no replenishment
+        # queue). The nutrition is the portion actually harvested.
+        harvested = garden.harvest(habitat, entity_id)
+        if harvested is None:
+            return {'status': 'error', 'message': 'That plant has no ripe fruit'}
+        nutrition = harvested
+        after = BodyState(energy=before.energy + nutrition,
+                          hunger=before.hunger - nutrition * 1.5,
+                          fatigue=before.fatigue, curiosity=before.curiosity)
+    else:
+        habitat.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
+                                    at_origin=regrow_at_origin)
+        del habitat.entities[entity_id]
     if habitat.held_entity_id == entity_id:
         habitat.held_entity_id = None
     if habitat.pointed_entity_id == entity_id:

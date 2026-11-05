@@ -63,9 +63,18 @@ class EntityView:
     is_movable: bool = True
     is_held: bool = False
     distance_to_creature: float = 0.0
+    # Persistent-garden presentation, absent for ordinary entities. This is the
+    # renderer's view of the world's own state -- it is NOT a neural input. The
+    # `world_state.garden.observation_mode` block says whether the *organism* can
+    # perceive ripeness, so the interface can state the epistemic difference instead
+    # of silently showing the player more than the creature knows.
+    plant: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        if self.plant is None:
+            d.pop("plant", None)
+        return d
 
 
 @dataclass
@@ -251,10 +260,18 @@ class WorldState:
     ecology: Optional[Dict[str, Any]] = None
     family: Optional[Dict[str, Any]] = None
     care: Optional[Dict[str, Any]] = None
+    # Persistent-garden summary: observation mode, whether the organism can perceive
+    # ripeness, and per-plant portions. Absent in the legacy world.
+    garden: Optional[Dict[str, Any]] = None
     inspected_actor: Optional[Dict[str, str]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
+        # `dataclasses.asdict` recurses into nested dataclasses, so per-view omissions
+        # (e.g. EntityView.plant) must be applied explicitly to keep legacy frames
+        # byte-identical and the wire format honest.
+        if d.get("entities"):
+            d["entities"] = [entity.to_dict() for entity in self.entities]
         if self.inspected_actor is None:
             d.pop("inspected_actor", None)
         # Legacy 1.4 single-creature frames must not carry a `mochlings` key:
@@ -268,6 +285,8 @@ class WorldState:
             d.pop("family", None)
         if self.care is None:
             d.pop("care", None)
+        if self.garden is None:
+            d.pop("garden", None)
         return d
 
     def to_json(self) -> str:

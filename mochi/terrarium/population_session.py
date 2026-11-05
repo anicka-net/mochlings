@@ -45,6 +45,7 @@ import torch
 from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
 from mochi.core.geometry import Vec2D
 from mochi.perception.working_state import WorkingInteractionState
+from mochi.terrarium.garden import GARDEN_MODE_TO_OBSERVATION
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
@@ -121,6 +122,7 @@ class PopulationSession:
         log_dir: str | Path = "logs/sessions",
         record_history: bool = False,
         history_max_events: int = 4096,
+        garden_mode: str = "off",
     ) -> None:
         if runtime is None:
             resolved = (
@@ -139,6 +141,8 @@ class PopulationSession:
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
+        if garden_mode != "off" and getattr(self.habitat, "garden", None) is None:
+            self.habitat.enable_garden(observation_mode=GARDEN_MODE_TO_OBSERVATION[garden_mode])
         # Optional passive spatial history (off unless asked for). It reads the
         # audits the runtime already produced and records physical events; it holds
         # no RNG, touches no world/actor state, and cannot change a decision.
@@ -463,6 +467,8 @@ class PopulationSession:
                 "seconds_remaining": round(max(0.0, item["time_left"]), 2),
                 "position": copy.deepcopy(item.get("position")),
             } for item in habitat.replenishment_queue]},
+            garden=(habitat.garden.summary()
+                    if getattr(habitat, "garden", None) is not None else None),
         )
 
     # --- Actor-targeted dialogue -------------------------------------------
