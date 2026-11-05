@@ -170,6 +170,10 @@ class TerrariumSaveManager:
             },
             "replenishment_queue": copy.deepcopy(getattr(habitat, "replenishment_queue", [])),
             "replenishment_counter": getattr(habitat, "replenishment_counter", 0),
+            # Persistent garden (opt-in). `None` in the legacy world, so old-format
+            # bundles and legacy saves stay byte-identical in structure.
+            "garden": (habitat.garden.to_dict()
+                       if getattr(habitat, "garden", None) is not None else None),
             "care_events": copy.deepcopy(habitat.care_events),
             "held_entity_id": getattr(habitat, "held_entity_id", None),
             "pointed_entity_id": getattr(habitat, "pointed_entity_id", None),
@@ -763,6 +767,28 @@ class TerrariumSaveManager:
                     authored=authored,
                 )
                 habitat.entities[str(eid)] = ent
+
+        # 2b. Restore the persistent garden, if this bundle had one. Entities were
+        # restored above with their saved shape/colour/affordances; re-applying the
+        # plant appearance makes the entity and the plant state agree even if a bundle
+        # was hand-edited, and reconstructs `garden_config` so a later reset rebuilds
+        # the same garden. Bundles without a garden key stay legacy.
+        garden_data = data.get("garden")
+        if habitat is not None and garden_data:
+            from mochi.terrarium.garden import GardenState
+            state = GardenState.from_dict(garden_data)
+            state.restore_appearance(habitat)
+            habitat.garden = state
+            habitat.garden_config = {
+                "species": state.species[sorted(state.species)[0]],
+                "observation_mode": state.observation_mode,
+                "positions": {entity_id: (habitat.entities[entity_id].position.x,
+                                          habitat.entities[entity_id].position.y)
+                              for entity_id in sorted(state.plants)},
+            }
+        elif habitat is not None:
+            habitat.garden = None
+            habitat.garden_config = None
 
         # 3. Restore RNG states (Python, NumPy/Random, Torch)
         rng_data = data.get("rng_state", {})
