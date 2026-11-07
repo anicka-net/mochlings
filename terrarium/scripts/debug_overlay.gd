@@ -175,8 +175,8 @@ func _draw() -> void:
 	])
 	draw_colored_polygon(sheen_pts, Color(1.0, 1.0, 1.0, 0.04))
 
-	# Phosphor power indicator dot (top-right)
-	var led_pos := Vector2(panel_size.x - 22, 22)
+	# Phosphor power indicator dot (top-left decorative bezel margin, clear of text and scrollbar)
+	var led_pos := Vector2(10, 9)
 	var pulse := sin(_anim_time * 3.5) * 0.2 + 0.8
 	draw_circle(led_pos, 4.0 * pulse, Color(0.16, 0.61, 0.56, 0.35))
 	draw_circle(led_pos, 2.2, Color("#2A9D8F"))
