@@ -60,7 +60,10 @@ passed. `mvp-0.11` loads in about a second on CPU; there is no network access an
   interval from the running world frame (`regrowth 35s`). In `g2` it shows
   `state unknown to the creature` for each bush and **no portion count** — deliberately.
 * **Science (F1)** and **Memories (F2)** open the existing inspection panels; they are the same
-  panels as before, not part of the garden, and the garden adds nothing to them.
+  panels as before, not part of the garden, and the garden adds nothing to them. The Science panel
+  scrolls inside its own frame: with language telemetry active its content is taller than the
+  panel, so the mouse wheel over the panel moves the telemetry (and does not move the world
+  camera), and a thin scrollbar appears on the panel's right edge.
 * There are **no explanation cards** in play. The Living Lab card implementation exists as a
   separate, unmerged prototype; assembling live events and emitting a pinned event per actor is
   L1a and has not been authorised. If you see a card in play, that is a defect worth reporting.

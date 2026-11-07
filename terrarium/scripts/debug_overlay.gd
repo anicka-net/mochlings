@@ -9,19 +9,56 @@ var is_visible_overlay: bool = false
 var _anim_time: float = 0.0
 var _last_state: Dictionary = {}
 
-@onready var lbl_model: Label = $VBox/ModelInfoLabel
-@onready var lbl_latency: Label = $VBox/LatencyLabel
-@onready var lbl_probs: RichTextLabel = $VBox/ActionProbsText
-@onready var lbl_working_state: Label = $VBox/WorkingStateLabel
-@onready var bar_energy: ProgressBar = $VBox/PhysioGrid/EnergyBar
-@onready var bar_hunger: ProgressBar = $VBox/PhysioGrid/HungerBar
-@onready var bar_fatigue: ProgressBar = $VBox/PhysioGrid/FatigueBar
-@onready var bar_curiosity: ProgressBar = $VBox/PhysioGrid/CuriosityBar
+@onready var lbl_model: Label = $Scroll/VBox/ModelInfoLabel
+@onready var lbl_latency: Label = $Scroll/VBox/LatencyLabel
+@onready var lbl_probs: RichTextLabel = $Scroll/VBox/ActionProbsText
+@onready var lbl_working_state: Label = $Scroll/VBox/WorkingStateLabel
+@onready var bar_energy: ProgressBar = $Scroll/VBox/PhysioGrid/EnergyBar
+@onready var bar_hunger: ProgressBar = $Scroll/VBox/PhysioGrid/HungerBar
+@onready var bar_fatigue: ProgressBar = $Scroll/VBox/PhysioGrid/FatigueBar
+@onready var bar_curiosity: ProgressBar = $Scroll/VBox/PhysioGrid/CuriosityBar
+@onready var scroll_box: ScrollContainer = $Scroll
+
+
+# The telemetry is longer than the panel whenever language telemetry is present, so the
+# content lives in a vertical ScrollContainer. The panel itself keeps its designed rect and is
+# clamped to the viewport, never widened by its content; the scrollbar appears when it overflows.
+const PANEL_MAX_WIDTH := 364.0   # offset_right (-16) - offset_left (-380) at the designed layout
+const PANEL_MAX_HEIGHT := 404.0  # offset_bottom (440) - offset_top (36)
+const VIEWPORT_MARGIN := 8.0
+const MIN_PANEL_HEIGHT := 80.0
 
 
 func _ready() -> void:
 	visible = is_visible_overlay
 	_setup_crt_frosted_styles()
+	if scroll_box:
+		# No horizontal scrolling: long lines wrap inside the panel instead of sliding sideways.
+		scroll_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_style_scrollbar()
+	_apply_viewport_layout()
+	# Keep the panel inside the window after a resize (smaller notebook screens included).
+	if not get_viewport().size_changed.is_connected(_apply_viewport_layout):
+		get_viewport().size_changed.connect(_apply_viewport_layout)
+
+
+# Clamp the panel's rect to the viewport. `viewport_size` may be passed explicitly so the
+# regression tests can exercise sizes a headless window cannot produce; the live path always
+# uses the real viewport rect, which is also what the stretch transform maps the window onto.
+func _apply_viewport_layout(viewport_size: Vector2 = Vector2.ZERO) -> void:
+	var vp: Vector2 = viewport_size if viewport_size != Vector2.ZERO else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+
+	var width: float = maxf(40.0, minf(PANEL_MAX_WIDTH, vp.x - 16.0 - VIEWPORT_MARGIN))
+	offset_left = -(width + 16.0)   # right-anchored: keep the 16 px right margin, shrink leftwards
+	offset_right = -16.0
+
+	var top: float = minf(36.0, maxf(VIEWPORT_MARGIN, vp.y - MIN_PANEL_HEIGHT - VIEWPORT_MARGIN))
+	var available: float = vp.y - top - VIEWPORT_MARGIN
+	var height: float = maxf(1.0, minf(PANEL_MAX_HEIGHT, available))
+	offset_top = top
+	offset_bottom = top + height
 
 
 func _setup_crt_frosted_styles() -> void:
@@ -82,6 +119,32 @@ func _style_liquid_meter(bar: ProgressBar, liquid_color: Color) -> void:
 	bar.add_theme_stylebox_override("fill", fill)
 
 
+func _style_scrollbar() -> void:
+	if not scroll_box:
+		return
+	var vbar := scroll_box.get_v_scroll_bar()
+	if not vbar:
+		return
+	vbar.custom_minimum_size.x = 6.0
+
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.03, 0.05, 0.06, 0.45)
+	track.set_corner_radius_all(3)
+	track.content_margin_left = 6
+	vbar.add_theme_stylebox_override("scroll", track)
+	vbar.add_theme_stylebox_override("scroll_focus", track)
+
+	for state_pair in [
+		["grabber", Color(0.165, 0.616, 0.561, 0.78)],
+		["grabber_highlight", Color("#2A9D8F")],
+		["grabber_pressed", Color(0.22, 0.72, 0.66, 1.0)],
+	]:
+		var g := StyleBoxFlat.new()
+		g.bg_color = state_pair[1]
+		g.set_corner_radius_all(3)
+		vbar.add_theme_stylebox_override(state_pair[0], g)
+
+
 func _process(delta: float) -> void:
 	if visible:
 		_anim_time += delta
@@ -112,8 +175,8 @@ func _draw() -> void:
 	])
 	draw_colored_polygon(sheen_pts, Color(1.0, 1.0, 1.0, 0.04))
 
-	# Phosphor power indicator dot (top-right)
-	var led_pos := Vector2(panel_size.x - 22, 22)
+	# Phosphor power indicator dot (top-left decorative bezel margin, clear of text and scrollbar)
+	var led_pos := Vector2(10, 9)
 	var pulse := sin(_anim_time * 3.5) * 0.2 + 0.8
 	draw_circle(led_pos, 4.0 * pulse, Color(0.16, 0.61, 0.56, 0.35))
 	draw_circle(led_pos, 2.2, Color("#2A9D8F"))
@@ -142,7 +205,7 @@ func update_telemetry(state: Dictionary) -> void:
 	var dbg = state.get("debug_telemetry")
 	var actor: Dictionary = state.get("inspected_actor", {})
 	var subject := "%s [%s]\n" % [actor.get("name", ""), actor.get("id", "")] if not actor.is_empty() else ""
-	$VBox/HeaderLabel.text = subject + ("Science scanner" if not state.has("inspected_actor") or not actor.is_empty() else "No creature selected")
+	$Scroll/VBox/HeaderLabel.text = subject + ("Science scanner" if not state.has("inspected_actor") or not actor.is_empty() else "No creature selected")
 	# A new actor may not have made its first decision. Clear the previous
 	# actor's readings before filling any fields present in this snapshot.
 	for meter in [bar_energy, bar_hunger, bar_fatigue, bar_curiosity]:
