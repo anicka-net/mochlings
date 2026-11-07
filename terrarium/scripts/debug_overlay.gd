@@ -9,19 +9,55 @@ var is_visible_overlay: bool = false
 var _anim_time: float = 0.0
 var _last_state: Dictionary = {}
 
-@onready var lbl_model: Label = $VBox/ModelInfoLabel
-@onready var lbl_latency: Label = $VBox/LatencyLabel
-@onready var lbl_probs: RichTextLabel = $VBox/ActionProbsText
-@onready var lbl_working_state: Label = $VBox/WorkingStateLabel
-@onready var bar_energy: ProgressBar = $VBox/PhysioGrid/EnergyBar
-@onready var bar_hunger: ProgressBar = $VBox/PhysioGrid/HungerBar
-@onready var bar_fatigue: ProgressBar = $VBox/PhysioGrid/FatigueBar
-@onready var bar_curiosity: ProgressBar = $VBox/PhysioGrid/CuriosityBar
+@onready var lbl_model: Label = $Scroll/VBox/ModelInfoLabel
+@onready var lbl_latency: Label = $Scroll/VBox/LatencyLabel
+@onready var lbl_probs: RichTextLabel = $Scroll/VBox/ActionProbsText
+@onready var lbl_working_state: Label = $Scroll/VBox/WorkingStateLabel
+@onready var bar_energy: ProgressBar = $Scroll/VBox/PhysioGrid/EnergyBar
+@onready var bar_hunger: ProgressBar = $Scroll/VBox/PhysioGrid/HungerBar
+@onready var bar_fatigue: ProgressBar = $Scroll/VBox/PhysioGrid/FatigueBar
+@onready var bar_curiosity: ProgressBar = $Scroll/VBox/PhysioGrid/CuriosityBar
+@onready var scroll_box: ScrollContainer = $Scroll
+
+
+# The telemetry is longer than the panel whenever language telemetry is present, so the
+# content lives in a vertical ScrollContainer. The panel itself keeps its designed rect and is
+# clamped to the viewport, never widened by its content; the scrollbar appears when it overflows.
+const PANEL_MAX_WIDTH := 364.0   # offset_right (-16) - offset_left (-380) at the designed layout
+const PANEL_MAX_HEIGHT := 404.0  # offset_bottom (440) - offset_top (36)
+const VIEWPORT_MARGIN := 8.0
+const MIN_PANEL_HEIGHT := 80.0
 
 
 func _ready() -> void:
 	visible = is_visible_overlay
 	_setup_crt_frosted_styles()
+	if scroll_box:
+		# No horizontal scrolling: long lines wrap inside the panel instead of sliding sideways.
+		scroll_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_apply_viewport_layout()
+	# Keep the panel inside the window after a resize (smaller notebook screens included).
+	if not get_viewport().size_changed.is_connected(_apply_viewport_layout):
+		get_viewport().size_changed.connect(_apply_viewport_layout)
+
+
+# Clamp the panel's rect to the viewport. `viewport_size` may be passed explicitly so the
+# regression tests can exercise sizes a headless window cannot produce; the live path always
+# uses the real viewport rect, which is also what the stretch transform maps the window onto.
+func _apply_viewport_layout(viewport_size: Vector2 = Vector2.ZERO) -> void:
+	var vp: Vector2 = viewport_size if viewport_size != Vector2.ZERO else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+
+	var width: float = maxf(40.0, minf(PANEL_MAX_WIDTH, vp.x - 16.0 - VIEWPORT_MARGIN))
+	offset_left = -(width + 16.0)   # right-anchored: keep the 16 px right margin, shrink leftwards
+	offset_right = -16.0
+
+	var top: float = minf(36.0, maxf(VIEWPORT_MARGIN, vp.y - MIN_PANEL_HEIGHT - VIEWPORT_MARGIN))
+	var available: float = vp.y - top - VIEWPORT_MARGIN
+	var height: float = maxf(1.0, minf(PANEL_MAX_HEIGHT, available))
+	offset_top = top
+	offset_bottom = top + height
 
 
 func _setup_crt_frosted_styles() -> void:
@@ -142,7 +178,7 @@ func update_telemetry(state: Dictionary) -> void:
 	var dbg = state.get("debug_telemetry")
 	var actor: Dictionary = state.get("inspected_actor", {})
 	var subject := "%s [%s]\n" % [actor.get("name", ""), actor.get("id", "")] if not actor.is_empty() else ""
-	$VBox/HeaderLabel.text = subject + ("Science scanner" if not state.has("inspected_actor") or not actor.is_empty() else "No creature selected")
+	$Scroll/VBox/HeaderLabel.text = subject + ("Science scanner" if not state.has("inspected_actor") or not actor.is_empty() else "No creature selected")
 	# A new actor may not have made its first decision. Clear the previous
 	# actor's readings before filling any fields present in this snapshot.
 	for meter in [bar_energy, bar_hunger, bar_fatigue, bar_curiosity]:

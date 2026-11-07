@@ -101,15 +101,15 @@ func _run_all_tests() -> void:
 	_assert(terr.get_selected_mochling_id() == "mochi-1", "TerrariumView selected ID is mochi-1")
 
 	# Camera follows selected rig
-	_assert(dbg.get_node("VBox/HeaderLabel").text.contains("Mochling 1 [mochi-1]"), "Debug telemetry projected Mochling 1 identity")
+	_assert(dbg.get_node("Scroll/VBox/HeaderLabel").text.contains("Mochling 1 [mochi-1]"), "Debug telemetry projected Mochling 1 identity")
 
 	# Test 2: Select second actor mochi-2
 	print("[RUN] (2) Select second actor mochi-2 & verify isolation + immediate refresh...")
 	selector.select_creature("mochi-2")
 	_assert(selector.get_selected_id() == "mochi-2", "Selection updated to mochi-2")
 	_assert(terr.get_selected_mochling_id() == "mochi-2", "TerrariumView updated selected ID to mochi-2")
-	_assert(dbg.get_node("VBox/HeaderLabel").text.contains("Mochling 2 [mochi-2]"), "Debug telemetry immediately refreshed with Mochling 2 identity")
-	_assert(not dbg.get_node("VBox/HeaderLabel").text.contains("Mochling 1 [mochi-1]"), "Debug telemetry has no Mochling 1 data leak")
+	_assert(dbg.get_node("Scroll/VBox/HeaderLabel").text.contains("Mochling 2 [mochi-2]"), "Debug telemetry immediately refreshed with Mochling 2 identity")
+	_assert(not dbg.get_node("Scroll/VBox/HeaderLabel").text.contains("Mochling 1 [mochi-1]"), "Debug telemetry has no Mochling 1 data leak")
 
 	_assert(mem.lbl_header.text.contains("Mochling 2 [mochi-2]"), "Memory header identifies selected actor")
 	_assert(lp._lbl_header.text.contains("Mochling 2 [mochi-2]"), "Learning header identifies selected actor")

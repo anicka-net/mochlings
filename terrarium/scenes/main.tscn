@@ -271,86 +271,99 @@ offset_bottom = 440.0
 grow_horizontal = 0
 script = ExtResource("6_dbg")
 
-[node name="VBox" type="VBoxContainer" parent="DebugOverlay"]
+[node name="Scroll" type="ScrollContainer" parent="DebugOverlay"]
 layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="HeaderLabel" type="Label" parent="DebugOverlay/VBox"]
+[node name="VBox" type="VBoxContainer" parent="DebugOverlay/Scroll"]
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HeaderLabel" type="Label" parent="DebugOverlay/Scroll/VBox"]
+layout_mode = 2
+autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 text = "Neural Science Telemetry"
 
-[node name="ModelInfoLabel" type="Label" parent="DebugOverlay/VBox"]
+[node name="ModelInfoLabel" type="Label" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
+autowrap_mode = 3
 text = "Model: MochiCausalBrain (Frozen Ancestor: 27M)"
 
-[node name="LatencyLabel" type="Label" parent="DebugOverlay/VBox"]
+[node name="LatencyLabel" type="Label" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
+autowrap_mode = 3
 text = "CPU Latency: -- ms"
 
-[node name="WorkingStateLabel" type="Label" parent="DebugOverlay/VBox"]
+[node name="WorkingStateLabel" type="Label" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
+autowrap_mode = 3
 text = "Target: none | Contact: 0"
 
-[node name="HSep1" type="HSeparator" parent="DebugOverlay/VBox"]
+[node name="HSep1" type="HSeparator" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
 
-[node name="ActionProbsText" type="RichTextLabel" parent="DebugOverlay/VBox"]
+[node name="ActionProbsText" type="RichTextLabel" parent="DebugOverlay/Scroll/VBox"]
 custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
 fit_content = true
+autowrap_mode = 3
+scroll_active = false
 text = "Verb Probabilities:"
 
-[node name="HSep2" type="HSeparator" parent="DebugOverlay/VBox"]
+[node name="HSep2" type="HSeparator" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
 
-[node name="PhysioTitle" type="Label" parent="DebugOverlay/VBox"]
+[node name="PhysioTitle" type="Label" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
 text = "Internal Drives:"
 
-[node name="PhysioGrid" type="GridContainer" parent="DebugOverlay/VBox"]
+[node name="PhysioGrid" type="GridContainer" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
 columns = 2
 
-[node name="EnergyLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="EnergyLbl" type="Label" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 text = "Energy:"
 
-[node name="EnergyBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="EnergyBar" type="ProgressBar" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 value = 50.0
 
-[node name="HungerLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="HungerLbl" type="Label" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 text = "Hunger:"
 
-[node name="HungerBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="HungerBar" type="ProgressBar" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 value = 50.0
 
-[node name="FatigueLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="FatigueLbl" type="Label" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 text = "Fatigue:"
 
-[node name="FatigueBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="FatigueBar" type="ProgressBar" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 value = 20.0
 
-[node name="CuriosityLbl" type="Label" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="CuriosityLbl" type="Label" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 text = "Curiosity:"
 
-[node name="CuriosityBar" type="ProgressBar" parent="DebugOverlay/VBox/PhysioGrid"]
+[node name="CuriosityBar" type="ProgressBar" parent="DebugOverlay/Scroll/VBox/PhysioGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 value = 60.0
 
-[node name="EpistemicLabel" type="Label" parent="DebugOverlay/VBox"]
+[node name="EpistemicLabel" type="Label" parent="DebugOverlay/Scroll/VBox"]
 layout_mode = 2
+autowrap_mode = 3
 theme_override_font_sizes/font_size = 10
 text = "✓ Zero Privileged Label Leakage (is_edible & nutrition hidden)"
 horizontal_alignment = 1
