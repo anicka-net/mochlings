@@ -35,6 +35,7 @@ func _ready() -> void:
 	if scroll_box:
 		# No horizontal scrolling: long lines wrap inside the panel instead of sliding sideways.
 		scroll_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_style_scrollbar()
 	_apply_viewport_layout()
 	# Keep the panel inside the window after a resize (smaller notebook screens included).
 	if not get_viewport().size_changed.is_connected(_apply_viewport_layout):
@@ -116,6 +117,32 @@ func _style_liquid_meter(bar: ProgressBar, liquid_color: Color) -> void:
 	fill.corner_radius_bottom_left = 8
 	fill.corner_radius_bottom_right = 8
 	bar.add_theme_stylebox_override("fill", fill)
+
+
+func _style_scrollbar() -> void:
+	if not scroll_box:
+		return
+	var vbar := scroll_box.get_v_scroll_bar()
+	if not vbar:
+		return
+	vbar.custom_minimum_size.x = 6.0
+
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.03, 0.05, 0.06, 0.45)
+	track.set_corner_radius_all(3)
+	track.content_margin_left = 6
+	vbar.add_theme_stylebox_override("scroll", track)
+	vbar.add_theme_stylebox_override("scroll_focus", track)
+
+	for state_pair in [
+		["grabber", Color(0.165, 0.616, 0.561, 0.78)],
+		["grabber_highlight", Color("#2A9D8F")],
+		["grabber_pressed", Color(0.22, 0.72, 0.66, 1.0)],
+	]:
+		var g := StyleBoxFlat.new()
+		g.bg_color = state_pair[1]
+		g.set_corner_radius_all(3)
+		vbar.add_theme_stylebox_override(state_pair[0], g)
 
 
 func _process(delta: float) -> void:
