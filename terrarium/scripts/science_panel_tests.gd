@@ -349,7 +349,23 @@ func _init() -> void:
 		if bar_node.show_percentage:
 			_fail("liquid meter %s must not show a percentage label" % meter)
 			return
-	print("  [PASS] (h) CRT panel style and liquid meters preserved.")
+	var vbar_track: StyleBox = bar.get_theme_stylebox("scroll")
+	var vbar_grab: StyleBox = bar.get_theme_stylebox("grabber")
+	var vbar_hi: StyleBox = bar.get_theme_stylebox("grabber_highlight")
+	var vbar_pr: StyleBox = bar.get_theme_stylebox("grabber_pressed")
+	if not (vbar_track is StyleBoxFlat and vbar_grab is StyleBoxFlat and vbar_hi is StyleBoxFlat and vbar_pr is StyleBoxFlat):
+		_fail("scrollbar must use flat CRT styleboxes for track and grabber states")
+		return
+	if absf(bar.size.x - 6.0) > 1.0:
+		_fail("scrollbar width must be ~6 px, got %f" % bar.size.x)
+		return
+	if (vbar_grab as StyleBoxFlat).corner_radius_top_left != 3 or (vbar_hi as StyleBoxFlat).corner_radius_top_left != 3:
+		_fail("scrollbar grabber must stay uniformly rounded without hover size changes")
+		return
+	if _scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_SHOW_ALWAYS:
+		_fail("vertical scroll mode must not be forced to SHOW_ALWAYS")
+		return
+	print("  [PASS] (h) CRT panel style, liquid meters, and scrollbar styling preserved.")
 
 	print("[ALL PASS] SCIENCE PANEL VALIDATOR")
 	quit(0)
