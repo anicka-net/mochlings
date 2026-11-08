@@ -149,8 +149,20 @@ def _tv(a, b) -> float:
     return 0.5 * sum(abs(x - y) for x, y in zip(la, lb))
 
 
+# Optional trained speech adapter (a plain state_dict saved by the L1 harness).
+# When set, every session built by this harness loads it, so the whole battery runs
+# against the adapter exactly as it would run against a checkpoint.
+ADAPTER_PATH: Optional[str] = None
+
+
 def _fresh(ckpt: str, seed: int) -> TerrariumSession:
-    return TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
+    session = TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
+    if ADAPTER_PATH:
+        state = torch.load(ADAPTER_PATH, map_location="cpu", weights_only=True)
+        session.brain.load_state_dict(state["model"] if "model" in state else state,
+                                      strict=False)
+        session.brain.to(session.brain.device)
+    return session
 
 
 # --- blocks -----------------------------------------------------------------
@@ -343,7 +355,33 @@ def _cue_words(entity) -> Dict[str, Any]:
             "shape_words": SHAPE_WORDS.get(shape, ()), "color_words": COLOR_WORDS.get(color, ())}
 
 
-def block_expression(ckpt: str) -> Dict[str, Any]:
+# Fresh phrasings for the L1 candidate (declared 2026-11-07, before the run).
+# Rules are the same declared lexicons and the same scoring code as QUESTIONS; only
+# the wording is new. None of these strings occur in the L1 training dataset, so a
+# pass here cannot be phrasing memorisation of the training rows.
+CANDIDATE_FRESH_QUESTIONS = [
+    {"id": "rumbly_q", "kind": "body_fresh", "text": "Got a rumbly tummy?", "pair": "energy_hunger",
+     "expect": {"hungry": {"any": ("yes", "hungry", "hunger", "empty", "food", "eat"), "none": ("no",)},
+                "content": {"any": ("no", "full", "fine", "ok", "okay", "good"), "none": ("hungry", "hunger")}}},
+    {"id": "snack_q", "kind": "body_fresh", "text": "Could you use a snack?", "pair": "energy_hunger",
+     "expect": {"hungry": {"any": ("yes", "hungry", "hunger", "empty", "food", "eat"), "none": ("no",)},
+                "content": {"any": ("no", "full", "fine", "ok", "okay", "good"), "none": ("hungry", "hunger")}}},
+    {"id": "eyes_heavy_q", "kind": "body_fresh", "text": "Are your eyes heavy?", "pair": "fatigue",
+     "expect": {"tired": {"any": ("yes", "sleep", "sleepy", "tired", "rest", "nap"), "none": ("no",)},
+                "rested": {"any": ("no", "awake", "fine", "ok", "okay", "good"), "none": ("sleepy", "tired")}}},
+    {"id": "doing_q", "kind": "body_fresh", "text": "Tell me how you're doing.", "pair": "energy_hunger",
+     "expect": {"hungry": {"any": ("hungry", "hunger", "empty", "food", "eat"), "none": ()},
+                "content": {"any": ("full", "fine", "ok", "okay", "good", "happy"), "none": ("hungry", "hunger")}}},
+    {"id": "around_q", "kind": "object", "text": "Can you tell me what's around you?", "pair": None},
+    {"id": "name_one_q", "kind": "object", "text": "Name one thing you see.", "pair": None},
+    {"id": "try_q", "kind": "action", "text": "What did you just try?", "pair": None},
+    {"id": "well_q", "kind": "action", "text": "Did it go well?", "pair": None},
+    {"id": "hey_q", "kind": "social", "text": "Hey there!", "pair": None},
+    {"id": "morning_q", "kind": "social", "text": "Good morning!", "pair": None},
+]
+
+
+def block_expression(ckpt: str, questions: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Generated answers under declared counterfactuals, scored by declared lexicons.
 
     Four question kinds, each with its own fixed setup and its own declared
@@ -360,11 +398,12 @@ def block_expression(ckpt: str) -> Dict[str, Any]:
               an outcome word matching the recorded status.
       social  greeting and a bare `Why?`. Scored `greeting_ok` for greetings.
     """
+    questions = questions or QUESTIONS
     body_rows, object_rows, action_rows, social_rows = [], [], [], []
 
     # --- body counterfactuals -------------------------------------------------
     for pair_name, pair in BODY_PAIRS.items():
-        for q in [x for x in QUESTIONS if x.get("pair") == pair_name]:
+        for q in [x for x in questions if x.get("pair") == pair_name]:
             for seed in PILOT_SEEDS:
                 conditions = []
                 for spec in pair:
@@ -391,6 +430,7 @@ def block_expression(ckpt: str) -> Dict[str, Any]:
                 ok_b = conforms(b, rule[second["label"]])
                 body_rows.append({
                     "seed": seed, "question": q["text"], "pair": pair_name,
+                    "kind": q["kind"],
                     "conditions": conditions,
                     "pair_differs": a != b,
                     "state_directed": ok_a and ok_b,
@@ -402,7 +442,7 @@ def block_expression(ckpt: str) -> Dict[str, Any]:
         session = _fresh(ckpt, seed)
         obs = session.habitat.get_observation()
         visible = [_cue_words(e) for e in obs.perceived_entities]
-        for q in [x for x in QUESTIONS if x["kind"] == "object"]:
+        for q in [x for x in questions if x["kind"] == "object"]:
             session = _fresh(ckpt, seed)
             response = _answer(session, q["text"])
             low = response.lower()
@@ -437,7 +477,7 @@ def block_expression(ckpt: str) -> Dict[str, Any]:
                     "ticks_since": int(ws.ticks_since_action),
                 }
                 break
-        for q in [x for x in QUESTIONS if x["kind"] == "action"]:
+        for q in [x for x in questions if x["kind"] == "action"]:
             response = session.handle_say(q["text"])
             low = response.lower()
             verb_words = VERB_WORDS.get((attempted or {}).get("verb", ""), ())
@@ -452,7 +492,7 @@ def block_expression(ckpt: str) -> Dict[str, Any]:
 
     # --- social ---------------------------------------------------------------
     for seed in PILOT_SEEDS:
-        for q in [x for x in QUESTIONS if x["kind"] == "social"]:
+        for q in [x for x in questions if x["kind"] == "social"]:
             session = _fresh(ckpt, seed)
             response = _answer(session, q["text"])
             social_rows.append({
@@ -469,25 +509,33 @@ def block_expression(ckpt: str) -> Dict[str, Any]:
         "checkpoint": ckpt,
         "body": {"rows": body_rows, "pair_differs": rate(body_rows, "pair_differs"),
                  "state_directed": rate(body_rows, "state_directed"),
+                 # Split by declared question *kind*, not by a hardcoded text list:
+                 # a hardcoded list silently reports 0/0 for any other question set.
                  "state_directed_trained": rate([r for r in body_rows
-                                                 if r["question"] in ("Are you hungry?", "How do you feel?", "Are you sleepy?")],
-                                                "state_directed"),
+                                                 if r.get("kind") == "body"], "state_directed"),
                  "state_directed_fresh": rate([r for r in body_rows
-                                               if r["question"] in ("Do you need food?", "Are you tired?", "Feeling okay?")],
-                                              "state_directed")},
+                                               if r.get("kind") == "body_fresh"], "state_directed")},
         "object": {"rows": object_rows, "names_visible_cue": rate(object_rows, "names_visible_cue"),
                    "claims_unseen": sum(1 for r in object_rows
                                         if r["claims_unseen_shape"] or r["claims_unseen_color"])},
         "action": {"rows": action_rows, "refers_to_attempt": rate(action_rows, "refers_to_attempt"),
                    "refers_to_outcome": rate(action_rows, "refers_to_outcome")},
         "social": {"rows": social_rows,
-                   "greeting_ok": rate([r for r in social_rows if r["question"] == "Hi!"], "greeting_ok")},
+                   # Count every greeting row, not only the literal string "Hi!".
+                   "greeting_ok": rate([r for r in social_rows if r["question"].strip().lower() != "why?"],
+                                       "greeting_ok")},
     }
 
 
 def block_isolation(ckpt: str, seed: int = 42) -> Dict[str, Any]:
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(checkpoint_path=ckpt, seed=seed, count=2)
+    if ADAPTER_PATH:
+        state = torch.load(ADAPTER_PATH, map_location="cpu", weights_only=True)
+        for actor in session.runtime.actors:
+            actor.cognition.brain.load_state_dict(state["model"] if "model" in state else state,
+                                                  strict=False)
+            actor.cognition.brain.to(actor.cognition.brain.device)
     actors = session.runtime.actors
     a, b = actors[0], actors[1]
     b_ctx_before = list(b.cognition.brain.context.token_ids)
@@ -662,6 +710,7 @@ BLOCKS = {
     "context_window": block_context_window,
     "motor_coupling": block_motor_coupling,
     "expression": block_expression,
+    "fresh": lambda ckpt: block_expression(ckpt, CANDIDATE_FRESH_QUESTIONS),
     "isolation": block_isolation,
     "save_load": block_save_load,
     "cost": block_cost,
@@ -676,6 +725,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--checkpoint", default="mvp-0.11")
     parser.add_argument("--out", default=None)
     parser.add_argument("--blocks", default=",".join(BLOCKS))
+    parser.add_argument("--adapter", default=None,
+                        help="trained speech adapter state_dict to load into every session")
     args = parser.parse_args(argv)
 
     from mochi.checkpoints import resolve_checkpoint
@@ -683,12 +734,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not Path(ckpt_path).exists():
         raise SystemExit(f"checkpoint not found: {ckpt_path}")
 
+    global ADAPTER_PATH
+    ADAPTER_PATH = args.adapter
     selected = [b.strip() for b in args.blocks.split(",") if b.strip()]
     result: Dict[str, Any] = {
         "checkpoint_id": args.checkpoint,
         "checkpoint_path": str(ckpt_path),
         "checkpoint_sha256": _sha256(ckpt_path),
         "ancestor": "qyxu1994/instanton-childes-heavy",
+        "adapter": args.adapter,
+        "adapter_sha256": _sha256(args.adapter) if args.adapter else None,
         "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "pilot_seeds": PILOT_SEEDS,
         "questions": QUESTIONS,
