@@ -15,8 +15,13 @@ Data policy (see `docs/LANGUAGE-PROGRAMME-20261107.md` §5):
 - The training worlds (`17100..17107`) are disjoint from the pilot's held-out
   evaluation worlds (`17000..17007`) and from every consumed set.
 - Training rows are assembled by the *same segmented append path the runtime uses*,
-  and a tokenization parity assertion runs before training: whole-transcript
-  encoding must equal the segmented assembly, otherwise the run aborts.
+  and a parity assertion runs before training: the trainer's assembly is compared with
+  the runtime's own context over single and multi-turn sequences (including the
+  preceding question, the preceding answer and a rollover that is checked by token
+  content, not by window length). Whole-string tokenizer equality is explicitly *not*
+  the target: the L0 audit found the tokenizer diverges from it at index 13.
+- Every row declares a `fact`, and the census refuses a dataset in which one identical
+  input supervises two different facts.
 
 Frozen-parameter discipline: the ancestor and every motor parameter are frozen;
 `assert_frozen_identities` records a sha256 of every parameter tensor before and
@@ -53,7 +58,7 @@ from mochi.core.physiology import BodyState
 from mochi.core.geometry import Vec2D
 from mochi.terrarium.session import TerrariumSession
 
-from census import assert_varied, check as census_check  # same directory; harness-local
+from census import assert_varied, check as census_check, dataset_digest as _dataset_digest
 
 TRAIN_SEEDS = list(range(17100, 17108))   # v1 training worlds (kept for exact reproduction)
 HELD_OUT_SEEDS = list(range(17000, 17008))  # pilot evaluation worlds — already inspected in L0,
@@ -80,6 +85,27 @@ BODY_CONDITIONS = {
 # pilot's declared rule (does the answer contain a visible shape or colour word?)
 # can score them; the two templates supply wording variety, not new information.
 SCENE_TEMPLATES = ("I see a {colour} {shape}.", "There is a {colour} {shape} near me.")
+
+# One phrasing per verb the runtime can emit. `I tried to wait it.` was the v2 draft's
+# template applied blindly to every verb; the phrases below are grammatical for each.
+ATTEMPT_PHRASES = {
+    "look": "I looked around.",
+    "approach": "I walked up to it.",
+    "retreat": "I moved away.",
+    "eat": "I tried to eat it.",
+    "push": "I tried to push it.",
+    "wait": "I waited.",
+}
+
+# Declared distance bands for the history counterfactuals. The creature's reach is 1.0
+# and its contact threshold 0.25, so `near` is deliberately outside touching distance:
+# the answer is about where the named object is, not about whether it is held.
+NEAR_MAX = 2.0
+FAR_MIN = 5.0
+HISTORY_QUESTION = "Is it near you?"
+HISTORY_NEAR = "Yes, it is near me."
+HISTORY_FAR = "No, it is far away."
+HISTORY_OPENER = "What do you see?"
 
 
 def _sha256_file(path: str | Path) -> str:
@@ -190,9 +216,25 @@ def collect_attempts(session: TerrariumSession, limit: int = 140,
         status = str(getattr(working.last_outcome_status, "value", working.last_outcome_status))
         if verb in seen_verbs and status in seen_statuses:
             continue
+        # The frame that follows *this* attempt, captured now and deep-copied: the
+        # session keeps stepping, and a live reference would later report a different
+        # action (that is exactly the defect this replaces).
+        frame = _snapshot(session.habitat.get_observation())
+        ws = frame.working_state
+        seen_action = str(getattr(ws.last_action, "value", ws.last_action))
+        seen_outcome = str(getattr(ws.last_outcome_status, "value", ws.last_outcome_status))
+        if seen_action != verb or seen_outcome != status:
+            raise SystemExit(
+                f"attempt receipt disagrees with its frame: receipt {verb}/{status} but "
+                f"frame reports {seen_action}/{seen_outcome}")
         seen_verbs.add(verb)
         seen_statuses.add(status)
-        found.append({"verb": verb, "status": status})
+        found.append({
+            "verb": verb, "status": status, "frame": frame, "tick": int(frame.tick),
+            "target_shape": str(getattr(ws.last_target_shape, "value", ws.last_target_shape)),
+            "target_color": str(getattr(ws.last_target_color, "value", ws.last_target_color)),
+            "working_state_agrees": True,
+        })
         if len(seen_verbs) >= wanted_verbs and len(seen_statuses) >= wanted_statuses:
             break
     return found
@@ -219,13 +261,21 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
     observations: List[Any] = []
 
     def add(seed: int, question: str, target: str, condition: str, generator: str,
-            obs, extra: Optional[Dict[str, Any]] = None) -> None:
+            fact: str, obs, extra: Optional[Dict[str, Any]] = None) -> None:
+        """Record one supervision row over an immutable frame.
+
+        `fact` is the canonical statement this row teaches (e.g. `attempt:eat`). Two
+        rows over the same input must not disagree about it; two wordings of the same
+        fact are fine and are how the dataset teaches paraphrase tolerance.
+        """
+        frame = _snapshot(obs)
         rows.append({
-            "seed": seed, "tick": int(obs.tick), "condition": condition, "question": question,
-            "target": target, "generator": generator, "observation_sha256": _obs_hash(obs),
+            "seed": seed, "tick": int(frame.tick), "condition": condition, "question": question,
+            "target": target, "generator": generator, "fact": fact,
+            "observation_sha256": _obs_hash(frame),
             "world_set": "design", **(extra or {}),
         })
-        observations.append(obs)
+        observations.append(frame)
 
     # --- scenes: one declared config each, nearest cue varied by construction ---
     for config_id in DESIGN_SCENE_CONFIGS:
@@ -239,7 +289,7 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
         for question in ("What do you see?", "What is in front of you?"):
             for template in SCENE_TEMPLATES:
                 add(seed, question, template.format(colour=colour, shape=shape), "scene",
-                    "world-derived (nearest perceived cue)", obs,
+                    "world-derived (nearest perceived cue)", f"cue:{shape}:{colour}", obs,
                     {"cue": {"shape": shape, "color": colour}, "template": template,
                      "scene_config": config_id})
 
@@ -262,13 +312,16 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
             verb, status = attempt["verb"], attempt["status"]
             seen_verbs.add(verb)
             seen_statuses.add(status)
-            obs = session.habitat.get_observation()
-            add(seed, "What did you just try?", f"I tried to {verb} it.", f"attempt:{verb}",
-                "world-derived (recorded attempt)", obs,
-                {"attempt": attempt, "attempt_source": "self-chosen", "scene_config": config_id})
+            # Each attempt carries its own frame: the frame captured immediately after
+            # it was executed and verified against that attempt's own receipt.
+            frame = attempt["frame"]
+            receipt = {k: v for k, v in attempt.items() if k != "frame"}
+            add(seed, "What did you just try?", ATTEMPT_PHRASES[verb], f"attempt:{verb}",
+                "world-derived (recorded attempt)", f"attempt:{verb}", frame,
+                {"attempt": receipt, "attempt_source": "self-chosen", "scene_config": config_id})
             add(seed, "Did that work?", "It worked." if status == "success" else "It did not work.",
-                f"outcome:{status}", "world-derived (recorded outcome)", obs,
-                {"attempt": attempt, "attempt_source": "self-chosen", "scene_config": config_id})
+                f"outcome:{status}", "world-derived (recorded outcome)", f"outcome:{status}", frame,
+                {"attempt": receipt, "attempt_source": "self-chosen", "scene_config": config_id})
     print(f"[v2] attempt verbs: {sorted(seen_verbs)}, statuses: {sorted(seen_statuses)}", flush=True)
 
     # --- body: same questions, four body states, at varied ticks ----------------
@@ -287,7 +340,8 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
                 session.step_cognition()
             _set_body(session, BODY_CONDITIONS[label])
             obs = session.habitat.get_observation()
-            add(seed, question, target, label, "authored", obs, {"body": BODY_CONDITIONS[label]})
+            add(seed, question, target, label, "authored", f"body:{question}:{label}", obs,
+                {"body": BODY_CONDITIONS[label]})
             body_index += 1
 
     # --- social at non-zero ticks ----------------------------------------------
@@ -297,28 +351,66 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
             session.step_cognition()
         obs = session.habitat.get_observation()
         for question, target in (("Hi!", "Hi!"), ("Hello!", "Hello!")):
-            add(seed, question, target, "social", "authored", obs)
+            add(seed, question, target, "social", "authored", f"social:{question}", obs)
 
-    # --- follow-ups: a genuine paired exchange, opener row included ------------
-    # The opener's answer is authored and supervised as its own row, so the pair is
-    # internally consistent: the follow-up is conditioned on the answer the model is
-    # itself taught to give. (`mvp-0.11` cannot speak at all — its own reply to the
-    # opener is a degenerate loop — so recording that as the preceding turn would
-    # teach "answer a rationale after nonsense".)
-    for index, (label, opener, opener_answer) in enumerate(
-            (("hungry", "Are you hungry?", "Yes."), ("content", "Are you hungry?", "No."))):
-        seed = DESIGN_SEEDS[index]
+    # --- history: paired contextual counterfactuals ----------------------------
+    # The v2 draft's `Why?` rows were answerable from the body alone (`hungry` -> "Because
+    # my belly is empty"), so they could not measure history use even if the model
+    # answered them correctly. These rows are different: within each pair the frame,
+    # the body and the current question are **identical**, and only the preceding
+    # exchange differs. The correct answer follows from which object the caretaker's
+    # earlier turn named, so a model that ignores the preceding turn has to guess.
+    #
+    # The preceding answers are targets of `What do you see?` that the dataset
+    # supervises on other frames, where they are true. They are not supervised again on
+    # *this* frame (two different entities cannot both be the answer to the same
+    # question here) — the pair uses them as context, which is what a dialogue does.
+    cue_targets: Dict[str, str] = {}
+    for row in rows:
+        if row["condition"] == "scene" and row.get("template") == SCENE_TEMPLATES[0]:
+            cue_targets.setdefault(f"{row['cue']['shape']}:{row['cue']['color']}", row["target"])
+
+    history_pairs = 0
+    for config_id in DESIGN_SCENE_CONFIGS:
+        seed = DESIGN_SEEDS[(config_id - DESIGN_SCENE_CONFIGS[0]) % len(DESIGN_SEEDS)]
         session = TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
-        _set_body(session, BODY_CONDITIONS[label])
-        obs = session.habitat.get_observation()
-        add(seed, opener, opener_answer, label, "authored", obs)
-        add(seed, "Why?", "Because my belly is empty." if label == "hungry"
-            else "Because I have had enough to eat.", f"follow_up:{label}",
-            "authored rationale", obs,
-            {"preceded_by": {"question": opener, "answer": opener_answer},
-             "preceded_by_source": "authored (paired with the opener row's target)"})
+        apply_scene(session, config_id)
+        _set_body(session, BODY_CONDITIONS["rested"])
+        obs, _near = _nearest(session)
+        entries: List[Tuple[str, float]] = []
+        for ent in obs.perceived_entities:
+            shape = str(getattr(ent.shape, "value", ent.shape))
+            colour = str(getattr(ent.color, "value", ent.color))
+            cue = f"{shape}:{colour}"
+            if cue in cue_targets:                    # only cues the dataset can name
+                entries.append((cue, float(ent.distance)))
+        near = sorted(e for e in entries if e[1] <= NEAR_MAX)
+        far = sorted(e for e in entries if e[1] >= FAR_MIN)
+        if not near or not far:
+            continue
+        near_cue = near[0][0]
+        far_choices = [e for e in far if e[0] != near_cue]
+        if not far_choices:
+            continue
+        far_cue = far_choices[0][0]
+        for cue, target, condition, fact in (
+                (near_cue, HISTORY_NEAR, "follow_up:near", "referent_distance:near"),
+                (far_cue, HISTORY_FAR, "follow_up:far", "referent_distance:far")):
+            add(seed, HISTORY_QUESTION, target, condition,
+                "world-derived (referent distance)", fact, obs,
+                {"preceded_by": {"question": HISTORY_OPENER, "answer": cue_targets[cue]},
+                 "preceded_by_source": "authored (paired with a supervised scene target)",
+                 "history_dependent": True, "referent_cue": cue,
+                 "referent_band": "near" if cue == near_cue else "far",
+                 "scene_config": config_id})
+        history_pairs += 1
+    print(f"[v2] history counterfactual pairs: {history_pairs}", flush=True)
 
+    digest = _dataset_digest(rows)
     return {"rows": rows, "observations": observations,
+            "dataset_content_digest": digest,
+            "history_pairs": history_pairs,
+            **_source_commit(),
             "train_seeds": sorted({r["seed"] for r in rows}), "held_out_seeds": HELD_OUT_SEEDS,
             "confirmatory_seeds": CONFIRMATORY_SEEDS,
             "design_scene_configs": DESIGN_SCENE_CONFIGS,
@@ -440,6 +532,45 @@ def _tokens_sha(tokens: List[int]) -> str:
     return hashlib.sha256(json.dumps(list(tokens)).encode()).hexdigest()[:16]
 
 
+def _snapshot(obs):
+    """A value-copy of an observation, safe to keep after the world moves on.
+
+    `habitat.get_observation()` stores a *live* reference to the creature's
+    `working_state` (`mochi/terrarium/habitat.py`, `working_state=creature.working_state`),
+    so an observation object kept across ticks silently mutates into a different
+    observation. Deep-copying it makes each recorded frame immutable, which is what
+    lets an attempt row carry the frame that actually followed *that* attempt.
+    """
+    import copy
+    return copy.deepcopy(obs)
+
+
+def _source_commit() -> Dict[str, Any]:
+    """Which commit produced an artefact. A dirty tree is recorded, never hidden."""
+    import subprocess
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
+                                text=True, check=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain"], capture_output=True,
+                                    text=True, check=True).stdout.strip())
+        return {"source_commit": commit, "source_dirty": dirty}
+    except Exception as exc:                          # noqa: BLE001 - recorded, not hidden
+        return {"source_commit": None, "source_dirty": None, "source_error": repr(exc)}
+
+
+def previous_question_of(row: Dict[str, Any]) -> Optional[str]:
+    """The `previous_question` feature the runtime would pass for this row.
+
+    `handle_caretaker_say` sets `previous_question = cognition.last_caretaker_utterance`
+    before overwriting it, so at the moment a follow-up is generated that value is the
+    **preceding caretaker question** — not the preceding answer. The answer reaches the
+    model through the token context, not through this feature.
+    """
+    preceding = row.get("preceded_by") or {}
+    question = preceding.get("question")
+    return str(question) if question else None
+
+
 def _obs_hash(obs) -> str:
     payload = json.dumps(obs.to_dict(), sort_keys=True, default=str)
     return hashlib.sha256(payload.encode()).hexdigest()[:16]
@@ -466,47 +597,140 @@ def assemble_context(brain, row: Dict[str, Any], include_target: bool = True) ->
 
 
 def runtime_parity(ckpt: str, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Parity with the runtime's own tokenisation, not with a whole-string encoding.
+    """Parity with the runtime's own tokenisation and context, not with a string encoder.
 
-    Three checks, each answering a different question:
+    The old check compared the trainer's assembly with a whole-string encoding of the
+    transcript. The L0 audit itself found those diverge (`add_prefix_space` boundary at
+    index 13), so whole-string equality was neither necessary nor sufficient. It also
+    never exercised a second turn.
 
-    1. **Boundary parity** — for single-turn rows, drive a live session with the same
-       question and compare the session's own context with the trainer's assembly.
-       This is the check that would catch a boundary divergence like `add_prefix_space`
-       (the L0 audit found one; whole-string encoding is *not* the runtime's
-       behaviour, so equality with it is the wrong target).
-    2. **Rollover parity** — a turn longer than the window must keep the same tail on
-       both paths; the trainer builds context with the runtime's own
-       `RollingInteractionContext`, so this asserts the class is genuinely shared.
-    3. **Paired-structure integrity** — every follow-up row's recorded preceding answer
-       must be a target of another row for the same question, so the pair is a genuine
-       question/answer exchange rather than a free-floating string.
+    Checks, each answering a different question:
+
+    1. **Single-turn boundary parity** — drive a live session with the row's question and
+       compare its own context with the trainer's assembly.
+    2. **Multi-turn sequence parity** — drive two real turns (`handle_say` twice) with the
+       generator stubbed to return the row's own preceding answer and target, then compare
+       the *whole* token sequence, including the preceding question and preceding answer,
+       with the trainer's assembly.
+    3. **Feature parity** — the `previous_question` the runtime passes on the second turn
+       must equal `previous_question_of(row)`, which is what training feeds the utterance
+       conditioner.
+    4. **Rollover parity by content** — a preceding turn longer than the 128-token window
+       must leave the *same* tokens on both paths, and the retained window must contain the
+       current question and have dropped the start of the long turn. Length equality alone
+       would pass even if the wrong tokens survived.
+    5. **History sensitivity** — two rows differing only in their preceding exchange must
+       assemble different token sequences *and* produce different utterance features, so a
+       model that ignores either cannot be scored as if it used context.
+    6. **Paired-structure integrity** — every preceding answer is a supervised target of
+       its question, so the pair is a real exchange and not a free-floating string.
     """
     tok = _tokenizer(ckpt)
-    checked, mismatches = 0, []
-    single_turn = [r for r in rows if not r.get("preceded_by")][:4]
-    for row in single_turn:
+    single_checked, multi_checked, mismatches = 0, 0, []
+
+    def _stub(brain, replies: List[str], calls: List[Dict[str, Any]]):
+        def generate(observation=None, **kwargs):          # noqa: ANN001 - mimic runtime sig
+            calls.append({"current_question": kwargs.get("current_question"),
+                          "previous_question": kwargs.get("previous_question")})
+            return replies.pop(0) if replies else ""
+        brain.generate_grounded_speech = generate
+
+    def _diff(live: List[int], assembled: List[int]) -> Optional[int]:
+        return next((i for i, (a, b) in enumerate(zip(live, assembled)) if a != b),
+                    None if len(live) == len(assembled) else min(len(live), len(assembled)))
+
+    # 1-3: single-turn and multi-turn parity through the runtime's own entry point.
+    for row in [r for r in rows if not r.get("preceded_by")][:3]:
         session = TerrariumSession(checkpoint_path=ckpt, seed=row["seed"], device="cpu")
-        if "body" in row:
-            _set_body(session, row["body"])
+        _stub(session.brain, [row["target"]], [])
         try:
             session.handle_say(row["question"])
-        except Exception as exc:                      # noqa: BLE001 - recorded, not hidden
+        except Exception as exc:                          # noqa: BLE001 - recorded, not hidden
             mismatches.append({"question": row["question"], "error": repr(exc)})
             continue
         live = list(session.brain.context.token_ids)
-        assembled = assemble_context(_brain_for(ckpt), row, include_target=False).token_ids
-        checked += 1
-        if live[:len(assembled)] != assembled:
-            idx = next((i for i, (a, b) in enumerate(zip(live, assembled)) if a != b), None)
-            mismatches.append({"question": row["question"], "index": idx,
-                               "live": tok.decode(live[max(idx or 0, 0):(idx or 0) + 5]),
-                               "assembled": tok.decode(assembled[max(idx or 0, 0):(idx or 0) + 5])})
+        assembled = assemble_context(session.brain, row, include_target=True).token_ids
+        single_checked += 1
+        idx = _diff(live, assembled)
+        if idx is not None:
+            mismatches.append({"kind": "single", "question": row["question"], "index": idx,
+                               "live": tok.decode(live[max(idx, 0):idx + 5]),
+                               "assembled": tok.decode(assembled[max(idx, 0):idx + 5])})
 
-    reference = RollingInteractionContext(max_tokens=128)
-    reference.append_text("Caretaker: " + (" and on and on" * 40) + "\nMochi:", tok)
-    rollover_ok = len(reference.token_ids) == 128
+    multi_feature_problems: List[Dict[str, Any]] = []
+    for row in [r for r in rows if r.get("preceded_by")][:3]:
+        preceding = row["preceded_by"]
+        session = TerrariumSession(checkpoint_path=ckpt, seed=row["seed"], device="cpu")
+        calls: List[Dict[str, Any]] = []
+        _stub(session.brain, [preceding["answer"], row["target"]], calls)
+        try:
+            session.handle_say(preceding["question"])
+            session.handle_say(row["question"])
+        except Exception as exc:                          # noqa: BLE001 - recorded, not hidden
+            mismatches.append({"kind": "multi", "question": row["question"], "error": repr(exc)})
+            continue
+        live = list(session.brain.context.token_ids)
+        assembled = assemble_context(session.brain, row, include_target=True).token_ids
+        multi_checked += 1
+        idx = _diff(live, assembled)
+        if idx is not None:
+            mismatches.append({"kind": "multi", "question": row["question"], "index": idx,
+                               "context": row.get("condition"),
+                               "live": tok.decode(live[max(idx, 0):idx + 5]),
+                               "assembled": tok.decode(assembled[max(idx, 0):idx + 5])})
+        if len(calls) >= 2 and calls[1].get("previous_question") != previous_question_of(row):
+            multi_feature_problems.append({
+                "condition": row.get("condition"),
+                "runtime_previous_question": calls[1].get("previous_question"),
+                "training_previous_question": previous_question_of(row)})
 
+    # 4: rollover by content. A marker at each end of the long turn proves which part of
+    # it survived, so this cannot pass on length alone.
+    filler = "MARKER_START " + (" and then we talked about the garden " * 12) + "MARKER_END"
+    long_row = {"question": "Why?", "target": "Because it was not food.",
+                "preceded_by": {"question": filler, "answer": "It did not work."}}
+    session = TerrariumSession(checkpoint_path=ckpt, seed=rows[0]["seed"], device="cpu")
+    rollover_calls: List[Dict[str, Any]] = []
+    _stub(session.brain, ["It did not work.", long_row["target"]], rollover_calls)
+    session.handle_say(filler)
+    session.handle_say("Why?")
+    live = list(session.brain.context.token_ids)
+    assembled = assemble_context(session.brain, long_row, include_target=True).token_ids
+    window = tok.decode(live)
+    rollover = {
+        "tokens_equal": live == assembled,
+        "window_tokens": len(live),
+        "window_capacity": session.brain.context.max_tokens,
+        "start_dropped": "MARKER_START" not in window,
+        "end_kept": "MARKER_END" in window,
+        "current_question_kept": "Why?" in window and "Because it was not food." in window,
+        "previous_question_feature_kept": (rollover_calls[1].get("previous_question") == filler),
+    }
+    rollover_ok = all(v for k, v in rollover.items() if k != "window_tokens")
+
+    # 5: history sensitivity. Build the same row with and without its context.
+    history_sensitivity: Dict[str, Any] = {"ok": False, "token_sequences_differ": None,
+                                           "utterance_features_differ": None}
+    follow = next((r for r in rows if r.get("preceded_by")), None)
+    if follow is not None:
+        stripped = {k: v for k, v in follow.items() if k != "preceded_by"}
+        with_ids = assemble_context(_brain_for(ckpt), follow, include_target=False).token_ids
+        without_ids = assemble_context(_brain_for(ckpt), stripped, include_target=False).token_ids
+        tokens_differ = with_ids != without_ids
+        brain = _brain_for(ckpt)
+        feats_with = brain.speech_utterance_features(
+            [{"question": follow["question"], "previous_question": previous_question_of(follow)}])
+        feats_without = brain.speech_utterance_features(
+            [{"question": follow["question"], "previous_question": None}])
+        feats_differ = not bool(torch.equal(feats_with, feats_without))
+        history_sensitivity = {
+            "ok": bool(tokens_differ and feats_differ),
+            "token_sequences_differ": bool(tokens_differ),
+            "utterance_features_differ": bool(feats_differ),
+            "with_context_tokens": len(with_ids), "without_context_tokens": len(without_ids),
+            "with_context_sha": _tokens_sha(with_ids), "without_context_sha": _tokens_sha(without_ids)}
+
+    # 6: paired structure.
     targets_by_question: Dict[str, set] = {}
     for row in rows:
         targets_by_question.setdefault(row["question"], set()).add(row["target"])
@@ -524,11 +748,16 @@ def runtime_parity(ckpt: str, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
                                    f"{preceding['answer']!r} is not a target of "
                                    f"{preceding['question']!r}")
 
-    return {"checked": checked, "mismatches": len(mismatches), "examples": mismatches[:3],
-            "rollover_ok": rollover_ok, "paired_structure_ok": not paired_problems,
-            "paired_problems": paired_problems,
-            "assembly": "RollingInteractionContext (runtime class)",
-            "parity": len(mismatches) == 0 and rollover_ok and not paired_problems and checked > 0}
+    ok = (not mismatches and single_checked > 0 and multi_checked > 0 and rollover_ok
+          and history_sensitivity["ok"] and not paired_problems
+          and not multi_feature_problems)
+    return {"parity": ok, "single_checked": single_checked, "multi_checked": multi_checked,
+            "mismatches": len(mismatches), "examples": mismatches[:3],
+            "multi_turn_feature_mismatches": multi_feature_problems,
+            "rollover": rollover, "rollover_ok": rollover_ok,
+            "history_sensitivity": history_sensitivity,
+            "paired_structure_ok": not paired_problems, "paired_problems": paired_problems,
+            "assembly": "RollingInteractionContext (runtime class); turns driven through handle_say"}
 
 
 _BRAIN_CACHE: Dict[str, Any] = {}
@@ -582,7 +811,7 @@ def encode_example(brain, row: Dict[str, Any], obs, include_eos: bool = False) -
     mask = torch.cat([attn_mask, torch.ones((1, len(reply_ids)), dtype=torch.long)], dim=1)
     pos = torch.cat([positions, positions[:, -1:] + torch.arange(1, len(reply_ids) + 1)], dim=1)
     return {"full": full, "mask": mask, "pos": pos, "reply_ids": reply_ids,
-            "question": row["question"], "previous_question": None,
+            "question": row["question"], "previous_question": previous_question_of(row),
             "features": brain.speech_features(batch)}
 
 
@@ -615,18 +844,31 @@ def train(ckpt: str, steps: int, limit: Optional[int], lr: float, batch_size: in
     rows = dataset["rows"][:limit] if limit else dataset["rows"]
     observations = dataset["observations"][:limit] if limit else dataset["observations"]
 
+    # The dataset artefact and the report must describe the same rows. The v2 draft
+    # wrote `dataset-v2.json` (154 rows) and then trained on a fresh build of 156 rows,
+    # so the two artefacts disagreed and neither could be checked against the other.
+    dataset_path = Path(f"artifacts/language-l1-20261107/dataset-{mode}.json")
+    dataset_file = dict(dataset)
+    dataset_file["rows"] = rows
+    dataset_file["observations"] = []
+    dataset_file["dataset_content_digest"] = _dataset_digest(rows)
+    dataset_file["source_commit"] = dataset.get("source_commit")
+    dataset_file["source_dirty"] = dataset.get("source_dirty")
+    dataset_path.parent.mkdir(parents=True, exist_ok=True)
+    dataset_path.write_text(json.dumps(dataset_file, indent=2) + "\n")
+
     brain_session = TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
     brain = brain_session.brain
     brain.checkpoint_path = ckpt
 
-    verdict = census_check(rows)
+    verdict = census_check(rows, require_fact=(mode == "v2"))
     if not verdict["pass"] and not allow_degenerate:
         raise SystemExit("dataset failed variance census:\n  - " + "\n  - ".join(verdict["reasons"]))
     if not verdict["pass"]:
         print("[WARNING] --allow-degenerate: training a dataset that failed the census", flush=True)
     parity = runtime_parity(ckpt, rows)
     if not parity["parity"]:
-        raise SystemExit(f"runtime parity failed: {json.dumps(parity['examples'])}")
+        raise SystemExit(f"runtime parity failed: {json.dumps(parity)[:1200]}")
 
     # Enable the trained speech path and freeze everything not declared trainable.
     brain.speech_readout.enabled.fill_(True)
@@ -686,6 +928,15 @@ def train(ckpt: str, steps: int, limit: Optional[int], lr: float, batch_size: in
         "trainable_params": int(sum(p.numel() for p in trainable)),
         "frozen_params_unchanged": True,
         "runtime_parity": parity,
+        "dataset_path": str(dataset_path),
+        "dataset_content_digest": _dataset_digest(rows),
+        "dataset_file_rows": len(json.loads(dataset_path.read_text())["rows"]),
+        "dataset_file_digest": json.loads(dataset_path.read_text())["dataset_content_digest"],
+        "source_commit": dataset.get("source_commit"),
+        "source_dirty": dataset.get("source_dirty"),
+        "history_pairs": dataset.get("history_pairs"),
+        "contradictions": verdict.get("contradictions", []),
+        "paraphrases": verdict.get("paraphrases", []),
         "dataset_census": verdict["census"],
         "dataset_census_pass": verdict["pass"],
         "dataset_census_reasons": verdict["reasons"],
@@ -731,12 +982,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         ds = build_dataset(ckpt, args.mode)
         out = Path(f"artifacts/language-l1-20261107/dataset-{args.mode}.json")
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps({k: v for k, v in ds.items() if k != "observations"},
-                                  indent=2) + "\n")
+        payload = {k: v for k, v in ds.items() if k != "observations"}
+        payload["dataset_content_digest"] = ds["dataset_content_digest"]
+        out.write_text(json.dumps(payload, indent=2) + "\n")
         print(f"[dataset] {len(ds['rows'])} rows -> {out}")
-        print("[census]", "PASS" if census_check(ds["rows"])["pass"] else "FAIL")
-        for reason in census_check(ds["rows"])["reasons"]:
+        print(f"[dataset] content digest {ds['dataset_content_digest'][:16]} "
+              f"source {str(ds.get('source_commit'))[:8]} dirty={ds.get('source_dirty')}")
+        verdict = census_check(ds["rows"], require_fact=(args.mode == "v2"))
+        print("[census]", "PASS" if verdict["pass"] else "FAIL")
+        for reason in verdict["reasons"]:
             print("  -", reason)
+        print(f"[census] contradictions {len(verdict['contradictions'])} | "
+              f"paraphrase groups {len(verdict['paraphrases'])} | "
+              f"history pairs {ds.get('history_pairs')}")
         counts: Dict[str, int] = {}
         for r in ds["rows"]:
             counts[r["condition"].split(":")[0]] = counts.get(r["condition"].split(":")[0], 0) + 1

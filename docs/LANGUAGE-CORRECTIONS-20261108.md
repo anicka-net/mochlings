@@ -210,3 +210,124 @@ answer changes when the observation changes but not when the question changes, i
 the preceding turn for `Why?`, and it stops talking. That is a useful conversation
 with a small creature — not fluency, not dialogue mastery, and not evidence of
 understanding.
+
+## 10. Second review (2026-11-08) — three blockers in the L1v2 implementation
+
+Verified in code before changing anything; all three were real. No training run was
+performed beyond two steps of pipeline validation.
+
+### B1. One identical input supervised three incompatible facts
+
+`build_dataset_v2` collected several real attempts, then encoded every one of them over
+the session's **final** observation. Two causes, both in the harness:
+
+- `collect_attempts` returned receipts (`verb`, `status`) but no frame;
+- `habitat.get_observation()` stores a **live reference** to
+  `creature.working_state` (`mochi/terrarium/habitat.py`), so even a frame captured at
+  the right moment would have mutated into a later action. A snapshot is now taken with
+  a deep copy, which is what makes a recorded frame immutable.
+
+Measured on the defective evidence (`report-v2-smoke-defective-20261108.json`, kept
+unchanged): seed 17500, observation `63c2c32557e02afc`, question `What did you just try?`
+supervised `I tried to approach it.`, `I tried to eat it.` and `I tried to wait it.` — the
+exact group the review cited. The dataset as a whole contained **43** such groups
+(the review's by-eye count of 19 counted the attempt/outcome blocks only; the checker
+also flags the scene blocks, whose two templates look like different facts until a
+`fact` is declared).
+
+Fixes:
+
+- `collect_attempts` now captures a deep-copied frame **at the moment** of each attempt
+  and asserts the frame's own working state agrees with the attempt receipt
+  (`attempt receipt disagrees with its frame` aborts the build);
+- every row declares a canonical `fact` (`attempt:eat`, `outcome:success`,
+  `cue:circle:red`, `referent_distance:near`, …);
+- `census.contradictions()` rejects any dataset where one `(observation, question,
+  preceding exchange)` supervises two different facts, and `census.paraphrases()`
+  reports the permitted case: one fact in several wordings. Training refuses to start
+  unless contradictions are zero and every row declares a fact (`require_fact`).
+
+Rebuilt: **176 rows**, contradiction groups **0**, paraphrase groups **24**, and 36
+attempt rows over **36 distinct frames** (one per attempt), verbs
+`approach`/`eat`/`wait`, statuses `success`/`rejected_not_edible`.
+
+One honest limitation, found while doing this: `WorkingInteractionState.to_vector()`
+maps **`PUSH` to the same index as `EAT`** (`mochi/perception/working_state.py`,
+`ActionVerb.PUSH: 3`), so the neural input cannot distinguish a push attempt from an eat
+attempt. Reporting for those two verbs is therefore not separable from the working-state
+vector; the runtime is untouched, so this stays a recorded limitation rather than a fix.
+
+### B2. Multi-turn context was still not identified
+
+`encode_example` passed `previous_question=None` for every row, including rows with a
+preceding turn, so the utterance conditioner never saw the dialogue history that the
+token context contained. Fixed via `previous_question_of(row)`, which mirrors the
+runtime exactly: `handle_caretaker_say` sets `previous_question =
+cognition.last_caretaker_utterance` before overwriting it, so at a follow-up that value
+is the **preceding caretaker question**, not the preceding answer (the answer reaches the
+model through tokens).
+
+The old `Why?` rows were answerable from the body alone (`hungry` → "Because my belly is
+empty"), so they could not measure history use even when correct. They are removed. The
+history block is now **12 paired contextual counterfactuals**, and within each pair the
+frame, body and current question are identical while only the preceding exchange
+differs:
+
+```
+Is it near you?  |  preceded: What do you see? -> I see a red circle.    |  Yes, it is near me.
+Is it near you?  |  preceded: What do you see? -> I see a green triangle. |  No, it is far away.
+```
+
+The answers are referent distances measured from the frame (`≤ 2.0` / `≥ 5.0` units,
+outside the 1.0 reach), and the preceding answers are targets the dataset supervises on
+other frames where they are true — not re-supervised on this frame, since two different
+entities cannot both answer the same question there.
+
+Two tests make "ignoring history" detectable rather than merely hoped for:
+
+- `census` rejects a follow-up with no sibling sharing its input (not a pair), identical
+  preceding exchanges, one fact across contexts, or identical answers;
+- stripping `preceded_by` from the pairs must make the dataset **contradictory** — that
+  is the proof the answer depends on the exchange. `history_sensitivity` in the parity
+  report likewise requires the assembled tokens (35 vs 14) *and* the utterance features to
+  differ with and without context.
+
+### B3. Parity and evidence consistency
+
+Parity now drives the runtime's own `handle_say` twice per follow-up, with the generator
+stubbed to return the row's own preceding answer and target, and compares the **whole**
+token sequence including preceding question, preceding answer, current question and
+target. It also asserts the runtime's `previous_question` kwarg equals what training
+feeds. Measured: **3 single-turn + 3 multi-turn checks, 0 mismatches, 0 feature
+mismatches**.
+
+Rollover is checked by **content**, not length: a preceding turn carrying
+`MARKER_START … MARKER_END` longer than the window must leave identical tokens on both
+paths, keep `MARKER_END` and the current question, and drop `MARKER_START`
+(`tokens_equal`, `start_dropped`, `end_kept`, `current_question_kept`,
+`previous_question_feature_kept` all true, window 128/128).
+
+Artefact agreement: the v2 draft wrote a 154-row `dataset-v2.json` and then trained on a
+fresh 156-row build. Training now writes the exact rows it trains on, and both artefacts
+carry `dataset_content_digest` plus `source_commit`/`source_dirty`:
+
+```
+dataset-v2.json   176 rows   digest 59d55e597c06be4f…
+report-v2-smoke   176 rows   digest 59d55e597c06be4f…   file_rows 176
+```
+
+The defective pair is preserved rather than overwritten:
+`dataset-v2-defective-20261108.json`, `report-v2-smoke-defective-20261108.json`.
+
+### Scope held
+
+No full training pass, no checkpoint promoted, no confirmatory scene config inspected
+(`9000–9015`) or confirmatory seed used (`18000–18015`), no runtime or default
+checkpoint change, and the original negative experiment's evidence is untouched.
+
+### Tests
+
+`tests/terrarium/test_language_l1_dataset_census.py` — 12 tests, including the real
+conflicting rows from the rejected evidence, per-attempt frame separation, the
+history-counterfactual structure (and its ablation), artefact/report digest agreement,
+the parity report's multi-turn and rollover fields, and the `previous_question` wiring.
