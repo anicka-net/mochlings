@@ -139,6 +139,12 @@ tuned.
 - **No privileged input:** the answer rules use world truth for *scoring only*;
   the model receives the same unprivileged observation as in play.
 
+> **Amended 2026-11-08.** Deviations D1–D6 stand. The parity check described in §5.3
+> was replaced (whole-string equality is not the runtime's behaviour), the follow-up
+> rows are now required to carry a paired preceding turn, and the next experiment's
+> arms, metrics, thresholds and kill conditions are specified in
+> `docs/LANGUAGE-CORRECTIONS-20261108.md` §9. Do not run L1v2 from §10's list alone.
+
 ## 8. Budget
 
 CPU only. Measured cost on this machine: a decision ~15–18 ms; an utterance
