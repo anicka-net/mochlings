@@ -158,16 +158,112 @@ def _nearest(session: TerrariumSession):
     return obs, (shape, colour, float(ent.distance))
 
 
-# Scene configurations, declared before the run. Each config assigns every entity a
-# distinct (shape, colour) pair and places a designated focus entity ~1.5 units in
-# front of the creature, so the *nearest cue* takes many distinct values. Config ids
-# below 9000 are design configs (inspected while building); ids 9000+ are
-# confirmatory configs, declared here and never built until evaluation.
-DESIGN_SCENE_CONFIGS = list(range(8000, 8012))
+# Scene configurations, declared before the run.
+#
+# 16 design configs (8000..8015) were inspected while building the dataset; 16
+# confirmatory configs (9000..9015) are declared here and are not built until the
+# confirmation run. Both ranges are 16 consecutive ids, which matters: the generator
+# below depends only on `config_id % 16`, so each range covers all sixteen residues and
+# its sixteen scenes are therefore pairwise distinct **by construction** rather than by
+# inspection. The earlier design was degenerate in exactly the way that matters: because
+# shape and colour indices were offset copies of the same index, the focus shape could
+# only ever be circle or triangle, and every scene held each cue twice (config 8000
+# contained a near red circle and a second, far red circle), so "which object is near?"
+# had no unique referent.
+DESIGN_SCENE_CONFIGS = list(range(8000, 8016))
 CONFIRMATORY_SCENE_CONFIGS = list(range(9000, 9016))
 
 SHAPE_CYCLE = ["circle", "square", "triangle", "star"]
 COLOUR_CYCLE = ["red", "blue", "green", "yellow"]
+
+FOCUS_DISTANCE = 1.5
+FOCUS_DIRECTIONS = ((1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0))   # E, N, W, S
+NON_FOCUS_POSITIONS = tuple((6.0 + i, 9.0 + (i % 3)) for i in range(8))
+WORLD_ENTITY_COUNT = 8
+
+
+def scene_grid(config_id: int) -> Tuple[int, int, int, int]:
+    """The counterbalanced scene parameters for one config id.
+
+    Four factors are derived from the config independently rather than as offsets of a
+    single index:
+
+    - shape   = id % 4                  → all four shapes across any 16 consecutive ids;
+    - colour  = (id // 4) % 4           → orthogonal to shape: every shape/colour pair
+                                          occurs exactly once per 16 ids;
+    - identity= (id * 5 + 3) % 8        → every focus entity twice per 16 ids, and two
+                                          distinct identities within each shape;
+    - direction = (colour + shape) % 4  → all four focus directions within each shape
+                                          *and* within each colour.
+    """
+    g = config_id % 16
+    shape_index = g % 4
+    colour_index = g // 4
+    identity = (g * 5 + 3) % 8
+    direction = (colour_index + shape_index) % 4
+    return shape_index, colour_index, identity, direction
+
+
+def focus_cue(config_id: int) -> Tuple[str, str]:
+    """The (shape, colour) the focus entity carries for this config id."""
+    shape_index, colour_index, _identity, _direction = scene_grid(config_id)
+    return SHAPE_CYCLE[shape_index], COLOUR_CYCLE[colour_index]
+
+
+def scene_cues(config_id: int) -> List[Tuple[str, str]]:
+    """Eight distinct cues, with the config's own focus cue at its own entity index.
+
+    Uniqueness is the property the referent-distance supervision depends on: if two
+    entities in one frame share a cue, "is *it* near you?" has no unique referent.
+    """
+    shape_index, colour_index, identity, _direction = scene_grid(config_id)
+    focus = (SHAPE_CYCLE[shape_index], COLOUR_CYCLE[colour_index])
+    every = [(shape, colour) for shape in SHAPE_CYCLE for colour in COLOUR_CYCLE]
+    others = [cue for cue in every if cue != focus]
+    stride = (1, 2, 4, 7)[config_id % 4]        # coprime with len(others)=15 → distinct
+    picked = [others[(k * stride) % len(others)] for k in range(WORLD_ENTITY_COUNT - 1)]
+    return picked[:identity] + [focus] + picked[identity:]
+
+
+def _verify_scene(session: TerrariumSession, config_id: int) -> None:
+    """Assert the declared properties of a generated scene before it supervises anything."""
+    habitat = session.habitat
+    entity_ids = sorted(habitat.entities)
+    cues = [(_cue_of(habitat.entities[eid])[0], _cue_of(habitat.entities[eid])[1])
+            for eid in entity_ids]
+    if len(set(cues)) != WORLD_ENTITY_COUNT:
+        raise SystemExit(f"scene {config_id}: cues are not unique ({len(set(cues))} of "
+                         f"{WORLD_ENTITY_COUNT} distinct): {cues}")
+    _shape_index, _colour_index, identity, _direction = scene_grid(config_id)
+    if cues[identity] != focus_cue(config_id):
+        raise SystemExit(f"scene {config_id}: entity {identity} does not carry the focus cue")
+    creature = habitat.primary_creature.position
+    focus_distance = habitat.entities[entity_ids[identity]].position.distance_to(creature)
+    if not (0.0 < focus_distance <= NEAR_MAX):
+        raise SystemExit(f"scene {config_id}: focus distance {focus_distance} is not near")
+    for offset, entity_id in enumerate(entity_ids):
+        if offset == identity:
+            continue
+        distance = habitat.entities[entity_id].position.distance_to(creature)
+        if distance < FAR_MIN:
+            raise SystemExit(f"scene {config_id}: non-focus entity {entity_id} at "
+                             f"{distance} is inside the far band")
+    obs = habitat.get_observation()
+    for cue in cues:
+        matching = [e for e in obs.perceived_entities if _perceived_cue(e) == cue]
+        if len(matching) != 1:
+            raise SystemExit(f"scene {config_id}: cue {cue} matches {len(matching)} "
+                             f"perceived entities, not exactly one")
+
+
+def _cue_of(entity) -> Tuple[str, str]:
+    return (str(getattr(entity.shape, "value", entity.shape)),
+            str(getattr(entity.color, "value", entity.color)))
+
+
+def _perceived_cue(perceived) -> Tuple[str, str]:
+    return (str(getattr(perceived.shape, "value", perceived.shape)),
+            str(getattr(perceived.color, "value", perceived.color)))
 
 
 def apply_scene(session: TerrariumSession, config_id: int) -> None:
@@ -175,22 +271,30 @@ def apply_scene(session: TerrariumSession, config_id: int) -> None:
 
     Only observable attributes change (shape, colour, position): no affordance,
     nutrition or type is touched, so the creature's observation stays a legitimate
-    unprivileged view of a differently-dressed world.
+    unprivileged view of a differently-dressed world. Shape, colour, focus identity and
+    focus direction are counterbalanced by `scene_grid`, and the result is verified by
+    `_verify_scene` before any supervision row is built from it.
     """
     habitat = session.habitat
     entity_ids = sorted(habitat.entities)
-    shape_index = config_id % len(SHAPE_CYCLE)
-    colour_index = (config_id // len(SHAPE_CYCLE)) % len(COLOUR_CYCLE)
-    focus_id = entity_ids[config_id % len(entity_ids)]
+    if len(entity_ids) != WORLD_ENTITY_COUNT:
+        raise SystemExit(f"scene configs assume {WORLD_ENTITY_COUNT} entities, "
+                         f"found {len(entity_ids)}")
+    _shape_index, _colour_index, identity, direction = scene_grid(config_id)
+    cues = scene_cues(config_id)
     position = habitat.primary_creature.position
+    dx, dy = FOCUS_DIRECTIONS[direction]
     for offset, entity_id in enumerate(entity_ids):
         entity = habitat.entities[entity_id]
-        entity.shape = ShapeType[SHAPE_CYCLE[(shape_index + offset) % 4].upper()]
-        entity.color = ColorType[COLOUR_CYCLE[(colour_index + offset) % 4].upper()]
-        if entity_id == focus_id:
-            entity.position = Vec2D(position.x + 1.5, position.y)
+        shape_name, colour_name = cues[offset]
+        entity.shape = ShapeType[shape_name.upper()]
+        entity.color = ColorType[colour_name.upper()]
+        if offset == identity:
+            entity.position = Vec2D(position.x + dx * FOCUS_DISTANCE,
+                                    position.y + dy * FOCUS_DISTANCE)
         else:
-            entity.position = Vec2D(6.0 + offset, 9.0 + (offset % 3))
+            entity.position = Vec2D(*NON_FOCUS_POSITIONS[offset])
+    _verify_scene(session, config_id)
 
 
 def collect_attempts(session: TerrariumSession, limit: int = 140,
@@ -377,32 +481,44 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
         apply_scene(session, config_id)
         _set_body(session, BODY_CONDITIONS["rested"])
         obs, _near = _nearest(session)
-        entries: List[Tuple[str, float]] = []
+        # A referenced cue must identify exactly one entity in this creature's actual
+        # perceived frame, and that entity's distance must satisfy the band the answer
+        # asserts. Checked here, before either supervision row exists.
+        entries: List[Tuple[str, float, int]] = []
         for ent in obs.perceived_entities:
-            shape = str(getattr(ent.shape, "value", ent.shape))
-            colour = str(getattr(ent.color, "value", ent.color))
-            cue = f"{shape}:{colour}"
+            cue = f"{_perceived_cue(ent)[0]}:{_perceived_cue(ent)[1]}"
+            siblings = sum(1 for other in obs.perceived_entities
+                           if other is not ent and _perceived_cue(other) == _perceived_cue(ent))
             if cue in cue_targets:                    # only cues the dataset can name
-                entries.append((cue, float(ent.distance)))
-        near = sorted(e for e in entries if e[1] <= NEAR_MAX)
-        far = sorted(e for e in entries if e[1] >= FAR_MIN)
+                entries.append((cue, float(ent.distance), siblings))
+        near = sorted((e for e in entries if e[1] <= NEAR_MAX), key=lambda e: e[1])
+        far = sorted((e for e in entries if e[1] >= FAR_MIN), key=lambda e: e[1])
         if not near or not far:
             continue
-        near_cue = near[0][0]
+        near_cue, near_distance, near_siblings = near[0]
         far_choices = [e for e in far if e[0] != near_cue]
         if not far_choices:
             continue
-        far_cue = far_choices[0][0]
-        for cue, target, condition, fact in (
-                (near_cue, HISTORY_NEAR, "follow_up:near", "referent_distance:near"),
-                (far_cue, HISTORY_FAR, "follow_up:far", "referent_distance:far")):
+        far_cue, far_distance, far_siblings = far_choices[0]
+        for cue, target, condition, fact, band, distance, siblings in (
+                (near_cue, HISTORY_NEAR, "follow_up:near", "referent_distance:near",
+                 "near", near_distance, near_siblings),
+                (far_cue, HISTORY_FAR, "follow_up:far", "referent_distance:far",
+                 "far", far_distance, far_siblings)):
+            if siblings != 0:
+                raise SystemExit(f"scene {config_id}: cue {cue} is not unique in the "
+                                 f"perceived frame ({siblings + 1} entities carry it)")
+            if band == "near" and not (0.0 < distance <= NEAR_MAX):
+                raise SystemExit(f"scene {config_id}: near referent at {distance}")
+            if band == "far" and distance < FAR_MIN:
+                raise SystemExit(f"scene {config_id}: far referent at {distance}")
             add(seed, HISTORY_QUESTION, target, condition,
                 "world-derived (referent distance)", fact, obs,
                 {"preceded_by": {"question": HISTORY_OPENER, "answer": cue_targets[cue]},
                  "preceded_by_source": "authored (paired with a supervised scene target)",
                  "history_dependent": True, "referent_cue": cue,
-                 "referent_band": "near" if cue == near_cue else "far",
-                 "scene_config": config_id})
+                 "referent_band": band, "referent_distance": round(distance, 3),
+                 "referent_siblings": siblings, "scene_config": config_id})
         history_pairs += 1
     print(f"[v2] history counterfactual pairs: {history_pairs}", flush=True)
 
