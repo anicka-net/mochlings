@@ -170,3 +170,29 @@ few minutes. No GPU, no paid compute, no checkpoint publication.
   memorisation. Three fresh body phrasings were declared and run before the
   decision rule was applied. Their numbers are reported separately and are the
   basis for branch 1 versus branch 2 of the decision rule.
+- **D6 — two counting defects in the aggregation, found during the L1 candidate
+  evaluation.** The social rate counted only rows whose question was literally
+  `Hi!`, so the candidate's declared fresh greetings (`Hey there!`,
+  `Good morning!`) reported `0/0`; and the trained/fresh body split matched
+  hardcoded question strings, so any other question set also reported `0/0`. Both
+  now aggregate by declared question `kind`. Summary counts in the L1 evaluation
+  JSONs were recomputed from the stored rows — **no model was re-run**, and no row
+  changed. The pilot numbers in `docs/LANGUAGE-L1-PILOT-20261107.md` are unaffected
+  (its greeting row set did contain `Hi!`).
+
+## 10. Amendment for the next run (2026-11-07, written before it starts)
+
+The first L1 training pilot (`docs/LANGUAGE-L1-RESULTS-20261107.md`) failed on
+dataset construction: scene, attempt and outcome supervision had zero variance
+across the training worlds, so 48 of 160 rows supervised a constant. Binding
+requirements for any second run:
+
+1. assert per-block target variance before training (scenes ≥3 distinct cues;
+   attempts ≥2 verbs and ≥2 statuses; body both polarities), exclude failing
+   blocks and report the exclusion;
+2. terminate each target with EOS and include it in the loss; report the
+   immediate-self-repeat rate with a declared ceiling;
+3. report a stricter object metric (`cue_matches_attended`) alongside the existing
+   `names_visible_cue`, never instead of it;
+4. measure the care regression battery as a gate before promotion;
+5. one run per written diagnosis; a third run requires a diagnosis of the second.
