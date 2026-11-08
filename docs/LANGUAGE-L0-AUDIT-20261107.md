@@ -126,10 +126,13 @@ continuing the prefix. Measured responses: `"]"` (to `Hi!`), `"ohohohoho…"` (t
   observation held fixed, and found that a retrieved harvest engram changes the
   selected *verb* while leaving the selected *target* unchanged (the nest
   out-ranked the perceived plant).
-- Engram content carries no `status` and no `target_id` (`EngramContent.to_vector`:
-  11 perceptual dims, 4 body dims, 6 verb one-hot, 3 outcome dims). Nothing in the
-  representation identifies *which object* the experience was about; target
-  identity is inferred only through the perceptual cue dimensions.
+- **Corrected 2026-11-08:** `EngramContent` *does* carry `target_id` (and
+  `social_context`) as metadata — `mochi/memory/engram.py:42`, serialised at :147,
+  restored at :175. What excludes it is the **24-dimensional neural projection**,
+  `EngramContent.to_vector()` (11 perceptual + 4 body + 6 verb one-hot + 3 outcome),
+  which contains no `status` and no `target_id`. So the stored experience knows
+  which object it was about, but the *vector the brain retrieves* does not: target
+  identity reaches the network only through the perceptual cue dimensions.
 
 ## 5. Does generated dialogue reach motor choice?
 
@@ -198,16 +201,25 @@ conversation of ten turns costs seconds of wall clock.
 - **Consumed and not reusable as a blind test**: development worlds `14000..14031`
   and the reserved set `16000..16047` (single frozen-candidate evaluation,
   194/240 turns, 18/48 complete exchanges, Why 13/32, `Greetings 48/48`).
-- This audit and the L1 pilot use **fresh worlds `17000..17007`**, declared before
-  the run and unused anywhere in the repository.
+- This audit and the L1 pilot use **fresh seeds `17000..17007`**, declared before
+  the run and unused anywhere in the repository. **Correction (2026-11-08):** these
+  are eight unused *draw streams*, not eight different worlds — all eight produce the
+  identical entity inventory, spawn position and observation hash at tick 0 and after
+  20 steps. Per-seed rates in the expression blocks are therefore repeats of a single
+  scene, and any claim of the form "measured on eight held-out worlds" is withdrawn.
+  Scene variance must be constructed explicitly (see
+  `docs/LANGUAGE-CORRECTIONS-20261108.md` §1a and §9).
 
 ## 9. Provenance requirements for any future experiment
 
 Any new speech candidate must record: exact ancestor revision, bridge sha256,
 schema version, action vocabulary, trainable parameter count, frozen-parameter
-identity check, the live segmented-append tokenization parity test, the data's
-world seeds and question wording with a development/held-out split declared in
-advance, and the full generated transcripts behind every rate.
+identity check, tokenisation parity **against the live runtime context**, the data's
+world/scene configuration ids and question wording with a *design*/*confirmatory*
+split declared in advance, the **effective sample size** (distinct
+`(observation, question, target)` triples and distinct answers), the adapter's
+**content digest** as well as file hash, and the full generated transcripts behind
+every rate.
 
 ## 10. Negative findings (the audit's conclusions)
 

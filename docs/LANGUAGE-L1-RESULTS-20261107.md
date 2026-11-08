@@ -7,6 +7,14 @@ grounded-dialogue candidate, measure it on the instrument the L0 pilot built, an
 state what it does and does not show. It supersedes nothing: `mvp-0.11` remains the
 default checkpoint and `dialogue-20261011` remains the only experimental one.
 
+> **Amended 2026-11-08 after independent review.** The measurements below are
+> unchanged, but their claim strength is lower than this document implied: the 160
+> training rows are 20 distinct triples, the 112 evaluation answers are 12 distinct
+> strings, and the eight "held-out worlds" are one world measured eight times.
+> See `docs/LANGUAGE-CORRECTIONS-20261108.md` for the effective-sample-size table,
+> the provenance correction, and the falsifiable L1v2 specification. Nothing below
+> has been edited; the corrections are additive.
+
 Read this together with:
 
 - `docs/LANGUAGE-PROGRAMME-20261107.md` — the four competences, gates, falsifiers.
