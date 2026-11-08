@@ -3308,8 +3308,11 @@
   "observations": [],
   "dataset_content_digest": "59d55e597c06be4ff1876156ca811ceda7d65b86aceaaafec6484828279d5e21",
   "history_pairs": 12,
-  "source_commit": "35bb6e023feae771306e89ff76d3e1b4eccb83d7",
+  "source_commit": "d02c421c0cdd510fcb1ce26f76d0b3bbb1de7ffa",
   "source_dirty": true,
+  "source_dirty_paths": [
+    "artifacts/language-l1-20261107/harness/train_speech.py"
+  ],
   "train_seeds": [
     17500,
     17501,

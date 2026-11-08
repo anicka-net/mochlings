@@ -1,8 +1,8 @@
 {
   "checkpoint_in": "/tmp/wt-lang/checkpoints/grounding/childes_mvp011_bridge.pt",
   "checkpoint_in_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
-  "adapter_out": "/tmp/adapter-v2-smoke.pt",
-  "adapter_out_sha256": "011efdc0204771b4153477b36b44151bfec9a8e699791edf3471546796574fe8",
+  "adapter_out": "/tmp/adapter-v2-smoke3.pt",
+  "adapter_out_sha256": "1f76d18b5d30ead7abc7146c180ee1bf42d301ed9a1fde333c233df76e1ec496",
   "adapter_content_digest": "2a2fb2bfb9cb9e77c82ef0ce008e60256ea873eb24069a84c794980e223a8eab",
   "adapter_content_digest_algorithm": "sha256 over sorted key names + float64 tensor bytes + trainable list + meta",
   "rows": 176,
@@ -51,8 +51,11 @@
   "dataset_content_digest": "59d55e597c06be4ff1876156ca811ceda7d65b86aceaaafec6484828279d5e21",
   "dataset_file_rows": 176,
   "dataset_file_digest": "59d55e597c06be4ff1876156ca811ceda7d65b86aceaaafec6484828279d5e21",
-  "source_commit": "35bb6e023feae771306e89ff76d3e1b4eccb83d7",
+  "source_commit": "d02c421c0cdd510fcb1ce26f76d0b3bbb1de7ffa",
   "source_dirty": true,
+  "source_dirty_paths": [
+    "artifacts/language-l1-20261107/harness/train_speech.py"
+  ],
   "history_pairs": 12,
   "contradictions": [],
   "paraphrases": [

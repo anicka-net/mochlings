@@ -545,15 +545,24 @@ def _snapshot(obs):
     return copy.deepcopy(obs)
 
 
+# Artefacts that this harness itself writes. They are outputs of the run being recorded,
+# so counting them as "the tree is dirty" would make every recorded run look unreproducible
+# — the second run would see the first run's output as a local modification.
+_SELF_OUTPUTS = ("artifacts/language-l1-20261107/dataset-", "artifacts/language-l1-20261107/report-")
+
+
 def _source_commit() -> Dict[str, Any]:
-    """Which commit produced an artefact. A dirty tree is recorded, never hidden."""
+    """Which commit produced an artefact. Uncommitted changes are recorded, never hidden."""
     import subprocess
     try:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
                                 text=True, check=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain"], capture_output=True,
-                                    text=True, check=True).stdout.strip())
-        return {"source_commit": commit, "source_dirty": dirty}
+        status = subprocess.run(["git", "status", "--porcelain"], capture_output=True,
+                                text=True, check=True).stdout.strip().splitlines()
+        paths = [line.split(maxsplit=1)[1].strip() for line in status if line.strip()]
+        dirty_paths = [p for p in paths if not p.startswith(_SELF_OUTPUTS)]
+        return {"source_commit": commit, "source_dirty": bool(dirty_paths),
+                "source_dirty_paths": dirty_paths[:20]}
     except Exception as exc:                          # noqa: BLE001 - recorded, not hidden
         return {"source_commit": None, "source_dirty": None, "source_error": repr(exc)}
 
@@ -854,6 +863,7 @@ def train(ckpt: str, steps: int, limit: Optional[int], lr: float, batch_size: in
     dataset_file["dataset_content_digest"] = _dataset_digest(rows)
     dataset_file["source_commit"] = dataset.get("source_commit")
     dataset_file["source_dirty"] = dataset.get("source_dirty")
+    dataset_file["source_dirty_paths"] = dataset.get("source_dirty_paths")
     dataset_path.parent.mkdir(parents=True, exist_ok=True)
     dataset_path.write_text(json.dumps(dataset_file, indent=2) + "\n")
 
@@ -934,6 +944,7 @@ def train(ckpt: str, steps: int, limit: Optional[int], lr: float, batch_size: in
         "dataset_file_digest": json.loads(dataset_path.read_text())["dataset_content_digest"],
         "source_commit": dataset.get("source_commit"),
         "source_dirty": dataset.get("source_dirty"),
+        "source_dirty_paths": dataset.get("source_dirty_paths"),
         "history_pairs": dataset.get("history_pairs"),
         "contradictions": verdict.get("contradictions", []),
         "paraphrases": verdict.get("paraphrases", []),
