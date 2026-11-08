@@ -336,3 +336,99 @@ checkpoint change, and the original negative experiment's evidence is untouched.
 conflicting rows from the rejected evidence, per-attempt frame separation, the
 history-counterfactual structure (and its ablation), artefact/report digest agreement,
 the parity report's multi-turn and rollover fields, and the `previous_question` wiring.
+
+## 11. Pre-training protocol amendment — scene generator (2026-11-08)
+
+Written before the L1v2 training run, after a third review found an independent confound
+in the deterministic scene generator. No confirmatory scene was built or inspected, no
+runtime file changed, no checkpoint touched.
+
+### 11a. The defect, confirmed by arithmetic
+
+With eight entities the reviewed generator used
+
+```
+shape_i = config_id % 4;  colour_i = (config_id // 4) % 4;  focus = config_id % 8
+entity(offset).shape  = SHAPES[(shape_i + offset) % 4]
+entity(offset).colour = COLOURS[(colour_i + offset) % 4]
+```
+
+Two aliases follow:
+
+- **focus shape** = `(shape_i + focus) % 4` = `2·(config_id % 4) % 4` ∈ {0, 2} — circle or
+  triangle only, never square or star;
+- **cues repeat with period 4**: offsets *k* and *k+4* receive the identical
+  (shape, colour) pair, so every scene had 8 entities carrying only **4 distinct cues**.
+  Scene 8000 contained a near red circle at offset 0 and a second, far red circle at
+  offset 4.
+
+The second alias breaks the referent-distance supervision outright: "is *it* near you?"
+cannot have a correct answer when two perceived entities carry the referenced cue, and
+the near/far labels may even disagree with the entity the caretaker meant.
+
+### 11b. Fix: counterbalanced factors, not offsets of one index
+
+`scene_grid(config_id)` now derives four factors independently:
+
+| factor | rule | property over any 16 consecutive ids |
+| --- | --- | --- |
+| shape | `id % 4` | each shape 4× |
+| colour | `(id // 4) % 4` | orthogonal to shape: every shape/colour pair exactly once |
+| focus identity | `(id * 5 + 3) % 8` | each entity twice; two identities within each shape |
+| focus direction | `(colour + shape) % 4` | all four directions within each shape *and* each colour |
+
+`scene_cues(config_id)` allocates eight **distinct** (shape, colour) pairs with the
+config's focus cue at its own entity index. `_verify_scene()` runs before any supervision
+row and aborts the build unless: all eight cues are distinct; the focus entity carries the
+focus cue; the focus distance is inside the near band; every other entity is inside the
+far band; and **every cue matches exactly one perceived entity** in the creature's actual
+observation.
+
+Design range extended to **8000–8015** (16 configs) so all four shapes and all four
+colours appear as focus cues; confirmatory range **9000–9015** unchanged and still
+unbuilt.
+
+### 11c. Declared split for held-out evaluation
+
+The generator depends only on `config_id % 16`. Therefore **any 16 consecutive config ids
+cover all 16 residues and their scenes are pairwise distinct by construction** — distinct
+ids are no longer aliases for the same world. The confirmation run must be declared as:
+
+- scenes: `CONFIRMATORY_SCENE_CONFIGS = 9000..9015` (16 consecutive ids, all residues);
+- seeds: `CONFIRMATORY_SEEDS = 18000..18015`, never used in design or training;
+- pairing: the audit harness applies configs in call order
+  (`audit.py --scene-configs confirmatory`), recording `scene_configs` and the declared
+  pairing in the result JSON.
+
+Only the *labels* of the confirmatory focus cues were computed to verify distinctness; no
+confirmatory observation has been encoded and none will be until the confirmation run.
+
+### 11d. Referent evidence recorded per history row
+
+Each history row now carries `referent_cue`, `referent_band`, `referent_distance` and
+`referent_siblings` (entities in the same perceived frame sharing that cue). The builder
+aborts if `referent_siblings != 0` or if the distance contradicts the band, so the
+supervision cannot silently describe an ambiguous referent.
+
+### 11e. Regenerated design artefacts
+
+Rebuilt from the fixed generator (design data and smoke evidence only; the failed
+artefacts from the earlier rounds are preserved unchanged as `*-defective-20261108.json`
+and the v1 pilot dataset):
+
+```
+rows 224 | scene 64 | attempt 48 | outcome 48 | follow_up 32 | body 24 | social 8
+census PASS | contradictions 0 | paraphrase groups 32 | history pairs 16
+focus cues: 16 distinct, covering all 4 shapes and all 4 colours
+history: referent_siblings 0 on every row; near distances 1.5; far 6.04–7.38
+```
+
+### 11f. Tests
+
+`tests/terrarium/test_language_l1_scene_generator.py` encodes the *reviewed* formula and
+asserts it violates the invariants (two red circles at 8000; four distinct cues per scene;
+focus shapes limited to circle/triangle), so the tests fail against the generator as
+reviewed. It then pins the fixed generator (8 unique cues per scene, all shapes and
+colours as focus, 16 distinct focus combinations, identity and direction counterbalanced,
+each shape seeing all four directions), the declared split's distinctness by residue, and
+the dataset's per-row referent evidence.

@@ -154,9 +154,32 @@ def _tv(a, b) -> float:
 # against the adapter exactly as it would run against a checkpoint.
 ADAPTER_PATH: Optional[str] = None
 
+# Declared scene configurations for this run (empty = the world's own layout).
+# The confirmation run must set these so held-out evaluation covers genuinely different
+# scenes: config ids are not interchangeable numbers — the generator maps them onto
+# counterbalanced shape/colour/focus-identity/focus-direction assignments, and within any
+# sixteen consecutive ids each scene is distinct by construction.
+SCENE_CONFIGS: List[int] = []
+_SCENE_CURSOR = {"index": 0}
+
+
+def _apply_declared_scene(session: TerrariumSession) -> Optional[int]:
+    if not SCENE_CONFIGS:
+        return None
+    config = SCENE_CONFIGS[_SCENE_CURSOR["index"] % len(SCENE_CONFIGS)]
+    _SCENE_CURSOR["index"] += 1
+    harness_dir = Path(__file__).resolve().parents[2] / "artifacts" / "language-l1-20261107" / "harness"
+    if str(harness_dir) not in sys.path:
+        sys.path.insert(0, str(harness_dir))
+    import train_speech                              # noqa: PLC0415 - harness-local, lazy
+    train_speech.apply_scene(session, config)
+    session._scene_config = config
+    return config
+
 
 def _fresh(ckpt: str, seed: int) -> TerrariumSession:
     session = TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
+    _apply_declared_scene(session)
     if ADAPTER_PATH:
         state = torch.load(ADAPTER_PATH, map_location="cpu", weights_only=True)
         session.brain.load_state_dict(state["model"] if "model" in state else state,
@@ -727,6 +750,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--blocks", default=",".join(BLOCKS))
     parser.add_argument("--adapter", default=None,
                         help="trained speech adapter state_dict to load into every session")
+    parser.add_argument("--scene-configs", default="none",
+                        choices=("none", "design", "confirmatory"),
+                        help="declare which scene config ids _fresh applies, cycled in call "
+                             "order; 'confirmatory' uses the withheld range 9000..9015")
     args = parser.parse_args(argv)
 
     from mochi.checkpoints import resolve_checkpoint
@@ -736,6 +763,15 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     global ADAPTER_PATH
     ADAPTER_PATH = args.adapter
+    global SCENE_CONFIGS
+    if args.scene_configs != "none":
+        harness_dir = Path(__file__).resolve().parents[2] / "artifacts" / "language-l1-20261107" / "harness"
+        if str(harness_dir) not in sys.path:
+            sys.path.insert(0, str(harness_dir))
+        import train_speech                          # noqa: PLC0415 - harness-local, lazy
+        SCENE_CONFIGS = list(getattr(train_speech, f"{args.scene_configs.upper()}_SCENE_CONFIGS"))
+        print(f"[scenes] declared {len(SCENE_CONFIGS)} {args.scene_configs} scene configs: "
+              f"{SCENE_CONFIGS[:4]}...", flush=True)
     selected = [b.strip() for b in args.blocks.split(",") if b.strip()]
     result: Dict[str, Any] = {
         "checkpoint_id": args.checkpoint,
@@ -748,6 +784,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         "pilot_seeds": PILOT_SEEDS,
         "questions": QUESTIONS,
         "body_pairs": {k: list(v) for k, v in BODY_PAIRS.items()},
+        "scene_config_declaration": args.scene_configs,
+        "scene_configs": list(SCENE_CONFIGS),
+        "scene_pairing": "each _fresh() call takes the next declared config id in order",
         "blocks": {},
     }
     for name in selected:
