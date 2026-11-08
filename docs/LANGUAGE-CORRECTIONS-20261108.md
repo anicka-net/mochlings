@@ -230,10 +230,15 @@ the session's **final** observation. Two causes, both in the harness:
 Measured on the defective evidence (`report-v2-smoke-defective-20261108.json`, kept
 unchanged): seed 17500, observation `63c2c32557e02afc`, question `What did you just try?`
 supervised `I tried to approach it.`, `I tried to eat it.` and `I tried to wait it.` — the
-exact group the review cited. The dataset as a whole contained **43** such groups
-(the review's by-eye count of 19 counted the attempt/outcome blocks only; the checker
-also flags the scene blocks, whose two templates look like different facts until a
-`fact` is declared).
+exact group the review cited.
+
+The checker reports 43 groups on that artefact, and the decomposition matters: **19 are
+genuine contradictions** — 12 on `What did you just try?` and 7 on `Did that work?` — which
+is exactly the review's count. The other 24 are the scene block's two templates
+(`I see a …` / `There is a … near me.`) being read as different facts by the legacy
+fallback, because those rows declared no `fact`; once a `fact` is declared they are
+paraphrases, not conflicts. So the review's by-eye count was precise, and the extra 24 are
+an artefact of checking fact-less rows.
 
 Fixes:
 

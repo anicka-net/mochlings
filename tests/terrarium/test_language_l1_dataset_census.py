@@ -181,11 +181,15 @@ def test_defective_smoke_evidence_shows_one_input_supervising_three_facts():
     assert any("approach" in f for f in conflict["facts"])
     assert any("wait" in f for f in conflict["facts"])
 
-    # The review counted 19 conflicting input/question pairs by inspection; the checker
-    # counts every group including the scene blocks (whose two templates are paraphrases
-    # only once a `fact` is declared) and finds more. Fewer than 19 would mean the check
-    # had gone blind.
-    assert len(verdict["contradictions"]) >= 19
+    # The review counted 19 conflicting input/question pairs by hand; that count is exact.
+    # The checker finds 43 groups on this fact-less artefact because the scene block's two
+    # templates look like different facts to the legacy fallback. 19 real + 24 artefacts.
+    genuine = [g for g in verdict["contradictions"]
+               if g["question"] in ("What did you just try?", "Did that work?")]
+    assert len(genuine) == 19
+    assert sum(1 for g in genuine if g["question"] == "What did you just try?") == 12
+    assert sum(1 for g in genuine if g["question"] == "Did that work?") == 7
+    assert len(verdict["contradictions"]) == 43
 
 
 def test_current_v2_dataset_has_no_contradictions_and_declares_facts():
