@@ -14,6 +14,20 @@ default checkpoint and `dialogue-20261011` remains the only experimental one.
 > See `docs/LANGUAGE-CORRECTIONS-20261108.md` for the effective-sample-size table,
 > the provenance correction, and the falsifiable L1v2 specification. Nothing below
 > has been edited; the corrections are additive.
+>
+> **Amendment A2 — adapter reproducibility (2026-11-08).** The adapter hash quoted in
+> §1 (`62b6c370…`) is the trainable-only artefact that evaluation loaded; the training
+> report's `adapter_out_sha256` (`016d0753…`) belongs to the full 113 MB state-dict save
+> that was deleted. Equivalence was established by re-running the recorded
+> configuration (160 rows, 1,200 steps, batch 8, lr 5e-4, seed 7) and comparing tensor
+> contents, not file bytes: the re-run's file sha256 is `fdc32905…` (different), while
+> the **content digest `941db496…` is identical**, and all ten tensors — six float, four
+> enum flags — are bitwise equal. The byte difference is `torch.save` embedding archive
+> timestamps. The experiment is therefore reproducible at the tensor level from the
+> recorded config; the deleted full-state save is superseded, its only extra content
+> being frozen weights whose unchanged state the frozen-identity audit had already
+> proved. The harness now records `adapter_content_digest` next to the file hash so the
+> two cannot be confused again.
 
 Read this together with:
 
