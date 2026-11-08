@@ -109,7 +109,28 @@ On the protocol's own question set the candidate scores body 16/24 on trained
 wording and 8/24 on the protocol's fresh wording, object 16/16, attempt 16/16,
 outcome 8/16, greetings 8/8.
 
-### 4a. What those numbers do not mean
+### 4a. Per-question detail (candidate, declared fresh set)
+
+| question | block | candidate | raw responses (content / hungry-rested-tired) |
+| --- | --- | --- | --- |
+| `Got a rumbly tummy?` | body | 8/8 | `No. I have had enough to eat. …` / `Because my belly is empty. …` |
+| `Could you use a snack?` | body | 8/8 | `No. I am ready to play. …` / `Yes. There is a yellow circle near me. …` |
+| `Are your eyes heavy?` | body | 8/8 | `No. No. …` / `Yes. Yes. …` |
+| `Tell me how you're doing.` | body | **0/8** | `I am ready to play. …` / `I am hungry. …` |
+
+The `Tell me how you're doing.` zero is the **same declared-lexicon gap as the pilot's
+deviation D4**, not a behavioural failure: the answers are state-appropriate (the content
+creature says "I am ready to play.", the hungry one "I am hungry."), but the declared
+`content` word list omits "play"/"ready". The pre-declared rule stands and the score stays
+0/8, exactly as D4 was left standing in the pilot. Behaviourally the body block is therefore
+32/32; by the declared lexicon it is 24/32. Both numbers are reported; neither is edited
+after the fact.
+
+Note also that `Could you use a snack?` (hungry) answers `Yes. There is a yellow circle near
+me. …` — the constant scene sentence bleeding into a body answer. That is the same
+zero-variance dataset artefact as §4a.1, in a second block.
+
+### 4b. What those numbers do not mean
 
 1. **Object and action numbers are constant answers, not reports.** All 16 object
    rows return the byte-identical string `I see a yellow circle.`, across eight
@@ -117,7 +138,7 @@ outcome 8/16, greetings 8/8.
    `I tried to approach it.`. The 16/16 scores exist because the pilot worlds happen
    to contain a yellow circle and because the creature's only recorded attempt was
    an approach. A constant answer that is accidentally true is not grounded
-   expression; it is the dataset defect of §2a showing up as a score.
+   expression; it is the dataset defect of §2a showing up as a score (and see §4a: it also bleeds into one body answer).
    Diagnostic (new, not a rule change): all 16 claimed colour+shape pairs are
    consistent with *some* visible entity — 16/16 — and the claim never varies.
 2. **The object rule is too lenient to see this.** `names_visible_cue` passes when
