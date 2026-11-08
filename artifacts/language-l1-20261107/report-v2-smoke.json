@@ -1,8 +1,8 @@
 {
   "checkpoint_in": "/tmp/wt-lang/checkpoints/grounding/childes_mvp011_bridge.pt",
   "checkpoint_in_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
-  "adapter_out": "/tmp/adapter-v2-smoke3.pt",
-  "adapter_out_sha256": "1f76d18b5d30ead7abc7146c180ee1bf42d301ed9a1fde333c233df76e1ec496",
+  "adapter_out": "/tmp/adapter-v2-smoke4.pt",
+  "adapter_out_sha256": "3869663d8b40d0ba05980cbbf31bb860c42d4fdff665010dc73d47d0e035d35c",
   "adapter_content_digest": "2a2fb2bfb9cb9e77c82ef0ce008e60256ea873eb24069a84c794980e223a8eab",
   "adapter_content_digest_algorithm": "sha256 over sorted key names + float64 tensor bytes + trainable list + meta",
   "rows": 176,
@@ -51,11 +51,9 @@
   "dataset_content_digest": "59d55e597c06be4ff1876156ca811ceda7d65b86aceaaafec6484828279d5e21",
   "dataset_file_rows": 176,
   "dataset_file_digest": "59d55e597c06be4ff1876156ca811ceda7d65b86aceaaafec6484828279d5e21",
-  "source_commit": "d02c421c0cdd510fcb1ce26f76d0b3bbb1de7ffa",
-  "source_dirty": true,
-  "source_dirty_paths": [
-    "artifacts/language-l1-20261107/harness/train_speech.py"
-  ],
+  "source_commit": "630a652601b7b8d01bf8e3b2300ab07609a5e4cb",
+  "source_dirty": false,
+  "source_dirty_paths": [],
   "history_pairs": 12,
   "contradictions": [],
   "paraphrases": [
@@ -378,7 +376,7 @@
     {
       "step": 1,
       "loss": 5.08962,
-      "elapsed_s": 0.5
+      "elapsed_s": 0.6
     }
   ],
   "first_loss": 4.9629,
