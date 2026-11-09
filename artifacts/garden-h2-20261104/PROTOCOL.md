@@ -199,3 +199,50 @@ roughly one per decision. If a genuine memory of a successful harvest cannot sur
 revisit, then "the creature remembers the plant" cannot be the mechanism by which the garden
 gives it a reason to return — that is a finding about this checkpoint and this world, and it is
 stated before the data run.
+
+### A4 — 2026-11-09, written before the corrected target-head run
+
+**Trigger.** Review of the harness found two defects in the *measurement*, not in the checkpoint:
+
+1. `_target_top3()` called `brain.get_action_probabilities(observation)` a second time, without
+   the active memory condition. Every condition therefore printed the target ranking of whatever
+   memory the brain's own bank supplied in that instant, while the verb rows beside it belonged
+   to the condition. In a `none`/`minus_focus`/`replaced` row the target columns could describe a
+   different condition than the row they sat in.
+2. The `replaced` condition appended an engram belonging to the *other* plant at rank
+   `len(minus_focus)`. When retrieval supplied four memories, the projector
+   (`max_retrieved_memories = 4`) truncated the appended engram, so `replaced` was byte-identical
+   to `minus_focus`. The condition measured nothing while appearing to measure a substitution.
+
+**Change.**
+
+1. Target rows come from the **same result object** as the verb rows for that condition, and slot
+   indices are mapped exactly as the runtime selector maps them (slot 0 = padding, entity slot
+   *i* = `slots[i-1]`). No second forward pass is made.
+2. `replaced` is a **controlled in-place substitution**: the retrieved focus engram keeps its
+   slot and rank, and only its *recorded outcome* is flipped to `rejected_not_edible`
+   (`reward = 0`, zero deltas). Perceptual vector, body vector, verb one-hot, `target_id`
+   metadata and therefore the retrieval key are unchanged, so a difference between `full` and
+   `replaced` is attributable to the remembered outcome alone. `perceptual_vector_identical`,
+   `in_retrieval_budget` and `only_outcome_changed` are recorded per placement, and
+   `replacement_effective` is true only when the intervention was inside the budget and moved
+   the distribution.
+3. A `target_tv` (total variation over the target distribution) and `target_top1_changed` are
+   added to every contrast, so the target head is measured across conditions instead of printed
+   once.
+4. Corrected outputs are **new, versioned evidence**:
+   `h2-results-g1-targetfix.json` and `h2-results-g2-targetfix.json`, carrying
+   `evidence_version = h2-targetfix-20261109/1` and naming the superseded files. The originals
+   `h2-results-g1.json` / `h2-results-g2.json` are left byte-unchanged. Their selected-target
+   observations and the verb-level finding (memory changes the choice distribution at a fixed
+   observation; the selected target is the nest, so the proposed EAT is refused) are not
+   withdrawn: they came from the per-condition verb path, which A4 does not change.
+
+**What does not change.** Checkpoint pin, seed, cap, placements, offsets, conditions, decision
+rule, eviction trace and the conclusion guard.
+
+**Pre-registered reading.** If `replacement_effective` is false at every placement, the
+counterfactual is *not available* in this checkpoint/world and the report says so instead of
+reporting a zero contrast as a result. If `target_tv > 0` at fixed observation, memory reaches
+the target head; if `target_tv == 0` while `tv_raw > 0`, memory reaches the verb head only — which
+is what the binding problem predicts.
