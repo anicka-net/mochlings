@@ -101,3 +101,40 @@ G1, G3, G5–G7 are unchanged. The smoke run's G1/G3/G5–G7 results are unchang
 - The flipped-outcome engram changes the outcome dims of the 24-d vector; it is not a pure
   metadata intervention. Any G3 result is about the *outcome* representation, not about
   `target_id` metadata.
+
+# Amendment A2 — retention addendum (2026-11-09, after the gate run)
+
+The gate run measured G6 as a failure (`0/2`: at 120 s the harvest engram is no longer
+retrieved). G6 says *that* the effect does not persist; it does not say *why*. Two read-only
+probes were added to answer the mechanism question without changing the runtime, and they do
+not alter any gate, threshold or reported result above.
+
+## §6 Retention probe (`harness/retention_probe.py`)
+
+Records the primary creature's **real** write stream for 120 s of the same garden session, then
+replays that stream under four retention policies offline:
+
+- `current` (capacity 50, evict lowest strength, ties oldest) — control, must reproduce the
+  measured loss;
+- `dedup_target` — a write whose `(target_id, action_verb, outcome bucket)` already exists
+  reinforces that trace (`strength = min(1.0, strength + 0.05)`, timestamp updated) instead of
+  appending;
+- `dedup_cue` — the same, keyed only on what the neural vector contains (rounded perceptual
+  features, verb, outcome bucket), to expose the risk of merging two same-cue objects;
+- `capacity_200` — a plain capacity raise, for comparison.
+
+Reported per policy: bank size, whether the harvest trace is present, whether it is inside the
+top-4 the controller reads, how many other targets' `eat`-failure traces survive, and how many
+writes were merged. The replay models the insert/eviction rule only — not strength decay and not
+sleep consolidation — and is declared as a mechanism probe, not a runtime change.
+
+## §7 Consolidation audit (`harness/consolidation_audit.py`)
+
+Snapshots the bank immediately before and after each real `sleep_consolidate()` call, reproduces
+the bank's own cluster rule over the snapshot (cosine ≥ 0.95 and `_merge_compatible`: same verb,
+same outcome-delta signs), and reports for every merged cluster whether it spanned more than one
+`target_id` and which target the surviving representative carries. The claim tested is narrow:
+the merge predicate never compares `target_id`, so a merged cluster is the one place a success
+could be relabelled with another object's identity.
+
+Neither probe introduces a constant to tune and neither changes `mochi/`.

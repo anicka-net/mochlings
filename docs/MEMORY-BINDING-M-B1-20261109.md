@@ -27,16 +27,18 @@ conditions:
 | none | `look` | `nest` | `nest` | nest 0.991 · bush_terrace 0.009 · padding 0.000 |
 | replaced_failed | `look` | `green_herb` | `green_herb` | green_herb 0.696 · mochi-2 0.210 · bush_terrace_2 0.081 |
 
-The same pattern holds in `g2` (full 0.866, blind 0.006, replaced 0.0001) and at every offset.
+The same pattern holds in `g2` (full EAT 0.8661, blind 0.006, replaced 0.0001) and at every
+offset. At offset 1.2 (outside reach) the pointer's first choice under `full` is the peer
+`mochi-2` — still never the plant.
 
 ## 2. Gate results
 
 | gate | claim | result | evidence |
 | --- | --- | --- | --- |
 | G1 | an experience changes a decision about the appropriate perceived target | **FAIL 0/10** | memory makes EAT the verb, but the pointer's first choice is the nest (or a peer at 1.2 units), never the remembered plant |
-| G2 | removing the experience changes the prediction | pass 10/10 | verb TV 0.925–0.941, target TV 0.108–0.174, verb flips `eat`→`look` |
+| G2 | removing the experience changes the prediction | pass 10/10 | verb TV 0.925–0.941 (g1) / 0.860–0.886 (g2), target TV 0.104–0.174 at offsets 0.4–1.0 (0.002 at 1.2), verb flips `eat`→`look` |
 | G3 | replacing only the outcome changes it in the expected direction | pass 10/10 | EAT 0.934 → 0.0001 (g1), 0.866 → 0.0001 (g2); target leaves the bush entirely |
-| G4 | a memory-blind control cannot reproduce it | pass 10/10 | blind is identical to `minus_focus`, verb TV 0.925–0.941 vs full |
+| G4 | a memory-blind control cannot reproduce it | pass 10/10 | blind is identical to `minus_focus`; full vs blind verb TV 0.925–0.941 (g1), 0.860–0.886 (g2) |
 | G5 | other targets' failures do not suppress successful eating | pass 10/10 | with a success engram retrieved, EAT stays selected (0.93) even when the bank later holds rejections for other targets |
 | G6 | the effect persists long enough to matter | **FAIL 0/2** | at 120 s the harvest engram is no longer retrieved (`bank_size` 50 in g1, 5 in g2), `full` vs `none` verb TV falls to 0.022 |
 | G7 | save/load preserves memory identity and behaviour | pass | `bank.to_dict() → from_dict()`: ids preserved, max vector difference 0.0, verb and target distributions bit-identical |
@@ -46,8 +48,8 @@ The same pattern holds in `g2` (full 0.866, blind 0.006, replaced 0.0001) and at
 failures, and they are different problems:
 
 1. **Binding (G1).** Memory strongly conditions the *verb*; it weakly conditions the *pointer
-   distribution* (target TV 0.108–0.174, the plant rises from 0.009 to 0.106–0.121); it does not
-   make the remembered object the pointer's choice.
+   distribution* (target TV 0.104–0.174 up to 1.0 units, 0.002 at 1.2, the plant rises from
+   0.009 to 0.106–0.121); it does not make the remembered object the pointer's choice.
 2. **Retention (G6).** Even where binding would be measurable, the engram is gone within
    120 s: it is evicted after ~50 further writes (bank capacity 50, weakest-trace eviction), long
    before the 35 s regrowth would matter in play. At 120 s `full` and `none` are almost identical.
@@ -86,19 +88,62 @@ failures:
    cue matches. This is the only way "which object" can reach the pointer; adding it to the 24-d
    vector would also make retrieved memories distinguishable by target, which they currently are
    not (H2 measured pairwise cosine 1.00 across 50 rejection engrams).
-2. **A retention rule that keeps outcome-distinct memories.** The bank currently evicts by
-   weakest strength, which discards a single success behind 50 failures of the same cue. A
-   deduplicating write path (one engram per (cue, verb, outcome-bucket), strength updated on
-   repeat) would keep the success alive without raising capacity, and would also make retrieved
-   memories separable instead of 50 identical vectors. This is a *mechanism* proposal, not a
-   tuned constant: the measurement above shows the eviction is the cause of G6, and the
-   duplicate-cosine result shows deduplication is the natural fix.
+2. **A retention rule that keeps outcome-distinct memories.** §4b below measures the write
+   path directly: a single success is pushed out after 50 later writes, at sim 24.0 s, and the
+   plant regrows at 35 s — the memory is gone *before the world makes the question askable*.
+   A deduplicating write path (one trace per (target, verb, outcome bucket), strength updated on
+   repeat) keeps the success and every other target's failure without raising capacity.
 
 Both changes are architectural and must be evaluated against the same eight gates, with the
 same matched observations, before any claim is made. This experiment is the baseline those gates
 run against.
 
-## 5. Confound audit
+## 5. Retention: measured against the real write stream (§4b)
+
+Two further measurements, both read-only (`artifacts/memory-binding-20261109/retention-g1.json`,
+`consolidation-g1.json`), on the same garden session and seed.
+
+**When the success is lost.** In an unmolested 120 s run the harvest trace
+(`eng_00000000`, `bush_terrace`, `eat`, success, reward 1.8, written at sim 0.8 s) leaves the
+bank at **sim 24.0 s**, after 50 later writes — the bank's capacity is 50 and the eviction rule
+is lowest strength, ties oldest first. The plant regrows at 35.0 s. The creature therefore
+forgets the meal before the same plant can be eaten again.
+
+**What consolidation does.** At sim 86.4 s the runtime's sleep consolidation
+(pre-consolidation bank 50) reported `merged_count 45, remaining_count 5`. Reproducing the
+bank's own cluster rule over the snapshot gives three clusters, all of which merged **only
+traces of the same target** (`nest`×39 → `eng_00000005`, `bush_terrace_2`×7 → `eng_00000044`,
+`nest`×2 → `eng_00000045`): `target_identity_lost` is false for every cluster in this run. So
+consolidation is not, here, what destroys the success — capacity eviction at 24.0 s already did
+that — and it does not merge across different targets in this configuration. It remains a
+risk in principle (the merge predicate compares verb and outcome-delta signs but never
+`target_id`), just not an observed defect at this bank state.
+
+**Would deduplication fix retention, and at what cost?** Replaying the recorded 55-write stream
+through four policies:
+
+| policy | bank size | harvest present | harvest in top-4 | other targets' failures kept | duplicate writes merged |
+| --- | --- | --- | --- | --- | --- |
+| `current` (capacity 50, weakest eviction) | 50 | **no** | no | 3 of 3 | 0 |
+| `dedup_target` (key: target, verb, outcome bucket) | 6 | yes (rank 0) | yes | 3 of 3 | 49 |
+| `dedup_cue` (key: cue, verb, outcome bucket) | 7 | yes (rank 0) | yes | 3 of 3 | 48 |
+| `capacity_200` | 55 | yes (rank 0) | yes | 3 of 3 | 0 |
+
+Deduplication keeps the success **and** all three other targets' rejection traces, at six
+traces instead of fifty — it is not a capacity increase, and it does not destroy negative
+evidence. A capacity raise to 200 also keeps it here, but only defers the problem: the write
+rate is ~55 traces per 120 s, so any fixed capacity fills again.
+
+**Limits of this replay.** It models the insert/eviction rule only, not strength decay or sleep
+consolidation; it is a mechanism probe, not a runtime change. `dedup_cue` did not merge the two
+plants' traces in this run because their cues differ, so the risk that a cue-keyed dedup merges
+same-cue different-target evidence is **not** exercised here — the H2 identical-vector finding
+applies to repeated writes about one target, and a cue-keyed policy would need its own
+counterfactual before use. The measured recommendation is therefore `dedup_target`, keyed on
+the identity the memory already stores as metadata, with `target_id` compatibility required in
+`_merge_compatible` before consolidation is trusted not to relabel a success.
+
+## 6. Confound audit
 
 - **Nest bias vs no binding are indistinguishable here.** The nest is large, near and present in
   every frame; a pointer that simply prefers the nest would produce these numbers without any
@@ -122,7 +167,7 @@ run against.
   effect, but it does not show an alternative target being *chosen*; the pointer moves to a
   different entity (`green_herb`), which is not the plant either.
 
-## 6. Reproduce
+## 7. Reproduce
 
 ```
 cd /tmp/wt-int   # or any worktree of integration/organism-foundations-20261109
@@ -134,3 +179,12 @@ export PYTHONPATH=. HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=4
 ```
 
 Runtime ≈ 1 minute per mode on CPU (900 s simulated, 10 placements, 4 conditions).
+
+```
+# retention probe (records one real 120 s write stream, then replays policies offline)
+PYTHONPATH=. python artifacts/memory-binding-20261109/harness/retention_probe.py \
+    --garden-mode g1 --seed 42 --out artifacts/memory-binding-20261109/retention-g1.json
+# consolidation audit (snapshots the bank around the first sleep consolidation)
+PYTHONPATH=. python artifacts/memory-binding-20261109/harness/consolidation_audit.py \
+    --garden-mode g1 --seed 42 --out artifacts/memory-binding-20261109/consolidation-g1.json
+```
