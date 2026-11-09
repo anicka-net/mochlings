@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
-from mochi.actions.schema import Action, ActionOutcome
+from mochi.actions.schema import Action, ActionOutcome, ActionStatus, ActionVerb
 from mochi.core.physiology import BodyState
 from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.engram import (
@@ -28,11 +28,23 @@ def process_experience(
     memory_bank: EngramMemoryBank,
     salience_calculator: Optional[SalienceCalculator] = None,
     tick: Optional[int] = None,
+    rejection_engram_reward: Optional[float] = None,
 ) -> Tuple[Optional[Engram], float, bool, List[str]]:
     """Canonical online experience handler translating physical outcomes into episodic engrams.
 
     Guarantees consistent target binding, salience evaluation, and engram formation
     across all execution environments (EpisodeRunner, ClosedLoopEvaluator, RolloutCollector).
+
+    `rejection_engram_reward` is a RESEARCH-ONLY option and defaults to `None`, which
+    reproduces the historical behaviour exactly (the engram stores the world's own
+    reward). When it is set to a finite number, the *engram content* of a genuine
+    `eat` rejection (`rejected_not_edible`) stores that number as its outcome reward
+    while everything else stays honest: the world outcome keeps reward 0.0 with no
+    nutrition and no displacement, and salience is computed from that unmodified
+    world outcome, so the write decision — and therefore the set of memories — is
+    unchanged. The comparison is documented in
+    docs/NEGATIVE-OUTCOME-PROTOCOL-20261029.md; it exists for that study only and is
+    never reachable from the CLI, a care profile or any default.
 
     Returns:
         Tuple of (created_engram or None, salience_score, should_write, reasons).
@@ -97,6 +109,13 @@ def process_experience(
         },
         target_id=target_id,
     )
+    if (rejection_engram_reward is not None
+            and action_verb == ActionVerb.EAT.value
+            and outcome.status is ActionStatus.REJECTED_NOT_EDIBLE):
+        # Research-only: the stored outcome of this failed interaction carries a
+        # negative number instead of zero. The world, the body and the salience
+        # calculation above are untouched, so only the memory content differs.
+        content.outcome_delta["reward"] = float(rejection_engram_reward)
     timestamp = tick if tick is not None else observation_before.tick
     metadata = EngramMetadata(
         timestamp=timestamp,

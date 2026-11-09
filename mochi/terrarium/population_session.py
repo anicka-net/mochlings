@@ -118,6 +118,7 @@ class PopulationSession:
         starter_food: bool = False,
         birth_scenario=None,
         care_profile: Optional[str] = None,
+        research_rejection_engram_reward: Optional[float] = None,
         log_session: bool = False,
         log_dir: str | Path = "logs/sessions",
         record_history: bool = False,
@@ -137,7 +138,8 @@ class PopulationSession:
                 profile=habitat_profile, ancestor_name=ancestor_name,
                 day_length=day_length, family_demo=family_demo,
                 starter_food=starter_food, birth_scenario=birth_scenario,
-                care_profile=care_profile)
+                care_profile=care_profile,
+                research_rejection_engram_reward=research_rejection_engram_reward)
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
