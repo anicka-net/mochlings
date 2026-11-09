@@ -4308,13 +4308,9 @@
   "observations": [],
   "dataset_content_digest": "12d42d46fa0bfa00bb527e559ce7cc060af9e8bcaa67547849bbcb9f262ca09b",
   "history_pairs": 16,
-  "source_commit": "babb2b3ab97c3c4dce06999c1233ca406c367add",
-  "source_dirty": true,
-  "source_dirty_paths": [
-    "artifacts/language-l0-20261107/harness/audit.py",
-    "artifacts/language-l1-20261107/harness/train_speech.py",
-    "tests/terrarium/test_language_l1_scene_generator.py"
-  ],
+  "source_commit": "67a82e36deba012d4dfa6127efc10e5f8b29107e",
+  "source_dirty": false,
+  "source_dirty_paths": [],
   "train_seeds": [
     17500,
     17501,
