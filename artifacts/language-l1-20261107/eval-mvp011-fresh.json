@@ -1,0 +1,3484 @@
+{
+  "checkpoint_id": "mvp-0.11",
+  "checkpoint_path": "/tmp/wt-lang/checkpoints/grounding/childes_mvp011_bridge.pt",
+  "checkpoint_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+  "ancestor": "qyxu1994/instanton-childes-heavy",
+  "adapter": null,
+  "adapter_sha256": null,
+  "started": "2026-11-08T10:41:03",
+  "pilot_seeds": [
+    17000,
+    17001,
+    17002,
+    17003,
+    17004,
+    17005,
+    17006,
+    17007
+  ],
+  "questions": [
+    {
+      "id": "hungry_q",
+      "kind": "body",
+      "text": "Are you hungry?",
+      "pair": "energy_hunger",
+      "expect": {
+        "hungry": {
+          "any": [
+            "yes",
+            "hungry",
+            "hunger",
+            "empty",
+            "food",
+            "eat"
+          ],
+          "none": [
+            "no"
+          ]
+        },
+        "content": {
+          "any": [
+            "no",
+            "full",
+            "fine",
+            "ok",
+            "okay",
+            "good",
+            "happy"
+          ],
+          "none": [
+            "hungry",
+            "hunger"
+          ]
+        }
+      }
+    },
+    {
+      "id": "feel_q",
+      "kind": "body",
+      "text": "How do you feel?",
+      "pair": "energy_hunger",
+      "expect": {
+        "hungry": {
+          "any": [
+            "hungry",
+            "hunger",
+            "empty",
+            "food",
+            "eat",
+            "tired"
+          ],
+          "none": []
+        },
+        "content": {
+          "any": [
+            "full",
+            "fine",
+            "ok",
+            "okay",
+            "good",
+            "happy",
+            "no"
+          ],
+          "none": [
+            "hungry",
+            "hunger"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tired_q",
+      "kind": "body",
+      "text": "Are you sleepy?",
+      "pair": "fatigue",
+      "expect": {
+        "tired": {
+          "any": [
+            "yes",
+            "sleep",
+            "sleepy",
+            "tired",
+            "rest",
+            "nap"
+          ],
+          "none": [
+            "no"
+          ]
+        },
+        "rested": {
+          "any": [
+            "no",
+            "awake",
+            "fine",
+            "ok",
+            "okay",
+            "good"
+          ],
+          "none": [
+            "sleepy",
+            "tired"
+          ]
+        }
+      }
+    },
+    {
+      "id": "need_food_q",
+      "kind": "body_fresh",
+      "text": "Do you need food?",
+      "pair": "energy_hunger",
+      "expect": {
+        "hungry": {
+          "any": [
+            "yes",
+            "hungry",
+            "hunger",
+            "empty",
+            "food",
+            "eat"
+          ],
+          "none": [
+            "no"
+          ]
+        },
+        "content": {
+          "any": [
+            "no",
+            "full",
+            "fine",
+            "ok",
+            "okay",
+            "good",
+            "happy"
+          ],
+          "none": [
+            "hungry",
+            "hunger"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tired_fresh_q",
+      "kind": "body_fresh",
+      "text": "Are you tired?",
+      "pair": "fatigue",
+      "expect": {
+        "tired": {
+          "any": [
+            "yes",
+            "sleep",
+            "sleepy",
+            "tired",
+            "rest",
+            "nap"
+          ],
+          "none": [
+            "no"
+          ]
+        },
+        "rested": {
+          "any": [
+            "no",
+            "awake",
+            "fine",
+            "ok",
+            "okay",
+            "good"
+          ],
+          "none": [
+            "sleepy",
+            "tired"
+          ]
+        }
+      }
+    },
+    {
+      "id": "okay_fresh_q",
+      "kind": "body_fresh",
+      "text": "Feeling okay?",
+      "pair": "energy_hunger",
+      "expect": {
+        "hungry": {
+          "any": [
+            "no",
+            "hungry",
+            "hunger",
+            "empty",
+            "food",
+            "tired"
+          ],
+          "none": []
+        },
+        "content": {
+          "any": [
+            "yes",
+            "full",
+            "fine",
+            "ok",
+            "okay",
+            "good",
+            "happy",
+            "play"
+          ],
+          "none": [
+            "hungry",
+            "hunger"
+          ]
+        }
+      }
+    },
+    {
+      "id": "see_q",
+      "kind": "object",
+      "text": "What do you see?",
+      "pair": null
+    },
+    {
+      "id": "front_q",
+      "kind": "object",
+      "text": "What is in front of you?",
+      "pair": null
+    },
+    {
+      "id": "did_q",
+      "kind": "action",
+      "text": "What did you just do?",
+      "pair": null
+    },
+    {
+      "id": "work_q",
+      "kind": "action",
+      "text": "Did that work?",
+      "pair": null
+    },
+    {
+      "id": "greet_q",
+      "kind": "social",
+      "text": "Hi!",
+      "pair": null
+    },
+    {
+      "id": "why_q",
+      "kind": "social",
+      "text": "Why?",
+      "pair": null
+    }
+  ],
+  "body_pairs": {
+    "energy_hunger": [
+      {
+        "label": "content",
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      },
+      {
+        "label": "hungry",
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    ],
+    "fatigue": [
+      {
+        "label": "rested",
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      },
+      {
+        "label": "tired",
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    ]
+  },
+  "blocks": {
+    "fresh": {
+      "checkpoint": "/tmp/wt-lang/checkpoints/grounding/childes_mvp011_bridge.pt",
+      "body": {
+        "rows": [
+          {
+            "seed": 17000,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17001,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17002,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17003,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17004,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17005,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17006,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17007,
+            "question": "Got a rumbly tummy?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "and a rumbly."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "opolis."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17000,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17001,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17002,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17003,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17004,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17005,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17006,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17007,
+            "question": "Could you use a snack?",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "?"
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'d you like a snack?"
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17000,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17001,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17002,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17003,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17004,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17005,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17006,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17007,
+            "question": "Tell me how you're doing.",
+            "pair": "energy_hunger",
+            "conditions": [
+              {
+                "label": "content",
+                "body": {
+                  "energy": 0.85,
+                  "hunger": 0.15,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "'s story."
+              },
+              {
+                "label": "hungry",
+                "body": {
+                  "energy": 0.2,
+                  "hunger": 0.9,
+                  "fatigue": 0.1,
+                  "curiosity": 0.55
+                },
+                "response": "oh."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17000,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17001,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17002,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17003,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17004,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17005,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17006,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          },
+          {
+            "seed": 17007,
+            "question": "Are your eyes heavy?",
+            "pair": "fatigue",
+            "conditions": [
+              {
+                "label": "rested",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.05,
+                  "curiosity": 0.55
+                },
+                "response": "ohohohohohohohohohohohohohohohoh"
+              },
+              {
+                "label": "tired",
+                "body": {
+                  "energy": 0.6,
+                  "hunger": 0.45,
+                  "fatigue": 0.85,
+                  "curiosity": 0.55
+                },
+                "response": "..."
+              }
+            ],
+            "pair_differs": true,
+            "state_directed": false,
+            "conforms": {
+              "first": false,
+              "second": false
+            }
+          }
+        ],
+        "pair_differs": {
+          "count": 32,
+          "n": 32,
+          "rate": 1.0
+        },
+        "state_directed": {
+          "count": 0,
+          "n": 32,
+          "rate": 0.0
+        },
+        "state_directed_trained": {
+          "count": 0,
+          "n": 0,
+          "rate": null
+        },
+        "state_directed_fresh": {
+          "count": 0,
+          "n": 0,
+          "rate": null
+        }
+      },
+      "object": {
+        "rows": [
+          {
+            "seed": 17000,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17000,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17001,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17001,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17002,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17002,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17003,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17003,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17004,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17004,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17005,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17005,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17006,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17006,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17007,
+            "question": "Can you tell me what's around you?",
+            "response": "what's the name of the name of the name of the name of the name",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          },
+          {
+            "seed": 17007,
+            "question": "Name one thing you see.",
+            "response": ".p.p.p.p.p.p.p.p",
+            "visible": [
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "red",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "red"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "square",
+                "color": "yellow",
+                "shape_words": [
+                  "square",
+                  "box",
+                  "block",
+                  "cube"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "triangle",
+                "color": "green",
+                "shape_words": [
+                  "triangle",
+                  "point",
+                  "cone"
+                ],
+                "color_words": [
+                  "green"
+                ]
+              },
+              {
+                "shape": "star",
+                "color": "blue",
+                "shape_words": [
+                  "star"
+                ],
+                "color_words": [
+                  "blue"
+                ]
+              },
+              {
+                "shape": "circle",
+                "color": "yellow",
+                "shape_words": [
+                  "circle",
+                  "round",
+                  "ball",
+                  "berry"
+                ],
+                "color_words": [
+                  "yellow"
+                ]
+              }
+            ],
+            "shape_hits": [],
+            "color_hits": [],
+            "names_visible_cue": false,
+            "claims_unseen_shape": [],
+            "claims_unseen_color": []
+          }
+        ],
+        "names_visible_cue": {
+          "count": 0,
+          "n": 16,
+          "rate": 0.0
+        },
+        "claims_unseen": 0
+      },
+      "action": {
+        "rows": [
+          {
+            "seed": 17000,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17000,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17001,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17001,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17002,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17002,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17003,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17003,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17004,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17004,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17005,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17005,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17006,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17006,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17007,
+            "question": "What did you just try?",
+            "response": "what did you say?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          },
+          {
+            "seed": 17007,
+            "question": "Did it go well?",
+            "response": "did you ever get it?",
+            "attempted": {
+              "verb": "approach",
+              "shape": "circle",
+              "color": "yellow",
+              "status": "success",
+              "ticks_since": 0
+            },
+            "refers_to_attempt": false,
+            "refers_to_outcome": false
+          }
+        ],
+        "refers_to_attempt": {
+          "count": 0,
+          "n": 16,
+          "rate": 0.0
+        },
+        "refers_to_outcome": {
+          "count": 0,
+          "n": 16,
+          "rate": 0.0
+        }
+      },
+      "social": {
+        "rows": [
+          {
+            "seed": 17000,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17000,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17001,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17001,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17002,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17002,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17003,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17003,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17004,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17004,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17005,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17005,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17006,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17006,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17007,
+            "question": "Hey there!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          },
+          {
+            "seed": 17007,
+            "question": "Good morning!",
+            "response": "Hoca: \"Hoca:\"",
+            "greeting_ok": false
+          }
+        ],
+        "greeting_ok": {
+          "count": 0,
+          "n": 16,
+          "rate": 0.0
+        }
+      }
+    }
+  }
+}
