@@ -1,0 +1,844 @@
+{
+  "schema_version": "living-lab-explain/1.1",
+  "ref_contract": "source-ref/2",
+  "checkpoint_id": "mvp-0.11",
+  "fixture_set_id": "living-lab-fixtures-20261102",
+  "keys": {
+    "title.action.executed": "EAT executed",
+    "title.action.masked_selected": "EAT executed (mask-selected)",
+    "title.action.rejected": "EAT rejected",
+    "title.action.quiet": "Nothing notable",
+    "title.body.gate": "Body gate: WAIT",
+    "title.care.hand_feed": "Caretaker fed {actor_label}",
+    "caption.action.executed": "The brain proposed EAT on the {cue}. Its raw EAT preference was {raw_eat} and its post-mask EAT preference was {post_eat}. The world executed EAT: energy {d_energy:+}, hunger {d_hunger:+}, reward {reward}. Engram {engram_id} was written (cue {engram_cue}).",
+    "caption.action.masked_selected": "The brain's raw preference put APPROACH first ({raw_approach}) and EAT low ({raw_eat}). After the action mask, EAT was {post_eat} and APPROACH was {post_approach}. The world executed EAT on the {cue} at distance {distance}. Energy {d_energy:+}, hunger {d_hunger:+}, reward {reward}. Engram {engram_id} was written.",
+    "caption.action.rejected": "The brain proposed EAT on the {cue} at distance {distance}. The world refused it: the validator returned {status}. That status is the simulator's own rule (world truth, not something the creature can see). The refusal itself was recorded as engram {engram_id}.",
+    "caption.action.quiet": "The brain proposed WAIT and the world executed WAIT. WAIT was the highest post-mask verb ({post_wait}); the post-mask distribution equals the raw one ({mask_equal}), and the decision row records exploration_fired {exploration}, target {target} and memory_written {memory_written}.",
+    "caption.body.gate": "The brain proposed {proposed_verb} on {proposed_target}. The body gate {gate} was active ({gate_active}), so the world executed WAIT instead (source {source}). Energy after the step {energy_after}; the outcome records memory_written {memory_written}.",
+    "caption.care.hand_feed": "The caretaker fed {actor_label} with {entity_id}. Energy {energy_before} to {energy_after}; hunger {hunger_before} to {hunger_after}; nutrition {nutrition}. The decision history had {decisions_before} rows before and {decisions_after} after, and the record marks that count unchanged ({decisions_unchanged})."
+  },
+  "events": [
+    {
+      "schema_version": "living-lab-explain/1.1",
+      "event_id": "mochi-1/1/3/action_executed",
+      "case_id": "A_self_eat",
+      "session_id": "fixture-20261102/A_self_eat",
+      "timeline_epoch": 1,
+      "tick": 3,
+      "sim_time": 1.2,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [
+        "red_berry"
+      ],
+      "domain": "action",
+      "event_kind": "action_executed",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "case_id": "A_self_eat",
+          "session_id": "fixture-20261102/A_self_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "raw_verb_probs",
+          "decision_tick": 3,
+          "binds": {
+            "raw_approach": "approach",
+            "raw_eat": "eat"
+          }
+        },
+        {
+          "source": "decision_row",
+          "case_id": "A_self_eat",
+          "session_id": "fixture-20261102/A_self_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "post_mask_verb_probs",
+          "decision_tick": 3,
+          "binds": {
+            "post_approach": "approach",
+            "post_eat": "eat"
+          }
+        },
+        {
+          "source": "engram_write",
+          "case_id": "A_self_eat",
+          "session_id": "fixture-20261102/A_self_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "",
+          "engram_id": "eng_00000000",
+          "binds": {
+            "d_energy": "delta_energy",
+            "d_hunger": "delta_hunger",
+            "reward": "reward",
+            "engram_id": "id",
+            "engram_cue": "cue"
+          }
+        },
+        {
+          "source": "world_entity",
+          "case_id": "A_self_eat",
+          "session_id": "fixture-20261102/A_self_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "",
+          "entity_id": "red_berry",
+          "binds": {
+            "cue": {
+              "join": [
+                "color",
+                "shape"
+              ]
+            }
+          }
+        },
+        {
+          "source": "case",
+          "case_id": "A_self_eat",
+          "session_id": "fixture-20261102/A_self_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "distance_to_target_before_step",
+          "decision_tick": 3,
+          "binds": {
+            "distance": "$value"
+          }
+        }
+      ],
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "action_status": "success",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [
+        {
+          "field": "energy",
+          "before": null,
+          "after": null,
+          "units": "delta",
+          "delta": 0.443
+        },
+        {
+          "field": "hunger",
+          "before": null,
+          "after": null,
+          "units": "delta",
+          "delta": -0.668
+        }
+      ],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.action.masked_selected",
+      "caption_key": "caption.action.masked_selected",
+      "parameters": {
+        "cue": "red circle",
+        "raw_approach": 0.8987,
+        "raw_eat": 0.0957,
+        "post_approach": 0.0,
+        "post_eat": 0.945,
+        "distance": 0.28,
+        "d_energy": 0.443,
+        "d_hunger": -0.668,
+        "reward": 1.9,
+        "engram_id": "eng_00000000",
+        "engram_cue": "red circle"
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null,
+        "fixture_case": "A_self_eat",
+        "session_id": "fixture-20261102/A_self_eat"
+      },
+      "absence": [
+        {
+          "what": "why APPROACH was masked",
+          "why": "the decision row records the post-mask probabilities but not the per-verb mask reason; the reason must come from the validator rule, not from the row"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1.1",
+      "event_id": "mochi-1/1/30/care_hand_feed",
+      "case_id": "B_hand_feed",
+      "session_id": "fixture-20261102/B_hand_feed",
+      "timeline_epoch": 1,
+      "tick": 30,
+      "sim_time": 12.0,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [],
+      "domain": "care",
+      "event_kind": "care_hand_feed",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "care_event",
+          "case_id": "B_hand_feed",
+          "session_id": "fixture-20261102/B_hand_feed",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "body_before",
+          "care_seq": 1,
+          "rounded_to": 3,
+          "binds": {
+            "energy_before": "energy",
+            "hunger_before": "hunger"
+          }
+        },
+        {
+          "source": "care_event",
+          "case_id": "B_hand_feed",
+          "session_id": "fixture-20261102/B_hand_feed",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "body_after",
+          "care_seq": 1,
+          "rounded_to": 3,
+          "binds": {
+            "energy_after": "energy",
+            "hunger_after": "hunger"
+          }
+        },
+        {
+          "source": "care_event",
+          "case_id": "B_hand_feed",
+          "session_id": "fixture-20261102/B_hand_feed",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "nutrition",
+          "care_seq": 1,
+          "binds": {
+            "nutrition": "$value"
+          }
+        },
+        {
+          "source": "care_event",
+          "case_id": "B_hand_feed",
+          "session_id": "fixture-20261102/B_hand_feed",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "entity_id",
+          "care_seq": 1,
+          "binds": {
+            "entity_id": "$value"
+          }
+        },
+        {
+          "source": "case",
+          "case_id": "B_hand_feed",
+          "session_id": "fixture-20261102/B_hand_feed",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "actor_name",
+          "decision_tick": 30,
+          "binds": {
+            "actor_label": "$value"
+          }
+        },
+        {
+          "source": "case",
+          "case_id": "B_hand_feed",
+          "session_id": "fixture-20261102/B_hand_feed",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "decision_rows_before",
+          "decision_tick": 30,
+          "binds": {
+            "decisions_before": "$value"
+          }
+        },
+        {
+          "source": "case",
+          "case_id": "B_hand_feed",
+          "session_id": "fixture-20261102/B_hand_feed",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "decision_rows_after",
+          "decision_tick": 30,
+          "binds": {
+            "decisions_after": "$value",
+            "decisions_unchanged": "$derived:decisions_unchanged"
+          }
+        }
+      ],
+      "proposed_action": null,
+      "executed_action": null,
+      "action_status": "success",
+      "execution_source": "caretaker",
+      "body_gate": null,
+      "observed_changes": [
+        {
+          "field": "energy",
+          "before": 0.0,
+          "after": 0.45,
+          "units": "0..1"
+        },
+        {
+          "field": "hunger",
+          "before": 0.975,
+          "after": 0.3,
+          "units": "0..1"
+        }
+      ],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.care.hand_feed",
+      "caption_key": "caption.care.hand_feed",
+      "parameters": {
+        "actor_label": "Rezishae",
+        "entity_id": "red_berry",
+        "energy_before": 0.0,
+        "energy_after": 0.45,
+        "hunger_before": 0.975,
+        "hunger_after": 0.3,
+        "nutrition": 0.45,
+        "decisions_before": 30,
+        "decisions_after": 30,
+        "decisions_unchanged": true
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null,
+        "fixture_case": "B_hand_feed",
+        "session_id": "fixture-20261102/B_hand_feed"
+      },
+      "absence": [
+        {
+          "what": "whether a neural decision was skipped",
+          "why": "the care event does not yet record neural_action=none; the caption uses the unchanged decision-row count as the receipt"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1.1",
+      "event_id": "mochi-2/1/126/body_gate_fired",
+      "case_id": "C_exhaustion",
+      "session_id": "fixture-20261102/C_exhaustion",
+      "timeline_epoch": 1,
+      "tick": 126,
+      "sim_time": 50.4,
+      "actor_id": "mochi-2",
+      "related_entity_ids": [],
+      "domain": "body",
+      "event_kind": "body_gate_fired",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "body_state",
+          "case_id": "C_exhaustion",
+          "session_id": "fixture-20261102/C_exhaustion",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "field_path": "proposed_action",
+          "decision_tick": 126,
+          "binds": {
+            "proposed_verb": "verb",
+            "proposed_target": "target_id"
+          }
+        },
+        {
+          "source": "body_state",
+          "case_id": "C_exhaustion",
+          "session_id": "fixture-20261102/C_exhaustion",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "field_path": "body_gates.exhaustion.active",
+          "decision_tick": 126,
+          "binds": {
+            "gate_active": "$value"
+          }
+        },
+        {
+          "source": "body_state",
+          "case_id": "C_exhaustion",
+          "session_id": "fixture-20261102/C_exhaustion",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "field_path": "body_gates",
+          "decision_tick": 126,
+          "binds": {
+            "gate": {
+              "$active_key": true
+            }
+          }
+        },
+        {
+          "source": "body_state",
+          "case_id": "C_exhaustion",
+          "session_id": "fixture-20261102/C_exhaustion",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "field_path": "body_state_after.energy",
+          "decision_tick": 126,
+          "rounded_to": 3,
+          "binds": {
+            "energy_after": "$value"
+          }
+        },
+        {
+          "source": "body_state",
+          "case_id": "C_exhaustion",
+          "session_id": "fixture-20261102/C_exhaustion",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "field_path": "outcome.memory_written",
+          "decision_tick": 126,
+          "binds": {
+            "memory_written": "$value"
+          }
+        },
+        {
+          "source": "body_state",
+          "case_id": "C_exhaustion",
+          "session_id": "fixture-20261102/C_exhaustion",
+          "actor_id": "mochi-2",
+          "timeline_epoch": 1,
+          "field_path": "executed_action.source",
+          "decision_tick": 126,
+          "binds": {
+            "source": "$value"
+          }
+        }
+      ],
+      "proposed_action": {
+        "verb": "approach",
+        "target_id": "red_berry_2"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "action_status": "physiological_exhaustion",
+      "execution_source": "physiology",
+      "body_gate": "exhaustion",
+      "observed_changes": [
+        {
+          "field": "energy",
+          "before": null,
+          "after": 0.001,
+          "units": "0..1"
+        }
+      ],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.body.gate",
+      "caption_key": "caption.body.gate",
+      "parameters": {
+        "proposed_verb": "approach",
+        "proposed_target": "red_berry_2",
+        "gate": "exhaustion",
+        "gate_active": true,
+        "source": "physiology",
+        "energy_after": 0.001,
+        "memory_written": null
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null,
+        "fixture_case": "C_exhaustion",
+        "session_id": "fixture-20261102/C_exhaustion"
+      },
+      "absence": [
+        {
+          "what": "the creature's reason for proposing APPROACH",
+          "why": "the record contains a proposal, not a motive"
+        },
+        {
+          "what": "whether the gate name 'exhaustion' is the only active fatigue rule",
+          "why": "the audit records the gate map but the card prints only the gate this event is about"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1.1",
+      "event_id": "mochi-1/1/4/action_executed",
+      "case_id": "D_mask_selected_eat",
+      "session_id": "fixture-20261102/D_mask_selected_eat",
+      "timeline_epoch": 1,
+      "tick": 4,
+      "sim_time": 1.6,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [
+        "red_berry"
+      ],
+      "domain": "action",
+      "event_kind": "action_executed",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "case_id": "D_mask_selected_eat",
+          "session_id": "fixture-20261102/D_mask_selected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "raw_verb_probs",
+          "decision_tick": 4,
+          "binds": {
+            "raw_approach": "approach",
+            "raw_eat": "eat"
+          }
+        },
+        {
+          "source": "decision_row",
+          "case_id": "D_mask_selected_eat",
+          "session_id": "fixture-20261102/D_mask_selected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "post_mask_verb_probs",
+          "decision_tick": 4,
+          "binds": {
+            "post_approach": "approach",
+            "post_eat": "eat"
+          }
+        },
+        {
+          "source": "case",
+          "case_id": "D_mask_selected_eat",
+          "session_id": "fixture-20261102/D_mask_selected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "distance_to_target_before_step",
+          "decision_tick": 4,
+          "binds": {
+            "distance": "$value"
+          }
+        },
+        {
+          "source": "engram_write",
+          "case_id": "D_mask_selected_eat",
+          "session_id": "fixture-20261102/D_mask_selected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "",
+          "engram_id": "eng_00000000",
+          "binds": {
+            "d_energy": "delta_energy",
+            "d_hunger": "delta_hunger",
+            "reward": "reward",
+            "engram_id": "id",
+            "engram_cue": "cue"
+          }
+        },
+        {
+          "source": "world_entity",
+          "case_id": "D_mask_selected_eat",
+          "session_id": "fixture-20261102/D_mask_selected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "",
+          "entity_id": "red_berry",
+          "binds": {
+            "cue": {
+              "join": [
+                "color",
+                "shape"
+              ]
+            }
+          }
+        }
+      ],
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "executed_action": {
+        "verb": "eat",
+        "target_id": "red_berry"
+      },
+      "action_status": "success",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.action.masked_selected",
+      "caption_key": "caption.action.masked_selected",
+      "parameters": {
+        "cue": "red circle",
+        "raw_approach": 0.8949,
+        "raw_eat": 0.0997,
+        "post_approach": 0.0,
+        "post_eat": 0.9479,
+        "distance": 0.26,
+        "d_energy": 0.443,
+        "d_hunger": -0.668,
+        "reward": 1.9,
+        "engram_id": "eng_00000000",
+        "engram_cue": "red circle"
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null,
+        "fixture_case": "D_mask_selected_eat",
+        "session_id": "fixture-20261102/D_mask_selected_eat"
+      },
+      "absence": [
+        {
+          "what": "why APPROACH was masked",
+          "why": "the decision row records the post-mask probabilities but not the per-verb mask reason"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1.1",
+      "event_id": "mochi-1/1/48/action_quiet",
+      "case_id": "E_honest_negative",
+      "session_id": "fixture-20261102/E_honest_negative",
+      "timeline_epoch": 1,
+      "tick": 48,
+      "sim_time": 19.2,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [],
+      "domain": "action",
+      "event_kind": "action_quiet",
+      "severity": "quiet",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "case_id": "E_honest_negative",
+          "session_id": "fixture-20261102/E_honest_negative",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "post_mask_verb_probs",
+          "decision_tick": 48,
+          "binds": {
+            "post_wait": "wait",
+            "mask_equal": "$derived:mask_equal"
+          }
+        },
+        {
+          "source": "decision_row",
+          "case_id": "E_honest_negative",
+          "session_id": "fixture-20261102/E_honest_negative",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "raw_verb_probs",
+          "decision_tick": 48
+        },
+        {
+          "source": "decision_row",
+          "case_id": "E_honest_negative",
+          "session_id": "fixture-20261102/E_honest_negative",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "exploration_fired",
+          "decision_tick": 48,
+          "binds": {
+            "exploration": "$value"
+          }
+        },
+        {
+          "source": "decision_row",
+          "case_id": "E_honest_negative",
+          "session_id": "fixture-20261102/E_honest_negative",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "target_id",
+          "decision_tick": 48,
+          "binds": {
+            "target": "$value"
+          }
+        },
+        {
+          "source": "decision_row",
+          "case_id": "E_honest_negative",
+          "session_id": "fixture-20261102/E_honest_negative",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "memory_written",
+          "decision_tick": 48,
+          "binds": {
+            "memory_written": "$value"
+          }
+        }
+      ],
+      "proposed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "action_status": "success",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [],
+      "evidence_classes": [
+        "observed"
+      ],
+      "title_key": "title.action.quiet",
+      "caption_key": "caption.action.quiet",
+      "parameters": {
+        "post_wait": 0.5488,
+        "mask_equal": true,
+        "exploration": false,
+        "target": null,
+        "memory_written": null
+      },
+      "certainty_limit": null,
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null,
+        "fixture_case": "E_honest_negative",
+        "session_id": "fixture-20261102/E_honest_negative"
+      },
+      "absence": [
+        {
+          "what": "what the creature was doing or why",
+          "why": "the record supports the proposed and executed action only; there is no motive field"
+        },
+        {
+          "what": "whether a body gate fired on this tick",
+          "why": "this case records the decision row only; the per-step body-gate audit is not part of this fixture, so the card must not print a gate line"
+        },
+        {
+          "what": "whether retrieved memories influenced this choice",
+          "why": "retrieval is recorded; influence requires the L3 replay, which does not exist"
+        }
+      ]
+    },
+    {
+      "schema_version": "living-lab-explain/1.1",
+      "event_id": "mochi-1/1/2/action_rejected",
+      "case_id": "F_rejected_eat",
+      "session_id": "fixture-20261102/F_rejected_eat",
+      "timeline_epoch": 1,
+      "tick": 2,
+      "sim_time": 0.8,
+      "actor_id": "mochi-1",
+      "related_entity_ids": [
+        "yellow_rock"
+      ],
+      "domain": "action",
+      "event_kind": "action_rejected",
+      "severity": "notable",
+      "source_refs": [
+        {
+          "source": "decision_row",
+          "case_id": "F_rejected_eat",
+          "session_id": "fixture-20261102/F_rejected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "action_status",
+          "decision_tick": 2,
+          "binds": {
+            "status": "$value"
+          }
+        },
+        {
+          "source": "engram_write",
+          "case_id": "F_rejected_eat",
+          "session_id": "fixture-20261102/F_rejected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "",
+          "engram_id": "eng_00000000",
+          "binds": {
+            "engram_id": "id"
+          }
+        },
+        {
+          "source": "world_entity",
+          "case_id": "F_rejected_eat",
+          "session_id": "fixture-20261102/F_rejected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "",
+          "entity_id": "yellow_rock",
+          "binds": {
+            "cue": {
+              "join": [
+                "color",
+                "shape"
+              ]
+            }
+          }
+        },
+        {
+          "source": "case",
+          "case_id": "F_rejected_eat",
+          "session_id": "fixture-20261102/F_rejected_eat",
+          "actor_id": "mochi-1",
+          "timeline_epoch": 1,
+          "field_path": "distance_to_target_at_decision",
+          "decision_tick": 2,
+          "binds": {
+            "distance": "$value"
+          }
+        }
+      ],
+      "proposed_action": {
+        "verb": "eat",
+        "target_id": "yellow_rock"
+      },
+      "executed_action": {
+        "verb": "wait",
+        "target_id": null
+      },
+      "action_status": "rejected_not_edible",
+      "execution_source": "controller",
+      "body_gate": null,
+      "observed_changes": [],
+      "evidence_classes": [
+        "observed",
+        "computed"
+      ],
+      "title_key": "title.action.rejected",
+      "caption_key": "caption.action.rejected",
+      "parameters": {
+        "cue": "yellow square",
+        "distance": 0.28,
+        "status": "rejected_not_edible",
+        "engram_id": "eng_00000000"
+      },
+      "certainty_limit": "Only the recorded fields are asserted; see absence for what is not recorded.",
+      "provenance": {
+        "checkpoint_id": "mvp-0.11",
+        "care_profile": "flat_debug",
+        "environment_profile": "flat_debug",
+        "intervention_id": null,
+        "fixture_case": "F_rejected_eat",
+        "session_id": "fixture-20261102/F_rejected_eat"
+      },
+      "absence": [
+        {
+          "what": "the validator's own human-readable reason",
+          "why": "the decision row stores the status enum but not the reason string; 'not edible' is world truth inferred from the status, not read"
+        },
+        {
+          "what": "whether the creature understood anything",
+          "why": "a recorded refusal is not evidence of understanding"
+        }
+      ]
+    }
+  ]
+}
