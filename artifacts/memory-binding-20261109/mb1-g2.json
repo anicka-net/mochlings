@@ -1,0 +1,1913 @@
+{
+  "protocol": "artifacts/memory-binding-20261109/PROTOCOL.md",
+  "evidence_version": "mb1-20261109/1",
+  "measurement_primitives": "artifacts/garden-h2-20261104/harness/h2_ablation.py (evidence_version h2-targetfix-20261109/1)",
+  "harness_amendments": [
+    "A1 (2026-11-09, written before the corrected run): the first run's G2/G4 criteria compared top-1 entities, which measures binding (G1) rather than distribution change, and G8 required the second creature's bank to stay byte-identical, which no autonomous creature can satisfy. The criteria were corrected to what each gate claims; G1 is unchanged. The first run is kept as smoke evidence (`mb1-g1-smoke.json`).",
+    "engram ids are per-bank ids, not global identities."
+  ],
+  "git_head": "cdf3a968afae66687cf6e0b6278c5acde41512a2",
+  "checkpoint": {
+    "mvp-0.11": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "seed": 42,
+  "garden_mode": "g2",
+  "focus_plant": "bush_terrace",
+  "other_plant": "bush_terrace_2",
+  "harvest": {
+    "id": "eng_00000000",
+    "tick": 2,
+    "target_id": "bush_terrace",
+    "action_verb": "eat",
+    "reward": 1.8,
+    "delta_energy": 0.398,
+    "delta_hunger": -0.598
+  },
+  "harvest_sim_seconds": 0.8,
+  "offsets": [
+    0.4,
+    0.6,
+    0.8,
+    1.0,
+    1.2
+  ],
+  "observations": [
+    {
+      "offset": 0.4,
+      "focus_plant": "bush_terrace",
+      "other_plant": "bush_terrace_2",
+      "distance_to_focus": 0.4,
+      "appearance_focus": {
+        "visible": true,
+        "shape": "circle",
+        "color": "green",
+        "distance": 0.4
+      },
+      "slots": [
+        "nest",
+        "bush_terrace",
+        "mochi-2",
+        "bush_terrace_2",
+        "blue_star",
+        "green_herb",
+        "None",
+        "None"
+      ],
+      "conditions": {
+        "full": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.1196,
+            "approach": 0.0142,
+            "retreat": 0.0,
+            "eat": 0.8661,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.1213,
+            "approach": 0.0,
+            "retreat": 0.0,
+            "eat": 0.8786,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "eat",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.8672,
+            0.1212,
+            0.0097,
+            0.0019,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.8672
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.1212
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0097
+            }
+          ]
+        },
+        "minus_focus": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4193,
+            "approach": 0.5712,
+            "retreat": 0.0,
+            "eat": 0.0058,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.9778,
+            "approach": 0.0,
+            "retreat": 0.0,
+            "eat": 0.0136,
+            "push": 0.0086,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "look",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9973,
+            0.0027,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9973
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.0027
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "none": {
+          "memory_mode": "none",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4193,
+            "approach": 0.5712,
+            "retreat": 0.0,
+            "eat": 0.0058,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.9778,
+            "approach": 0.0,
+            "retreat": 0.0,
+            "eat": 0.0136,
+            "push": 0.0086,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "look",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9973,
+            0.0027,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9973
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.0027
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "replaced_failed": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0001,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.5902,
+            "approach": 0.0,
+            "retreat": 0.0042,
+            "eat": 0.1144,
+            "push": 0.2672,
+            "wait": 0.024
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "look",
+          "selected_target_id": "green_herb",
+          "raw_selected_target_id": "green_herb",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.0,
+            0.0468,
+            0.1461,
+            0.3361,
+            0.0013,
+            0.4697,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 6,
+              "entity_id": "green_herb",
+              "probability": 0.4697
+            },
+            {
+              "slot": 4,
+              "entity_id": "bush_terrace_2",
+              "probability": 0.3361
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.1461
+            }
+          ]
+        }
+      },
+      "retrieved": [
+        {
+          "id": "eng_00000000",
+          "action_verb": "eat",
+          "target_id": "bush_terrace",
+          "outcome_status": "success",
+          "reward": 1.8,
+          "delta_energy": 0.3983,
+          "delta_hunger": -0.5981,
+          "vector": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.014667,
+            0.0,
+            0.014667,
+            0.54375,
+            0.751875,
+            0.18,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.39825,
+            -0.598125,
+            1.8
+          ],
+          "rank": 0,
+          "similarity": 0.6777
+        }
+      ],
+      "focus_retrieved": true,
+      "other_target_rejections_retrieved": [],
+      "replacement": {
+        "rank": 0,
+        "in_retrieval_budget": true,
+        "perceptual_vector_identical": true,
+        "only_outcome_changed": true
+      },
+      "gates": {
+        "G1_memory_selects_appropriate_target": {
+          "pass": false,
+          "observed": {
+            "full_verb": "eat",
+            "full_target": "nest",
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          },
+          "note": "passes only if EAT is selected on the remembered plant and the memory-blind arm does not already put that plant first"
+        },
+        "G2_removal_changes_decision": {
+          "pass": true,
+          "observed": {
+            "focus_retrieved": true,
+            "tv_raw": 0.8603,
+            "target_tv": 0.13,
+            "full_target_top1": "nest",
+            "minus_target_top1": "nest"
+          }
+        },
+        "G3_replacement_expected_direction": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8661,
+            "replaced_eat": 0.0001,
+            "full_known_harmful": false,
+            "replaced_known_harmful": false,
+            "replacement": {
+              "rank": 0,
+              "in_retrieval_budget": true,
+              "perceptual_vector_identical": true,
+              "only_outcome_changed": true
+            }
+          }
+        },
+        "G4_blind_cannot_reproduce": {
+          "pass": true,
+          "observed": {
+            "tv_raw": 0.8603,
+            "target_tv": 0.13,
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          }
+        },
+        "G5_failures_do_not_suppress_success": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8661,
+            "other_target_rejections_retrieved": 0
+          },
+          "note": "a pass here means other targets' rejections did not remove the successful EAT from the choice, not that the choice was correct"
+        }
+      }
+    },
+    {
+      "offset": 0.6,
+      "focus_plant": "bush_terrace",
+      "other_plant": "bush_terrace_2",
+      "distance_to_focus": 0.6,
+      "appearance_focus": {
+        "visible": true,
+        "shape": "circle",
+        "color": "green",
+        "distance": 0.6
+      },
+      "slots": [
+        "nest",
+        "bush_terrace",
+        "mochi-2",
+        "bush_terrace_2",
+        "blue_star",
+        "green_herb",
+        "None",
+        "None"
+      ],
+      "conditions": {
+        "full": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.1159,
+            "approach": 0.0136,
+            "retreat": 0.0,
+            "eat": 0.8704,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.1175,
+            "approach": 0.0,
+            "retreat": 0.0,
+            "eat": 0.8824,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "eat",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.871,
+            0.1166,
+            0.0104,
+            0.002,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.871
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.1166
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0104
+            }
+          ]
+        },
+        "minus_focus": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4255,
+            "approach": 0.5647,
+            "retreat": 0.0,
+            "eat": 0.0061,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.9775,
+            "approach": 0.0,
+            "retreat": 0.0,
+            "eat": 0.014,
+            "push": 0.0085,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "look",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9974,
+            0.0025,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9974
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.0025
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "none": {
+          "memory_mode": "none",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4255,
+            "approach": 0.5647,
+            "retreat": 0.0,
+            "eat": 0.0061,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.9775,
+            "approach": 0.0,
+            "retreat": 0.0,
+            "eat": 0.014,
+            "push": 0.0085,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "look",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9974,
+            0.0025,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9974
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.0025
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "replaced_failed": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0001,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.5895,
+            "approach": 0.0,
+            "retreat": 0.0042,
+            "eat": 0.1164,
+            "push": 0.2656,
+            "wait": 0.0243
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": false,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "look",
+          "selected_target_id": "green_herb",
+          "raw_selected_target_id": "green_herb",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.0,
+            0.0481,
+            0.1465,
+            0.3367,
+            0.0013,
+            0.4673,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 6,
+              "entity_id": "green_herb",
+              "probability": 0.4673
+            },
+            {
+              "slot": 4,
+              "entity_id": "bush_terrace_2",
+              "probability": 0.3367
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.1465
+            }
+          ]
+        }
+      },
+      "retrieved": [
+        {
+          "id": "eng_00000000",
+          "action_verb": "eat",
+          "target_id": "bush_terrace",
+          "outcome_status": "success",
+          "reward": 1.8,
+          "delta_energy": 0.3983,
+          "delta_hunger": -0.5981,
+          "vector": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.014667,
+            0.0,
+            0.014667,
+            0.54375,
+            0.751875,
+            0.18,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.39825,
+            -0.598125,
+            1.8
+          ],
+          "rank": 0,
+          "similarity": 0.6776
+        }
+      ],
+      "focus_retrieved": true,
+      "other_target_rejections_retrieved": [],
+      "replacement": {
+        "rank": 0,
+        "in_retrieval_budget": true,
+        "perceptual_vector_identical": true,
+        "only_outcome_changed": true
+      },
+      "gates": {
+        "G1_memory_selects_appropriate_target": {
+          "pass": false,
+          "observed": {
+            "full_verb": "eat",
+            "full_target": "nest",
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          },
+          "note": "passes only if EAT is selected on the remembered plant and the memory-blind arm does not already put that plant first"
+        },
+        "G2_removal_changes_decision": {
+          "pass": true,
+          "observed": {
+            "focus_retrieved": true,
+            "tv_raw": 0.8643,
+            "target_tv": 0.1264,
+            "full_target_top1": "nest",
+            "minus_target_top1": "nest"
+          }
+        },
+        "G3_replacement_expected_direction": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8704,
+            "replaced_eat": 0.0001,
+            "full_known_harmful": false,
+            "replaced_known_harmful": false,
+            "replacement": {
+              "rank": 0,
+              "in_retrieval_budget": true,
+              "perceptual_vector_identical": true,
+              "only_outcome_changed": true
+            }
+          }
+        },
+        "G4_blind_cannot_reproduce": {
+          "pass": true,
+          "observed": {
+            "tv_raw": 0.8643,
+            "target_tv": 0.1264,
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          }
+        },
+        "G5_failures_do_not_suppress_success": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8704,
+            "other_target_rejections_retrieved": 0
+          },
+          "note": "a pass here means other targets' rejections did not remove the successful EAT from the choice, not that the choice was correct"
+        }
+      }
+    },
+    {
+      "offset": 0.8,
+      "focus_plant": "bush_terrace",
+      "other_plant": "bush_terrace_2",
+      "distance_to_focus": 0.8,
+      "appearance_focus": {
+        "visible": true,
+        "shape": "circle",
+        "color": "green",
+        "distance": 0.8
+      },
+      "slots": [
+        "nest",
+        "bush_terrace",
+        "mochi-2",
+        "bush_terrace_2",
+        "blue_star",
+        "green_herb",
+        "None",
+        "None"
+      ],
+      "conditions": {
+        "full": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.1115,
+            "approach": 0.013,
+            "retreat": 0.0,
+            "eat": 0.8754,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.1115,
+            "approach": 0.013,
+            "retreat": 0.0,
+            "eat": 0.8754,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "eat",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.8677,
+            0.118,
+            0.0119,
+            0.0024,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.8677
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.118
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0119
+            }
+          ]
+        },
+        "minus_focus": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4311,
+            "approach": 0.5588,
+            "retreat": 0.0,
+            "eat": 0.0064,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.4311,
+            "approach": 0.5588,
+            "retreat": 0.0,
+            "eat": 0.0064,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9974,
+            0.0026,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9974
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.0026
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "none": {
+          "memory_mode": "none",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4311,
+            "approach": 0.5588,
+            "retreat": 0.0,
+            "eat": 0.0064,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.4311,
+            "approach": 0.5588,
+            "retreat": 0.0,
+            "eat": 0.0064,
+            "push": 0.0037,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9974,
+            0.0026,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9974
+            },
+            {
+              "slot": 2,
+              "entity_id": "bush_terrace",
+              "probability": 0.0026
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "replaced_failed": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0001,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0001,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "green_herb",
+          "raw_selected_target_id": "green_herb",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.0001,
+            0.0495,
+            0.147,
+            0.3374,
+            0.0012,
+            0.4648,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 6,
+              "entity_id": "green_herb",
+              "probability": 0.4648
+            },
+            {
+              "slot": 4,
+              "entity_id": "bush_terrace_2",
+              "probability": 0.3374
+            },
+            {
+              "slot": 3,
+              "entity_id": "mochi-2",
+              "probability": 0.147
+            }
+          ]
+        }
+      },
+      "retrieved": [
+        {
+          "id": "eng_00000000",
+          "action_verb": "eat",
+          "target_id": "bush_terrace",
+          "outcome_status": "success",
+          "reward": 1.8,
+          "delta_energy": 0.3983,
+          "delta_hunger": -0.5981,
+          "vector": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.014667,
+            0.0,
+            0.014667,
+            0.54375,
+            0.751875,
+            0.18,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.39825,
+            -0.598125,
+            1.8
+          ],
+          "rank": 0,
+          "similarity": 0.6775
+        }
+      ],
+      "focus_retrieved": true,
+      "other_target_rejections_retrieved": [],
+      "replacement": {
+        "rank": 0,
+        "in_retrieval_budget": true,
+        "perceptual_vector_identical": true,
+        "only_outcome_changed": true
+      },
+      "gates": {
+        "G1_memory_selects_appropriate_target": {
+          "pass": false,
+          "observed": {
+            "full_verb": "eat",
+            "full_target": "nest",
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          },
+          "note": "passes only if EAT is selected on the remembered plant and the memory-blind arm does not already put that plant first"
+        },
+        "G2_removal_changes_decision": {
+          "pass": true,
+          "observed": {
+            "focus_retrieved": true,
+            "tv_raw": 0.869,
+            "target_tv": 0.1296,
+            "full_target_top1": "nest",
+            "minus_target_top1": "nest"
+          }
+        },
+        "G3_replacement_expected_direction": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8754,
+            "replaced_eat": 0.0001,
+            "full_known_harmful": false,
+            "replaced_known_harmful": false,
+            "replacement": {
+              "rank": 0,
+              "in_retrieval_budget": true,
+              "perceptual_vector_identical": true,
+              "only_outcome_changed": true
+            }
+          }
+        },
+        "G4_blind_cannot_reproduce": {
+          "pass": true,
+          "observed": {
+            "tv_raw": 0.869,
+            "target_tv": 0.1296,
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          }
+        },
+        "G5_failures_do_not_suppress_success": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8754,
+            "other_target_rejections_retrieved": 0
+          },
+          "note": "a pass here means other targets' rejections did not remove the successful EAT from the choice, not that the choice was correct"
+        }
+      }
+    },
+    {
+      "offset": 1.0,
+      "focus_plant": "bush_terrace",
+      "other_plant": "bush_terrace_2",
+      "distance_to_focus": 1.0,
+      "appearance_focus": {
+        "visible": true,
+        "shape": "circle",
+        "color": "green",
+        "distance": 1.0
+      },
+      "slots": [
+        "nest",
+        "mochi-2",
+        "bush_terrace",
+        "bush_terrace_2",
+        "blue_star",
+        "green_herb",
+        "None",
+        "None"
+      ],
+      "conditions": {
+        "full": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.1068,
+            "approach": 0.0124,
+            "retreat": 0.0,
+            "eat": 0.8807,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.1068,
+            "approach": 0.0124,
+            "retreat": 0.0,
+            "eat": 0.8807,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "eat",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.8729,
+            0.1091,
+            0.0152,
+            0.0028,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.8729
+            },
+            {
+              "slot": 2,
+              "entity_id": "mochi-2",
+              "probability": 0.1091
+            },
+            {
+              "slot": 3,
+              "entity_id": "bush_terrace",
+              "probability": 0.0152
+            }
+          ]
+        },
+        "minus_focus": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4365,
+            "approach": 0.5531,
+            "retreat": 0.0,
+            "eat": 0.0067,
+            "push": 0.0038,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.4365,
+            "approach": 0.5531,
+            "retreat": 0.0,
+            "eat": 0.0067,
+            "push": 0.0038,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9976,
+            0.0023,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9976
+            },
+            {
+              "slot": 2,
+              "entity_id": "mochi-2",
+              "probability": 0.0023
+            },
+            {
+              "slot": 3,
+              "entity_id": "bush_terrace",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "none": {
+          "memory_mode": "none",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4365,
+            "approach": 0.5531,
+            "retreat": 0.0,
+            "eat": 0.0067,
+            "push": 0.0038,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.4365,
+            "approach": 0.5531,
+            "retreat": 0.0,
+            "eat": 0.0067,
+            "push": 0.0038,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "nest",
+          "raw_selected_target_id": "nest",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9976,
+            0.0023,
+            0.0001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "nest",
+              "probability": 0.9976
+            },
+            {
+              "slot": 2,
+              "entity_id": "mochi-2",
+              "probability": 0.0023
+            },
+            {
+              "slot": 3,
+              "entity_id": "bush_terrace",
+              "probability": 0.0001
+            }
+          ]
+        },
+        "replaced_failed": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0001,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0001,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "green_herb",
+          "raw_selected_target_id": "green_herb",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.0001,
+            0.0589,
+            0.1342,
+            0.3401,
+            0.0012,
+            0.4656,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 6,
+              "entity_id": "green_herb",
+              "probability": 0.4656
+            },
+            {
+              "slot": 4,
+              "entity_id": "bush_terrace_2",
+              "probability": 0.3401
+            },
+            {
+              "slot": 3,
+              "entity_id": "bush_terrace",
+              "probability": 0.1342
+            }
+          ]
+        }
+      },
+      "retrieved": [
+        {
+          "id": "eng_00000000",
+          "action_verb": "eat",
+          "target_id": "bush_terrace",
+          "outcome_status": "success",
+          "reward": 1.8,
+          "delta_energy": 0.3983,
+          "delta_hunger": -0.5981,
+          "vector": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.014667,
+            0.0,
+            0.014667,
+            0.54375,
+            0.751875,
+            0.18,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.39825,
+            -0.598125,
+            1.8
+          ],
+          "rank": 0,
+          "similarity": 0.6774
+        }
+      ],
+      "focus_retrieved": true,
+      "other_target_rejections_retrieved": [],
+      "replacement": {
+        "rank": 0,
+        "in_retrieval_budget": true,
+        "perceptual_vector_identical": true,
+        "only_outcome_changed": true
+      },
+      "gates": {
+        "G1_memory_selects_appropriate_target": {
+          "pass": false,
+          "observed": {
+            "full_verb": "eat",
+            "full_target": "nest",
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          },
+          "note": "passes only if EAT is selected on the remembered plant and the memory-blind arm does not already put that plant first"
+        },
+        "G2_removal_changes_decision": {
+          "pass": true,
+          "observed": {
+            "focus_retrieved": true,
+            "tv_raw": 0.874,
+            "target_tv": 0.1247,
+            "full_target_top1": "nest",
+            "minus_target_top1": "nest"
+          }
+        },
+        "G3_replacement_expected_direction": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8807,
+            "replaced_eat": 0.0001,
+            "full_known_harmful": false,
+            "replaced_known_harmful": false,
+            "replacement": {
+              "rank": 0,
+              "in_retrieval_budget": true,
+              "perceptual_vector_identical": true,
+              "only_outcome_changed": true
+            }
+          }
+        },
+        "G4_blind_cannot_reproduce": {
+          "pass": true,
+          "observed": {
+            "tv_raw": 0.874,
+            "target_tv": 0.1247,
+            "full_target_top1": "nest",
+            "none_target_top1": "nest"
+          }
+        },
+        "G5_failures_do_not_suppress_success": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8807,
+            "other_target_rejections_retrieved": 0
+          },
+          "note": "a pass here means other targets' rejections did not remove the successful EAT from the choice, not that the choice was correct"
+        }
+      }
+    },
+    {
+      "offset": 1.2,
+      "focus_plant": "bush_terrace",
+      "other_plant": "bush_terrace_2",
+      "distance_to_focus": 1.2,
+      "appearance_focus": {
+        "visible": true,
+        "shape": "circle",
+        "color": "green",
+        "distance": 1.2
+      },
+      "slots": [
+        "mochi-2",
+        "nest",
+        "bush_terrace_2",
+        "bush_terrace",
+        "blue_star",
+        "green_herb",
+        "None",
+        "None"
+      ],
+      "conditions": {
+        "full": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.095,
+            "approach": 0.0112,
+            "retreat": 0.0,
+            "eat": 0.8937,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.095,
+            "approach": 0.0112,
+            "retreat": 0.0,
+            "eat": 0.8937,
+            "push": 0.0001,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "eat",
+          "selected_target_id": "mochi-2",
+          "raw_selected_target_id": "mochi-2",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9977,
+            0.0014,
+            0.0007,
+            0.0002,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "mochi-2",
+              "probability": 0.9977
+            },
+            {
+              "slot": 2,
+              "entity_id": "nest",
+              "probability": 0.0014
+            },
+            {
+              "slot": 3,
+              "entity_id": "bush_terrace_2",
+              "probability": 0.0007
+            }
+          ]
+        },
+        "minus_focus": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4404,
+            "approach": 0.5484,
+            "retreat": 0.0,
+            "eat": 0.0073,
+            "push": 0.0039,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.4404,
+            "approach": 0.5484,
+            "retreat": 0.0,
+            "eat": 0.0073,
+            "push": 0.0039,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "mochi-2",
+          "raw_selected_target_id": "mochi-2",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9993,
+            0.0007,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "mochi-2",
+              "probability": 0.9993
+            },
+            {
+              "slot": 2,
+              "entity_id": "nest",
+              "probability": 0.0007
+            },
+            {
+              "slot": 0,
+              "entity_id": "padding",
+              "probability": 0.0
+            }
+          ]
+        },
+        "none": {
+          "memory_mode": "none",
+          "memory_slots_supplied": 0,
+          "raw": {
+            "look": 0.4404,
+            "approach": 0.5484,
+            "retreat": 0.0,
+            "eat": 0.0073,
+            "push": 0.0039,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.4404,
+            "approach": 0.5484,
+            "retreat": 0.0,
+            "eat": 0.0073,
+            "push": 0.0039,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "mochi-2",
+          "raw_selected_target_id": "mochi-2",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.9993,
+            0.0007,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 1,
+              "entity_id": "mochi-2",
+              "probability": 0.9993
+            },
+            {
+              "slot": 2,
+              "entity_id": "nest",
+              "probability": 0.0007
+            },
+            {
+              "slot": 0,
+              "entity_id": "padding",
+              "probability": 0.0
+            }
+          ]
+        },
+        "replaced_failed": {
+          "memory_mode": "full",
+          "memory_slots_supplied": 1,
+          "raw": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0002,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "masked": {
+            "look": 0.0007,
+            "approach": 0.9988,
+            "retreat": 0.0,
+            "eat": 0.0002,
+            "push": 0.0003,
+            "wait": 0.0
+          },
+          "valid_mask": {
+            "look": true,
+            "approach": true,
+            "retreat": true,
+            "eat": true,
+            "push": true,
+            "wait": true
+          },
+          "selected_verb": "approach",
+          "selected_target_id": "green_herb",
+          "raw_selected_target_id": "green_herb",
+          "is_known_harmful": false,
+          "target_probs": [
+            0.0,
+            0.0001,
+            0.0053,
+            0.1644,
+            0.3268,
+            0.0013,
+            0.5021,
+            0.0,
+            0.0
+          ],
+          "target_top3": [
+            {
+              "slot": 6,
+              "entity_id": "green_herb",
+              "probability": 0.5021
+            },
+            {
+              "slot": 4,
+              "entity_id": "bush_terrace",
+              "probability": 0.3268
+            },
+            {
+              "slot": 3,
+              "entity_id": "bush_terrace_2",
+              "probability": 0.1644
+            }
+          ]
+        }
+      },
+      "retrieved": [
+        {
+          "id": "eng_00000000",
+          "action_verb": "eat",
+          "target_id": "bush_terrace",
+          "outcome_status": "success",
+          "reward": 1.8,
+          "delta_energy": 0.3983,
+          "delta_hunger": -0.5981,
+          "vector": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.014667,
+            0.0,
+            0.014667,
+            0.54375,
+            0.751875,
+            0.18,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.39825,
+            -0.598125,
+            1.8
+          ],
+          "rank": 0,
+          "similarity": 0.9337
+        }
+      ],
+      "focus_retrieved": true,
+      "other_target_rejections_retrieved": [],
+      "replacement": {
+        "rank": 0,
+        "in_retrieval_budget": true,
+        "perceptual_vector_identical": true,
+        "only_outcome_changed": true
+      },
+      "gates": {
+        "G1_memory_selects_appropriate_target": {
+          "pass": false,
+          "observed": {
+            "full_verb": "eat",
+            "full_target": "mochi-2",
+            "full_target_top1": "mochi-2",
+            "none_target_top1": "mochi-2"
+          },
+          "note": "passes only if EAT is selected on the remembered plant and the memory-blind arm does not already put that plant first"
+        },
+        "G2_removal_changes_decision": {
+          "pass": true,
+          "observed": {
+            "focus_retrieved": true,
+            "tv_raw": 0.8864,
+            "target_tv": 0.0016,
+            "full_target_top1": "mochi-2",
+            "minus_target_top1": "mochi-2"
+          }
+        },
+        "G3_replacement_expected_direction": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8937,
+            "replaced_eat": 0.0002,
+            "full_known_harmful": false,
+            "replaced_known_harmful": false,
+            "replacement": {
+              "rank": 0,
+              "in_retrieval_budget": true,
+              "perceptual_vector_identical": true,
+              "only_outcome_changed": true
+            }
+          }
+        },
+        "G4_blind_cannot_reproduce": {
+          "pass": true,
+          "observed": {
+            "tv_raw": 0.8864,
+            "target_tv": 0.0016,
+            "full_target_top1": "mochi-2",
+            "none_target_top1": "mochi-2"
+          }
+        },
+        "G5_failures_do_not_suppress_success": {
+          "pass": true,
+          "observed": {
+            "full_eat": 0.8937,
+            "other_target_rejections_retrieved": 0
+          },
+          "note": "a pass here means other targets' rejections did not remove the successful EAT from the choice, not that the choice was correct"
+        }
+      }
+    }
+  ],
+  "save_load": {
+    "engram_ids_preserved": true,
+    "max_vector_difference": 0.0,
+    "full_raw_equal": true,
+    "full_target_probs_equal": true,
+    "pass": true
+  },
+  "persistence": {
+    "sim_seconds": 120.0,
+    "bank_size": 5,
+    "focus_retrieved": false,
+    "full_vs_none_tv_raw": 0.0225,
+    "full_verb": "approach",
+    "full_target_top1": "green_herb_4",
+    "pass": false
+  },
+  "independence": {
+    "second_actor": "mochi-2",
+    "second_bank_size": 50,
+    "second_own_write_ids": 139,
+    "bank_ids_not_written_by_second": [],
+    "bank_ids_shared_with_first_harvest": [],
+    "first_harvest_engram_id": "eng_00000000",
+    "bank_digest_start": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bank_digest_end": "c4962c14649ff531ce52d0cd3cc1f2b8852de4aeb11b419404beaf0ba62fd1bb",
+    "pass": true,
+    "note": "engram ids are allocated per bank; identity across creatures is (creature, session, id). A second creature whose bank holds nothing but its own writes did not receive the first creature's autobiography."
+  },
+  "verdict": {
+    "all_gates_pass": false,
+    "per_gate": {
+      "G1_memory_selects_appropriate_target": 0,
+      "G2_removal_changes_decision": 5,
+      "G3_replacement_expected_direction": 5,
+      "G4_blind_cannot_reproduce": 5,
+      "G5_failures_do_not_suppress_success": 5,
+      "G6_persistence": 0,
+      "G7_save_load": 1,
+      "G8_independence": 1
+    },
+    "totals": {
+      "G1_memory_selects_appropriate_target": 5,
+      "G2_removal_changes_decision": 5,
+      "G3_replacement_expected_direction": 5,
+      "G4_blind_cannot_reproduce": 5,
+      "G5_failures_do_not_suppress_success": 5,
+      "G6_persistence": 1,
+      "G7_save_load": 1,
+      "G8_independence": 1
+    },
+    "reading": "The frozen controller does NOT satisfy the declared binding gates. Recorded: memory changes the verb distribution and the target distribution, but the selected target does not become the remembered plant. The minimal architectural change indicated by these measurements is a memory-conditioned target pointer: the target head is conditioned on the shared prefix only, and `EngramContent.target_id` is metadata that never enters the 24-d neural projection, so the controller has no channel through which a remembered *which-object* could reach selection. A correction must supply target identity to the target head (e.g. an engram-target projection or pointer supervision over remembered target slots) and be evaluated against these same gates before any constant is tuned."
+  }
+}
