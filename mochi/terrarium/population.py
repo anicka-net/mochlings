@@ -231,7 +231,20 @@ class SharedWorldRuntime:
     """
 
     def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor],
-                 *, care_profile: str = CARE_PROFILE_LEGACY):
+                 *, care_profile: str = CARE_PROFILE_LEGACY,
+                 research_rejection_engram_reward: float | None = None):
+        if research_rejection_engram_reward is not None:
+            # RESEARCH-ONLY (docs/NEGATIVE-OUTCOME-PROTOCOL-20261029.md). It changes
+            # the outcome number stored in the engram of a genuine rejected `eat`,
+            # and nothing else: the world reward stays 0.0, salience is untouched,
+            # and every other action, body, gate, mask and controller path is
+            # identical. Default None keeps the historical behaviour exactly.
+            value = float(research_rejection_engram_reward)
+            if not math.isfinite(value) or value > 0:
+                raise ValueError(
+                    'research_rejection_engram_reward must be a finite non-positive '
+                    f'number, got {research_rejection_engram_reward!r}')
+            research_rejection_engram_reward = value
         if care_profile not in CARE_PROFILES:
             raise ValueError(
                 f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
@@ -271,6 +284,7 @@ class SharedWorldRuntime:
                 f'Actor IDs must not collide with shared world object IDs: {collisions}')
         self.habitat = habitat
         self.actors = tuple(actors)
+        self.research_rejection_engram_reward = research_rejection_engram_reward
         self.archive: dict[str, dict[str, Any]] = {}
         self.interval = interval
         self.last_step_audits: dict[str, dict[str, Any]] | None = None
@@ -405,7 +419,8 @@ class SharedWorldRuntime:
             care_profile=self.family.care_profile,
             expense_scale=CARE_EXPENSE_SCALES[self.family.care_profile],
             movement_expense_scale=care_pacing(self.family.care_profile)['movement_expense_scale'],
-            exhaustion_recovery_energy=care_pacing(self.family.care_profile)['exhaustion_recovery_energy'])
+            exhaustion_recovery_energy=care_pacing(self.family.care_profile)['exhaustion_recovery_energy'],
+            research_rejection_engram_reward=self.research_rejection_engram_reward)
         proposals, inputs, telemetry, memories = {}, {}, {}, {}
         for actor in self.actors:
             brain, observation = actor.cognition.brain, observations[actor.id]
@@ -603,7 +618,8 @@ class SharedWorldRuntime:
             else:
                 engram, salience, wrote, _ = process_experience(
                     before, action, outcome.executed_action, outcome, deltas,
-                    state.body_state, cognition.memory_bank, tick=world.tick - 1)
+                    state.body_state, cognition.memory_bank, tick=world.tick - 1,
+                    rejection_engram_reward=self.research_rejection_engram_reward)
             cognition.action_event_seq += 1
             if wrote and engram:
                 cognition.latest_written_engram_id = engram.id
@@ -1040,7 +1056,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
                     family_demo: bool = False,
                     starter_food: bool = False,
                     birth_scenario=None,
-                    care_profile: str | None = None) -> SharedWorldRuntime:
+                    care_profile: str | None = None,
+                    research_rejection_engram_reward: float | None = None) -> SharedWorldRuntime:
     """Load actual controllers on CPU, with no bridge download or untrained fallback.
 
     `care_profile` selects the authored world pacing bundle. `None` keeps the
@@ -1110,7 +1127,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
     if care_profile not in CARE_PROFILES:
         raise ValueError(
             f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
-    runtime = SharedWorldRuntime(world, actors, care_profile=care_profile)
+    runtime = SharedWorldRuntime(world, actors, care_profile=care_profile,
+                                 research_rejection_engram_reward=research_rejection_engram_reward)
     # Births construct the exact same trained checkpoint on CPU; no fallback.
     runtime.family.checkpoint_path = str(checkpoint)
     runtime.family.ancestor_name = ancestor_name
