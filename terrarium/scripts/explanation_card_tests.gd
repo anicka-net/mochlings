@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Headless tests for ExplanationCard (living-lab-explain/1)
+# Headless tests for ExplanationCard (living-lab-explain/1.1)
 # Driven strictly by `artifacts/living-lab-20261102/explanation_events.json` (assembled events).
 # Run with: godot --headless --path terrarium -s scripts/explanation_card_tests.gd
 
@@ -49,13 +49,17 @@ func _assert(cond: bool, msg: String) -> void:
 
 
 func _load_explanation_events() -> Dictionary:
-	var path := ProjectSettings.globalize_path("res://../artifacts/living-lab-20261102/explanation_events.json")
-	var f := FileAccess.open(path, FileAccess.READ)
-	_assert(f != null, "explanation_events.json exists and is readable at " + path)
-	if f == null:
+	# The exported build can only read the resource tree, so the packaged copy is
+	# the runtime path; the repository artefact must be byte-identical to it.
+	var packaged_path := ExplanationCardScript.PACKAGED_EXPLANATION_EVENTS_PATH
+	var source_path := ProjectSettings.globalize_path("res://../artifacts/living-lab-20261102/explanation_events.json")
+	_assert(FileAccess.file_exists(packaged_path), "packaged registry exists inside the resource tree at " + packaged_path)
+	_assert(FileAccess.file_exists(source_path), "repository artefact exists at " + source_path)
+	if not FileAccess.file_exists(packaged_path) or not FileAccess.file_exists(source_path):
 		return {}
-	var raw_text := f.get_as_text()
-	f.close()
+	var raw_text := FileAccess.get_file_as_string(packaged_path)
+	var source_text := FileAccess.get_file_as_string(source_path)
+	_assert(raw_text == source_text, "packaged registry is byte-identical to the assembled artefact (no second copy)")
 	var parsed = JSON.parse_string(raw_text)
 	_assert(parsed is Dictionary, "explanation_events.json parses as JSON Dictionary")
 	return parsed if parsed is Dictionary else {}
@@ -90,7 +94,8 @@ func _run_all() -> void:
 		quit(1)
 		return
 
-	_assert(str(doc.get("schema_version", "")) == "living-lab-explain/1", "Top-level schema_version is living-lab-explain/1")
+	_assert(str(doc.get("schema_version", "")) == "living-lab-explain/1.1", "Top-level schema_version is living-lab-explain/1.1")
+	_assert(str(doc.get("ref_contract", "")) == "source-ref/2", "Top-level ref_contract is source-ref/2")
 	var doc_keys: Dictionary = doc.get("keys", {}) if doc.get("keys") is Dictionary else {}
 	_assert(not doc_keys.is_empty(), "explanation_events.json contains non-empty 'keys' registry")
 	var events_list: Array = doc.get("events", []) if doc.get("events") is Array else []
@@ -316,7 +321,7 @@ func _run_all() -> void:
 	var distinct_labels := {}
 	for cls in ["observed", "computed", "partial", "hypothesis_unknown"]:
 		var probe_ev := {
-			"schema_version": "living-lab-explain/1",
+			"schema_version": "living-lab-explain/1.1",
 			"event_id": "mochi-1/1/1/probe_" + cls,
 			"title_key": "title.action.quiet",
 			"caption_key": "caption.action.quiet",
@@ -565,7 +570,7 @@ func _run_all() -> void:
 	# 9. Verify that an unregistered key renders empty string (proving no local GDScript KEYS mirror exists)
 	#    and optional g2_hidden_plant numerals contain no ripeness or portion leakage.
 	var g2_event := {
-		"schema_version": "living-lab-explain/1",
+		"schema_version": "living-lab-explain/1.1",
 		"event_id": "mochi-1/1/18/garden_plant_inspect",
 		"timeline_epoch": 1,
 		"tick": 18,
@@ -601,6 +606,49 @@ func _run_all() -> void:
 			prx.search(g2_text) == null,
 			"g2_hidden_plant contains no leaked ripeness word '" + forbidden_plant_word + "'"
 		)
+
+	# 10. No invented measurement may appear when a parameter is absent.
+	#     Earlier revisions substituted 0.45 / 0.975 / 0.28 defaults for missing
+	#     fields, which is exactly the fabrication the contract forbids.
+	var stripped_care: Dictionary = (by_id["mochi-1/1/30/care_hand_feed"] as Dictionary).duplicate(true)
+	for gone in ["energy_before", "energy_after", "hunger_before", "hunger_after", "nutrition"]:
+		stripped_care["parameters"].erase(gone)
+	card.render_event(stripped_care)
+	var stripped_text: String = card.get_numerals_text()
+	for invented in ["0.45", "0.975", "0.3", "0.28"]:
+		_assert(
+			not stripped_text.contains(invented),
+			"absent care parameters do not fall back to an invented value ('" + invented + "')"
+		)
+	_assert(
+		not stripped_text.contains("energy"),
+		"absent care physiology row is suppressed rather than filled with defaults"
+	)
+
+	# 11. A display-only field cannot bypass the verified parameter mechanism.
+	var smuggled: Dictionary = (by_id["mochi-1/1/48/action_quiet"] as Dictionary).duplicate(true)
+	smuggled["numerals"] = ["invented row 42"]
+	card.render_event(smuggled)
+	var smuggled_text: String = card.get_numerals_text()
+	_assert(
+		not smuggled_text.contains("invented row 42"),
+		"an event-local 'numerals' array is ignored (numerals come only from verified parameters)"
+	)
+
+	# 12. Absence claims and provenance are printed from the record, never defaulted.
+	card.render_event(by_id["mochi-1/1/48/action_quiet"])
+	_assert(
+		not card.get_numerals_text().contains("body_gate"),
+		"quiet event does not assert a body-gate state its record does not contain"
+	)
+	var no_prov: Dictionary = (by_id["mochi-1/1/48/action_quiet"] as Dictionary).duplicate(true)
+	no_prov["provenance"] = {}
+	card.render_event(no_prov)
+	var lab_joined := "\n".join(card.get_lab_lines())
+	_assert(
+		lab_joined.contains("provenance: not recorded") and not lab_joined.contains("mvp-0.11"),
+		"missing provenance is named as not recorded, not replaced by a plausible checkpoint id"
+	)
 
 	print("=== Summary: %d checks, %d failures ===" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

@@ -103,7 +103,7 @@ claims, and nothing here is an input to the brain.
 
 ```
 ExplanationEvent v1
-  schema_version: "living-lab-explain/1"
+  schema_version: "living-lab-explain/1.1"   # v1 refs were not identity-safe, see §3.5
   event_id:        "<actor_id>/<own timeline_epoch>/<tick>/<event_kind>[/<care_seq>]"
   timeline_epoch:  int            # the epoch recorded WHEN the event was produced,
                                   # not the frame's current epoch (archiving another
@@ -193,6 +193,76 @@ only if a parameter is filled from a resolved source field that states it. If th
 corresponding fact is listed in `absence`, the caption must not assert it. Mechanical test:
 caption templates contain no literal digits, and the rendered text contains no "because"
 whenever `absence` is non-empty (`artifacts/living-lab-20261102/harness/verify_events.py`).
+
+### 3.5 Correction (2026-11-09): SourceRef v2 and `living-lab-explain/1.1`
+
+The v1 reference contract above described the right idea and the implementation did not
+enforce it. `verify_events.py` resolved a reference by *scanning all fixture cases* for the
+first one whose optional fields matched, so a reference with only an `engram_id` resolved to
+whichever case happened to hold that local id. The fixtures made this concrete: `A_self_eat`
+and `F_rejected_eat` are two independently recorded sessions that both contain
+`eng_00000000`, with different cues and different outcomes. A reference intended for one of
+them could appear sourced while resolving to the other. Three further defects were in the
+same function: numeric parameters passed if *any* number in the resolved case agreed with
+them, case coverage was checked by unique tick values rather than case identity, and a care
+event had no identity at all beyond "the case's care event".
+
+**What changed.**
+
+```
+SourceRef v2  (ref_contract = "source-ref/2")
+  source:           "decision_row" | "engram_write" | "care_event" | "body_state"
+                  | "world_entity" | "case"
+  case_id:          str          # REQUIRED: the recorded case, by fixture case identity
+  session_id:       str          # REQUIRED: that case's independent recording session
+  actor_id:         str          # REQUIRED
+  timeline_epoch:   int          # REQUIRED
+  decision_tick?:   int          # required for decision_row / case / body_state
+  engram_id?:       str          # required for engram_write; identity is
+                                 # (session_id, actor_id, engram_id)
+  care_seq?:        int          # required for care_event; identity is
+                                 # (session_id, actor_id, care_seq), stable across
+                                 # repeated hand-feeds, save/load, and separate sessions
+  entity_id?:       str          # world_entity: must be the case's target or nearest entity
+  field_path?:      str          # exact path inside the source object
+  binds?:           {parameter: "field" | "$value" | {"join": [...]} |
+                                 {"$active_key": true} | "$derived:<name>"}
+  optional?:        bool         # only with downgrade_for naming an absence entry
+  downgrade_for?:   str
+  rounded_to?:      int          # declared display rounding, tolerance = 0.5*10^-n
+```
+
+`fixtures.json` therefore carries an `identity` block (fixture set id, per-case
+`session_id`, care command sequence). It is metadata only: the measured cases are unchanged,
+verified by hashing the `cases` array before and after the edit.
+
+**What the verifier now enforces.**
+
+1. A reference resolves only inside the case and session it names; a missing case, a
+   mismatched session, actor, epoch, tick, engram id, care sequence or entity is `MISSING`,
+   and an unresolved non-optional reference fails validation.
+2. An event may not mix recordings: every reference's `case_id`/`session_id` must equal the
+   event's, and `provenance.fixture_case` / `provenance.session_id` must repeat it.
+3. Coverage is by case identity: every fixture case produces exactly one event, and no event
+   names an unknown case.
+4. Every parameter is backed by the field it declares (`binds`), including composed strings
+   (`$join`), active-gate names (`$active_key`) and recomputed claims (`$derived:mask_equal`,
+   `$derived:decisions_unchanged`). A number that agrees with some other field of the case is
+   no longer accepted for the field it claims.
+5. Absent evidence is either a failure or an explicit downgrade: an `optional` reference must
+   name an absence entry, and a parameter may not be invented from a reference that did not
+   resolve.
+6. The packaged in-tree copy of the document
+   (`terrarium/art/guides/living-lab/explanation_events.json`, written by
+   `harness/package_registry.py`) must be byte-identical to the assembled document, so an
+   exported game reads the one registry from inside `res://` and packaging cannot introduce a
+   second copy of the claim text.
+
+Regression tests are adversarial in `tests/terrarium/test_living_lab_event_integrity.py`:
+swap actor, epoch, session, case, engram, entity, care sequence, decision tick; swap a
+probability for another field's value; add a parameter with no declared source; point a
+reference at another recording; leave an optional reference undeclared; assert the six
+original fixtures still validate.
 
 **Invariant S6 (pinned event, not per-frame assembly).** In L1a the assembler runs only on a
 notable tick and the resulting event is pinned for that actor; the frame carries at most one

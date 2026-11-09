@@ -617,5 +617,20 @@
         "rejection distance/affordance evidence is not retained per decision"
       ]
     }
-  ]
+  ],
+  "identity": {
+    "fixture_set_id": "living-lab-fixtures-20261102",
+    "why": "Recorded fixtures carry no per-case recording identity, so two cases can hold the same local engram id (eng_00000000 appears in both A_self_eat and F_rejected_eat for different experiences). This block names each case's independent recording session and the caretaker command sequence. It is metadata only: no measured value below is changed.",
+    "sessions": {
+      "A_self_eat": "fixture-20261102/A_self_eat",
+      "B_hand_feed": "fixture-20261102/B_hand_feed",
+      "C_exhaustion": "fixture-20261102/C_exhaustion",
+      "D_mask_selected_eat": "fixture-20261102/D_mask_selected_eat",
+      "E_honest_negative": "fixture-20261102/E_honest_negative",
+      "F_rejected_eat": "fixture-20261102/F_rejected_eat"
+    },
+    "care_seq": {
+      "B_hand_feed": 1
+    }
+  }
 }

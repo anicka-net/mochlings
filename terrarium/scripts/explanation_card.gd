@@ -53,7 +53,15 @@ const BASE_NUMERAL_FONT_SIZE: int = 11
 # Never varies by entity type, shape, or domain so world truth never leaks on the playfield.
 const UNIFORM_AMBIENT_GLYPH := "notebook_pin"
 
-# Default path to the assembled explanation events document containing the runtime `keys` registry.
+# The assembled explanation events document containing the runtime `keys` registry.
+#
+# An exported game ships only files inside the resource tree, so the packaged copy
+# (`res://art/guides/living-lab/explanation_events.json`, written byte-identically by
+# artifacts/living-lab-20261102/harness/package_registry.py) is the authoritative
+# runtime source. The repository artefact path below is a development fallback for
+# running from source; it is never the only copy, and both are verified to be
+# identical by the harness and by the headless card tests.
+const PACKAGED_EXPLANATION_EVENTS_PATH := "res://art/guides/living-lab/explanation_events.json"
 const DEFAULT_EXPLANATION_EVENTS_PATH := "res://../artifacts/living-lab-20261102/explanation_events.json"
 
 # Epistemic strength order from strongest (0) to weakest (5).
@@ -799,12 +807,21 @@ func load_key_registry_from_document(doc: Dictionary) -> Dictionary:
 	return _key_registry.duplicate(true)
 
 
-# Loads `doc["keys"]` at runtime from `explanation_events.json` on disk.
-func load_key_registry_from_file(path: String = DEFAULT_EXPLANATION_EVENTS_PATH) -> Dictionary:
-	var abs_path := ProjectSettings.globalize_path(path)
-	if not FileAccess.file_exists(abs_path):
+# Resolves the document path: the packaged in-tree copy first (it exists inside an
+# exported build), then the repository artefact for running from source.
+static func resolve_explanation_events_path() -> String:
+	if FileAccess.file_exists(PACKAGED_EXPLANATION_EVENTS_PATH):
+		return PACKAGED_EXPLANATION_EVENTS_PATH
+	return DEFAULT_EXPLANATION_EVENTS_PATH
+
+
+# Loads `doc["keys"]` at runtime from `explanation_events.json`.
+# `FileAccess` accepts both `res://` (packaged/exported) and filesystem paths.
+func load_key_registry_from_file(path: String = "") -> Dictionary:
+	var use_path := path if not path.is_empty() else resolve_explanation_events_path()
+	if not FileAccess.file_exists(use_path):
 		return _key_registry.duplicate(true)
-	var raw_text := FileAccess.get_file_as_string(abs_path)
+	var raw_text := FileAccess.get_file_as_string(use_path)
 	var parsed = JSON.parse_string(raw_text)
 	if parsed is Dictionary:
 		return load_key_registry_from_document(parsed as Dictionary)
@@ -1007,24 +1024,29 @@ func _sanitize_utterances(d: Dictionary) -> Dictionary:
 #  - no hero number, no growth bar, no up-arrow;
 #  - when |post_eat - raw_eat| > 0.15, the masked-out top raw verb is on the SAME line;
 #  - neutral archival engram row (identical styling for successes and rejections).
+# Builds the compact 2-5 row numerals block strictly from the assembled event's
+# `parameters` -- the fields the verifier binds to recorded evidence. No display
+# field bypasses that mechanism: this function never reads a `numerals` array,
+# and it never substitutes a default for a missing parameter. When the field
+# backing a clause is absent, that clause is not printed and the event's
+# `absence` list carries the reason. Nothing here may print a number that the
+# record does not contain.
 func _build_numerals_from_event(ev: Dictionary) -> Array[String]:
-	if ev.get("numerals") is Array and not (ev.get("numerals") as Array).is_empty():
-		var custom_rows: Array[String] = []
-		for r in ev.get("numerals"):
-			custom_rows.append(str(r))
-		return custom_rows
-
 	var rows: Array[String] = []
 	var params: Dictionary = ev.get("parameters", {}) if ev.get("parameters") is Dictionary else {}
 	var ev_kind := str(ev.get("event_kind", ""))
+	var prop = ev.get("proposed_action", null)
+	var exec_a = ev.get("executed_action", null)
+	var status_str := str(ev.get("action_status", ""))
+	var source_str := str(ev.get("execution_source", ""))
 
-	# 1. Raw vs post-mask probability row(s)
-	if params.has("raw_eat") and params.has("post_eat"):
+	# 1. Probability row (only the parts whose fields exist)
+	if params.has("raw_eat") and params.has("post_eat") and params.has("raw_approach") and params.has("post_approach"):
 		var raw_eat := float(params["raw_eat"])
 		var post_eat := float(params["post_eat"])
-		if absf(post_eat - raw_eat) > 0.15 and params.has("raw_approach") and params.has("post_approach"):
-			var raw_app := float(params["raw_approach"])
-			var post_app := float(params["post_approach"])
+		var raw_app := float(params["raw_approach"])
+		var post_app := float(params["post_approach"])
+		if absf(post_eat - raw_eat) > 0.15:
 			# Masked-out top raw verb MUST be on the same line when |post - raw| > 0.15
 			rows.append(
 				"raw APPROACH %.4f \u2192 masked %.4f \u00b7 raw EAT %.4f \u2192 post-mask %.4f" % [
@@ -1034,72 +1056,110 @@ func _build_numerals_from_event(ev: Dictionary) -> Array[String]:
 		else:
 			rows.append("raw EAT %.4f \u2192 post-mask %.4f" % [raw_eat, post_eat])
 	elif params.has("post_wait"):
-		rows.append("post-mask WAIT %.4f (raw argmax \u00b7 no mask \u00b7 no exploration)" % float(params["post_wait"]))
+		var prob_parts: Array[String] = ["post-mask WAIT %s" % _py_num(params["post_wait"])]
+		if params.has("mask_equal"):
+			prob_parts.append("post-mask equals raw: %s" % _bool_str(params["mask_equal"]))
+		if params.has("exploration"):
+			prob_parts.append("exploration_fired: %s" % _bool_str(params["exploration"]))
+		rows.append(" \u00b7 ".join(prob_parts))
 
-	# 2. Proposal / Execution / Gate / Care summary row
-	var prop = ev.get("proposed_action", null)
-	var exec_a = ev.get("executed_action", null)
-	var status_str := str(ev.get("action_status", ""))
-	var source_str := str(ev.get("execution_source", ""))
-	var gate_val = ev.get("body_gate", null)
-
+	# 2. Proposal / execution / care row
 	if ev_kind == "care_hand_feed":
-		rows.append(
-			"energy %s \u2192 %s \u00b7 hunger %s \u2192 %s \u00b7 nutrition %s" % [
-				_py_num(params.get("energy_before", 0.0)),
-				_py_num(params.get("energy_after", 0.45)),
-				_py_num(params.get("hunger_before", 0.975)),
-				_py_num(params.get("hunger_after", 0.3)),
-				_py_num(params.get("nutrition", 0.45)),
-			]
-		)
-		rows.append(
-			"entity: %s \u00b7 decision rows: %s before and after (unchanged)" % [
-				str(params.get("entity_id", "")),
-				str(params.get("decisions", 30)),
-			]
-		)
+		var care_parts: Array[String] = []
+		if params.has("energy_before") and params.has("energy_after"):
+			care_parts.append("energy %s \u2192 %s" % [_py_num(params["energy_before"]), _py_num(params["energy_after"])])
+		if params.has("hunger_before") and params.has("hunger_after"):
+			care_parts.append("hunger %s \u2192 %s" % [_py_num(params["hunger_before"]), _py_num(params["hunger_after"])])
+		if params.has("nutrition"):
+			care_parts.append("nutrition %s" % _py_num(params["nutrition"]))
+		if not care_parts.is_empty():
+			rows.append(" \u00b7 ".join(care_parts))
+		var care_meta: Array[String] = []
+		if params.has("entity_id"):
+			care_meta.append("entity: %s" % str(params["entity_id"]))
+		if params.has("decisions_before") and params.has("decisions_after"):
+			care_meta.append("decision rows: %s \u2192 %s" % [
+				_py_num(params["decisions_before"]), _py_num(params["decisions_after"])
+			])
+			if params.has("decisions_unchanged"):
+				care_meta.append("unchanged: %s" % _bool_str(params["decisions_unchanged"]))
+		elif params.has("decisions_before"):
+			care_meta.append("decision rows: %s" % _py_num(params["decisions_before"]))
+		if not care_meta.is_empty():
+			rows.append(" \u00b7 ".join(care_meta))
 	elif ev_kind == "body_gate_fired":
-		rows.append(
-			"proposed: %s on %s \u00b7 executed: WAIT" % [
-				str(params.get("proposed_verb", "APPROACH")),
-				str(params.get("proposed_target", "")),
-			]
-		)
-		rows.append(
-			"body_gate: %s \u00b7 status: %s (source: %s)" % [
-				str(gate_val if gate_val != null else params.get("gate", "exhaustion")),
-				status_str,
-				source_str,
-			]
-		)
-		rows.append("energy after step: %s \u00b7 memory_written: none" % _py_num(params.get("energy_after", 0.001)))
+		var prop_parts: Array[String] = []
+		if params.has("proposed_verb"):
+			prop_parts.append("proposed: %s" % str(params["proposed_verb"]))
+		if params.has("proposed_target"):
+			prop_parts.append("on %s" % str(params["proposed_target"]))
+		if not prop_parts.is_empty():
+			rows.append(" ".join(prop_parts))
+		var gate_parts: Array[String] = []
+		if params.has("gate"):
+			if params.has("gate_active"):
+				gate_parts.append("body_gate %s active: %s" % [str(params["gate"]), _bool_str(params["gate_active"])])
+			else:
+				gate_parts.append("body_gate: %s" % str(params["gate"]))
+		if not status_str.is_empty():
+			gate_parts.append("status: %s" % status_str)
+		if not source_str.is_empty():
+			gate_parts.append("source: %s" % source_str)
+		if not gate_parts.is_empty():
+			rows.append(" \u00b7 ".join(gate_parts))
+		var after_parts: Array[String] = []
+		if params.has("energy_after"):
+			after_parts.append("energy after step: %s" % _py_num(params["energy_after"]))
+		if params.has("memory_written"):
+			after_parts.append("memory_written: %s" % _value_or_none(params["memory_written"]))
+		if not after_parts.is_empty():
+			rows.append(" \u00b7 ".join(after_parts))
 	elif ev_kind == "action_quiet":
-		rows.append("proposed: wait \u00b7 executed: wait \u00b7 status: %s (%s)" % [status_str, source_str])
-		rows.append("target: none \u00b7 body_gate: none \u00b7 memory_written: none")
+		var quiet_parts: Array[String] = []
+		if prop is Dictionary and params.has("proposed_verb"):
+			quiet_parts.append("proposed: %s" % str(params["proposed_verb"]))
+		elif prop is Dictionary:
+			quiet_parts.append("proposed: %s" % str(prop.get("verb", "")))
+		if exec_a is Dictionary:
+			quiet_parts.append("executed: %s" % str(exec_a.get("verb", "")))
+		if not status_str.is_empty():
+			quiet_parts.append("status: %s" % status_str)
+		if not source_str.is_empty():
+			quiet_parts.append("source: %s" % source_str)
+		if not quiet_parts.is_empty():
+			rows.append(" \u00b7 ".join(quiet_parts))
+		var quiet_state: Array[String] = []
+		if params.has("target"):
+			quiet_state.append("target: %s" % _value_or_none(params["target"]))
+		if params.has("memory_written"):
+			quiet_state.append("memory_written: %s" % _value_or_none(params["memory_written"]))
+		if not quiet_state.is_empty():
+			rows.append(" \u00b7 ".join(quiet_state))
 	elif ev_kind == "action_rejected":
-		var p_verb := str(prop.get("verb", "eat")) if prop is Dictionary else "eat"
-		var e_verb := str(exec_a.get("verb", "wait")) if exec_a is Dictionary else "wait"
-		rows.append(
-			"proposed: %s on %s (distance %s)" % [
-				p_verb,
-				str(params.get("cue", "yellow square")),
-				_py_num(params.get("distance", 0.28)),
-			]
-		)
-		rows.append(
-			"executed: %s \u00b7 validator status: %s (simulator world truth)" % [
-				e_verb,
-				status_str,
-			]
-		)
+		var rej_parts: Array[String] = []
+		if prop is Dictionary:
+			rej_parts.append("proposed: %s" % str(prop.get("verb", "")))
+		if params.has("cue"):
+			rej_parts.append("on %s" % str(params["cue"]))
+		if params.has("distance"):
+			rej_parts.append("(distance %s)" % _py_num(params["distance"]))
+		if not rej_parts.is_empty():
+			rows.append(" ".join(rej_parts))
+		var rej_exec: Array[String] = []
+		if exec_a is Dictionary:
+			rej_exec.append("executed: %s" % str(exec_a.get("verb", "")))
+		if params.has("status"):
+			rej_exec.append("validator status: %s (simulator world truth)" % str(params["status"]))
+		if not rej_exec.is_empty():
+			rows.append(" \u00b7 ".join(rej_exec))
 	elif ev_kind == "garden_plant_inspect":
-		rows.append(
-			"entity: %s \u00b7 species: %s" % [
-				str(params.get("entity_id", "berry_bush_1")),
-				str(params.get("species", "berry_bush")),
-			]
-		)
+		var plant_parts: Array[String] = []
+		if params.has("entity_id"):
+			plant_parts.append("entity: %s" % str(params["entity_id"]))
+		if params.has("species"):
+			plant_parts.append("species: %s" % str(params["species"]))
+		if not plant_parts.is_empty():
+			rows.append(" \u00b7 ".join(plant_parts))
 		rows.append("organism_can_perceive_ripeness: false \u00b7 state unknown to the creature")
 	else:
 		if exec_a is Dictionary:
@@ -1114,7 +1174,7 @@ func _build_numerals_from_event(ev: Dictionary) -> Array[String]:
 				]
 			)
 
-	# 3. Physiological deltas row (if present in parameters)
+	# 3. Physiological deltas row (only when both fields exist)
 	if params.has("d_energy") and params.has("d_hunger"):
 		var reward_str := (" \u00b7 reward %s" % _py_num(params["reward"])) if params.has("reward") else ""
 		rows.append(
@@ -1135,6 +1195,14 @@ func _build_numerals_from_event(ev: Dictionary) -> Array[String]:
 			rows.append("engram %s" % eng_id)
 
 	return rows
+
+
+func _bool_str(v: Variant) -> String:
+	return "true" if bool(v) else "false"
+
+
+func _value_or_none(v: Variant) -> String:
+	return "none" if v == null else str(v)
 
 
 func _build_lab_rows_from_event(ev: Dictionary) -> Array[String]:
@@ -1174,13 +1242,19 @@ func _build_lab_rows_from_event(ev: Dictionary) -> Array[String]:
 					]
 				)
 
-	rows.append(
-		"provenance: ckpt %s \u00b7 care %s \u00b7 env %s" % [
-			str(prov.get("checkpoint_id", "mvp-0.11")),
-			str(prov.get("care_profile", "flat_debug")),
-			str(prov.get("environment_profile", "flat_debug")),
-		]
-	)
+	# Provenance is printed from the record only: an absent field is named as
+	# absent rather than replaced by a plausible default (the card may not print
+	# "mvp-0.11" for an event whose provenance does not say so).
+	var prov_parts: Array[String] = []
+	for prov_key in ["checkpoint_id", "care_profile", "environment_profile"]:
+		if prov.has(prov_key) and not str(prov[prov_key]).is_empty():
+			prov_parts.append(str(prov[prov_key]))
+	if prov.has("fixture_case") and prov.has("session_id"):
+		prov_parts.append("%s @ %s" % [str(prov["fixture_case"]), str(prov["session_id"])])
+	if prov_parts.is_empty():
+		rows.append("provenance: not recorded")
+	else:
+		rows.append("provenance: " + " \u00b7 ".join(prov_parts))
 	return rows
 
 
