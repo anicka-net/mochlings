@@ -20,6 +20,7 @@ Run structure
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import subprocess
@@ -88,13 +89,24 @@ def _retrieve(brain, observation) -> List[Dict[str, Any]]:
 
 
 def _condition(brain, observation, condition: str, memories: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """One condition's action and target distributions, from ONE forward pass.
+
+    The earlier revision recomputed the target head with a plain
+    `get_action_probabilities(observation)` call, i.e. without the condition's
+    memory, so the printed target rows could belong to a different condition
+    than the verb rows next to them. The target distribution is now taken from
+    the same result object as the verbs.
+    """
     if condition == "none":
         out = brain.get_action_probabilities(observation, force_disable_memory=True)
     else:
-        out = brain.get_action_probabilities(
-            observation, explicit_memories=[m["engram"] for m in memories], memory_mode="full")
+        mems = [m["engram"] for m in memories][:brain.max_retrieved_memories]
+        out = brain.get_action_probabilities(observation, explicit_memories=mems,
+                                             memory_mode="full")
+    target_probs = out.get("target_probabilities") or []
     return {
         "memory_mode": out.get("memory_mode"),
+        "memory_slots_supplied": len(memories),
         "raw": {k: round(float(v), 4) for k, v in out["raw_verb_probabilities"].items()},
         "masked": {k: round(float(v), 4) for k, v in out["post_mask_verb_probabilities"].items()},
         "valid_mask": {k: bool(v) for k, v in out["valid_verb_mask"].items()},
@@ -102,7 +114,8 @@ def _condition(brain, observation, condition: str, memories: List[Dict[str, Any]
         "selected_target_id": out.get("selected_target_id"),
         "raw_selected_target_id": out.get("raw_selected_target_id"),
         "is_known_harmful": bool(out.get("is_known_harmful", False)),
-        "target_top3": _target_top3(brain, observation),
+        "target_probs": [round(float(p), 4) for p in target_probs],
+        "target_top3": _target_top3(out, _slots(brain, observation)),
         "_raw_out": out,
     }
 
@@ -112,9 +125,12 @@ def _slots(brain, observation) -> List[str]:
     return [str(s) for s in batch.slot_to_entity_id[0]]
 
 
-def _target_top3(brain, observation) -> List[Dict[str, Any]]:
-    out = brain.get_action_probabilities(observation)
-    slots = _slots(brain, observation)
+def _target_top3(out: Dict[str, Any], slots: List[str]) -> List[Dict[str, Any]]:
+    """Rank target slots from an already-computed condition result.
+
+    Slot 0 is the padding slot; entity slot index i (1-based) maps to
+    slots[i - 1], which is the same mapping the runtime selector uses.
+    """
     probs = out.get("target_probabilities") or []
     ranked = sorted(enumerate(probs), key=lambda x: -x[1])[:3]
     return [{"slot": int(i), "entity_id": (slots[i - 1] if 0 < i <= len(slots) else "padding"),
@@ -182,11 +198,39 @@ def _probe(session: PopulationSession, actor, focus_plants: Sequence[str], plant
 
             retrieved = _retrieve(brain, observation)
             minus_focus = [m for m in retrieved if m["engram"].content.target_id != focus]
+
+            # Controlled replacement: the focus engram itself, in the same slot
+            # at the same rank, with ONLY its recorded outcome flipped to a
+            # rejection. Same perceptual vector, same verb, same target and
+            # metadata; the retrieval key and the slot layout are untouched, so
+            # any change is attributable to the remembered outcome rather than
+            # to a different memory or to a dropped slot.
+            #
+            # The earlier revision appended an engram belonging to the *other*
+            # plant at rank len(minus_focus). When the bank supplied four
+            # memories the projector (max_retrieved_memories = 4) truncated it,
+            # so the "replaced" condition was byte-identical to "minus_focus"
+            # and measured nothing.
+            focus_retrieved = [m for m in retrieved if m["engram"].content.target_id == focus]
             replacement = None
-            if other and by_target.get(other):
-                replacement = {"engram": by_target[other][0], "similarity": None,
-                               "rank": len(minus_focus), "synthetic": "replacement_from_other_plant"}
-            replaced = minus_focus + ([replacement] if replacement is not None else [])
+            replaced = list(retrieved)
+            if focus_retrieved:
+                src = focus_retrieved[0]
+                flipped = copy.deepcopy(src["engram"])
+                flipped.id = f"{src['engram'].id}/outcome-flipped"
+                flipped.content.outcome_delta = dict(src["engram"].content.outcome_delta)
+                flipped.content.outcome_delta.update({
+                    "status": "rejected_not_edible", "reward": 0.0,
+                    "delta_energy": 0.0, "delta_hunger": 0.0,
+                })
+                replacement = {"engram": flipped, "similarity": src["similarity"],
+                               "rank": src["rank"], "synthetic": "focus_outcome_flipped"}
+                replaced[src["rank"]] = replacement
+            replacement_in_budget = (
+                replacement is not None
+                and len(replaced) <= brain.max_retrieved_memories
+                and replacement["rank"] < brain.max_retrieved_memories
+            )
 
             conditions = {
                 "full": _condition(brain, observation, "full", retrieved),
@@ -206,11 +250,19 @@ def _probe(session: PopulationSession, actor, focus_plants: Sequence[str], plant
                     contrasts[name] = {"status": "not_available"}
                     continue
                 verb_order = list(conditions["full"]["raw"].keys())
+                full_t = conditions["full"].get("target_probs") or []
+                cmp_t = cmp.get("target_probs") or []
+                target_tv = _tv(full_t, cmp_t) if len(full_t) == len(cmp_t) and full_t else None
                 contrasts[name] = {
                     "tv_raw": _tv([conditions["full"]["raw"][v] for v in verb_order],
                                   [cmp["raw"][v] for v in verb_order]),
                     "tv_masked": _tv([conditions["full"]["masked"][v] for v in verb_order],
                                      [cmp["masked"][v] for v in verb_order]),
+                    "target_tv": target_tv,
+                    "target_top1_changed": (
+                        (conditions["full"]["target_top3"][0]["entity_id"]
+                         if conditions["full"]["target_top3"] else None)
+                        != (cmp["target_top3"][0]["entity_id"] if cmp["target_top3"] else None)),
                     "top1_verb_changed": conditions["full"]["selected_verb"] != cmp["selected_verb"],
                     "selected_target_changed": conditions["full"]["selected_target_id"] != cmp["selected_target_id"],
                     "full_selected": {"verb": conditions["full"]["selected_verb"],
@@ -250,6 +302,21 @@ def _probe(session: PopulationSession, actor, focus_plants: Sequence[str], plant
                 "retrieved_minus_focus": [dict(_describe(m["engram"]), rank=m["rank"], similarity=m["similarity"])
                                           for m in minus_focus],
                 "focus_engram_retrieved": any(m["engram"].content.target_id == focus for m in retrieved),
+                "replacement": None if replacement is None else {
+                    "synthetic": replacement["synthetic"],
+                    "rank": replacement["rank"],
+                    "in_retrieval_budget": replacement_in_budget,
+                    "max_retrieved_memories": brain.max_retrieved_memories,
+                    "perceptual_vector_identical": (
+                        replacement["engram"].content.perceptual_features
+                        == focus_retrieved[0]["engram"].content.perceptual_features),
+                    "only_outcome_changed": replacement["engram"].content.outcome_delta.get("status"),
+                },
+                "replacement_effective": (
+                    replacement is not None and replacement_in_budget
+                    and contrasts.get("replaced", {}).get("tv_raw", 0.0) > 0.0),
+                "minus_focus_effective": (
+                    bool(focus_retrieved) and contrasts.get("minus_focus", {}).get("tv_raw", 0.0) > 0.0),
                 "conditions": {k: ({kk: vv for kk, vv in v.items() if kk != "_raw_out"} if isinstance(v, dict) else v)
                                for k, v in conditions.items()},
                 "contrasts": contrasts,
@@ -268,7 +335,19 @@ def _probe(session: PopulationSession, actor, focus_plants: Sequence[str], plant
             "target_change_fraction": round(sum(r["selected_target_changed"] for r in rows) / len(rows), 4) if rows else None,
             "max_tv_raw": max((r["tv_raw"] for r in rows), default=None),
             "max_tv_masked": max((r["tv_masked"] for r in rows), default=None),
+            "max_target_tv": max((r["target_tv"] for r in rows if r.get("target_tv") is not None), default=None),
+            "target_top1_change_fraction": round(
+                sum(bool(r["target_top1_changed"]) for r in rows) / len(rows), 4) if rows else None,
         }
+        # A contrast is only counted as evidence when its intervention actually
+        # changed the supplied memory set. "none" always does; "minus_focus" only
+        # when the focus engram was retrieved; "replaced" only inside the budget.
+        flag = {"minus_focus": "minus_focus_effective",
+                "replaced": "replacement_effective"}.get(name)
+        effective = [p for p in placements
+                     if p["contrasts"].get(name, {}).get("tv_raw") is not None
+                     and (flag is None or p.get(flag))]
+        summary[name]["n_effective"] = len(effective)
     return {
         "stage": stage,
         "sim_seconds": round(habitat.sim_clock, 2),
@@ -315,9 +394,20 @@ def main() -> int:
 
     results: Dict[str, Any] = {
         "protocol": "artifacts/garden-h2-20261104/PROTOCOL.md",
+        "evidence_version": "h2-targetfix-20261109/1",
+        "supersedes_for_target_head": "h2-results-g{1,2}.json (target rows were computed without "
+                                      "the condition's memory and the replacement engram could be "
+                                      "truncated out of the retrieval budget)",
         "amendments": [
             "A1: both plants harvested before probing; placements around both plants",
             "A2: primary probe immediately after the first harvest; eviction trace; secondary probe later",
+            "A4 (2026-11-09, written before this run): target rows are taken from each condition's "
+            "own forward pass with the runtime slot mapping; 'replaced' now flips the focus "
+            "engram's recorded outcome in place (same slot, same rank, same perceptual vector); "
+            "the previous other-plant replacement is retired as vacuous evidence.",
+            "A5 (2026-11-09, written before this run): 'replacement_effective' is recorded per "
+            "placement and the summary refuses to average a condition whose intervention was not "
+            "in the retrieval budget.",
         ],
         "git_head": _git_head(),
         "checkpoint": identity,
