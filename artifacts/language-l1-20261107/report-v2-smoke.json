@@ -1,8 +1,8 @@
 {
   "checkpoint_in": "/tmp/wt-lang/checkpoints/grounding/childes_mvp011_bridge.pt",
   "checkpoint_in_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
-  "adapter_out": "/tmp/adapter-v2-smoke5.pt",
-  "adapter_out_sha256": "d40e104b6203f3d2c2900e16a9b2684133f5e552b0f79be419962b3f6cdec3b4",
+  "adapter_out": "/tmp/adapter-v2-smoke6.pt",
+  "adapter_out_sha256": "e9b29062866e7cc985bd28f15e3715881a9c20231b6716c73fde71a643acb944",
   "adapter_content_digest": "28db49015e1fc73210765f83f6ac6f4726a234d6d536864314f4e91979c3b09f",
   "adapter_content_digest_algorithm": "sha256 over sorted key names + float64 tensor bytes + trainable list + meta",
   "rows": 224,
@@ -51,13 +51,9 @@
   "dataset_content_digest": "12d42d46fa0bfa00bb527e559ce7cc060af9e8bcaa67547849bbcb9f262ca09b",
   "dataset_file_rows": 224,
   "dataset_file_digest": "12d42d46fa0bfa00bb527e559ce7cc060af9e8bcaa67547849bbcb9f262ca09b",
-  "source_commit": "babb2b3ab97c3c4dce06999c1233ca406c367add",
-  "source_dirty": true,
-  "source_dirty_paths": [
-    "artifacts/language-l0-20261107/harness/audit.py",
-    "artifacts/language-l1-20261107/harness/train_speech.py",
-    "tests/terrarium/test_language_l1_scene_generator.py"
-  ],
+  "source_commit": "67a82e36deba012d4dfa6127efc10e5f8b29107e",
+  "source_dirty": false,
+  "source_dirty_paths": [],
   "history_pairs": 16,
   "contradictions": [],
   "paraphrases": [
@@ -460,7 +456,7 @@
     {
       "step": 1,
       "loss": 5.01527,
-      "elapsed_s": 0.5
+      "elapsed_s": 0.7
     }
   ],
   "first_loss": 4.91537,
