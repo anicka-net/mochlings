@@ -1,0 +1,2799 @@
+{
+  "checkpoint_in": "/tmp/wt-lang/checkpoints/grounding/childes_mvp011_bridge.pt",
+  "checkpoint_in_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+  "adapter_out": "artifacts/language-l1-20261107/adapter-20261107.pt",
+  "adapter_out_sha256": "016d0753447f90f8b1212ec27b88baebfd07235f9ba9eb052e72f24dc743a3d3",
+  "rows": 160,
+  "steps": 1200,
+  "batch_size": 8,
+  "lr": 0.0005,
+  "seed": 7,
+  "trainable_modules": [
+    "speech_readout",
+    "speech_readout_conditioner",
+    "speech_utterance_conditioner"
+  ],
+  "trainable_params": 140544,
+  "frozen_params_unchanged": true,
+  "tokenization_parity": {
+    "checked": 20,
+    "mismatches": 0,
+    "examples": [],
+    "parity": true
+  },
+  "loss_log": [
+    {
+      "step": 0,
+      "loss": 4.29179,
+      "elapsed_s": 0.3
+    },
+    {
+      "step": 10,
+      "loss": 2.77692,
+      "elapsed_s": 3.6
+    },
+    {
+      "step": 20,
+      "loss": 1.79349,
+      "elapsed_s": 7.8
+    },
+    {
+      "step": 30,
+      "loss": 1.36615,
+      "elapsed_s": 11.7
+    },
+    {
+      "step": 40,
+      "loss": 1.15431,
+      "elapsed_s": 15.7
+    },
+    {
+      "step": 50,
+      "loss": 0.997,
+      "elapsed_s": 19.6
+    },
+    {
+      "step": 60,
+      "loss": 0.86738,
+      "elapsed_s": 23.5
+    },
+    {
+      "step": 70,
+      "loss": 0.75712,
+      "elapsed_s": 27.5
+    },
+    {
+      "step": 80,
+      "loss": 0.66961,
+      "elapsed_s": 31.3
+    },
+    {
+      "step": 90,
+      "loss": 0.605,
+      "elapsed_s": 35.6
+    },
+    {
+      "step": 100,
+      "loss": 0.55873,
+      "elapsed_s": 39.7
+    },
+    {
+      "step": 110,
+      "loss": 0.52492,
+      "elapsed_s": 43.8
+    },
+    {
+      "step": 120,
+      "loss": 0.49814,
+      "elapsed_s": 47.9
+    },
+    {
+      "step": 130,
+      "loss": 0.47451,
+      "elapsed_s": 52.1
+    },
+    {
+      "step": 140,
+      "loss": 0.45216,
+      "elapsed_s": 55.7
+    },
+    {
+      "step": 150,
+      "loss": 0.4296,
+      "elapsed_s": 59.1
+    },
+    {
+      "step": 160,
+      "loss": 0.40746,
+      "elapsed_s": 62.9
+    },
+    {
+      "step": 170,
+      "loss": 0.38565,
+      "elapsed_s": 66.8
+    },
+    {
+      "step": 180,
+      "loss": 0.36484,
+      "elapsed_s": 70.6
+    },
+    {
+      "step": 190,
+      "loss": 0.34579,
+      "elapsed_s": 74.5
+    },
+    {
+      "step": 200,
+      "loss": 0.32447,
+      "elapsed_s": 77.6
+    },
+    {
+      "step": 210,
+      "loss": 0.30569,
+      "elapsed_s": 79.9
+    },
+    {
+      "step": 220,
+      "loss": 0.28887,
+      "elapsed_s": 82.1
+    },
+    {
+      "step": 230,
+      "loss": 0.27349,
+      "elapsed_s": 84.4
+    },
+    {
+      "step": 240,
+      "loss": 0.25895,
+      "elapsed_s": 86.7
+    },
+    {
+      "step": 250,
+      "loss": 0.24582,
+      "elapsed_s": 89.0
+    },
+    {
+      "step": 260,
+      "loss": 0.23356,
+      "elapsed_s": 91.3
+    },
+    {
+      "step": 270,
+      "loss": 0.22135,
+      "elapsed_s": 93.6
+    },
+    {
+      "step": 280,
+      "loss": 0.20722,
+      "elapsed_s": 95.9
+    },
+    {
+      "step": 290,
+      "loss": 0.19385,
+      "elapsed_s": 98.1
+    },
+    {
+      "step": 300,
+      "loss": 0.18178,
+      "elapsed_s": 100.4
+    },
+    {
+      "step": 310,
+      "loss": 0.16986,
+      "elapsed_s": 102.7
+    },
+    {
+      "step": 320,
+      "loss": 0.15718,
+      "elapsed_s": 105.0
+    },
+    {
+      "step": 330,
+      "loss": 0.14378,
+      "elapsed_s": 107.3
+    },
+    {
+      "step": 340,
+      "loss": 0.13153,
+      "elapsed_s": 109.6
+    },
+    {
+      "step": 350,
+      "loss": 0.12086,
+      "elapsed_s": 111.9
+    },
+    {
+      "step": 360,
+      "loss": 0.11135,
+      "elapsed_s": 114.1
+    },
+    {
+      "step": 370,
+      "loss": 0.10299,
+      "elapsed_s": 116.3
+    },
+    {
+      "step": 380,
+      "loss": 0.09561,
+      "elapsed_s": 118.5
+    },
+    {
+      "step": 390,
+      "loss": 0.08909,
+      "elapsed_s": 120.6
+    },
+    {
+      "step": 400,
+      "loss": 0.08312,
+      "elapsed_s": 122.8
+    },
+    {
+      "step": 410,
+      "loss": 0.0766,
+      "elapsed_s": 125.0
+    },
+    {
+      "step": 420,
+      "loss": 0.07154,
+      "elapsed_s": 127.2
+    },
+    {
+      "step": 430,
+      "loss": 0.06724,
+      "elapsed_s": 129.4
+    },
+    {
+      "step": 440,
+      "loss": 0.06346,
+      "elapsed_s": 131.6
+    },
+    {
+      "step": 450,
+      "loss": 0.05996,
+      "elapsed_s": 133.8
+    },
+    {
+      "step": 460,
+      "loss": 0.05612,
+      "elapsed_s": 136.0
+    },
+    {
+      "step": 470,
+      "loss": 0.05238,
+      "elapsed_s": 138.2
+    },
+    {
+      "step": 480,
+      "loss": 0.04949,
+      "elapsed_s": 140.4
+    },
+    {
+      "step": 490,
+      "loss": 0.04696,
+      "elapsed_s": 142.7
+    },
+    {
+      "step": 500,
+      "loss": 0.04461,
+      "elapsed_s": 144.9
+    },
+    {
+      "step": 510,
+      "loss": 0.0425,
+      "elapsed_s": 147.1
+    },
+    {
+      "step": 520,
+      "loss": 0.04059,
+      "elapsed_s": 149.3
+    },
+    {
+      "step": 530,
+      "loss": 0.03884,
+      "elapsed_s": 151.4
+    },
+    {
+      "step": 540,
+      "loss": 0.03722,
+      "elapsed_s": 153.6
+    },
+    {
+      "step": 550,
+      "loss": 0.03572,
+      "elapsed_s": 155.7
+    },
+    {
+      "step": 560,
+      "loss": 0.03431,
+      "elapsed_s": 157.9
+    },
+    {
+      "step": 570,
+      "loss": 0.03299,
+      "elapsed_s": 160.0
+    },
+    {
+      "step": 580,
+      "loss": 0.03173,
+      "elapsed_s": 162.1
+    },
+    {
+      "step": 590,
+      "loss": 0.03053,
+      "elapsed_s": 164.3
+    },
+    {
+      "step": 600,
+      "loss": 0.02939,
+      "elapsed_s": 166.4
+    },
+    {
+      "step": 610,
+      "loss": 0.02834,
+      "elapsed_s": 168.6
+    },
+    {
+      "step": 620,
+      "loss": 0.02738,
+      "elapsed_s": 170.8
+    },
+    {
+      "step": 630,
+      "loss": 0.02649,
+      "elapsed_s": 172.9
+    },
+    {
+      "step": 640,
+      "loss": 0.02564,
+      "elapsed_s": 175.1
+    },
+    {
+      "step": 650,
+      "loss": 0.02483,
+      "elapsed_s": 177.2
+    },
+    {
+      "step": 660,
+      "loss": 0.02406,
+      "elapsed_s": 179.4
+    },
+    {
+      "step": 670,
+      "loss": 0.02329,
+      "elapsed_s": 181.5
+    },
+    {
+      "step": 680,
+      "loss": 0.02252,
+      "elapsed_s": 183.7
+    },
+    {
+      "step": 690,
+      "loss": 0.02178,
+      "elapsed_s": 185.8
+    },
+    {
+      "step": 700,
+      "loss": 0.02107,
+      "elapsed_s": 188.0
+    },
+    {
+      "step": 710,
+      "loss": 0.02038,
+      "elapsed_s": 190.1
+    },
+    {
+      "step": 720,
+      "loss": 0.01972,
+      "elapsed_s": 192.3
+    },
+    {
+      "step": 730,
+      "loss": 0.0191,
+      "elapsed_s": 194.4
+    },
+    {
+      "step": 740,
+      "loss": 0.01851,
+      "elapsed_s": 196.6
+    },
+    {
+      "step": 750,
+      "loss": 0.01794,
+      "elapsed_s": 198.7
+    },
+    {
+      "step": 760,
+      "loss": 0.0174,
+      "elapsed_s": 200.9
+    },
+    {
+      "step": 770,
+      "loss": 0.01688,
+      "elapsed_s": 203.0
+    },
+    {
+      "step": 780,
+      "loss": 0.01639,
+      "elapsed_s": 205.2
+    },
+    {
+      "step": 790,
+      "loss": 0.01593,
+      "elapsed_s": 207.4
+    },
+    {
+      "step": 800,
+      "loss": 0.01548,
+      "elapsed_s": 209.6
+    },
+    {
+      "step": 810,
+      "loss": 0.01506,
+      "elapsed_s": 211.7
+    },
+    {
+      "step": 820,
+      "loss": 0.01465,
+      "elapsed_s": 213.9
+    },
+    {
+      "step": 830,
+      "loss": 0.01426,
+      "elapsed_s": 216.1
+    },
+    {
+      "step": 840,
+      "loss": 0.01389,
+      "elapsed_s": 218.4
+    },
+    {
+      "step": 850,
+      "loss": 0.01354,
+      "elapsed_s": 220.7
+    },
+    {
+      "step": 860,
+      "loss": 0.0132,
+      "elapsed_s": 222.9
+    },
+    {
+      "step": 870,
+      "loss": 0.01287,
+      "elapsed_s": 225.2
+    },
+    {
+      "step": 880,
+      "loss": 0.01256,
+      "elapsed_s": 227.4
+    },
+    {
+      "step": 890,
+      "loss": 0.01226,
+      "elapsed_s": 229.6
+    },
+    {
+      "step": 900,
+      "loss": 0.01197,
+      "elapsed_s": 231.7
+    },
+    {
+      "step": 910,
+      "loss": 0.0117,
+      "elapsed_s": 233.9
+    },
+    {
+      "step": 920,
+      "loss": 0.01143,
+      "elapsed_s": 236.0
+    },
+    {
+      "step": 930,
+      "loss": 0.01117,
+      "elapsed_s": 238.2
+    },
+    {
+      "step": 940,
+      "loss": 0.01092,
+      "elapsed_s": 240.3
+    },
+    {
+      "step": 950,
+      "loss": 0.01069,
+      "elapsed_s": 242.5
+    },
+    {
+      "step": 960,
+      "loss": 0.01046,
+      "elapsed_s": 244.6
+    },
+    {
+      "step": 970,
+      "loss": 0.01024,
+      "elapsed_s": 246.8
+    },
+    {
+      "step": 980,
+      "loss": 0.01002,
+      "elapsed_s": 248.9
+    },
+    {
+      "step": 990,
+      "loss": 0.00982,
+      "elapsed_s": 251.1
+    },
+    {
+      "step": 1000,
+      "loss": 0.00962,
+      "elapsed_s": 253.2
+    },
+    {
+      "step": 1010,
+      "loss": 0.00943,
+      "elapsed_s": 255.4
+    },
+    {
+      "step": 1020,
+      "loss": 0.00924,
+      "elapsed_s": 257.6
+    },
+    {
+      "step": 1030,
+      "loss": 0.00906,
+      "elapsed_s": 259.7
+    },
+    {
+      "step": 1040,
+      "loss": 0.00889,
+      "elapsed_s": 261.9
+    },
+    {
+      "step": 1050,
+      "loss": 0.00872,
+      "elapsed_s": 264.0
+    },
+    {
+      "step": 1060,
+      "loss": 0.00855,
+      "elapsed_s": 266.2
+    },
+    {
+      "step": 1070,
+      "loss": 0.0084,
+      "elapsed_s": 268.3
+    },
+    {
+      "step": 1080,
+      "loss": 0.00824,
+      "elapsed_s": 270.5
+    },
+    {
+      "step": 1090,
+      "loss": 0.00809,
+      "elapsed_s": 272.6
+    },
+    {
+      "step": 1100,
+      "loss": 0.00795,
+      "elapsed_s": 274.8
+    },
+    {
+      "step": 1110,
+      "loss": 0.00781,
+      "elapsed_s": 276.9
+    },
+    {
+      "step": 1120,
+      "loss": 0.00767,
+      "elapsed_s": 279.1
+    },
+    {
+      "step": 1130,
+      "loss": 0.00754,
+      "elapsed_s": 281.2
+    },
+    {
+      "step": 1140,
+      "loss": 0.00741,
+      "elapsed_s": 283.4
+    },
+    {
+      "step": 1150,
+      "loss": 0.00728,
+      "elapsed_s": 285.5
+    },
+    {
+      "step": 1160,
+      "loss": 0.00716,
+      "elapsed_s": 287.7
+    },
+    {
+      "step": 1170,
+      "loss": 0.00704,
+      "elapsed_s": 289.8
+    },
+    {
+      "step": 1180,
+      "loss": 0.00693,
+      "elapsed_s": 292.0
+    },
+    {
+      "step": 1190,
+      "loss": 0.00681,
+      "elapsed_s": 294.1
+    },
+    {
+      "step": 1199,
+      "loss": 0.03843,
+      "elapsed_s": 296.1
+    }
+  ],
+  "first_loss": 4.29179,
+  "last_loss": 0.03843,
+  "train_seeds": [
+    17100,
+    17101,
+    17102,
+    17103,
+    17104,
+    17105,
+    17106,
+    17107
+  ],
+  "held_out_seeds": [
+    17000,
+    17001,
+    17002,
+    17003,
+    17004,
+    17005,
+    17006,
+    17007
+  ],
+  "dataset": [
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17100,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17100,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17101,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17101,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17102,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17102,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17103,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17103,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17104,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17104,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17105,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17105,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17106,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17106,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "content",
+      "question": "Do you need food?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "Do you need food?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "observation_sha256": "d4f5b71fc59d1032",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "observation_sha256": "1e3e8069420dd1f2",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "observation_sha256": "78262a986df1f68f",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}."
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "observation_sha256": "670d5dd36b68899d",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me."
+    },
+    {
+      "seed": 17107,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just do?",
+      "target": "I tried to approach it.",
+      "generator": "world-derived (recorded attempt)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "observation_sha256": "29950a0c3e23096b",
+      "attempt": {
+        "verb": "approach",
+        "status": "success"
+      }
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "observation_sha256": "670d5dd36b68899d"
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "follow_up:hungry",
+      "question": "Why?",
+      "target": "Because my belly is empty.",
+      "generator": "authored rationale",
+      "observation_sha256": "d4f5b71fc59d1032"
+    },
+    {
+      "seed": 17107,
+      "tick": 0,
+      "condition": "follow_up:content",
+      "question": "Why?",
+      "target": "Because I have had enough to eat.",
+      "generator": "authored rationale",
+      "observation_sha256": "143c1ce9d1e846ac"
+    }
+  ]
+}
