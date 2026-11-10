@@ -39,7 +39,7 @@ offset. At offset 1.2 (outside reach) the pointer's first choice under `full` is
 | G2 | removing the experience changes the prediction | pass 10/10 | verb TV 0.925–0.941 (g1) / 0.860–0.886 (g2), target TV 0.104–0.174 at offsets 0.4–1.0 (0.002 at 1.2), verb flips `eat`→`look` |
 | G3 | replacing only the outcome changes it in the expected direction | pass 10/10 | EAT 0.934 → 0.0001 (g1), 0.866 → 0.0001 (g2); target leaves the bush entirely |
 | G4 | a memory-blind control cannot reproduce it | pass 10/10 | blind is identical to `minus_focus`; full vs blind verb TV 0.925–0.941 (g1), 0.860–0.886 (g2) |
-| G5 | other targets' failures do not suppress successful eating | pass 10/10 | with a success engram retrieved, EAT stays selected (0.93) even when the bank later holds rejections for other targets |
+| G5 | other targets' failures do not suppress successful eating | pass 10/10, **vacuous** | EAT stays selected (0.93 / 0.87), but `other_target_rejections_retrieved` is **0 at every placement**: the bank at these probes held only the harvest engram, so the gate never exercised its condition |
 | G6 | the effect persists long enough to matter | **FAIL 0/2** | at 120 s the harvest engram is no longer retrieved (`bank_size` 50 in g1, 5 in g2), `full` vs `none` verb TV falls to 0.022 |
 | G7 | save/load preserves memory identity and behaviour | pass | `bank.to_dict() → from_dict()`: ids preserved, max vector difference 0.0, verb and target distributions bit-identical |
 | G8 | independent creatures share no autobiographical engrams | pass | the second creature's bank contains only ids it wrote itself; the first creature's harvest engram is absent |

@@ -57,7 +57,7 @@ Measured on the same observation at five placements:
 | G2 | removing the experience changes the prediction | pass — verb TV 0.86–0.94, target TV 0.10–0.17 |
 | G3 | replacing only the stored outcome changes it in the expected direction | pass — EAT 0.934 → 0.0001 |
 | G4 | a memory-blind control cannot reproduce it | pass — blind is identical to `minus_focus` |
-| G5 | failures do not indiscriminately suppress successful eating | pass — EAT stays 0.93 beside other targets' rejections |
+| G5 | failures do not indiscriminately suppress successful eating | pass but **vacuous** — EAT stays 0.93, yet no other target's rejection engram was retrieved at any placement, so the condition was never exercised |
 | G6 | the effect persists long enough to matter | **FAIL** — the trace is evicted at **sim 24.0 s**, before the 35 s regrowth |
 | G7 | save/load preserves memory identity and behaviour | pass — ids preserved, vector delta 0.0, distributions bit-identical |
 | G8 | independent creatures share no autobiography | pass — the second bank holds only its own writes |
