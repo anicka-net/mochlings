@@ -69,6 +69,15 @@ is no channel through which *which object* reaches selection. The pointer does r
 dimensions (flipping the outcome moves it at TV 0.997) and is nudged by cue similarity (target TV
 0.17), which is why memory conditions the verb strongly and the target only weakly.
 
+**Failure information is global, not target-specific** (§3b of the memory report): replacing the
+harvest engram's stored outcome with `rejected_not_edible` — nothing else changes — drops raw EAT
+from 0.934 to **0.0001 for every target**, leaves the failed plant's pointer probability at exactly
+the memory-blind level (0.011 vs 0.009) and moves pointer mass to an unrelated plant (0.696). A
+failure is a global brake plus an unrelated pointer perturbation, not information about the object
+that failed. The correction criterion is written into the report: a failed object's own probability
+must fall *below* both its success level and the blind level, and EAT at other targets must not be
+suppressed.
+
 Why G6 fails, established by replaying the real write stream: 55 traces in 120 s; capacity 50 with
 weakest-strength eviction; the success is gone at sim 24.0 s. Deduplicating the write path by
 `(target_id, verb, outcome bucket)` keeps it at bank size **6** with all three other targets'
