@@ -77,6 +77,35 @@ the pointer's raw top slot is a peer. That is the target-validity mask (reachabi
 doing the work, not memory binding the pointer. Any future claim about binding must report the
 raw pointer ranking and the masked selection separately, as this harness does.
 
+## 3b. Failure information is global, not target-specific
+
+The same measurement answers the third memory problem directly. When the retrieved harvest engram
+is replaced by a version whose **only** difference is that the stored outcome says the plant was
+`rejected_not_edible` (perceptual vector, verb, target metadata and retrieval key identical), the
+distributions at the same observation become:
+
+| quantity | `full` (success) | `replaced_failed` (failure) | `none` (blind) |
+| --- | --- | --- | --- |
+| raw EAT | 0.9344 | **0.0001** | 0.009 |
+| masked EAT | 0.9442 | 0.1281 | 0.0249 |
+| pointer P(nest) | 0.8828 | **0.0000** | 0.9905 |
+| pointer P(bush_terrace) — the plant that failed | 0.1063 | **0.0110** | 0.0094 |
+| pointer P(green_herb) — an unrelated plant | 0.0000 | **0.6960** | 0.0000 |
+| `is_known_harmful` | false | false | false |
+
+Read precisely: one failed experience suppresses EAT for **every** target (raw 0.0001) rather than
+making that specific object unattractive — the failed plant's own probability falls back to exactly
+the memory-blind level (0.0110 vs 0.0094), i.e. the memory stops supporting it but does not penalise
+it, and the pointer's mass jumps to an unrelated plant and away from the nest. There is no
+target-level "avoid this" signal anywhere in the measurement, and no gating flag is set either
+(`is_known_harmful` stays false, so the suppression comes from the outcome dimensions themselves).
+
+This is the behavioural symptom the mission opened with, measured: a failure is not information
+about *which object* failed; it is a global brake plus a pointer perturbation that has nothing to
+do with the failed object. Any correction must produce a target-level penalty (the object's own
+probability below both the success level and the blind level) and must not suppress EAT at other
+targets; both are checkable against this table.
+
 ## 4. Minimal architectural change indicated by these measurements
 
 Not a constant, not more training on the same tensors. The smallest change that addresses both
