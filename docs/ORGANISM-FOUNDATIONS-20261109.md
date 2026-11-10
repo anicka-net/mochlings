@@ -121,7 +121,7 @@ from one that repeats a constant sentence.
 
 ## 5. CPU cost measured
 
-- Frozen controller decision: ~15 ms per cognition step in the harnesses (CPU only, 4 threads).
+- Frozen controller decision: **16.5 ms per cognition step** (measured here: 200 steps after warm-up, CPU only, 4 threads, `TerrariumSession.step_cognition`).
 - Speech: **240.2 ms median per answer** on this machine (V2 arm, 1536 answers), 218.8 ms in the
   no-opener arm; the whole confirmatory evaluation (256 sessions × 6 answers × 3 model arms) took
   1288 s.
