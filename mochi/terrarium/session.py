@@ -33,6 +33,7 @@ from mochi.terrarium.day_cycle import (
     illumination,
     is_night,
 )
+from mochi.terrarium.explanation import assemble_care_event, assemble_for_tick
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.persistence import TerrariumSaveManager
 from mochi.terrarium.protocol import (
@@ -60,6 +61,8 @@ from mochi.terrarium.protocol import (
     ResumeCommand,
     SaveWorldCommand,
     SayCommand,
+    SetGardenModeCommand,
+    SetMemoryEnabledCommand,
     SetSpeedCommand,
     SpawnObjectCommand,
     StepCommand,
@@ -173,6 +176,7 @@ def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
         recovered_from_exhaustion=recovered_from_exhaustion,
         execution_source=last_row.get("execution_source", "controller") if last_row else "controller",
         executed_action=copy.deepcopy(last_row.get("executed_action")) if last_row else None,
+        memory_enabled=bool(getattr(brain, "memory_enabled", True)),
     )
 
 
@@ -235,6 +239,73 @@ def build_learning_plane_view(cognition) -> LearningPlaneView:
         last_engram_write=copy.deepcopy(cognition.last_engram_write) if cognition.last_engram_write else None,
         consolidation_events=[copy.deepcopy(e) for e in cognition.consolidation_events],
     )
+
+
+# World-executed body gates (L0 §3.5): the status the world reports when the
+# proposal was replaced by a typed WAIT. The gate names are the licensed
+# `body_gate` vocabulary of living-lab-explain/1.1.
+_BODY_GATE_STATUSES = {
+    ActionStatus.PHYSIOLOGICAL_REST: "fatigue_rest",
+    ActionStatus.PHYSIOLOGICAL_EXHAUSTION: "exhaustion",
+    ActionStatus.FAMILY_CEREMONY: "family_ceremony",
+}
+
+
+def _checkpoint_label(brain) -> Optional[str]:
+    """The loaded checkpoint's catalog id, or None for an untrained brain."""
+    identity = getattr(brain, "checkpoint_identity", None)
+    return identity.get("checkpoint_id") if isinstance(identity, dict) else None
+
+
+def build_tick_evidence(*, actor_id: str, actor_name: Optional[str],
+                        timeline_epoch: int, tick: int, sim_time: float,
+                        observation, action, executed_action, status: str,
+                        source: str, body_gate: Optional[str],
+                        telemetry: Optional[Dict[str, Any]],
+                        engram_write: Optional[Dict[str, Any]],
+                        memory_written: Optional[str], body_after: Dict[str, Any],
+                        checkpoint_identity: Optional[Dict[str, Any]],
+                        care_profile: str, environment_profile: str) -> Dict[str, Any]:
+    """Capture one actor's plain per-tick evidence for L1a explanation assembly.
+
+    Read-side only: every value is one the runtime already recorded (the
+    decision-row probabilities, this tick's engram-write summary, the
+    post-step body). The cue and distance come from the PRE-action
+    observation's perceived entity, so an assembled card can only ever cite
+    what the organism could actually see. Shared by the single-creature
+    session and the population runtime.
+    """
+    target_id = action.target_id or executed_action.target_id
+    perceived = next(
+        (e for e in observation.perceived_entities if e.id == target_id), None)
+    raw_probs = {k: round(v, 4) for k, v in (telemetry or {}).get("raw_verb_probs", {}).items()}
+    post_probs = {k: round(v, 4) for k, v in (telemetry or {}).get("post_mask_verb_probs", {}).items()}
+    return {
+        "actor_id": actor_id,
+        "actor_name": actor_name,
+        "timeline_epoch": timeline_epoch,
+        "tick": tick,
+        "sim_time": sim_time,
+        "proposed": {"verb": action.verb.value, "target_id": action.target_id},
+        "executed": {"verb": executed_action.verb.value, "target_id": executed_action.target_id},
+        "status": status,
+        "source": source,
+        "body_gate": body_gate,
+        "gate_active": body_gate is not None,
+        "raw_verb_probs": raw_probs,
+        "post_mask_verb_probs": post_probs,
+        "exploration_fired": bool((telemetry or {}).get("exploration_fired", False)),
+        "engram_write": copy.deepcopy(engram_write),
+        "body_after": copy.deepcopy(body_after),
+        "cue": (f"{perceived.color.value} {perceived.shape.value}"
+                if perceived is not None else None),
+        "distance": perceived.distance if perceived is not None else None,
+        "memory_written": memory_written,
+        "checkpoint_id": (checkpoint_identity or {}).get("checkpoint_id")
+        if isinstance(checkpoint_identity, dict) else None,
+        "care_profile": care_profile,
+        "environment_profile": environment_profile,
+    }
 
 
 def build_caretaker_view(habitat: TerrariumHabitat, last_caretaker_utterance: Optional[str]) -> CaretakerView:
@@ -373,6 +444,12 @@ class TerrariumSession:
             )
         brain.load_bridge_checkpoint(self.checkpoint_path)
         brain.attach_memory_bank(memory_bank)
+        # The single-creature session always runs the legacy care profile,
+        # whose recorded decisions predate the M-B1 pointer channel: keep the
+        # memory->target bias off so historical replays stay bit-identical.
+        brain.memory_target_bias_enabled = False
+        brain.memory_reconsolidation_enabled = False
+        memory_bank.merge_requires_target_match = False
 
         # 4. Per-creature cognition container (ownership extraction): one
         # primary cognition owner holds the brain (which keeps owning its
@@ -605,7 +682,8 @@ class TerrariumSession:
                     "last_applied_player_seq": self.last_applied_player_seq}
         # This session owns exactly one real actor, the primary. An explicit
         # other mochling_id is an unsupported target, not a primary fallback.
-        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand, RenameMochlingCommand)) and cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
+        if isinstance(cmd, (SayCommand, TouchMochlingCommand, HandFeedCommand, RenameMochlingCommand,
+                            SetMemoryEnabledCommand)) and cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": f"Unknown mochling_id {cmd.mochling_id!r}; this session owns only {PRIMARY_ACTOR_ID}",
                     "last_applied_player_seq": self.last_applied_player_seq}
@@ -622,8 +700,30 @@ class TerrariumSession:
             if result['status'] == 'ok':
                 self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
                 self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+                self._pin_care_explanation(result['event'])
             return {'type': 'player_ack', **result, 'command': cmd.command,
                     'last_applied_player_seq': self.last_applied_player_seq}
+        if isinstance(cmd, SetMemoryEnabledCommand):
+            # Live H2 ablation: the very next decision runs with the new flag.
+            self.brain.memory_enabled = cmd.enabled
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {"type": "player_ack", "status": "ok", "command": cmd.command,
+                    "mochling_id": PRIMARY_ACTOR_ID,
+                    "memory_enabled": self.brain.memory_enabled,
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, SetGardenModeCommand):
+            garden = getattr(self.habitat, "garden", None)
+            if garden is None:
+                return {"type": "player_ack", "status": "error", "command": cmd.command,
+                        "message": "No garden is enabled in this world",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            garden.set_observation_mode(self.habitat, cmd.mode)
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {"type": "player_ack", "status": "ok", "command": cmd.command,
+                    "mode": garden.observation_mode,
+                    "last_applied_player_seq": self.last_applied_player_seq}
         # Loading must complete identity/schema preflight before any live mutation.
         if not isinstance(cmd, LoadWorldCommand):
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
@@ -797,6 +897,7 @@ class TerrariumSession:
             self.decision_history = []
             self.last_engram_write = None
             self.consolidation_events = []
+            self.primary_cognition.last_explanation = None
             # Structural world replacement: advance timeline epoch and flag presentation sync
             self.timeline_epoch += 1
             self._pending_presentation_sync = True
@@ -828,6 +929,29 @@ class TerrariumSession:
             return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None
+
+    def _pin_care_explanation(self, care_event: Dict[str, Any]) -> None:
+        """Assemble and pin the L1a care hand-feed receipt for the primary actor.
+
+        A hand-feed runs no cognitive tick, so the decision-row count is
+        captured unchanged around the feed; the receipt says exactly that.
+        """
+        decisions = len(self.primary_cognition.decision_history)
+        event = assemble_care_event({
+            "actor_id": PRIMARY_ACTOR_ID,
+            "actor_name": self.mochling_name,
+            "timeline_epoch": self.timeline_epoch,
+            "tick": self.habitat.tick,
+            "sim_time": self.habitat.sim_clock,
+            "care_event": care_event,
+            "decisions_before": decisions,
+            "decisions_after": decisions,
+            "checkpoint_id": _checkpoint_label(self.brain),
+            "care_profile": "legacy",
+            "environment_profile": getattr(self.habitat, "profile", "flat_debug"),
+        })
+        if event is not None:
+            self.primary_cognition.last_explanation = event
 
     def handle_say(self, text: str) -> str:
         """Handle caretaker dialogue input, update rolling context, and generate prefix-conditioned Mochling speech.
@@ -955,6 +1079,9 @@ class TerrariumSession:
         self.last_decision_latency_ms = (time.perf_counter() - start_time) * 1000.0
 
         # 7. Process Experience (Episodic Memory Formation)
+        # Deduplicating write path: one trace per (target, verb, outcome
+        # bucket), refreshed on repeat, so a genuine success is not evicted
+        # by later repetitive writes about other targets (M-B1 G6).
         engram, salience, wrote_mem, reasons = process_experience(
             observation_before=current_obs,
             proposed_action=action,
@@ -1006,6 +1133,32 @@ class TerrariumSession:
         })
         if len(self.decision_history) > 32:
             self.decision_history.pop(0)
+
+        # L1a: assemble this actor's pinned explanation event for the tick.
+        # Read-side only, from the values recorded above; a quiet tick pins
+        # nothing and the previous event stays until the next notable one.
+        explanation = assemble_for_tick(build_tick_evidence(
+            actor_id=PRIMARY_ACTOR_ID,
+            actor_name=self.mochling_name,
+            timeline_epoch=self.timeline_epoch,
+            tick=self.habitat.tick,
+            sim_time=self.habitat.sim_clock,
+            observation=current_obs,
+            action=action,
+            executed_action=outcome.executed_action,
+            status=outcome.status.value,
+            source="controller",
+            body_gate=_BODY_GATE_STATUSES.get(outcome.status),
+            telemetry=telemetry,
+            engram_write=self.last_engram_write if wrote_mem else None,
+            memory_written=engram.id if (wrote_mem and engram) else None,
+            body_after=self.habitat.body_state.to_dict(),
+            checkpoint_identity=getattr(self.brain, "checkpoint_identity", None),
+            care_profile="legacy",
+            environment_profile=getattr(self.habitat, "profile", "flat_debug"),
+        ))
+        if explanation is not None:
+            self.primary_cognition.last_explanation = explanation
 
         # 8. Session Telemetry Logging (7-dimensional scientific audit record)
         if self.log_file:
@@ -1164,4 +1317,5 @@ class TerrariumSession:
             care=care_view(self.habitat, [(PRIMARY_ACTOR_ID, self.habitat.primary_creature)]),
             garden=(self.habitat.garden.summary()
                     if getattr(self.habitat, "garden", None) is not None else None),
+            explanation=copy.deepcopy(self.primary_cognition.last_explanation),
         )

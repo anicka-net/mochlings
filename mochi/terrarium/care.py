@@ -146,9 +146,16 @@ def hand_feed(habitat, creature, mochling_id, entity_id, player_seq, *, regrow_a
     if habitat.pointed_entity_id == entity_id:
         habitat.pointed_entity_id = None
     creature.body_state = after
+    # Receipt identity: care_seq is the habitat's monotonic hand-feed counter
+    # (never reset by a world reset, unlike player_seq), so two feeds inside
+    # one tick keep distinct receipts. neural_action/memory_written record
+    # the L1a contract fact that a hand-feed runs no cognitive tick: no neural
+    # decision was skipped-and-replaced and no engram was written.
+    habitat.care_seq = int(getattr(habitat, 'care_seq', 0)) + 1
     event = dict(source='caretaker', kind='hand_feed', mochling_id=mochling_id,
                  entity_id=entity_id, tick=habitat.tick, sim_time=habitat.sim_clock,
                  nutrition=nutrition, body_before=before.to_dict(), body_after=after.to_dict(),
+                 care_seq=habitat.care_seq, neural_action='none', memory_written=None,
                  player_seq=player_seq)
     habitat.care_events.append(event)
     del habitat.care_events[:-24]

@@ -6,6 +6,8 @@ from dataclasses import asdict, dataclass, field
 import json
 from typing import Any, Dict, List, Optional, Union
 
+from mochi.terrarium.garden import GARDEN_MODE_TO_OBSERVATION
+
 
 PROTOCOL_VERSION = "1.4"
 # October 28 demo shared-world transport: population WorldStates add the
@@ -119,6 +121,10 @@ class MochlingStateView:
     recovered_from_exhaustion: bool = False
     execution_source: str = "controller"
     executed_action: Optional[Dict[str, Any]] = None
+    # Live H2 ablation state (L1a experiment commands): whether this actor's
+    # neural memory retrieval is currently enabled. Additive like is_resting;
+    # the brain's own flag is the authority, this mirrors it for the UI.
+    memory_enabled: bool = True
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -212,9 +218,15 @@ class MochlingEnvelope:
     recent_engrams: List[Dict[str, Any]] = field(default_factory=list)
     learning_plane: Optional[LearningPlaneView] = None
     lineage: Optional[Dict[str, Any]] = None
+    # L1a pinned explanation event for this actor's latest notable tick
+    # (living-lab-explain/1.1). Absent on quiet frames.
+    explanation: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        if self.explanation is None:
+            d.pop("explanation", None)
+        return d
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> MochlingEnvelope:
@@ -226,6 +238,7 @@ class MochlingEnvelope:
             recent_engrams=list(data.get("recent_engrams", [])),
             learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
             lineage=data.get("lineage"),
+            explanation=data.get("explanation"),
         )
 
 
@@ -264,6 +277,9 @@ class WorldState:
     # ripeness, and per-plant portions. Absent in the legacy world.
     garden: Optional[Dict[str, Any]] = None
     inspected_actor: Optional[Dict[str, str]] = None
+    # L1a pinned explanation event (living-lab-explain/1.1) for the primary
+    # actor's latest notable tick. Absent on quiet frames and in legacy saves.
+    explanation: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -274,6 +290,8 @@ class WorldState:
             d["entities"] = [entity.to_dict() for entity in self.entities]
         if self.inspected_actor is None:
             d.pop("inspected_actor", None)
+        if self.explanation is None:
+            d.pop("explanation", None)
         # Legacy 1.4 single-creature frames must not carry a `mochlings` key:
         # an explicit (possibly empty) list means "population selection may
         # change"; an absent key means "legacy frame, render the primary creature".
@@ -321,6 +339,7 @@ class WorldState:
             family=data.get("family"),
             care=data.get("care"),
             inspected_actor=data.get("inspected_actor"),
+            explanation=data.get("explanation"),
         )
 
 
@@ -546,10 +565,58 @@ class HandFeedCommand:
             raise ValueError('player_seq must be a nonnegative integer')
 
 
+@dataclass(frozen=True)
+class SetMemoryEnabledCommand:
+    """Live H2 ablation toggle: enable/disable an actor's neural memory retrieval.
+
+    ``mochling_id`` None means the primary actor in single-creature sessions and
+    every actor in population sessions (a global ablation); an explicit ID
+    targets one actor. The change is live: the very next decision runs with the
+    new flag, and the actor's state view mirrors it as ``memory_enabled``.
+    """
+
+    enabled: bool
+    mochling_id: Optional[str] = None
+    player_seq: int = 0
+    command: str = field(default="set_memory_enabled", init=False)
+
+    def __post_init__(self):
+        if not isinstance(self.enabled, bool):
+            raise ValueError("set_memory_enabled requires a boolean 'enabled'")
+        if self.mochling_id is not None and (not isinstance(self.mochling_id, str)
+                                             or not self.mochling_id
+                                             or self.mochling_id.strip() != self.mochling_id):
+            raise ValueError("set_memory_enabled requires a nonempty actor ID when provided")
+        if isinstance(self.player_seq, bool) or not isinstance(self.player_seq, int) or self.player_seq < 0:
+            raise ValueError("player_seq must be a nonnegative integer")
+
+
+@dataclass(frozen=True)
+class SetGardenModeCommand:
+    """Live g1/g2 epistemic toggle for the persistent garden.
+
+    ``mode`` is the normalized observation mode (``g1_visible`` or
+    ``g2_hidden``); the parser accepts the CLI short names ``g1``/``g2``.
+    Only meaningful when the habitat has a garden enabled.
+    """
+
+    mode: str
+    player_seq: int = 0
+    command: str = field(default="set_garden_mode", init=False)
+
+    def __post_init__(self):
+        if self.mode not in ("g1_visible", "g2_hidden"):
+            raise ValueError("set_garden_mode requires mode 'g1_visible' or 'g2_hidden'")
+        if isinstance(self.player_seq, bool) or not isinstance(self.player_seq, int) or self.player_seq < 0:
+            raise ValueError("player_seq must be a nonnegative integer")
+
+
 PlayerCommand = Union[
     ArchiveMochlingCommand,
     RenameMochlingCommand,
     HandFeedCommand,
+    SetMemoryEnabledCommand,
+    SetGardenModeCommand,
     PairMochlingsCommand,
     PointAtCommand,
     TouchMochlingCommand,
@@ -600,6 +667,7 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         raise ValueError("mochling_id must be a string when provided")
     if raw_mochling_id is not None and cmd not in (
         "say", "touch_mochling", "touch", "release_touch", "hand_feed", "rename_mochling", "archive_mochling", "restore_mochling",
+        "set_memory_enabled",
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
@@ -615,6 +683,30 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         if set(data) - {'command', 'entity_id', 'mochling_id', 'player_seq'}:
             raise ValueError('Feeding accepts only food/actor IDs and player_seq')
         return HandFeedCommand(data.get('entity_id'), raw_mochling_id, data.get('player_seq', 0))
+    elif cmd == 'set_memory_enabled':
+        # Actor targeting accepts both spellings: `mochling_id` (protocol
+        # convention) and `actor_id` (experiment-command spelling). Giving two
+        # different IDs is ambiguous and rejected.
+        if set(data) - {'command', 'enabled', 'mochling_id', 'actor_id', 'player_seq'}:
+            raise ValueError('set_memory_enabled accepts only enabled, an actor ID and player_seq')
+        actor_id = raw_mochling_id if raw_mochling_id is not None else data.get('actor_id')
+        if (raw_mochling_id is not None and data.get('actor_id') is not None
+                and raw_mochling_id != data.get('actor_id')):
+            raise ValueError('set_memory_enabled received conflicting mochling_id and actor_id')
+        if not isinstance(data.get('enabled'), bool):
+            raise ValueError("set_memory_enabled requires a boolean 'enabled'")
+        return SetMemoryEnabledCommand(enabled=data['enabled'], mochling_id=actor_id,
+                                       player_seq=data.get('player_seq', 0))
+    elif cmd == 'set_garden_mode':
+        if set(data) - {'command', 'mode', 'player_seq'}:
+            raise ValueError('set_garden_mode accepts only mode and player_seq')
+        raw_mode = data.get('mode')
+        if not isinstance(raw_mode, str):
+            raise ValueError("set_garden_mode requires a string 'mode'")
+        mode = GARDEN_MODE_TO_OBSERVATION.get(raw_mode, raw_mode)
+        if mode not in ('g1_visible', 'g2_hidden'):
+            raise ValueError("set_garden_mode requires mode 'g1_visible' or 'g2_hidden'")
+        return SetGardenModeCommand(mode=mode, player_seq=data.get('player_seq', 0))
     elif cmd == "pair_mochlings":
         allowed = {"command", "parent_a", "parent_b", "player_seq"}
         if set(data) - allowed:
