@@ -1,0 +1,92 @@
+{
+  "evidence_version": "mb1-retention-20261109/1",
+  "protocol": "artifacts/memory-binding-20261109/PROTOCOL.md \u00a76 (retention addendum A2)",
+  "garden_mode": "g1",
+  "seed": 42,
+  "sim_seconds": 120.0,
+  "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "focus_write": {
+    "id": "eng_00000000",
+    "target_id": "bush_terrace",
+    "verb": "eat",
+    "status": "success",
+    "reward": 1.8,
+    "sim_seconds": 0.8
+  },
+  "n_writes": 55,
+  "n_eat_failure_writes_for_other_targets": 52,
+  "runtime_ground_truth": {
+    "focus_present_at_end": false,
+    "bank_size_at_end": 5
+  },
+  "policies": {
+    "current": {
+      "bank_size": 50,
+      "focus_present": false,
+      "focus_retrieved_in_top_k": false,
+      "focus_rank": null,
+      "distinct_other_failed_targets_present": [
+        "bush_terrace_2",
+        "mochi-2",
+        "nest"
+      ],
+      "n_distinct_other_failed_targets": 3,
+      "n_other_failed_targets_ever_written": 3,
+      "merged_duplicate_writes": 0,
+      "distinct_targets_in_bank": 4,
+      "capacity": 50
+    },
+    "dedup_target": {
+      "bank_size": 6,
+      "focus_present": true,
+      "focus_retrieved_in_top_k": true,
+      "focus_rank": 0,
+      "distinct_other_failed_targets_present": [
+        "bush_terrace_2",
+        "mochi-2",
+        "nest"
+      ],
+      "n_distinct_other_failed_targets": 3,
+      "n_other_failed_targets_ever_written": 3,
+      "merged_duplicate_writes": 49,
+      "distinct_targets_in_bank": 5,
+      "capacity": 50
+    },
+    "dedup_cue": {
+      "bank_size": 7,
+      "focus_present": true,
+      "focus_retrieved_in_top_k": true,
+      "focus_rank": 0,
+      "distinct_other_failed_targets_present": [
+        "bush_terrace_2",
+        "mochi-2",
+        "nest"
+      ],
+      "n_distinct_other_failed_targets": 3,
+      "n_other_failed_targets_ever_written": 3,
+      "merged_duplicate_writes": 48,
+      "distinct_targets_in_bank": 5,
+      "capacity": 50
+    },
+    "capacity_200": {
+      "bank_size": 55,
+      "focus_present": true,
+      "focus_retrieved_in_top_k": true,
+      "focus_rank": 0,
+      "distinct_other_failed_targets_present": [
+        "bush_terrace_2",
+        "mochi-2",
+        "nest"
+      ],
+      "n_distinct_other_failed_targets": 3,
+      "n_other_failed_targets_ever_written": 3,
+      "merged_duplicate_writes": 0,
+      "distinct_targets_in_bank": 5,
+      "capacity": 200
+    }
+  },
+  "reading": "see docs/MEMORY-BINDING-M-B1-20261109.md \u00a74"
+}
