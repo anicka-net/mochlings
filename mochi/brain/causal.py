@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from contextvars import ContextVar
 from typing import Any, Dict, List, Optional, Tuple
+import math
 
 import torch
 import torch.nn as nn
@@ -262,6 +263,32 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             nn.init.zeros_(adapter[1].weight)
         self.speech_utterance_conditioner = nn.Linear(2 * self.d_model, 64, bias=False)
         nn.init.zeros_(self.speech_utterance_conditioner.weight)
+        # Grounded vocabulary bias. The composed condition steers decoding through
+        # its own normalized path in model space instead of being added before the
+        # residual readout's Tanh: probe A (2026-11-13) measured the trained
+        # utterance conditioner at norm ~18-27 against a hidden projection of ~6,
+        # so Tanh(hidden_proj + condition) saturated per question and erased
+        # scene differences. Zero initialization keeps legacy checkpoints that
+        # lack this head bit-identical in behaviour.
+        self.speech_ground_head = nn.Sequential(nn.Linear(64, 64), nn.Tanh(), nn.Linear(64, self.d_model, bias=False))
+        nn.init.zeros_(self.speech_ground_head[2].weight)
+        # Referent cross-attention. Follow-up questions ("Is it near you?")
+        # name an object in the dialogue context, but that object's distance
+        # lives in the numerical features; probe B measured the frozen hidden
+        # states decoding colour at only 0.2857, so no readout of hidden alone
+        # can bind the two. The query comes from hidden (which attends over the
+        # dialogue tokens), keys from each entity's cue one-hots and values
+        # from its full feature block; the attended summary joins the grounded
+        # condition. Zero-initialized output preserves legacy checkpoints.
+        self.speech_entity_stride = (self.speech_readout_conditioner.in_features
+                                     - 4 - 18 - 21 - max_entities) // max_entities
+        self.speech_referent_attention = nn.ModuleDict({
+            "query": nn.Linear(self.d_model, 16, bias=False),
+            "key": nn.Linear(8, 16, bias=False),
+            "value": nn.Linear(self.speech_entity_stride, 16, bias=False),
+            "out": nn.Linear(16, 64, bias=False),
+        })
+        nn.init.zeros_(self.speech_referent_attention["out"].weight)
 
         if seed is not None:
             self.reset(seed)
@@ -309,6 +336,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.speech_body_conditioner,
             self.speech_attention_adapters,
             self.speech_utterance_conditioner,
+            self.speech_ground_head,
+            self.speech_referent_attention,
         ]
         count = sum(sum(p.numel() for p in m.parameters()) for m in bridge_modules)
         count += self.action_query_embed.numel() + self.speech_query_embed.numel() + self.null_target_logit.numel()
@@ -824,16 +853,59 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             return self.speech_start_head[1](self.speech_start_head[0](bodies))
         return self.speech_body_conditioner[1](self.speech_body_conditioner[0](bodies))
 
+    def _speech_referent_summary(self, hidden: torch.Tensor, features: torch.Tensor) -> torch.Tensor:
+        """Attend from the dialogue state to the entity the dialogue names.
+
+        Query: hidden (which has read the dialogue tokens). Keys: each
+        perceived entity's cue one-hots. Values: each entity's full feature
+        block (cues plus spatial). Returns a 64-dim summary of the named
+        entity's features, or exactly zero when nothing is perceived.
+        """
+        m = self.max_entities
+        s = self.speech_entity_stride
+        if features.ndim == 2 and hidden.ndim == 3:
+            # Full-sequence callers pass per-sample features against a
+            # [B, T, D] hidden; the entity view is per position, identical
+            # across time, so expand rather than broadcast inside the matmuls
+            # (batch dims [B, T] and [B] do not broadcast trailing-aligned).
+            features = features.unsqueeze(1).expand(-1, hidden.size(1), -1)
+        blocks = features[..., 4:4 + m * s].unflatten(-1, (m, s))
+        entity_mask = features[..., 4 + m * s:4 + m * s + m]
+        keys = self.speech_referent_attention["key"](blocks[..., :8])
+        values = self.speech_referent_attention["value"](blocks)
+        query = self.speech_referent_attention["query"](hidden).unsqueeze(-2)
+        scores = (query @ keys.transpose(-1, -2)).squeeze(-2) / math.sqrt(keys.size(-1))
+        mask = entity_mask
+        while mask.dim() < scores.dim():
+            mask = mask.unsqueeze(1)
+        scores = scores + (mask - 1.0) * 1e9
+        attention = scores.softmax(-1)
+        attended = (attention.unsqueeze(-2) @ values).squeeze(-2)
+        return self.speech_referent_attention["out"](attended)
+
     def speech_logits(self, hidden: torch.Tensor, features: torch.Tensor,
                       utterances: Optional[torch.Tensor] = None) -> torch.Tensor:
+        # Each conditioning source is normalized before composition, so no
+        # single conditioner can drown the others regardless of its learned
+        # scale (probe A, 2026-11-13: the trained utterance conditioner reached
+        # norm ~18-27 against a hidden projection of ~6 and, injected before
+        # the residual readout's Tanh, saturated it per question and erased
+        # scene differences). The composed condition enters model space through
+        # its own head; the residual readout sees only hidden states.
+        width = self.speech_readout_conditioner.weight.size(0)
         body_condition = self.speech_body_conditioner[2](self.speech_body_features(features[..., :4]))
-        condition = self.speech_readout_conditioner(features) + body_condition
+        parts = [F.layer_norm(self.speech_readout_conditioner(features), (width,)),
+                 F.layer_norm(body_condition, (width,))]
         if utterances is not None:
-            condition = condition + self.speech_utterance_conditioner(utterances)
+            parts.append(F.layer_norm(self.speech_utterance_conditioner(utterances), (width,)))
+        condition = F.layer_norm(torch.stack(parts, dim=0).sum(dim=0), (width,))
+        referent = F.layer_norm(self._speech_referent_summary(hidden, features), (width,))
         if hidden.ndim == 3:
             condition = condition.unsqueeze(1)
-        delta = self.speech_readout[2](self.speech_readout[1](self.speech_readout[0](hidden) + condition))
-        return self.model.get_output_embeddings()(hidden + delta)
+        condition = condition + referent
+        delta = self.speech_readout[2](self.speech_readout[1](self.speech_readout[0](hidden)))
+        grounded = self.speech_ground_head[2](self.speech_ground_head[1](self.speech_ground_head[0](condition)))
+        return self.model.get_output_embeddings()(hidden + delta + grounded)
 
     def forward_speech_hidden(self, **kwargs) -> torch.Tensor:
         if not (bool(self.speech_readout.enabled) and bool(self.speech_attention_adapters.enabled)):
@@ -1041,6 +1113,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "speech_body_conditioner": {k: v.cpu() for k, v in self.speech_body_conditioner.state_dict().items()},
             "speech_attention_adapters": {k: v.cpu() for k, v in self.speech_attention_adapters.state_dict().items()},
             "speech_utterance_conditioner": {k: v.cpu() for k, v in self.speech_utterance_conditioner.state_dict().items()},
+            "speech_ground_head": {k: v.cpu() for k, v in self.speech_ground_head.state_dict().items()},
+            "speech_referent_attention": {k: v.cpu() for k, v in self.speech_referent_attention.state_dict().items()},
             "null_target_logit": self.null_target_logit.data.cpu(),
             "metadata": extra_meta or {},
         }
@@ -1090,6 +1164,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             utterance = {k[len("speech_utterance_conditioner."):]: v for k, v in flat.items() if k.startswith("speech_utterance_conditioner.")}
             if utterance:
                 state["speech_utterance_conditioner"] = utterance
+            ground = {k[len("speech_ground_head."):]: v for k, v in flat.items() if k.startswith("speech_ground_head.")}
+            if ground:
+                state["speech_ground_head"] = ground
+            referent = {k[len("speech_referent_attention."):]: v for k, v in flat.items() if k.startswith("speech_referent_attention.")}
+            if referent:
+                state["speech_referent_attention"] = referent
         missing = [k for k in (*modules, "action_query_embed", "null_target_logit") if k not in state]
         missing += [name for name in modules if not state.get(name)]
         if missing:
@@ -1171,6 +1251,10 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             modules += ("speech_attention_adapters",)
         if "speech_utterance_conditioner" in state:
             modules += ("speech_utterance_conditioner",)
+        if "speech_ground_head" in state:
+            modules += ("speech_ground_head",)
+        if "speech_referent_attention" in state:
+            modules += ("speech_referent_attention",)
         for name in modules:
             expected = getattr(self, name).state_dict()
             payload = state[name]
@@ -1219,6 +1303,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     adapter[1].weight.zero_()
             if "speech_utterance_conditioner" not in state:
                 self.speech_utterance_conditioner.weight.zero_()
+            if "speech_ground_head" not in state:
+                # Legacy checkpoints predate the grounded bias head; a zero
+                # output layer makes its contribution exactly zero, so their
+                # speech logits are bit-identical to before the head existed.
+                self.speech_ground_head[2].weight.zero_()
+            if "speech_referent_attention" not in state:
+                self.speech_referent_attention["out"].weight.zero_()
             for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
                 if name in state:
                     getattr(self, name).copy_(state[name].to(self.device))
