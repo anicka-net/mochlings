@@ -482,6 +482,9 @@ def test_nonlinear_body_conditioner_affects_speech_only_and_old_load_zeros_it(tm
     brain = get_tiny_test_causal_brain()
     with torch.no_grad():
         brain.speech_readout[2].weight.normal_()
+        # Conditioners reach the logits through the grounded bias head; its
+        # zero-initialized output layer must be nonzero to observe their effect.
+        brain.speech_ground_head[2].weight.normal_(std=.05)
     batch = brain.encoder.encode([Observation(body_state=BodyState(hunger=.8))])
     hidden = torch.randn(1, brain.d_model)
     features = brain.speech_features(batch)
@@ -576,6 +579,7 @@ def test_actual_utterance_features_are_ordered_speech_only_and_old_load_zeros(tm
     brain.tokenizer = SimpleNamespace(encode=lambda text, **kw: [ord(c)%499+1 for c in text])
     with torch.no_grad():
         brain.speech_readout[2].weight.normal_(std=.01)
+        brain.speech_ground_head[2].weight.normal_(std=.05)
     spoken = brain.speech_utterance_features([
         {'question':'Hi!', 'previous_question':'Hungry?'},
         {'question':'Hungry?', 'previous_question':'Hi!'}])
@@ -606,6 +610,7 @@ def test_care_body_features_are_optional_speech_only_and_checkpointed(tmp_path):
     with torch.no_grad():
         brain.speech_readout.enabled.fill_(True)
         brain.speech_readout[2].weight.normal_(std=.01)
+        brain.speech_ground_head[2].weight.normal_(std=.05)
         brain.speech_body_conditioner[2].weight.normal_(std=.02)
     motor=brain.forward_prefix_and_text(batch)
     original=brain.speech_logits(hidden,features)

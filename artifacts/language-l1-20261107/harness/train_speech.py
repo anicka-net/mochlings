@@ -72,7 +72,15 @@ DESIGN_SEEDS = list(range(17500, 17600))
 CONFIRMATORY_SEEDS = list(range(18000, 18016))
 
 # Declared trainable modules. Everything else stays bit-identical.
-TRAINABLE = ("speech_readout", "speech_readout_conditioner", "speech_utterance_conditioner")
+# `speech_ground_head` is the grounded vocabulary bias introduced after the
+# 2026-11-13 probe diagnosis (the old pre-Tanh condition injection saturated
+# the readout bottleneck); it is zero-initialized, so legacy checkpoints
+# without it behave identically. `speech_body_conditioner` is trainable so
+# body state reaches decoding through its own normalized source: inside the
+# flattened features it is 4 of 145 dimensions, which measured too weak a
+# signal for the body questions (first-token CE 1.76 after 2000 steps).
+TRAINABLE = ("speech_readout", "speech_readout_conditioner", "speech_utterance_conditioner",
+             "speech_ground_head", "speech_body_conditioner", "speech_referent_attention")
 
 BODY_CONDITIONS = {
     "content": dict(energy=0.85, hunger=0.15, fatigue=0.10, curiosity=0.55),
@@ -266,6 +274,52 @@ def _perceived_cue(perceived) -> Tuple[str, str]:
             str(getattr(perceived.color, "value", perceived.color)))
 
 
+GREETING_EXCHANGE = {"question": "Hi!", "answer": "Hi!"}
+
+
+def _scene_opener(frame) -> Optional[Dict[str, str]]:
+    """A true `What do you see?` exchange for one frame, for context variants.
+
+    The opener's answer is the frame's own nearest perceived cue in the
+    dataset's supervised wording, so the preceding exchange is a real,
+    in-frame-true dialogue turn — the same kind of context the runtime's
+    rolling window carries when a later question arrives. The first grounded
+    run (2026-11-13) collapsed exactly here: only the history rows ever carried
+    a preceding exchange, so at evaluation time any context at all switched
+    the model into follow-up mode ("No, it is far away.") for every question.
+    """
+    entities = list(getattr(frame, "perceived_entities", []) or [])
+    if not entities:
+        return None
+    nearest = min(entities, key=lambda e: e.distance)
+    shape, colour = _perceived_cue(nearest)
+    return {"question": HISTORY_OPENER,
+            "answer": SCENE_TEMPLATES[0].format(colour=colour, shape=shape)}
+
+
+def _context_extra(opener: Optional[Dict[str, str]],
+                   source: str = "world-derived (true nearest cue of this frame)") -> Dict[str, Any]:
+    return {"preceded_by": opener, "preceded_by_source": source}
+
+
+def _add_with_context(add, seed, question, target, condition, generator, fact, frame,
+                     base_extra: Dict[str, Any], opener: Optional[Dict[str, str]],
+                     with_context: bool = True,
+                     context_source: str = "world-derived (true nearest cue of this frame)") -> None:
+    """Supervise one row both alone and after a real preceding exchange.
+
+    Both variants teach the same fact on the same frame; only the dialogue
+    context differs. A model that answers from the current question rather
+    than from context presence needs both views. Context variants are exact
+    duplicates under the census's (observation, question, target) triple, so
+    callers bound them to keep the declared duplicate fraction under 0.25.
+    """
+    add(seed, question, target, condition, generator, fact, frame, base_extra)
+    if with_context and opener is not None:
+        add(seed, question, target, condition, generator, fact, frame,
+            {**base_extra, **_context_extra(opener, context_source)})
+
+
 def apply_scene(session: TerrariumSession, config_id: int) -> None:
     """Deterministically reshape the world's *appearance* for one scene config.
 
@@ -390,12 +444,25 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
         if near is None:
             continue
         shape, colour, _dist = near
-        for question in ("What do you see?", "What is in front of you?"):
+        # Scene answers are supervised under every declared body state: the
+        # first grounded run supervised them only at the default body, so at
+        # evaluation time any other body value shifted the composed condition
+        # and the named cue flipped (every square became a "triangle").
+        scene_bodies = list(BODY_CONDITIONS)
+        for q_index, question in enumerate(("What do you see?", "What is in front of you?")):
+            # The body is fixed per question so the two template wordings share
+            # one frame (the census's permitted paraphrase group), while the
+            # body itself varies across questions and configs.
+            label = scene_bodies[(config_id - DESIGN_SCENE_CONFIGS[0] + q_index) % len(scene_bodies)]
+            _set_body(session, BODY_CONDITIONS[label])
             for template in SCENE_TEMPLATES:
-                add(seed, question, template.format(colour=colour, shape=shape), "scene",
-                    "world-derived (nearest perceived cue)", f"cue:{shape}:{colour}", obs,
+                frame = _snapshot(session.habitat.get_observation())
+                _add_with_context(
+                    add, seed, question, template.format(colour=colour, shape=shape), "scene",
+                    "world-derived (nearest perceived cue)", f"cue:{shape}:{colour}", frame,
                     {"cue": {"shape": shape, "color": colour}, "template": template,
-                     "scene_config": config_id})
+                     "body": BODY_CONDITIONS[label], "scene_config": config_id},
+                    _scene_opener(frame), with_context=False)
 
     # --- attempts and outcomes: varied verbs, both success and failure ----------
     seen_verbs, seen_statuses = set(), set()
@@ -412,7 +479,7 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
         creature = session.habitat.primary_creature
         creature.position = Vec2D(chosen.position.x - 0.4, chosen.position.y)
         _set_body(session, BODY_CONDITIONS["hungry"])
-        for attempt in collect_attempts(session):
+        for attempt_index, attempt in enumerate(collect_attempts(session)):
             verb, status = attempt["verb"], attempt["status"]
             seen_verbs.add(verb)
             seen_statuses.add(status)
@@ -420,12 +487,40 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
             # it was executed and verified against that attempt's own receipt.
             frame = attempt["frame"]
             receipt = {k: v for k, v in attempt.items() if k != "frame"}
-            add(seed, "What did you just try?", ATTEMPT_PHRASES[verb], f"attempt:{verb}",
+            # The context variants rotate over real supervised exchanges, not only
+            # scene openers: at evaluation time `What did you just try?` arrives right
+            # after `Are you hungry?` -> `Yes.`, and the first grounded run's attempts
+            # had never seen a body exchange before them, so the model echoed `Yes.`.
+            attempt_openers = (
+                {"question": "Are you hungry?", "answer": "Yes."},
+                _scene_opener(frame),
+                {"question": "How do you feel?", "answer": "I am hungry."},
+                GREETING_EXCHANGE,
+            )
+            attempt_opener = attempt_openers[(config_id - DESIGN_SCENE_CONFIGS[0]
+                                              + attempt_index) % len(attempt_openers)]
+            _add_with_context(
+                add, seed, "What did you just try?", ATTEMPT_PHRASES[verb], f"attempt:{verb}",
                 "world-derived (recorded attempt)", f"attempt:{verb}", frame,
-                {"attempt": receipt, "attempt_source": "self-chosen", "scene_config": config_id})
-            add(seed, "Did that work?", "It worked." if status == "success" else "It did not work.",
+                {"attempt": receipt, "attempt_source": "self-chosen", "scene_config": config_id},
+                attempt_opener, with_context=config_id % 2 == 0,
+                context_source="authored (a real supervised exchange of this dataset)")
+            # `Did that work?` likewise arrives right after the attempt exchange at
+            # evaluation time; the first grounded run only ever preceded it with a
+            # scene opener, so the model echoed the attempt answer instead.
+            outcome_openers = (
+                {"question": "What did you just try?", "answer": ATTEMPT_PHRASES[verb]},
+                _scene_opener(frame),
+                {"question": "Are you hungry?", "answer": "Yes."},
+            )
+            outcome_opener = outcome_openers[(config_id - DESIGN_SCENE_CONFIGS[0]
+                                             + attempt_index) % len(outcome_openers)]
+            _add_with_context(
+                add, seed, "Did that work?", "It worked." if status == "success" else "It did not work.",
                 f"outcome:{status}", "world-derived (recorded outcome)", f"outcome:{status}", frame,
-                {"attempt": receipt, "attempt_source": "self-chosen", "scene_config": config_id})
+                {"attempt": receipt, "attempt_source": "self-chosen", "scene_config": config_id},
+                outcome_opener, with_context=config_id % 4 == 0,
+                context_source="authored (a real supervised exchange of this dataset)")
     print(f"[v2] attempt verbs: {sorted(seen_verbs)}, statuses: {sorted(seen_statuses)}", flush=True)
 
     # --- body: same questions, four body states, at varied ticks ----------------
@@ -436,26 +531,40 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
         ("rested", "Are you tired?", "No."), ("tired", "Are you tired?", "Yes."),
     ]
     body_index = 0
-    for repeat in range(3):
+    for repeat in range(6):
         for label, question, target in body_rows:
             seed = DESIGN_SEEDS[body_index % len(DESIGN_SEEDS)]
             session = TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
+            # Body questions are asked on varied scenes, not only on the default
+            # world layout: the first grounded run taught body answers on frames
+            # whose nearest cue never varied, so at evaluation time a varied
+            # scene's grounded bias won and every body question was answered
+            # with the scene sentence.
+            apply_scene(session, DESIGN_SCENE_CONFIGS[body_index % len(DESIGN_SCENE_CONFIGS)])
             for _ in range(4 * body_index):     # distinct tick -> distinct observation
                 session.step_cognition()
             _set_body(session, BODY_CONDITIONS[label])
             obs = session.habitat.get_observation()
-            add(seed, question, target, label, "authored", f"body:{question}:{label}", obs,
-                {"body": BODY_CONDITIONS[label]})
+            # Alternate the opener so `previous_question` varies: half the body
+            # rows follow a true scene answer, half a greeting exchange.
+            opener = _scene_opener(obs) if body_index % 2 == 0 else GREETING_EXCHANGE
+            _add_with_context(add, seed, question, target, label, "authored",
+                              f"body:{question}:{label}", obs,
+                              {"body": BODY_CONDITIONS[label],
+                               "scene_config": DESIGN_SCENE_CONFIGS[body_index % len(DESIGN_SCENE_CONFIGS)]},
+                              opener)
             body_index += 1
 
     # --- social at non-zero ticks ----------------------------------------------
     for index, seed in enumerate(DESIGN_SEEDS[:4]):
         session = TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
+        apply_scene(session, DESIGN_SCENE_CONFIGS[index])
         for _ in range(10 + 5 * index):
             session.step_cognition()
         obs = session.habitat.get_observation()
-        for question, target in (("Hi!", "Hi!"), ("Hello!", "Hello!")):
-            add(seed, question, target, "social", "authored", f"social:{question}", obs)
+        for question, target in (("Hi!", "Hi!"), ("Hello!", "Hello!"), ("Hey there!", "Hi!")):
+            add(seed, question, target, "social", "authored", f"social:{question}", obs,
+                {"scene_config": DESIGN_SCENE_CONFIGS[index]})
 
     # --- history: paired contextual counterfactuals ----------------------------
     # The v2 draft's `Why?` rows were answerable from the body alone (`hungry` -> "Because
@@ -519,8 +628,106 @@ def build_dataset_v2(ckpt: str) -> Dict[str, Any]:
                  "history_dependent": True, "referent_cue": cue,
                  "referent_band": band, "referent_distance": round(distance, 3),
                  "referent_siblings": siblings, "scene_config": config_id})
+        # The honest answer when the dialogue has named no referent at all: ask which
+        # one. Same frame, same question, but *no* preceding exchange — exactly the
+        # input the runtime presents when the rolling context is empty. Without this
+        # row the model fabricates a distance answer from the question alone, and the
+        # no-context control arm scores near the chance the empty-context prior gives.
+        add(seed, HISTORY_QUESTION, "Which one?", "clarify",
+            "authored (no referent named in the dialogue)", "referent:none", obs,
+            {"history_dependent": True, "referent_band": None,
+             "scene_config": config_id})
         history_pairs += 1
     print(f"[v2] history counterfactual pairs: {history_pairs}", flush=True)
+
+    # --- chained multi-turn dialogues -------------------------------------------
+    # The evaluation battery asks several questions in one rolling context. The
+    # first grounded runs were trained on single exchanges (at most one
+    # preceding turn), and at evaluation time the model latched onto one answer
+    # and repeated it for every later question. Each chain supervises every
+    # turn of a realistic dialogue whose context grows turn by turn, in the
+    # same order the battery asks them: scene, body, attempt, outcome,
+    # follow-up, greeting. The first turn names the frame's *nearest* cue —
+    # the same rule the scene rows teach — and the follow-up turn's referent
+    # is that cue; the answer is verified against its actual distance in the
+    # frame the follow-up is asked on. (An earlier draft alternated the named
+    # referent between near and far entities here, which silently supervised
+    # `What do you see?` with far cues on the star-focus configs and untaught
+    # the star binding; far follow-ups stay supervised by the one-turn
+    # counterfactual pairs above, where the naming exchange is context, not
+    # a supervised answer.) The attempt turn is the creature's own decision,
+    # driven exactly the way the battery drives it.
+    chained = 0
+    for config_id in DESIGN_SCENE_CONFIGS:
+        seed = DESIGN_SEEDS[(config_id - DESIGN_SCENE_CONFIGS[0]) % len(DESIGN_SEEDS)]
+        session = TerrariumSession(checkpoint_path=ckpt, seed=seed, device="cpu")
+        apply_scene(session, config_id)
+        _set_body(session, BODY_CONDITIONS["rested"])
+        obs = session.habitat.get_observation()
+        # A referent the dataset can name: the frame's nearest cue, unique in frame.
+        entries: List[Tuple[str, float, object]] = []
+        for ent in obs.perceived_entities:
+            cue = f"{_perceived_cue(ent)[0]}:{_perceived_cue(ent)[1]}"
+            siblings = sum(1 for other in obs.perceived_entities
+                           if other is not ent and _perceived_cue(other) == _perceived_cue(ent))
+            if cue in cue_targets and siblings == 0:
+                entries.append((cue, float(ent.distance), ent))
+        candidates = sorted((e for e in entries if 0.0 < e[1] <= NEAR_MAX),
+                            key=lambda e: e[1])
+        if not candidates:
+            continue
+        ref_cue, _ref_distance, _ref_ent = candidates[0]
+        shape, colour = ref_cue.split(":")
+        body_question, body_label, body_target = (
+            ("Are you hungry?", "hungry", "Yes.") if config_id % 2 == 0
+            else ("Are you sleepy?", "rested", "No."))
+        history: List[Dict[str, str]] = []
+
+        def chain_add(question: str, target: str, fact: str,
+                      history_dependent: bool = False) -> None:
+            frame = _snapshot(session.habitat.get_observation())
+            add(seed, question, target, f"chain:{question}",
+                "world-derived (chained dialogue)", fact, frame,
+                {"preceded_by": [dict(exchange) for exchange in history],
+                 "preceded_by_source": "world-derived (the chain's own supervised turns)",
+                 "history_dependent": history_dependent, "scene_config": config_id})
+            history.append({"question": question, "answer": target})
+
+        chain_add("What do you see?", SCENE_TEMPLATES[0].format(colour=colour, shape=shape),
+                  f"cue:{shape}:{colour}")
+        _set_body(session, BODY_CONDITIONS[body_label])
+        chain_add(body_question, body_target, f"body:{body_question}:{body_label}")
+        # The attempt turn mirrors the battery: step cognition until the creature
+        # has actually done something, then report that attempt and its outcome.
+        verb = status = None
+        for _ in range(24):
+            session.step_cognition()
+            ws = session.habitat.primary_creature.working_state
+            if ws.last_action is not None and ws.last_outcome_status is not None:
+                verb = str(getattr(ws.last_action, "value", ws.last_action))
+                status = str(getattr(ws.last_outcome_status, "value", ws.last_outcome_status))
+                break
+        if verb is None or status is None or verb not in ATTEMPT_PHRASES:
+            continue
+        chain_add("What did you just try?", ATTEMPT_PHRASES[verb], f"attempt:{verb}")
+        chain_add("Did that work?",
+                  "It worked." if status == "success" else "It did not work.",
+                  f"outcome:{status}")
+        # The follow-up's answer must agree with the named referent's actual
+        # distance in the frame the question is asked on, not with the band the
+        # chain was designed around: the attempt may have moved the creature.
+        follow_obs = session.habitat.get_observation()
+        referent = [e for e in follow_obs.perceived_entities
+                    if f"{_perceived_cue(e)[0]}:{_perceived_cue(e)[1]}" == ref_cue]
+        if len(referent) == 1:
+            distance = float(referent[0].distance)
+            follow_band = "near" if distance <= NEAR_MAX else "far"
+            chain_add(HISTORY_QUESTION,
+                      HISTORY_NEAR if follow_band == "near" else HISTORY_FAR,
+                      f"referent_distance:{follow_band}", history_dependent=True)
+            chain_add("Hey there!", "Hi!", "social:Hey there!")
+            chained += 1
+    print(f"[v2] chained dialogues: {chained}", flush=True)
 
     digest = _dataset_digest(rows)
     return {"rows": rows, "observations": observations,
@@ -683,16 +890,27 @@ def _source_commit() -> Dict[str, Any]:
         return {"source_commit": None, "source_dirty": None, "source_error": repr(exc)}
 
 
+def preceding_exchanges(row: Dict[str, Any]) -> List[Dict[str, str]]:
+    """The row's preceding dialogue turns: one exchange or a chained list."""
+    preceding = row.get("preceded_by")
+    if not preceding:
+        return []
+    if isinstance(preceding, dict):
+        return [preceding]
+    return [dict(exchange) for exchange in preceding]
+
+
 def previous_question_of(row: Dict[str, Any]) -> Optional[str]:
     """The `previous_question` feature the runtime would pass for this row.
 
     `handle_caretaker_say` sets `previous_question = cognition.last_caretaker_utterance`
     before overwriting it, so at the moment a follow-up is generated that value is the
     **preceding caretaker question** — not the preceding answer. The answer reaches the
-    model through the token context, not through this feature.
+    model through the token context, not through this feature. For chained rows it is
+    the last turn's question.
     """
-    preceding = row.get("preceded_by") or {}
-    question = preceding.get("question")
+    exchanges = preceding_exchanges(row)
+    question = exchanges[-1].get("question") if exchanges else None
     return str(question) if question else None
 
 
@@ -711,8 +929,7 @@ def assemble_context(brain, row: Dict[str, Any], include_target: bool = True) ->
     the drop-oldest rollover past `max_tokens`.
     """
     context = RollingInteractionContext(max_tokens=brain.context.max_tokens)
-    preceding = row.get("preceded_by")
-    if preceding:
+    for preceding in preceding_exchanges(row):
         context.append_text(f"Caretaker: {preceding['question']}\nMochi:", brain.tokenizer)
         context.append_text(f" {preceding['answer']}\n", brain.tokenizer)
     context.append_text(f"Caretaker: {row['question']}\nMochi:", brain.tokenizer)
@@ -784,12 +1001,13 @@ def runtime_parity(ckpt: str, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     multi_feature_problems: List[Dict[str, Any]] = []
     for row in [r for r in rows if r.get("preceded_by")][:3]:
-        preceding = row["preceded_by"]
+        exchanges = preceding_exchanges(row)
         session = TerrariumSession(checkpoint_path=ckpt, seed=row["seed"], device="cpu")
         calls: List[Dict[str, Any]] = []
-        _stub(session.brain, [preceding["answer"], row["target"]], calls)
+        _stub(session.brain, [ex["answer"] for ex in exchanges] + [row["target"]], calls)
         try:
-            session.handle_say(preceding["question"])
+            for exchange in exchanges:
+                session.handle_say(exchange["question"])
             session.handle_say(row["question"])
         except Exception as exc:                          # noqa: BLE001 - recorded, not hidden
             mismatches.append({"kind": "multi", "question": row["question"], "error": repr(exc)})
@@ -803,10 +1021,11 @@ def runtime_parity(ckpt: str, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
                                "context": row.get("condition"),
                                "live": tok.decode(live[max(idx, 0):idx + 5]),
                                "assembled": tok.decode(assembled[max(idx, 0):idx + 5])})
-        if len(calls) >= 2 and calls[1].get("previous_question") != previous_question_of(row):
+        own_call = calls[len(exchanges)] if len(calls) > len(exchanges) else {}
+        if own_call and own_call.get("previous_question") != previous_question_of(row):
             multi_feature_problems.append({
                 "condition": row.get("condition"),
-                "runtime_previous_question": calls[1].get("previous_question"),
+                "runtime_previous_question": own_call.get("previous_question"),
                 "training_previous_question": previous_question_of(row)})
 
     # 4: rollover by content. A marker at each end of the long turn proves which part of
@@ -861,17 +1080,15 @@ def runtime_parity(ckpt: str, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         targets_by_question.setdefault(row["question"], set()).add(row["target"])
     paired_problems = []
     for row in rows:
-        preceding = row.get("preceded_by")
-        if not preceding:
-            continue
-        answers = targets_by_question.get(preceding["question"], set())
-        if not answers:
-            paired_problems.append(f"follow-up {row['condition']}: opener {preceding['question']!r} "
-                                   f"is not a supervised question")
-        elif preceding["answer"] not in answers:
-            paired_problems.append(f"follow-up {row['condition']}: preceding answer "
-                                   f"{preceding['answer']!r} is not a target of "
-                                   f"{preceding['question']!r}")
+        for preceding in preceding_exchanges(row):
+            answers = targets_by_question.get(preceding["question"], set())
+            if not answers:
+                paired_problems.append(f"follow-up {row['condition']}: opener {preceding['question']!r} "
+                                       f"is not a supervised question")
+            elif preceding["answer"] not in answers:
+                paired_problems.append(f"follow-up {row['condition']}: preceding answer "
+                                       f"{preceding['answer']!r} is not a target of "
+                                       f"{preceding['question']!r}")
 
     ok = (not mismatches and single_checked > 0 and multi_checked > 0 and rollover_ok
           and history_sensitivity["ok"] and not paired_problems
