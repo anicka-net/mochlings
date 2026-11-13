@@ -14,6 +14,9 @@ var _family_ui: Control = null
 var _collection_control: Control = null
 var _hand_feed_control: Control = null
 var _creature_selector: Control = null
+var _lab_notebook_panel: Control = null
+var _inspector_toggle: Button = null
+var _inspector_collapsed: bool = false
 var _selected_mochling_id: String = ""
 var _last_received_world_state: Dictionary = {}
 var _last_inspected_id: String = ""
@@ -30,6 +33,8 @@ func _ready() -> void:
 	_setup_rename_dialog()
 	_setup_family_ui()
 	_setup_hand_feed_control()
+	_setup_lab_notebook()
+	_setup_inspector_toggle()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
 	network_client.disconnected.connect(_on_network_disconnected)
@@ -58,6 +63,14 @@ func _ready() -> void:
 
 	# Terrarium interaction signals
 	terrarium_view.command_requested.connect(_send_command)
+
+	# Lab notebook: typed commands go through the same sequenced path; Inspect
+	# Why only opens the assembled ExplanationCard, never authors claims.
+	if _lab_notebook_panel:
+		_lab_notebook_panel.command_requested.connect(_send_command)
+		_lab_notebook_panel.inspect_why_requested.connect(_on_inspect_why_requested)
+	if ui_controller and ui_controller.has_signal("toggle_notebook_requested"):
+		ui_controller.toggle_notebook_requested.connect(_on_toggle_notebook)
 
 
 func _send_command(cmd: Dictionary) -> void:
@@ -169,6 +182,47 @@ func _setup_hand_feed_control() -> void:
 		_hand_feed_control.size = Vector2(280, 110)
 		_hand_feed_control.visible = false
 		_hand_feed_control.hand_feed_requested.connect(_on_hand_feed_requested)
+
+
+func _setup_lab_notebook() -> void:
+	var notebook_script = load("res://scripts/lab_notebook_panel.gd")
+	if notebook_script:
+		_lab_notebook_panel = notebook_script.new()
+		add_child(_lab_notebook_panel)
+		# Docked on the right, below the garden panel (which sits under the shelf).
+		_lab_notebook_panel.position = Vector2(992, 430)
+		_lab_notebook_panel.visible = false
+
+
+func _setup_inspector_toggle() -> void:
+	_inspector_toggle = Button.new()
+	_inspector_toggle.name = "InspectorToggle"
+	_inspector_toggle.text = "<< Inspector"
+	_inspector_toggle.tooltip_text = "Collapse or expand the left inspector sidebar."
+	_inspector_toggle.position = Vector2(8, 32)
+	_inspector_toggle.size = Vector2(90, 24)
+	_inspector_toggle.add_theme_font_size_override("font_size", 11)
+	_inspector_toggle.pressed.connect(_on_inspector_toggle_pressed)
+	add_child(_inspector_toggle)
+	_inspector_toggle.z_index = 3
+
+
+func _on_inspector_toggle_pressed() -> void:
+	_inspector_collapsed = not _inspector_collapsed
+	_inspector_toggle.text = ">> Inspector" if _inspector_collapsed else "<< Inspector"
+	_sync_mode_buttons()
+
+
+func _on_toggle_notebook() -> void:
+	if _lab_notebook_panel:
+		_lab_notebook_panel.visible = not _lab_notebook_panel.visible
+		if ui_controller and ui_controller.has_method("set_notebook_active"):
+			ui_controller.set_notebook_active(_lab_notebook_panel.visible)
+
+
+func _on_inspect_why_requested() -> void:
+	if terrarium_view and terrarium_view.has_method("open_explanation_card"):
+		terrarium_view.open_explanation_card()
 
 
 func _on_hand_feed_requested(mochling_id: String, entity_id: String) -> void:
@@ -287,6 +341,8 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		memory_viewer.update_memories(projected_state)
 	if learning_plane_panel:
 		learning_plane_panel.update_learning_plane(projected_state)
+	if _lab_notebook_panel and _lab_notebook_panel.has_method("update_from_state"):
+		_lab_notebook_panel.update_from_state(projected_state, _selected_mochling_id)
 
 
 func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
@@ -420,11 +476,12 @@ func _sync_mode_buttons() -> void:
 	var memory: bool = memory_viewer != null and memory_viewer.is_visible_viewer
 	var learning: bool = learning_plane_panel != null and learning_plane_panel.is_visible_plane
 	ui_controller.set_mode_states(science, memory, learning)
+	var inspector_open := not _inspector_collapsed
 	if _care_card:
-		_care_card.visible = not (science or memory or learning)
+		_care_card.visible = inspector_open and not (science or memory or learning)
 	if _family_ui:
-		_family_ui.visible = not (science or memory or learning) and _family_ui.has_family_data()
+		_family_ui.visible = inspector_open and not (science or memory or learning) and _family_ui.has_family_data()
 	if _hand_feed_control:
-		_hand_feed_control.visible = not (science or memory or learning) and _hand_feed_control.has_care_data()
+		_hand_feed_control.visible = inspector_open and not (science or memory or learning) and _hand_feed_control.has_care_data()
 	if terrarium_view and terrarium_view.get("garden_panel") != null:
 		terrarium_view.garden_panel.visible = not (science or memory or learning) and terrarium_view.has_garden()
