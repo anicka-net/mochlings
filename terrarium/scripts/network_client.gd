@@ -15,8 +15,24 @@ var _buffer := PackedByteArray()
 const MAX_FRAME_BYTES := 2 * 1024 * 1024
 
 
+func _init() -> void:
+	_apply_env_endpoint()
+
+
 func _ready() -> void:
+	_apply_env_endpoint()
 	_connect_to_server()
+
+
+func _apply_env_endpoint() -> void:
+	var env_host := OS.get_environment("MOCHI_HOST").strip_edges()
+	if not env_host.is_empty():
+		host = env_host
+	var env_port := OS.get_environment("MOCHI_PORT").strip_edges()
+	if env_port.is_valid_int():
+		var parsed_port := env_port.to_int()
+		if parsed_port > 0 and parsed_port <= 65535:
+			port = parsed_port
 
 
 func _connect_to_server() -> void:
