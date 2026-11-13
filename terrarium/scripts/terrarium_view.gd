@@ -168,6 +168,23 @@ var _entity_draw_records: Array = []
 var _disabled_art_keys: Dictionary = {}
 var garden_panel: Control = null
 
+# Living Lab explanation presentation (Mode 1 ambient pin + Mode 2 ExplanationCard).
+# The event is an assembled ExplanationEvent delivered by the backend inside
+# world_state (top-level `explanation`, or the selected actor envelope's
+# `explanation` in population frames). The client renders the assembled record
+# only; it never derives causal claims or authors claim text.
+const ExplanationCardScript = preload("res://scripts/explanation_card.gd")
+const AMBIENT_PIN_SIZE := Vector2(18.0, 18.0)
+const AMBIENT_PIN_HEAD_OFFSET := Vector2(0.0, -68.0)
+const COLOR_PIN_PAPER := Color("#F2EAD9")
+const COLOR_PIN_WOOD := Color("#5C4033")
+const COLOR_PIN_ACCENT := Color("#2A9D8F")
+var _explanation_event: Dictionary = {}
+var _explanation_card: Control = null
+var _ambient_pin_rect := Rect2()
+var _ambient_pin_hovered: bool = false
+var _ambient_pin_title: String = ""
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -191,6 +208,18 @@ func _ready() -> void:
 		garden_panel.visible = false
 		garden_panel.z_index = 2
 		add_child(garden_panel)
+		# Dock below the caretaker shelf: right edge clear of the supplies shelf
+		# (shelf_origin.x), left edge clear of the left HUD column (x >= 320), and
+		# below the top-right greenhouse glass arch.
+		garden_panel.position = Vector2(
+			shelf_origin.x - garden_panel.custom_minimum_size.x - 12.0,
+			36.0 + shelf_size.y + 12.0
+		)
+
+	_explanation_card = ExplanationCardScript.new()
+	_explanation_card.z_index = 10
+	add_child(_explanation_card)
+	_explanation_card.load_key_registry_from_file()
 
 
 func set_science_mode(active: bool) -> void:
@@ -434,6 +463,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_F4:
 			toggle_input_telemetry()
 			return
+		elif event.keycode == KEY_E and not event.ctrl_pressed and not event.alt_pressed:
+			# E toggles the ExplanationCard (Mode 2). Text fields keep the key.
+			var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
+			if not (focus_owner is LineEdit) and not (focus_owner is TextEdit):
+				if is_explanation_card_open():
+					close_explanation_card()
+				else:
+					open_explanation_card()
+				queue_redraw()
+				return
 		elif event.keycode == KEY_Z:
 			if camera_mode == "manual":
 				camera_mode = "follow"
@@ -565,6 +604,16 @@ func _handle_input_event(event: InputEvent) -> void:
 	if mouse_event.position.y < 28.0 and not is_dragging and not is_caretaker_touching and not is_dragging_shelf_item:
 		return
 
+	# Ambient notebook pin hover (Mode 1): hovering only highlights the pin and
+	# shows its rendered title; it never emits caretaker pointer commands.
+	var pin_hovered := _ambient_pin_rect.has_area() and _ambient_pin_rect.has_point(mouse_event.position)
+	if pin_hovered != _ambient_pin_hovered:
+		_ambient_pin_hovered = pin_hovered
+		queue_redraw()
+	if pin_hovered:
+		queue_redraw()
+		return
+
 	if event is InputEventMouseMotion:
 		shelf_drag_mouse_pos = mouse_event.position
 		hovered_shelf_idx = _get_shelf_slot_at(mouse_event.position)
@@ -623,6 +672,13 @@ func _handle_input_event(event: InputEvent) -> void:
 
 		if btn_event.button_index == MOUSE_BUTTON_LEFT:
 			if btn_event.pressed:
+				# Ambient notebook pin click (Mode 1 -> Mode 2): opens the
+				# ExplanationCard; never starts a grab or a caretaker touch.
+				if _ambient_pin_rect.has_area() and _ambient_pin_rect.has_point(btn_event.position):
+					if open_explanation_card():
+						queue_redraw()
+					return
+
 				var shelf_idx := _get_shelf_slot_at(btn_event.position)
 				if shelf_idx >= 0:
 					is_dragging_shelf_item = true
@@ -938,6 +994,227 @@ func _update_garden_state(state: Dictionary) -> void:
 	_rebuild_entity_render_records()
 
 
+# --- Living Lab explanation presentation (Modes 1 and 2) ---
+
+# Reads the optional assembled ExplanationEvent from the frame. Population frames
+# carry it on the actor envelope; legacy 1.4 frames carry it at the top level.
+# The top-level fallback is used only when the selected envelope is the frame's
+# first envelope (the primary actor), so a wrong-actor join is impossible.
+func _extract_explanation_event(state: Dictionary) -> Dictionary:
+	var raw_list = state.get("mochlings", null)
+	if raw_list is Array and not (raw_list as Array).is_empty():
+		var chosen: Dictionary = {}
+		var chosen_is_primary := false
+		for item in raw_list:
+			if item is Dictionary:
+				var item_id := str(item.get("id", ""))
+				if not _selected_mochling_id.is_empty() and item_id == _selected_mochling_id:
+					chosen = item
+					chosen_is_primary = item == (raw_list as Array)[0]
+					break
+		if chosen.is_empty():
+			for item2 in raw_list:
+				if item2 is Dictionary:
+					chosen = item2
+					chosen_is_primary = true
+					break
+		if not chosen.is_empty():
+			var env_ev = chosen.get("explanation", null)
+			if env_ev is Dictionary and not (env_ev as Dictionary).is_empty():
+				return env_ev
+			if chosen_is_primary:
+				var top_ev = state.get("explanation", null)
+				if top_ev is Dictionary and not (top_ev as Dictionary).is_empty():
+					return top_ev
+			return {}
+	var top_ev2 = state.get("explanation", null)
+	if top_ev2 is Dictionary and not (top_ev2 as Dictionary).is_empty():
+		return top_ev2
+	return {}
+
+
+func _update_explanation_state(state: Dictionary) -> void:
+	_explanation_event = _extract_explanation_event(state)
+	# Quiet ticks (severity "quiet") draw no ambient pin, so they carry no hover
+	# title either — same rule as ExplanationCardScript.get_uniform_ambient_glyph_for_event.
+	if str(_explanation_event.get("severity", "")) == "quiet":
+		_ambient_pin_title = ""
+	else:
+		_ambient_pin_title = _render_explanation_title(_explanation_event)
+
+
+# Renders the ambient one-liner strictly from the runtime `keys` registry loaded
+# from explanation_events.json. No GDScript copy of claim text exists here.
+func _render_explanation_title(event: Dictionary) -> String:
+	if event.is_empty():
+		return ""
+	var title_key := str(event.get("title_key", ""))
+	if title_key.is_empty():
+		return ""
+	var keys: Dictionary = _explanation_card.get_key_registry() if _explanation_card else {}
+	if keys.is_empty():
+		return ""
+	var params = event.get("parameters", {})
+	if not (params is Dictionary):
+		params = {}
+	return str(ExplanationCardScript.format_from_keys(keys, title_key, params))
+
+
+func has_explanation_event() -> bool:
+	return not _explanation_event.is_empty()
+
+
+func get_explanation_event() -> Dictionary:
+	return _explanation_event.duplicate(true)
+
+
+func get_explanation_card() -> Control:
+	return _explanation_card
+
+
+func is_explanation_card_open() -> bool:
+	return _explanation_card != null and is_instance_valid(_explanation_card) and _explanation_card.visible
+
+
+# The ambient pin is drawn only for events whose severity is not "quiet", and it
+# is always the single uniform notebook_pin glyph (never entity-type specific).
+func is_ambient_pin_visible() -> bool:
+	return _ambient_pin_rect.has_area()
+
+
+func get_ambient_pin_rect() -> Rect2:
+	return _ambient_pin_rect
+
+
+func get_ambient_pin_glyph() -> String:
+	if _explanation_event.is_empty():
+		return ""
+	return str(ExplanationCardScript.get_uniform_ambient_glyph_for_event(_explanation_event))
+
+
+func get_ambient_pin_title() -> String:
+	return _ambient_pin_title
+
+
+func _ambient_pin_center() -> Vector2:
+	var rig: Node2D = get_active_mochling_view()
+	if rig == null:
+		return Vector2(-9999.0, -9999.0)
+	var scale_f: float = meter_to_pixels / 58.0
+	return sim_to_screen(rig.presented_sim_pos) + AMBIENT_PIN_HEAD_OFFSET * scale_f
+
+
+func open_explanation_card() -> bool:
+	if _explanation_event.is_empty() or _explanation_card == null or not is_instance_valid(_explanation_card):
+		return false
+	var anchor := _ambient_pin_center()
+	if anchor.x < -1000.0:
+		anchor = sim_to_screen(Vector2(world_bounds.x * 0.5, world_bounds.y * 0.5))
+	_explanation_card.render_event(_explanation_event)
+	_explanation_card.place_card_avoiding(anchor, _creature_screen_rect(), get_viewport_rect(), _collect_ui_avoid_rects())
+	_explanation_card.show_card()
+	return true
+
+
+func close_explanation_card() -> void:
+	if _explanation_card != null and is_instance_valid(_explanation_card):
+		_explanation_card.dismiss_card()
+
+
+func _creature_screen_rect() -> Rect2:
+	var rig: Node2D = get_active_mochling_view()
+	var center := Vector2(400.0, 400.0)
+	if rig != null:
+		center = sim_to_screen(rig.presented_sim_pos)
+	var half := 46.0 * (meter_to_pixels / 58.0)
+	return Rect2(center - Vector2(half, half * 1.3), Vector2(half * 2.0, half * 2.6))
+
+
+# Rects of visible HUD controls the card must not overlap: main's panels, the
+# UIController's bars, the garden panel, and the drawn supplies shelf.
+func _collect_ui_avoid_rects() -> Array:
+	var rects: Array = []
+	var vp := get_viewport_rect()
+	var max_area := vp.size.x * vp.size.y * 0.45
+	var parent_node := get_parent()
+	if parent_node:
+		for child in parent_node.get_children():
+			_collect_avoid_from_control(child, rects, max_area)
+	rects.append(Rect2(shelf_origin, shelf_size))
+	return rects
+
+
+func _collect_avoid_from_control(node: Node, rects: Array, max_area: float) -> void:
+	if not (node is Control) or node == self or node == _explanation_card:
+		return
+	var ctrl := node as Control
+	if not ctrl.visible:
+		return
+	var r := ctrl.get_global_rect()
+	if r.size.x <= 1.0 or r.size.y <= 1.0:
+		return
+	if r.get_area() <= max_area:
+		rects.append(r)
+		return
+	# Full-rect containers (UIController, TerrariumView) are walked, not avoided
+	# wholesale; their visible children are collected individually.
+	for child in ctrl.get_children():
+		_collect_avoid_from_control(child, rects, max_area)
+
+
+# Mode 1 ambient pin: a single uniform notebook_pin glyph floating above the
+# selected creature's head. Quiet ticks (severity "quiet") draw nothing. When
+# hovered, the rendered title (strictly from the runtime key registry) is shown
+# in a small paper bubble next to the pin.
+func _draw_ambient_pin() -> void:
+	if _explanation_event.is_empty() or get_ambient_pin_glyph() != "notebook_pin":
+		_ambient_pin_rect = Rect2()
+		return
+	var center := _ambient_pin_center()
+	if center.x < -1000.0:
+		_ambient_pin_rect = Rect2()
+		return
+	var half := AMBIENT_PIN_SIZE * 0.5
+	_ambient_pin_rect = Rect2(center - half, AMBIENT_PIN_SIZE).grow(3.0)
+
+	# Stem down toward the creature head so the pin reads as attached to it.
+	var rig: Node2D = get_active_mochling_view()
+	if rig != null:
+		var head := sim_to_screen(rig.presented_sim_pos)
+		draw_line(center + Vector2(0.0, half.y), head, Color(0.05, 0.05, 0.04, 0.55), 1.5)
+
+	# Paper disc with a wood ring; the accent ring appears on hover.
+	draw_circle(center + Vector2(0.0, 1.5), half.x * 1.05, Color(0.0, 0.0, 0.0, 0.30))
+	draw_circle(center, half.x, COLOR_PIN_PAPER)
+	draw_arc(center, half.x - 1.0, 0.0, TAU, 24, COLOR_PIN_WOOD, 2.0, true)
+	if _ambient_pin_hovered:
+		draw_arc(center, half.x + 2.5, 0.0, TAU, 24, COLOR_PIN_ACCENT, 1.5, true)
+
+	# Miniature notebook glyph inside the pin (paper page + wood spine).
+	var page := Rect2(center - Vector2(4.5, 5.5), Vector2(9.0, 11.0))
+	draw_rect(page, COLOR_PIN_PAPER, true)
+	draw_rect(page, COLOR_PIN_WOOD, false, 1.0)
+	draw_line(center + Vector2(-4.5, -1.5), center + Vector2(4.5, -1.5), COLOR_PIN_WOOD, 1.0)
+	draw_line(center + Vector2(-4.5, 1.5), center + Vector2(4.5, 1.5), COLOR_PIN_WOOD, 1.0)
+
+	# Hover title bubble (rendered strictly from the runtime key registry).
+	if _ambient_pin_hovered and not _ambient_pin_title.is_empty():
+		var font: Font = ThemeDB.fallback_font
+		var fsz := 11
+		var text_size := font.get_string_size(_ambient_pin_title, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz)
+		var pad := Vector2(7.0, 4.0)
+		var bubble_size := text_size + pad * 2.0
+		var bubble_pos := Vector2(
+			clampf(_ambient_pin_rect.end.x + 6.0, 8.0, maxf(8.0, get_viewport_rect().size.x - bubble_size.x - 8.0)),
+			clampf(center.y - bubble_size.y * 0.5, 30.0, maxf(30.0, get_viewport_rect().size.y - bubble_size.y - 8.0))
+		)
+		var bubble := Rect2(bubble_pos, bubble_size)
+		draw_rect(bubble, COLOR_PIN_PAPER, true)
+		draw_rect(bubble, COLOR_PIN_WOOD, false, 1.0)
+		draw_string(font, bubble_pos + pad + Vector2(0.0, text_size.y * 0.8), _ambient_pin_title,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color("#1E1B16"))
+
+
 func update_world_state(state: Dictionary) -> void:
 	if state.has("is_paused"):
 		_is_world_paused = bool(state.get("is_paused", false))
@@ -1117,6 +1394,7 @@ func update_world_state(state: Dictionary) -> void:
 		mochling_node.update_from_state(moch_dict, is_caretaker_touching)
 
 	_update_garden_state(state)
+	_update_explanation_state(state)
 	queue_redraw()
 	_update_debug_hud()
 
@@ -1335,6 +1613,9 @@ func _draw() -> void:
 
 	# Science Mode Gaze Bezier Arc
 	_draw_science_gaze_arcs()
+
+	# Living Lab Mode 1: uniform ambient notebook pin (notable events only)
+	_draw_ambient_pin()
 
 	# Caretaker Supplies Shelf (Always screen-fixed)
 	_draw_shelf()
@@ -1565,6 +1846,7 @@ func _draw_layered_habitat() -> void:
 			var glass_w := maxf(0.0, (xe - 0.5) - (xs + 0.5))
 			var glass_rect := Rect2(xs + 0.5, ys - 2.8, glass_w, 2.8)
 			_sprite("prop_glass.png", glass_rect, Color(0.85, 0.9, 0.85, 0.9))
+			_draw_greenhouse_frame(glass_rect)
 		elif zid == "alcove":
 			var pillar_rect := Rect2((xe - 2.0) - 0.55, ys - 3.6, 1.1, 3.6)
 			_sprite("prop_pillar.png", pillar_rect)
@@ -1668,6 +1950,7 @@ func _draw_layered_habitat() -> void:
 				Vector2(xs, ys + 0.55),
 			])
 			_tex_poly(ramp_pts, ramp_tex, 1.5, Color.WHITE, ramp_fallback)
+			_draw_ramp_landing_seam(surf)
 
 		# d) moss strip on every surface (including ramps)
 		var moss_pts := PackedVector2Array([
@@ -1705,6 +1988,7 @@ func _draw_layered_habitat() -> void:
 		if zid == "nursery":
 			var pots_cx := xs + 0.25 * (xe - xs)
 			var pots_rect := Rect2(pots_cx - 1.2, ys - 0.8, 2.4, 0.8)
+			_draw_ground_contact_shadow(Rect2(pots_cx - 1.35, ys - 0.16, 2.7, 0.3))
 			_sprite("prop_pots.png", pots_rect)
 		elif zid == "main_floor":
 			var puddle_cx := xs + 0.62 * (xe - xs)
@@ -1714,6 +1998,73 @@ func _draw_layered_habitat() -> void:
 	# Entities
 	for ent in entities_data:
 		_draw_entity(ent)
+
+
+# Stone-and-moss frame around the greenhouse glass so the arch reads as a
+# built opening in the back wall instead of a flat cyan slab. Presentation only.
+func _draw_greenhouse_frame(glass_rect: Rect2) -> void:
+	var frame_t := 0.22
+	var outer := glass_rect.grow(frame_t)
+	var stone := Color("#6E6252")
+	var stone_dark := Color("#4A4339")
+	var moss := Color(0.24, 0.35, 0.22, 0.85)
+	var m := meter_to_pixels
+
+	# Stone sill under the glass and a lintel over it (screen space).
+	var sill := Rect2(sim_to_screen(outer.position), Vector2(outer.size.x * m, frame_t * m))
+	sill.position = sim_to_screen(Vector2(outer.position.x, glass_rect.end.y))
+	var lintel := Rect2(sim_to_screen(outer.position), Vector2(outer.size.x * m, frame_t * m))
+	draw_rect(sill, stone, true)
+	draw_rect(lintel, stone, true)
+	draw_rect(sill, stone_dark, false, 1.0)
+	draw_rect(lintel, stone_dark, false, 1.0)
+
+	# Side jambs with corner blocks.
+	for jx in [outer.position.x, glass_rect.end.x]:
+		var jamb := Rect2(sim_to_screen(Vector2(jx - frame_t * 0.5, outer.position.y)),
+			Vector2(frame_t * m, outer.size.y * m))
+		draw_rect(jamb, stone, true)
+		draw_rect(jamb, stone_dark, false, 1.0)
+
+	# Moss cap draping over the lintel (a few soft arcs, deterministic).
+	var cap_cx := (outer.position.x + outer.end.x) * 0.5
+	var cap_y := outer.position.y
+	for i in range(5):
+		var mx := cap_cx + (float(i) - 2.0) * outer.size.x * 0.18
+		var p := sim_to_screen(Vector2(mx, 0.0))
+		var py := sim_to_screen(Vector2(0.0, cap_y)).y
+		var mr := 0.16 * m * (0.8 + 0.1 * float(i % 3))
+		draw_circle(Vector2(p.x, py), mr, moss)
+
+
+# Soft seam where a ramp's high end meets its landing, so the junction reads as
+# one continuous ground instead of two abutting slabs. Presentation only.
+func _draw_ramp_landing_seam(surf: Dictionary) -> void:
+	var xs: float = float(surf.get("x_start", 0.0))
+	var xe: float = float(surf.get("x_end", 0.0))
+	var ys: float = float(surf.get("y_start", 0.0))
+	var ye: float = float(surf.get("y_end", 0.0))
+	# The high end is whichever side is further up the screen.
+	var high_x := xs if ys <= ye else xe
+	var high_y := ys if ys <= ye else ye
+	var seam_c := sim_to_screen(Vector2(high_x, high_y + 0.28))
+	var seam_rx := 0.34 * meter_to_pixels
+	var seam_ry := 0.14 * meter_to_pixels
+	# Dark compression line at the joint, then a moss tuft blending over it.
+	draw_line(sim_to_screen(Vector2(high_x, high_y)), sim_to_screen(Vector2(high_x, high_y + 0.55)),
+		Color(0.0, 0.0, 0.0, 0.35), 2.0)
+	_draw_ellipse(seam_c, seam_rx, seam_ry, Color(0.24, 0.35, 0.22, 0.55))
+	_draw_ellipse(seam_c + Vector2(0.0, -2.0), seam_rx * 0.6, seam_ry * 0.6, Color(0.30, 0.42, 0.27, 0.5))
+
+
+# Contact shadow under a ground prop (e.g. the nursery pot shelf) so it does not
+# float above the surface. Presentation only.
+func _draw_ground_contact_shadow(rect_sim: Rect2) -> void:
+	var c := sim_to_screen(Vector2(rect_sim.get_center().x, rect_sim.end.y))
+	var rx := rect_sim.size.x * 0.5 * meter_to_pixels
+	var ry := rect_sim.size.y * 0.5 * meter_to_pixels
+	_draw_ellipse(c, rx, ry, Color(0.0, 0.0, 0.0, 0.35))
+	_draw_ellipse(c + Vector2(0.0, -1.0), rx * 0.8, ry * 0.6, Color(0.0, 0.0, 0.0, 0.22))
 
 
 func _draw_nest_hollow(center_sim: Vector2, radius_m: float) -> void:
