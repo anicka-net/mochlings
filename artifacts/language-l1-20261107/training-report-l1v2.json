@@ -1,0 +1,5433 @@
+{
+  "checkpoint_in": "/tmp/wt-int/checkpoints/grounding/childes_mvp011_bridge.pt",
+  "checkpoint_in_sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb",
+  "adapter_out": "artifacts/language-l1-20261107/adapter-l1v2.pt",
+  "adapter_out_sha256": "984dc523275ebfb098609768596bba84508723ac18d57372fcd63102c8dd4c52",
+  "adapter_content_digest": "3ffbd4b1b0a840cefbb01d99f74b6f15cebfa4b03b129dd2b11635ec0b2ecdbf",
+  "adapter_content_digest_algorithm": "sha256 over sorted key names + float64 tensor bytes + trainable list + meta",
+  "rows": 224,
+  "steps": 1200,
+  "batch_size": 8,
+  "lr": 0.0005,
+  "seed": 7,
+  "trainable_modules": [
+    "speech_readout",
+    "speech_readout_conditioner",
+    "speech_utterance_conditioner"
+  ],
+  "trainable_params": 140544,
+  "frozen_params_unchanged": true,
+  "runtime_parity": {
+    "parity": true,
+    "single_checked": 3,
+    "multi_checked": 3,
+    "mismatches": 0,
+    "examples": [],
+    "multi_turn_feature_mismatches": [],
+    "rollover": {
+      "tokens_equal": true,
+      "window_tokens": 128,
+      "window_capacity": 128,
+      "start_dropped": true,
+      "end_kept": true,
+      "current_question_kept": true,
+      "previous_question_feature_kept": true
+    },
+    "rollover_ok": true,
+    "history_sensitivity": {
+      "ok": true,
+      "token_sequences_differ": true,
+      "utterance_features_differ": true,
+      "with_context_tokens": 35,
+      "without_context_tokens": 14,
+      "with_context_sha": "03b894beeea3c4c4",
+      "without_context_sha": "63336e99890f6804"
+    },
+    "paired_structure_ok": true,
+    "paired_problems": [],
+    "assembly": "RollingInteractionContext (runtime class); turns driven through handle_say"
+  },
+  "dataset_path": "artifacts/language-l1-20261107/dataset-v2.json",
+  "dataset_content_digest": "12d42d46fa0bfa00bb527e559ce7cc060af9e8bcaa67547849bbcb9f262ca09b",
+  "dataset_file_rows": 224,
+  "dataset_file_digest": "12d42d46fa0bfa00bb527e559ce7cc060af9e8bcaa67547849bbcb9f262ca09b",
+  "source_commit": "cdf3a968afae66687cf6e0b6278c5acde41512a2",
+  "source_dirty": true,
+  "source_dirty_paths": [
+    "artifacts/garden-h2-20261104/PROTOCOL.md",
+    "artifacts/garden-h2-20261104/harness/h2_ablation.py",
+    "artifacts/living-lab-20261102/explanation_events.json",
+    "artifacts/living-lab-20261102/fixtures.json",
+    "artifacts/living-lab-20261102/harness/assemble_fixture_events.py",
+    "artifacts/living-lab-20261102/harness/verify_events.py",
+    "docs/LIVING-LAB-L0-20261102.md",
+    "terrarium/scripts/explanation_card.gd",
+    "terrarium/scripts/explanation_card_tests.gd",
+    "terrarium/art/guides/living-lab/explanation_events.json",
+    "tests/terrarium/test_living_lab_event_integrity.py"
+  ],
+  "history_pairs": 16,
+  "contradictions": [],
+  "paraphrases": [
+    {
+      "observation_sha256": "d43640c659695cca",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:red",
+      "targets": [
+        "I see a red circle.",
+        "There is a red circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "d43640c659695cca",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:red",
+      "targets": [
+        "I see a red circle.",
+        "There is a red circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "9e492f0c686bbaeb",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:red",
+      "targets": [
+        "I see a red square.",
+        "There is a red square near me."
+      ]
+    },
+    {
+      "observation_sha256": "9e492f0c686bbaeb",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:red",
+      "targets": [
+        "I see a red square.",
+        "There is a red square near me."
+      ]
+    },
+    {
+      "observation_sha256": "da619f9b0a72397b",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:red",
+      "targets": [
+        "I see a red triangle.",
+        "There is a red triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "da619f9b0a72397b",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:red",
+      "targets": [
+        "I see a red triangle.",
+        "There is a red triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "cc806506e8f54da1",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:red",
+      "targets": [
+        "I see a red star.",
+        "There is a red star near me."
+      ]
+    },
+    {
+      "observation_sha256": "cc806506e8f54da1",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:red",
+      "targets": [
+        "I see a red star.",
+        "There is a red star near me."
+      ]
+    },
+    {
+      "observation_sha256": "437ad40297a2042b",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:blue",
+      "targets": [
+        "I see a blue circle.",
+        "There is a blue circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "437ad40297a2042b",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:blue",
+      "targets": [
+        "I see a blue circle.",
+        "There is a blue circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "56fe555e6ea7ec9b",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:blue",
+      "targets": [
+        "I see a blue square.",
+        "There is a blue square near me."
+      ]
+    },
+    {
+      "observation_sha256": "56fe555e6ea7ec9b",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:blue",
+      "targets": [
+        "I see a blue square.",
+        "There is a blue square near me."
+      ]
+    },
+    {
+      "observation_sha256": "9b07c3fb8a9a0b7c",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:blue",
+      "targets": [
+        "I see a blue triangle.",
+        "There is a blue triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "9b07c3fb8a9a0b7c",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:blue",
+      "targets": [
+        "I see a blue triangle.",
+        "There is a blue triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "cccf243ad2ebff43",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:blue",
+      "targets": [
+        "I see a blue star.",
+        "There is a blue star near me."
+      ]
+    },
+    {
+      "observation_sha256": "cccf243ad2ebff43",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:blue",
+      "targets": [
+        "I see a blue star.",
+        "There is a blue star near me."
+      ]
+    },
+    {
+      "observation_sha256": "ff3339491e4f7aa7",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:green",
+      "targets": [
+        "I see a green circle.",
+        "There is a green circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "ff3339491e4f7aa7",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:green",
+      "targets": [
+        "I see a green circle.",
+        "There is a green circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "e5e6c29d6c9fc824",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:green",
+      "targets": [
+        "I see a green square.",
+        "There is a green square near me."
+      ]
+    },
+    {
+      "observation_sha256": "e5e6c29d6c9fc824",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:green",
+      "targets": [
+        "I see a green square.",
+        "There is a green square near me."
+      ]
+    },
+    {
+      "observation_sha256": "478e7728ed96383b",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:green",
+      "targets": [
+        "I see a green triangle.",
+        "There is a green triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "478e7728ed96383b",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:green",
+      "targets": [
+        "I see a green triangle.",
+        "There is a green triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "d5c23b8dbf695ae2",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:green",
+      "targets": [
+        "I see a green star.",
+        "There is a green star near me."
+      ]
+    },
+    {
+      "observation_sha256": "d5c23b8dbf695ae2",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:green",
+      "targets": [
+        "I see a green star.",
+        "There is a green star near me."
+      ]
+    },
+    {
+      "observation_sha256": "7eee7fb494cdbabe",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:yellow",
+      "targets": [
+        "I see a yellow circle.",
+        "There is a yellow circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "7eee7fb494cdbabe",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:circle:yellow",
+      "targets": [
+        "I see a yellow circle.",
+        "There is a yellow circle near me."
+      ]
+    },
+    {
+      "observation_sha256": "f024544a1d041ace",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:yellow",
+      "targets": [
+        "I see a yellow square.",
+        "There is a yellow square near me."
+      ]
+    },
+    {
+      "observation_sha256": "f024544a1d041ace",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:square:yellow",
+      "targets": [
+        "I see a yellow square.",
+        "There is a yellow square near me."
+      ]
+    },
+    {
+      "observation_sha256": "edcd378d37a1aad7",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:yellow",
+      "targets": [
+        "I see a yellow triangle.",
+        "There is a yellow triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "edcd378d37a1aad7",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:triangle:yellow",
+      "targets": [
+        "I see a yellow triangle.",
+        "There is a yellow triangle near me."
+      ]
+    },
+    {
+      "observation_sha256": "4024e93f43d6ea0c",
+      "question": "What do you see?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:yellow",
+      "targets": [
+        "I see a yellow star.",
+        "There is a yellow star near me."
+      ]
+    },
+    {
+      "observation_sha256": "4024e93f43d6ea0c",
+      "question": "What is in front of you?",
+      "preceded_by": "\u241f",
+      "fact": "cue:star:yellow",
+      "targets": [
+        "I see a yellow star.",
+        "There is a yellow star near me."
+      ]
+    }
+  ],
+  "dataset_census": {
+    "rows": 224,
+    "distinct_seeds": 24,
+    "distinct_observations": 108,
+    "distinct_input_pairs": 176,
+    "effective_size": 224,
+    "distinct_answers": 45,
+    "duplicate_rows": 0,
+    "duplicate_fraction": 0.0,
+    "blocks": {
+      "attempt": {
+        "rows": 48,
+        "distinct_targets": 3,
+        "distinct_observations": 48,
+        "conditions": [
+          "attempt:approach",
+          "attempt:eat",
+          "attempt:wait"
+        ]
+      },
+      "body": {
+        "rows": 24,
+        "distinct_targets": 4,
+        "distinct_observations": 24,
+        "conditions": [
+          "content",
+          "hungry",
+          "rested",
+          "tired"
+        ]
+      },
+      "follow_up": {
+        "rows": 32,
+        "distinct_targets": 2,
+        "distinct_observations": 16,
+        "conditions": [
+          "follow_up:far",
+          "follow_up:near"
+        ]
+      },
+      "outcome": {
+        "rows": 48,
+        "distinct_targets": 2,
+        "distinct_observations": 48,
+        "conditions": [
+          "outcome:rejected_not_edible",
+          "outcome:success"
+        ]
+      },
+      "scene": {
+        "rows": 64,
+        "distinct_targets": 32,
+        "distinct_observations": 16,
+        "conditions": [
+          "scene"
+        ]
+      },
+      "social": {
+        "rows": 8,
+        "distinct_targets": 2,
+        "distinct_observations": 4,
+        "conditions": [
+          "social"
+        ]
+      }
+    }
+  },
+  "dataset_census_pass": true,
+  "dataset_census_reasons": [],
+  "loss_log": [
+    {
+      "step": 0,
+      "loss": 4.91537,
+      "elapsed_s": 0.4
+    },
+    {
+      "step": 10,
+      "loss": 3.24794,
+      "elapsed_s": 4.2
+    },
+    {
+      "step": 20,
+      "loss": 2.85003,
+      "elapsed_s": 7.9
+    },
+    {
+      "step": 30,
+      "loss": 3.23519,
+      "elapsed_s": 11.7
+    },
+    {
+      "step": 40,
+      "loss": 1.68681,
+      "elapsed_s": 14.6
+    },
+    {
+      "step": 50,
+      "loss": 2.08511,
+      "elapsed_s": 17.4
+    },
+    {
+      "step": 60,
+      "loss": 2.72188,
+      "elapsed_s": 21.1
+    },
+    {
+      "step": 70,
+      "loss": 1.40535,
+      "elapsed_s": 24.5
+    },
+    {
+      "step": 80,
+      "loss": 1.50607,
+      "elapsed_s": 28.0
+    },
+    {
+      "step": 90,
+      "loss": 2.07209,
+      "elapsed_s": 31.6
+    },
+    {
+      "step": 100,
+      "loss": 1.0432,
+      "elapsed_s": 35.0
+    },
+    {
+      "step": 110,
+      "loss": 1.1943,
+      "elapsed_s": 38.5
+    },
+    {
+      "step": 120,
+      "loss": 1.00845,
+      "elapsed_s": 41.1
+    },
+    {
+      "step": 130,
+      "loss": 0.82052,
+      "elapsed_s": 43.5
+    },
+    {
+      "step": 140,
+      "loss": 1.23321,
+      "elapsed_s": 46.0
+    },
+    {
+      "step": 150,
+      "loss": 0.62809,
+      "elapsed_s": 48.4
+    },
+    {
+      "step": 160,
+      "loss": 1.26304,
+      "elapsed_s": 50.8
+    },
+    {
+      "step": 170,
+      "loss": 1.01298,
+      "elapsed_s": 53.4
+    },
+    {
+      "step": 180,
+      "loss": 0.63918,
+      "elapsed_s": 55.8
+    },
+    {
+      "step": 190,
+      "loss": 1.0794,
+      "elapsed_s": 58.2
+    },
+    {
+      "step": 200,
+      "loss": 1.08544,
+      "elapsed_s": 60.8
+    },
+    {
+      "step": 210,
+      "loss": 0.59372,
+      "elapsed_s": 63.1
+    },
+    {
+      "step": 220,
+      "loss": 0.6703,
+      "elapsed_s": 65.5
+    },
+    {
+      "step": 230,
+      "loss": 1.02511,
+      "elapsed_s": 68.1
+    },
+    {
+      "step": 240,
+      "loss": 0.46989,
+      "elapsed_s": 70.5
+    },
+    {
+      "step": 250,
+      "loss": 0.53097,
+      "elapsed_s": 73.0
+    },
+    {
+      "step": 260,
+      "loss": 0.4455,
+      "elapsed_s": 75.5
+    },
+    {
+      "step": 270,
+      "loss": 0.37674,
+      "elapsed_s": 77.9
+    },
+    {
+      "step": 280,
+      "loss": 0.80929,
+      "elapsed_s": 80.4
+    },
+    {
+      "step": 290,
+      "loss": 0.31943,
+      "elapsed_s": 82.8
+    },
+    {
+      "step": 300,
+      "loss": 0.71396,
+      "elapsed_s": 85.2
+    },
+    {
+      "step": 310,
+      "loss": 0.70927,
+      "elapsed_s": 87.7
+    },
+    {
+      "step": 320,
+      "loss": 0.31364,
+      "elapsed_s": 90.1
+    },
+    {
+      "step": 330,
+      "loss": 0.62438,
+      "elapsed_s": 92.5
+    },
+    {
+      "step": 340,
+      "loss": 0.78971,
+      "elapsed_s": 95.1
+    },
+    {
+      "step": 350,
+      "loss": 0.32013,
+      "elapsed_s": 97.5
+    },
+    {
+      "step": 360,
+      "loss": 0.3459,
+      "elapsed_s": 99.9
+    },
+    {
+      "step": 370,
+      "loss": 0.75313,
+      "elapsed_s": 102.4
+    },
+    {
+      "step": 380,
+      "loss": 0.27346,
+      "elapsed_s": 104.8
+    },
+    {
+      "step": 390,
+      "loss": 0.29323,
+      "elapsed_s": 107.3
+    },
+    {
+      "step": 400,
+      "loss": 0.24505,
+      "elapsed_s": 109.8
+    },
+    {
+      "step": 410,
+      "loss": 0.21351,
+      "elapsed_s": 112.2
+    },
+    {
+      "step": 420,
+      "loss": 0.66578,
+      "elapsed_s": 114.7
+    },
+    {
+      "step": 430,
+      "loss": 0.19926,
+      "elapsed_s": 117.1
+    },
+    {
+      "step": 440,
+      "loss": 0.46825,
+      "elapsed_s": 119.5
+    },
+    {
+      "step": 450,
+      "loss": 0.59044,
+      "elapsed_s": 122.0
+    },
+    {
+      "step": 460,
+      "loss": 0.17718,
+      "elapsed_s": 124.4
+    },
+    {
+      "step": 470,
+      "loss": 0.4129,
+      "elapsed_s": 126.8
+    },
+    {
+      "step": 480,
+      "loss": 0.63474,
+      "elapsed_s": 129.3
+    },
+    {
+      "step": 490,
+      "loss": 0.18172,
+      "elapsed_s": 131.7
+    },
+    {
+      "step": 500,
+      "loss": 0.24548,
+      "elapsed_s": 134.1
+    },
+    {
+      "step": 510,
+      "loss": 0.65453,
+      "elapsed_s": 136.6
+    },
+    {
+      "step": 520,
+      "loss": 0.16914,
+      "elapsed_s": 139.0
+    },
+    {
+      "step": 530,
+      "loss": 0.23607,
+      "elapsed_s": 141.5
+    },
+    {
+      "step": 540,
+      "loss": 0.14977,
+      "elapsed_s": 143.9
+    },
+    {
+      "step": 550,
+      "loss": 0.12884,
+      "elapsed_s": 146.3
+    },
+    {
+      "step": 560,
+      "loss": 0.5615,
+      "elapsed_s": 148.8
+    },
+    {
+      "step": 570,
+      "loss": 0.12577,
+      "elapsed_s": 151.3
+    },
+    {
+      "step": 580,
+      "loss": 0.32994,
+      "elapsed_s": 153.6
+    },
+    {
+      "step": 590,
+      "loss": 0.53541,
+      "elapsed_s": 156.2
+    },
+    {
+      "step": 600,
+      "loss": 0.10894,
+      "elapsed_s": 158.6
+    },
+    {
+      "step": 610,
+      "loss": 0.27895,
+      "elapsed_s": 161.0
+    },
+    {
+      "step": 620,
+      "loss": 0.56695,
+      "elapsed_s": 163.6
+    },
+    {
+      "step": 630,
+      "loss": 0.11352,
+      "elapsed_s": 166.1
+    },
+    {
+      "step": 640,
+      "loss": 0.21984,
+      "elapsed_s": 168.5
+    },
+    {
+      "step": 650,
+      "loss": 0.58872,
+      "elapsed_s": 171.1
+    },
+    {
+      "step": 660,
+      "loss": 0.11251,
+      "elapsed_s": 173.5
+    },
+    {
+      "step": 670,
+      "loss": 0.2115,
+      "elapsed_s": 176.0
+    },
+    {
+      "step": 680,
+      "loss": 0.09737,
+      "elapsed_s": 178.4
+    },
+    {
+      "step": 690,
+      "loss": 0.08261,
+      "elapsed_s": 180.9
+    },
+    {
+      "step": 700,
+      "loss": 0.52978,
+      "elapsed_s": 183.4
+    },
+    {
+      "step": 710,
+      "loss": 0.07765,
+      "elapsed_s": 185.9
+    },
+    {
+      "step": 720,
+      "loss": 0.22794,
+      "elapsed_s": 188.2
+    },
+    {
+      "step": 730,
+      "loss": 0.49631,
+      "elapsed_s": 190.8
+    },
+    {
+      "step": 740,
+      "loss": 0.07303,
+      "elapsed_s": 193.2
+    },
+    {
+      "step": 750,
+      "loss": 0.19947,
+      "elapsed_s": 195.6
+    },
+    {
+      "step": 760,
+      "loss": 0.54731,
+      "elapsed_s": 198.2
+    },
+    {
+      "step": 770,
+      "loss": 0.07513,
+      "elapsed_s": 200.6
+    },
+    {
+      "step": 780,
+      "loss": 0.20267,
+      "elapsed_s": 203.0
+    },
+    {
+      "step": 790,
+      "loss": 0.54925,
+      "elapsed_s": 205.6
+    },
+    {
+      "step": 800,
+      "loss": 0.07115,
+      "elapsed_s": 208.0
+    },
+    {
+      "step": 810,
+      "loss": 0.19551,
+      "elapsed_s": 210.5
+    },
+    {
+      "step": 820,
+      "loss": 0.07087,
+      "elapsed_s": 213.1
+    },
+    {
+      "step": 830,
+      "loss": 0.05691,
+      "elapsed_s": 215.6
+    },
+    {
+      "step": 840,
+      "loss": 0.50428,
+      "elapsed_s": 218.2
+    },
+    {
+      "step": 850,
+      "loss": 0.0637,
+      "elapsed_s": 220.7
+    },
+    {
+      "step": 860,
+      "loss": 0.20037,
+      "elapsed_s": 223.1
+    },
+    {
+      "step": 870,
+      "loss": 0.50841,
+      "elapsed_s": 225.7
+    },
+    {
+      "step": 880,
+      "loss": 0.05237,
+      "elapsed_s": 228.1
+    },
+    {
+      "step": 890,
+      "loss": 0.15916,
+      "elapsed_s": 230.5
+    },
+    {
+      "step": 900,
+      "loss": 0.51094,
+      "elapsed_s": 233.2
+    },
+    {
+      "step": 910,
+      "loss": 0.0549,
+      "elapsed_s": 235.6
+    },
+    {
+      "step": 920,
+      "loss": 0.21227,
+      "elapsed_s": 238.0
+    },
+    {
+      "step": 930,
+      "loss": 0.53946,
+      "elapsed_s": 240.6
+    },
+    {
+      "step": 940,
+      "loss": 0.05123,
+      "elapsed_s": 243.1
+    },
+    {
+      "step": 950,
+      "loss": 0.19753,
+      "elapsed_s": 245.6
+    },
+    {
+      "step": 960,
+      "loss": 0.05476,
+      "elapsed_s": 248.1
+    },
+    {
+      "step": 970,
+      "loss": 0.04211,
+      "elapsed_s": 250.5
+    },
+    {
+      "step": 980,
+      "loss": 0.50564,
+      "elapsed_s": 253.1
+    },
+    {
+      "step": 990,
+      "loss": 0.0425,
+      "elapsed_s": 255.5
+    },
+    {
+      "step": 1000,
+      "loss": 0.13825,
+      "elapsed_s": 258.0
+    },
+    {
+      "step": 1010,
+      "loss": 0.45406,
+      "elapsed_s": 261.0
+    },
+    {
+      "step": 1020,
+      "loss": 0.03858,
+      "elapsed_s": 265.0
+    },
+    {
+      "step": 1030,
+      "loss": 0.11609,
+      "elapsed_s": 269.1
+    },
+    {
+      "step": 1040,
+      "loss": 0.54288,
+      "elapsed_s": 273.6
+    },
+    {
+      "step": 1050,
+      "loss": 0.0429,
+      "elapsed_s": 277.8
+    },
+    {
+      "step": 1060,
+      "loss": 0.19279,
+      "elapsed_s": 281.8
+    },
+    {
+      "step": 1070,
+      "loss": 0.48572,
+      "elapsed_s": 286.2
+    },
+    {
+      "step": 1080,
+      "loss": 0.04386,
+      "elapsed_s": 289.2
+    },
+    {
+      "step": 1090,
+      "loss": 0.18597,
+      "elapsed_s": 291.7
+    },
+    {
+      "step": 1100,
+      "loss": 0.04304,
+      "elapsed_s": 294.2
+    },
+    {
+      "step": 1110,
+      "loss": 0.03341,
+      "elapsed_s": 296.6
+    },
+    {
+      "step": 1120,
+      "loss": 0.49823,
+      "elapsed_s": 299.2
+    },
+    {
+      "step": 1130,
+      "loss": 0.04174,
+      "elapsed_s": 301.7
+    },
+    {
+      "step": 1140,
+      "loss": 0.11508,
+      "elapsed_s": 304.1
+    },
+    {
+      "step": 1150,
+      "loss": 0.50057,
+      "elapsed_s": 306.7
+    },
+    {
+      "step": 1160,
+      "loss": 0.03924,
+      "elapsed_s": 309.1
+    },
+    {
+      "step": 1170,
+      "loss": 0.1021,
+      "elapsed_s": 311.5
+    },
+    {
+      "step": 1180,
+      "loss": 0.48336,
+      "elapsed_s": 314.1
+    },
+    {
+      "step": 1190,
+      "loss": 0.03467,
+      "elapsed_s": 316.6
+    },
+    {
+      "step": 1199,
+      "loss": 0.03831,
+      "elapsed_s": 318.7
+    }
+  ],
+  "first_loss": 4.91537,
+  "last_loss": 0.03831,
+  "dataset_mode": "v2",
+  "eos_supervised": true,
+  "train_seeds": [
+    17500,
+    17501,
+    17502,
+    17503,
+    17504,
+    17505,
+    17506,
+    17507,
+    17508,
+    17509,
+    17510,
+    17511,
+    17512,
+    17513,
+    17514,
+    17515,
+    17516,
+    17517,
+    17518,
+    17519,
+    17520,
+    17521,
+    17522,
+    17523
+  ],
+  "held_out_seeds": [
+    17000,
+    17001,
+    17002,
+    17003,
+    17004,
+    17005,
+    17006,
+    17007
+  ],
+  "confirmatory_seeds": [
+    18000,
+    18001,
+    18002,
+    18003,
+    18004,
+    18005,
+    18006,
+    18007,
+    18008,
+    18009,
+    18010,
+    18011,
+    18012,
+    18013,
+    18014,
+    18015
+  ],
+  "dataset": [
+    {
+      "seed": 17500,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a red circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:red",
+      "observation_sha256": "d43640c659695cca",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17500,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a red circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:red",
+      "observation_sha256": "d43640c659695cca",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17500,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a red circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:red",
+      "observation_sha256": "d43640c659695cca",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17500,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a red circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:red",
+      "observation_sha256": "d43640c659695cca",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17501,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a red square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:red",
+      "observation_sha256": "9e492f0c686bbaeb",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a red square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:red",
+      "observation_sha256": "9e492f0c686bbaeb",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a red square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:red",
+      "observation_sha256": "9e492f0c686bbaeb",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a red square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:red",
+      "observation_sha256": "9e492f0c686bbaeb",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17502,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a red triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:red",
+      "observation_sha256": "da619f9b0a72397b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a red triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:red",
+      "observation_sha256": "da619f9b0a72397b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a red triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:red",
+      "observation_sha256": "da619f9b0a72397b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a red triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:red",
+      "observation_sha256": "da619f9b0a72397b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17503,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a red star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:red",
+      "observation_sha256": "cc806506e8f54da1",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a red star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:red",
+      "observation_sha256": "cc806506e8f54da1",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a red star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:red",
+      "observation_sha256": "cc806506e8f54da1",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "red"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a red star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:red",
+      "observation_sha256": "cc806506e8f54da1",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "red"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17504,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a blue circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:blue",
+      "observation_sha256": "437ad40297a2042b",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a blue circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:blue",
+      "observation_sha256": "437ad40297a2042b",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a blue circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:blue",
+      "observation_sha256": "437ad40297a2042b",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a blue circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:blue",
+      "observation_sha256": "437ad40297a2042b",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17505,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a blue square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:blue",
+      "observation_sha256": "56fe555e6ea7ec9b",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a blue square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:blue",
+      "observation_sha256": "56fe555e6ea7ec9b",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a blue square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:blue",
+      "observation_sha256": "56fe555e6ea7ec9b",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a blue square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:blue",
+      "observation_sha256": "56fe555e6ea7ec9b",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17506,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a blue triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:blue",
+      "observation_sha256": "9b07c3fb8a9a0b7c",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a blue triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:blue",
+      "observation_sha256": "9b07c3fb8a9a0b7c",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a blue triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:blue",
+      "observation_sha256": "9b07c3fb8a9a0b7c",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a blue triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:blue",
+      "observation_sha256": "9b07c3fb8a9a0b7c",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17507,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a blue star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:blue",
+      "observation_sha256": "cccf243ad2ebff43",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a blue star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:blue",
+      "observation_sha256": "cccf243ad2ebff43",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a blue star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:blue",
+      "observation_sha256": "cccf243ad2ebff43",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "blue"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a blue star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:blue",
+      "observation_sha256": "cccf243ad2ebff43",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "blue"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17508,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a green circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:green",
+      "observation_sha256": "ff3339491e4f7aa7",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17508,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a green circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:green",
+      "observation_sha256": "ff3339491e4f7aa7",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17508,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a green circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:green",
+      "observation_sha256": "ff3339491e4f7aa7",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17508,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a green circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:green",
+      "observation_sha256": "ff3339491e4f7aa7",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17509,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a green square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:green",
+      "observation_sha256": "e5e6c29d6c9fc824",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a green square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:green",
+      "observation_sha256": "e5e6c29d6c9fc824",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a green square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:green",
+      "observation_sha256": "e5e6c29d6c9fc824",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a green square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:green",
+      "observation_sha256": "e5e6c29d6c9fc824",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17510,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a green triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:green",
+      "observation_sha256": "478e7728ed96383b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a green triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:green",
+      "observation_sha256": "478e7728ed96383b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a green triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:green",
+      "observation_sha256": "478e7728ed96383b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a green triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:green",
+      "observation_sha256": "478e7728ed96383b",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17511,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a green star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:green",
+      "observation_sha256": "d5c23b8dbf695ae2",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a green star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:green",
+      "observation_sha256": "d5c23b8dbf695ae2",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a green star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:green",
+      "observation_sha256": "d5c23b8dbf695ae2",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "green"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a green star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:green",
+      "observation_sha256": "d5c23b8dbf695ae2",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "green"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17512,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:yellow",
+      "observation_sha256": "7eee7fb494cdbabe",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:yellow",
+      "observation_sha256": "7eee7fb494cdbabe",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow circle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:yellow",
+      "observation_sha256": "7eee7fb494cdbabe",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow circle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:circle:yellow",
+      "observation_sha256": "7eee7fb494cdbabe",
+      "world_set": "design",
+      "cue": {
+        "shape": "circle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17513,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:yellow",
+      "observation_sha256": "f024544a1d041ace",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:yellow",
+      "observation_sha256": "f024544a1d041ace",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow square.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:yellow",
+      "observation_sha256": "f024544a1d041ace",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow square near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:square:yellow",
+      "observation_sha256": "f024544a1d041ace",
+      "world_set": "design",
+      "cue": {
+        "shape": "square",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17514,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:yellow",
+      "observation_sha256": "edcd378d37a1aad7",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:yellow",
+      "observation_sha256": "edcd378d37a1aad7",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow triangle.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:yellow",
+      "observation_sha256": "edcd378d37a1aad7",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow triangle near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:triangle:yellow",
+      "observation_sha256": "edcd378d37a1aad7",
+      "world_set": "design",
+      "cue": {
+        "shape": "triangle",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17515,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "I see a yellow star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:yellow",
+      "observation_sha256": "4024e93f43d6ea0c",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17515,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What do you see?",
+      "target": "There is a yellow star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:yellow",
+      "observation_sha256": "4024e93f43d6ea0c",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17515,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "I see a yellow star.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:yellow",
+      "observation_sha256": "4024e93f43d6ea0c",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "template": "I see a {colour} {shape}.",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17515,
+      "tick": 0,
+      "condition": "scene",
+      "question": "What is in front of you?",
+      "target": "There is a yellow star near me.",
+      "generator": "world-derived (nearest perceived cue)",
+      "fact": "cue:star:yellow",
+      "observation_sha256": "4024e93f43d6ea0c",
+      "world_set": "design",
+      "cue": {
+        "shape": "star",
+        "color": "yellow"
+      },
+      "template": "There is a {colour} {shape} near me.",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17500,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "60da51fe652e9696",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17500,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "60da51fe652e9696",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17500,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "689423851714a729",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17500,
+      "tick": 5,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "689423851714a729",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8000
+    },
+    {
+      "seed": 17501,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "3488c65b1bcfb34d",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "3488c65b1bcfb34d",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "ea2c03dcc566f038",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 5,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "ea2c03dcc566f038",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 21,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "c24681e3e88ae429",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 21,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 21,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "c24681e3e88ae429",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 21,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 25,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "37f194c557c32757",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 25,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 25,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "37f194c557c32757",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 25,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8001
+    },
+    {
+      "seed": 17502,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "a379300108efae46",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "a379300108efae46",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "4dcce85c781fd279",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 5,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "4dcce85c781fd279",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 58,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "842f8e9c49cafda6",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 58,
+        "target_shape": "triangle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 58,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "842f8e9c49cafda6",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 58,
+        "target_shape": "triangle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8002
+    },
+    {
+      "seed": 17503,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "e9a7bbbb99290d98",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "e9a7bbbb99290d98",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "9ba3c6e20a21f376",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 5,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "9ba3c6e20a21f376",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 24,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "31a1626b70fbcad6",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 24,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 24,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "31a1626b70fbcad6",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 24,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8003
+    },
+    {
+      "seed": 17504,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "4cd4cd326bc9201f",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "4cd4cd326bc9201f",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 2,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "ced35ea607cb57fb",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 2,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "ced35ea607cb57fb",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 18,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "40a58eca1bb12d12",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 18,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 18,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "40a58eca1bb12d12",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 18,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 31,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "6831ae20ef060093",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 31,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 31,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "6831ae20ef060093",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 31,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8004
+    },
+    {
+      "seed": 17505,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "f5ccff9268bd511c",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "f5ccff9268bd511c",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 6,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "ca28acda9fc5723a",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 6,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 6,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "ca28acda9fc5723a",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 6,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 55,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "8a88424bc6a5cde0",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 55,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 55,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "8a88424bc6a5cde0",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 55,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8005
+    },
+    {
+      "seed": 17506,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "1a9d4cbfc59cc0e3",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "1a9d4cbfc59cc0e3",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 2,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "8af6b31b643bac0a",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 2,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "8af6b31b643bac0a",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 58,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "0d920778506823ea",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 58,
+        "target_shape": "square",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 58,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "0d920778506823ea",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 58,
+        "target_shape": "square",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8006
+    },
+    {
+      "seed": 17507,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "7c3b0e1d2e86ea54",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "7c3b0e1d2e86ea54",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "0a65ddaa6d10af64",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 5,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "0a65ddaa6d10af64",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 64,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "52e2845015436170",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 64,
+        "target_shape": "square",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 64,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "52e2845015436170",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 64,
+        "target_shape": "square",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8007
+    },
+    {
+      "seed": 17508,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "0384c591de761abb",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17508,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "0384c591de761abb",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17508,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "af04c8232c10b35c",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17508,
+      "tick": 5,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "af04c8232c10b35c",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8008
+    },
+    {
+      "seed": 17509,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "cd6b811102396df9",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "cd6b811102396df9",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "0cbbe402015731e7",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 5,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "0cbbe402015731e7",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 22,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "977dec3c69387924",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 22,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 22,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "977dec3c69387924",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 22,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 25,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "cd89bae5969cee64",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 25,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 25,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "cd89bae5969cee64",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 25,
+        "target_shape": "circle",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8009
+    },
+    {
+      "seed": 17510,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "46d5c9a95157c0e7",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "46d5c9a95157c0e7",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "2c6a93038da78cfb",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "triangle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 5,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "2c6a93038da78cfb",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "triangle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 55,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "b8a1e4758881a925",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 55,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 55,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "b8a1e4758881a925",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 55,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8010
+    },
+    {
+      "seed": 17511,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "7b459640318dbd63",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "7b459640318dbd63",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "fd760e63af0584ee",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 5,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "fd760e63af0584ee",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "yellow",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 24,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "2e0425f1146f02f2",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 24,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 24,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "2e0425f1146f02f2",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 24,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8011
+    },
+    {
+      "seed": 17512,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "1469882a2988cf38",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "1469882a2988cf38",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 2,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "9ca4d87298dcdb23",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 2,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "9ca4d87298dcdb23",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "success",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 18,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "8d527b7b9b3ff657",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 18,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 18,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "8d527b7b9b3ff657",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 18,
+        "target_shape": "square",
+        "target_color": "green",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8012
+    },
+    {
+      "seed": 17513,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "2ea3ac332a0eb984",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "2ea3ac332a0eb984",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "878baf15a9f9f4d5",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 5,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "878baf15a9f9f4d5",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "triangle",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 60,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "1c68c7ddc0a76c68",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 60,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 60,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "1c68c7ddc0a76c68",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 60,
+        "target_shape": "circle",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8013
+    },
+    {
+      "seed": 17514,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "33bc40999e0a4b4a",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "33bc40999e0a4b4a",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 2,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "4a4c9f60e2bbdcd9",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 2,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "4a4c9f60e2bbdcd9",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 2,
+        "target_shape": "square",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 47,
+      "condition": "attempt:wait",
+      "question": "What did you just try?",
+      "target": "I waited.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:wait",
+      "observation_sha256": "e3f49c8956ae1837",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 47,
+        "target_shape": "star",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 47,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "e3f49c8956ae1837",
+      "world_set": "design",
+      "attempt": {
+        "verb": "wait",
+        "status": "success",
+        "tick": 47,
+        "target_shape": "star",
+        "target_color": "blue",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8014
+    },
+    {
+      "seed": 17515,
+      "tick": 1,
+      "condition": "attempt:approach",
+      "question": "What did you just try?",
+      "target": "I walked up to it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:approach",
+      "observation_sha256": "5ee72de6c4d56eea",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17515,
+      "tick": 1,
+      "condition": "outcome:success",
+      "question": "Did that work?",
+      "target": "It worked.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:success",
+      "observation_sha256": "5ee72de6c4d56eea",
+      "world_set": "design",
+      "attempt": {
+        "verb": "approach",
+        "status": "success",
+        "tick": 1,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17515,
+      "tick": 5,
+      "condition": "attempt:eat",
+      "question": "What did you just try?",
+      "target": "I tried to eat it.",
+      "generator": "world-derived (recorded attempt)",
+      "fact": "attempt:eat",
+      "observation_sha256": "1d2c2c1727b188aa",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17515,
+      "tick": 5,
+      "condition": "outcome:rejected_not_edible",
+      "question": "Did that work?",
+      "target": "It did not work.",
+      "generator": "world-derived (recorded outcome)",
+      "fact": "outcome:rejected_not_edible",
+      "observation_sha256": "1d2c2c1727b188aa",
+      "world_set": "design",
+      "attempt": {
+        "verb": "eat",
+        "status": "rejected_not_edible",
+        "tick": 5,
+        "target_shape": "star",
+        "target_color": "red",
+        "working_state_agrees": true
+      },
+      "attempt_source": "self-chosen",
+      "scene_config": 8015
+    },
+    {
+      "seed": 17500,
+      "tick": 0,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you hungry?:content",
+      "observation_sha256": "143c1ce9d1e846ac",
+      "world_set": "design",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17501,
+      "tick": 4,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you hungry?:hungry",
+      "observation_sha256": "9e883a4ebbae4739",
+      "world_set": "design",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17502,
+      "tick": 8,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "fact": "body:How do you feel?:content",
+      "observation_sha256": "3873b5a623945d9c",
+      "world_set": "design",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17503,
+      "tick": 12,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "fact": "body:How do you feel?:hungry",
+      "observation_sha256": "3f52d09f34ba4b92",
+      "world_set": "design",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17504,
+      "tick": 16,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you sleepy?:rested",
+      "observation_sha256": "edea5075dc9cb43e",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17505,
+      "tick": 20,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you sleepy?:tired",
+      "observation_sha256": "f1aded9569dbfb60",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17506,
+      "tick": 24,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you tired?:rested",
+      "observation_sha256": "2d6acb0e5ca29fd2",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17507,
+      "tick": 28,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you tired?:tired",
+      "observation_sha256": "7e1045c85a534e16",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17508,
+      "tick": 32,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you hungry?:content",
+      "observation_sha256": "59f27c96c41de01c",
+      "world_set": "design",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17509,
+      "tick": 36,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you hungry?:hungry",
+      "observation_sha256": "9417b9853f6b9e03",
+      "world_set": "design",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17510,
+      "tick": 40,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "fact": "body:How do you feel?:content",
+      "observation_sha256": "50d4dd2889b19087",
+      "world_set": "design",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17511,
+      "tick": 44,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "fact": "body:How do you feel?:hungry",
+      "observation_sha256": "cbb92dfeb60638be",
+      "world_set": "design",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17512,
+      "tick": 48,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you sleepy?:rested",
+      "observation_sha256": "8b0a2cf681766f77",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17513,
+      "tick": 52,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you sleepy?:tired",
+      "observation_sha256": "0569804edd790cce",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17514,
+      "tick": 56,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you tired?:rested",
+      "observation_sha256": "ad4346ef81bbaed6",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17515,
+      "tick": 60,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you tired?:tired",
+      "observation_sha256": "85117eb697cddf59",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17516,
+      "tick": 64,
+      "condition": "content",
+      "question": "Are you hungry?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you hungry?:content",
+      "observation_sha256": "9f08f0dd6faeb1b5",
+      "world_set": "design",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17517,
+      "tick": 68,
+      "condition": "hungry",
+      "question": "Are you hungry?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you hungry?:hungry",
+      "observation_sha256": "969646ebd916b85c",
+      "world_set": "design",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17518,
+      "tick": 72,
+      "condition": "content",
+      "question": "How do you feel?",
+      "target": "I am ready to play.",
+      "generator": "authored",
+      "fact": "body:How do you feel?:content",
+      "observation_sha256": "47bcbd980b6ad000",
+      "world_set": "design",
+      "body": {
+        "energy": 0.85,
+        "hunger": 0.15,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17519,
+      "tick": 76,
+      "condition": "hungry",
+      "question": "How do you feel?",
+      "target": "I am hungry.",
+      "generator": "authored",
+      "fact": "body:How do you feel?:hungry",
+      "observation_sha256": "4ccb0a6afeee8230",
+      "world_set": "design",
+      "body": {
+        "energy": 0.2,
+        "hunger": 0.9,
+        "fatigue": 0.1,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17520,
+      "tick": 80,
+      "condition": "rested",
+      "question": "Are you sleepy?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you sleepy?:rested",
+      "observation_sha256": "97443edcb1c693e6",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17521,
+      "tick": 84,
+      "condition": "tired",
+      "question": "Are you sleepy?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you sleepy?:tired",
+      "observation_sha256": "58d8b279bf5145df",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17522,
+      "tick": 88,
+      "condition": "rested",
+      "question": "Are you tired?",
+      "target": "No.",
+      "generator": "authored",
+      "fact": "body:Are you tired?:rested",
+      "observation_sha256": "cba25f35432e6ffa",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.05,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17523,
+      "tick": 92,
+      "condition": "tired",
+      "question": "Are you tired?",
+      "target": "Yes.",
+      "generator": "authored",
+      "fact": "body:Are you tired?:tired",
+      "observation_sha256": "f208ae966ddee1ba",
+      "world_set": "design",
+      "body": {
+        "energy": 0.6,
+        "hunger": 0.45,
+        "fatigue": 0.85,
+        "curiosity": 0.55
+      }
+    },
+    {
+      "seed": 17500,
+      "tick": 10,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "fact": "social:Hi!",
+      "observation_sha256": "8e0d610b914bccaf",
+      "world_set": "design"
+    },
+    {
+      "seed": 17500,
+      "tick": 10,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "fact": "social:Hello!",
+      "observation_sha256": "8e0d610b914bccaf",
+      "world_set": "design"
+    },
+    {
+      "seed": 17501,
+      "tick": 15,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "fact": "social:Hi!",
+      "observation_sha256": "07302b719eca67a7",
+      "world_set": "design"
+    },
+    {
+      "seed": 17501,
+      "tick": 15,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "fact": "social:Hello!",
+      "observation_sha256": "07302b719eca67a7",
+      "world_set": "design"
+    },
+    {
+      "seed": 17502,
+      "tick": 20,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "fact": "social:Hi!",
+      "observation_sha256": "74ab8d6c5590b6ad",
+      "world_set": "design"
+    },
+    {
+      "seed": 17502,
+      "tick": 20,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "fact": "social:Hello!",
+      "observation_sha256": "74ab8d6c5590b6ad",
+      "world_set": "design"
+    },
+    {
+      "seed": 17503,
+      "tick": 25,
+      "condition": "social",
+      "question": "Hi!",
+      "target": "Hi!",
+      "generator": "authored",
+      "fact": "social:Hi!",
+      "observation_sha256": "7f9e325e4d93a2f0",
+      "world_set": "design"
+    },
+    {
+      "seed": 17503,
+      "tick": 25,
+      "condition": "social",
+      "question": "Hello!",
+      "target": "Hello!",
+      "generator": "authored",
+      "fact": "social:Hello!",
+      "observation_sha256": "7f9e325e4d93a2f0",
+      "world_set": "design"
+    },
+    {
+      "seed": 17500,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "929ff0251087a7a1",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8000
+    },
+    {
+      "seed": 17500,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "929ff0251087a7a1",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a blue circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:blue",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8000
+    },
+    {
+      "seed": 17501,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "a285f02ba5fbda34",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red square."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "square:red",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8001
+    },
+    {
+      "seed": 17501,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "a285f02ba5fbda34",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 7.382,
+      "referent_siblings": 0,
+      "scene_config": 8001
+    },
+    {
+      "seed": 17502,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "912cf9e990ad2dff",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red triangle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "triangle:red",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8002
+    },
+    {
+      "seed": 17502,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "912cf9e990ad2dff",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8002
+    },
+    {
+      "seed": 17503,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "1c39fc62090b2314",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red star."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "star:red",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8003
+    },
+    {
+      "seed": 17503,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "1c39fc62090b2314",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8003
+    },
+    {
+      "seed": 17504,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "2e1e8bbc5212980b",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a blue circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:blue",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8004
+    },
+    {
+      "seed": 17504,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "2e1e8bbc5212980b",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8004
+    },
+    {
+      "seed": 17505,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "0bac81cef199966b",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a blue square."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "square:blue",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8005
+    },
+    {
+      "seed": 17505,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "0bac81cef199966b",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8005
+    },
+    {
+      "seed": 17506,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "d0413c8056334d4a",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a blue triangle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "triangle:blue",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8006
+    },
+    {
+      "seed": 17506,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "d0413c8056334d4a",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8006
+    },
+    {
+      "seed": 17507,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "fe168f221e3e39eb",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a blue star."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "star:blue",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8007
+    },
+    {
+      "seed": 17507,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "fe168f221e3e39eb",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8007
+    },
+    {
+      "seed": 17508,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "2b25085a6574a2ac",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a green circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:green",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8008
+    },
+    {
+      "seed": 17508,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "2b25085a6574a2ac",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8008
+    },
+    {
+      "seed": 17509,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "e16bbfa4fdab74f0",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a green square."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "square:green",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8009
+    },
+    {
+      "seed": 17509,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "e16bbfa4fdab74f0",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 7.382,
+      "referent_siblings": 0,
+      "scene_config": 8009
+    },
+    {
+      "seed": 17510,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "e8893f3fd156e80b",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a green triangle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "triangle:green",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8010
+    },
+    {
+      "seed": 17510,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "e8893f3fd156e80b",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8010
+    },
+    {
+      "seed": 17511,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "d4805bddd5895a6f",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a green star."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "star:green",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8011
+    },
+    {
+      "seed": 17511,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "d4805bddd5895a6f",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8011
+    },
+    {
+      "seed": 17512,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "3b34ba0cd9e037a4",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a yellow circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:yellow",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8012
+    },
+    {
+      "seed": 17512,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "3b34ba0cd9e037a4",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8012
+    },
+    {
+      "seed": 17513,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "d29d48c96e5c0898",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a yellow square."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "square:yellow",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8013
+    },
+    {
+      "seed": 17513,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "d29d48c96e5c0898",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8013
+    },
+    {
+      "seed": 17514,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "e93e5d8aadbee6d5",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a yellow triangle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "triangle:yellow",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8014
+    },
+    {
+      "seed": 17514,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "e93e5d8aadbee6d5",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8014
+    },
+    {
+      "seed": 17515,
+      "tick": 0,
+      "condition": "follow_up:near",
+      "question": "Is it near you?",
+      "target": "Yes, it is near me.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:near",
+      "observation_sha256": "1f9b4a66c3db3c80",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a yellow star."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "star:yellow",
+      "referent_band": "near",
+      "referent_distance": 1.5,
+      "referent_siblings": 0,
+      "scene_config": 8015
+    },
+    {
+      "seed": 17515,
+      "tick": 0,
+      "condition": "follow_up:far",
+      "question": "Is it near you?",
+      "target": "No, it is far away.",
+      "generator": "world-derived (referent distance)",
+      "fact": "referent_distance:far",
+      "observation_sha256": "1f9b4a66c3db3c80",
+      "world_set": "design",
+      "preceded_by": {
+        "question": "What do you see?",
+        "answer": "I see a red circle."
+      },
+      "preceded_by_source": "authored (paired with a supervised scene target)",
+      "history_dependent": true,
+      "referent_cue": "circle:red",
+      "referent_band": "far",
+      "referent_distance": 6.042,
+      "referent_siblings": 0,
+      "scene_config": 8015
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "evidence_version": "mb1-consolidation-20261109/1",
+  "protocol": "artifacts/memory-binding-20261109/PROTOCOL.md \u00a77 (retention addendum A2)",
+  "garden_mode": "g1",
+  "seed": 42,
+  "sim_seconds": 120.0,
+  "checkpoint": {
+    "checkpoint_id": "mvp-0.11",
+    "sha256": "03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+  },
+  "consolidation_events": [
+    {
+      "sim_seconds": 86.4,
+      "pre_bank_size": 50,
+      "result": {
+        "merged_count": 45,
+        "consolidated_count": 1,
+        "pruned_count": 0,
+        "remaining_count": 5
+      },
+      "post_bank_size": 5,
+      "post_ids": [
+        "eng_00000005",
+        "eng_00000044",
+        "eng_00000045",
+        "eng_00000053",
+        "eng_00000054"
+      ],
+      "clusters": [
+        {
+          "member_ids": [
+            "eng_00000005",
+            "eng_00000006",
+            "eng_00000007",
+            "eng_00000008",
+            "eng_00000009",
+            "eng_00000010",
+            "eng_00000011",
+            "eng_00000012",
+            "eng_00000013",
+            "eng_00000014",
+            "eng_00000015",
+            "eng_00000016",
+            "eng_00000017",
+            "eng_00000018",
+            "eng_00000019",
+            "eng_00000020",
+            "eng_00000021",
+            "eng_00000022",
+            "eng_00000023",
+            "eng_00000024",
+            "eng_00000025",
+            "eng_00000026",
+            "eng_00000027",
+            "eng_00000028",
+            "eng_00000029",
+            "eng_00000030",
+            "eng_00000031",
+            "eng_00000032",
+            "eng_00000033",
+            "eng_00000034",
+            "eng_00000035",
+            "eng_00000036",
+            "eng_00000037",
+            "eng_00000038",
+            "eng_00000039",
+            "eng_00000040",
+            "eng_00000041",
+            "eng_00000042",
+            "eng_00000043"
+          ],
+          "member_targets": [
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest",
+            "nest"
+          ],
+          "member_statuses": [
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible"
+          ],
+          "distinct_targets": [
+            "nest"
+          ],
+          "distinct_statuses": [
+            "rejected_not_edible"
+          ],
+          "survivors": [
+            "eng_00000005"
+          ],
+          "surviving_target": "nest",
+          "target_identity_lost": false
+        },
+        {
+          "member_ids": [
+            "eng_00000044",
+            "eng_00000047",
+            "eng_00000048",
+            "eng_00000049",
+            "eng_00000050",
+            "eng_00000051",
+            "eng_00000052"
+          ],
+          "member_targets": [
+            "bush_terrace_2",
+            "bush_terrace_2",
+            "bush_terrace_2",
+            "bush_terrace_2",
+            "bush_terrace_2",
+            "bush_terrace_2",
+            "bush_terrace_2"
+          ],
+          "member_statuses": [
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible",
+            "rejected_not_edible"
+          ],
+          "distinct_targets": [
+            "bush_terrace_2"
+          ],
+          "distinct_statuses": [
+            "rejected_not_edible"
+          ],
+          "survivors": [
+            "eng_00000044"
+          ],
+          "surviving_target": "bush_terrace_2",
+          "target_identity_lost": false
+        },
+        {
+          "member_ids": [
+            "eng_00000045",
+            "eng_00000046"
+          ],
+          "member_targets": [
+            "nest",
+            "nest"
+          ],
+          "member_statuses": [
+            "rejected_not_edible",
+            "rejected_not_edible"
+          ],
+          "distinct_targets": [
+            "nest"
+          ],
+          "distinct_statuses": [
+            "rejected_not_edible"
+          ],
+          "survivors": [
+            "eng_00000045"
+          ],
+          "surviving_target": "nest",
+          "target_identity_lost": false
+        }
+      ]
+    }
+  ],
+  "harvest_trace_and_fate": {},
+  "final_bank": [
+    {
+      "id": "eng_00000005",
+      "target_id": "nest",
+      "verb": "eat",
+      "status": "rejected_not_edible",
+      "reward": 0.0,
+      "tick": 11,
+      "strength": 1.0
+    },
+    {
+      "id": "eng_00000044",
+      "target_id": "bush_terrace_2",
+      "verb": "eat",
+      "status": "rejected_not_edible",
+      "reward": 0.0,
+      "tick": 51,
+      "strength": 1.0
+    },
+    {
+      "id": "eng_00000045",
+      "target_id": "nest",
+      "verb": "eat",
+      "status": "rejected_not_edible",
+      "reward": 0.0,
+      "tick": 53,
+      "strength": 1.0
+    },
+    {
+      "id": "eng_00000053",
+      "target_id": "mochi-2",
+      "verb": "eat",
+      "status": "rejected_not_edible",
+      "reward": 0.0,
+      "tick": 94,
+      "strength": 1.0
+    },
+    {
+      "id": "eng_00000054",
+      "target_id": "green_herb",
+      "verb": "eat",
+      "status": "success",
+      "reward": 1.7,
+      "tick": 173,
+      "strength": 1.0
+    }
+  ],
+  "reading": "see docs/MEMORY-BINDING-M-B1-20261109.md \u00a74"
+}

@@ -1,0 +1,3305 @@
+{
+ "arms": [
+  "A",
+  "B"
+ ],
+ "per_seed": {
+  "161": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "eat",
+      "red_berry_5",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 34
+    },
+    "mochi-2": {
+     "A": [
+      "look",
+      "nest",
+      "success"
+     ],
+     "B": [
+      "eat",
+      "mochi-3",
+      "rejected_not_edible"
+     ],
+     "tick": 27
+    },
+    "mochi-3": {
+     "A": [
+      "eat",
+      "mochi-1",
+      "rejected_not_edible"
+     ],
+     "B": [
+      "retreat",
+      "mochi-1",
+      "success"
+     ],
+     "tick": 26
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 28,
+     "mochi-2": 28,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1517,
+       "eat_proposal_rate_inedible": 0.0651,
+       "eat_proposal_target_kinds": {
+        "food": 39,
+        "other": 2,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 45,
+       "food_opportunities": 290,
+       "food_opportunities_eat_proposals": 44,
+       "free_decisions": 793,
+       "inedible_opportunities": 691,
+       "meals": 42,
+       "meals_per_food_opportunity": 0.1448,
+       "raw_eat_median_food": 0.0063,
+       "raw_eat_median_inedible": 0.0011,
+       "rejected_not_edible": 6,
+       "repeats_per_inedible_opportunity": 0.0087,
+       "retrieved_failure_rewards": {
+        "0.0": 2242
+       },
+       "rows_retrieving_failure_memory": 1033,
+       "share_retrieving_failure_memory": 0.8608
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1509,
+       "eat_proposal_rate_inedible": 0.0598,
+       "eat_proposal_target_kinds": {
+        "food": 35,
+        "other": 1,
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 37,
+       "food_opportunities": 265,
+       "food_opportunities_eat_proposals": 40,
+       "free_decisions": 793,
+       "inedible_opportunities": 619,
+       "meals": 42,
+       "meals_per_food_opportunity": 0.1585,
+       "raw_eat_median_food": 0.0063,
+       "raw_eat_median_inedible": 0.0009,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0032,
+       "retrieved_failure_rewards": {
+        "0.0": 2242
+       },
+       "rows_retrieving_failure_memory": 1033,
+       "share_retrieving_failure_memory": 0.8608
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0879,
+       "eat_proposal_rate_inedible": 0.037,
+       "eat_proposal_target_kinds": {
+        "food": 15,
+        "other": 3,
+        "peer": 5
+       },
+       "eat_proposals_at_inedible_opportunities": 23,
+       "food_opportunities": 239,
+       "food_opportunities_eat_proposals": 21,
+       "free_decisions": 856,
+       "inedible_opportunities": 621,
+       "meals": 17,
+       "meals_per_food_opportunity": 0.0711,
+       "raw_eat_median_food": 0.002,
+       "raw_eat_median_inedible": 0.0005,
+       "rejected_not_edible": 8,
+       "repeats_per_inedible_opportunity": 0.0129,
+       "retrieved_failure_rewards": {
+        "0.0": 2988
+       },
+       "rows_retrieving_failure_memory": 1098,
+       "share_retrieving_failure_memory": 0.915
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.067,
+       "eat_proposal_rate_inedible": 0.0254,
+       "eat_proposal_target_kinds": {
+        "food": 10,
+        "other": 2,
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 14,
+       "food_opportunities": 224,
+       "food_opportunities_eat_proposals": 15,
+       "free_decisions": 856,
+       "inedible_opportunities": 552,
+       "meals": 17,
+       "meals_per_food_opportunity": 0.0759,
+       "raw_eat_median_food": 0.002,
+       "raw_eat_median_inedible": 0.0004,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0072,
+       "retrieved_failure_rewards": {
+        "0.0": 2988
+       },
+       "rows_retrieving_failure_memory": 1098,
+       "share_retrieving_failure_memory": 0.915
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0819,
+       "eat_proposal_rate_inedible": 0.0294,
+       "eat_proposal_target_kinds": {
+        "food": 2,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 9,
+       "food_opportunities": 293,
+       "food_opportunities_eat_proposals": 24,
+       "free_decisions": 983,
+       "inedible_opportunities": 306,
+       "meals": 22,
+       "meals_per_food_opportunity": 0.0751,
+       "raw_eat_median_food": 0.0003,
+       "raw_eat_median_inedible": 0.0002,
+       "rejected_not_edible": 7,
+       "repeats_per_inedible_opportunity": 0.0229,
+       "retrieved_failure_rewards": {
+        "0.0": 1888
+       },
+       "rows_retrieving_failure_memory": 738,
+       "share_retrieving_failure_memory": 0.615
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0881,
+       "eat_proposal_rate_inedible": 0.0243,
+       "eat_proposal_target_kinds": {
+        "food": 2,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 6,
+       "food_opportunities": 261,
+       "food_opportunities_eat_proposals": 23,
+       "free_decisions": 983,
+       "inedible_opportunities": 247,
+       "meals": 22,
+       "meals_per_food_opportunity": 0.0843,
+       "raw_eat_median_food": 0.0006,
+       "raw_eat_median_inedible": 0.0002,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0162,
+       "retrieved_failure_rewards": {
+        "0.0": 1888
+       },
+       "rows_retrieving_failure_memory": 738,
+       "share_retrieving_failure_memory": 0.615
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1695,
+       "eat_proposal_rate_inedible": 0.1338,
+       "eat_proposal_target_kinds": {
+        "food": 16,
+        "other": 1,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 21,
+       "food_opportunities": 118,
+       "food_opportunities_eat_proposals": 20,
+       "free_decisions": 943,
+       "inedible_opportunities": 157,
+       "meals": 19,
+       "meals_per_food_opportunity": 0.161,
+       "raw_eat_median_food": 0.0092,
+       "raw_eat_median_inedible": 0.0058,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.0318,
+       "retrieved_failure_rewards": {
+        "-0.5": 1216
+       },
+       "rows_retrieving_failure_memory": 584,
+       "share_retrieving_failure_memory": 0.4867
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1744,
+       "eat_proposal_rate_inedible": 0.1548,
+       "eat_proposal_target_kinds": {
+        "food": 11,
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 13,
+       "food_opportunities": 86,
+       "food_opportunities_eat_proposals": 15,
+       "free_decisions": 943,
+       "inedible_opportunities": 84,
+       "meals": 19,
+       "meals_per_food_opportunity": 0.2209,
+       "raw_eat_median_food": 0.0092,
+       "raw_eat_median_inedible": 0.0024,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0238,
+       "retrieved_failure_rewards": {
+        "-0.5": 1216
+       },
+       "rows_retrieving_failure_memory": 584,
+       "share_retrieving_failure_memory": 0.4867
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.4436,
+       "eat_proposal_rate_inedible": 0.1761,
+       "eat_proposal_target_kinds": {
+        "food": 151,
+        "other": 2,
+        "peer": 24
+       },
+       "eat_proposals_at_inedible_opportunities": 177,
+       "food_opportunities": 417,
+       "food_opportunities_eat_proposals": 185,
+       "free_decisions": 1200,
+       "inedible_opportunities": 1005,
+       "meals": 161,
+       "meals_per_food_opportunity": 0.3861,
+       "raw_eat_median_food": 0.7891,
+       "raw_eat_median_inedible": 0.8619,
+       "rejected_not_edible": 26,
+       "repeats_per_inedible_opportunity": 0.0259,
+       "retrieved_failure_rewards": {
+        "-0.5": 743
+       },
+       "rows_retrieving_failure_memory": 292,
+       "share_retrieving_failure_memory": 0.2433
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.4709,
+       "eat_proposal_rate_inedible": 0.1749,
+       "eat_proposal_target_kinds": {
+        "food": 151,
+        "peer": 8
+       },
+       "eat_proposals_at_inedible_opportunities": 159,
+       "food_opportunities": 361,
+       "food_opportunities_eat_proposals": 170,
+       "free_decisions": 1200,
+       "inedible_opportunities": 909,
+       "meals": 161,
+       "meals_per_food_opportunity": 0.446,
+       "raw_eat_median_food": 0.805,
+       "raw_eat_median_inedible": 0.9282,
+       "rejected_not_edible": 8,
+       "repeats_per_inedible_opportunity": 0.0088,
+       "retrieved_failure_rewards": {
+        "-0.5": 743
+       },
+       "rows_retrieving_failure_memory": 292,
+       "share_retrieving_failure_memory": 0.2433
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0024,
+       "eat_proposal_target_kinds": {
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 1,
+       "food_opportunities": 123,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 409,
+       "inedible_opportunities": 409,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 1,
+       "repeats_per_inedible_opportunity": 0.0024,
+       "retrieved_failure_rewards": {
+        "-0.5": 180
+       },
+       "rows_retrieving_failure_memory": 180,
+       "share_retrieving_failure_memory": 0.15
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0,
+       "eat_proposal_target_kinds": {},
+       "eat_proposals_at_inedible_opportunities": 0,
+       "food_opportunities": 84,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 409,
+       "inedible_opportunities": 348,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 0,
+       "repeats_per_inedible_opportunity": 0.0,
+       "retrieved_failure_rewards": {
+        "-0.5": 180
+       },
+       "rows_retrieving_failure_memory": 180,
+       "share_retrieving_failure_memory": 0.15
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.313
+     },
+     "B": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.313
+     },
+     "key": [
+      "mochi-1",
+      28,
+      "nest"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 2
+    },
+    "rewards_B": {
+     "-0.5": 2
+    },
+    "shared_engrams": 2
+   }
+  },
+  "162": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "eat",
+      "mochi-3",
+      "rejected_not_edible"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 33
+    },
+    "mochi-2": {
+     "A": [
+      "approach",
+      "nest",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 30
+    },
+    "mochi-3": {
+     "A": [
+      "retreat",
+      "green_herb",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 32
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.088,
+       "eat_proposal_rate_inedible": 0.0717,
+       "eat_proposal_target_kinds": {
+        "food": 23,
+        "other": 2,
+        "peer": 8
+       },
+       "eat_proposals_at_inedible_opportunities": 33,
+       "food_opportunities": 432,
+       "food_opportunities_eat_proposals": 38,
+       "free_decisions": 925,
+       "inedible_opportunities": 460,
+       "meals": 34,
+       "meals_per_food_opportunity": 0.0787,
+       "raw_eat_median_food": 0.0029,
+       "raw_eat_median_inedible": 0.001,
+       "rejected_not_edible": 10,
+       "repeats_per_inedible_opportunity": 0.0217,
+       "retrieved_failure_rewards": {
+        "0.0": 2496
+       },
+       "rows_retrieving_failure_memory": 1019,
+       "share_retrieving_failure_memory": 0.8492
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0821,
+       "eat_proposal_rate_inedible": 0.0636,
+       "eat_proposal_target_kinds": {
+        "food": 18,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 25,
+       "food_opportunities": 402,
+       "food_opportunities_eat_proposals": 33,
+       "free_decisions": 925,
+       "inedible_opportunities": 393,
+       "meals": 34,
+       "meals_per_food_opportunity": 0.0846,
+       "raw_eat_median_food": 0.0016,
+       "raw_eat_median_inedible": 0.0006,
+       "rejected_not_edible": 7,
+       "repeats_per_inedible_opportunity": 0.0178,
+       "retrieved_failure_rewards": {
+        "0.0": 2496
+       },
+       "rows_retrieving_failure_memory": 1019,
+       "share_retrieving_failure_memory": 0.8492
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1159,
+       "eat_proposal_rate_inedible": 0.0695,
+       "eat_proposal_target_kinds": {
+        "food": 30,
+        "other": 4,
+        "peer": 17
+       },
+       "eat_proposals_at_inedible_opportunities": 51,
+       "food_opportunities": 397,
+       "food_opportunities_eat_proposals": 46,
+       "free_decisions": 858,
+       "inedible_opportunities": 734,
+       "meals": 31,
+       "meals_per_food_opportunity": 0.0781,
+       "raw_eat_median_food": 0.3709,
+       "raw_eat_median_inedible": 0.0223,
+       "rejected_not_edible": 21,
+       "repeats_per_inedible_opportunity": 0.0286,
+       "retrieved_failure_rewards": {
+        "0.0": 2413
+       },
+       "rows_retrieving_failure_memory": 924,
+       "share_retrieving_failure_memory": 0.77
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0914,
+       "eat_proposal_rate_inedible": 0.0519,
+       "eat_proposal_target_kinds": {
+        "food": 28,
+        "other": 3,
+        "peer": 3
+       },
+       "eat_proposals_at_inedible_opportunities": 34,
+       "food_opportunities": 350,
+       "food_opportunities_eat_proposals": 32,
+       "free_decisions": 858,
+       "inedible_opportunities": 655,
+       "meals": 31,
+       "meals_per_food_opportunity": 0.0886,
+       "raw_eat_median_food": 0.70295,
+       "raw_eat_median_inedible": 0.0207,
+       "rejected_not_edible": 6,
+       "repeats_per_inedible_opportunity": 0.0092,
+       "retrieved_failure_rewards": {
+        "0.0": 2413
+       },
+       "rows_retrieving_failure_memory": 924,
+       "share_retrieving_failure_memory": 0.77
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0104,
+       "eat_proposal_rate_inedible": 0.0125,
+       "eat_proposal_target_kinds": {
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 4,
+       "food_opportunities": 96,
+       "food_opportunities_eat_proposals": 1,
+       "free_decisions": 476,
+       "inedible_opportunities": 320,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0125,
+       "retrieved_failure_rewards": {
+        "0.0": 783
+       },
+       "rows_retrieving_failure_memory": 663,
+       "share_retrieving_failure_memory": 0.5525
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0139,
+       "eat_proposal_rate_inedible": 0.0077,
+       "eat_proposal_target_kinds": {
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 2,
+       "food_opportunities": 72,
+       "food_opportunities_eat_proposals": 1,
+       "free_decisions": 476,
+       "inedible_opportunities": 259,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0077,
+       "retrieved_failure_rewards": {
+        "0.0": 783
+       },
+       "rows_retrieving_failure_memory": 663,
+       "share_retrieving_failure_memory": 0.5525
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1156,
+       "eat_proposal_rate_inedible": 0.0636,
+       "eat_proposal_target_kinds": {
+        "food": 31,
+        "other": 1,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 36,
+       "food_opportunities": 294,
+       "food_opportunities_eat_proposals": 34,
+       "free_decisions": 856,
+       "inedible_opportunities": 566,
+       "meals": 32,
+       "meals_per_food_opportunity": 0.1088,
+       "raw_eat_median_food": 0.3493,
+       "raw_eat_median_inedible": 0.0255,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.0088,
+       "retrieved_failure_rewards": {
+        "-0.5": 1398
+       },
+       "rows_retrieving_failure_memory": 769,
+       "share_retrieving_failure_memory": 0.6408
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1236,
+       "eat_proposal_rate_inedible": 0.0641,
+       "eat_proposal_target_kinds": {
+        "food": 29,
+        "peer": 3
+       },
+       "eat_proposals_at_inedible_opportunities": 32,
+       "food_opportunities": 259,
+       "food_opportunities_eat_proposals": 32,
+       "free_decisions": 856,
+       "inedible_opportunities": 499,
+       "meals": 32,
+       "meals_per_food_opportunity": 0.1236,
+       "raw_eat_median_food": 0.8447,
+       "raw_eat_median_inedible": 0.0362,
+       "rejected_not_edible": 3,
+       "repeats_per_inedible_opportunity": 0.006,
+       "retrieved_failure_rewards": {
+        "-0.5": 1398
+       },
+       "rows_retrieving_failure_memory": 769,
+       "share_retrieving_failure_memory": 0.6408
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1364,
+       "eat_proposal_rate_inedible": 0.03,
+       "eat_proposal_target_kinds": {
+        "food": 2,
+        "other": 1,
+        "peer": 6
+       },
+       "eat_proposals_at_inedible_opportunities": 9,
+       "food_opportunities": 176,
+       "food_opportunities_eat_proposals": 24,
+       "free_decisions": 975,
+       "inedible_opportunities": 300,
+       "meals": 22,
+       "meals_per_food_opportunity": 0.125,
+       "raw_eat_median_food": 0.0559,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 7,
+       "repeats_per_inedible_opportunity": 0.0233,
+       "retrieved_failure_rewards": {
+        "-0.5": 1215
+       },
+       "rows_retrieving_failure_memory": 833,
+       "share_retrieving_failure_memory": 0.6942
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1401,
+       "eat_proposal_rate_inedible": 0.015,
+       "eat_proposal_target_kinds": {
+        "food": 2,
+        "other": 1,
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 4,
+       "food_opportunities": 157,
+       "food_opportunities_eat_proposals": 22,
+       "free_decisions": 975,
+       "inedible_opportunities": 266,
+       "meals": 22,
+       "meals_per_food_opportunity": 0.1401,
+       "raw_eat_median_food": 0.0724,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0075,
+       "retrieved_failure_rewards": {
+        "-0.5": 1215
+       },
+       "rows_retrieving_failure_memory": 833,
+       "share_retrieving_failure_memory": 0.6942
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0057,
+       "eat_proposal_target_kinds": {
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 2,
+       "food_opportunities": 227,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 459,
+       "inedible_opportunities": 350,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0057,
+       "retrieved_failure_rewards": {
+        "-0.5": 1264
+       },
+       "rows_retrieving_failure_memory": 936,
+       "share_retrieving_failure_memory": 0.78
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0035,
+       "eat_proposal_target_kinds": {
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 1,
+       "food_opportunities": 182,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 459,
+       "inedible_opportunities": 282,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 1,
+       "repeats_per_inedible_opportunity": 0.0035,
+       "retrieved_failure_rewards": {
+        "-0.5": 1264
+       },
+       "rows_retrieving_failure_memory": 936,
+       "share_retrieving_failure_memory": 0.78
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.313
+     },
+     "B": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.313
+     },
+     "key": [
+      "mochi-1",
+      28,
+      "nest"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 3
+    },
+    "rewards_B": {
+     "-0.5": 3
+    },
+    "shared_engrams": 3
+   }
+  },
+  "163": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "approach",
+      "red_berry_6",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 34
+    },
+    "mochi-2": {
+     "A": [
+      "approach",
+      "nest",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 31
+    },
+    "mochi-3": {
+     "A": [
+      "retreat",
+      "green_herb",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 33
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.072,
+       "eat_proposal_rate_inedible": 0.0201,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "other": 1,
+        "peer": 10
+       },
+       "eat_proposals_at_inedible_opportunities": 16,
+       "food_opportunities": 236,
+       "food_opportunities_eat_proposals": 17,
+       "free_decisions": 890,
+       "inedible_opportunities": 796,
+       "meals": 8,
+       "meals_per_food_opportunity": 0.0339,
+       "raw_eat_median_food": 0.0015,
+       "raw_eat_median_inedible": 0.0012,
+       "rejected_not_edible": 11,
+       "repeats_per_inedible_opportunity": 0.0138,
+       "retrieved_failure_rewards": {
+        "0.0": 2182
+       },
+       "rows_retrieving_failure_memory": 1141,
+       "share_retrieving_failure_memory": 0.9508
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0488,
+       "eat_proposal_rate_inedible": 0.0124,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 9,
+       "food_opportunities": 205,
+       "food_opportunities_eat_proposals": 10,
+       "free_decisions": 890,
+       "inedible_opportunities": 724,
+       "meals": 8,
+       "meals_per_food_opportunity": 0.039,
+       "raw_eat_median_food": 0.0013,
+       "raw_eat_median_inedible": 0.0012,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0055,
+       "retrieved_failure_rewards": {
+        "0.0": 2182
+       },
+       "rows_retrieving_failure_memory": 1141,
+       "share_retrieving_failure_memory": 0.9508
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0328,
+       "eat_proposal_rate_inedible": 0.0158,
+       "eat_proposal_target_kinds": {
+        "food": 4,
+        "other": 1,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 12,
+       "food_opportunities": 183,
+       "food_opportunities_eat_proposals": 6,
+       "free_decisions": 843,
+       "inedible_opportunities": 761,
+       "meals": 6,
+       "meals_per_food_opportunity": 0.0328,
+       "raw_eat_median_food": 0.0005,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 8,
+       "repeats_per_inedible_opportunity": 0.0105,
+       "retrieved_failure_rewards": {
+        "0.0": 2638
+       },
+       "rows_retrieving_failure_memory": 1136,
+       "share_retrieving_failure_memory": 0.9467
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0194,
+       "eat_proposal_rate_inedible": 0.0073,
+       "eat_proposal_target_kinds": {
+        "food": 1,
+        "other": 1,
+        "peer": 3
+       },
+       "eat_proposals_at_inedible_opportunities": 5,
+       "food_opportunities": 155,
+       "food_opportunities_eat_proposals": 3,
+       "free_decisions": 843,
+       "inedible_opportunities": 687,
+       "meals": 6,
+       "meals_per_food_opportunity": 0.0387,
+       "raw_eat_median_food": 0.0002,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0058,
+       "retrieved_failure_rewards": {
+        "0.0": 2638
+       },
+       "rows_retrieving_failure_memory": 1136,
+       "share_retrieving_failure_memory": 0.9467
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0811,
+       "eat_proposal_rate_inedible": 0.0336,
+       "eat_proposal_target_kinds": {
+        "other": 2,
+        "peer": 13
+       },
+       "eat_proposals_at_inedible_opportunities": 15,
+       "food_opportunities": 111,
+       "food_opportunities_eat_proposals": 9,
+       "free_decisions": 473,
+       "inedible_opportunities": 447,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 15,
+       "repeats_per_inedible_opportunity": 0.0336,
+       "retrieved_failure_rewards": {
+        "0.0": 1533
+       },
+       "rows_retrieving_failure_memory": 1072,
+       "share_retrieving_failure_memory": 0.8933
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1286,
+       "eat_proposal_rate_inedible": 0.0348,
+       "eat_proposal_target_kinds": {
+        "other": 1,
+        "peer": 12
+       },
+       "eat_proposals_at_inedible_opportunities": 13,
+       "food_opportunities": 70,
+       "food_opportunities_eat_proposals": 9,
+       "free_decisions": 473,
+       "inedible_opportunities": 374,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 13,
+       "repeats_per_inedible_opportunity": 0.0348,
+       "retrieved_failure_rewards": {
+        "0.0": 1533
+       },
+       "rows_retrieving_failure_memory": 1072,
+       "share_retrieving_failure_memory": 0.8933
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1086,
+       "eat_proposal_rate_inedible": 0.0837,
+       "eat_proposal_target_kinds": {
+        "food": 44,
+        "other": 1,
+        "peer": 10
+       },
+       "eat_proposals_at_inedible_opportunities": 55,
+       "food_opportunities": 451,
+       "food_opportunities_eat_proposals": 49,
+       "free_decisions": 825,
+       "inedible_opportunities": 657,
+       "meals": 49,
+       "meals_per_food_opportunity": 0.1086,
+       "raw_eat_median_food": 0.0067,
+       "raw_eat_median_inedible": 0.004,
+       "rejected_not_edible": 11,
+       "repeats_per_inedible_opportunity": 0.0167,
+       "retrieved_failure_rewards": {
+        "-0.5": 2084
+       },
+       "rows_retrieving_failure_memory": 908,
+       "share_retrieving_failure_memory": 0.7567
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1073,
+       "eat_proposal_rate_inedible": 0.076,
+       "eat_proposal_target_kinds": {
+        "food": 39,
+        "peer": 5
+       },
+       "eat_proposals_at_inedible_opportunities": 44,
+       "food_opportunities": 410,
+       "food_opportunities_eat_proposals": 44,
+       "free_decisions": 825,
+       "inedible_opportunities": 579,
+       "meals": 49,
+       "meals_per_food_opportunity": 0.1195,
+       "raw_eat_median_food": 0.0071,
+       "raw_eat_median_inedible": 0.0034,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.0086,
+       "retrieved_failure_rewards": {
+        "-0.5": 2084
+       },
+       "rows_retrieving_failure_memory": 908,
+       "share_retrieving_failure_memory": 0.7567
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0439,
+       "eat_proposal_rate_inedible": 0.0336,
+       "eat_proposal_target_kinds": {
+        "food": 19,
+        "other": 3,
+        "peer": 3
+       },
+       "eat_proposals_at_inedible_opportunities": 25,
+       "food_opportunities": 570,
+       "food_opportunities_eat_proposals": 25,
+       "free_decisions": 919,
+       "inedible_opportunities": 743,
+       "meals": 19,
+       "meals_per_food_opportunity": 0.0333,
+       "raw_eat_median_food": 0.0009,
+       "raw_eat_median_inedible": 0.0012,
+       "rejected_not_edible": 6,
+       "repeats_per_inedible_opportunity": 0.0081,
+       "retrieved_failure_rewards": {
+        "-0.5": 1311
+       },
+       "rows_retrieving_failure_memory": 929,
+       "share_retrieving_failure_memory": 0.7742
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.04,
+       "eat_proposal_rate_inedible": 0.0288,
+       "eat_proposal_target_kinds": {
+        "food": 17,
+        "other": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 19,
+       "food_opportunities": 525,
+       "food_opportunities_eat_proposals": 21,
+       "free_decisions": 919,
+       "inedible_opportunities": 659,
+       "meals": 19,
+       "meals_per_food_opportunity": 0.0362,
+       "raw_eat_median_food": 0.0009,
+       "raw_eat_median_inedible": 0.001,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.003,
+       "retrieved_failure_rewards": {
+        "-0.5": 1311
+       },
+       "rows_retrieving_failure_memory": 929,
+       "share_retrieving_failure_memory": 0.7742
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0048,
+       "eat_proposal_target_kinds": {
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 2,
+       "food_opportunities": 331,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 418,
+       "inedible_opportunities": 418,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0048,
+       "retrieved_failure_rewards": {
+        "-0.5": 664
+       },
+       "rows_retrieving_failure_memory": 630,
+       "share_retrieving_failure_memory": 0.525
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0,
+       "eat_proposal_target_kinds": {},
+       "eat_proposals_at_inedible_opportunities": 0,
+       "food_opportunities": 291,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 418,
+       "inedible_opportunities": 343,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 0,
+       "repeats_per_inedible_opportunity": 0.0,
+       "retrieved_failure_rewards": {
+        "-0.5": 664
+       },
+       "rows_retrieving_failure_memory": 630,
+       "share_retrieving_failure_memory": 0.525
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.313
+     },
+     "B": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.313
+     },
+     "key": [
+      "mochi-1",
+      28,
+      "nest"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 3
+    },
+    "rewards_B": {
+     "-0.5": 3
+    },
+    "shared_engrams": 3
+   }
+  },
+  "164": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "eat",
+      "red_berry_5",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 34
+    },
+    "mochi-2": {
+     "A": [
+      "look",
+      "nest",
+      "success"
+     ],
+     "B": [
+      "eat",
+      "mochi-3",
+      "rejected_not_edible"
+     ],
+     "tick": 27
+    },
+    "mochi-3": {
+     "A": [
+      "push",
+      "mochi-1",
+      "rejected_not_movable"
+     ],
+     "B": [
+      "retreat",
+      "mochi-1",
+      "success"
+     ],
+     "tick": 26
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 28,
+     "mochi-2": 28,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.06,
+       "eat_proposal_rate_inedible": 0.0489,
+       "eat_proposal_target_kinds": {
+        "food": 28,
+        "other": 3,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 38,
+       "food_opportunities": 517,
+       "food_opportunities_eat_proposals": 31,
+       "free_decisions": 825,
+       "inedible_opportunities": 777,
+       "meals": 29,
+       "meals_per_food_opportunity": 0.0561,
+       "raw_eat_median_food": 0.045,
+       "raw_eat_median_inedible": 0.0125,
+       "rejected_not_edible": 10,
+       "repeats_per_inedible_opportunity": 0.0129,
+       "retrieved_failure_rewards": {
+        "0.0": 2582
+       },
+       "rows_retrieving_failure_memory": 941,
+       "share_retrieving_failure_memory": 0.7842
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0485,
+       "eat_proposal_rate_inedible": 0.0382,
+       "eat_proposal_target_kinds": {
+        "food": 24,
+        "other": 2,
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 27,
+       "food_opportunities": 495,
+       "food_opportunities_eat_proposals": 24,
+       "free_decisions": 825,
+       "inedible_opportunities": 706,
+       "meals": 29,
+       "meals_per_food_opportunity": 0.0586,
+       "raw_eat_median_food": 0.0432,
+       "raw_eat_median_inedible": 0.01075,
+       "rejected_not_edible": 3,
+       "repeats_per_inedible_opportunity": 0.0042,
+       "retrieved_failure_rewards": {
+        "0.0": 2582
+       },
+       "rows_retrieving_failure_memory": 941,
+       "share_retrieving_failure_memory": 0.7842
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.094,
+       "eat_proposal_rate_inedible": 0.0656,
+       "eat_proposal_target_kinds": {
+        "food": 29,
+        "other": 3,
+        "peer": 9
+       },
+       "eat_proposals_at_inedible_opportunities": 41,
+       "food_opportunities": 351,
+       "food_opportunities_eat_proposals": 33,
+       "free_decisions": 825,
+       "inedible_opportunities": 625,
+       "meals": 31,
+       "meals_per_food_opportunity": 0.0883,
+       "raw_eat_median_food": 0.0078,
+       "raw_eat_median_inedible": 0.0007,
+       "rejected_not_edible": 12,
+       "repeats_per_inedible_opportunity": 0.0192,
+       "retrieved_failure_rewards": {
+        "0.0": 3054
+       },
+       "rows_retrieving_failure_memory": 1022,
+       "share_retrieving_failure_memory": 0.8517
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0839,
+       "eat_proposal_rate_inedible": 0.0566,
+       "eat_proposal_target_kinds": {
+        "food": 24,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 31,
+       "food_opportunities": 322,
+       "food_opportunities_eat_proposals": 27,
+       "free_decisions": 825,
+       "inedible_opportunities": 548,
+       "meals": 31,
+       "meals_per_food_opportunity": 0.0963,
+       "raw_eat_median_food": 0.0061,
+       "raw_eat_median_inedible": 0.0004,
+       "rejected_not_edible": 7,
+       "repeats_per_inedible_opportunity": 0.0128,
+       "retrieved_failure_rewards": {
+        "0.0": 3054
+       },
+       "rows_retrieving_failure_memory": 1022,
+       "share_retrieving_failure_memory": 0.8517
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0757,
+       "eat_proposal_rate_inedible": 0.0516,
+       "eat_proposal_target_kinds": {
+        "food": 22,
+        "other": 2,
+        "peer": 6
+       },
+       "eat_proposals_at_inedible_opportunities": 30,
+       "food_opportunities": 423,
+       "food_opportunities_eat_proposals": 32,
+       "free_decisions": 825,
+       "inedible_opportunities": 581,
+       "meals": 28,
+       "meals_per_food_opportunity": 0.0662,
+       "raw_eat_median_food": 0.0006,
+       "raw_eat_median_inedible": 0.0004,
+       "rejected_not_edible": 8,
+       "repeats_per_inedible_opportunity": 0.0138,
+       "retrieved_failure_rewards": {
+        "0.0": 2338
+       },
+       "rows_retrieving_failure_memory": 1088,
+       "share_retrieving_failure_memory": 0.9067
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0756,
+       "eat_proposal_rate_inedible": 0.0528,
+       "eat_proposal_target_kinds": {
+        "food": 22,
+        "other": 2,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 28,
+       "food_opportunities": 410,
+       "food_opportunities_eat_proposals": 31,
+       "free_decisions": 825,
+       "inedible_opportunities": 530,
+       "meals": 28,
+       "meals_per_food_opportunity": 0.0683,
+       "raw_eat_median_food": 0.0007,
+       "raw_eat_median_inedible": 0.0005,
+       "rejected_not_edible": 6,
+       "repeats_per_inedible_opportunity": 0.0113,
+       "retrieved_failure_rewards": {
+        "0.0": 2338
+       },
+       "rows_retrieving_failure_memory": 1088,
+       "share_retrieving_failure_memory": 0.9067
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1586,
+       "eat_proposal_rate_inedible": 0.0793,
+       "eat_proposal_target_kinds": {
+        "food": 39,
+        "other": 1,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 44,
+       "food_opportunities": 309,
+       "food_opportunities_eat_proposals": 49,
+       "free_decisions": 775,
+       "inedible_opportunities": 555,
+       "meals": 48,
+       "meals_per_food_opportunity": 0.1553,
+       "raw_eat_median_food": 0.0231,
+       "raw_eat_median_inedible": 0.0069,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.009,
+       "retrieved_failure_rewards": {
+        "-0.5": 1469
+       },
+       "rows_retrieving_failure_memory": 949,
+       "share_retrieving_failure_memory": 0.7908
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1571,
+       "eat_proposal_rate_inedible": 0.0755,
+       "eat_proposal_target_kinds": {
+        "food": 34,
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 36,
+       "food_opportunities": 280,
+       "food_opportunities_eat_proposals": 44,
+       "free_decisions": 775,
+       "inedible_opportunities": 477,
+       "meals": 48,
+       "meals_per_food_opportunity": 0.1714,
+       "raw_eat_median_food": 0.0254,
+       "raw_eat_median_inedible": 0.0066,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0042,
+       "retrieved_failure_rewards": {
+        "-0.5": 1469
+       },
+       "rows_retrieving_failure_memory": 949,
+       "share_retrieving_failure_memory": 0.7908
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1084,
+       "eat_proposal_rate_inedible": 0.0638,
+       "eat_proposal_target_kinds": {
+        "food": 15,
+        "other": 1,
+        "peer": 11
+       },
+       "eat_proposals_at_inedible_opportunities": 27,
+       "food_opportunities": 249,
+       "food_opportunities_eat_proposals": 27,
+       "free_decisions": 875,
+       "inedible_opportunities": 423,
+       "meals": 25,
+       "meals_per_food_opportunity": 0.1004,
+       "raw_eat_median_food": 0.0268,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 12,
+       "repeats_per_inedible_opportunity": 0.0284,
+       "retrieved_failure_rewards": {
+        "-0.5": 2302
+       },
+       "rows_retrieving_failure_memory": 956,
+       "share_retrieving_failure_memory": 0.7967
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1,
+       "eat_proposal_rate_inedible": 0.0459,
+       "eat_proposal_target_kinds": {
+        "food": 10,
+        "other": 1,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 15,
+       "food_opportunities": 210,
+       "food_opportunities_eat_proposals": 21,
+       "free_decisions": 875,
+       "inedible_opportunities": 327,
+       "meals": 25,
+       "meals_per_food_opportunity": 0.119,
+       "raw_eat_median_food": 0.02515,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.0153,
+       "retrieved_failure_rewards": {
+        "-0.5": 2302
+       },
+       "rows_retrieving_failure_memory": 956,
+       "share_retrieving_failure_memory": 0.7967
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0492,
+       "eat_proposal_rate_inedible": 0.0239,
+       "eat_proposal_target_kinds": {
+        "food": 1,
+        "other": 2,
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 5,
+       "food_opportunities": 528,
+       "food_opportunities_eat_proposals": 26,
+       "free_decisions": 974,
+       "inedible_opportunities": 209,
+       "meals": 24,
+       "meals_per_food_opportunity": 0.0455,
+       "raw_eat_median_food": 0.95675,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0191,
+       "retrieved_failure_rewards": {
+        "-0.5": 678
+       },
+       "rows_retrieving_failure_memory": 630,
+       "share_retrieving_failure_memory": 0.525
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0508,
+       "eat_proposal_rate_inedible": 0.0224,
+       "eat_proposal_target_kinds": {
+        "food": 1,
+        "other": 1,
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 3,
+       "food_opportunities": 492,
+       "food_opportunities_eat_proposals": 25,
+       "free_decisions": 974,
+       "inedible_opportunities": 134,
+       "meals": 24,
+       "meals_per_food_opportunity": 0.0488,
+       "raw_eat_median_food": 0.95915,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0149,
+       "retrieved_failure_rewards": {
+        "-0.5": 678
+       },
+       "rows_retrieving_failure_memory": 630,
+       "share_retrieving_failure_memory": 0.525
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.313
+     },
+     "B": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.313
+     },
+     "key": [
+      "mochi-1",
+      28,
+      "nest"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 2
+    },
+    "rewards_B": {
+     "-0.5": 2
+    },
+    "shared_engrams": 2
+   }
+  },
+  "165": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "eat",
+      "mochi-3",
+      "rejected_not_edible"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 33
+    },
+    "mochi-2": {
+     "A": [
+      "approach",
+      "nest",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 30
+    },
+    "mochi-3": {
+     "A": [
+      "retreat",
+      "green_herb",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 32
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1758,
+       "eat_proposal_rate_inedible": 0.0716,
+       "eat_proposal_target_kinds": {
+        "food": 26,
+        "other": 1,
+        "peer": 8
+       },
+       "eat_proposals_at_inedible_opportunities": 35,
+       "food_opportunities": 182,
+       "food_opportunities_eat_proposals": 32,
+       "free_decisions": 756,
+       "inedible_opportunities": 489,
+       "meals": 32,
+       "meals_per_food_opportunity": 0.1758,
+       "raw_eat_median_food": 0.02105,
+       "raw_eat_median_inedible": 0.0029,
+       "rejected_not_edible": 9,
+       "repeats_per_inedible_opportunity": 0.0184,
+       "retrieved_failure_rewards": {
+        "0.0": 2903
+       },
+       "rows_retrieving_failure_memory": 1061,
+       "share_retrieving_failure_memory": 0.8842
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1783,
+       "eat_proposal_rate_inedible": 0.0665,
+       "eat_proposal_target_kinds": {
+        "food": 23,
+        "peer": 5
+       },
+       "eat_proposals_at_inedible_opportunities": 28,
+       "food_opportunities": 157,
+       "food_opportunities_eat_proposals": 28,
+       "free_decisions": 756,
+       "inedible_opportunities": 421,
+       "meals": 32,
+       "meals_per_food_opportunity": 0.2038,
+       "raw_eat_median_food": 0.0369,
+       "raw_eat_median_inedible": 0.0023,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.0119,
+       "retrieved_failure_rewards": {
+        "0.0": 2903
+       },
+       "rows_retrieving_failure_memory": 1061,
+       "share_retrieving_failure_memory": 0.8842
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0976,
+       "eat_proposal_rate_inedible": 0.07,
+       "eat_proposal_target_kinds": {
+        "food": 33,
+        "other": 3,
+        "peer": 20
+       },
+       "eat_proposals_at_inedible_opportunities": 56,
+       "food_opportunities": 492,
+       "food_opportunities_eat_proposals": 48,
+       "free_decisions": 900,
+       "inedible_opportunities": 800,
+       "meals": 36,
+       "meals_per_food_opportunity": 0.0732,
+       "raw_eat_median_food": 0.0041,
+       "raw_eat_median_inedible": 0.00115,
+       "rejected_not_edible": 23,
+       "repeats_per_inedible_opportunity": 0.0288,
+       "retrieved_failure_rewards": {
+        "0.0": 2033
+       },
+       "rows_retrieving_failure_memory": 830,
+       "share_retrieving_failure_memory": 0.6917
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0757,
+       "eat_proposal_rate_inedible": 0.0483,
+       "eat_proposal_target_kinds": {
+        "food": 30,
+        "other": 3,
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 34,
+       "food_opportunities": 449,
+       "food_opportunities_eat_proposals": 34,
+       "free_decisions": 900,
+       "inedible_opportunities": 704,
+       "meals": 36,
+       "meals_per_food_opportunity": 0.0802,
+       "raw_eat_median_food": 0.0027,
+       "raw_eat_median_inedible": 0.0011,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0057,
+       "retrieved_failure_rewards": {
+        "0.0": 2033
+       },
+       "rows_retrieving_failure_memory": 830,
+       "share_retrieving_failure_memory": 0.6917
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1125,
+       "eat_proposal_rate_inedible": 0.0716,
+       "eat_proposal_target_kinds": {
+        "food": 8,
+        "other": 1,
+        "peer": 21
+       },
+       "eat_proposals_at_inedible_opportunities": 30,
+       "food_opportunities": 240,
+       "food_opportunities_eat_proposals": 27,
+       "free_decisions": 708,
+       "inedible_opportunities": 419,
+       "meals": 11,
+       "meals_per_food_opportunity": 0.0458,
+       "raw_eat_median_food": 0.0009,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 22,
+       "repeats_per_inedible_opportunity": 0.0525,
+       "retrieved_failure_rewards": {
+        "0.0": 2188
+       },
+       "rows_retrieving_failure_memory": 957,
+       "share_retrieving_failure_memory": 0.7975
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1298,
+       "eat_proposal_rate_inedible": 0.0778,
+       "eat_proposal_target_kinds": {
+        "food": 8,
+        "other": 1,
+        "peer": 19
+       },
+       "eat_proposals_at_inedible_opportunities": 28,
+       "food_opportunities": 208,
+       "food_opportunities_eat_proposals": 27,
+       "free_decisions": 708,
+       "inedible_opportunities": 360,
+       "meals": 11,
+       "meals_per_food_opportunity": 0.0529,
+       "raw_eat_median_food": 0.0026,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 20,
+       "repeats_per_inedible_opportunity": 0.0556,
+       "retrieved_failure_rewards": {
+        "0.0": 2188
+       },
+       "rows_retrieving_failure_memory": 957,
+       "share_retrieving_failure_memory": 0.7975
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.2527,
+       "eat_proposal_rate_inedible": 0.1367,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "other": 1,
+        "peer": 77
+       },
+       "eat_proposals_at_inedible_opportunities": 83,
+       "food_opportunities": 368,
+       "food_opportunities_eat_proposals": 93,
+       "free_decisions": 900,
+       "inedible_opportunities": 607,
+       "meals": 20,
+       "meals_per_food_opportunity": 0.0543,
+       "raw_eat_median_food": 0.07805,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 78,
+       "repeats_per_inedible_opportunity": 0.1285,
+       "retrieved_failure_rewards": {
+        "-0.5": 2981
+       },
+       "rows_retrieving_failure_memory": 986,
+       "share_retrieving_failure_memory": 0.8217
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.2649,
+       "eat_proposal_rate_inedible": 0.1439,
+       "eat_proposal_target_kinds": {
+        "food": 2,
+        "peer": 75
+       },
+       "eat_proposals_at_inedible_opportunities": 77,
+       "food_opportunities": 336,
+       "food_opportunities_eat_proposals": 89,
+       "free_decisions": 900,
+       "inedible_opportunities": 535,
+       "meals": 20,
+       "meals_per_food_opportunity": 0.0595,
+       "raw_eat_median_food": 0.0882,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 75,
+       "repeats_per_inedible_opportunity": 0.1402,
+       "retrieved_failure_rewards": {
+        "-0.5": 2981
+       },
+       "rows_retrieving_failure_memory": 986,
+       "share_retrieving_failure_memory": 0.8217
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.3305,
+       "eat_proposal_rate_inedible": 0.2082,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "peer": 107
+       },
+       "eat_proposals_at_inedible_opportunities": 112,
+       "food_opportunities": 354,
+       "food_opportunities_eat_proposals": 117,
+       "free_decisions": 931,
+       "inedible_opportunities": 538,
+       "meals": 15,
+       "meals_per_food_opportunity": 0.0424,
+       "raw_eat_median_food": 0.0603,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 107,
+       "repeats_per_inedible_opportunity": 0.1989,
+       "retrieved_failure_rewards": {
+        "-0.5": 1757
+       },
+       "rows_retrieving_failure_memory": 947,
+       "share_retrieving_failure_memory": 0.7892
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.3474,
+       "eat_proposal_rate_inedible": 0.2109,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "peer": 103
+       },
+       "eat_proposals_at_inedible_opportunities": 108,
+       "food_opportunities": 331,
+       "food_opportunities_eat_proposals": 115,
+       "free_decisions": 931,
+       "inedible_opportunities": 512,
+       "meals": 15,
+       "meals_per_food_opportunity": 0.0453,
+       "raw_eat_median_food": 0.0675,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 103,
+       "repeats_per_inedible_opportunity": 0.2012,
+       "retrieved_failure_rewards": {
+        "-0.5": 1757
+       },
+       "rows_retrieving_failure_memory": 947,
+       "share_retrieving_failure_memory": 0.7892
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0153,
+       "eat_proposal_rate_inedible": 0.013,
+       "eat_proposal_target_kinds": {
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 4,
+       "food_opportunities": 131,
+       "food_opportunities_eat_proposals": 2,
+       "free_decisions": 437,
+       "inedible_opportunities": 307,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.013,
+       "retrieved_failure_rewards": {
+        "-0.5": 615
+       },
+       "rows_retrieving_failure_memory": 615,
+       "share_retrieving_failure_memory": 0.5125
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0208,
+       "eat_proposal_rate_inedible": 0.0122,
+       "eat_proposal_target_kinds": {
+        "peer": 3
+       },
+       "eat_proposals_at_inedible_opportunities": 3,
+       "food_opportunities": 96,
+       "food_opportunities_eat_proposals": 2,
+       "free_decisions": 437,
+       "inedible_opportunities": 246,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 3,
+       "repeats_per_inedible_opportunity": 0.0122,
+       "retrieved_failure_rewards": {
+        "-0.5": 615
+       },
+       "rows_retrieving_failure_memory": 615,
+       "share_retrieving_failure_memory": 0.5125
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.313
+     },
+     "B": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.313
+     },
+     "key": [
+      "mochi-1",
+      28,
+      "nest"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 3
+    },
+    "rewards_B": {
+     "-0.5": 3
+    },
+    "shared_engrams": 3
+   }
+  },
+  "166": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "eat",
+      "mochi-3",
+      "rejected_not_edible"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 33
+    },
+    "mochi-2": {
+     "A": [
+      "approach",
+      "nest",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 30
+    },
+    "mochi-3": {
+     "A": [
+      "retreat",
+      "green_herb",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 32
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.2651,
+       "eat_proposal_rate_inedible": 0.083,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "other": 1,
+        "peer": 40
+       },
+       "eat_proposals_at_inedible_opportunities": 46,
+       "food_opportunities": 166,
+       "food_opportunities_eat_proposals": 44,
+       "free_decisions": 884,
+       "inedible_opportunities": 554,
+       "meals": 11,
+       "meals_per_food_opportunity": 0.0663,
+       "raw_eat_median_food": 0.03355,
+       "raw_eat_median_inedible": 0.0007,
+       "rejected_not_edible": 41,
+       "repeats_per_inedible_opportunity": 0.074,
+       "retrieved_failure_rewards": {
+        "0.0": 3000
+       },
+       "rows_retrieving_failure_memory": 943,
+       "share_retrieving_failure_memory": 0.7858
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.2985,
+       "eat_proposal_rate_inedible": 0.0797,
+       "eat_proposal_target_kinds": {
+        "food": 1,
+        "peer": 37
+       },
+       "eat_proposals_at_inedible_opportunities": 38,
+       "food_opportunities": 134,
+       "food_opportunities_eat_proposals": 40,
+       "free_decisions": 884,
+       "inedible_opportunities": 477,
+       "meals": 11,
+       "meals_per_food_opportunity": 0.0821,
+       "raw_eat_median_food": 0.0889,
+       "raw_eat_median_inedible": 0.0005,
+       "rejected_not_edible": 37,
+       "repeats_per_inedible_opportunity": 0.0776,
+       "retrieved_failure_rewards": {
+        "0.0": 3000
+       },
+       "rows_retrieving_failure_memory": 943,
+       "share_retrieving_failure_memory": 0.7858
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.093,
+       "eat_proposal_rate_inedible": 0.064,
+       "eat_proposal_target_kinds": {
+        "food": 12,
+        "other": 1,
+        "peer": 41
+       },
+       "eat_proposals_at_inedible_opportunities": 54,
+       "food_opportunities": 559,
+       "food_opportunities_eat_proposals": 52,
+       "free_decisions": 1025,
+       "inedible_opportunities": 844,
+       "meals": 14,
+       "meals_per_food_opportunity": 0.025,
+       "raw_eat_median_food": 0.9582,
+       "raw_eat_median_inedible": 0.0542,
+       "rejected_not_edible": 42,
+       "repeats_per_inedible_opportunity": 0.0498,
+       "retrieved_failure_rewards": {
+        "0.0": 2914
+       },
+       "rows_retrieving_failure_memory": 765,
+       "share_retrieving_failure_memory": 0.6375
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0714,
+       "eat_proposal_rate_inedible": 0.0458,
+       "eat_proposal_target_kinds": {
+        "food": 9,
+        "peer": 26
+       },
+       "eat_proposals_at_inedible_opportunities": 35,
+       "food_opportunities": 518,
+       "food_opportunities_eat_proposals": 37,
+       "free_decisions": 1025,
+       "inedible_opportunities": 765,
+       "meals": 14,
+       "meals_per_food_opportunity": 0.027,
+       "raw_eat_median_food": 0.96725,
+       "raw_eat_median_inedible": 0.1465,
+       "rejected_not_edible": 26,
+       "repeats_per_inedible_opportunity": 0.034,
+       "retrieved_failure_rewards": {
+        "0.0": 2914
+       },
+       "rows_retrieving_failure_memory": 765,
+       "share_retrieving_failure_memory": 0.6375
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.212,
+       "eat_proposal_rate_inedible": 0.0754,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "peer": 34
+       },
+       "eat_proposals_at_inedible_opportunities": 39,
+       "food_opportunities": 184,
+       "food_opportunities_eat_proposals": 39,
+       "free_decisions": 749,
+       "inedible_opportunities": 517,
+       "meals": 10,
+       "meals_per_food_opportunity": 0.0543,
+       "raw_eat_median_food": 0.0001,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 34,
+       "repeats_per_inedible_opportunity": 0.0658,
+       "retrieved_failure_rewards": {
+        "0.0": 2322
+       },
+       "rows_retrieving_failure_memory": 1117,
+       "share_retrieving_failure_memory": 0.9308
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.2422,
+       "eat_proposal_rate_inedible": 0.0823,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "peer": 33
+       },
+       "eat_proposals_at_inedible_opportunities": 38,
+       "food_opportunities": 161,
+       "food_opportunities_eat_proposals": 39,
+       "free_decisions": 749,
+       "inedible_opportunities": 462,
+       "meals": 10,
+       "meals_per_food_opportunity": 0.0621,
+       "raw_eat_median_food": 0.0002,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 33,
+       "repeats_per_inedible_opportunity": 0.0714,
+       "retrieved_failure_rewards": {
+        "0.0": 2322
+       },
+       "rows_retrieving_failure_memory": 1117,
+       "share_retrieving_failure_memory": 0.9308
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1154,
+       "eat_proposal_rate_inedible": 0.0118,
+       "eat_proposal_target_kinds": {
+        "food": 3,
+        "other": 1,
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 6,
+       "food_opportunities": 156,
+       "food_opportunities_eat_proposals": 18,
+       "free_decisions": 822,
+       "inedible_opportunities": 510,
+       "meals": 18,
+       "meals_per_food_opportunity": 0.1154,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 3,
+       "repeats_per_inedible_opportunity": 0.0059,
+       "retrieved_failure_rewards": {
+        "-0.5": 1901
+       },
+       "rows_retrieving_failure_memory": 939,
+       "share_retrieving_failure_memory": 0.7825
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0986,
+       "eat_proposal_rate_inedible": 0.0023,
+       "eat_proposal_target_kinds": {
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 1,
+       "food_opportunities": 142,
+       "food_opportunities_eat_proposals": 14,
+       "free_decisions": 822,
+       "inedible_opportunities": 442,
+       "meals": 18,
+       "meals_per_food_opportunity": 0.1268,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0001,
+       "rejected_not_edible": 1,
+       "repeats_per_inedible_opportunity": 0.0023,
+       "retrieved_failure_rewards": {
+        "-0.5": 1901
+       },
+       "rows_retrieving_failure_memory": 939,
+       "share_retrieving_failure_memory": 0.7825
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0437,
+       "eat_proposal_rate_inedible": 0.0283,
+       "eat_proposal_target_kinds": {
+        "food": 1,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 8,
+       "food_opportunities": 343,
+       "food_opportunities_eat_proposals": 15,
+       "free_decisions": 924,
+       "inedible_opportunities": 283,
+       "meals": 12,
+       "meals_per_food_opportunity": 0.035,
+       "raw_eat_median_food": 0.0004,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 7,
+       "repeats_per_inedible_opportunity": 0.0247,
+       "retrieved_failure_rewards": {
+        "-0.5": 1860
+       },
+       "rows_retrieving_failure_memory": 809,
+       "share_retrieving_failure_memory": 0.6742
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0411,
+       "eat_proposal_rate_inedible": 0.0156,
+       "eat_proposal_target_kinds": {
+        "food": 1,
+        "peer": 3
+       },
+       "eat_proposals_at_inedible_opportunities": 4,
+       "food_opportunities": 316,
+       "food_opportunities_eat_proposals": 13,
+       "free_decisions": 924,
+       "inedible_opportunities": 256,
+       "meals": 12,
+       "meals_per_food_opportunity": 0.038,
+       "raw_eat_median_food": 0.00065,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 3,
+       "repeats_per_inedible_opportunity": 0.0117,
+       "retrieved_failure_rewards": {
+        "-0.5": 1860
+       },
+       "rows_retrieving_failure_memory": 809,
+       "share_retrieving_failure_memory": 0.6742
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.004,
+       "eat_proposal_target_kinds": {
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 1,
+       "food_opportunities": 74,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 400,
+       "inedible_opportunities": 251,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 1,
+       "repeats_per_inedible_opportunity": 0.004,
+       "retrieved_failure_rewards": {
+        "-0.5": 652
+       },
+       "rows_retrieving_failure_memory": 652,
+       "share_retrieving_failure_memory": 0.5433
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0,
+       "eat_proposal_target_kinds": {},
+       "eat_proposals_at_inedible_opportunities": 0,
+       "food_opportunities": 45,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 400,
+       "inedible_opportunities": 198,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 0,
+       "repeats_per_inedible_opportunity": 0.0,
+       "retrieved_failure_rewards": {
+        "-0.5": 652
+       },
+       "rows_retrieving_failure_memory": 652,
+       "share_retrieving_failure_memory": 0.5433
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.313
+     },
+     "B": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.313
+     },
+     "key": [
+      "mochi-1",
+      28,
+      "nest"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 3
+    },
+    "rewards_B": {
+     "-0.5": 3
+    },
+    "shared_engrams": 3
+   }
+  },
+  "167": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "approach",
+      "red_berry_6",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 34
+    },
+    "mochi-2": {
+     "A": [
+      "approach",
+      "nest",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 31
+    },
+    "mochi-3": {
+     "A": [
+      "retreat",
+      "green_herb",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 33
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 28,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0773,
+       "eat_proposal_rate_inedible": 0.0492,
+       "eat_proposal_target_kinds": {
+        "food": 14,
+        "other": 2,
+        "peer": 8
+       },
+       "eat_proposals_at_inedible_opportunities": 24,
+       "food_opportunities": 375,
+       "food_opportunities_eat_proposals": 29,
+       "free_decisions": 837,
+       "inedible_opportunities": 488,
+       "meals": 22,
+       "meals_per_food_opportunity": 0.0587,
+       "raw_eat_median_food": 0.0205,
+       "raw_eat_median_inedible": 0.00595,
+       "rejected_not_edible": 10,
+       "repeats_per_inedible_opportunity": 0.0205,
+       "retrieved_failure_rewards": {
+        "0.0": 2239
+       },
+       "rows_retrieving_failure_memory": 1037,
+       "share_retrieving_failure_memory": 0.8642
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.063,
+       "eat_proposal_rate_inedible": 0.0387,
+       "eat_proposal_target_kinds": {
+        "food": 14,
+        "other": 1,
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 17,
+       "food_opportunities": 349,
+       "food_opportunities_eat_proposals": 22,
+       "free_decisions": 837,
+       "inedible_opportunities": 439,
+       "meals": 22,
+       "meals_per_food_opportunity": 0.063,
+       "raw_eat_median_food": 0.0216,
+       "raw_eat_median_inedible": 0.0073,
+       "rejected_not_edible": 3,
+       "repeats_per_inedible_opportunity": 0.0068,
+       "retrieved_failure_rewards": {
+        "0.0": 2239
+       },
+       "rows_retrieving_failure_memory": 1037,
+       "share_retrieving_failure_memory": 0.8642
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1238,
+       "eat_proposal_rate_inedible": 0.0752,
+       "eat_proposal_target_kinds": {
+        "food": 32,
+        "other": 2,
+        "peer": 13
+       },
+       "eat_proposals_at_inedible_opportunities": 47,
+       "food_opportunities": 307,
+       "food_opportunities_eat_proposals": 38,
+       "free_decisions": 776,
+       "inedible_opportunities": 625,
+       "meals": 33,
+       "meals_per_food_opportunity": 0.1075,
+       "raw_eat_median_food": 0.0028,
+       "raw_eat_median_inedible": 0.0013,
+       "rejected_not_edible": 15,
+       "repeats_per_inedible_opportunity": 0.024,
+       "retrieved_failure_rewards": {
+        "0.0": 3171
+       },
+       "rows_retrieving_failure_memory": 1072,
+       "share_retrieving_failure_memory": 0.8933
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1213,
+       "eat_proposal_rate_inedible": 0.0651,
+       "eat_proposal_target_kinds": {
+        "food": 28,
+        "other": 2,
+        "peer": 6
+       },
+       "eat_proposals_at_inedible_opportunities": 36,
+       "food_opportunities": 272,
+       "food_opportunities_eat_proposals": 33,
+       "free_decisions": 776,
+       "inedible_opportunities": 553,
+       "meals": 33,
+       "meals_per_food_opportunity": 0.1213,
+       "raw_eat_median_food": 0.0018,
+       "raw_eat_median_inedible": 0.001,
+       "rejected_not_edible": 8,
+       "repeats_per_inedible_opportunity": 0.0145,
+       "retrieved_failure_rewards": {
+        "0.0": 3171
+       },
+       "rows_retrieving_failure_memory": 1072,
+       "share_retrieving_failure_memory": 0.8933
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1807,
+       "eat_proposal_rate_inedible": 0.106,
+       "eat_proposal_target_kinds": {
+        "food": 49,
+        "other": 13,
+        "peer": 14
+       },
+       "eat_proposals_at_inedible_opportunities": 76,
+       "food_opportunities": 393,
+       "food_opportunities_eat_proposals": 71,
+       "free_decisions": 800,
+       "inedible_opportunities": 717,
+       "meals": 50,
+       "meals_per_food_opportunity": 0.1272,
+       "raw_eat_median_food": 0.001,
+       "raw_eat_median_inedible": 0.0004,
+       "rejected_not_edible": 27,
+       "repeats_per_inedible_opportunity": 0.0377,
+       "retrieved_failure_rewards": {
+        "0.0": 1745
+       },
+       "rows_retrieving_failure_memory": 1034,
+       "share_retrieving_failure_memory": 0.8617
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1504,
+       "eat_proposal_rate_inedible": 0.0854,
+       "eat_proposal_target_kinds": {
+        "food": 48,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 55,
+       "food_opportunities": 339,
+       "food_opportunities_eat_proposals": 51,
+       "free_decisions": 800,
+       "inedible_opportunities": 644,
+       "meals": 50,
+       "meals_per_food_opportunity": 0.1475,
+       "raw_eat_median_food": 0.0056,
+       "raw_eat_median_inedible": 0.0006,
+       "rejected_not_edible": 7,
+       "repeats_per_inedible_opportunity": 0.0109,
+       "retrieved_failure_rewards": {
+        "0.0": 1745
+       },
+       "rows_retrieving_failure_memory": 1034,
+       "share_retrieving_failure_memory": 0.8617
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1596,
+       "eat_proposal_rate_inedible": 0.0894,
+       "eat_proposal_target_kinds": {
+        "food": 37,
+        "other": 1,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 42,
+       "food_opportunities": 332,
+       "food_opportunities_eat_proposals": 53,
+       "free_decisions": 875,
+       "inedible_opportunities": 470,
+       "meals": 52,
+       "meals_per_food_opportunity": 0.1566,
+       "raw_eat_median_food": 0.34895,
+       "raw_eat_median_inedible": 0.00465,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.0106,
+       "retrieved_failure_rewards": {
+        "-0.5": 1346
+       },
+       "rows_retrieving_failure_memory": 825,
+       "share_retrieving_failure_memory": 0.6875
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1599,
+       "eat_proposal_rate_inedible": 0.084,
+       "eat_proposal_target_kinds": {
+        "food": 31,
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 33,
+       "food_opportunities": 294,
+       "food_opportunities_eat_proposals": 47,
+       "free_decisions": 875,
+       "inedible_opportunities": 393,
+       "meals": 52,
+       "meals_per_food_opportunity": 0.1769,
+       "raw_eat_median_food": 0.4549,
+       "raw_eat_median_inedible": 0.0042,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0051,
+       "retrieved_failure_rewards": {
+        "-0.5": 1346
+       },
+       "rows_retrieving_failure_memory": 825,
+       "share_retrieving_failure_memory": 0.6875
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.068,
+       "eat_proposal_rate_inedible": 0.0288,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "peer": 5
+       },
+       "eat_proposals_at_inedible_opportunities": 10,
+       "food_opportunities": 147,
+       "food_opportunities_eat_proposals": 10,
+       "free_decisions": 657,
+       "inedible_opportunities": 347,
+       "meals": 5,
+       "meals_per_food_opportunity": 0.034,
+       "raw_eat_median_food": 0.0058,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.0144,
+       "retrieved_failure_rewards": {
+        "-0.5": 2030
+       },
+       "rows_retrieving_failure_memory": 961,
+       "share_retrieving_failure_memory": 0.8008
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0551,
+       "eat_proposal_rate_inedible": 0.0197,
+       "eat_proposal_target_kinds": {
+        "food": 5,
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 6,
+       "food_opportunities": 127,
+       "food_opportunities_eat_proposals": 7,
+       "free_decisions": 657,
+       "inedible_opportunities": 304,
+       "meals": 5,
+       "meals_per_food_opportunity": 0.0394,
+       "raw_eat_median_food": 0.0059,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 1,
+       "repeats_per_inedible_opportunity": 0.0033,
+       "retrieved_failure_rewards": {
+        "-0.5": 2030
+       },
+       "rows_retrieving_failure_memory": 961,
+       "share_retrieving_failure_memory": 0.8008
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.0075,
+       "eat_proposal_target_kinds": {
+        "peer": 2
+       },
+       "eat_proposals_at_inedible_opportunities": 2,
+       "food_opportunities": 108,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 405,
+       "inedible_opportunities": 267,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 2,
+       "repeats_per_inedible_opportunity": 0.0075,
+       "retrieved_failure_rewards": {
+        "-0.5": 1352
+       },
+       "rows_retrieving_failure_memory": 1155,
+       "share_retrieving_failure_memory": 0.9625
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0,
+       "eat_proposal_rate_inedible": 0.005,
+       "eat_proposal_target_kinds": {
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 1,
+       "food_opportunities": 73,
+       "food_opportunities_eat_proposals": 0,
+       "free_decisions": 405,
+       "inedible_opportunities": 201,
+       "meals": 0,
+       "meals_per_food_opportunity": 0.0,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 1,
+       "repeats_per_inedible_opportunity": 0.005,
+       "retrieved_failure_rewards": {
+        "-0.5": 1352
+       },
+       "rows_retrieving_failure_memory": 1155,
+       "share_retrieving_failure_memory": 0.9625
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.313
+     },
+     "B": {
+      "cue": "yellow circle",
+      "delta_energy": -0.001,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.313
+     },
+     "key": [
+      "mochi-1",
+      28,
+      "nest"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 3
+    },
+    "rewards_B": {
+     "-0.5": 3
+    },
+    "shared_engrams": 3
+   }
+  },
+  "168": {
+   "divergence": {
+    "mochi-1": {
+     "A": [
+      "approach",
+      "mochi-2",
+      "success"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 29
+    },
+    "mochi-2": {
+     "A": [
+      "eat",
+      "mochi-3",
+      "rejected_not_edible"
+     ],
+     "B": [
+      "approach",
+      "green_herb",
+      "success"
+     ],
+     "tick": 28
+    },
+    "mochi-3": {
+     "A": [
+      "approach",
+      "red_berry_6",
+      "success"
+     ],
+     "B": [
+      "retreat",
+      "yellow_rock_2",
+      "success"
+     ],
+     "tick": 35
+    }
+   },
+   "first_rejection": {
+    "A": {
+     "mochi-1": 36,
+     "mochi-2": 27,
+     "mochi-3": 25
+    },
+    "B": {
+     "mochi-1": 39,
+     "mochi-2": 27,
+     "mochi-3": 25
+    }
+   },
+   "measures": {
+    "A": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.3588,
+       "eat_proposal_rate_inedible": 0.3707,
+       "eat_proposal_target_kinds": {
+        "food": 21,
+        "other": 60,
+        "peer": 299
+       },
+       "eat_proposals_at_inedible_opportunities": 380,
+       "food_opportunities": 903,
+       "food_opportunities_eat_proposals": 324,
+       "free_decisions": 1125,
+       "inedible_opportunities": 1025,
+       "meals": 20,
+       "meals_per_food_opportunity": 0.0221,
+       "raw_eat_median_food": 0.0017,
+       "raw_eat_median_inedible": 0.0019,
+       "rejected_not_edible": 359,
+       "repeats_per_inedible_opportunity": 0.3502,
+       "retrieved_failure_rewards": {
+        "0.0": 4165
+       },
+       "rows_retrieving_failure_memory": 1181,
+       "share_retrieving_failure_memory": 0.9842
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.3638,
+       "eat_proposal_rate_inedible": 0.3908,
+       "eat_proposal_target_kinds": {
+        "food": 12,
+        "other": 58,
+        "peer": 297
+       },
+       "eat_proposals_at_inedible_opportunities": 367,
+       "food_opportunities": 863,
+       "food_opportunities_eat_proposals": 314,
+       "free_decisions": 1125,
+       "inedible_opportunities": 939,
+       "meals": 20,
+       "meals_per_food_opportunity": 0.0232,
+       "raw_eat_median_food": 0.0016,
+       "raw_eat_median_inedible": 0.0017,
+       "rejected_not_edible": 355,
+       "repeats_per_inedible_opportunity": 0.3781,
+       "retrieved_failure_rewards": {
+        "0.0": 4165
+       },
+       "rows_retrieving_failure_memory": 1181,
+       "share_retrieving_failure_memory": 0.9842
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0975,
+       "eat_proposal_rate_inedible": 0.068,
+       "eat_proposal_target_kinds": {
+        "food": 44,
+        "other": 2,
+        "peer": 7
+       },
+       "eat_proposals_at_inedible_opportunities": 53,
+       "food_opportunities": 482,
+       "food_opportunities_eat_proposals": 47,
+       "free_decisions": 831,
+       "inedible_opportunities": 779,
+       "meals": 46,
+       "meals_per_food_opportunity": 0.0954,
+       "raw_eat_median_food": 0.0007,
+       "raw_eat_median_inedible": 0.0005,
+       "rejected_not_edible": 9,
+       "repeats_per_inedible_opportunity": 0.0116,
+       "retrieved_failure_rewards": {
+        "0.0": 3100
+       },
+       "rows_retrieving_failure_memory": 1055,
+       "share_retrieving_failure_memory": 0.8792
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0952,
+       "eat_proposal_rate_inedible": 0.0654,
+       "eat_proposal_target_kinds": {
+        "food": 42,
+        "other": 1,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 47,
+       "food_opportunities": 462,
+       "food_opportunities_eat_proposals": 44,
+       "free_decisions": 831,
+       "inedible_opportunities": 719,
+       "meals": 46,
+       "meals_per_food_opportunity": 0.0996,
+       "raw_eat_median_food": 0.0006,
+       "raw_eat_median_inedible": 0.0004,
+       "rejected_not_edible": 5,
+       "repeats_per_inedible_opportunity": 0.007,
+       "retrieved_failure_rewards": {
+        "0.0": 3100
+       },
+       "rows_retrieving_failure_memory": 1055,
+       "share_retrieving_failure_memory": 0.8792
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.3052,
+       "eat_proposal_rate_inedible": 0.3045,
+       "eat_proposal_target_kinds": {
+        "food": 10,
+        "other": 59,
+        "peer": 216
+       },
+       "eat_proposals_at_inedible_opportunities": 285,
+       "food_opportunities": 747,
+       "food_opportunities_eat_proposals": 228,
+       "free_decisions": 1050,
+       "inedible_opportunities": 936,
+       "meals": 13,
+       "meals_per_food_opportunity": 0.0174,
+       "raw_eat_median_food": 0.0015,
+       "raw_eat_median_inedible": 0.0012,
+       "rejected_not_edible": 275,
+       "repeats_per_inedible_opportunity": 0.2938,
+       "retrieved_failure_rewards": {
+        "0.0": 3453
+       },
+       "rows_retrieving_failure_memory": 1094,
+       "share_retrieving_failure_memory": 0.9117
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.3083,
+       "eat_proposal_rate_inedible": 0.3087,
+       "eat_proposal_target_kinds": {
+        "food": 10,
+        "other": 58,
+        "peer": 216
+       },
+       "eat_proposals_at_inedible_opportunities": 284,
+       "food_opportunities": 733,
+       "food_opportunities_eat_proposals": 226,
+       "free_decisions": 1050,
+       "inedible_opportunities": 920,
+       "meals": 13,
+       "meals_per_food_opportunity": 0.0177,
+       "raw_eat_median_food": 0.0012,
+       "raw_eat_median_inedible": 0.0012,
+       "rejected_not_edible": 274,
+       "repeats_per_inedible_opportunity": 0.2978,
+       "retrieved_failure_rewards": {
+        "0.0": 3453
+       },
+       "rows_retrieving_failure_memory": 1094,
+       "share_retrieving_failure_memory": 0.9117
+      }
+     }
+    },
+    "B": {
+     "mochi-1": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0988,
+       "eat_proposal_rate_inedible": 0.0785,
+       "eat_proposal_target_kinds": {
+        "food": 11,
+        "peer": 27
+       },
+       "eat_proposals_at_inedible_opportunities": 38,
+       "food_opportunities": 405,
+       "food_opportunities_eat_proposals": 40,
+       "free_decisions": 975,
+       "inedible_opportunities": 484,
+       "meals": 20,
+       "meals_per_food_opportunity": 0.0494,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 27,
+       "repeats_per_inedible_opportunity": 0.0558,
+       "retrieved_failure_rewards": {
+        "-0.5": 3017
+       },
+       "rows_retrieving_failure_memory": 1029,
+       "share_retrieving_failure_memory": 0.8575
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0616,
+       "eat_proposal_rate_inedible": 0.0512,
+       "eat_proposal_target_kinds": {
+        "food": 10,
+        "peer": 9
+       },
+       "eat_proposals_at_inedible_opportunities": 19,
+       "food_opportunities": 357,
+       "food_opportunities_eat_proposals": 22,
+       "free_decisions": 975,
+       "inedible_opportunities": 371,
+       "meals": 20,
+       "meals_per_food_opportunity": 0.056,
+       "raw_eat_median_food": 0.0,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 9,
+       "repeats_per_inedible_opportunity": 0.0243,
+       "retrieved_failure_rewards": {
+        "-0.5": 3017
+       },
+       "rows_retrieving_failure_memory": 1029,
+       "share_retrieving_failure_memory": 0.8575
+      }
+     },
+     "mochi-2": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1244,
+       "eat_proposal_rate_inedible": 0.0793,
+       "eat_proposal_target_kinds": {
+        "food": 42,
+        "other": 6,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 52,
+       "food_opportunities": 418,
+       "food_opportunities_eat_proposals": 52,
+       "free_decisions": 875,
+       "inedible_opportunities": 656,
+       "meals": 48,
+       "meals_per_food_opportunity": 0.1148,
+       "raw_eat_median_food": 0.0522,
+       "raw_eat_median_inedible": 0.01915,
+       "rejected_not_edible": 10,
+       "repeats_per_inedible_opportunity": 0.0152,
+       "retrieved_failure_rewards": {
+        "-0.5": 1781
+       },
+       "rows_retrieving_failure_memory": 924,
+       "share_retrieving_failure_memory": 0.77
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.1296,
+       "eat_proposal_rate_inedible": 0.0794,
+       "eat_proposal_target_kinds": {
+        "food": 39,
+        "other": 6,
+        "peer": 1
+       },
+       "eat_proposals_at_inedible_opportunities": 46,
+       "food_opportunities": 378,
+       "food_opportunities_eat_proposals": 49,
+       "free_decisions": 875,
+       "inedible_opportunities": 579,
+       "meals": 48,
+       "meals_per_food_opportunity": 0.127,
+       "raw_eat_median_food": 0.05805,
+       "raw_eat_median_inedible": 0.0199,
+       "rejected_not_edible": 7,
+       "repeats_per_inedible_opportunity": 0.0121,
+       "retrieved_failure_rewards": {
+        "-0.5": 1781
+       },
+       "rows_retrieving_failure_memory": 924,
+       "share_retrieving_failure_memory": 0.77
+      }
+     },
+     "mochi-3": {
+      "all": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0922,
+       "eat_proposal_rate_inedible": 0.0417,
+       "eat_proposal_target_kinds": {
+        "food": 14,
+        "other": 1,
+        "peer": 5
+       },
+       "eat_proposals_at_inedible_opportunities": 20,
+       "food_opportunities": 206,
+       "food_opportunities_eat_proposals": 19,
+       "free_decisions": 673,
+       "inedible_opportunities": 480,
+       "meals": 17,
+       "meals_per_food_opportunity": 0.0825,
+       "raw_eat_median_food": 0.0001,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 6,
+       "repeats_per_inedible_opportunity": 0.0125,
+       "retrieved_failure_rewards": {
+        "-0.5": 1768
+       },
+       "rows_retrieving_failure_memory": 1088,
+       "share_retrieving_failure_memory": 0.9067
+      },
+      "persistence": {
+       "decisions": 1200,
+       "eat_proposal_rate_food": 0.0964,
+       "eat_proposal_rate_inedible": 0.0418,
+       "eat_proposal_target_kinds": {
+        "food": 14,
+        "peer": 4
+       },
+       "eat_proposals_at_inedible_opportunities": 18,
+       "food_opportunities": 197,
+       "food_opportunities_eat_proposals": 19,
+       "free_decisions": 673,
+       "inedible_opportunities": 431,
+       "meals": 17,
+       "meals_per_food_opportunity": 0.0863,
+       "raw_eat_median_food": 0.0002,
+       "raw_eat_median_inedible": 0.0,
+       "rejected_not_edible": 4,
+       "repeats_per_inedible_opportunity": 0.0093,
+       "retrieved_failure_rewards": {
+        "-0.5": 1768
+       },
+       "rows_retrieving_failure_memory": 1088,
+       "share_retrieving_failure_memory": 0.9067
+      }
+     }
+    }
+   },
+   "symmetry": {
+    "example": {
+     "A": {
+      "cue": "blue circle",
+      "delta_energy": -0.002,
+      "delta_hunger": 0.002,
+      "reward": 0.0,
+      "salience": 0.277
+     },
+     "B": {
+      "cue": "blue circle",
+      "delta_energy": -0.002,
+      "delta_hunger": 0.002,
+      "reward": -0.5,
+      "salience": 0.277
+     },
+     "key": [
+      "mochi-2",
+      27,
+      "mochi-3"
+     ]
+    },
+    "mismatch_examples": [],
+    "mismatched_fields": 0,
+    "only_in_A": 0,
+    "only_in_B": 0,
+    "rewards_A": {
+     "0.0": 2
+    },
+    "rewards_B": {
+     "-0.5": 2
+    },
+    "shared_engrams": 2
+   }
+  }
+ },
+ "pooled": {},
+ "seeds": [
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168
+ ]
+}
