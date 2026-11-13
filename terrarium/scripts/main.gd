@@ -199,9 +199,23 @@ func _setup_inspector_toggle() -> void:
 	_inspector_toggle.name = "InspectorToggle"
 	_inspector_toggle.text = "<< Inspector"
 	_inspector_toggle.tooltip_text = "Collapse or expand the left inspector sidebar."
-	_inspector_toggle.position = Vector2(8, 32)
-	_inspector_toggle.size = Vector2(90, 24)
+	# Anchor cleanly at bottom-left beside Talk (T) so it never overlaps the creature HUD card.
+	_inspector_toggle.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_inspector_toggle.offset_left = 92.0
+	_inspector_toggle.offset_top = -34.0
+	_inspector_toggle.offset_right = 190.0
+	_inspector_toggle.offset_bottom = -8.0
 	_inspector_toggle.add_theme_font_size_override("font_size", 11)
+	_inspector_toggle.add_theme_color_override("font_color", Color("#E8E2D2"))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#2A302B")
+	sb.border_color = Color("#4A5648")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	_inspector_toggle.add_theme_stylebox_override("normal", sb)
+	var sb_hover := sb.duplicate() as StyleBoxFlat
+	sb_hover.border_color = Color("#2A9D8F")
+	_inspector_toggle.add_theme_stylebox_override("hover", sb_hover)
 	_inspector_toggle.pressed.connect(_on_inspector_toggle_pressed)
 	add_child(_inspector_toggle)
 	_inspector_toggle.z_index = 3
