@@ -42,8 +42,8 @@ func _init() -> void:
 	custom_minimum_size = Vector2(280, 220)
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.12, 0.14, 0.88)
-	style.border_color = Color(0.24, 0.45, 0.48, 0.95)
+	style.bg_color = Color(0.133, 0.157, 0.137, 0.88)
+	style.border_color = Color(0.29, 0.337, 0.282, 0.95)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
 	style.content_margin_left = 10
@@ -60,58 +60,58 @@ func _init() -> void:
 	_lbl_header = Label.new()
 	_lbl_header.name = "LblHeader"
 	_lbl_header.text = "Lineage & Traits"
-	_lbl_header.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
+	_lbl_header.add_theme_color_override("font_color", Color("#E8E2D2"))
 	_lbl_header.add_theme_font_size_override("font_size", 13)
 	vbox.add_child(_lbl_header)
 
 	var hs1 = HSeparator.new()
 	var hs_style1 = StyleBoxLine.new()
-	hs_style1.color = Color(0.24, 0.45, 0.48, 0.6)
+	hs_style1.color = Color(0.29, 0.337, 0.282, 0.6)
 	hs1.add_theme_stylebox_override("separator", hs_style1)
 	vbox.add_child(hs1)
 
 	_lbl_stage_age = Label.new()
 	_lbl_stage_age.name = "LblStageAge"
-	_lbl_stage_age.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
+	_lbl_stage_age.add_theme_color_override("font_color", Color("#D8D3C4"))
 	_lbl_stage_age.add_theme_font_size_override("font_size", 11)
 	vbox.add_child(_lbl_stage_age)
 
 	_lbl_parents = Label.new()
 	_lbl_parents.name = "LblParents"
-	_lbl_parents.add_theme_color_override("font_color", Color(0.75, 0.82, 0.85))
+	_lbl_parents.add_theme_color_override("font_color", Color("#C9C4B6"))
 	_lbl_parents.add_theme_font_size_override("font_size", 11)
 	vbox.add_child(_lbl_parents)
 
 	_lbl_traits = Label.new()
 	_lbl_traits.name = "LblTraits"
 	_lbl_traits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_lbl_traits.add_theme_color_override("font_color", Color(0.78, 0.88, 0.82))
+	_lbl_traits.add_theme_color_override("font_color", Color("#BFD6CE"))
 	_lbl_traits.add_theme_font_size_override("font_size", 11)
 	vbox.add_child(_lbl_traits)
 
 	_lbl_provenance = Label.new()
 	_lbl_provenance.name = "LblProvenance"
 	_lbl_provenance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_lbl_provenance.add_theme_color_override("font_color", Color(0.68, 0.76, 0.80))
+	_lbl_provenance.add_theme_color_override("font_color", Color("#B0AB9E"))
 	_lbl_provenance.add_theme_font_size_override("font_size", 10)
 	vbox.add_child(_lbl_provenance)
 
 	_sep_family = HSeparator.new()
 	var hs_style2 = StyleBoxLine.new()
-	hs_style2.color = Color(0.24, 0.45, 0.48, 0.6)
+	hs_style2.color = Color(0.29, 0.337, 0.282, 0.6)
 	_sep_family.add_theme_stylebox_override("separator", hs_style2)
 	vbox.add_child(_sep_family)
 
 	_lbl_pairing_header = Label.new()
 	_lbl_pairing_header.name = "LblPairingHeader"
 	_lbl_pairing_header.text = "Family & Pairing"
-	_lbl_pairing_header.add_theme_color_override("font_color", Color(0.95, 0.95, 0.98))
+	_lbl_pairing_header.add_theme_color_override("font_color", Color("#E8E2D2"))
 	_lbl_pairing_header.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(_lbl_pairing_header)
 
 	_lbl_pair_status = Label.new()
 	_lbl_pair_status.name = "LblPairStatus"
-	_lbl_pair_status.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
+	_lbl_pair_status.add_theme_color_override("font_color", Color("#D8D3C4"))
 	_lbl_pair_status.add_theme_font_size_override("font_size", 11)
 	_lbl_pair_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_lbl_pair_status)

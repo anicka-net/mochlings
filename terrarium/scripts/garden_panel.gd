@@ -10,8 +10,10 @@ extends PanelContainer
 #   explicitly reports "state unknown to the creature".
 
 const ACCENT := Color("#2A9D8F")
-const TEXT_MAIN := Color("#E6ECE8")
-const TEXT_DIM := Color("#9AA5A0")
+const CHROME_BG := Color("#222823")
+const CHROME_BORDER := Color("#4A5648")
+const TEXT_MAIN := Color("#E8E2D2")
+const TEXT_DIM := Color("#A8B0A4")
 const UNKNOWN_TEXT := "state unknown to the creature"
 
 var _has_garden: bool = false
@@ -29,13 +31,16 @@ var _rows_box: VBoxContainer
 func _init() -> void:
 	name = "GardenPanel"
 	visible = false
-	position = Vector2(912, 36)
+	# Default dock: right edge 12 px left of the supplies shelf (x=1208 at 1280 px
+	# viewport), below the shelf, clear of the left HUD column and the glass arch.
+	# TerrariumView._ready re-docks relative to the live shelf_origin.
+	position = Vector2(916.0, 286.0)
 	size = Vector2(280, 120)
 	custom_minimum_size = Vector2(280, 96)
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.12, 0.14, 0.94)
-	style.border_color = Color(ACCENT.r, ACCENT.g, ACCENT.b, 0.85)
+	style.bg_color = Color(CHROME_BG.r, CHROME_BG.g, CHROME_BG.b, 0.94)
+	style.border_color = Color(CHROME_BORDER.r, CHROME_BORDER.g, CHROME_BORDER.b, 0.95)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
 	style.content_margin_left = 10
