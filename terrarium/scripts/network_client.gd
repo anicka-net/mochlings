@@ -81,6 +81,9 @@ func _parse_and_emit(line: String) -> void:
 			world_state_updated.emit(parsed)
 
 
+# Sends one typed command dictionary as a single newline-delimited JSON frame.
+# Lab Notebook commands (set_memory_enabled, set_garden_mode, step) ride this
+# same generic path; the client never filters or rewrites command payloads.
 func send_command(cmd: Dictionary) -> void:
 	if _tcp.get_status() == StreamPeerTCP.STATUS_CONNECTED:
 		var json_str := JSON.stringify(cmd) + "\n"

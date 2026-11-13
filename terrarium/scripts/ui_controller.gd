@@ -4,6 +4,22 @@ signal command_requested(cmd: Dictionary)
 signal toggle_debug_requested()
 signal toggle_memory_requested()
 signal toggle_learning_requested()
+signal toggle_notebook_requested()
+
+# Unified dark slate-moss / pressed-paper chrome palette.
+const CHROME_BG := Color("#222823")
+const CHROME_BORDER := Color("#4A5648")
+const CHROME_BORDER_WOOD := Color("#5C4033")
+const CHROME_TEXT := Color("#E8E2D2")
+const CHROME_TEXT_DIM := Color("#A8B0A4")
+const CHROME_ACCENT := Color("#2A9D8F")
+
+const TALK_CHIPS := [
+	"What do you see?",
+	"Are you hungry?",
+	"What did you just try?",
+	"Did that work?",
+]
 
 const SPEECH_TIMEOUT_SEC: float = 10.0
 
@@ -16,6 +32,7 @@ var _speech_timeout_timer: float = 0.0
 var _is_connected: bool = false
 var _has_active_feedback: bool = false
 var is_science_mode: bool = false
+var _talk_chips: HFlowContainer = null
 
 @onready var btn_play_pause: Button = $TopBar/HBox/BtnPlayPause
 @onready var btn_step: Button = $TopBar/HBox/BtnStep
@@ -28,6 +45,7 @@ var is_science_mode: bool = false
 @onready var btn_debug: Button = $TopBar/HBox/BtnDebug
 @onready var btn_memory: Button = $TopBar/HBox/BtnMemory
 @onready var btn_learning: Button = $TopBar/HBox/BtnLearning
+@onready var btn_notebook: Button = $TopBar/HBox/BtnNotebook if has_node("TopBar/HBox/BtnNotebook") else null
 @onready var btn_help: Button = $TopBar/HBox/BtnHelp
 
 @onready var lbl_status: Label = $TopBar/HBox/StatusLabel
@@ -53,11 +71,15 @@ func _ready() -> void:
 	btn_debug.pressed.connect(func(): toggle_debug_requested.emit())
 	btn_memory.pressed.connect(func(): toggle_memory_requested.emit())
 	btn_learning.pressed.connect(func(): toggle_learning_requested.emit())
+	if btn_notebook:
+		btn_notebook.toggle_mode = true
+		btn_notebook.pressed.connect(func(): toggle_notebook_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
 
 	_style_toolbar()
 	_style_help_panel()
 	_style_talk_bar()
+	_build_talk_chips()
 	if btn_talk_toggle:
 		_style_talk_toggle()
 		btn_talk_toggle.pressed.connect(_toggle_talk)
@@ -84,8 +106,8 @@ func _style_help_panel() -> void:
 	if not panel_help:
 		return
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.055, 0.078, 0.090, 0.97)
-	box.border_color = Color("#414E43")
+	box.bg_color = Color(CHROME_BG.r, CHROME_BG.g, CHROME_BG.b, 0.97)
+	box.border_color = CHROME_BORDER
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(8)
 	box.shadow_color = Color(0, 0, 0, 0.45)
@@ -99,11 +121,11 @@ func _style_help_panel() -> void:
 	var title := panel_help.get_node_or_null("VBox/HelpTitle") as Label
 	if title:
 		title.add_theme_font_size_override("font_size", 15)
-		title.add_theme_color_override("font_color", Color("#E6ECE8"))
+		title.add_theme_color_override("font_color", CHROME_TEXT)
 	var body := panel_help.get_node_or_null("VBox/HelpText") as RichTextLabel
 	if body:
 		body.add_theme_font_size_override("normal_font_size", 12)
-		body.add_theme_color_override("default_color", Color("#C3CDC7"))
+		body.add_theme_color_override("default_color", CHROME_TEXT_DIM)
 
 
 # One material language for the player chrome: a matte instrument strip with flat controls.
@@ -113,8 +135,8 @@ func _style_toolbar() -> void:
 	var bar := $TopBar as PanelContainer
 	if bar:
 		var strip := StyleBoxFlat.new()
-		strip.bg_color = Color(0.055, 0.070, 0.075, 0.97)
-		strip.border_color = Color("#2E3A33")
+		strip.bg_color = Color(CHROME_BG.r, CHROME_BG.g, CHROME_BG.b, 0.97)
+		strip.border_color = CHROME_BORDER
 		strip.border_width_bottom = 1
 		strip.content_margin_left = 8
 		strip.content_margin_right = 8
@@ -123,12 +145,12 @@ func _style_toolbar() -> void:
 		bar.add_theme_stylebox_override("panel", strip)
 
 	for btn in [btn_play_pause, btn_step, btn_speed_1x, btn_speed_2x, btn_speed_4x,
-			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_learning, btn_help]:
+			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_learning, btn_notebook, btn_help]:
 		if btn:
 			_style_strip_button(btn)
 
 	if lbl_status:
-		lbl_status.add_theme_color_override("font_color", Color("#8A968E"))
+		lbl_status.add_theme_color_override("font_color", CHROME_TEXT_DIM)
 		lbl_status.add_theme_font_size_override("font_size", 12)
 		lbl_status.clip_text = true
 		lbl_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -142,13 +164,13 @@ func _style_toolbar() -> void:
 
 func _style_strip_button(btn: Button) -> void:
 	btn.add_theme_font_size_override("font_size", 12)
-	btn.add_theme_color_override("font_color", Color("#C3CDC7"))
-	btn.add_theme_color_override("font_hover_color", Color("#EDF2EF"))
-	btn.add_theme_color_override("font_pressed_color", Color("#E9C46A"))
-	btn.add_theme_color_override("font_disabled_color", Color("#5C6862"))
+	btn.add_theme_color_override("font_color", CHROME_TEXT)
+	btn.add_theme_color_override("font_hover_color", Color("#F4EFE2"))
+	btn.add_theme_color_override("font_pressed_color", CHROME_ACCENT)
+	btn.add_theme_color_override("font_disabled_color", Color("#6C756E"))
 	btn.add_theme_stylebox_override("normal", _strip_box(Color(0, 0, 0, 0), Color(0, 0, 0, 0)))
-	btn.add_theme_stylebox_override("hover", _strip_box(Color("#2A3330"), Color("#414E43")))
-	btn.add_theme_stylebox_override("pressed", _strip_box(Color("#1B211E"), Color("#E9C46A")))
+	btn.add_theme_stylebox_override("hover", _strip_box(Color("#2E3630"), CHROME_BORDER))
+	btn.add_theme_stylebox_override("pressed", _strip_box(Color("#1B201D"), CHROME_ACCENT))
 	btn.add_theme_stylebox_override("disabled", _strip_box(Color(0, 0, 0, 0), Color(0, 0, 0, 0)))
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
@@ -184,12 +206,12 @@ func _style_talk_toggle() -> void:
 	btn_talk_toggle.text = "Talk (T)"
 	btn_talk_toggle.tooltip_text = "Experimental prefix dialogue. Show or hide the Talk bar (T)."
 	btn_talk_toggle.add_theme_font_size_override("font_size", 12)
-	btn_talk_toggle.add_theme_color_override("font_color", Color("#CED4DA"))
-	btn_talk_toggle.add_theme_color_override("font_hover_color", Color("#E6ECE8"))
-	btn_talk_toggle.add_theme_color_override("font_pressed_color", Color("#E9C46A"))
-	btn_talk_toggle.add_theme_stylebox_override("normal", _talk_box(Color("#262D27"), Color("#414E43")))
-	btn_talk_toggle.add_theme_stylebox_override("hover", _talk_box(Color("#353F36"), Color("#EE9B00")))
-	btn_talk_toggle.add_theme_stylebox_override("pressed", _talk_box(Color("#1E2320"), Color("#E9C46A")))
+	btn_talk_toggle.add_theme_color_override("font_color", CHROME_TEXT)
+	btn_talk_toggle.add_theme_color_override("font_hover_color", Color("#F4EFE2"))
+	btn_talk_toggle.add_theme_color_override("font_pressed_color", CHROME_ACCENT)
+	btn_talk_toggle.add_theme_stylebox_override("normal", _talk_box(Color("#2A302B"), CHROME_BORDER))
+	btn_talk_toggle.add_theme_stylebox_override("hover", _talk_box(Color("#343D36"), CHROME_ACCENT))
+	btn_talk_toggle.add_theme_stylebox_override("pressed", _talk_box(Color("#1B201D"), CHROME_ACCENT))
 	btn_talk_toggle.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 
@@ -212,8 +234,8 @@ func _style_talk_bar() -> void:
 	if not bar_conversation:
 		return
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.06, 0.09, 0.11, 0.94)
-	box.border_color = Color("#414E43")
+	box.bg_color = Color(CHROME_BG.r, CHROME_BG.g, CHROME_BG.b, 0.94)
+	box.border_color = CHROME_BORDER
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(6)
 	box.content_margin_left = 10
@@ -225,26 +247,69 @@ func _style_talk_bar() -> void:
 	# Inner fields share the strip's material language and must stay opaque over the world.
 	if line_dialogue:
 		var field := StyleBoxFlat.new()
-		field.bg_color = Color("#1E2320")
-		field.border_color = Color("#414E43")
+		field.bg_color = Color("#1B201D")
+		field.border_color = CHROME_BORDER
 		field.set_border_width_all(1)
 		field.set_corner_radius_all(4)
 		field.content_margin_left = 8
 		field.content_margin_right = 8
 		line_dialogue.add_theme_stylebox_override("normal", field)
 		var focus := field.duplicate() as StyleBoxFlat
-		focus.border_color = Color("#2A9D8F")
+		focus.border_color = CHROME_ACCENT
 		line_dialogue.add_theme_stylebox_override("focus", focus)
-		line_dialogue.add_theme_color_override("font_color", Color("#E6ECE8"))
-		line_dialogue.add_theme_color_override("font_placeholder_color", Color("#6C7A72"))
+		line_dialogue.add_theme_color_override("font_color", CHROME_TEXT)
+		line_dialogue.add_theme_color_override("font_placeholder_color", Color("#6C756E"))
 	if btn_say:
 		btn_say.add_theme_font_size_override("font_size", 12)
-		btn_say.add_theme_color_override("font_color", Color("#CED4DA"))
-		btn_say.add_theme_color_override("font_hover_color", Color("#E6ECE8"))
-		btn_say.add_theme_stylebox_override("normal", _talk_box(Color("#262D27"), Color("#414E43")))
-		btn_say.add_theme_stylebox_override("hover", _talk_box(Color("#353F36"), Color("#EE9B00")))
-		btn_say.add_theme_stylebox_override("pressed", _talk_box(Color("#1E2320"), Color("#E9C46A")))
+		btn_say.add_theme_color_override("font_color", CHROME_TEXT)
+		btn_say.add_theme_color_override("font_hover_color", Color("#F4EFE2"))
+		btn_say.add_theme_stylebox_override("normal", _talk_box(Color("#2A302B"), CHROME_BORDER))
+		btn_say.add_theme_stylebox_override("hover", _talk_box(Color("#343D36"), CHROME_ACCENT))
+		btn_say.add_theme_stylebox_override("pressed", _talk_box(Color("#1B201D"), CHROME_ACCENT))
 		btn_say.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+
+
+# Four compact one-click Talk chips docked just above the ConversationBar input.
+# Clicking a chip submits its text through the same sequenced `say` path as typing.
+func _build_talk_chips() -> void:
+	if not bar_conversation:
+		return
+	var chips := HFlowContainer.new()
+	chips.name = "TalkChips"
+	chips.visible = false
+	chips.anchor_left = bar_conversation.anchor_left
+	chips.anchor_right = bar_conversation.anchor_right
+	chips.anchor_top = bar_conversation.anchor_top
+	chips.anchor_bottom = bar_conversation.anchor_bottom
+	chips.offset_left = bar_conversation.offset_left
+	chips.offset_right = bar_conversation.offset_right
+	chips.offset_top = bar_conversation.offset_top - 34.0
+	chips.offset_bottom = bar_conversation.offset_top - 6.0
+	chips.grow_horizontal = 2
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for chip_text in TALK_CHIPS:
+		var chip := Button.new()
+		chip.text = chip_text
+		chip.tooltip_text = "Send to the creature: %s" % chip_text
+		chip.focus_mode = Control.FOCUS_ALL
+		chip.add_theme_font_size_override("font_size", 11)
+		chip.add_theme_color_override("font_color", CHROME_TEXT)
+		chip.add_theme_color_override("font_hover_color", Color("#F4EFE2"))
+		chip.add_theme_color_override("font_pressed_color", CHROME_ACCENT)
+		chip.add_theme_stylebox_override("normal", _talk_box(Color("#2A302B"), CHROME_BORDER))
+		chip.add_theme_stylebox_override("hover", _talk_box(Color("#343D36"), CHROME_ACCENT))
+		chip.add_theme_stylebox_override("pressed", _talk_box(Color("#1B201D"), CHROME_ACCENT))
+		chip.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		chip.pressed.connect(func() -> void: _on_say_submitted(chip_text))
+		chips.add_child(chip)
+	add_child(chips)
+	_talk_chips = chips
+
+
+func _sync_talk_chips_visible() -> void:
+	if _talk_chips and bar_conversation:
+		_talk_chips.visible = bar_conversation.visible
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -263,6 +328,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			var focus_owner = get_viewport().gui_get_focus_owner()
 			if not (focus_owner is LineEdit):
 				_toggle_talk()
+		elif event.keycode == KEY_N and not event.ctrl_pressed and not event.alt_pressed:
+			var focus_owner_n = get_viewport().gui_get_focus_owner()
+			if not (focus_owner_n is LineEdit):
+				toggle_notebook_requested.emit()
 		elif event.keycode == KEY_ESCAPE:
 			if line_dialogue and line_dialogue.has_focus():
 				_close_talk()
@@ -322,6 +391,7 @@ func _toggle_talk() -> void:
 	if not bar_conversation:
 		return
 	bar_conversation.visible = not bar_conversation.visible
+	_sync_talk_chips_visible()
 	if bar_conversation.visible:
 		if line_dialogue:
 			line_dialogue.grab_focus()
@@ -333,8 +403,15 @@ func _toggle_talk() -> void:
 func _close_talk() -> void:
 	if bar_conversation:
 		bar_conversation.visible = false
+	_sync_talk_chips_visible()
 	if line_dialogue and line_dialogue.has_focus():
 		line_dialogue.release_focus()
+
+
+# Keeps the Notebook toggle button honest when the panel is toggled elsewhere.
+func set_notebook_active(active: bool) -> void:
+	if btn_notebook:
+		btn_notebook.set_pressed_no_signal(active)
 
 
 func _on_dialogue_gui_input(event: InputEvent) -> void:
