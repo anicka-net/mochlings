@@ -95,14 +95,14 @@ def parse_args(args=None) -> argparse.Namespace:
     parser.add_argument(
         "--host",
         type=str,
-        default="127.0.0.1",
-        help="Host interface to bind the TCP server",
+        default=os.environ.get("MOCHI_HOST") or "127.0.0.1",
+        help="Host interface to bind the TCP server (or MOCHI_HOST)",
     )
     parser.add_argument(
         "--port",
         type=int,
-        default=8765,
-        help="Port to bind the TCP server",
+        default=int(os.environ.get("MOCHI_PORT") or 8765),
+        help="Port to bind the TCP server (0 for ephemeral, or MOCHI_PORT)",
     )
     parser.add_argument(
         "--tick-rate",
@@ -303,7 +303,7 @@ def main(args=None) -> int:
         base_tick_rate=parsed.tick_rate,
     )
     server.start()
-    print(f"[*] TCP server listening on {parsed.host}:{parsed.port}")
+    print(f"[*] TCP server listening on {parsed.host}:{server.port}")
 
     godot_proc = None
     if not parsed.headless:
@@ -318,6 +318,8 @@ def main(args=None) -> int:
             else:
                 print(f"[*] Launching Godot client: {godot_path} --path {terrarium_dir} ...")
                 godot_env = os.environ.copy()
+                godot_env["MOCHI_HOST"] = "127.0.0.1" if parsed.host == "0.0.0.0" else str(parsed.host)
+                godot_env["MOCHI_PORT"] = str(server.port)
                 godot_proc = subprocess.Popen(
                     [godot_path, "--path", str(terrarium_dir)],
                     env=godot_env,

@@ -21,6 +21,24 @@ def test_cli_defaults_to_20hz_physics_and_latest_checkpoint():
     assert args.checkpoint_id == "mvp-0.11"
 
 
+def test_cli_port_and_host_configurable_via_args_and_env(monkeypatch):
+    monkeypatch.delenv("MOCHI_PORT", raising=False)
+    monkeypatch.delenv("MOCHI_HOST", raising=False)
+    args = parse_args([])
+    assert args.host == "127.0.0.1"
+    assert args.port == 8765
+
+    monkeypatch.setenv("MOCHI_HOST", "0.0.0.0")
+    monkeypatch.setenv("MOCHI_PORT", "8777")
+    args_env = parse_args([])
+    assert args_env.host == "0.0.0.0"
+    assert args_env.port == 8777
+
+    args_override = parse_args(["--host", "127.0.0.1", "--port", "8788"])
+    assert args_override.host == "127.0.0.1"
+    assert args_override.port == 8788
+
+
 def test_default_checkpoint_resolves_from_empty_checkout(tmp_path):
     """The distributed default must be obtainable from a fresh installation.
 
