@@ -196,3 +196,77 @@ def test_referent_attention_handles_empty_scene():
             brain.speech_referent_attention[key].weight.normal_(std=0.5)
     summary = brain._speech_referent_summary(hidden, features)
     assert torch.isfinite(summary).all()
+
+
+def test_load_speech_adapter_preserves_identity_and_motor(tmp_path: Path):
+    """Speech adapter overlays change speech logits without altering motor outputs or checkpoint identity."""
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(42)
+        brain = _tiny_brain()
+        ckpt_path = tmp_path / "base.pt"
+        brain.save_bridge_checkpoint(ckpt_path)
+
+        obs = _obs(ShapeType.CIRCLE, ColorType.BLUE)
+        batch = brain.encoder.encode([obs])
+        hidden = torch.randn(1, brain.d_model)
+        features = brain.speech_features(batch)
+
+        brain.load_bridge_checkpoint(ckpt_path)
+        identity_before = brain.checkpoint_identity
+        motor_before = brain.forward_prefix_and_text(batch)
+        speech_before = brain.speech_logits(hidden, features)
+
+        adapter_weight = torch.randn_like(brain.speech_ground_head[2].weight) * 0.25
+        adapter_path = tmp_path / "speech_adapter.pt"
+        torch.save({"model": {"speech_ground_head.2.weight": adapter_weight}}, adapter_path)
+
+        brain.load_speech_adapter(adapter_path)
+        assert brain.checkpoint_identity == identity_before
+        assert torch.equal(brain.speech_ground_head[2].weight, adapter_weight)
+        motor_after = brain.forward_prefix_and_text(batch)
+        assert all(torch.equal(a, b) for a, b in zip(motor_before, motor_after))
+        assert not torch.equal(speech_before, brain.speech_logits(hidden, features))
+
+
+def test_cli_resolve_speech_adapter_path(tmp_path: Path):
+    import pytest
+    from mochi.terrarium.cli import _resolve_speech_adapter_path
+
+    assert _resolve_speech_adapter_path("none", tmp_path) is None
+    assert _resolve_speech_adapter_path("auto", tmp_path) is None
+
+    auto_target = tmp_path / "artifacts" / "language-l1-20261107" / "adapter-grounded.pt"
+    auto_target.parent.mkdir(parents=True)
+    auto_target.write_bytes(b"stub")
+    assert _resolve_speech_adapter_path("auto", tmp_path) == auto_target
+
+    with pytest.raises(FileNotFoundError):
+        _resolve_speech_adapter_path(str(tmp_path / "missing.pt"), tmp_path)
+
+
+def test_session_and_population_wire_speech_adapter(tmp_path: Path):
+    import pytest
+    from mochi.terrarium.population_session import PopulationSession
+    from mochi.terrarium.session import TerrariumSession
+
+    repo_root = Path(__file__).resolve().parents[2]
+    checkpoint = repo_root / "checkpoints" / "grounding" / "childes_mvp011_bridge.pt"
+    adapter = repo_root / "artifacts" / "language-l1-20261107" / "adapter-grounded.pt"
+    if not checkpoint.exists() or not adapter.exists():
+        pytest.skip("Real checkpoint or speech adapter artifact not present")
+
+    with torch.random.fork_rng(devices=[]):
+        sess = TerrariumSession(checkpoint_path=checkpoint, speech_adapter_path=adapter, seed=42)
+        state = torch.load(adapter, map_location="cpu", weights_only=True)["model"]
+        assert torch.equal(
+            sess.brain.speech_ground_head[2].weight,
+            state["speech_ground_head.2.weight"],
+        )
+
+        pop = PopulationSession(checkpoint_path=checkpoint, count=2, speech_adapter_path=adapter, seed=42)
+        for actor in pop.runtime.actors:
+            assert torch.equal(
+                actor.cognition.brain.speech_ground_head[2].weight,
+                state["speech_ground_head.2.weight"],
+            )
+        assert pop.runtime.speech_adapter_path == str(adapter)

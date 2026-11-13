@@ -1318,6 +1318,20 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.checkpoint_identity = identity
         self.eval()
 
+    def load_speech_adapter(self, adapter_path: str | Path) -> None:
+        """Load grounded speech-overlay weights without modifying motor/bridge identity."""
+        path = Path(adapter_path)
+        if not path.exists():
+            raise FileNotFoundError(f"Speech adapter not found at '{path}'")
+        state = torch.load(path, map_location="cpu", weights_only=True)
+        if not isinstance(state, dict):
+            raise ValueError(f"Invalid speech adapter payload at '{path}'")
+        payload = state["model"] if isinstance(state.get("model"), dict) else state
+        if not payload:
+            raise ValueError(f"Empty speech adapter payload at '{path}'")
+        self.load_state_dict(payload, strict=False)
+        self.eval()
+
     def _validate_speech_start_tokens(self, state: dict) -> None:
         if "speech_start_head" not in state:
             return

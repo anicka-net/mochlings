@@ -241,22 +241,23 @@ class TestConversationAndGroundedSpeech:
 
     def test_grounded_speech_conditions_on_embodied_state(self):
         """generate_grounded_speech receives multimodal prefix and produces bounded non-empty utterance."""
-        brain = MochiCausalBrain("qyxu1994/instanton-childes-heavy")
-        red_ent = PerceivedEntity(
-            id="red_c", shape=ShapeType.CIRCLE, color=ColorType.RED,
-            entity_type=EntityType.FOOD, rel_x=1.0, rel_y=0.0, distance=1.0,
-            is_edible=True, is_movable=True, is_inspectable=True,
-        )
-        obs = Observation(
-            body_state=BodyState(energy=0.7, hunger=0.2, fatigue=0.1, curiosity=0.8),
-            perceived_entities=[red_ent],
-            caretaker=CaretakerPercept(present=True, distance=1.5),
-        )
+        with torch.random.fork_rng(devices=[]):
+            brain = MochiCausalBrain("qyxu1994/instanton-childes-heavy", seed=0)
+            red_ent = PerceivedEntity(
+                id="red_c", shape=ShapeType.CIRCLE, color=ColorType.RED,
+                entity_type=EntityType.FOOD, rel_x=1.0, rel_y=0.0, distance=1.0,
+                is_edible=True, is_movable=True, is_inspectable=True,
+            )
+            obs = Observation(
+                body_state=BodyState(energy=0.7, hunger=0.2, fatigue=0.1, curiosity=0.8),
+                perceived_entities=[red_ent],
+                caretaker=CaretakerPercept(present=True, distance=1.5),
+            )
 
-        brain.context.clear()
-        brain.context.append_text("Caretaker: red\nMochi:", brain.tokenizer)
-        speech = brain.generate_grounded_speech(obs, max_new_tokens=12, temperature=0.7)
-        assert isinstance(speech, str)
-        assert len(speech) > 0
-        # Must not crash and should produce bounded text
-        assert len(speech.split()) <= 20
+            brain.context.clear()
+            brain.context.append_text("Caretaker: red\nMochi:", brain.tokenizer)
+            speech = brain.generate_grounded_speech(obs, max_new_tokens=12, temperature=0.7)
+            assert isinstance(speech, str)
+            assert len(speech) > 0
+            # Must not crash and should produce bounded text
+            assert len(speech.split()) <= 20

@@ -234,7 +234,8 @@ class SharedWorldRuntime:
 
     def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor],
                  *, care_profile: str = CARE_PROFILE_LEGACY,
-                 research_rejection_engram_reward: float | None = None):
+                 research_rejection_engram_reward: float | None = None,
+                 speech_adapter_path: str | Path | None = None):
         if research_rejection_engram_reward is not None:
             # RESEARCH-ONLY (docs/NEGATIVE-OUTCOME-PROTOCOL-20261029.md). It changes
             # the outcome number stored in the engram of a genuine rejected `eat`,
@@ -301,6 +302,9 @@ class SharedWorldRuntime:
                             or 'qyxu1994/instanton-childes-heavy'),
             next_actor_number=len(actors) + 1,
             care_profile=care_profile,
+        )
+        self.speech_adapter_path = (
+            str(Path(speech_adapter_path)) if speech_adapter_path is not None else None
         )
         self.family.fresh_birth_rng()
         self._sync_memory_lab_channels()
@@ -1026,6 +1030,8 @@ class SharedWorldRuntime:
         with torch.random.fork_rng(devices=[]):
             brain = MochiCausalBrain(fam.ancestor_name, device='cpu', seed=child_seed)
             brain.load_bridge_checkpoint(checkpoint)
+            if getattr(self, 'speech_adapter_path', None):
+                brain.load_speech_adapter(self.speech_adapter_path)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)
         # A newborn brain starts on the class defaults; point its pointer-bias
@@ -1134,7 +1140,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
                     starter_food: bool = False,
                     birth_scenario=None,
                     care_profile: str | None = None,
-                    research_rejection_engram_reward: float | None = None) -> SharedWorldRuntime:
+                    research_rejection_engram_reward: float | None = None,
+                    speech_adapter_path: str | Path | None = None) -> SharedWorldRuntime:
     """Load actual controllers on CPU, with no bridge download or untrained fallback.
 
     `care_profile` selects the authored world pacing bundle. `None` keeps the
@@ -1167,6 +1174,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
         with torch.random.fork_rng(devices=[]):
             brain = MochiCausalBrain(ancestor_name, device='cpu', seed=actor_seed)
             brain.load_bridge_checkpoint(checkpoint)
+            if speech_adapter_path is not None:
+                brain.load_speech_adapter(speech_adapter_path)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)
         state = world.primary_creature if i == 0 else CreatureState(
@@ -1205,7 +1214,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
         raise ValueError(
             f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
     runtime = SharedWorldRuntime(world, actors, care_profile=care_profile,
-                                 research_rejection_engram_reward=research_rejection_engram_reward)
+                                 research_rejection_engram_reward=research_rejection_engram_reward,
+                                 speech_adapter_path=speech_adapter_path)
     # Births construct the exact same trained checkpoint on CPU; no fallback.
     runtime.family.checkpoint_path = str(checkpoint)
     runtime.family.ancestor_name = ancestor_name
