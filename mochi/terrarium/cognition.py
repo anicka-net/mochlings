@@ -70,6 +70,13 @@ class CognitionState:
     last_engram_write: Optional[Dict[str, Any]] = None
     consolidation_events: List[Dict[str, Any]] = field(default_factory=list)
 
+    # L1a pinned explanation event (living-lab-explain/1.1): the one event
+    # assembled on this creature's latest NOTABLE cognitive tick, or a care
+    # hand-feed receipt. Presentation-only like the buffers above; None on
+    # quiet ticks. Assembled read-side from captured telemetry, never an
+    # input to cognition, physiology or reward.
+    last_explanation: Optional[Dict[str, Any]] = None
+
     # Per-creature decision telemetry
     last_decision_latency_ms: float = 0.0
 
@@ -101,3 +108,4 @@ class CognitionState:
         self.decision_history = []
         self.last_engram_write = None
         self.consolidation_events = []
+        self.last_explanation = None

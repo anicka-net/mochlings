@@ -175,6 +175,9 @@ class TerrariumSaveManager:
             "garden": (habitat.garden.to_dict()
                        if getattr(habitat, "garden", None) is not None else None),
             "care_events": copy.deepcopy(habitat.care_events),
+            # Monotonic hand-feed receipt counter (L1a). Restored so a loaded
+            # world never reuses a receipt number; absent in legacy saves.
+            "care_seq": int(getattr(habitat, "care_seq", 0)),
             "held_entity_id": getattr(habitat, "held_entity_id", None),
             "pointed_entity_id": getattr(habitat, "pointed_entity_id", None),
             "caretaker_gesture": getattr(habitat, "caretaker_gesture", CaretakerGesture.NONE).value if hasattr(getattr(habitat, "caretaker_gesture", None), "value") else str(getattr(habitat, "caretaker_gesture", "none")),
@@ -598,6 +601,12 @@ class TerrariumSaveManager:
                                    for v in body.values())):
                         raise ValueError('Invalid caretaker feeding body record')
             habitat.care_events = care_events
+            # Restore the monotonic receipt counter when the save carries it;
+            # otherwise keep the live counter (legacy saves predate receipts).
+            if "care_seq" in data:
+                if type(data["care_seq"]) is not int or data["care_seq"] < 0:
+                    raise ValueError("Invalid caretaker receipt counter")
+                habitat.care_seq = data["care_seq"]
             if "seen_entity_ids" in data:
                 habitat.seen_entity_ids = set(data["seen_entity_ids"])
             if "inspected_entity_ids" in data:

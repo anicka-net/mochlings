@@ -52,6 +52,7 @@ from mochi.terrarium.day_cycle import (
     profile_has_energy_exhaustion,
     profile_has_fatigue_rest,
 )
+from mochi.terrarium.explanation import assemble_for_tick
 from mochi.terrarium.genetics import (
     ADULT_BODY_SCALE,
     ALL_LOCI,
@@ -66,6 +67,7 @@ from mochi.terrarium.genetics import (
 from mochi.terrarium.names import generated_name
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.protocol import decode_perceptual_features
+from mochi.terrarium.session import build_tick_evidence
 
 
 @dataclass(frozen=True)
@@ -301,6 +303,38 @@ class SharedWorldRuntime:
             care_profile=care_profile,
         )
         self.family.fresh_birth_rng()
+        self._sync_memory_lab_channels()
+
+    def _memory_lab_active(self) -> bool:
+        """Whether the M-B1 research memory channels are live in this world.
+
+        The deduplicating retention write and the memory->target pointer bias
+        are garden-lab channels (measured by the M-B1/H2 harnesses on garden
+        worlds). They stay off for legacy care profiles — whose recorded
+        decisions predate the channels and must replay bit-identically — and
+        in non-garden worlds, so ordinary play keeps its historical behavior.
+        """
+        return (self.family.care_profile != CARE_PROFILE_LEGACY
+                and getattr(self.habitat, "garden", None) is not None)
+
+    def _sync_memory_lab_channels(self) -> None:
+        """Point every actor brain's pointer-bias switch at the current lab mode.
+
+        Called whenever the care profile or the garden can change (construction,
+        save restore, world reset); the switch itself is deliberately not part
+        of the saved runtime configuration fingerprint.
+        """
+        active = self._memory_lab_active()
+        for actor in self.actors:
+            brain = getattr(actor.cognition, "brain", None)
+            if brain is not None:
+                if hasattr(brain, "memory_target_bias_enabled"):
+                    brain.memory_target_bias_enabled = active
+                if hasattr(brain, "memory_reconsolidation_enabled"):
+                    brain.memory_reconsolidation_enabled = active
+            bank = getattr(actor.cognition, "memory_bank", None)
+            if bank is not None and hasattr(bank, "merge_requires_target_match"):
+                bank.merge_requires_target_match = active
 
     def _actor_views(self, exclude: 'CreatureActor | None' = None) -> dict[str, Entity]:
         """Snapshot derived perception views of actor bodies (optionally minus one).
@@ -616,10 +650,16 @@ class SharedWorldRuntime:
                 # executed typed WAIT and all deltas stay fully audited.
                 engram, salience, wrote = None, 0.0, False
             else:
+                # Deduplicating write path (M-B1 G6), garden-lab worlds only:
+                # one trace per (target, verb, outcome bucket), refreshed on
+                # repeat, so a genuine success is not evicted by later
+                # repetitive writes. Legacy and non-lab worlds keep the raw
+                # historical write path.
                 engram, salience, wrote, _ = process_experience(
                     before, action, outcome.executed_action, outcome, deltas,
                     state.body_state, cognition.memory_bank, tick=world.tick - 1,
-                    rejection_engram_reward=self.research_rejection_engram_reward)
+                    rejection_engram_reward=self.research_rejection_engram_reward,
+                    dedup=self._memory_lab_active())
             cognition.action_event_seq += 1
             if wrote and engram:
                 cognition.latest_written_engram_id = engram.id
@@ -646,6 +686,36 @@ class SharedWorldRuntime:
                     for m in memories[actor.id].get('engrams_retrieved', [])],
                 'memory_written': engram.id if wrote and engram else None})
             del cognition.decision_history[:-32]
+            # L1a: assemble this actor's pinned explanation event (read-side,
+            # from the values just recorded). A quiet tick pins nothing; the
+            # previous event stays until the actor's next notable one.
+            gate = None
+            if sources[actor.id] == 'physiology':
+                gate = 'exhaustion' if exhausted[actor.id] else 'fatigue_rest'
+            elif sources[actor.id] == 'family':
+                gate = 'family_ceremony'
+            explanation = assemble_for_tick(build_tick_evidence(
+                actor_id=actor.id,
+                actor_name=actor.name,
+                timeline_epoch=int(getattr(self, 'timeline_epoch', 1)),
+                tick=world.tick,
+                sim_time=world.sim_clock,
+                observation=before,
+                action=action,
+                executed_action=outcome.executed_action,
+                status=outcome.status.value,
+                source=sources[actor.id],
+                body_gate=gate,
+                telemetry=telemetry[actor.id],
+                engram_write=cognition.last_engram_write if wrote else None,
+                memory_written=engram.id if wrote and engram else None,
+                body_after=state.body_state.to_dict(),
+                checkpoint_identity=getattr(actor.cognition.brain, 'checkpoint_identity', None),
+                care_profile=self.family.care_profile,
+                environment_profile=world.profile,
+            ))
+            if explanation is not None:
+                cognition.last_explanation = explanation
             audits[actor.id] = {
                 'mochling_id': actor.id,
                 'timeline_epoch': int(getattr(self, 'timeline_epoch', 1)),
@@ -958,6 +1028,12 @@ class SharedWorldRuntime:
             brain.load_bridge_checkpoint(checkpoint)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)
+        # A newborn brain starts on the class defaults; point its pointer-bias
+        # switch and consolidation predicate at this world's lab mode like
+        # every other actor's.
+        brain.memory_target_bias_enabled = self._memory_lab_active()
+        brain.memory_reconsolidation_enabled = self._memory_lab_active()
+        bank.merge_requires_target_match = self._memory_lab_active()
         appearance = MochlingAppearance(
             pattern_seed=inherited_pattern_seed(
                 parent_a.cognition.appearance, parent_b.cognition.appearance),
@@ -995,6 +1071,7 @@ class SharedWorldRuntime:
             'id': pending['id'], 'kind': 'birth', 'sim_time': world.sim_clock,
             'parent_ids': list(pending['parent_ids']), 'child_id': child_id})
         self.actors = tuple(self.actors) + (child,)
+        self._sync_memory_lab_channels()
 
     def _place_birth_food(self, child, world, scenario: BirthScenario) -> None:
         """Place the scenario's real food entity relative to the child's spot.
