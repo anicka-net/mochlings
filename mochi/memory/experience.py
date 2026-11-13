@@ -29,6 +29,7 @@ def process_experience(
     salience_calculator: Optional[SalienceCalculator] = None,
     tick: Optional[int] = None,
     rejection_engram_reward: Optional[float] = None,
+    dedup: bool = False,
 ) -> Tuple[Optional[Engram], float, bool, List[str]]:
     """Canonical online experience handler translating physical outcomes into episodic engrams.
 
@@ -46,8 +47,19 @@ def process_experience(
     docs/NEGATIVE-OUTCOME-PROTOCOL-20261029.md; it exists for that study only and is
     never reachable from the CLI, a care profile or any default.
 
+    `dedup` selects the bank's deduplicating write path (one trace per
+    ``(target_id, action_verb, outcome bucket)``, refreshed on repeat). The
+    terrarium runtime records experience with ``dedup=True`` so a genuine
+    success is not evicted by later repetitive writes (M-B1 G6); training and
+    evaluation pipelines keep the default raw insertion so their bank
+    contents are unchanged.
+
     Returns:
         Tuple of (created_engram or None, salience_score, should_write, reasons).
+
+        With ``dedup=True`` the returned engram is the surviving trace (the
+        refreshed existing trace on a repeat, the new trace otherwise), so
+        callers report the id the memory actually lives under.
     """
     body_snapshot = (
         observation_before.body_state.to_dict()
@@ -131,6 +143,9 @@ def process_experience(
         metadata=metadata,
         engram_id=memory_bank.allocate_id(),
     )
-    memory_bank.insert(engram)
+    if dedup:
+        engram = memory_bank.insert_dedup(engram)
+    else:
+        memory_bank.insert(engram)
 
     return engram, salience, True, reasons

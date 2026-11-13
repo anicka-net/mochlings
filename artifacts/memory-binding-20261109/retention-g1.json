@@ -16,18 +16,18 @@
     "reward": 1.8,
     "sim_seconds": 0.8
   },
-  "n_writes": 55,
-  "n_eat_failure_writes_for_other_targets": 52,
+  "n_writes": 23,
+  "n_eat_failure_writes_for_other_targets": 18,
   "runtime_ground_truth": {
-    "focus_present_at_end": false,
-    "bank_size_at_end": 5
+    "focus_present_at_end": true,
+    "bank_size_at_end": 8
   },
   "policies": {
     "current": {
-      "bank_size": 50,
-      "focus_present": false,
-      "focus_retrieved_in_top_k": false,
-      "focus_rank": null,
+      "bank_size": 23,
+      "focus_present": true,
+      "focus_retrieved_in_top_k": true,
+      "focus_rank": 0,
       "distinct_other_failed_targets_present": [
         "bush_terrace_2",
         "mochi-2",
@@ -36,11 +36,11 @@
       "n_distinct_other_failed_targets": 3,
       "n_other_failed_targets_ever_written": 3,
       "merged_duplicate_writes": 0,
-      "distinct_targets_in_bank": 4,
+      "distinct_targets_in_bank": 7,
       "capacity": 50
     },
     "dedup_target": {
-      "bank_size": 6,
+      "bank_size": 8,
       "focus_present": true,
       "focus_retrieved_in_top_k": true,
       "focus_rank": 0,
@@ -51,12 +51,12 @@
       ],
       "n_distinct_other_failed_targets": 3,
       "n_other_failed_targets_ever_written": 3,
-      "merged_duplicate_writes": 49,
-      "distinct_targets_in_bank": 5,
+      "merged_duplicate_writes": 15,
+      "distinct_targets_in_bank": 7,
       "capacity": 50
     },
     "dedup_cue": {
-      "bank_size": 7,
+      "bank_size": 10,
       "focus_present": true,
       "focus_retrieved_in_top_k": true,
       "focus_rank": 0,
@@ -67,12 +67,12 @@
       ],
       "n_distinct_other_failed_targets": 3,
       "n_other_failed_targets_ever_written": 3,
-      "merged_duplicate_writes": 48,
+      "merged_duplicate_writes": 13,
       "distinct_targets_in_bank": 5,
       "capacity": 50
     },
     "capacity_200": {
-      "bank_size": 55,
+      "bank_size": 23,
       "focus_present": true,
       "focus_retrieved_in_top_k": true,
       "focus_rank": 0,
@@ -84,7 +84,7 @@
       "n_distinct_other_failed_targets": 3,
       "n_other_failed_targets_ever_written": 3,
       "merged_duplicate_writes": 0,
-      "distinct_targets_in_bank": 5,
+      "distinct_targets_in_bank": 7,
       "capacity": 200
     }
   },

@@ -96,6 +96,7 @@ def _serialize_cognition_extras(cognition) -> Dict[str, Any]:
         "last_decision_latency_ms": cognition.last_decision_latency_ms,
         "last_paired_prob_deltas": copy.deepcopy(cognition.last_paired_prob_deltas),
         "last_memory_state": copy.deepcopy(cognition.brain.get_last_memory_state()),
+        "last_explanation": copy.deepcopy(cognition.last_explanation),
     }
 
 
@@ -204,6 +205,10 @@ def _restore_cognition_extras(cognition, data: Dict[str, Any]) -> None:
     if memory_state is not None and not isinstance(memory_state, dict):
         raise ValueError("last_memory_state must be an object or null")
     cognition.brain.last_memory_state = copy.deepcopy(memory_state)
+    explanation = data.get("last_explanation")
+    if explanation is not None and not isinstance(explanation, dict):
+        raise ValueError("last_explanation must be an object or null")
+    cognition.last_explanation = copy.deepcopy(explanation)
 
 
 def _restore_actor_record(record: Dict[str, Any], state: CreatureState,
@@ -735,6 +740,7 @@ def _commit_family(runtime, fam_parsed: Dict[str, Any]) -> None:
     )
     for actor in runtime.actors:
         object.__setattr__(actor, "life", copy.deepcopy(fam_parsed["lives"][actor.id]))
+    runtime._sync_memory_lab_channels()
 
 
 def _reset_family_metadata(runtime) -> None:
@@ -759,6 +765,7 @@ def _reset_family_metadata(runtime) -> None:
             or 'qyxu1994/instanton-childes-heavy',
         next_actor_number=len(runtime.actors) + 1)
     runtime.family.fresh_birth_rng()
+    runtime._sync_memory_lab_channels()
 
 
 class PopulationSaveManager:

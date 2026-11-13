@@ -142,12 +142,21 @@ def main() -> int:
         return 1
 
     writes: List[Dict[str, Any]] = []
-    original_insert = bank.insert
+    # The runtime writes through the deduplicating path (insert_dedup): a
+    # repeat of an existing (target, verb, outcome bucket) refreshes the
+    # surviving trace WITHOUT calling insert(), so wrapping insert() alone
+    # silently drops those writes from the recorded stream — including real
+    # meals that were repeats (e.g. the re-harvest at sim 84.0 s in g1 seed
+    # 42). Record at the dedup entry point instead, logging the id the
+    # experience actually lives under, so the replayed policies see the true
+    # write stream.
+    original_dedup = bank.insert_dedup
 
-    def recording_insert(engram):  # noqa: ANN001 - mirrors the runtime signature
+    def recording_dedup(engram):  # noqa: ANN001 - mirrors the runtime signature
         content = engram.content
+        survivor = original_dedup(engram)
         writes.append({
-            "id": engram.id,
+            "id": survivor.id,
             "tick": engram.metadata.timestamp,
             "sim_seconds": round(habitat.sim_clock, 3),
             "target_id": content.target_id,
@@ -158,14 +167,14 @@ def main() -> int:
             "cue": _cue_signature(content.perceptual_features),
             "strength": engram.metadata.strength,
         })
-        return original_insert(engram)
+        return survivor
 
-    bank.insert = recording_insert  # type: ignore[method-assign]
+    bank.insert_dedup = recording_dedup  # type: ignore[method-assign]
     try:
         while habitat.sim_clock < args.sim_seconds:
             session.step()
     finally:
-        bank.insert = original_insert  # type: ignore[method-assign]
+        bank.insert_dedup = original_dedup  # type: ignore[method-assign]
 
     focus_candidates = [w for w in writes
                         if w["verb"] == "eat" and _outcome_bucket(w["status"]) == "success"]
