@@ -496,6 +496,80 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 return True
         return False
 
+    # Memory->target pointer bias magnitude, in logit units. The frozen 24-d
+    # engram projection carries no target identity (M-B1 §3), so without this
+    # channel the pointer head cannot know which perceived slot a retrieved
+    # experience was about. The value has to clear the pointer's own raw
+    # logit spread at every placement: measured ~2.1 between the remembered
+    # plant and the nest in reach, and ~8.6 between the plant and the nearest
+    # peer at the out-of-reach placement (mb1-g1, offset 1.2). It is a
+    # read-side bias on target logits only and never touches the verb head,
+    # so one object's failure is information about that object, not a global
+    # brake on EAT.
+    memory_target_bias: float = 10.0
+    # Master switch for the memory->target pointer channel. NOT part of
+    # `_runtime_configuration`: it is a live runtime channel, so the terrarium
+    # runtime turns it off where the channel did not exist when a world's
+    # decisions were recorded (legacy care profile) or outside the garden lab,
+    # keeping historical replays and non-lab trajectories bit-identical.
+    memory_target_bias_enabled: bool = True
+    # Master switch for the retrieval-reconsolidation channel: while enabled,
+    # the live decide() path refreshes a retrieved trace's retrieval cue toward
+    # the current observation (bank.retrieve(refresh_keys=True)), so a memory
+    # that keeps being recalled stays findable as the body state drifts
+    # (M-B1 G6). Same live-channel rules as the pointer switch: off in legacy
+    # and non-lab worlds, never in `_runtime_configuration`.
+    memory_reconsolidation_enabled: bool = True
+
+    def _memory_target_pointer_bias(
+        self,
+        memories: List[Any],
+        slots: List[Optional[str]],
+    ) -> Optional[torch.Tensor]:
+        """Slot-aligned memory->target pointer bias over perceived entity slots.
+
+        A retrieved engram whose recorded ``target_id`` matches a currently
+        perceived entity slot biases exactly that slot's pointer logit:
+        positively for a recorded success (reward > 0.1 or delta_hunger <
+        -0.05), negatively for a recorded failed EAT (verb ``eat``,
+        reward <= 0, delta_hunger >= 0). Engrams about absent or unnamed
+        targets contribute nothing; the null target slot is never biased.
+
+        Inputs are only what the memory itself stores — ``target_id``,
+        ``outcome_delta``, ``action_verb`` — plus the retrieval that already
+        passed ``memory_min_similarity``. No simulator truth (edibility,
+        entity type, nutrition) is read. Returns a ``[1 + len(slots)]``
+        tensor aligned with ``target_logits`` (index 0 = null target), or
+        None when no retrieved memory names a perceived target (and always
+        None while the runtime disabled the channel).
+        """
+        if not self.memory_target_bias_enabled or not memories:
+            return None
+        bias = torch.zeros(1 + len(slots), dtype=torch.float32)
+        touched = False
+        for item in memories:
+            engram = item[0] if isinstance(item, tuple) else item
+            content = getattr(engram, "content", None)
+            if content is None:
+                continue
+            target_id = content.target_id
+            if target_id is None or target_id not in slots:
+                continue
+            slot_idx = slots.index(target_id)
+            outcome = content.outcome_delta or {}
+            reward = float(outcome.get("reward", 0.0))
+            delta_hunger = float(outcome.get("delta_hunger", 0.0))
+            verb = str(content.action_verb).lower()
+            if reward > 0.1 or delta_hunger < -0.05:
+                bias[1 + slot_idx] += self.memory_target_bias
+                touched = True
+            elif verb == "eat" and reward <= 0.0 and delta_hunger >= 0.0:
+                bias[1 + slot_idx] -= self.memory_target_bias
+                touched = True
+        if not touched:
+            return None
+        return bias.to(self.device)
+
     @torch.no_grad()
     def decide(self, observation: Observation) -> Action:
         """Select action via multimodal causal sequence conditioned on perception and memory."""
@@ -505,6 +579,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         mem_embeds = None
         mem_mask = None
         mem_list = []
+        retrieved: List[Tuple[Engram, float]] = []
         if self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
             q_key = build_retrieval_key(observation)
             retrieved = self.memory_bank.retrieve(
@@ -513,6 +588,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 min_similarity=self.memory_min_similarity,
                 current_tick=observation.tick,
                 reinforce=False,
+                refresh_keys=self.memory_reconsolidation_enabled,
             )
             self.last_memory_state = {
                 "engrams_retrieved": [
@@ -543,6 +619,16 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         verb_logits, target_logits, _ = self.forward_prefix_and_text(
             batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
         )
+
+        # Memory->target pointer bias: retrieved experiences name the slot
+        # they were about. Applied only on the memory-enabled path (retrieval
+        # itself is gated on memory_enabled), never to the verb head.
+        if retrieved:
+            pointer_bias = self._memory_target_pointer_bias(
+                retrieved, batch.slot_to_entity_id[0]
+            )
+            if pointer_bias is not None:
+                target_logits = target_logits + pointer_bias
 
         is_known_harmful = self._contact_has_harmful_memory(observation, mem_list)
 
@@ -591,6 +677,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         text_ids = self.context.to_tensor(self.device)
         mem_embeds = None
         mem_mask = None
+        bias_memories: List[Any] = []
 
         if use_neural_mem:
             if explicit_memories is not None:
@@ -598,6 +685,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     mem_embeds, mem_mask = self.memory_projector.project_engrams(
                         [explicit_memories], max_memories=self.max_retrieved_memories, device=self.device
                     )
+                    bias_memories = list(explicit_memories)
             elif self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
                 q_key = build_retrieval_key(observation)
                 retrieved = self.memory_bank.retrieve(
@@ -609,6 +697,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 )
                 if retrieved:
                     mem_list = [e for e, _ in retrieved]
+                    bias_memories = list(retrieved)
                     mem_embeds, mem_mask = self.memory_projector.project_engrams(
                         [mem_list], max_memories=self.max_retrieved_memories, device=self.device
                     )
@@ -616,6 +705,16 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         verb_logits, target_logits, _ = self.forward_prefix_and_text(
             batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
         )
+
+        # Memory->target pointer bias, on the same condition as the memory
+        # prefix: a memory-blind arm ("none") receives no bias, so ablation
+        # contrasts measure exactly this channel together with the prefix.
+        if bias_memories:
+            pointer_bias = self._memory_target_pointer_bias(
+                bias_memories, batch.slot_to_entity_id[0]
+            )
+            if pointer_bias is not None:
+                target_logits = target_logits + pointer_bias
 
         is_known_harmful = False
         if use_gating_mem:

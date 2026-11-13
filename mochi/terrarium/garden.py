@@ -200,6 +200,25 @@ class GardenState:
         return plant
 
     # ------------------------------------------------------------------ lifecycle
+    def set_observation_mode(self, habitat, observation_mode: str) -> None:
+        """Switch the garden's epistemic mode live (g1/g2 experiment toggle).
+
+        Fruit portions and regrowth timers are world state and are preserved
+        exactly; only the observable appearance of each plant is rewritten, so
+        toggling g1_visible -> g2_hidden mid-run hides ripeness from the
+        organism without resetting the ecology. The habitat's garden config is
+        updated too, so a later world reset reproduces the new mode.
+        """
+        if observation_mode not in GARDEN_OBSERVATION_MODES:
+            raise ValueError(f"unknown garden observation mode {observation_mode!r}")
+        self.observation_mode = observation_mode
+        for entity_id in sorted(self.plants):
+            plant = self.plants[entity_id]
+            self._apply_appearance(habitat, plant, habitat.entities[entity_id])
+        config = getattr(habitat, "garden_config", None)
+        if isinstance(config, dict):
+            config["observation_mode"] = observation_mode
+
     def advance(self, habitat, dt: float) -> None:
         """Regrow one step of one portion for every plant whose fruit is below capacity.
 

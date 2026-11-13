@@ -151,6 +151,7 @@ def prepare_restore(runtime, actor_id, *, resetting=False):
     runtime._stop_motor(actor.state)
     staged = copy.copy(runtime)
     staged.actors = runtime.actors + (actor,)
+    staged._sync_memory_lab_channels()
     staged.archive = {key: value for key, value in runtime.archive.items() if key != actor_id}
     return staged
 

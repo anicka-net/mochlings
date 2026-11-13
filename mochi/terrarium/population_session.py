@@ -51,6 +51,7 @@ from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.spatial_history import SpatialHistory
 from mochi.terrarium.care import care_view, hand_feed
+from mochi.terrarium.explanation import assemble_care_event
 from mochi.terrarium.protocol import HandFeedCommand
 from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_scenario
 from mochi.terrarium.population_persistence import PopulationSaveManager
@@ -74,6 +75,8 @@ from mochi.terrarium.protocol import (
     ResumeCommand,
     SaveWorldCommand,
     SayCommand,
+    SetGardenModeCommand,
+    SetMemoryEnabledCommand,
     SetSpeedCommand,
     SpawnObjectCommand,
     StepCommand,
@@ -82,6 +85,7 @@ from mochi.terrarium.protocol import (
     parse_player_command,
 )
 from mochi.terrarium.session import (
+    _checkpoint_label,
     build_caretaker_view,
     build_day_cycle_view,
     build_debug_telemetry_view,
@@ -145,6 +149,9 @@ class PopulationSession:
         self.habitat = runtime.habitat
         if garden_mode != "off" and getattr(self.habitat, "garden", None) is None:
             self.habitat.enable_garden(observation_mode=GARDEN_MODE_TO_OBSERVATION[garden_mode])
+        # The garden is enabled after the runtime was constructed, so the
+        # lab-channel switches are synced here as well.
+        self.runtime._sync_memory_lab_channels()
         # Optional passive spatial history (off unless asked for). It reads the
         # audits the runtime already produced and records physical events; it holds
         # no RNG, touches no world/actor state, and cannot change a decision.
@@ -426,6 +433,7 @@ class PopulationSession:
                 recent_engrams=build_recent_engrams(actor.cognition.memory_bank),
                 learning_plane=build_learning_plane_view(actor.cognition),
                 lineage=self.runtime.lineage_view(actor),
+                explanation=copy.deepcopy(actor.cognition.last_explanation),
             ))
         primary = envelopes[0]
 
@@ -471,6 +479,7 @@ class PopulationSession:
             } for item in habitat.replenishment_queue]},
             garden=(habitat.garden.summary()
                     if getattr(habitat, "garden", None) is not None else None),
+            explanation=copy.deepcopy(primary.explanation),
         )
 
     # --- Actor-targeted dialogue -------------------------------------------
@@ -520,6 +529,7 @@ class PopulationSession:
                 self._reset_secondary_state(actor, index)
         self.runtime.family.scenario_seed = new_seed
         self.runtime.reset_family()
+        self.runtime._sync_memory_lab_channels()
         if self.runtime.archive:
             self.runtime.family.birth_counter = sum(entry['life']['generation'] > 0 for entry in self.runtime.archive.values())
             self.runtime.family.next_actor_number = next_actor_number
@@ -714,8 +724,44 @@ class PopulationSession:
             if result['status'] == 'ok':
                 self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
                 self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+                self._pin_care_explanation(target, result['event'])
             return {'type': 'player_ack', **result, 'command': cmd.command,
                     'last_applied_player_seq': self.last_applied_player_seq}
+        if isinstance(cmd, SetMemoryEnabledCommand):
+            # Live H2 ablation. No actor ID means every actor (a global
+            # ablation); an explicit ID targets one actor. An unknown ID is
+            # rejected before any sequence bookkeeping.
+            if cmd.mochling_id is not None:
+                target = self._resolve_actor(cmd.mochling_id)
+                if target is None:
+                    known = [a.id for a in self.runtime.actors]
+                    return {"type": "player_ack", "status": "error", "command": cmd.command,
+                            "message": f"Unknown mochling_id {cmd.mochling_id!r}; known actors: {known}",
+                            "last_applied_player_seq": self.last_applied_player_seq}
+                actors = [target]
+            else:
+                actors = list(self.runtime.actors)
+            for actor in actors:
+                actor.cognition.brain.memory_enabled = cmd.enabled
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {"type": "player_ack", "status": "ok", "command": cmd.command,
+                    "mochling_id": cmd.mochling_id,
+                    "memory_enabled": cmd.enabled,
+                    "applied_to": [actor.id for actor in actors],
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, SetGardenModeCommand):
+            garden = getattr(self.habitat, "garden", None)
+            if garden is None:
+                return {"type": "player_ack", "status": "error", "command": cmd.command,
+                        "message": "No garden is enabled in this world",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            garden.set_observation_mode(self.habitat, cmd.mode)
+            self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+            self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {"type": "player_ack", "status": "ok", "command": cmd.command,
+                    "mode": garden.observation_mode,
+                    "last_applied_player_seq": self.last_applied_player_seq}
         if isinstance(cmd, PairMochlingsCommand):
             result = self.runtime.request_pair(cmd.parent_a, cmd.parent_b)
             if result["status"] == "ok":
@@ -872,3 +918,26 @@ class PopulationSession:
                     "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None
+
+    def _pin_care_explanation(self, actor: CreatureActor, care_event: Dict[str, Any]) -> None:
+        """Assemble and pin the L1a care hand-feed receipt for one actor.
+
+        A hand-feed runs no cognitive tick, so the actor's decision-row count
+        is captured unchanged around the feed; the receipt says exactly that.
+        """
+        decisions = len(actor.cognition.decision_history)
+        event = assemble_care_event({
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "timeline_epoch": self.timeline_epoch,
+            "tick": self.habitat.tick,
+            "sim_time": self.habitat.sim_clock,
+            "care_event": care_event,
+            "decisions_before": decisions,
+            "decisions_after": decisions,
+            "checkpoint_id": _checkpoint_label(actor.cognition.brain),
+            "care_profile": self.runtime.family.care_profile,
+            "environment_profile": self.habitat.profile,
+        })
+        if event is not None:
+            actor.cognition.last_explanation = event

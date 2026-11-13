@@ -328,6 +328,10 @@ class TerrariumHabitat(ToyWorld):
         self.replenishment_queue: List[Dict[str, Any]] = []
         self.care_events: List[Dict[str, Any]] = []
         self.replenishment_counter: int = 0
+        # Monotonic hand-feed receipt counter (L1a care receipts). Unlike
+        # player_seq it survives world resets: a receipt number must never be
+        # reused inside one habitat instance's lifetime.
+        self.care_seq: int = 0
 
         # Opt-in persistent garden. `None` means the legacy world: ordinary berries,
         # delete-on-eat, replenishment queue. When enabled, these two food sources are

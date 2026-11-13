@@ -94,8 +94,10 @@ def test_server_multibyte_utf8_split_packet():
         client.connect(("127.0.0.1", port))
         client.settimeout(2.0)
 
-        # Read initial state
-        initial_line = client.recv(4096)
+        # Read initial state (a full frame can exceed one recv window)
+        initial_line = b""
+        while b"\n" not in initial_line:
+            initial_line += client.recv(4096)
         assert b"protocol_version" in initial_line
 
         # Command with Czech multibyte characters: 'přátelství'
@@ -111,7 +113,9 @@ def test_server_multibyte_utf8_split_packet():
         client.sendall(part2)
 
         # Read response (world_state broadcast since session is paused)
-        response_bytes = client.recv(4096)
+        response_bytes = b""
+        while b"\n" not in response_bytes:
+            response_bytes += client.recv(4096)
         assert b"red_berry" in response_bytes
         assert sess.habitat.pointed_entity_id == "red_berry"
     finally:
