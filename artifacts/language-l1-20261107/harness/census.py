@@ -133,9 +133,14 @@ def census(rows: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
 def context_key(row: Mapping[str, Any]) -> str:
     """Canonical form of the dialogue context a row is conditioned on."""
     preceding = row.get("preceded_by") or {}
-    if not isinstance(preceding, Mapping):
-        return "\u241f"
-    return f"{preceding.get('question') or ''}\u241f{preceding.get('answer') or ''}"
+    if isinstance(preceding, Mapping):
+        return f"{preceding.get('question') or ''}\u241f{preceding.get('answer') or ''}"
+    if isinstance(preceding, (list, tuple)):
+        # Chained dialogues carry their whole preceding exchange history.
+        return "\u241e".join(
+            f"{p.get('question') or ''}\u241f{p.get('answer') or ''}"
+            for p in preceding if isinstance(p, Mapping))
+    return "\u241f"
 
 
 def fact_of(row: Mapping[str, Any]) -> str:

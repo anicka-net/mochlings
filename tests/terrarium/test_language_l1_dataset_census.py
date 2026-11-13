@@ -224,7 +224,11 @@ def test_attempt_and_outcome_frames_are_per_attempt():
     # More than one verb and more than one outcome status are actually supervised.
     assert len({r["fact"] for r in attempts}) >= 2
     assert len({r["fact"] for r in outcomes}) >= 2
-    assert len({r["observation_sha256"] for r in attempts}) >= len(attempts) - 1
+    # Context variants re-ask the *same* attempt after a preceding exchange, so
+    # they legitimately share its frame; the per-attempt property is that each
+    # (frame, dialogue context) pair is its own attempt.
+    attempt_keys = {(r["observation_sha256"], census.context_key(r)) for r in attempts}
+    assert len(attempt_keys) >= len(attempts) - 1
 
 
 def test_history_pairs_cannot_be_answered_without_their_preceding_exchange():
