@@ -2001,40 +2001,36 @@ func _draw_layered_habitat() -> void:
 
 
 # Stone-and-moss frame around the greenhouse glass so the arch reads as a
-# built opening in the back wall instead of a flat cyan slab. Presentation only.
+# textured masonry opening in the back wall instead of a flat slab or dots. Presentation only.
 func _draw_greenhouse_frame(glass_rect: Rect2) -> void:
 	var frame_t := 0.22
 	var outer := glass_rect.grow(frame_t)
-	var stone := Color("#6E6252")
-	var stone_dark := Color("#4A4339")
-	var moss := Color(0.24, 0.35, 0.22, 0.85)
-	var m := meter_to_pixels
+	var stone_mod := Color(0.80, 0.78, 0.72)
+	var stone_fallback := Color("#5A5348")
+	var rim_col := Color(0.08, 0.08, 0.07, 0.55)
 
-	# Stone sill under the glass and a lintel over it (screen space).
-	var sill := Rect2(sim_to_screen(outer.position), Vector2(outer.size.x * m, frame_t * m))
-	sill.position = sim_to_screen(Vector2(outer.position.x, glass_rect.end.y))
-	var lintel := Rect2(sim_to_screen(outer.position), Vector2(outer.size.x * m, frame_t * m))
-	draw_rect(sill, stone, true)
-	draw_rect(lintel, stone, true)
-	draw_rect(sill, stone_dark, false, 1.0)
-	draw_rect(lintel, stone_dark, false, 1.0)
+	# Textured stone lintel across the top and side jambs down to the shelf top.
+	var lintel_pts := PackedVector2Array([
+		Vector2(outer.position.x, outer.position.y),
+		Vector2(outer.end.x, outer.position.y),
+		Vector2(outer.end.x, glass_rect.position.y),
+		Vector2(outer.position.x, glass_rect.position.y),
+	])
+	_tex_poly(lintel_pts, "tex_stone_wall.png", 1.8, stone_mod, stone_fallback)
+	_draw_soft_rim(lintel_pts, lintel_pts[0] + Vector2(0.0, frame_t * 0.5), 0.10, rim_col)
 
-	# Side jambs with corner blocks.
 	for jx in [outer.position.x, glass_rect.end.x]:
-		var jamb := Rect2(sim_to_screen(Vector2(jx - frame_t * 0.5, outer.position.y)),
-			Vector2(frame_t * m, outer.size.y * m))
-		draw_rect(jamb, stone, true)
-		draw_rect(jamb, stone_dark, false, 1.0)
+		var jamb_pts := PackedVector2Array([
+			Vector2(jx, glass_rect.position.y),
+			Vector2(jx + frame_t, glass_rect.position.y),
+			Vector2(jx + frame_t, glass_rect.end.y),
+			Vector2(jx, glass_rect.end.y),
+		])
+		_tex_poly(jamb_pts, "tex_stone_wall.png", 1.8, stone_mod.darkened(0.08), stone_fallback)
 
-	# Moss cap draping over the lintel (a few soft arcs, deterministic).
-	var cap_cx := (outer.position.x + outer.end.x) * 0.5
-	var cap_y := outer.position.y
-	for i in range(5):
-		var mx := cap_cx + (float(i) - 2.0) * outer.size.x * 0.18
-		var p := sim_to_screen(Vector2(mx, 0.0))
-		var py := sim_to_screen(Vector2(0.0, cap_y)).y
-		var mr := 0.16 * m * (0.8 + 0.1 * float(i % 3))
-		draw_circle(Vector2(p.x, py), mr, moss)
+	# Painterly moss strip along the top edge of the lintel.
+	_sprite("strip_moss.png", Rect2(outer.position.x, outer.position.y - 0.16, outer.size.x, 0.24),
+		Color(0.88, 0.94, 0.86, 0.88))
 
 
 # Soft seam where a ramp's high end meets its landing, so the junction reads as
@@ -2047,14 +2043,11 @@ func _draw_ramp_landing_seam(surf: Dictionary) -> void:
 	# The high end is whichever side is further up the screen.
 	var high_x := xs if ys <= ye else xe
 	var high_y := ys if ys <= ye else ye
-	var seam_c := sim_to_screen(Vector2(high_x, high_y + 0.28))
-	var seam_rx := 0.34 * meter_to_pixels
-	var seam_ry := 0.14 * meter_to_pixels
-	# Dark compression line at the joint, then a moss tuft blending over it.
+	# Dark compression line at the joint, then a painterly moss tuft over the seam.
 	draw_line(sim_to_screen(Vector2(high_x, high_y)), sim_to_screen(Vector2(high_x, high_y + 0.55)),
 		Color(0.0, 0.0, 0.0, 0.35), 2.0)
-	_draw_ellipse(seam_c, seam_rx, seam_ry, Color(0.24, 0.35, 0.22, 0.55))
-	_draw_ellipse(seam_c + Vector2(0.0, -2.0), seam_rx * 0.6, seam_ry * 0.6, Color(0.30, 0.42, 0.27, 0.5))
+	_sprite("strip_moss.png", Rect2(high_x - 0.42, high_y - 0.16, 0.84, 0.22),
+		Color(0.85, 0.92, 0.84, 0.82))
 
 
 # Contact shadow under a ground prop (e.g. the nursery pot shelf) so it does not
