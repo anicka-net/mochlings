@@ -912,6 +912,9 @@ class PopulationSaveManager:
         with torch.random.fork_rng(devices=[]):
             brain = MochiCausalBrain(model_name, device="cpu", seed=seed)
             brain.load_bridge_checkpoint(path)
+            speech_adapter = getattr(runtime, "speech_adapter_path", None)
+            if speech_adapter:
+                brain.load_speech_adapter(speech_adapter)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)
         cognition = CognitionState(brain, bank, MochlingAppearance(pattern_seed=seed))

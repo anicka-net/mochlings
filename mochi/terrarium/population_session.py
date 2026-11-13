@@ -128,6 +128,7 @@ class PopulationSession:
         record_history: bool = False,
         history_max_events: int = 4096,
         garden_mode: str = "off",
+        speech_adapter_path: Optional[str | Path] = None,
     ) -> None:
         if runtime is None:
             resolved = (
@@ -143,7 +144,8 @@ class PopulationSession:
                 day_length=day_length, family_demo=family_demo,
                 starter_food=starter_food, birth_scenario=birth_scenario,
                 care_profile=care_profile,
-                research_rejection_engram_reward=research_rejection_engram_reward)
+                research_rejection_engram_reward=research_rejection_engram_reward,
+                speech_adapter_path=speech_adapter_path)
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat

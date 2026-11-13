@@ -414,6 +414,7 @@ class TerrariumSession:
         habitat_profile: str = TerrariumHabitat.PROFILE_FLAT_DEBUG,
         day_length: float = DAY_LENGTH_SECONDS,
         garden_mode: str = "off",
+        speech_adapter_path: Optional[str | Path] = None,
     ) -> None:
         self.seed = seed
         self.device = device
@@ -443,6 +444,8 @@ class TerrariumSession:
                 "Silently substituting untrained random weights is forbidden."
             )
         brain.load_bridge_checkpoint(self.checkpoint_path)
+        if speech_adapter_path is not None:
+            brain.load_speech_adapter(speech_adapter_path)
         brain.attach_memory_bank(memory_bank)
         # The single-creature session always runs the legacy care profile,
         # whose recorded decisions predate the M-B1 pointer channel: keep the

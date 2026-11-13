@@ -270,7 +270,9 @@ func _run_playtest() -> void:
 	# TEST 5: Right-click empty ground clears pointed state
 	# =========================================================================
 	print("\n--- TEST 5: Right-Click Empty Ground Clears Pointed State ---")
-	var empty_sim_pos := Vector2(1.5, 1.5)
+	# Use an empty world point clear of the left-column HUD cards so the GUI
+	# panel (which owns its Rename button) is not targeted by this world click.
+	var empty_sim_pos := Vector2(8.0, 2.0)
 	var empty_screen_pos: Vector2 = terr.sim_to_screen(empty_sim_pos)
 	print("    Right-clicking empty ground at %s (screen: %s)..." % [empty_sim_pos, empty_screen_pos])
 
