@@ -650,5 +650,52 @@ func _run_all() -> void:
 		"missing provenance is named as not recorded, not replaced by a plausible checkpoint id"
 	)
 
+	# 13. Dark inspector consistency, internal scrolling, and expanded drawer containment.
+	var panel_sb := card.get_theme_stylebox("panel") as StyleBoxFlat
+	_assert(panel_sb != null, "ExplanationCard uses StyleBoxFlat panel")
+	if panel_sb != null:
+		_assert(
+			panel_sb.bg_color.get_luminance() < 0.15,
+			"ExplanationCard panel surface uses dark theme luminance (<0.15, got %.3f)" % panel_sb.bg_color.get_luminance()
+		)
+	var btn_sb := card._btn_sources.get_theme_stylebox("normal") as StyleBoxFlat
+	_assert(btn_sb != null and btn_sb.bg_color.get_luminance() < 0.25, "ExplanationCard buttons use dark theme surface")
+	_assert(
+		ExplanationCardScript.COLOR_INK_PRIMARY.get_luminance() > 0.60,
+		"ExplanationCard primary text has high light luminance (>0.60, got %.3f)" % ExplanationCardScript.COLOR_INK_PRIMARY.get_luminance()
+	)
+	_assert(card.get_node_or_null("MainVBox/BodyScroll") is ScrollContainer, "ExplanationCard body lives inside BodyScroll ScrollContainer")
+
+	var big_ev: Dictionary = (events_list[0] as Dictionary).duplicate(true)
+	card.render_event(big_ev, doc_keys)
+	card.is_sources_expanded = false
+	card.is_lab_expanded = false
+	card.toggle_sources()
+	card.toggle_lab()
+	var small_vp := Rect2(0.0, 0.0, 1280.0, 720.0)
+	var sim_notebook_rect := Rect2(950.0, 48.0, 316.0, 620.0)
+	var sim_left_rect := Rect2(14.0, 48.0, 290.0, 620.0)
+	var expanded_card_rect := card.place_card_avoiding(
+		Vector2(620.0, 560.0),
+		Rect2(560.0, 500.0, 120.0, 120.0),
+		small_vp,
+		[sim_left_rect, sim_notebook_rect]
+	)
+	var expanded_lab_rect := card.get_lab_panel_rect()
+	_assert(
+		small_vp.encloses(expanded_card_rect),
+		"Expanded ExplanationCard %s stays inside 1280x720 viewport" % str(expanded_card_rect)
+	)
+	_assert(
+		not expanded_card_rect.intersects(sim_notebook_rect),
+		"Expanded ExplanationCard %s does not overlap LabNotebook %s" % [str(expanded_card_rect), str(sim_notebook_rect)]
+	)
+	_assert(
+		small_vp.encloses(expanded_lab_rect) and not expanded_lab_rect.intersects(sim_notebook_rect),
+		"Expanded Lab drawer %s fits viewport and avoids LabNotebook %s" % [str(expanded_lab_rect), str(sim_notebook_rect)]
+	)
+	card.toggle_lab()
+	card.toggle_sources()
+
 	print("=== Summary: %d checks, %d failures ===" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
