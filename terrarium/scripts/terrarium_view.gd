@@ -177,9 +177,9 @@ const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 const ExplanationCardScript = preload("res://scripts/explanation_card.gd")
 const AMBIENT_PIN_SIZE := Vector2(18.0, 18.0)
 const AMBIENT_PIN_HEAD_OFFSET := Vector2(0.0, -68.0)
-const COLOR_PIN_PAPER := Color("#F2EAD9")
-const COLOR_PIN_WOOD := Color("#5C4033")
-const COLOR_PIN_ACCENT := Color("#2A9D8F")
+const COLOR_PIN_PAPER := Color(0.06, 0.09, 0.11, 0.94)
+const COLOR_PIN_WOOD := Color("#2A9D8F")
+const COLOR_PIN_ACCENT := Color("#E9C46A")
 var _explanation_event: Dictionary = {}
 var _explanation_card: Control = null
 var _ambient_pin_rect := Rect2()
@@ -1235,7 +1235,7 @@ func _draw_ambient_pin() -> void:
 		draw_rect(bubble, COLOR_PIN_PAPER, true)
 		draw_rect(bubble, COLOR_PIN_WOOD, false, 1.0)
 		draw_string(font, bubble_pos + pad + Vector2(0.0, text_size.y * 0.8), _ambient_pin_title,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, Color("#1E1B16"))
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, InspectorStyle.TEXT_MAIN)
 
 
 func update_world_state(state: Dictionary) -> void:
