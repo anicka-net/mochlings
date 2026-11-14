@@ -71,6 +71,11 @@ from mochi.terrarium.protocol import (
     decode_perceptual_features,
     parse_player_command,
 )
+from mochi.terrarium.session_attribution import (
+    build_step_ack,
+    build_step_decision_summary,
+    new_world_id,
+)
 
 PRIMARY_ACTOR_ID = "mochi-1"
 
@@ -177,6 +182,7 @@ def build_mochling_state_view(habitat: TerrariumHabitat, creature, cognition,
         execution_source=last_row.get("execution_source", "controller") if last_row else "controller",
         executed_action=copy.deepcopy(last_row.get("executed_action")) if last_row else None,
         memory_enabled=bool(getattr(brain, "memory_enabled", True)),
+        decision_tick=int(last_row.get("tick", 0)) if last_row else 0,
     )
 
 
@@ -477,6 +483,8 @@ class TerrariumSession:
         self.last_applied_player_seq: int = 0
         self._last_say_ack: Optional[Dict[str, Any]] = None
         self.timeline_epoch: int = 1
+        # Experiment identity for this world instance; rotated on reset/load.
+        self.world_id: str = new_world_id()
         self._pending_presentation_sync: bool = False
 
         # 7. Session Telemetry Logging
@@ -656,6 +664,7 @@ class TerrariumSession:
         self.last_applied_player_seq = 0
         self._last_say_ack = None
         self.timeline_epoch += 1
+        self.world_id = new_world_id()
         self._pending_presentation_sync = True
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
@@ -830,16 +839,43 @@ class TerrariumSession:
 
         elif isinstance(cmd, PauseCommand):
             self.set_paused(True)
-            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "is_paused": True}
+            return {"type": "player_ack", "status": "ok", "command": "pause",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
+                    "last_applied_player_seq": self.last_applied_player_seq, "is_paused": True}
 
         elif isinstance(cmd, ResumeCommand):
             self.set_paused(False)
-            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "is_paused": False}
+            return {"type": "player_ack", "status": "ok", "command": "resume",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
+                    "last_applied_player_seq": self.last_applied_player_seq, "is_paused": False}
 
         elif isinstance(cmd, StepCommand):
-            # Single-step while paused
+            # Single-step while paused, with decision attribution: the ACK says
+            # which world, tick, and actor decision the step actually produced.
+            seq_before = self.action_event_seq
             state = self.step(force_step=True)
-            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "tick": state.tick}
+            actor_decisions: Dict[str, Dict[str, Any]] = {}
+            if self.action_event_seq > seq_before:
+                last_row = self.decision_history[-1] if self.decision_history else None
+                if last_row is not None:
+                    actor_decisions[PRIMARY_ACTOR_ID] = build_step_decision_summary(
+                        PRIMARY_ACTOR_ID,
+                        action_event_seq=self.action_event_seq,
+                        decision_tick=int(last_row.get("tick", 0)),
+                        proposed_action={"verb": last_row.get("selected_verb", "wait"),
+                                         "target_id": last_row.get("target_id")},
+                        executed_action=copy.deepcopy(last_row.get("executed_action")),
+                        action_status=str(last_row.get("action_status", "")),
+                        execution_source=str(last_row.get("execution_source", "controller")),
+                    )
+            return build_step_ack(
+                world_id=self.world_id,
+                timeline_epoch=self.timeline_epoch,
+                tick=state.tick,
+                last_applied_player_seq=self.last_applied_player_seq,
+                actor_decisions=actor_decisions,
+                target_actor_id=None,
+            )
 
         elif isinstance(cmd, SetSpeedCommand):
             self.set_speed(cmd.speed)
@@ -906,6 +942,7 @@ class TerrariumSession:
             self.primary_cognition.last_explanation = None
             # Structural world replacement: advance timeline epoch and flag presentation sync
             self.timeline_epoch += 1
+            self.world_id = new_world_id()
             self._pending_presentation_sync = True
             if "seed" in load_meta and load_meta["seed"] is not None:
                 self.seed = int(load_meta["seed"])
@@ -913,7 +950,9 @@ class TerrariumSession:
                 self.is_paused = bool(load_meta["is_paused"])
             if "speed_multiplier" in load_meta and load_meta["speed_multiplier"] is not None:
                 self.speed_multiplier = float(load_meta["speed_multiplier"])
-            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "loaded_path": str(path), "tick": self.habitat.tick}
+            return {"type": "player_ack", "status": "ok", "command": "load_world",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
+                    "last_applied_player_seq": self.last_applied_player_seq, "loaded_path": str(path), "tick": self.habitat.tick}
 
         elif isinstance(cmd, SayCommand):
             response = self.handle_say(cmd.text)
@@ -932,7 +971,9 @@ class TerrariumSession:
 
         elif isinstance(cmd, ResetWorldCommand):
             self.reset_world(seed=cmd.seed)
-            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
+            return {"type": "player_ack", "status": "ok", "command": "reset_world",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
+                    "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None
 
@@ -1314,6 +1355,7 @@ class TerrariumSession:
             topology=self.habitat.topology.to_dict() if getattr(self.habitat, "topology", None) else None,
             checkpoint_identity=checkpoint_ident,
             timeline_epoch=self.timeline_epoch,
+            world_id=self.world_id,
             presentation_sync=sync_flag,
             day_cycle=build_day_cycle_view(self.habitat, self.primary_cognition),
             # Deep copies: a returned snapshot shares no mutable state with

@@ -96,6 +96,11 @@ from mochi.terrarium.session import (
     build_recent_engrams,
     handle_caretaker_say,
 )
+from mochi.terrarium.session_attribution import (
+    build_step_ack,
+    build_step_decision_summary,
+    new_world_id,
+)
 
 DEFAULT_ANCESTOR_NAME = "qyxu1994/instanton-childes-heavy"
 
@@ -218,6 +223,9 @@ class PopulationSession:
         self.last_applied_player_seq: int = 0
         self._last_say_ack: Optional[Dict[str, Any]] = None
         self.timeline_epoch: int = 1
+        # Experiment identity for this world instance; rotated on reset/load
+        # and on population archive/restore transitions.
+        self.world_id: str = new_world_id()
         self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync: bool = False
 
@@ -470,6 +478,7 @@ class PopulationSession:
             topology=habitat.topology.to_dict() if getattr(habitat, "topology", None) else None,
             checkpoint_identity=checkpoint_ident,
             timeline_epoch=self.timeline_epoch,
+            world_id=self.world_id,
             presentation_sync=sync_flag,
             day_cycle=build_day_cycle_view(habitat, self.primary_actor.cognition),
             learning_plane=primary.learning_plane,
@@ -545,6 +554,7 @@ class PopulationSession:
         self.last_applied_player_seq = 0
         self._last_say_ack = None
         self.timeline_epoch += 1
+        self.world_id = new_world_id()
         self.runtime.timeline_epoch = self.timeline_epoch
         self.window_epoch += 1
         self.window_identity.append({"epoch": self.window_epoch, "seed": int(self.seed),
@@ -628,6 +638,7 @@ class PopulationSession:
         # Structural world replacement: advance the timeline epoch and flag
         # the presentation sync like the single-creature session.
         self.timeline_epoch += 1
+        self.world_id = new_world_id()
         self.runtime.timeline_epoch = self.timeline_epoch
         self.window_epoch += 1
         self.window_identity.append({"epoch": self.window_epoch, "seed": int(self.seed),
@@ -710,9 +721,11 @@ class PopulationSession:
             # epoch while the IPC state and the JSONL envelope carried the new one, so a
             # dedupe key built from (epoch, tick) disagreed with itself.
             self.timeline_epoch += 1
+            self.world_id = new_world_id()
             self.runtime.timeline_epoch = self.timeline_epoch
             self._pending_presentation_sync = True
             return {'type': 'player_ack', 'status': 'ok', 'command': cmd.command,
+                    'world_id': self.world_id, 'timeline_epoch': self.timeline_epoch,
                     'mochling_id': cmd.mochling_id, 'saved_path': path,
                     'last_applied_player_seq': self.last_applied_player_seq}
         if isinstance(cmd, RenameMochlingCommand):
@@ -862,20 +875,52 @@ class PopulationSession:
 
         elif isinstance(cmd, PauseCommand):
             self.set_paused(True)
-            return {"type": "player_ack", "status": "ok",
+            return {"type": "player_ack", "status": "ok", "command": "pause",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
                     "last_applied_player_seq": self.last_applied_player_seq, "is_paused": True}
 
         elif isinstance(cmd, ResumeCommand):
             self.set_paused(False)
-            return {"type": "player_ack", "status": "ok",
+            return {"type": "player_ack", "status": "ok", "command": "resume",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
                     "last_applied_player_seq": self.last_applied_player_seq, "is_paused": False}
 
         elif isinstance(cmd, StepCommand):
+            # An explicit unknown actor target is rejected BEFORE stepping, so
+            # a bad mochling_id never advances the world.
+            if cmd.mochling_id is not None and self._resolve_actor(cmd.mochling_id) is None:
+                return {"type": "player_ack", "status": "error", "command": "step",
+                        "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
+                        "last_applied_player_seq": self.last_applied_player_seq,
+                        "message": f"Unknown mochling_id: '{cmd.mochling_id}'"}
             # Single common decision interval while paused, exactly like the
-            # single-creature session's manual step.
+            # single-creature session's manual step; the ACK attributes every
+            # actor decision the step actually produced.
+            seq_before = {a.id: a.cognition.action_event_seq for a in self.runtime.actors}
             state = self.step(force_step=True)
-            return {"type": "player_ack", "status": "ok",
-                    "last_applied_player_seq": self.last_applied_player_seq, "tick": state.tick}
+            actor_decisions: Dict[str, Dict[str, Any]] = {}
+            for actor in self.runtime.actors:
+                if actor.cognition.action_event_seq > seq_before.get(actor.id, 0):
+                    last_row = actor.cognition.decision_history[-1] if actor.cognition.decision_history else None
+                    if last_row is not None:
+                        actor_decisions[actor.id] = build_step_decision_summary(
+                            actor.id,
+                            action_event_seq=actor.cognition.action_event_seq,
+                            decision_tick=int(last_row.get("tick", 0)),
+                            proposed_action={"verb": last_row.get("selected_verb", "wait"),
+                                             "target_id": last_row.get("target_id")},
+                            executed_action=copy.deepcopy(last_row.get("executed_action")),
+                            action_status=str(last_row.get("action_status", "")),
+                            execution_source=str(last_row.get("execution_source", "controller")),
+                        )
+            return build_step_ack(
+                world_id=self.world_id,
+                timeline_epoch=self.timeline_epoch,
+                tick=state.tick,
+                last_applied_player_seq=self.last_applied_player_seq,
+                actor_decisions=actor_decisions,
+                target_actor_id=cmd.mochling_id or self.primary_actor.id,
+            )
 
         elif isinstance(cmd, SetSpeedCommand):
             self.set_speed(cmd.speed)
@@ -905,7 +950,8 @@ class PopulationSession:
                 checkpoint_path=self.checkpoint_path)
             self.runtime.nest_guide_until.clear()
             self._apply_load_meta(meta)
-            return {"type": "player_ack", "status": "ok",
+            return {"type": "player_ack", "status": "ok", "command": "load_world",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
                     "last_applied_player_seq": self.last_applied_player_seq,
                     "loaded_path": str(path), "tick": self.habitat.tick}
 
@@ -927,7 +973,8 @@ class PopulationSession:
 
         elif isinstance(cmd, ResetWorldCommand):
             self.reset_world(seed=cmd.seed)
-            return {"type": "player_ack", "status": "ok",
+            return {"type": "player_ack", "status": "ok", "command": "reset_world",
+                    "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
                     "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None

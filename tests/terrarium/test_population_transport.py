@@ -180,7 +180,7 @@ def test_population_envelopes_and_snapshot_isolation():
     assert set(fixture['mochlings'][0]['state']) | {
         'is_resting', 'rest_ticks', 'is_exhausted', 'exhausted_ticks',
         'recovered_from_exhaustion', 'execution_source', 'executed_action',
-        'memory_enabled',
+        'memory_enabled', 'decision_tick',
     } == set(envelope['state'])
     assert envelope['state']['recovered_from_exhaustion'] is False
     assert envelope['state']['is_resting'] is False
@@ -394,7 +394,7 @@ def test_real_two_actors_share_one_world_and_advance_once(real_session):
     assert set(fixture['mochlings'][0]['state']) | {
         'is_resting', 'rest_ticks', 'is_exhausted', 'exhausted_ticks',
         'recovered_from_exhaustion', 'execution_source', 'executed_action',
-        'memory_enabled',
+        'memory_enabled', 'decision_tick',
     } == set(envelope['state'])
     assert envelope['state']['recovered_from_exhaustion'] is False
     assert envelope['state']['is_resting'] is False
