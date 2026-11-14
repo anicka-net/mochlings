@@ -16,6 +16,7 @@ from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Co
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
 from mochi.brain.motor_adapter import MotorForagingAdapter
+from mochi.brain.steering import SteeringConfig, parse_steering_locus
 from mochi.brain.selection import (
     OrganismActionSelector,
     SelectionTelemetry,
@@ -31,6 +32,7 @@ from mochi.perception.observation import Observation
 from mochi.perception.working_state import WorkingInteractionState
 
 _speech_adapter_call = ContextVar("mochi_speech_adapter_call", default=None)
+_steering_call = ContextVar("mochi_steering_call", default=None)
 
 
 class RollingInteractionContext:
@@ -298,6 +300,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         )
         self.motor_adapter_path: Optional[str] = None
 
+        # Opt-in activation steering (non-invasive; default is fully off, and a
+        # sham config runs the bit-identical unmodified forward pass).
+        self.steering_config: Optional[SteeringConfig] = None
+        self.record_pipeline_telemetry: bool = False
+        self.last_pipeline_telemetry: Optional[Dict[str, Any]] = None
+        self._pending_forward_trace: Optional[Dict[str, Any]] = None
+
         if seed is not None:
             self.reset(seed)
 
@@ -308,6 +317,47 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         """Attach an episodic memory bank to this brain."""
         self.memory_bank = bank
 
+    def set_steering(self, config: Optional[SteeringConfig]) -> None:
+        """Attach an opt-in steering config after validating it against this brain."""
+        if config is not None:
+            config.validate_for_brain(self)
+        self.steering_config = config
+
+    def clear_steering(self) -> None:
+        """Remove any steering config; the brain returns to the unmodified forward."""
+        self.steering_config = None
+
+    def get_last_pipeline_telemetry(self) -> Optional[Dict[str, Any]]:
+        """Return the staged pipeline telemetry of the most recent decision, if recorded."""
+        return self.last_pipeline_telemetry
+
+    def _consume_pending_forward_trace(self, **stage_fields: Any) -> None:
+        """Merge Stage 4-6 fields into the pending forward trace and publish it."""
+        if self._pending_forward_trace is None:
+            return
+        trace = self._pending_forward_trace
+        self._pending_forward_trace = None
+        trace.update(stage_fields)
+        self.last_pipeline_telemetry = trace
+
+    @staticmethod
+    def _target_bias_by_target(
+        pointer_bias: Optional[torch.Tensor],
+        slots: List[Optional[str]],
+        n_targets: int,
+    ) -> Dict[str, float]:
+        """Key a target pointer bias by target id (index 0 is the null target)."""
+        def key(i: int) -> str:
+            if i == 0:
+                return "null"
+            eid = slots[i - 1] if 0 <= i - 1 < len(slots) else None
+            return eid if eid is not None else f"slot_{i - 1}"
+        if pointer_bias is None:
+            return {key(i): 0.0 for i in range(n_targets)}
+        vec = pointer_bias[0] if pointer_bias.ndim > 1 else pointer_bias
+        vals = vec.detach().cpu().tolist()
+        return {key(i): float(vals[i]) for i in range(min(len(vals), n_targets))}
+
     def reset(self, seed: Optional[int] = None) -> None:
         """Reset internal episodic state and context buffer."""
         if seed is not None:
@@ -317,6 +367,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.context.clear()
         self.last_memory_state = None
         self.last_selection_telemetry = None
+        self.last_pipeline_telemetry = None
+        self._pending_forward_trace = None
 
     def parameter_count(self) -> int:
         """Return total parameter count."""
@@ -489,18 +541,79 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         full_inputs_embeds, full_mask, positions = self.build_prefix_inputs(
             batch, text_ids, text_mask, memory_embeds, memory_mask, query_type,
         )
+        action_query_pos = full_inputs_embeds.shape[1] - 1
+
+        # Opt-in activation steering. Only active on action-query passes without
+        # trailing text tokens; speech passes and sham configs (disabled or
+        # alpha == 0) run the exact unmodified forward pass.
+        steering_cfg = self.steering_config
+        active_cfg = (
+            steering_cfg
+            if (steering_cfg is not None and steering_cfg.is_active and query_type == "action" and text_ids is None)
+            else None
+        )
+        steer_kind, steer_block_idx = (
+            parse_steering_locus(steering_cfg.steering_vector.locus)
+            if steering_cfg is not None else (None, None)
+        )
+        want_trace = self.record_pipeline_telemetry or (
+            steering_cfg is not None and steering_cfg.record_pipeline_telemetry
+        )
 
         # The motor heads need hidden states, not ancestral vocabulary logits.
-        out = self.model.base_model(
-            inputs_embeds=full_inputs_embeds,
-            attention_mask=full_mask,
-            position_ids=positions,
-        )
+        if active_cfg is not None and steer_kind == "block":
+            # Scoped hook on this prefix forward call only: the ContextVar marker
+            # plus try/finally removal guarantee speech generation and sibling
+            # actors never observe the intervention.
+            delta = active_cfg.alpha * active_cfg.steering_vector.vector
+            marker = object()
+            token = _steering_call.set(marker)
+            hooks = []
+            try:
+                def _steer_block_hook(module, args, output):
+                    if _steering_call.get() is not marker:
+                        return output
+                    raw_hs = output[0] if isinstance(output, tuple) else output
+                    hs = raw_hs.clone()
+                    hs[:, action_query_pos, :] = hs[:, action_query_pos, :] + delta.to(
+                        device=hs.device, dtype=hs.dtype
+                    )
+                    if isinstance(output, tuple):
+                        return (hs,) + tuple(output[1:])
+                    return hs
+
+                hooks.append(
+                    self.model.base_model.h[steer_block_idx].register_forward_hook(_steer_block_hook)
+                )
+                out = self.model.base_model(
+                    inputs_embeds=full_inputs_embeds,
+                    attention_mask=full_mask,
+                    position_ids=positions,
+                )
+            finally:
+                for hook in hooks:
+                    hook.remove()
+                _steering_call.reset(token)
+        else:
+            out = self.model.base_model(
+                inputs_embeds=full_inputs_embeds,
+                attention_mask=full_mask,
+                position_ids=positions,
+            )
+
+        pre_steer_query = out.last_hidden_state[:, action_query_pos, :].detach()
         last_hidden = out.last_hidden_state
+        if active_cfg is not None and steer_kind == "final":
+            # Out-of-place residual at the action query position only.
+            last_hidden = out.last_hidden_state.clone()
+            delta = active_cfg.alpha * active_cfg.steering_vector.vector.to(
+                device=last_hidden.device, dtype=last_hidden.dtype
+            )
+            last_hidden[:, action_query_pos, :] = last_hidden[:, action_query_pos, :] + delta
 
         # 8. Extract action query representation from terminus
-        query_state = last_hidden[:, -1, :]                         # [B, d_model]
-        verb_logits = self.verb_head(query_state)                   # [B, num_verbs]
+        query_state = last_hidden[:, action_query_pos, :]           # [B, d_model]
+        base_verb_logits = self.verb_head(query_state)              # [B, num_verbs]
 
         # 9. Compute target pointer scores against entity prefix representations
         entity_states = last_hidden[:, 1:1 + self.max_entities, :]  # [B, max_ent, d_model]
@@ -514,8 +627,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
 
         # Prepend null target logit (index 0)
         null_score = self.null_target_logit.expand(bsz, 1)
-        target_logits = torch.cat([null_score, slot_scores], dim=1)  # [B, 1 + max_ent]
+        base_target_logits = torch.cat([null_score, slot_scores], dim=1)  # [B, 1 + max_ent]
 
+        verb_logits = base_verb_logits
+        target_logits = base_target_logits
+        adapter_delta_v = torch.zeros_like(base_verb_logits)
+        adapter_delta_t = torch.zeros_like(base_target_logits)
         if bool(self.motor_adapter.enabled.item()):
             delta_v, delta_t = self.motor_adapter(
                 batch, memories=memories, observations=observations
@@ -524,6 +641,41 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             # Compress noisy unadapted slot logit spread (~15-25 pts) so bounded [-5,+5]
             # cue-relational adapter residuals and +/-10 pointer bias cleanly resolve targets.
             target_logits = target_logits * 0.3 + delta_t
+            adapter_delta_v = delta_v
+            adapter_delta_t = delta_t
+
+        if want_trace:
+            post_steer_query = last_hidden[:, action_query_pos, :].detach()
+            self._pending_forward_trace = {
+                "pre_steer_query_norm": pre_steer_query.norm(dim=-1).cpu().tolist(),
+                "post_steer_query_norm": post_steer_query.norm(dim=-1).cpu().tolist(),
+                "base_verb_logits": {
+                    v.value: float(base_verb_logits[0, i].item()) for i, v in enumerate(self.verb_list)
+                },
+                "base_target_logits": base_target_logits[0].detach().cpu().tolist(),
+                "motor_adapter_enabled": bool(self.motor_adapter.enabled.item()),
+                "adapter_delta_v": {
+                    v.value: float(adapter_delta_v[0, i].item()) for i, v in enumerate(self.verb_list)
+                },
+                "adapter_delta_t": adapter_delta_t[0].detach().cpu().tolist(),
+                "post_adapter_verb_logits": {
+                    v.value: float(verb_logits[0, i].item()) for i, v in enumerate(self.verb_list)
+                },
+                "post_adapter_target_logits": target_logits[0].detach().cpu().tolist(),
+                "steering": {
+                    "active": active_cfg is not None,
+                    "sham": bool(steering_cfg is not None and steering_cfg.is_sham),
+                    "locus": steering_cfg.steering_vector.locus if steering_cfg is not None else None,
+                    "alpha": float(steering_cfg.alpha) if steering_cfg is not None else 0.0,
+                    "applied_delta_norm": abs(float(active_cfg.alpha)) if active_cfg is not None else 0.0,
+                    "direction_name": (
+                        steering_cfg.steering_vector.direction_name if steering_cfg is not None else None
+                    ),
+                    "sha256": (
+                        steering_cfg.steering_vector.sha256 if steering_cfg is not None else None
+                    ),
+                },
+            }
 
         return verb_logits, target_logits, last_hidden
 
@@ -774,6 +926,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         # they were about. Applied only on the memory-enabled path (retrieval
         # itself is gated on memory_enabled), never to the verb head.
         bias_source = motor_mems if (bool(self.motor_adapter.enabled.item()) and motor_mems) else retrieved
+        pointer_bias = None
         if bias_source:
             pointer_bias = self._memory_target_pointer_bias(
                 bias_source, batch.slot_to_entity_id[0]
@@ -792,6 +945,18 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             supported_verbs=self.supported_verbs,
         )
         self.last_selection_telemetry = telemetry
+        self._consume_pending_forward_trace(
+            memory_target_bias_enabled=pointer_bias is not None,
+            memory_target_bias_by_target=self._target_bias_by_target(
+                pointer_bias, batch.slot_to_entity_id[0], target_logits.shape[1]
+            ),
+            post_memory_target_logits=target_logits[0].detach().cpu().tolist(),
+            valid_verb_mask=dict(telemetry.valid_verb_mask),
+            post_mask_verb_probs=dict(telemetry.post_mask_verb_probs),
+            target_probabilities=list(telemetry.target_probabilities),
+            selected_verb=telemetry.selected_verb,
+            selected_target_id=telemetry.selected_target_id,
+        )
         return action
 
     def get_last_selection_telemetry(self) -> Optional[Dict[str, Any]]:
@@ -865,6 +1030,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         # Memory->target pointer bias, on the same condition as the memory
         # prefix: a memory-blind arm ("none") receives no bias, so ablation
         # contrasts measure exactly this channel together with the prefix.
+        pointer_bias = None
         if bias_memories:
             pointer_bias = self._memory_target_pointer_bias(
                 bias_memories, batch.slot_to_entity_id[0]
@@ -928,6 +1094,19 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             selected_slot_idx = int(torch.argmax(masked_t).item())
             if selected_slot_idx > 0 and (selected_slot_idx - 1) < len(slots):
                 selected_target_id = slots[selected_slot_idx - 1]
+
+        self._consume_pending_forward_trace(
+            memory_target_bias_enabled=pointer_bias is not None,
+            memory_target_bias_by_target=self._target_bias_by_target(
+                pointer_bias, slots, target_logits.shape[1]
+            ),
+            post_memory_target_logits=target_logits[0].detach().cpu().tolist(),
+            valid_verb_mask={v.value: bool(verb_mask[i].item()) for i, v in enumerate(self.verb_list)},
+            post_mask_verb_probs={v.value: round(post_mask_probs[i], 4) for i, v in enumerate(self.verb_list)},
+            target_probabilities=[round(p, 4) for p in target_probs],
+            selected_verb=selected_verb.value,
+            selected_target_id=selected_target_id,
+        )
 
         return {
             "memory_mode": memory_mode,

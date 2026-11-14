@@ -125,6 +125,9 @@ class MochlingStateView:
     # neural memory retrieval is currently enabled. Additive like is_resting;
     # the brain's own flag is the authority, this mirrors it for the UI.
     memory_enabled: bool = True
+    # Experiment identity: the world tick of this actor's latest attributed
+    # decision (0 when no decision has been recorded yet).
+    decision_tick: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -264,6 +267,9 @@ class WorldState:
     topology: Optional[Dict[str, Any]] = None
     checkpoint_identity: Optional[Dict[str, Any]] = None
     timeline_epoch: int = 1
+    # Experiment identity: which world instance produced this frame. Rotated
+    # on world reset/load so clients can tell timelines apart.
+    world_id: str = ""
     presentation_sync: bool = False
     day_cycle: Optional[DayCycleView] = None
     learning_plane: Optional[LearningPlaneView] = None
@@ -331,6 +337,7 @@ class WorldState:
             topology=data.get("topology"),
             checkpoint_identity=data.get("checkpoint_identity"),
             timeline_epoch=int(data.get("timeline_epoch", 1)),
+            world_id=str(data.get("world_id", "")),
             presentation_sync=bool(data.get("presentation_sync", False)),
             day_cycle=DayCycleView(**data["day_cycle"]) if data.get("day_cycle") else None,
             learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
@@ -470,6 +477,9 @@ class ResumeCommand:
 class StepCommand:
     player_seq: int = 0
     command: str = "step"
+    # Optional actor target for the attributed step ACK (population sessions);
+    # None means the primary actor.
+    mochling_id: Optional[str] = None
 
 
 @dataclass
@@ -692,7 +702,7 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         raise ValueError("mochling_id must be a string when provided")
     if raw_mochling_id is not None and cmd not in (
         "say", "touch_mochling", "touch", "release_touch", "hand_feed", "rename_mochling", "archive_mochling", "restore_mochling",
-        "set_memory_enabled", "guide_to_nest",
+        "set_memory_enabled", "guide_to_nest", "step",
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
@@ -811,7 +821,7 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     elif cmd == "resume":
         return ResumeCommand(player_seq=seq)
     elif cmd == "step":
-        return StepCommand(player_seq=seq)
+        return StepCommand(player_seq=seq, mochling_id=raw_mochling_id)
     elif cmd == "set_speed":
         return SetSpeedCommand(speed=float(data.get("speed", 1.0)), player_seq=seq)
     elif cmd == "save_world":
