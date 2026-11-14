@@ -292,6 +292,58 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "out": nn.Linear(16, 64, bias=False),
         })
         nn.init.zeros_(self.speech_referent_attention["out"].weight)
+        # Episodic memory cross-attention for speech. Queries from hidden
+        # over up to max_retrieved_memories Engram content vectors (24 dims).
+        # Zero-initialized output preserves legacy checkpoints bit-identically.
+        self.speech_memory_attention = nn.ModuleDict({
+            "query": nn.Linear(self.d_model, 16, bias=False),
+            "key": nn.Linear(24, 16, bias=False),
+            "value": nn.Linear(24, 16, bias=False),
+            "out": nn.Linear(16, 64, bias=False),
+        })
+        nn.init.zeros_(self.speech_memory_attention["out"].weight)
+        # Query-conditioned channel gate for grounded speech. When enabled,
+        # hidden states modulate body, scene+working, and episodic-memory paths
+        # instead of summing question-blind conditioners + static BoW history.
+        self.speech_channel_gate = nn.Sequential(
+            nn.Linear(self.d_model, 64),
+            nn.Tanh(),
+            nn.Linear(64, 3 * 64),
+        )
+        self.speech_channel_gate.register_buffer("enabled", torch.tensor(False))
+        # Query-conditioned bilinear sensory fusion for grounded speech.
+        # Keeps speech_readout + speech_ground_head intact and defaults disabled
+        # with zero-initialized output so legacy checkpoints remain bit-identical.
+        fusion_dim = max(64, self.d_model // 2)
+        m = self.max_entities
+        work_dim = len(WorkingInteractionState().to_vector())
+        # Context/referent/outcome fusion without noisy caretaker coordinates or raw cue co-adaptation.
+        sensory_dim = 4 + (3 * m) + m + 3 + 16 + 1 + work_dim
+        attr_dim = (4 * m) + (3 * m) + m + 4 + 1
+        attr_hidden = 64
+        self.speech_ground_fusion = nn.ModuleDict({
+            "q_proj": nn.Linear(self.d_model, fusion_dim),
+            "q_norm": nn.LayerNorm(fusion_dim),
+            "s_proj": nn.Linear(sensory_dim, fusion_dim),
+            "s_norm": nn.LayerNorm(fusion_dim),
+            "gate_proj": nn.Linear(self.d_model, fusion_dim),
+            "mix": nn.Linear(3 * fusion_dim, fusion_dim),
+            "mix_norm": nn.LayerNorm(fusion_dim),
+            "mix2": nn.Linear(fusion_dim, fusion_dim),
+            "out": nn.Linear(fusion_dim, self.d_model, bias=False),
+            "q_shape": nn.Linear(self.d_model, attr_hidden),
+            "s_shape": nn.Linear(attr_dim, attr_hidden),
+            "shape_norm": nn.LayerNorm(attr_hidden),
+            "out_shape": nn.Linear(attr_hidden, self.d_model, bias=False),
+            "q_color": nn.Linear(self.d_model, attr_hidden),
+            "s_color": nn.Linear(attr_dim, attr_hidden),
+            "color_norm": nn.LayerNorm(attr_hidden),
+            "out_color": nn.Linear(attr_hidden, self.d_model, bias=False),
+        })
+        nn.init.zeros_(self.speech_ground_fusion["out"].weight)
+        nn.init.zeros_(self.speech_ground_fusion["out_shape"].weight)
+        nn.init.zeros_(self.speech_ground_fusion["out_color"].weight)
+        self.register_buffer("speech_ground_fusion_enabled", torch.tensor(False))
         self.motor_adapter = MotorForagingAdapter(
             max_distance=self.encoder.max_distance,
             contact_threshold=self.action_selector.contact_threshold,
@@ -398,6 +450,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.speech_utterance_conditioner,
             self.speech_ground_head,
             self.speech_referent_attention,
+            self.speech_memory_attention,
+            self.speech_channel_gate,
+            self.speech_ground_fusion,
         ]
         count = sum(sum(p.numel() for p in m.parameters()) for m in bridge_modules)
         count += self.action_query_embed.numel() + self.speech_query_embed.numel() + self.null_target_logit.numel()
@@ -1167,41 +1222,219 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         block (cues plus spatial). Returns a 64-dim summary of the named
         entity's features, or exactly zero when nothing is perceived.
         """
+    def _speech_referent_details(
+        self, hidden: torch.Tensor, features: torch.Tensor
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
         m = self.max_entities
         s = self.speech_entity_stride
         if features.ndim == 2 and hidden.ndim == 3:
-            # Full-sequence callers pass per-sample features against a
-            # [B, T, D] hidden; the entity view is per position, identical
-            # across time, so expand rather than broadcast inside the matmuls
-            # (batch dims [B, T] and [B] do not broadcast trailing-aligned).
             features = features.unsqueeze(1).expand(-1, hidden.size(1), -1)
         blocks = features[..., 4:4 + m * s].unflatten(-1, (m, s))
         entity_mask = features[..., 4 + m * s:4 + m * s + m]
         keys = self.speech_referent_attention["key"](blocks[..., :8])
         values = self.speech_referent_attention["value"](blocks)
         query = self.speech_referent_attention["query"](hidden).unsqueeze(-2)
-        scores = (query @ keys.transpose(-1, -2)).squeeze(-2) / math.sqrt(keys.size(-1))
+        raw_scores = (query @ keys.transpose(-1, -2)).squeeze(-2) / math.sqrt(keys.size(-1))
         mask = entity_mask
-        while mask.dim() < scores.dim():
+        while mask.dim() < raw_scores.dim():
             mask = mask.unsqueeze(1)
-        scores = scores + (mask - 1.0) * 1e9
-        attention = scores.softmax(-1)
+        masked_scores = raw_scores + (mask - 1.0) * 1e9
+        attention = masked_scores.softmax(-1) * mask
         attended = (attention.unsqueeze(-2) @ values).squeeze(-2)
-        return self.speech_referent_attention["out"](attended)
+        summary = self.speech_referent_attention["out"](attended)
+        q_n = F.normalize(query, dim=-1)
+        k_n = F.normalize(keys, dim=-1)
+        cos_sim = (q_n @ k_n.transpose(-1, -2)).squeeze(-2)
+        masked_cos = torch.where(mask > 0.5, cos_sim, torch.full_like(cos_sim, -1.0))
+        has_ent_exp = (mask.sum(dim=-1, keepdim=True) > 0.5).expand_as(cos_sim[..., :1])
+        has_ent_f = has_ent_exp.to(hidden.dtype)
+        max_cos = torch.where(
+            has_ent_exp,
+            masked_cos.max(dim=-1, keepdim=True).values,
+            torch.full_like(has_ent_f, -1.0),
+        )
+        mean_cos = (masked_cos * mask).sum(dim=-1, keepdim=True) / mask.sum(dim=-1, keepdim=True).clamp_min(1.0)
+        match_stats = torch.cat([max_cos, mean_cos, has_ent_f], dim=-1)
+        return summary, match_stats
 
-    def speech_logits(self, hidden: torch.Tensor, features: torch.Tensor,
-                      utterances: Optional[torch.Tensor] = None) -> torch.Tensor:
-        # Each conditioning source is normalized before composition, so no
-        # single conditioner can drown the others regardless of its learned
-        # scale (probe A, 2026-11-13: the trained utterance conditioner reached
-        # norm ~18-27 against a hidden projection of ~6 and, injected before
-        # the residual readout's Tanh, saturated it per question and erased
-        # scene differences). The composed condition enters model space through
-        # its own head; the residual readout sees only hidden states.
+    def _speech_referent_summary(self, hidden: torch.Tensor, features: torch.Tensor) -> torch.Tensor:
+        return self._speech_referent_details(hidden, features)[0]
+
+    def speech_memory_tensors(
+        self, engrams_batch: List[List[Engram]]
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Build padded [B, max_memories, 24] engram content tensor and [B, max_memories] mask."""
+        bsz = len(engrams_batch)
+        contents = torch.zeros(
+            (bsz, self.max_retrieved_memories, 24), dtype=torch.float32, device=self.device
+        )
+        mask = torch.zeros(
+            (bsz, self.max_retrieved_memories), dtype=torch.bool, device=self.device
+        )
+        for b_idx, engrams in enumerate(engrams_batch):
+            for m_idx, engram in enumerate(engrams[:self.max_retrieved_memories]):
+                contents[b_idx, m_idx] = engram.content.to_vector().to(self.device)
+                mask[b_idx, m_idx] = True
+        return contents, mask
+
+    def _speech_memory_details(
+        self,
+        hidden: torch.Tensor,
+        memory_contents: Optional[torch.Tensor],
+        memory_mask: Optional[torch.Tensor],
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Return (memory_summary, attended_raw_24d, has_memory_flag)."""
+        width = self.speech_memory_attention["out"].out_features
+        out_shape = hidden.shape[:-1] + (width,)
+        raw_shape = hidden.shape[:-1] + (24,)
+        flag_shape = hidden.shape[:-1] + (1,)
+        if memory_contents is None or memory_contents.numel() == 0 or memory_mask is None:
+            return hidden.new_zeros(out_shape), hidden.new_zeros(raw_shape), hidden.new_zeros(flag_shape)
+        mem = memory_contents.to(self.device)
+        m_mask = memory_mask.to(self.device).to(hidden.dtype)
+        if not bool((m_mask > 0.5).any()):
+            return hidden.new_zeros(out_shape), hidden.new_zeros(raw_shape), hidden.new_zeros(flag_shape)
+        if mem.ndim == 2 and hidden.ndim == 3:
+            mem = mem.unsqueeze(0).expand(hidden.size(0), -1, -1)
+            m_mask = m_mask.unsqueeze(0).expand(hidden.size(0), -1)
+        if hidden.ndim == 3 and mem.ndim == 3:
+            mem = mem.unsqueeze(1).expand(-1, hidden.size(1), -1, -1)
+            m_mask = m_mask.unsqueeze(1).expand(-1, hidden.size(1), -1)
+        keys = self.speech_memory_attention["key"](mem)
+        values = self.speech_memory_attention["value"](mem)
+        query = self.speech_memory_attention["query"](hidden).unsqueeze(-2)
+        scores = (query @ keys.transpose(-1, -2)).squeeze(-2) / math.sqrt(keys.size(-1))
+        scores = scores + (m_mask - 1.0) * 1e9
+        attention = scores.softmax(-1) * m_mask
+        attended = (attention.unsqueeze(-2) @ values).squeeze(-2)
+        raw_attended = (attention.unsqueeze(-2) @ mem).squeeze(-2)
+        has_mem = (m_mask.sum(dim=-1, keepdim=True) > 0.5).to(hidden.dtype)
+        return (
+            self.speech_memory_attention["out"](attended) * has_mem,
+            raw_attended * has_mem,
+            has_mem,
+        )
+
+    def _speech_memory_summary(
+        self,
+        hidden: torch.Tensor,
+        memory_contents: Optional[torch.Tensor],
+        memory_mask: Optional[torch.Tensor],
+    ) -> torch.Tensor:
+        return self._speech_memory_details(hidden, memory_contents, memory_mask)[0]
+
+    def speech_logits(
+        self,
+        hidden: torch.Tensor,
+        features: torch.Tensor,
+        utterances: Optional[torch.Tensor] = None,
+        memory_contents: Optional[torch.Tensor] = None,
+        memory_mask: Optional[torch.Tensor] = None,
+        working_vector: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
         width = self.speech_readout_conditioner.weight.size(0)
         body_condition = self.speech_body_conditioner[2](self.speech_body_features(features[..., :4]))
-        parts = [F.layer_norm(self.speech_readout_conditioner(features), (width,)),
-                 F.layer_norm(body_condition, (width,))]
+        body_normed = F.layer_norm(body_condition, (width,))
+        scene_normed = F.layer_norm(self.speech_readout_conditioner(features), (width,))
+        if bool(self.speech_channel_gate.enabled):
+            if hidden.ndim == 3 and features.ndim == 2:
+                features_exp = features.unsqueeze(1).expand(-1, hidden.size(1), -1)
+                body_normed = body_normed.unsqueeze(1)
+                scene_normed = scene_normed.unsqueeze(1)
+            else:
+                features_exp = features
+            mem_raw, mem_raw_24, has_mem_flag = self._speech_memory_details(
+                hidden, memory_contents, memory_mask
+            )
+            if bool((has_mem_flag > 0.5).any()):
+                mem_normed = torch.where(has_mem_flag > 0.5, F.layer_norm(mem_raw, (width,)), torch.zeros_like(mem_raw))
+            else:
+                mem_normed = torch.zeros_like(mem_raw)
+            gates = torch.sigmoid(self.speech_channel_gate(hidden)).unflatten(-1, (3, width))
+            fused = gates[..., 0, :] * body_normed + gates[..., 1, :] * scene_normed + gates[..., 2, :] * mem_normed
+            referent_raw, ref_match = self._speech_referent_details(hidden, features)
+            m = self.max_entities
+            s = self.speech_entity_stride
+            entity_mask = features[..., 4 + m * s:4 + m * s + m]
+            has_ent = entity_mask.any(dim=-1, keepdim=True)
+            if hidden.ndim == 3 and has_ent.ndim == 2:
+                has_ent = has_ent.unsqueeze(1)
+            referent = torch.where(has_ent, F.layer_norm(referent_raw, (width,)), torch.zeros_like(referent_raw))
+            condition = F.layer_norm(fused, (width,)) + referent
+            delta = self.speech_readout[2](self.speech_readout[1](self.speech_readout[0](hidden)))
+            grounded = self.speech_ground_head[2](self.speech_ground_head[1](self.speech_ground_head[0](condition)))
+            fusion_delta = hidden.new_zeros(hidden.shape)
+            if bool(self.speech_ground_fusion_enabled):
+                work_dim = self.speech_ground_fusion["s_proj"].in_features - (4 + (4 * m) + 3 + 16 + 1)
+                if working_vector is None:
+                    work_exp = hidden.new_zeros(hidden.shape[:-1] + (work_dim,))
+                else:
+                    wv = working_vector.to(device=hidden.device, dtype=hidden.dtype)
+                    if hidden.ndim == 3 and wv.ndim == 2:
+                        wv = wv.unsqueeze(1).expand(-1, hidden.size(1), -1)
+                    work_exp = wv
+                blocks_exp = features_exp[..., 4:4 + m * s].unflatten(-1, (m, s))
+                mask_exp = features_exp[..., 4 + m * s:4 + m * s + m]
+                spatial_scaled = (blocks_exp[..., 8:11] * 4.0) * mask_exp.unsqueeze(-1)
+                mem_spatial_body_outcome = torch.cat(
+                    [mem_raw_24[..., 8:11] * 4.0, mem_raw_24[..., 11:]],
+                    dim=-1,
+                )
+                sensory_raw = torch.cat(
+                    [
+                        features_exp[..., :4],
+                        spatial_scaled.flatten(-2),
+                        mask_exp,
+                        ref_match,
+                        mem_spatial_body_outcome,
+                        has_mem_flag,
+                        work_exp,
+                    ],
+                    dim=-1,
+                )
+                q_h = torch.tanh(self.speech_ground_fusion["q_norm"](self.speech_ground_fusion["q_proj"](hidden)))
+                s_h = torch.tanh(self.speech_ground_fusion["s_norm"](self.speech_ground_fusion["s_proj"](sensory_raw)))
+                g_h = torch.sigmoid(self.speech_ground_fusion["gate_proj"](hidden))
+                joint1 = F.gelu(
+                    self.speech_ground_fusion["mix_norm"](
+                        self.speech_ground_fusion["mix"](torch.cat([q_h * s_h, g_h * s_h, q_h], dim=-1))
+                    )
+                )
+                joint = joint1 + F.gelu(self.speech_ground_fusion["mix2"](joint1))
+                # Factorized attribute streams: shape stream never sees color; color stream never sees shape.
+                shape_vec = torch.cat(
+                    [
+                        blocks_exp[..., :4].flatten(-2),
+                        spatial_scaled.flatten(-2),
+                        mask_exp,
+                        mem_raw_24[..., :4],
+                        has_mem_flag,
+                    ],
+                    dim=-1,
+                )
+                color_vec = torch.cat(
+                    [
+                        blocks_exp[..., 4:8].flatten(-2),
+                        spatial_scaled.flatten(-2),
+                        mask_exp,
+                        mem_raw_24[..., 4:8],
+                        has_mem_flag,
+                    ],
+                    dim=-1,
+                )
+                q_sh = torch.sigmoid(self.speech_ground_fusion["q_shape"](hidden))
+                s_sh = torch.tanh(self.speech_ground_fusion["shape_norm"](self.speech_ground_fusion["s_shape"](shape_vec)))
+                q_co = torch.sigmoid(self.speech_ground_fusion["q_color"](hidden))
+                s_co = torch.tanh(self.speech_ground_fusion["color_norm"](self.speech_ground_fusion["s_color"](color_vec)))
+                fusion_delta = (
+                    self.speech_ground_fusion["out"](joint)
+                    + self.speech_ground_fusion["out_shape"](q_sh * s_sh)
+                    + self.speech_ground_fusion["out_color"](q_co * s_co)
+                )
+            return self.model.get_output_embeddings()(hidden + delta + grounded + fusion_delta)
+
+        # Legacy un-gated path preserved verbatim for backward compatibility.
+        parts = [scene_normed, body_normed]
         if utterances is not None:
             parts.append(F.layer_norm(self.speech_utterance_conditioner(utterances), (width,)))
         condition = F.layer_norm(torch.stack(parts, dim=0).sum(dim=0), (width,))
@@ -1213,9 +1446,10 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         grounded = self.speech_ground_head[2](self.speech_ground_head[1](self.speech_ground_head[0](condition)))
         return self.model.get_output_embeddings()(hidden + delta + grounded)
 
-    def forward_speech_hidden(self, **kwargs) -> torch.Tensor:
+    def forward_speech_hidden(self, return_past: bool = False, **kwargs) -> Any:
         if not (bool(self.speech_readout.enabled) and bool(self.speech_attention_adapters.enabled)):
-            return self.model.base_model(**kwargs).last_hidden_state
+            out = self.model.base_model(**kwargs)
+            return (out.last_hidden_state, getattr(out, "past_key_values", None)) if return_past else out.last_hidden_state
         if not len(self.speech_attention_adapters):
             raise ValueError("Speech attention adapters require a GPT-2 ancestor")
         hooks = []
@@ -1229,7 +1463,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                         output + adapter(args[0]) if _speech_adapter_call.get() is marker else output
                     )
                 ))
-            return self.model.base_model(**kwargs).last_hidden_state
+            out = self.model.base_model(**kwargs)
+            return (out.last_hidden_state, getattr(out, "past_key_values", None)) if return_past else out.last_hidden_state
         finally:
             for hook in hooks:
                 hook.remove()
@@ -1260,9 +1495,11 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         # 2. Episodic memories
         mem_embeds = None
         mem_mask = None
+        active_memories: List[Any] = []
         if explicit_memories is not None and len(explicit_memories) > 0:
+            active_memories = list(explicit_memories)
             mem_embeds, mem_mask = self.memory_projector.project_engrams(
-                [explicit_memories], max_memories=self.max_retrieved_memories, device=self.device
+                [active_memories], max_memories=self.max_retrieved_memories, device=self.device
             )
         elif self.memory_bank is not None and self.memory_enabled and len(self.memory_bank) > 0:
             q_key = build_retrieval_key(observation)
@@ -1270,9 +1507,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 q_key, top_k=self.max_retrieved_memories, min_similarity=self.memory_min_similarity, current_tick=observation.tick, reinforce=False
             )
             if retrieved:
-                mem_list = [e for e, _ in retrieved]
+                active_memories = [e for e, _ in retrieved]
                 mem_embeds, mem_mask = self.memory_projector.project_engrams(
-                    [mem_list], max_memories=self.max_retrieved_memories, device=self.device
+                    [active_memories], max_memories=self.max_retrieved_memories, device=self.device
                 )
 
         inputs_embeds, attn_mask, positions = self.build_prefix_inputs(
@@ -1282,23 +1519,43 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         wte = self.model.get_input_embeddings()
 
         generated_tokens = []
-        speech_features = self.speech_features(batch) if bool(self.speech_readout.enabled) else None
+        speech_enabled = bool(self.speech_readout.enabled)
+        speech_features = self.speech_features(batch) if speech_enabled else None
         utterance_features = self.speech_utterance_features([
             {"question": current_question, "previous_question": previous_question}
-        ]) if bool(self.speech_readout.enabled) else None
+        ]) if speech_enabled else None
+        if speech_enabled and bool(self.speech_channel_gate.enabled) and active_memories:
+            mem_contents, speech_mem_mask = self.speech_memory_tensors([active_memories])
+        else:
+            mem_contents, speech_mem_mask = None, None
+
+        past_key_values = None
+        step_embeds = inputs_embeds
+        step_positions = positions
         for step in range(max_new_tokens):
-            if bool(self.speech_readout.enabled):
-                hidden = self.forward_speech_hidden(
-                    inputs_embeds=inputs_embeds, attention_mask=attn_mask,
-                    position_ids=positions,
-                )[:, -1, :]
-                next_token_logits = self.speech_logits(hidden, speech_features, utterance_features)
-            else:
-                out = self.model(
-                    inputs_embeds=inputs_embeds,
-                    attention_mask=attn_mask,
-                    position_ids=positions,
+            fwd_kwargs: Dict[str, Any] = {
+                "inputs_embeds": step_embeds,
+                "attention_mask": attn_mask,
+                "position_ids": step_positions,
+            }
+            if past_key_values is not None:
+                fwd_kwargs["past_key_values"] = past_key_values
+                fwd_kwargs["use_cache"] = True
+            elif step == 0:
+                fwd_kwargs["use_cache"] = True
+            if speech_enabled:
+                hidden_seq, past_key_values = self.forward_speech_hidden(return_past=True, **fwd_kwargs)
+                next_token_logits = self.speech_logits(
+                    hidden_seq[:, -1, :],
+                    speech_features,
+                    utterance_features,
+                    memory_contents=mem_contents,
+                    memory_mask=speech_mem_mask,
+                    working_vector=batch.working_vector,
                 )
+            else:
+                out = self.model(**fwd_kwargs)
+                past_key_values = getattr(out, "past_key_values", None)
                 next_token_logits = out.logits[:, -1, :]  # [1, vocab_size]
             starts = self.speech_start_head.token_ids
             if step == 0 and bool((starts >= 0).all()):
@@ -1330,9 +1587,15 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 break
 
             tok_emb = wte(next_token)  # [1, 1, d_model]
-            inputs_embeds = torch.cat([inputs_embeds, tok_emb], dim=1)
             attn_mask = torch.cat([attn_mask, torch.ones((1, 1), dtype=torch.long, device=self.device)], dim=1)
-            positions = torch.cat([positions, positions[:, -1:] + 1], dim=1)
+            if past_key_values is not None:
+                step_embeds = tok_emb
+                step_positions = step_positions[:, -1:] + 1
+            else:
+                inputs_embeds = torch.cat([inputs_embeds, tok_emb], dim=1)
+                positions = torch.cat([positions, positions[:, -1:] + 1], dim=1)
+                step_embeds = inputs_embeds
+                step_positions = positions
 
         result = self.tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
         return result
@@ -1421,6 +1684,10 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "speech_utterance_conditioner": {k: v.cpu() for k, v in self.speech_utterance_conditioner.state_dict().items()},
             "speech_ground_head": {k: v.cpu() for k, v in self.speech_ground_head.state_dict().items()},
             "speech_referent_attention": {k: v.cpu() for k, v in self.speech_referent_attention.state_dict().items()},
+            "speech_memory_attention": {k: v.cpu() for k, v in self.speech_memory_attention.state_dict().items()},
+            "speech_channel_gate": {k: v.cpu() for k, v in self.speech_channel_gate.state_dict().items()},
+            "speech_ground_fusion": {k: v.cpu() for k, v in self.speech_ground_fusion.state_dict().items()},
+            "speech_ground_fusion_enabled": self.speech_ground_fusion_enabled.data.cpu(),
             "null_target_logit": self.null_target_logit.data.cpu(),
             "metadata": extra_meta or {},
         }
@@ -1476,6 +1743,15 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             referent = {k[len("speech_referent_attention."):]: v for k, v in flat.items() if k.startswith("speech_referent_attention.")}
             if referent:
                 state["speech_referent_attention"] = referent
+            mem_attn = {k[len("speech_memory_attention."):]: v for k, v in flat.items() if k.startswith("speech_memory_attention.")}
+            if mem_attn:
+                state["speech_memory_attention"] = mem_attn
+            chan_gate = {k[len("speech_channel_gate."):]: v for k, v in flat.items() if k.startswith("speech_channel_gate.")}
+            if chan_gate:
+                state["speech_channel_gate"] = chan_gate
+            fusion = {k[len("speech_ground_fusion."):]: v for k, v in flat.items() if k.startswith("speech_ground_fusion.")}
+            if fusion:
+                state["speech_ground_fusion"] = fusion
         missing = [k for k in (*modules, "action_query_embed", "null_target_logit") if k not in state]
         missing += [name for name in modules if not state.get(name)]
         if missing:
@@ -1561,6 +1837,12 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             modules += ("speech_ground_head",)
         if "speech_referent_attention" in state:
             modules += ("speech_referent_attention",)
+        if "speech_memory_attention" in state:
+            modules += ("speech_memory_attention",)
+        if "speech_channel_gate" in state:
+            modules += ("speech_channel_gate",)
+        if "speech_ground_fusion" in state:
+            modules += ("speech_ground_fusion",)
         for name in modules:
             expected = getattr(self, name).state_dict()
             payload = state[name]
@@ -1616,7 +1898,14 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 self.speech_ground_head[2].weight.zero_()
             if "speech_referent_attention" not in state:
                 self.speech_referent_attention["out"].weight.zero_()
-            for name in ("action_query_embed", "null_target_logit", "speech_query_embed"):
+            if "speech_memory_attention" not in state:
+                self.speech_memory_attention["out"].weight.zero_()
+            if "speech_channel_gate" not in state:
+                self.speech_channel_gate.enabled.fill_(False)
+            if "speech_ground_fusion" not in state:
+                self.speech_ground_fusion["out"].weight.zero_()
+                self.speech_ground_fusion_enabled.fill_(False)
+            for name in ("action_query_embed", "null_target_logit", "speech_query_embed", "speech_ground_fusion_enabled"):
                 if name in state:
                     getattr(self, name).copy_(state[name].to(self.device))
         self.supported_verbs = supported
@@ -1636,6 +1925,10 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         if not payload:
             raise ValueError(f"Empty speech adapter payload at '{path}'")
         self.load_state_dict(payload, strict=False)
+        if not any(k.startswith("speech_ground_fusion.") for k in payload):
+            with torch.no_grad():
+                self.speech_ground_fusion["out"].weight.zero_()
+                self.speech_ground_fusion_enabled.fill_(False)
         self.eval()
 
     def load_motor_adapter(self, adapter_path: str | Path) -> Dict[str, Any]:
@@ -1969,6 +2262,13 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
                 adapter[1].weight.zero_()
         if "speech_utterance_conditioner" not in payload:
             brain.speech_utterance_conditioner.weight.zero_()
+        if "speech_memory_attention" not in payload:
+            brain.speech_memory_attention["out"].weight.zero_()
+        if "speech_channel_gate" not in payload:
+            brain.speech_channel_gate.enabled.fill_(False)
+        if "speech_ground_fusion" not in payload:
+            brain.speech_ground_fusion["out"].weight.zero_()
+            brain.speech_ground_fusion_enabled.fill_(False)
         for p_name in era_essential_params + later_optional_params:
             if p_name in payload:
                 getattr(brain, p_name).copy_(payload[p_name])
