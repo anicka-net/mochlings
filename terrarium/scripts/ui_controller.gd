@@ -6,6 +6,8 @@ signal toggle_memory_requested()
 signal toggle_learning_requested()
 signal toggle_notebook_requested()
 
+const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
+
 # Unified dark slate-moss / pressed-paper chrome palette.
 const CHROME_BG := Color("#222823")
 const CHROME_BORDER := Color("#4A5648")
@@ -314,8 +316,10 @@ func _sync_talk_chips_visible() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		var notebook_focused := InspectorStyle.is_focus_in_panel(get_viewport(), "LabNotebookPanel")
 		if event.keycode == KEY_SPACE:
-			_on_play_pause_pressed()
+			if not notebook_focused:
+				_on_play_pause_pressed()
 		elif event.keycode == KEY_R and event.ctrl_pressed:
 			_on_reset_pressed()
 		elif event.keycode == KEY_S and event.ctrl_pressed:
@@ -323,10 +327,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_L and event.ctrl_pressed:
 			_on_load_pressed()
 		elif event.keycode == KEY_H:
-			_toggle_help()
+			if not notebook_focused:
+				_toggle_help()
 		elif event.keycode == KEY_T and not event.ctrl_pressed and not event.alt_pressed:
 			var focus_owner = get_viewport().gui_get_focus_owner()
-			if not (focus_owner is LineEdit):
+			if not (focus_owner is LineEdit) and not notebook_focused:
 				_toggle_talk()
 		elif event.keycode == KEY_N and not event.ctrl_pressed and not event.alt_pressed:
 			var focus_owner_n = get_viewport().gui_get_focus_owner()

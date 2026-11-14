@@ -173,6 +173,7 @@ var garden_panel: Control = null
 # world_state (top-level `explanation`, or the selected actor envelope's
 # `explanation` in population frames). The client renders the assembled record
 # only; it never derives causal claims or authors claim text.
+const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 const ExplanationCardScript = preload("res://scripts/explanation_card.gd")
 const AMBIENT_PIN_SIZE := Vector2(18.0, 18.0)
 const AMBIENT_PIN_HEAD_OFFSET := Vector2(0.0, -68.0)
@@ -502,9 +503,10 @@ func _apply_arrow_pan(event: InputEvent) -> bool:
 		return false
 	if is_dragging or is_dragging_shelf_item or is_caretaker_touching:
 		return false
-	# Text editing keeps the arrow keys for caret movement.
+	# Text editing keeps the arrow keys for caret movement, and an active
+	# Lab Notebook keeps arrows for scrolling/navigating its controls.
 	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
-	if focus_owner is LineEdit or focus_owner is TextEdit:
+	if focus_owner is LineEdit or focus_owner is TextEdit or InspectorStyle.is_focus_in_panel(get_viewport(), "LabNotebookPanel"):
 		return false
 	var pan_step := 40.0
 	if event.keycode == KEY_LEFT:
@@ -527,6 +529,19 @@ func _apply_arrow_pan(event: InputEvent) -> bool:
 		target_camera_scroll_y += pan_step
 		_clamp_manual_scroll()
 		return true
+	return false
+
+
+func _is_point_over_blocking_panel(screen_pos: Vector2) -> bool:
+	var parent_node := get_parent()
+	if parent_node == null:
+		return false
+	for sibling in parent_node.get_children():
+		if sibling is Control and sibling != self:
+			var ctrl := sibling as Control
+			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel"]:
+				if ctrl.get_global_rect().has_point(screen_pos):
+					return true
 	return false
 
 
@@ -569,6 +584,14 @@ func _handle_input_event(event: InputEvent) -> void:
 		return
 
 	var mouse_event := event as InputEventMouse
+	if _is_point_over_blocking_panel(mouse_event.position) and not is_dragging and not is_caretaker_touching and not is_dragging_shelf_item and not is_panning_camera:
+		return
+
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		if InspectorStyle.is_focus_in_panel(get_viewport(), "LabNotebookPanel"):
+			var vp_focus = get_viewport().gui_get_focus_owner()
+			if vp_focus:
+				vp_focus.release_focus()
 
 	# Middle mouse button manual panning
 	if event is InputEventMouseButton:
