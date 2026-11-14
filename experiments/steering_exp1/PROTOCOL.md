@@ -77,3 +77,17 @@ Constructed across held-out `(shape, color)` pairs, **swapped slot orders** (`[f
 3. **Specificity (1A):** Mean `|ΔP(EAT | valid)|` and bidirectional verb flip rate for `d_explore` at `|α| = 15` exceed ALL 5 norm-matched orthogonal `random_dir` controls (`d_explore` outside random range / permutation `p < 0.05`).
 4. **Closed-Loop Behavioral Propagation (1B):** On 20-tick snapshot forks, `steer_explore (+15)` produces fewer `EAT` decisions / meals and more exploratory (`LOOK`/`APPROACH`) decisions than `baseline` and `steer_feed (-15)` (paired Wilcoxon `p < 0.05`), without crashing into uncontrolled `WAIT`/exhaustion degeneracy.
 5. **Falsification / Negative-Result Rule:** If criteria 2–4 fail under `MotorForagingAdapter` ON, we conclude that `MotorForagingAdapter` / circuit constraints prevent reliable `ACTION_QUERY` steering at non-destructive magnitudes, document the negative result honestly in `RESULTS.md`, and **do not** add misleading UI controls to `LabNotebookPanel`.
+
+---
+
+## 5. Addendum / Erratum (Workstream B): Scientific Label of `d_explore`
+
+This addendum is appended without altering any preregistered text above. It clarifies how the saved direction must be interpreted scientifically.
+
+- **Derivation fact:** the vector saved as `artifacts/d_explore.pt` was computed as `d_raw = mean_i [ h(obs_i(hunger=0.10)) - h(obs_i(hunger=0.90)) ]` on the dev split — i.e. the **satiated (hunger=0.10) minus hungry (hunger=0.90) `ACTION_QUERY` contrast**. It is a **hunger/satiety-related direction**, not a pure exploration direction. The artifact filename `d_explore.pt` is preserved for compatibility; the scientific label in docs and errata is "hunger/satiety (satiated − hungry) direction".
+- **Reading of the Primary Hypothesis:** the preregistered hypothesis should be read at four distinct levels, which must not be conflated:
+  - **(a) Representation:** `d_explore` encodes a hunger/satiety-related internal-state difference (nearly orthogonal to curiosity).
+  - **(b) EAT-proposal suppression:** `+α · d_explore` shifts `ACTION_QUERY` logits away from `EAT`, lowering `P(EAT | valid)` — the directly measured causal effect.
+  - **(c) Verb-head logit shifts:** `+α · d_explore` elevates `LOOK`, `PUSH`, **and `WAIT`** logits (the `wait` projection is the largest non-feeding one), so the logit-level effect is non-feeding verb elevation, not selectively exploratory verbs.
+  - **(d) Actual exploration behavior:** increased closed-loop exploration is a *downstream behavioral hypothesis*, not something the direction guarantees; Experiment 1B tests it explicitly (Criterion 4) and it failed (see `RESULTS.md` §3 and §5).
+- **Specificity interpretation erratum:** preregistered Criterion 3's "permutation `p < 0.05`" clause is **statistically unattainable** with the preregistered design (`n_1 = 1` direction vs `n_2 = 5` controls: exact one-sided minimum `p = 1/6 = 0.1667`). The criterion's operative, attainable content is **descriptive superiority**: `d_explore` outside the range of all 5 sampled norm-matched orthogonal controls. Formal statistical specificity is therefore reported as **inconclusive**, not as a statistical PASS (see `RESULTS.md` §5 and `summarize_results.py`). No thresholds were altered after the fact and no extra controls were run.

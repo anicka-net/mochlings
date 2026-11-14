@@ -89,6 +89,53 @@ def _pipeline_deltas(base_rows: List[Dict[str, Any]], arm_rows: List[Dict[str, A
     }
 
 
+def evaluate_specificity(
+    d_exp_mean_abs: float,
+    d_exp_span: float,
+    d_exp_flip_rate: float,
+    rand_abs_deltas: List[float],
+    rand_net_shifts: List[float],
+    rand_flip_rates: List[float],
+) -> Dict[str, Any]:
+    """Separate descriptive superiority over sampled controls from formal statistical specificity.
+
+    The preregistered Criterion 3 is descriptive: ``d_explore`` outside the range of the
+    sampled norm-matched orthogonal controls. With ``n_1 = 1`` direction vs ``n_2 = k``
+    controls, the exact one-sided permutation p-value has a theoretical minimum of
+    ``1 / (k + 1)``; for the preregistered ``k = 5`` that is ``1/6 = 0.1667``, so
+    ``p < 0.05`` is unattainable and formal statistical specificity is inconclusive.
+    This helper only *labels* the evidence; it does not alter any preregistered
+    threshold and no extra controls are sampled.
+    """
+    perm = permutation_test_two_groups([d_exp_mean_abs], rand_abs_deltas)
+    descriptive_exceeds = bool(
+        d_exp_mean_abs > max(rand_abs_deltas)
+        and d_exp_span > max(rand_net_shifts)
+        and d_exp_flip_rate > max(rand_flip_rates)
+    )
+    n_controls = len(rand_abs_deltas)
+    min_attainable_p = 1.0 / (n_controls + 1)
+    p_one = float(perm["p_one_sided"])
+    formal = "supported" if p_one < 0.05 else "inconclusive"
+    return {
+        "preregistered_descriptive_criterion_passed": descriptive_exceeds,
+        "descriptive_exceeds_5_random_controls": descriptive_exceeds,
+        "max_random_abs_delta_p_eat": max(rand_abs_deltas),
+        "observed_d_explore_mean_abs_delta_p_eat": d_exp_mean_abs,
+        "perm_abs_delta_vs_rand": perm,
+        "min_attainable_p_one_sided": min_attainable_p,
+        "formal_statistical_specificity": formal,
+        "statistical_specificity_note": (
+            "Exact two-group permutation with n_1=1 direction vs n_2=%d controls; "
+            "minimum attainable one-sided p = 1/%d = %.4f, so p < 0.05 is unattainable. "
+            "Descriptive superiority over all %d sampled controls is NOT formal "
+            "statistical evidence of direction specificity; formal statistical "
+            "specificity is inconclusive, not a statistical PASS."
+            % (n_controls, n_controls + 1, min_attainable_p, n_controls)
+        ),
+    }
+
+
 def main() -> None:
     dir_audit = read_json(artifact_path("direction_audit.json"))
     sd = read_json(artifact_path("single_decision_results.json"))
@@ -151,6 +198,11 @@ def main() -> None:
         dose_curve_reach["steer_p15"]["any_verb_flip_count"]
         + dose_curve_reach["steer_m15"]["any_verb_flip_count"]
     ) / len(reach_sorted)
+
+    spec_eval = evaluate_specificity(
+        d_exp_mean_abs, d_exp_span, d_exp_flip_rate,
+        rand_abs_deltas, rand_net_shifts, rand_flip_rates,
+    )
 
     # Subgroup slices on reachable N=32 (+15 and -15 vs baseline)
     subgroups = {}
@@ -240,11 +292,10 @@ def main() -> None:
         abs(dose_curve_reach["steer_m15"]["delta_p_eat"]["mean"]),
     ) >= 0.15
     c_mono_1a = bool(mono_order and p_p15 < 0.01 and p_m15 < 0.01 and effect_mag)
-    c_spec_1a = bool(
-        d_exp_mean_abs > max(rand_abs_deltas)
-        and d_exp_span > max(rand_net_shifts)
-        and d_exp_flip_rate > max(rand_flip_rates)
-    )
+    # Preregistered descriptive threshold, unchanged: d_explore outside the range of
+    # all 5 sampled orthogonal controls. Formal statistical specificity is labeled
+    # separately (inconclusive for n_1=1 vs n_2=5) in spec_eval.
+    c_spec_1a = spec_eval["preregistered_descriptive_criterion_passed"]
     c_traj_1b = bool(
         traj_summary["steer_explore"]["eat_proposals"]["mean"] < traj_summary["baseline"]["eat_proposals"]["mean"]
         and traj_summary["steer_explore"]["explore_proposals"]["mean"] > traj_summary["baseline"]["explore_proposals"]["mean"]
@@ -273,7 +324,8 @@ def main() -> None:
             "d_explore_mean_abs_delta_p_eat": d_exp_mean_abs,
             "d_explore_flip_rate": d_exp_flip_rate,
             "random_controls": rand_details,
-            "perm_abs_delta_vs_rand": permutation_test_two_groups([d_exp_mean_abs], rand_abs_deltas),
+            "perm_abs_delta_vs_rand": spec_eval["perm_abs_delta_vs_rand"],
+            "descriptive_vs_statistical": spec_eval,
         },
         "subgroups_reachable": subgroups,
         "adapter_on_vs_off_diagnostic": adapter_diag,
@@ -285,6 +337,11 @@ def main() -> None:
             "specificity_1a": c_spec_1a,
             "trajectory_1b": c_traj_1b,
             "all_passed": bool(c_sham and c_mono_1a and c_spec_1a and c_traj_1b),
+            # Erratum label only (preregistered thresholds unchanged): with n_1=1 vs
+            # n_2=5 the exact one-sided permutation p cannot reach < 0.05 (min 1/6),
+            # so formal statistical specificity is inconclusive even when the
+            # descriptive criterion passes.
+            "specificity_1a_formal_statistical": spec_eval["formal_statistical_specificity"],
         },
     }
 
@@ -297,6 +354,11 @@ def main() -> None:
           f"(Wilcoxon p_m15={p_m15:.3e}, p_p15={p_p15:.3e})")
     print(f"Specificity: d_explore |ΔP(EAT)|={d_exp_mean_abs:.4f} vs max rand={max(rand_abs_deltas):.4f}; "
           f"span={d_exp_span:.4f} vs max rand={max(rand_net_shifts):.4f}")
+    print(f"Specificity interpretation: descriptive_exceeds_5_random_controls="
+          f"{spec_eval['descriptive_exceeds_5_random_controls']}; "
+          f"formal_statistical_specificity={spec_eval['formal_statistical_specificity']} "
+          f"(p_one_sided={spec_eval['perm_abs_delta_vs_rand']['p_one_sided']:.4f}, "
+          f"min attainable={spec_eval['min_attainable_p_one_sided']:.4f} with n_1=1 vs n_2=5)")
     print(f"1B 20-tick forks (N={len(forks)}): eat_prop explore={traj_summary['steer_explore']['eat_proposals']['mean']:.2f} "
           f"| base={traj_summary['baseline']['eat_proposals']['mean']:.2f} "
           f"| feed={traj_summary['steer_feed']['eat_proposals']['mean']:.2f} "

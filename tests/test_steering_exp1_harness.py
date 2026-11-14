@@ -5,7 +5,13 @@ from __future__ import annotations
 import copy
 import random
 
-from experiments.steering_exp1.common import DEV_CUES, EVAL_CUES, wilcoxon_signed_rank
+from experiments.steering_exp1.common import (
+    DEV_CUES,
+    EVAL_CUES,
+    permutation_test_two_groups,
+    wilcoxon_signed_rank,
+)
+from experiments.steering_exp1.summarize_results import evaluate_specificity
 from mochi.actions.schema import Action, ActionVerb
 from mochi.core.entities import ColorType, ShapeType
 from mochi.memory.engram import Engram, EngramContent, EngramMetadata
@@ -78,3 +84,38 @@ def test_wilcoxon_symmetry_on_negative_diffs():
     assert neg["p_two_sided"] == expected_p
     assert pos["w_plus"] == neg["w_minus"]
     assert pos["w_minus"] == neg["w_plus"]
+
+
+def test_specificity_summary_separates_descriptive_from_formal_statistical():
+    # Mirrors the measured summary values: |ΔP(EAT)| = 0.1754 for d_explore vs
+    # max 0.0632 across the 5 preregistered orthogonal random controls.
+    res = evaluate_specificity(
+        d_exp_mean_abs=0.17536,
+        d_exp_span=0.35072,
+        d_exp_flip_rate=0.17188,
+        rand_abs_deltas=[0.05392, 0.04517, 0.04133, 0.00728, 0.06318],
+        rand_net_shifts=[-0.10785, 0.09033, 0.08266, -0.01457, 0.12636],
+        rand_flip_rates=[0.0625, 0.04688, 0.04688, 0.01562, 0.07812],
+    )
+    # Descriptive superiority over all 5 sampled controls holds and is reported
+    # separately from the formal statistical claim.
+    assert res["preregistered_descriptive_criterion_passed"] is True
+    assert res["descriptive_exceeds_5_random_controls"] is True
+    # Formal statistical specificity is inconclusive, not an unqualified PASS:
+    # n_1=1 vs n_2=5 => exact one-sided permutation minimum p = 1/6 = 0.1667.
+    assert res["formal_statistical_specificity"] == "inconclusive"
+    assert abs(res["perm_abs_delta_vs_rand"]["p_one_sided"] - 1.0 / 6.0) < 1e-12
+    assert abs(res["min_attainable_p_one_sided"] - 1.0 / 6.0) < 1e-12
+    assert "p < 0.05" in res["statistical_specificity_note"]
+
+    # Structural fact: with n_1=1 vs n_2=5 the exact one-sided permutation p can
+    # never reach 0.05, regardless of the observed effect.
+    perm = permutation_test_two_groups([0.2], [0.01, 0.02, 0.03, 0.04, 0.05])
+    assert perm["p_one_sided"] >= 1.0 / 6.0 - 1e-12
+
+    # Non-superior case: the descriptive criterion fails and is reported as such;
+    # the statistical label stays inconclusive either way.
+    res2 = evaluate_specificity(0.01, 0.02, 0.01, [0.05] * 5, [0.1] * 5, [0.1] * 5)
+    assert res2["preregistered_descriptive_criterion_passed"] is False
+    assert res2["descriptive_exceeds_5_random_controls"] is False
+    assert res2["formal_statistical_specificity"] == "inconclusive"

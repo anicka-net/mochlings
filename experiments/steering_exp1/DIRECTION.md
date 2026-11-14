@@ -57,3 +57,24 @@ This document records the derivation, stability, confound orthogonality, and out
 | `d_rand_2.pt` (seed 1002) | `action_query_final` | `75fa8be33118bd3efb10c8768eba45a79174185cc05a92a78fb3e91bffb36d48` |
 | `d_rand_3.pt` (seed 1003) | `action_query_final` | `8bb52857c53395341291d07fa914340552cbb195cff3282bb2a75543fbc3eba7` |
 | `d_rand_4.pt` (seed 1004) | `action_query_final` | `5697f329cb78c215b34d4c2f39e3bc854ce9010ee53f7a236fd5e2a23855b73c` |
+
+---
+
+## 4. Erratum / Addendum (Workstream B): Scientific Label of `d_explore.pt`
+
+The preregistered sections above are unchanged. This addendum corrects the *scientific interpretation* of the saved artifact, not its bytes or its filename.
+
+**What the vector actually is.** The vector saved in `artifacts/d_explore.pt` was derived from the **satiated (`hunger = 0.10`) minus hungry (`hunger = 0.90`) `ACTION_QUERY` contrast** (see §1): `d_raw = mean_i [ h(obs_i(hunger=0.10)) - h(obs_i(hunger=0.90)) ]`. It is therefore a **hunger/satiety-related direction** (the satiated pole), *not* a pure "exploration" direction, despite the historical filename. The artifact filename `d_explore.pt` is **preserved unchanged for compatibility** with all run scripts, artifacts, and SHA-256 manifests; the corrected scientific label is:
+
+> **`d_explore.pt` = unit `hunger/satiety` (satiated − hungry) direction along `[ACTION_QUERY]`.**
+
+**Four levels that must not be conflated:**
+
+| Level | Claim | Supported? |
+| --- | --- | --- |
+| (a) Representation | `d_explore` encodes a hunger/satiety-related internal-state difference at `ACTION_QUERY` (nearly orthogonal to curiosity, `cos = 0.0472`). | Yes — by construction of the contrast. |
+| (b) Suppression of `EAT` proposals | `+α · d_explore` lowers the `EAT` verb-head logit (`-0.1919` projection) and reduces `P(EAT \| valid)` / `EAT` selection at single-decision level. | Yes — see `RESULTS.md` §2 (monotonic dose-response, Wilcoxon `p = 3.052e-05`). |
+| (c) Increased `LOOK`/`PUSH`/`WAIT` verb-head logits | `+α · d_explore` raises not only `look` (`+0.1149`) and `push` (`+0.2270`) but also `wait` (`+0.1673` — *larger* than `look`). The logit-level effect is "non-feeding verb elevation", not selectively exploratory verbs. | Yes at the logit level — see §2 projections. |
+| (d) Actual exploration behavior | Claiming that steering along `d_explore` produces *more exploration behavior* in closed-loop play. | **No** — in 1B, `explore_proposals` were unchanged (`15.45 == 15.45`, `p = 1.0`); suppressed `EAT` proposals shifted to `WAIT` (`0.55 -> 1.10`). See `RESULTS.md` §3–§5. |
+
+In short: the direction represents **hunger/satiety**; its proximal causal effect is **suppression of `EAT` proposals with elevation of `LOOK`/`PUSH`/`WAIT` logits**; it does **not** establish increased actual exploration behavior.
