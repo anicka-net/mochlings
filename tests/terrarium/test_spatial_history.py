@@ -544,10 +544,22 @@ def test_loading_a_save_starts_a_new_window_and_adopts_the_loaded_history():
     # Give the save some real caretaker history to carry into the loaded world: a
     # genuine hand-feed through the ordinary command path.
     actor_position = recording.runtime.actors[0].state.position
-    food, entity = next((entity_id, entity) for entity_id, entity
-                        in recording.habitat.entities.items()
-                        if entity.affordances.is_edible
-                        and entity.position.distance_to(actor_position) <= 1.4)
+    edible_match = next(((entity_id, entity) for entity_id, entity
+                         in recording.habitat.entities.items()
+                         if entity.affordances.is_edible
+                         and entity.position.distance_to(actor_position) <= 1.4), None)
+    if edible_match is None:
+        any_edible = next(((entity_id, entity) for entity_id, entity
+                           in recording.habitat.entities.items()
+                           if entity.affordances.is_edible), None)
+        if any_edible is not None:
+            food, entity = any_edible
+            recording.habitat.move_entity(food, actor_position.x + 0.5, actor_position.y)
+        else:
+            food = recording.habitat.spawn_entity("food", "circle", "red", actor_position.x + 0.5, actor_position.y)
+            entity = recording.habitat.entities[food]
+    else:
+        food, entity = edible_match
     # The caretaker has to be within hand reach of both the food and the mochling;
     # this is the test placing its own hand between them.
     recording.habitat.caretaker_pos = entity.position

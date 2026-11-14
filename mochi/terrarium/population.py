@@ -235,7 +235,8 @@ class SharedWorldRuntime:
     def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor],
                  *, care_profile: str = CARE_PROFILE_LEGACY,
                  research_rejection_engram_reward: float | None = None,
-                 speech_adapter_path: str | Path | None = None):
+                 speech_adapter_path: str | Path | None = None,
+                 motor_adapter_path: str | Path | None = None):
         if research_rejection_engram_reward is not None:
             # RESEARCH-ONLY (docs/NEGATIVE-OUTCOME-PROTOCOL-20261029.md). It changes
             # the outcome number stored in the engram of a genuine rejected `eat`,
@@ -306,20 +307,16 @@ class SharedWorldRuntime:
         self.speech_adapter_path = (
             str(Path(speech_adapter_path)) if speech_adapter_path is not None else None
         )
+        self.motor_adapter_path = (
+            str(Path(motor_adapter_path)) if motor_adapter_path is not None else None
+        )
+        self.nest_guide_until: dict[str, float] = {}
         self.family.fresh_birth_rng()
         self._sync_memory_lab_channels()
 
     def _memory_lab_active(self) -> bool:
-        """Whether the M-B1 research memory channels are live in this world.
-
-        The deduplicating retention write and the memory->target pointer bias
-        are garden-lab channels (measured by the M-B1/H2 harnesses on garden
-        worlds). They stay off for legacy care profiles — whose recorded
-        decisions predate the channels and must replay bit-identically — and
-        in non-garden worlds, so ordinary play keeps its historical behavior.
-        """
-        return (self.family.care_profile != CARE_PROFILE_LEGACY
-                and getattr(self.habitat, "garden", None) is not None)
+        """Whether deduplicating memory writes, reconsolidation and pointer bias are active."""
+        return self.family.care_profile != CARE_PROFILE_LEGACY
 
     def _sync_memory_lab_channels(self) -> None:
         """Point every actor brain's pointer-bias switch at the current lab mode.
@@ -501,9 +498,16 @@ class SharedWorldRuntime:
         #   1. family nesting ceremony (world rule, unchanged)
         #   2. energy exhaustion (cozy-v2)
         #   3. fatigue rest reflex (cozy-v1, cozy-v2)
-        #   4. ordinary controller execution
+        #   4. explicit caretaker nest-guidance (player-requested assistance)
+        #   5. ordinary controller execution
         # Exhaustion is NOT sleep: entering it ends any fatigue-rest episode, and
         # the exhaustion tick never counts toward sleep or consolidation.
+        for aid in [k for k, until in self.nest_guide_until.items()
+                    if world.sim_clock >= until or self.family.pending is not None]:
+            self.nest_guide_until.pop(aid, None)
+        active_actor_ids = {a.id for a in self.actors}
+        for aid in [k for k in self.nest_guide_until if k not in active_actor_ids]:
+            self.nest_guide_until.pop(aid, None)
         fatigue_rest_enabled = profile_has_fatigue_rest(self.family.care_profile)
         exhaustion_enabled = profile_has_energy_exhaustion(self.family.care_profile)
         # Per-profile authored pacing (movement price, passive recovery rate, gate
@@ -550,8 +554,10 @@ class SharedWorldRuntime:
         offset = world.tick % len(self.actors)
         order = self.actors[offset:] + self.actors[:offset]
         ceremony = set(self.family.pending['parent_ids']) if self.family.pending and self.family.pending.get('ceremony', False) else set()
+        guided = {a.id for a in self.actors if a.id in self.nest_guide_until}
         sources = {a.id: 'family' if a.id in ceremony else
-                   'physiology' if (exhausted[a.id] or resting[a.id]) else 'controller'
+                   'physiology' if (exhausted[a.id] or resting[a.id]) else
+                   'caretaker' if a.id in guided else 'controller'
                    for a in self.actors}
         results = {}
         for actor in order:
@@ -567,6 +573,9 @@ class SharedWorldRuntime:
                 continue
             if resting[actor.id]:
                 results[actor.id] = self._apply_rest_tick(actor, proposals[actor.id])
+            elif actor.id in guided:
+                results[actor.id] = self._apply_caretaker_guide_tick(
+                    actor, proposals[actor.id], peer_targets[actor.id])
             else:
                 results[actor.id] = world.apply_cognitive_action(
                     proposals[actor.id], creature=actor.state, extra_targets=peer_targets[actor.id],
@@ -801,6 +810,65 @@ class SharedWorldRuntime:
         )
         return outcome, {"reward": 0.0, "nutrition_gained": 0.0, "displacement": 0.0}
 
+    def _apply_caretaker_guide_tick(
+        self, actor: CreatureActor, proposal: Action, extra_targets: dict[str, Entity]
+    ):
+        """Execute one player-requested caretaker nest-guidance tick.
+
+        Honest player assistance: the creature's neural proposal remains
+        unmodified in audits, physiology dynamics continue normally, and
+        no engram is created because execution source is 'caretaker'.
+        """
+        world = self.habitat
+        state = actor.state
+        if world.is_in_nest(state):
+            self._stop_motor(state)
+            outcome = ActionOutcome(
+                proposed_action=proposal,
+                executed_action=Action(ActionVerb.WAIT),
+                status=ActionStatus.CARETAKER_INTERVENTION,
+                message='Caretaker guiding: waiting gently in the nest',
+            )
+            return outcome, {'reward': 0.0, 'nutrition_gained': 0.0, 'displacement': 0.0}
+        if 'nest' in world.entities:
+            target_pos = world.entities['nest'].position
+            # Caretaker guidance is not limited by the creature's visual view_distance:
+            # engage the habitat's existing waypoint motor toward 'nest' directly.
+            if state.motor_mode != 'walking' or state.motor_target_id != 'nest' or not state.current_waypoints:
+                state.motor_mode = 'walking'
+                state.motor_target_id = 'nest'
+                if world.profile == world.PROFILE_LAYERED_HABITAT and world.topology:
+                    state.current_waypoints = world.topology.find_path(state.position, target_pos)
+                    state.current_waypoint_idx = 0
+                    if state.current_waypoints:
+                        state.heading = state.position.angle_to(state.current_waypoints[0][1])
+                else:
+                    state.heading = state.position.angle_to(target_pos)
+            outcome = ActionOutcome(
+                proposed_action=proposal,
+                executed_action=Action(ActionVerb.APPROACH, 'nest'),
+                status=ActionStatus.CARETAKER_INTERVENTION,
+                nutrition_gained=0.0,
+                displacement=0.0,
+                reward=0.0,
+                message='Caretaker guiding Mochling to the nest',
+            )
+            return outcome, {'reward': 0.0, 'nutrition_gained': 0.0, 'displacement': 0.0}
+        disp_vec = world.nest_pos - state.position
+        dist = disp_vec.norm()
+        step = min(dist, world.walk_speed * self.interval)
+        if dist > 1e-6 and step > 0.0:
+            state.position = state.position + disp_vec.normalized() * step
+        self._stop_motor(state)
+        outcome = ActionOutcome(
+            proposed_action=proposal,
+            executed_action=Action(ActionVerb.APPROACH, None),
+            status=ActionStatus.CARETAKER_INTERVENTION,
+            displacement=step,
+            message='Caretaker guiding Mochling to the nest',
+        )
+        return outcome, {'reward': 0.0, 'nutrition_gained': 0.0, 'displacement': step}
+
     # ------------------------------------------------------------------
     # Family API (contract, 22 October 2026). Authored world rules; not a
     # learned social model and no label/lineage/genome information enters
@@ -864,6 +932,7 @@ class SharedWorldRuntime:
             'ceremony': True,
         }
         self.family.pending = pending
+        self.nest_guide_until.clear()
         for actor in (by_id[parent_a], by_id[parent_b]):
             self._stop_motor(actor.state)
         self._record_family_event({
@@ -871,6 +940,42 @@ class SharedWorldRuntime:
             'parent_ids': [parent_a, parent_b], 'child_id': None})
         return {'status': 'ok', 'message': 'birth scheduled',
                 'birth_id': pending['id']}
+
+    def request_guide_to_nest(self, mochling_id: str | None = None,
+                              duration_seconds: float = 60.0) -> dict[str, Any]:
+        """Explicit player caretaker command guiding Mochling(s) to the nest.
+
+        Marks the targeted actors as caretaker-guided for up to `duration_seconds`
+        of simulated time (cleared earlier by pairing, birth, reset, or load).
+        """
+        world = self.habitat
+        if self.family.pending is not None:
+            return {'status': 'error', 'message': 'a birth is already pending'}
+        by_id = {a.id: a for a in self.actors}
+        if mochling_id is not None:
+            if not isinstance(mochling_id, str) or mochling_id not in by_id:
+                return {'status': 'error', 'message': f'unknown actor id: {mochling_id!r}'}
+            targets = [by_id[mochling_id]]
+        else:
+            adults = [a for a in self.actors if a.life.stage == 'adult']
+            targets = adults if adults else list(self.actors)
+        if not targets:
+            return {'status': 'error', 'message': 'no actors available to guide'}
+        until = world.sim_clock + float(duration_seconds)
+        guided_ids: list[str] = []
+        for actor in targets:
+            self.nest_guide_until[actor.id] = until
+            guided_ids.append(actor.id)
+            if not actor.state.is_exhausted and not actor.state.is_resting and not world.is_in_nest(actor.state):
+                self._stop_motor(actor.state)
+                if 'nest' in world.entities and world.topology is not None:
+                    actor.state.motor_mode = 'walking'
+                    actor.state.motor_target_id = 'nest'
+                    actor.state.current_waypoints = world.topology.find_path(
+                        actor.state.position, world.entities['nest'].position)
+                    actor.state.current_waypoint_idx = 0
+        return {'status': 'ok', 'message': 'guiding to nest',
+                'guided_actor_ids': guided_ids, 'until_sim_time': round(until, 2)}
 
     def _record_family_event(self, event: dict[str, Any]) -> None:
         self.family.events.append(event)
@@ -903,6 +1008,8 @@ class SharedWorldRuntime:
             'events': copy.deepcopy(self.family.events),
             'cap': FAMILY_CAP,
             'count': len(self.actors),
+            'guiding_actor_ids': sorted(
+                aid for aid, until in self.nest_guide_until.items() if until > world.sim_clock),
         }
 
     def lineage_view(self, actor: 'CreatureActor | str') -> dict[str, Any]:
@@ -973,6 +1080,7 @@ class SharedWorldRuntime:
                 and id(self.habitat.touch_target_creature) in dropped:
             self.habitat.touch_target_creature = None
         self.last_step_audits = None
+        self.nest_guide_until.clear()
         return {'status': 'ok', 'founder_ids': list(fam.founder_ids)}
 
     def _advance_family(self) -> None:
@@ -1032,6 +1140,8 @@ class SharedWorldRuntime:
             brain.load_bridge_checkpoint(checkpoint)
             if getattr(self, 'speech_adapter_path', None):
                 brain.load_speech_adapter(self.speech_adapter_path)
+            if getattr(self, 'motor_adapter_path', None):
+                brain.load_motor_adapter(self.motor_adapter_path)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)
         # A newborn brain starts on the class defaults; point its pointer-bias
@@ -1141,7 +1251,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
                     birth_scenario=None,
                     care_profile: str | None = None,
                     research_rejection_engram_reward: float | None = None,
-                    speech_adapter_path: str | Path | None = None) -> SharedWorldRuntime:
+                    speech_adapter_path: str | Path | None = None,
+                    motor_adapter_path: str | Path | None = None) -> SharedWorldRuntime:
     """Load actual controllers on CPU, with no bridge download or untrained fallback.
 
     `care_profile` selects the authored world pacing bundle. `None` keeps the
@@ -1176,6 +1287,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
             brain.load_bridge_checkpoint(checkpoint)
             if speech_adapter_path is not None:
                 brain.load_speech_adapter(speech_adapter_path)
+            if motor_adapter_path is not None:
+                brain.load_motor_adapter(motor_adapter_path)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)
         state = world.primary_creature if i == 0 else CreatureState(
@@ -1215,7 +1328,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
             f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
     runtime = SharedWorldRuntime(world, actors, care_profile=care_profile,
                                  research_rejection_engram_reward=research_rejection_engram_reward,
-                                 speech_adapter_path=speech_adapter_path)
+                                 speech_adapter_path=speech_adapter_path,
+                                 motor_adapter_path=motor_adapter_path)
     # Births construct the exact same trained checkpoint on CPU; no fallback.
     runtime.family.checkpoint_path = str(checkpoint)
     runtime.family.ancestor_name = ancestor_name

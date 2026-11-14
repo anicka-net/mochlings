@@ -915,6 +915,9 @@ class PopulationSaveManager:
             speech_adapter = getattr(runtime, "speech_adapter_path", None)
             if speech_adapter:
                 brain.load_speech_adapter(speech_adapter)
+            motor_adapter = getattr(runtime, "motor_adapter_path", None)
+            if motor_adapter:
+                brain.load_motor_adapter(motor_adapter)
         bank = EngramMemoryBank(capacity=50)
         brain.attach_memory_bank(bank)
         cognition = CognitionState(brain, bank, MochlingAppearance(pattern_seed=seed))

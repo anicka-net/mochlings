@@ -37,6 +37,7 @@ class ActionStatus(str, Enum):
     # full; it is not an error and not a learned response.
     PHYSIOLOGICAL_EXHAUSTION = "physiological_exhaustion"
     FAMILY_CEREMONY = "family_ceremony"
+    CARETAKER_INTERVENTION = "caretaker_intervention"
 
 
 @dataclass(frozen=True)
