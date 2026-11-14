@@ -11,33 +11,35 @@ signal lab_toggled(expanded: bool)
 # derives causal claims on the client, never authors free-text titles/captions,
 # never displays utterances in action cards, and never uses colour alone for evidence.
 
-# --- Shared Design Tokens (Field Notebook in the Living Garden) ---
-const COLOR_PAPER := Color("#F2EAD9")
-const COLOR_NUMERALS_BG := Color("#E6DEC8")
-const COLOR_ABSENCE_BG := Color("#EAE2CE")
-const COLOR_LAB_BG := Color("#E4DCC6")
-const COLOR_BORDER_WOOD := Color("#5C4033")
-const COLOR_BORDER_RULE := Color("#B8AA92")
+const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 
-const COLOR_INK_PRIMARY := Color("#1E1B16")   # 13.9:1 on #F2EAD9 (>= 4.5:1)
-const COLOR_INK_NUMERALS := Color("#12100D")  # 13.4:1 on #E6DEC8 (>= 7.0:1)
-const COLOR_INK_META := Color("#4A4339")      # 7.6:1 on #F2EAD9 (>= 4.5:1)
+# --- Shared Design Tokens (Dark Research Inspector Theme) ---
+const COLOR_PAPER := Color(0.06, 0.09, 0.11, 0.94)
+const COLOR_NUMERALS_BG := Color(0.09, 0.13, 0.16, 0.96)
+const COLOR_ABSENCE_BG := Color(0.10, 0.13, 0.16, 0.96)
+const COLOR_LAB_BG := Color(0.06, 0.09, 0.11, 0.96)
+const COLOR_BORDER_WOOD := Color("#2A9D8F")
+const COLOR_BORDER_RULE := Color(1.0, 1.0, 1.0, 0.14)
 
-const COLOR_CHIP_OBSERVED_BG := Color("#DCECE7")
+const COLOR_INK_PRIMARY := Color("#E6ECE8")
+const COLOR_INK_NUMERALS := Color("#F2F6F4")
+const COLOR_INK_META := Color("#9AA5A0")
+
+const COLOR_CHIP_OBSERVED_BG := Color("#12302C")
 const COLOR_CHIP_OBSERVED_BORDER := Color("#2A9D8F")
-const COLOR_CHIP_OBSERVED_INK := Color("#153B35")
+const COLOR_CHIP_OBSERVED_INK := Color("#A7EDE3")
 
-const COLOR_CHIP_COMPUTED_BG := Color("#DFEAEF")
+const COLOR_CHIP_COMPUTED_BG := Color("#132838")
 const COLOR_CHIP_COMPUTED_BORDER := Color("#457B9D")
-const COLOR_CHIP_COMPUTED_INK := Color("#183647")
+const COLOR_CHIP_COMPUTED_INK := Color("#B7DDF5")
 
-const COLOR_CHIP_PARTIAL_BG := Color("#EFE6D5")
-const COLOR_CHIP_PARTIAL_BORDER := Color("#8C6239")
-const COLOR_CHIP_PARTIAL_INK := Color("#4A3520")
+const COLOR_CHIP_PARTIAL_BG := Color("#2B2014")
+const COLOR_CHIP_PARTIAL_BORDER := Color("#D48C46")
+const COLOR_CHIP_PARTIAL_INK := Color("#F4CFA6")
 
-const COLOR_CHIP_UNKNOWN_BG := Color("#EAE4D7")
-const COLOR_CHIP_UNKNOWN_BORDER := Color("#6E6252")
-const COLOR_CHIP_UNKNOWN_INK := Color("#383229")
+const COLOR_CHIP_UNKNOWN_BG := Color("#1E2326")
+const COLOR_CHIP_UNKNOWN_BORDER := Color("#6B777D")
+const COLOR_CHIP_UNKNOWN_INK := Color("#C9D1D5")
 
 const COLOR_FOCUS_RING := Color("#2A9D8F")
 
@@ -123,6 +125,8 @@ var _entity_label_rect: Rect2 = Rect2()
 var _entity_label_text: String = ""
 
 var _lbl_ambient: Label
+var _scroll: ScrollContainer
+var _body_vbox: VBoxContainer
 var _lbl_title: Label
 var _lbl_meta: Label
 var _btn_dismiss: Button
@@ -168,32 +172,32 @@ class EvidenceChip extends PanelContainer:
 		style.content_margin_top = 2
 		style.content_margin_bottom = 2
 
-		var ink_col := Color("#153B35")
+		var ink_col := COLOR_CHIP_OBSERVED_INK
 		match p_class:
 			"observed":
-				style.bg_color = Color("#DCECE7")
-				style.border_color = Color("#2A9D8F")
+				style.bg_color = COLOR_CHIP_OBSERVED_BG
+				style.border_color = COLOR_CHIP_OBSERVED_BORDER
 				style.set_border_width_all(1)
-				ink_col = Color("#153B35")
+				ink_col = COLOR_CHIP_OBSERVED_INK
 			"computed":
-				style.bg_color = Color("#DFEAEF")
-				style.border_color = Color("#457B9D")
+				style.bg_color = COLOR_CHIP_COMPUTED_BG
+				style.border_color = COLOR_CHIP_COMPUTED_BORDER
 				style.set_border_width_all(1)
 				style.border_width_left = 3
-				ink_col = Color("#183647")
+				ink_col = COLOR_CHIP_COMPUTED_INK
 			"partial":
-				style.bg_color = Color("#EFE6D5")
-				style.border_color = Color("#8C6239")
+				style.bg_color = COLOR_CHIP_PARTIAL_BG
+				style.border_color = COLOR_CHIP_PARTIAL_BORDER
 				style.set_border_width_all(1)
 				style.border_width_left = 3
 				style.border_width_right = 2
-				ink_col = Color("#4A3520")
+				ink_col = COLOR_CHIP_PARTIAL_INK
 			_:
-				style.bg_color = Color("#EAE4D7")
-				style.border_color = Color("#6E6252")
+				style.bg_color = COLOR_CHIP_UNKNOWN_BG
+				style.border_color = COLOR_CHIP_UNKNOWN_BORDER
 				style.set_border_width_all(1)
 				style.set_corner_radius_all(2)
-				ink_col = Color("#383229")
+				ink_col = COLOR_CHIP_UNKNOWN_INK
 
 		add_theme_stylebox_override("panel", style)
 
@@ -310,23 +314,14 @@ func _init() -> void:
 	name = "ExplanationCard"
 	visible = false
 	focus_mode = Control.FOCUS_ALL
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = Vector2(CARD_DEFAULT_WIDTH, 0.0)
 	size = Vector2(CARD_DEFAULT_WIDTH, 180.0)
 	_build_ui()
 
 
 func _build_ui() -> void:
-	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = COLOR_PAPER
-	card_style.border_color = COLOR_BORDER_WOOD
-	card_style.set_border_width_all(2)
-	card_style.set_corner_radius_all(6)
-	card_style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
-	card_style.shadow_size = 8
-	card_style.content_margin_left = 12
-	card_style.content_margin_right = 12
-	card_style.content_margin_top = 10
-	card_style.content_margin_bottom = 10
+	var card_style := InspectorStyle.make_panel_stylebox(12, 10)
 	add_theme_stylebox_override("panel", card_style)
 
 	var main_vbox := VBoxContainer.new()
@@ -378,21 +373,37 @@ func _build_ui() -> void:
 
 	main_vbox.add_child(_make_rule())
 
+	# Scrollable card body so expanded drawers stay inside any viewport height
+	_scroll = ScrollContainer.new()
+	_scroll.name = "BodyScroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	InspectorStyle.style_scrollbar(_scroll)
+	main_vbox.add_child(_scroll)
+
+	_body_vbox = VBoxContainer.new()
+	_body_vbox.name = "BodyVBox"
+	_body_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body_vbox.add_theme_constant_override("separation", 6)
+	_scroll.add_child(_body_vbox)
+
 	# 2. Licensed caption (rendered strictly from caption_key + parameters)
 	_lbl_caption = Label.new()
 	_lbl_caption.name = "LblCaption"
-	_lbl_caption.custom_minimum_size = Vector2(CARD_DEFAULT_WIDTH - 28.0, 0.0)
+	_lbl_caption.custom_minimum_size = Vector2(CARD_DEFAULT_WIDTH - 36.0, 0.0)
 	_lbl_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_caption.add_theme_color_override("font_color", COLOR_INK_PRIMARY)
 	_lbl_caption.add_theme_font_size_override("font_size", 12)
-	main_vbox.add_child(_lbl_caption)
+	_body_vbox.add_child(_lbl_caption)
 
 	# 3. Evidence chip row (weakest class in evidence_classes + Partial chip when absence non-empty)
 	_chips_row = HFlowContainer.new()
 	_chips_row.name = "ChipsRow"
 	_chips_row.add_theme_constant_override("h_separation", 6)
 	_chips_row.add_theme_constant_override("v_separation", 4)
-	main_vbox.add_child(_chips_row)
+	_body_vbox.add_child(_chips_row)
 
 	# 4. Compact numbers block (2-5 rows, equal typographic weight, contrast >= 7:1)
 	_numerals_panel = PanelContainer.new()
@@ -407,7 +418,7 @@ func _build_ui() -> void:
 	num_style.content_margin_top = 5
 	num_style.content_margin_bottom = 5
 	_numerals_panel.add_theme_stylebox_override("panel", num_style)
-	main_vbox.add_child(_numerals_panel)
+	_body_vbox.add_child(_numerals_panel)
 
 	_numerals_box = VBoxContainer.new()
 	_numerals_box.name = "NumeralsBox"
@@ -418,10 +429,9 @@ func _build_ui() -> void:
 	_actions_row = HBoxContainer.new()
 	_actions_row.name = "ActionsRow"
 	_actions_row.add_theme_constant_override("separation", 6)
-	main_vbox.add_child(_actions_row)
+	_body_vbox.add_child(_actions_row)
 
 	_btn_sources = _make_notebook_button("BtnSources", "Show sources (0)", "Expand receipt references")
-	_btn_sources.size_flags_horizontal = Control.FOCUS_ALL
 	_btn_sources.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_btn_sources.pressed.connect(toggle_sources)
 	_actions_row.add_child(_btn_sources)
@@ -444,7 +454,7 @@ func _build_ui() -> void:
 	src_style.content_margin_top = 4
 	src_style.content_margin_bottom = 4
 	_sources_panel.add_theme_stylebox_override("panel", src_style)
-	main_vbox.add_child(_sources_panel)
+	_body_vbox.add_child(_sources_panel)
 
 	_sources_box = VBoxContainer.new()
 	_sources_box.name = "SourcesBox"
@@ -468,7 +478,7 @@ func _build_ui() -> void:
 	abs_style.content_margin_top = 4
 	abs_style.content_margin_bottom = 4
 	_absence_panel.add_theme_stylebox_override("panel", abs_style)
-	main_vbox.add_child(_absence_panel)
+	_body_vbox.add_child(_absence_panel)
 
 	_absence_box = VBoxContainer.new()
 	_absence_box.name = "AbsenceBox"
@@ -513,34 +523,7 @@ func _make_notebook_button(p_name: String, p_text: String, p_tooltip: String) ->
 	btn.text = p_text
 	btn.tooltip_text = p_tooltip
 	btn.focus_mode = Control.FOCUS_ALL
-	btn.add_theme_font_size_override("font_size", 11)
-	btn.add_theme_color_override("font_color", COLOR_INK_PRIMARY)
-	btn.add_theme_color_override("font_hover_color", COLOR_INK_PRIMARY)
-	btn.add_theme_color_override("font_focus_color", COLOR_INK_PRIMARY)
-	btn.add_theme_color_override("font_pressed_color", COLOR_BORDER_WOOD)
-
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#E8DFC9")
-	normal.border_color = COLOR_BORDER_RULE
-	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(4)
-	normal.content_margin_left = 6
-	normal.content_margin_right = 6
-	normal.content_margin_top = 2
-	normal.content_margin_bottom = 2
-
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color("#DED3B8")
-	hover.border_color = COLOR_BORDER_WOOD
-
-	var focus := normal.duplicate() as StyleBoxFlat
-	focus.border_color = COLOR_FOCUS_RING
-	focus.set_border_width_all(2)
-
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", hover)
-	btn.add_theme_stylebox_override("focus", focus)
+	InspectorStyle.style_button(btn, false)
 	return btn
 
 
@@ -622,6 +605,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				vp.set_input_as_handled()
 
 
+func _sync_scroll_bounds(max_avail_h: float) -> void:
+	if _scroll == null or _body_vbox == null:
+		return
+	var header_h := 56.0
+	if _lbl_title != null and _lbl_meta != null:
+		header_h = maxf(48.0, _lbl_title.get_combined_minimum_size().y + _lbl_meta.get_combined_minimum_size().y + 38.0)
+	var body_min_h := _body_vbox.get_combined_minimum_size().y
+	var max_scroll_h := maxf(100.0, max_avail_h - header_h)
+	_scroll.custom_minimum_size = Vector2(0.0, clampf(body_min_h, 64.0, max_scroll_h))
+
+
+func _rect_overlap_area(a: Rect2, b: Rect2) -> float:
+	if not a.intersects(b):
+		return 0.0
+	var inter := a.intersection(b)
+	return maxf(0.0, inter.size.x) * maxf(0.0, inter.size.y)
+
+
 # Places the card near `anchor_screen` while strictly avoiding `creature_rect`
 # and any UI control rectangles in `avoid_rects`, clamped inside `viewport_rect`.
 func place_card_avoiding(
@@ -636,13 +637,14 @@ func place_card_avoiding(
 	_last_avoid_rects = avoid_rects.duplicate()
 
 	var card_w := clampf(size.x if size.x >= CARD_MIN_WIDTH else CARD_DEFAULT_WIDTH, CARD_MIN_WIDTH, CARD_MAX_WIDTH)
+	var top_safe := 36.0
+	var max_avail_h := maxf(180.0, viewport_rect.size.y - top_safe - 16.0)
+	_sync_scroll_bounds(max_avail_h)
 	var min_sz := get_combined_minimum_size()
-	var max_avail_h := maxf(180.0, viewport_rect.size.y - 48.0)
 	var card_h := clampf(maxf(min_sz.y, 180.0), 180.0, max_avail_h)
 	var card_sz := Vector2(card_w, card_h)
 
 	var margin := 14.0
-	var top_safe := 36.0
 	var padded_creature := creature_rect.grow(12.0)
 
 	var candidates: Array[Vector2] = [
@@ -654,25 +656,30 @@ func place_card_avoiding(
 		Vector2(312.0, top_safe + 8.0),
 		Vector2(312.0, viewport_rect.size.y - card_sz.y - 16.0),
 		Vector2(viewport_rect.size.x - card_sz.x - 84.0, viewport_rect.size.y - card_sz.y - 16.0),
+		Vector2(viewport_rect.size.x * 0.5 - card_sz.x * 0.5, top_safe + 8.0),
 	]
 
-	var chosen_pos := candidates[0]
+	var chosen_pos := Vector2(
+		clampf(candidates[0].x, 12.0, maxf(12.0, viewport_rect.size.x - card_sz.x - 12.0)),
+		clampf(candidates[0].y, top_safe, maxf(top_safe, viewport_rect.size.y - card_sz.y - 12.0))
+	)
+	var best_score: float = INF
 	for cand in candidates:
 		var clamped := Vector2(
 			clampf(cand.x, 12.0, maxf(12.0, viewport_rect.size.x - card_sz.x - 12.0)),
 			clampf(cand.y, top_safe, maxf(top_safe, viewport_rect.size.y - card_sz.y - 12.0))
 		)
 		var rect := Rect2(clamped, card_sz)
-		if rect.intersects(padded_creature):
-			continue
-		var hits_avoid := false
+		var overlap_score: float = _rect_overlap_area(rect, padded_creature)
 		for av in avoid_rects:
-			if av is Rect2 and rect.intersects(av):
-				hits_avoid = true
-				break
-		if not hits_avoid:
+			if av is Rect2:
+				overlap_score += _rect_overlap_area(rect, av) * 10.0
+		if overlap_score == 0.0:
 			chosen_pos = clamped
 			break
+		if overlap_score < best_score:
+			best_score = overlap_score
+			chosen_pos = clamped
 
 	position = chosen_pos
 	size = card_sz
@@ -744,12 +751,32 @@ func _place_lab_panel_relative_to_card(viewport_rect: Rect2 = Rect2(0, 0, 1280, 
 		clampf(card_rect.end.y - lab_h, 36.0, maxf(36.0, viewport_rect.size.y - lab_h - 12.0))
 	)
 
+	var cand_above := Vector2(
+		clampf(card_rect.position.x, 12.0, maxf(12.0, viewport_rect.size.x - lab_w - 12.0)),
+		card_rect.position.y - lab_h - gap
+	)
+
 	var chosen := cand_right
-	for c in [cand_below, cand_right, cand_left]:
+	var best_fallback := Vector2.ZERO
+	var has_fallback := false
+	for c in [cand_below, cand_left, cand_right, cand_above]:
 		var r := Rect2(c, Vector2(lab_w, lab_h))
-		if viewport_rect.encloses(r) and not r.intersects(card_rect):
+		if not viewport_rect.encloses(r) or r.intersects(card_rect):
+			continue
+		if not has_fallback:
+			best_fallback = c
+			has_fallback = true
+		var hits_ui := false
+		for av in _last_avoid_rects:
+			if av is Rect2 and r.intersects(av):
+				hits_ui = true
+				break
+		if not hits_ui:
 			chosen = c
+			has_fallback = false
 			break
+	if has_fallback:
+		chosen = best_fallback
 
 	_lab_panel.position = chosen
 	_lab_panel.size = Vector2(lab_w, lab_h)
