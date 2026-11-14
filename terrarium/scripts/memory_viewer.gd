@@ -16,6 +16,8 @@ var _last_state: Dictionary = {}
 @onready var scroll_box: ScrollContainer = $VBox/Scroll
 @onready var container_cards: VBoxContainer = $VBox/Scroll/CardsContainer
 
+const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
+
 const SHAPES := ["circle", "square", "triangle", "star"]
 const COLORS := ["red", "blue", "green", "yellow"]
 const ACCENT := Color("#2A9D8F")
@@ -27,20 +29,10 @@ const BAR_ENERGY := Color("#F4A261")
 
 func _ready() -> void:
 	visible = is_visible_viewer
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.09, 0.11, 0.92)
-	style.border_color = ACCENT
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(12)
-	style.shadow_color = Color(0, 0, 0, 0.45)
-	style.shadow_size = 12
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", InspectorStyle.make_panel_stylebox())
 	if scroll_box:
 		scroll_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		InspectorStyle.style_scrollbar(scroll_box)
 	if container_cards:
 		container_cards.add_theme_constant_override("separation", 6)
 

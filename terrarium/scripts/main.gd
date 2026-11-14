@@ -69,6 +69,8 @@ func _ready() -> void:
 	if _lab_notebook_panel:
 		_lab_notebook_panel.command_requested.connect(_send_command)
 		_lab_notebook_panel.inspect_why_requested.connect(_on_inspect_why_requested)
+		if _lab_notebook_panel.has_signal("close_requested"):
+			_lab_notebook_panel.close_requested.connect(_on_toggle_notebook)
 	if ui_controller and ui_controller.has_signal("toggle_notebook_requested"):
 		ui_controller.toggle_notebook_requested.connect(_on_toggle_notebook)
 
@@ -185,14 +187,17 @@ func _setup_hand_feed_control() -> void:
 		_hand_feed_control.hand_feed_requested.connect(_on_hand_feed_requested)
 
 
+var _last_notebook_avoid_sig: String = ""
+
+
 func _setup_lab_notebook() -> void:
 	var notebook_script = load("res://scripts/lab_notebook_panel.gd")
 	if notebook_script:
 		_lab_notebook_panel = notebook_script.new()
+		_lab_notebook_panel.z_index = 2
 		add_child(_lab_notebook_panel)
-		# Docked on the right, below the garden panel (which sits under the shelf).
-		_lab_notebook_panel.position = Vector2(992, 430)
 		_lab_notebook_panel.visible = false
+		_update_lab_notebook_layout(true)
 
 
 func _setup_inspector_toggle() -> void:
@@ -231,8 +236,44 @@ func _on_inspector_toggle_pressed() -> void:
 func _on_toggle_notebook() -> void:
 	if _lab_notebook_panel:
 		_lab_notebook_panel.visible = not _lab_notebook_panel.visible
+		if _lab_notebook_panel.visible:
+			_update_lab_notebook_layout(true)
 		if ui_controller and ui_controller.has_method("set_notebook_active"):
 			ui_controller.set_notebook_active(_lab_notebook_panel.visible)
+
+
+func _collect_notebook_avoid_rects() -> Array:
+	var rects: Array = []
+	if terrarium_view:
+		if "shelf_origin" in terrarium_view and "shelf_size" in terrarium_view:
+			rects.append(Rect2(terrarium_view.shelf_origin, terrarium_view.shelf_size))
+		var gp = terrarium_view.get("garden_panel")
+		if gp is Control and gp.visible:
+			rects.append(gp.get_global_rect())
+	for ctrl in [debug_overlay, memory_viewer, learning_plane_panel, _care_card, _family_ui, _hand_feed_control, _inspector_toggle]:
+		if ctrl is Control and ctrl.visible:
+			rects.append(ctrl.get_global_rect())
+	if ui_controller:
+		for ui_node in [ui_controller.get("bar_conversation"), ui_controller.get("btn_talk_toggle")]:
+			if ui_node is Control and ui_node.visible:
+				rects.append(ui_node.get_global_rect())
+	return rects
+
+
+func _update_lab_notebook_layout(force: bool = false) -> void:
+	if _lab_notebook_panel == null or not _lab_notebook_panel.has_method("set_avoid_rects"):
+		return
+	if not force and not _lab_notebook_panel.visible:
+		return
+	var rects := _collect_notebook_avoid_rects()
+	var sig := ""
+	for r in rects:
+		if r is Rect2:
+			var rr := r as Rect2
+			sig += "%d,%d,%d,%d;" % [int(rr.position.x), int(rr.position.y), int(rr.size.x), int(rr.size.y)]
+	if force or sig != _last_notebook_avoid_sig:
+		_last_notebook_avoid_sig = sig
+		_lab_notebook_panel.set_avoid_rects(rects)
 
 
 func _on_inspect_why_requested() -> void:
@@ -263,6 +304,9 @@ func _process(_delta: float) -> void:
 		if _family_ui and _family_ui.visible:
 			bottom = _family_ui.position.y + _family_ui.size.y
 		_hand_feed_control.position.y = bottom + 10.0
+
+	if _lab_notebook_panel and _lab_notebook_panel.visible:
+		_update_lab_notebook_layout(false)
 
 
 func _on_pair_mochlings_requested(parent_a: String, parent_b: String) -> void:
@@ -465,6 +509,8 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 		terrarium_view.receive_player_ack(ack)
 	if ui_controller and ui_controller.has_method("receive_player_ack"):
 		ui_controller.receive_player_ack(ack)
+	if _lab_notebook_panel and _lab_notebook_panel.has_method("receive_player_ack"):
+		_lab_notebook_panel.receive_player_ack(ack)
 	_sync_view_seq()
 
 
@@ -509,3 +555,4 @@ func _sync_mode_buttons() -> void:
 		_hand_feed_control.visible = inspector_open and not (science or memory or learning) and _hand_feed_control.has_care_data()
 	if terrarium_view and terrarium_view.get("garden_panel") != null:
 		terrarium_view.garden_panel.visible = not (science or memory or learning) and terrarium_view.has_garden()
+	_update_lab_notebook_layout(true)

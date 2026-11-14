@@ -25,6 +25,8 @@ var _lbl_header: Label
 var _scroll_box: ScrollContainer
 var _cards: VBoxContainer
 
+const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
+
 const ACCENT := Color("#2A9D8F")
 const ACTIVE := Color("#E9C46A")
 const TEXT_DIM := Color("#9AA5A0")
@@ -49,18 +51,7 @@ func _build_ui() -> void:
 	if _built_ui:
 		return
 	_built_ui = true
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.09, 0.11, 0.92)
-	style.border_color = ACCENT
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(12)
-	style.shadow_color = Color(0, 0, 0, 0.45)
-	style.shadow_size = 12
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", InspectorStyle.make_panel_stylebox())
 
 	var vbox := VBoxContainer.new()
 	vbox.name = "VBox"
@@ -76,6 +67,7 @@ func _build_ui() -> void:
 	_scroll_box.name = "Scroll"
 	_scroll_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll_box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	InspectorStyle.style_scrollbar(_scroll_box)
 	vbox.add_child(_scroll_box)
 
 	_cards = VBoxContainer.new()
