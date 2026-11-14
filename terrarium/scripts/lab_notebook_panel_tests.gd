@@ -53,6 +53,12 @@ func _run_all() -> void:
 	_test_dark_inspector_styling(panel)
 	await _test_internal_scrolling(panel)
 
+	_test_stale_and_duplicate_frames_blocked(panel)
+	_test_worldstate_before_ack_resolves(panel)
+	_test_ack_before_worldstate_resolves(panel)
+	_test_actor_switch_cancels_pending(panel)
+	_test_world_reset_and_bad_step_acks_cancel(panel)
+
 	panel.queue_free()
 	await process_frame
 
@@ -504,3 +510,157 @@ func _test_integrated_layout_and_input_isolation() -> void:
 
 	main_node.queue_free()
 	await process_frame
+
+
+func _make_tracked_frame(world_id: String, epoch: int, actor_id: String, seq: int, dec_tick: int, prop_verb: String, prop_target: String, exec_verb: String, exec_target: String, status: String = "ok") -> Dictionary:
+	return {
+		"world_id": world_id,
+		"timeline_epoch": epoch,
+		"inspected_actor": {"id": actor_id, "name": actor_id.capitalize()},
+		"mochling": {
+			"action_event_seq": seq,
+			"decision_tick": dec_tick,
+			"action": {"verb": prop_verb, "target_id": prop_target},
+			"executed_action": {"verb": exec_verb, "target_id": exec_target, "status": status},
+			"action_status": status,
+			"execution_source": "controller",
+		},
+	}
+
+
+func _arm_with_seq(panel: Control, verb: String, seq_box: Array) -> int:
+	var btn: Button = panel.get_node("RootVBox/Scroll/VBox/VerbChips/%s" % verb)
+	btn.set_pressed_no_signal(true)
+	btn.toggled.emit(true)
+	var stamped := []
+	var cb := func(c: Dictionary) -> void:
+		if str(c.get("command", "")) == "step":
+			seq_box[0] = int(seq_box[0]) + 1
+			c["player_seq"] = seq_box[0]
+			stamped.append(int(seq_box[0]))
+	panel.command_requested.connect(cb)
+	var step_btn: Button = panel.get_node("RootVBox/Scroll/VBox/StepCheckButton")
+	step_btn.pressed.emit()
+	panel.command_requested.disconnect(cb)
+	return stamped[0] if not stamped.is_empty() else 0
+
+
+func _test_stale_and_duplicate_frames_blocked(panel: Control) -> void:
+	print("\n--- Test 9: Stale/duplicate frames never resolve pending prediction ---")
+	panel.update_from_state(_make_tracked_frame("w-A", 1, "mochi-1", 10, 40, "wait", "", "wait", ""), "mochi-1")
+	var seq_box := [100]
+	var req_seq := _arm_with_seq(panel, "EAT", seq_box)
+	_assert(panel.is_check_armed(), "tracked prediction arms cleanly")
+	_assert(int(panel.get_pending_prediction().get("baseline_action_event_seq", 0)) == 10,
+		"pending prediction captures baseline action_event_seq=10")
+
+	# Delayed stale frame seq=9 or current baseline seq=10 must not resolve.
+	panel.update_from_state(_make_tracked_frame("w-A", 1, "mochi-1", 9, 39, "eat", "berry_1", "eat", "berry_1"), "mochi-1")
+	_assert(panel.is_check_armed(), "stale pre-step frame (seq=9) does not resolve check")
+	panel.update_from_state(_make_tracked_frame("w-A", 1, "mochi-1", 10, 40, "eat", "berry_1", "eat", "berry_1"), "mochi-1")
+	_assert(panel.is_check_armed(), "unchanged baseline frame (seq=10) does not resolve check")
+
+	# Matching ACK + matching frame seq=11 resolves once.
+	panel.receive_player_ack({
+		"command": "step", "status": "ok", "player_seq": req_seq,
+		"world_id": "w-A", "timeline_epoch": 1, "tick": 41, "decision_occurred": true,
+		"actor_id": "mochi-1", "action_event_seq": 11, "decision_tick": 41,
+		"proposed_action": {"verb": "eat", "target_id": "berry_1"},
+		"executed_action": {"verb": "eat", "target_id": "berry_1", "status": "ok"},
+		"action_status": "ok",
+	})
+	_assert(panel.is_check_armed(), "ACK without seq=11 WorldState waits cleanly for matching frame")
+	panel.update_from_state(_make_tracked_frame("w-A", 1, "mochi-1", 11, 41, "eat", "berry_1", "eat", "berry_1"), "mochi-1")
+	_assert(not panel.is_check_armed(), "matching seq=11 frame resolves check")
+
+	# Re-arming and receiving duplicate seq=11 decision key must not resolve.
+	var req_seq2 := _arm_with_seq(panel, "LOOK", seq_box)
+	panel.receive_player_ack({
+		"command": "step", "status": "ok", "player_seq": req_seq2,
+		"world_id": "w-A", "timeline_epoch": 1, "tick": 41, "decision_occurred": true,
+		"actor_id": "mochi-1", "action_event_seq": 11, "decision_tick": 41,
+		"proposed_action": {"verb": "look", "target_id": "berry_1"},
+		"executed_action": {"verb": "look", "target_id": "berry_1", "status": "ok"},
+	})
+	_assert(panel.is_check_armed(), "duplicate seq=11 key cannot resolve a second armed check")
+	panel.receive_player_ack({"command": "step", "status": "error", "player_seq": req_seq2, "message": "cleanup"})
+
+
+func _test_worldstate_before_ack_resolves(panel: Control) -> void:
+	print("\n--- Test 10: WorldState-before-ACK server broadcast order resolves ---")
+	panel.update_from_state(_make_tracked_frame("w-B", 2, "mochi-2", 20, 50, "wait", "", "wait", ""), "mochi-2")
+	var seq_box := [200]
+	var req_seq := _arm_with_seq(panel, "EAT", seq_box)
+	panel.update_from_state(_make_tracked_frame("w-B", 2, "mochi-2", 21, 51, "eat", "berry_blue", "wait", "", "clamped"), "mochi-2")
+	_assert(panel.is_check_armed(), "tracked stamped step waits for confirming step ACK")
+	panel.receive_player_ack({
+		"command": "step", "status": "ok", "player_seq": req_seq,
+		"world_id": "w-B", "timeline_epoch": 2, "tick": 51, "decision_occurred": true,
+		"actor_decisions": {
+			"mochi-2": {
+				"actor_id": "mochi-2", "action_event_seq": 21, "decision_tick": 51,
+				"proposed_action": {"verb": "eat", "target_id": "berry_blue"},
+				"executed_action": {"verb": "wait", "target_id": null, "status": "clamped"},
+				"action_status": "clamped", "execution_source": "controller",
+			},
+		},
+	})
+	_assert(not panel.is_check_armed(), "confirming ACK resolves buffered WorldState immediately")
+	var attr: Dictionary = panel.get_last_check_attribution()
+	_assert(str(attr.get("actor_id", "")) == "mochi-2" and int(attr.get("decision_tick", 0)) == 51,
+		"attribution records exact actor_id and decision_tick")
+	_assert(panel.get_last_check_text().contains("berry_blue"),
+		"check readout includes proposed target id")
+
+
+func _test_ack_before_worldstate_resolves(panel: Control) -> void:
+	print("\n--- Test 11: ACK-before-WorldState order resolves strictly on matching frame ---")
+	panel.update_from_state(_make_tracked_frame("w-C", 3, "mochi-1", 30, 60, "wait", "", "wait", ""), "mochi-1")
+	var seq_box := [300]
+	var req_seq := _arm_with_seq(panel, "LOOK", seq_box)
+	panel.receive_player_ack({
+		"command": "step", "status": "ok", "player_seq": req_seq,
+		"world_id": "w-C", "timeline_epoch": 3, "tick": 61, "decision_occurred": true,
+		"actor_id": "mochi-1", "action_event_seq": 31, "decision_tick": 61,
+		"proposed_action": {"verb": "look", "target_id": "stone_1"},
+		"executed_action": {"verb": "look", "target_id": "stone_1", "status": "ok"},
+	})
+	# Wrong/stale frame seq=30 between ACK and real seq=31 frame must be ignored.
+	panel.update_from_state(_make_tracked_frame("w-C", 3, "mochi-1", 30, 60, "eat", "berry_1", "eat", "berry_1"), "mochi-1")
+	_assert(panel.is_check_armed(), "stale seq=30 frame rejected after ACK for seq=31")
+	panel.update_from_state(_make_tracked_frame("w-C", 3, "mochi-1", 31, 61, "look", "stone_1", "look", "stone_1"), "mochi-1")
+	_assert(not panel.is_check_armed(), "matching seq=31 frame resolves ACK-first flow")
+	var attr: Dictionary = panel.get_last_check_attribution()
+	_assert(str(attr.get("proposed_target", "")) == "stone_1" and str(attr.get("proposed_verb", "")) == "look",
+		"attribution stores exact proposed verb and target")
+
+
+func _test_actor_switch_cancels_pending(panel: Control) -> void:
+	print("\n--- Test 12: Switching inspected actor cancels armed prediction ---")
+	panel.update_from_state(_make_tracked_frame("w-D", 1, "mochi-1", 40, 70, "wait", "", "wait", ""), "mochi-1")
+	var seq_box := [400]
+	_arm_with_seq(panel, "APPROACH", seq_box)
+	_assert(panel.is_check_armed(), "armed on mochi-1")
+	panel.update_from_state(_make_tracked_frame("w-D", 1, "mochi-2", 41, 71, "approach", "berry_1", "approach", "berry_1"), "mochi-2")
+	_assert(not panel.is_check_armed(), "switching selected actor cancels armed prediction")
+
+
+func _test_world_reset_and_bad_step_acks_cancel(panel: Control) -> void:
+	print("\n--- Test 13: World reset, epoch change, decision_occurred=false, and error ACK cancel cleanly ---")
+	panel.update_from_state(_make_tracked_frame("w-E", 4, "mochi-1", 50, 80, "wait", "", "wait", ""), "mochi-1")
+	var seq_box := [500]
+	var req1 := _arm_with_seq(panel, "EAT", seq_box)
+	panel.receive_player_ack({"command": "step", "status": "ok", "player_seq": req1, "world_id": "w-E", "timeline_epoch": 4, "decision_occurred": false})
+	_assert(not panel.is_check_armed(), "decision_occurred=false cancels armed prediction cleanly")
+
+	var req2 := _arm_with_seq(panel, "EAT", seq_box)
+	# Unrelated older seq error ACK must NOT cancel current armed prediction.
+	panel.receive_player_ack({"command": "step", "status": "error", "player_seq": req2 - 1, "message": "stale"})
+	_assert(panel.is_check_armed(), "mismatched older player_seq ACK does not cancel current prediction")
+	# Matching seq error ACK DOES cancel cleanly.
+	panel.receive_player_ack({"command": "step", "status": "error", "player_seq": req2, "message": "Unknown mochling_id"})
+	_assert(not panel.is_check_armed(), "matching error ACK cancels armed prediction")
+
+	_arm_with_seq(panel, "WAIT", seq_box)
+	panel.update_from_state(_make_tracked_frame("w-F", 5, "mochi-1", 1, 1, "wait", "", "wait", ""), "mochi-1")
+	_assert(not panel.is_check_armed(), "world_id / timeline_epoch shift cancels armed prediction cleanly")

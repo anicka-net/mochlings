@@ -32,11 +32,20 @@ const SCROLL_WHEEL_STEP := 28.0
 
 const HYPOTHESIS_VERBS := ["WAIT", "APPROACH", "EAT", "PUSH", "RETREAT", "LOOK"]
 const TALK_NOTE := "Pick a verb, then Step & Check."
+const MAX_RECENT_FRAMES := 16
+const MAX_SEEN_RESOLVED_KEYS := 64
 
 var _selected_actor_id: String = ""
 var _hypothesis_verb: String = ""
-var _check_armed: bool = false
+var _pending_prediction: Dictionary = {}
+var _last_check_attribution: Dictionary = {}
 var _last_check_text: String = ""
+var _last_world_id: String = ""
+var _last_timeline_epoch: int = -1
+var _last_actor_action_event_seq: Dictionary = {}
+var _last_actor_decision_tick: Dictionary = {}
+var _recent_frames: Array[Dictionary] = []
+var _seen_resolved_keys: Array[String] = []
 
 var _memory_enabled: bool = true
 var _memory_pending: bool = false
@@ -575,12 +584,39 @@ func _on_verb_toggled(verb: String, pressed: bool) -> void:
 
 
 func _on_step_check_pressed() -> void:
-	_check_armed = _hypothesis_verb != ""
-	if _check_armed:
-		_lbl_check.text = "Hypothesis: %s — stepping one tick..." % _hypothesis_verb
-		_lbl_check.add_theme_color_override("font_color", TEXT_MAIN)
-		_check_card.add_theme_stylebox_override("panel", InspectorStyle.make_card_stylebox(Color(ACTIVE, 0.70)))
-	command_requested.emit({"command": "step"})
+	var target_actor := _selected_actor_id if _selected_actor_id != "" else "mochi-1"
+	var cmd: Dictionary = {"command": "step"}
+	if not _selected_actor_id.is_empty():
+		cmd["mochling_id"] = _selected_actor_id
+	command_requested.emit(cmd)
+	var req_seq := int(cmd.get("player_seq", 0))
+	if _hypothesis_verb == "":
+		_pending_prediction.clear()
+		return
+	_pending_prediction = {
+		"hypothesis_verb": _hypothesis_verb,
+		"request_seq": req_seq,
+		"actor_id": target_actor,
+		"world_id": _last_world_id,
+		"timeline_epoch": _last_timeline_epoch,
+		"baseline_action_event_seq": int(_last_actor_action_event_seq.get(target_actor, 0)),
+		"baseline_decision_tick": int(_last_actor_decision_tick.get(target_actor, 0)),
+		"ack_received": false,
+		"ack_decision_occurred": false,
+		"ack_world_id": "",
+		"ack_timeline_epoch": -1,
+		"ack_actor_id": "",
+		"ack_action_event_seq": 0,
+		"ack_decision_tick": 0,
+		"ack_proposed": {},
+		"ack_executed": {},
+		"ack_status": "",
+		"ack_execution_source": "",
+	}
+	var seq_tag := " [req #%d]" % req_seq if req_seq > 0 else ""
+	_lbl_check.text = "Hypothesis: %s (%s%s) — stepping..." % [_hypothesis_verb, target_actor, seq_tag]
+	_lbl_check.add_theme_color_override("font_color", TEXT_MAIN)
+	_check_card.add_theme_stylebox_override("panel", InspectorStyle.make_card_stylebox(Color(ACTIVE, 0.70)))
 
 
 func _on_memory_toggled(enabled: bool) -> void:
@@ -636,11 +672,63 @@ func receive_player_ack(ack: Dictionary) -> void:
 			_garden_mode_requested = _garden_mode
 			_sync_garden_button()
 			_set_command_status(str(ack.get("message", "Garden mode update rejected.")), true)
-	elif cmd == "step" and status == "error":
-		_check_armed = false
-		_lbl_check.text = "Step rejected: %s" % str(ack.get("message", "unknown error"))
-		_lbl_check.add_theme_color_override("font_color", WARN)
-		_check_card.add_theme_stylebox_override("panel", InspectorStyle.make_card_stylebox(WARN))
+	elif cmd == "reset_world" or cmd == "load_world":
+		if status == "ok" and is_check_armed():
+			_cancel_pending_prediction("Prediction cancelled: %s before step completed." % cmd, TEXT_DIM)
+	elif cmd == "step":
+		if not is_check_armed():
+			return
+		var ack_seq := int(ack.get("player_seq", ack.get("last_applied_player_seq", 0)))
+		var req_seq := int(_pending_prediction.get("request_seq", 0))
+		if req_seq > 0 and ack_seq > 0 and ack_seq != req_seq:
+			return
+		if status == "error":
+			_cancel_pending_prediction("Step rejected: %s" % str(ack.get("message", "unknown error")), WARN)
+			return
+		if status != "ok":
+			return
+		var ack_world := str(ack.get("world_id", ""))
+		var ack_epoch := int(ack.get("timeline_epoch", -1)) if ack.has("timeline_epoch") and ack.get("timeline_epoch") != null else -1
+		if _world_identity_shifted(ack_world, ack_epoch):
+			_cancel_pending_prediction("Prediction cancelled: world/timeline changed before step completed.", TEXT_DIM)
+			return
+		if ack.has("decision_occurred") and not bool(ack.get("decision_occurred", true)):
+			_cancel_pending_prediction("No new decision on this step (speed < 1.0 or sub-step); prediction unresolved.", TEXT_DIM)
+			return
+		var pending_actor := str(_pending_prediction.get("actor_id", "mochi-1"))
+		var decision_summary: Dictionary = {}
+		var all_decisions = ack.get("actor_decisions", null)
+		if all_decisions is Dictionary and not (all_decisions as Dictionary).is_empty():
+			var d_dict := all_decisions as Dictionary
+			if d_dict.has(pending_actor) and d_dict[pending_actor] is Dictionary:
+				decision_summary = d_dict[pending_actor] as Dictionary
+			else:
+				_cancel_pending_prediction("No decision produced for %s on this step." % pending_actor, TEXT_DIM)
+				return
+		else:
+			var top_actor := str(ack.get("actor_id", pending_actor))
+			if top_actor != "" and top_actor != pending_actor:
+				_cancel_pending_prediction("Step ACK targeted %s instead of %s." % [top_actor, pending_actor], TEXT_DIM)
+				return
+			decision_summary = ack
+
+		var ack_prop = decision_summary.get("proposed_action", {})
+		var ack_exec = decision_summary.get("executed_action", {})
+		_pending_prediction["ack_received"] = true
+		_pending_prediction["ack_decision_occurred"] = true
+		_pending_prediction["ack_world_id"] = ack_world
+		_pending_prediction["ack_timeline_epoch"] = ack_epoch
+		_pending_prediction["ack_actor_id"] = str(decision_summary.get("actor_id", pending_actor))
+		_pending_prediction["ack_action_event_seq"] = int(decision_summary.get("action_event_seq", ack.get("action_event_seq", 0)))
+		_pending_prediction["ack_decision_tick"] = int(decision_summary.get("decision_tick", ack.get("decision_tick", 0)))
+		_pending_prediction["ack_proposed"] = ack_prop if ack_prop is Dictionary else {}
+		_pending_prediction["ack_executed"] = ack_exec if ack_exec is Dictionary else {}
+		_pending_prediction["ack_status"] = str(decision_summary.get("action_status", ack.get("action_status", "")))
+		_pending_prediction["ack_execution_source"] = str(decision_summary.get("execution_source", ack.get("execution_source", "")))
+
+		var matched := _find_matching_recent_frame(_pending_prediction)
+		if not matched.is_empty():
+			_resolve_pending_from_snapshot(matched)
 
 
 func _sync_memory_button() -> void:
@@ -676,18 +764,182 @@ func _set_command_status(msg: String, is_error: bool) -> void:
 	_lbl_command_status.add_theme_color_override("font_color", WARN if is_error else TEXT_DIM)
 
 
-# Honest comparison against BOTH the brain proposal and the world execution.
-func _resolve_check(proposed_verb: String, executed_verb: String, status: String) -> void:
-	if not _check_armed:
+func _cancel_pending_prediction(reason: String, border_col: Color) -> void:
+	_pending_prediction.clear()
+	if _lbl_check:
+		_lbl_check.text = reason
+		_lbl_check.add_theme_color_override("font_color", TEXT_MAIN if border_col != WARN else WARN)
+	if _check_card:
+		_check_card.add_theme_stylebox_override("panel", InspectorStyle.make_card_stylebox(border_col))
+
+
+func _world_identity_shifted(obs_world: String, obs_epoch: int) -> bool:
+	var p_world := str(_pending_prediction.get("world_id", ""))
+	if p_world != "" and obs_world != "" and p_world != obs_world:
+		return true
+	var p_epoch := int(_pending_prediction.get("timeline_epoch", -1))
+	if p_epoch >= 0 and obs_epoch >= 0 and p_epoch != obs_epoch:
+		return true
+	return false
+
+
+func _is_tracked_identity(world_id: String, action_seq: int) -> bool:
+	return world_id != "" or action_seq > 0
+
+
+func _decision_identity_key(world_id: String, epoch: int, actor_id: String, action_seq: int, decision_tick: int) -> String:
+	return "%s|%d|%s|%d|%d" % [world_id, epoch, actor_id, action_seq, decision_tick]
+
+
+func _format_verb_target(verb: String, target_id: String) -> String:
+	if verb.is_empty():
+		return "—"
+	return "%s(%s)" % [verb.to_upper(), target_id] if target_id != "" else verb.to_upper()
+
+
+func _extract_decision_snapshot(state: Dictionary, selected_actor_id: String) -> Dictionary:
+	var world_id := str(state.get("world_id", ""))
+	var epoch := int(state.get("timeline_epoch", -1)) if state.has("timeline_epoch") and state.get("timeline_epoch") != null else -1
+	var moch: Dictionary = state.get("mochling", {}) if state.get("mochling", null) is Dictionary else {}
+	var actor_raw = state.get("inspected_actor", null)
+	var actor_id := selected_actor_id
+	if actor_raw is Dictionary and not (actor_raw as Dictionary).is_empty():
+		actor_id = str((actor_raw as Dictionary).get("id", selected_actor_id))
+	if actor_id.is_empty():
+		actor_id = "mochi-1"
+	var action_seq := int(moch.get("action_event_seq", 0))
+	var decision_tick := int(moch.get("decision_tick", 0))
+	var act: Dictionary = moch.get("action", {}) if moch.get("action", null) is Dictionary else {}
+	var proposed_verb := str(act.get("verb", ""))
+	var proposed_target := str(act.get("target_id", "")) if act.get("target_id", null) != null else ""
+	var executed_verb := ""
+	var executed_target := ""
+	var status := str(moch.get("action_status", ""))
+	var exec_raw = moch.get("executed_action", null)
+	if exec_raw is Dictionary:
+		var ed := exec_raw as Dictionary
+		executed_verb = str(ed.get("verb", ""))
+		if ed.get("target_id", null) != null:
+			executed_target = str(ed.get("target_id", ""))
+		status = str(ed.get("status", status))
+	if executed_verb.is_empty():
+		executed_verb = proposed_verb
+		if executed_target.is_empty():
+			executed_target = proposed_target
+	return {
+		"world_id": world_id,
+		"timeline_epoch": epoch,
+		"actor_id": actor_id,
+		"action_event_seq": action_seq,
+		"decision_tick": decision_tick,
+		"proposed_verb": proposed_verb,
+		"proposed_target": proposed_target,
+		"executed_verb": executed_verb,
+		"executed_target": executed_target,
+		"action_status": status,
+		"execution_source": str(moch.get("execution_source", "")),
+	}
+
+
+func _record_frame(snap: Dictionary) -> void:
+	_recent_frames.append(snap)
+	if _recent_frames.size() > MAX_RECENT_FRAMES:
+		_recent_frames.remove_at(0)
+
+
+func _find_matching_recent_frame(pending: Dictionary) -> Dictionary:
+	var p_actor := str(pending.get("actor_id", "mochi-1"))
+	var ack_world := str(pending.get("ack_world_id", ""))
+	var ack_epoch := int(pending.get("ack_timeline_epoch", -1))
+	var ack_seq := int(pending.get("ack_action_event_seq", 0))
+	var ack_tick := int(pending.get("ack_decision_tick", 0))
+	var base_seq := int(pending.get("baseline_action_event_seq", 0))
+	for i in range(_recent_frames.size() - 1, -1, -1):
+		var snap := _recent_frames[i]
+		if str(snap.get("actor_id", "")) != p_actor:
+			continue
+		var s_world := str(snap.get("world_id", ""))
+		if ack_world != "" and s_world != "" and s_world != ack_world:
+			continue
+		var s_epoch := int(snap.get("timeline_epoch", -1))
+		if ack_epoch >= 0 and s_epoch >= 0 and s_epoch != ack_epoch:
+			continue
+		var s_seq := int(snap.get("action_event_seq", 0))
+		if ack_seq > 0:
+			if s_seq != ack_seq:
+				continue
+		elif s_seq <= base_seq:
+			continue
+		var s_tick := int(snap.get("decision_tick", 0))
+		if ack_tick > 0 and s_tick > 0 and s_tick != ack_tick:
+			continue
+		if str(snap.get("proposed_verb", "")).is_empty():
+			continue
+		return snap
+	return {}
+
+
+# Honest comparison against BOTH the brain proposal and the world execution,
+# attributed strictly to one pending prediction and one decision event.
+func _resolve_pending_from_snapshot(snap: Dictionary) -> void:
+	if not is_check_armed():
 		return
-	_check_armed = false
-	var hyp := _hypothesis_verb
+	var pending := _pending_prediction.duplicate(true)
+	var world_id := str(snap.get("world_id", ""))
+	if world_id.is_empty():
+		world_id = str(pending.get("ack_world_id", ""))
+	var epoch := int(snap.get("timeline_epoch", -1))
+	if epoch < 0:
+		epoch = int(pending.get("ack_timeline_epoch", -1))
+	var actor_id := str(snap.get("actor_id", pending.get("actor_id", "mochi-1")))
+	var action_seq := int(snap.get("action_event_seq", 0))
+	if action_seq <= 0:
+		action_seq = int(pending.get("ack_action_event_seq", 0))
+	var decision_tick := int(snap.get("decision_tick", 0))
+	if decision_tick <= 0:
+		decision_tick = int(pending.get("ack_decision_tick", 0))
+
+	var tracked := _is_tracked_identity(world_id, action_seq)
+	var key := _decision_identity_key(world_id, epoch, actor_id, action_seq, decision_tick)
+	if tracked:
+		if _seen_resolved_keys.has(key):
+			return
+		_seen_resolved_keys.append(key)
+		if _seen_resolved_keys.size() > MAX_SEEN_RESOLVED_KEYS:
+			_seen_resolved_keys.remove_at(0)
+
+	var ack_prop: Dictionary = pending.get("ack_proposed", {}) if pending.get("ack_proposed", null) is Dictionary else {}
+	var ack_exec: Dictionary = pending.get("ack_executed", {}) if pending.get("ack_executed", null) is Dictionary else {}
+	var proposed_verb := str(snap.get("proposed_verb", ""))
+	var proposed_target := str(snap.get("proposed_target", ""))
+	if not ack_prop.is_empty() and str(ack_prop.get("verb", "")) != "":
+		proposed_verb = str(ack_prop.get("verb", proposed_verb))
+		proposed_target = str(ack_prop.get("target_id", "")) if ack_prop.get("target_id", null) != null else ""
+	var executed_verb := str(snap.get("executed_verb", proposed_verb))
+	var executed_target := str(snap.get("executed_target", ""))
+	var status := str(snap.get("action_status", ""))
+	if not ack_exec.is_empty() and str(ack_exec.get("verb", "")) != "":
+		executed_verb = str(ack_exec.get("verb", executed_verb))
+		executed_target = str(ack_exec.get("target_id", "")) if ack_exec.get("target_id", null) != null else ""
+		status = str(ack_exec.get("status", status))
+	if str(pending.get("ack_status", "")) != "":
+		status = str(pending.get("ack_status", status))
+
+	var hyp := str(pending.get("hypothesis_verb", ""))
+	_pending_prediction.clear()
+
 	var prop_match := prop_verb_matches(proposed_verb, hyp)
 	var exec_match := prop_verb_matches(executed_verb, hyp)
+	var prop_target_note := " [target: %s]" % proposed_target if proposed_target != "" else ""
+	var exec_target_note := " [target: %s]" % executed_target if executed_target != "" else ""
 	var lines: Array[String] = []
 	lines.append("You predicted: %s" % hyp)
-	lines.append("Brain proposed: %s — %s" % [proposed_verb.to_upper(), "match" if prop_match else "no match"])
-	lines.append("World executed: %s — %s" % [executed_verb.to_upper(), "match" if exec_match else "no match"])
+	lines.append("Brain proposed: %s — %s%s" % [proposed_verb.to_upper(), "match" if prop_match else "no match", prop_target_note])
+	lines.append("World executed: %s — %s%s" % [executed_verb.to_upper(), "match" if exec_match else "no match", exec_target_note])
+	if tracked:
+		lines.append("Attribution: %s t=%d seq=%d w=%s e=%d" % [
+			actor_id, decision_tick, action_seq, world_id if world_id != "" else "-", epoch
+		])
 	var border_col := ACCENT
 	if not prop_match and not exec_match:
 		lines.append("Hypothesis not supported this tick.")
@@ -701,6 +953,24 @@ func _resolve_check(proposed_verb: String, executed_verb: String, status: String
 	else:
 		lines.append("Hypothesis supported by both proposal and execution.")
 		border_col = ACCENT
+
+	_last_check_attribution = {
+		"request_seq": int(pending.get("request_seq", 0)),
+		"world_id": world_id,
+		"timeline_epoch": epoch,
+		"actor_id": actor_id,
+		"action_event_seq": action_seq,
+		"decision_tick": decision_tick,
+		"hypothesis_verb": hyp,
+		"proposed_verb": proposed_verb,
+		"proposed_target": proposed_target,
+		"executed_verb": executed_verb,
+		"executed_target": executed_target,
+		"action_status": status,
+		"prop_match": prop_match,
+		"exec_match": exec_match,
+		"identity_key": key,
+	}
 	_last_check_text = "\n".join(lines)
 	_lbl_check.text = _last_check_text
 	_lbl_check.add_theme_color_override("font_color", TEXT_MAIN)
@@ -722,6 +992,10 @@ func update_from_state(state: Dictionary, selected_actor_id: String) -> void:
 	if actor_changed:
 		_memory_pending = false
 		_set_command_status("", false)
+		if is_check_armed():
+			var pending_actor := str(_pending_prediction.get("actor_id", ""))
+			if not selected_actor_id.is_empty() and not pending_actor.is_empty() and selected_actor_id != pending_actor:
+				_cancel_pending_prediction("Prediction cancelled: switched actor before decision completed.", TEXT_DIM)
 
 	var actor_raw = state.get("inspected_actor", null)
 	if actor_raw is Dictionary and not (actor_raw as Dictionary).is_empty():
@@ -739,19 +1013,53 @@ func update_from_state(state: Dictionary, selected_actor_id: String) -> void:
 			_memory_enabled = obs_mem
 			_sync_memory_button()
 
-	var act: Dictionary = moch.get("action", {}) if moch.get("action", null) is Dictionary else {}
-	var proposed_verb := str(act.get("verb", ""))
-	var executed_verb := ""
-	var status := str(moch.get("action_status", ""))
-	var exec_raw = moch.get("executed_action", null)
-	if exec_raw is Dictionary:
-		executed_verb = str((exec_raw as Dictionary).get("verb", ""))
-		status = str((exec_raw as Dictionary).get("status", status))
-	if executed_verb.is_empty():
-		executed_verb = proposed_verb
+	var snap := _extract_decision_snapshot(state, selected_actor_id)
+	var obs_world := str(snap.get("world_id", ""))
+	var obs_epoch := int(snap.get("timeline_epoch", -1))
+	var obs_actor := str(snap.get("actor_id", ""))
+	var obs_seq := int(snap.get("action_event_seq", 0))
+	var obs_tick := int(snap.get("decision_tick", 0))
 
-	if _check_armed and not proposed_verb.is_empty():
-		_resolve_check(proposed_verb, executed_verb, status)
+	if is_check_armed() and _world_identity_shifted(obs_world, obs_epoch):
+		_cancel_pending_prediction("Prediction cancelled: world/timeline changed before decision completed.", TEXT_DIM)
+
+	if obs_world != "":
+		_last_world_id = obs_world
+	if obs_epoch >= 0:
+		_last_timeline_epoch = obs_epoch
+	if obs_actor != "" and obs_seq > 0:
+		var prev_seq := int(_last_actor_action_event_seq.get(obs_actor, 0))
+		if obs_seq >= prev_seq:
+			_last_actor_action_event_seq[obs_actor] = obs_seq
+	if obs_actor != "" and obs_tick > 0:
+		var prev_tick := int(_last_actor_decision_tick.get(obs_actor, 0))
+		if obs_tick >= prev_tick:
+			_last_actor_decision_tick[obs_actor] = obs_tick
+
+	_record_frame(snap)
+
+	if is_check_armed() and not str(snap.get("proposed_verb", "")).is_empty():
+		var p_actor := str(_pending_prediction.get("actor_id", "mochi-1"))
+		if obs_actor == p_actor:
+			var tracked := _is_tracked_identity(obs_world, obs_seq)
+			var ack_done := bool(_pending_prediction.get("ack_received", false))
+			var req_seq := int(_pending_prediction.get("request_seq", 0))
+			if ack_done:
+				var ack_seq := int(_pending_prediction.get("ack_action_event_seq", 0))
+				var ack_tick := int(_pending_prediction.get("ack_decision_tick", 0))
+				var seq_ok := (obs_seq == ack_seq) if ack_seq > 0 else (obs_seq > int(_pending_prediction.get("baseline_action_event_seq", 0)))
+				var tick_ok := (ack_tick <= 0 or obs_tick <= 0 or obs_tick == ack_tick)
+				if seq_ok and tick_ok:
+					_resolve_pending_from_snapshot(snap)
+			elif req_seq == 0:
+				# Legacy unit fixture without player_seq stamps (Test 2) resolves once;
+				# tracked frames without ACK still must advance past baseline seq and not duplicate.
+				if not tracked:
+					_resolve_pending_from_snapshot(snap)
+				else:
+					var base_seq := int(_pending_prediction.get("baseline_action_event_seq", 0))
+					if obs_seq > base_seq:
+						_resolve_pending_from_snapshot(snap)
 
 	# Observed garden mode (never invented): g1/g2 map onto the panel label.
 	var garden_raw = state.get("garden", null)
@@ -774,7 +1082,15 @@ func get_hypothesis_verb() -> String:
 
 
 func is_check_armed() -> bool:
-	return _check_armed
+	return not _pending_prediction.is_empty()
+
+
+func get_pending_prediction() -> Dictionary:
+	return _pending_prediction.duplicate(true)
+
+
+func get_last_check_attribution() -> Dictionary:
+	return _last_check_attribution.duplicate(true)
 
 
 func get_last_check_text() -> String:

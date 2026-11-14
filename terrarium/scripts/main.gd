@@ -92,7 +92,7 @@ func _send_command(cmd: Dictionary) -> void:
 		cmd["player_seq"] = seq
 		_sync_view_seq()
 
-	if str(cmd.get("command", "")) in ["say", "touch", "touch_mochling", "release_touch"]:
+	if str(cmd.get("command", "")) in ["say", "touch", "touch_mochling", "release_touch", "step"]:
 		if not cmd.has("mochling_id") and not _selected_mochling_id.is_empty():
 			cmd["mochling_id"] = _selected_mochling_id
 
