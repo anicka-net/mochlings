@@ -245,6 +245,10 @@ def test_cli_resolve_speech_adapter_path(tmp_path: Path):
     v2_target.write_bytes(b"stub-v2")
     assert _resolve_speech_adapter_path("auto", tmp_path) == v2_target
 
+    v3_target = tmp_path / "mochi" / "adapters" / "speech_grounded_v3.pt"
+    v3_target.write_bytes(b"stub-v3")
+    assert _resolve_speech_adapter_path("auto", tmp_path) == v3_target
+
     with pytest.raises(FileNotFoundError):
         _resolve_speech_adapter_path(str(tmp_path / "missing.pt"), tmp_path)
 
@@ -460,5 +464,108 @@ def test_speech_grounded_v2_adapter_preserves_motor_and_grounds_body():
             ob, max_new_tokens=16, temperature=0.0, current_question="Are you hungry?"
         )
         assert expect in reply.lower(), f"Expected {expect!r} in {reply!r}"
+    assert not bool(brain_v2.speech_shift_gate.enabled)
+
+
+def test_speech_shift_gate_modulates_sensory_without_motor_drift():
+    brain = _tiny_brain()
+    obs = _obs(ShapeType.SQUARE, ColorType.BLUE)
+    batch = brain.encoder.encode([obs])
+    feats = brain.speech_features(batch)
+    hidden = torch.randn(1, brain.d_model)
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_channel_gate.enabled.fill_(True)
+        brain.speech_ground_fusion_enabled.fill_(True)
+        brain.speech_ground_head[2].weight.normal_(std=0.2)
+        brain.speech_ground_fusion["out"].weight.normal_(std=0.2)
+
+        assert not bool(brain.speech_shift_gate.enabled)
+        ungated = brain.speech_logits(hidden, feats, working_vector=batch.working_vector)
+        motor_before = brain.forward_prefix_and_text(batch)
+
+        # Force gate -> ~0 via negative output bias: removes (grounded + fusion_delta) shift
+        brain.speech_shift_gate.enabled.fill_(True)
+        brain.speech_shift_gate[2].weight.zero_()
+        brain.speech_shift_gate[2].bias.fill_(-20.0)
+        closed_logits = brain.speech_logits(hidden, feats, working_vector=batch.working_vector)
+        delta_only = brain.model.get_output_embeddings()(
+            hidden + brain.speech_readout[2](brain.speech_readout[1](brain.speech_readout[0](hidden)))
+        )
+        assert torch.allclose(closed_logits, delta_only, atol=1e-4)
+        assert not torch.allclose(closed_logits, ungated)
+
+        # Force gate -> ~1 via positive output bias: reproduces ungated logits
+        brain.speech_shift_gate[2].bias.fill_(20.0)
+        open_logits = brain.speech_logits(hidden, feats, working_vector=batch.working_vector)
+        assert torch.allclose(open_logits, ungated, atol=1e-4)
+
+        # Explicit turn-level shift_scale override zeroes sensory shift even when gate bias is open
+        override_closed = brain.speech_logits(
+            hidden, feats, working_vector=batch.working_vector, shift_scale=torch.zeros((1, 1))
+        )
+        assert torch.allclose(override_closed, delta_only, atol=1e-4)
+
+        motor_after = brain.forward_prefix_and_text(batch)
+        assert all(torch.equal(a, b) for a, b in zip(motor_before, motor_after))
+
+
+def test_speech_grounded_v3_adapter_preserves_motor_and_uncertainty():
+    import pytest
+    from mochi.brain.causal import MochiCausalBrain
+    from mochi.checkpoints import resolve_checkpoint
+
+    repo_root = Path(__file__).resolve().parents[2]
+    v3_path = repo_root / "mochi" / "adapters" / "speech_grounded_v3.pt"
+    if not v3_path.exists():
+        pytest.skip("speech_grounded_v3.pt not present")
+    try:
+        ckpt = resolve_checkpoint(checkpoint_id="mvp-0.11", allow_download=False)
+    except Exception:
+        pytest.skip("Base mvp-0.11 checkpoint not present locally")
+
+    brain_base = MochiCausalBrain(device="cpu", seed=123)
+    brain_base.load_bridge_checkpoint(ckpt)
+    brain_base.eval()
+
+    brain_v3 = MochiCausalBrain(device="cpu", seed=123)
+    brain_v3.load_bridge_checkpoint(ckpt)
+    brain_v3.load_speech_adapter(v3_path)
+    brain_v3.eval()
+
+    obs_hungry = Observation(
+        tick=5,
+        body_state=BodyState(energy=0.55, hunger=0.80, fatigue=0.15, curiosity=0.55),
+        perceived_entities=[],
+    )
+    obs_full = Observation(
+        tick=5,
+        body_state=BodyState(energy=0.85, hunger=0.12, fatigue=0.15, curiosity=0.55),
+        perceived_entities=[],
+    )
+    batch = brain_base.encoder.encode([obs_hungry])
+    with torch.no_grad():
+        m_base = brain_base.forward_prefix_and_text(batch)
+        m_v3 = brain_v3.forward_prefix_and_text(batch)
+    for a, b in zip(m_base, m_v3):
+        assert float((a - b).abs().max().item()) == 0.0
+
+    assert bool(brain_v3.speech_shift_gate.enabled)
+    for ob, expect in ((obs_hungry, "yes"), (obs_full, "no")):
+        brain_v3.context.clear()
+        brain_v3.context.append_text("Caretaker: Are you hungry?\nMochi:", brain_v3.tokenizer)
+        reply = brain_v3.generate_grounded_speech(
+            ob, max_new_tokens=16, temperature=0.0, current_question="Are you hungry?"
+        )
+        assert expect in reply.lower(), f"Expected {expect!r} in {reply!r}"
+
+    brain_v3.context.clear()
+    brain_v3.context.append_text("Caretaker: Who invented the telescope?\nMochi:", brain_v3.tokenizer)
+    oot_reply = brain_v3.generate_grounded_speech(
+        obs_hungry, max_new_tokens=16, temperature=0.0, current_question="Who invented the telescope?"
+    ).lower()
+    assert ("not sure" in oot_reply) or ("do not know" in oot_reply), f"Unexpected OOD reply: {oot_reply!r}"
+
+
 
 

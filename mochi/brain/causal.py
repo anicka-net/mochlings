@@ -344,6 +344,15 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         nn.init.zeros_(self.speech_ground_fusion["out_shape"].weight)
         nn.init.zeros_(self.speech_ground_fusion["out_color"].weight)
         self.register_buffer("speech_ground_fusion_enabled", torch.tensor(False))
+        # Opt-in scalar query-relevance gate over sensory grounding shift
+        # (grounded + fusion_delta); disabled by default so legacy checkpoints
+        # remain bit-identical.
+        self.speech_shift_gate = nn.Sequential(
+            nn.Linear(self.d_model, 64),
+            nn.GELU(),
+            nn.Linear(64, 1),
+        )
+        self.speech_shift_gate.register_buffer("enabled", torch.tensor(False))
         self.motor_adapter = MotorForagingAdapter(
             max_distance=self.encoder.max_distance,
             contact_threshold=self.action_selector.contact_threshold,
@@ -453,6 +462,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             self.speech_memory_attention,
             self.speech_channel_gate,
             self.speech_ground_fusion,
+            self.speech_shift_gate,
         ]
         count = sum(sum(p.numel() for p in m.parameters()) for m in bridge_modules)
         count += self.action_query_embed.numel() + self.speech_query_embed.numel() + self.null_target_logit.numel()
@@ -1331,6 +1341,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         memory_contents: Optional[torch.Tensor] = None,
         memory_mask: Optional[torch.Tensor] = None,
         working_vector: Optional[torch.Tensor] = None,
+        shift_scale: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         width = self.speech_readout_conditioner.weight.size(0)
         body_condition = self.speech_body_conditioner[2](self.speech_body_features(features[..., :4]))
@@ -1431,7 +1442,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     + self.speech_ground_fusion["out_shape"](q_sh * s_sh)
                     + self.speech_ground_fusion["out_color"](q_co * s_co)
                 )
-            return self.model.get_output_embeddings()(hidden + delta + grounded + fusion_delta)
+            if shift_scale is not None:
+                shift_scale_val: Any = shift_scale
+            elif bool(self.speech_shift_gate.enabled):
+                shift_scale_val = torch.sigmoid(self.speech_shift_gate(hidden))
+            else:
+                shift_scale_val = 1.0
+            return self.model.get_output_embeddings()(hidden + delta + shift_scale_val * (grounded + fusion_delta))
 
         # Legacy un-gated path preserved verbatim for backward compatibility.
         parts = [scene_normed, body_normed]
@@ -1530,6 +1547,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             mem_contents, speech_mem_mask = None, None
 
         past_key_values = None
+        turn_shift_scale: Optional[torch.Tensor] = None
         step_embeds = inputs_embeds
         step_positions = positions
         for step in range(max_new_tokens):
@@ -1545,13 +1563,17 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 fwd_kwargs["use_cache"] = True
             if speech_enabled:
                 hidden_seq, past_key_values = self.forward_speech_hidden(return_past=True, **fwd_kwargs)
+                last_hid = hidden_seq[:, -1, :]
+                if bool(self.speech_shift_gate.enabled) and turn_shift_scale is None:
+                    turn_shift_scale = torch.sigmoid(self.speech_shift_gate(last_hid))
                 next_token_logits = self.speech_logits(
-                    hidden_seq[:, -1, :],
+                    last_hid,
                     speech_features,
                     utterance_features,
                     memory_contents=mem_contents,
                     memory_mask=speech_mem_mask,
                     working_vector=batch.working_vector,
+                    shift_scale=turn_shift_scale,
                 )
             else:
                 out = self.model(**fwd_kwargs)
@@ -1688,6 +1710,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "speech_channel_gate": {k: v.cpu() for k, v in self.speech_channel_gate.state_dict().items()},
             "speech_ground_fusion": {k: v.cpu() for k, v in self.speech_ground_fusion.state_dict().items()},
             "speech_ground_fusion_enabled": self.speech_ground_fusion_enabled.data.cpu(),
+            "speech_shift_gate": {k: v.cpu() for k, v in self.speech_shift_gate.state_dict().items()},
             "null_target_logit": self.null_target_logit.data.cpu(),
             "metadata": extra_meta or {},
         }
@@ -1752,6 +1775,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             fusion = {k[len("speech_ground_fusion."):]: v for k, v in flat.items() if k.startswith("speech_ground_fusion.")}
             if fusion:
                 state["speech_ground_fusion"] = fusion
+            shift_gate = {k[len("speech_shift_gate."):]: v for k, v in flat.items() if k.startswith("speech_shift_gate.")}
+            if shift_gate:
+                state["speech_shift_gate"] = shift_gate
         missing = [k for k in (*modules, "action_query_embed", "null_target_logit") if k not in state]
         missing += [name for name in modules if not state.get(name)]
         if missing:
@@ -1843,6 +1869,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             modules += ("speech_channel_gate",)
         if "speech_ground_fusion" in state:
             modules += ("speech_ground_fusion",)
+        if "speech_shift_gate" in state:
+            modules += ("speech_shift_gate",)
         for name in modules:
             expected = getattr(self, name).state_dict()
             payload = state[name]
@@ -1905,6 +1933,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             if "speech_ground_fusion" not in state:
                 self.speech_ground_fusion["out"].weight.zero_()
                 self.speech_ground_fusion_enabled.fill_(False)
+            if "speech_shift_gate" not in state:
+                self.speech_shift_gate.enabled.fill_(False)
             for name in ("action_query_embed", "null_target_logit", "speech_query_embed", "speech_ground_fusion_enabled"):
                 if name in state:
                     getattr(self, name).copy_(state[name].to(self.device))
@@ -1929,6 +1959,9 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             with torch.no_grad():
                 self.speech_ground_fusion["out"].weight.zero_()
                 self.speech_ground_fusion_enabled.fill_(False)
+        if not any(k.startswith("speech_shift_gate.") for k in payload):
+            with torch.no_grad():
+                self.speech_shift_gate.enabled.fill_(False)
         self.eval()
 
     def load_motor_adapter(self, adapter_path: str | Path) -> Dict[str, Any]:
@@ -2269,6 +2302,8 @@ def load_historical_bridge_checkpoint(brain: "MochiCausalBrain", path: str | Pat
         if "speech_ground_fusion" not in payload:
             brain.speech_ground_fusion["out"].weight.zero_()
             brain.speech_ground_fusion_enabled.fill_(False)
+        if "speech_shift_gate" not in payload:
+            brain.speech_shift_gate.enabled.fill_(False)
         for p_name in era_essential_params + later_optional_params:
             if p_name in payload:
                 getattr(brain, p_name).copy_(payload[p_name])

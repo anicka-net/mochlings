@@ -201,6 +201,7 @@ def _resolve_speech_adapter_path(raw_value: str | None, repo_root: Path) -> Path
         return None
     if raw_value.lower() == "auto":
         for rel in (
+            Path("mochi/adapters/speech_grounded_v3.pt"),
             Path("mochi/adapters/speech_grounded_v2.pt"),
             Path("artifacts/language-l1-20261107/adapter-grounded.pt"),
             Path("checkpoints/grounding/grounded_speech_adapter.pt"),
