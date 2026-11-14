@@ -240,6 +240,11 @@ def test_cli_resolve_speech_adapter_path(tmp_path: Path):
     auto_target.write_bytes(b"stub")
     assert _resolve_speech_adapter_path("auto", tmp_path) == auto_target
 
+    v2_target = tmp_path / "mochi" / "adapters" / "speech_grounded_v2.pt"
+    v2_target.parent.mkdir(parents=True)
+    v2_target.write_bytes(b"stub-v2")
+    assert _resolve_speech_adapter_path("auto", tmp_path) == v2_target
+
     with pytest.raises(FileNotFoundError):
         _resolve_speech_adapter_path(str(tmp_path / "missing.pt"), tmp_path)
 
@@ -270,3 +275,190 @@ def test_session_and_population_wire_speech_adapter(tmp_path: Path):
                 state["speech_ground_head.2.weight"],
             )
         assert pop.runtime.speech_adapter_path == str(adapter)
+
+
+def test_channel_gate_and_memory_attention_preserve_legacy_and_motor(tmp_path: Path):
+    """Legacy checkpoints keep gate disabled; enabled gate + memory attention leaves motor identical."""
+    from mochi.actions import ActionVerb
+    from mochi.memory.engram import Engram, EngramContent, EngramMetadata
+
+    brain = _tiny_brain()
+    obs = _obs(ShapeType.CIRCLE, ColorType.RED)
+    batch = brain.encoder.encode([obs])
+    features = brain.speech_features(batch)
+    hidden = torch.randn(1, brain.d_model)
+    engram = Engram.create(
+        key=[0.2] * 15,
+        content=EngramContent(
+            perceptual_features=[1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.2, 0.0, 0.2],
+            body_state_before={"energy": 0.4, "hunger": 0.85, "fatigue": 0.1, "curiosity": 0.5},
+            action_verb=ActionVerb.EAT.value,
+            outcome_delta={"delta_energy": 0.1, "delta_hunger": -0.35, "reward": 1.0},
+        ),
+        metadata=EngramMetadata(timestamp=5),
+    )
+    mem_c, mem_m = brain.speech_memory_tensors([[engram]])
+    empty_c, empty_m = brain.speech_memory_tensors([[]])
+    assert torch.isfinite(brain._speech_memory_summary(hidden, empty_c, empty_m)).all()
+    assert torch.count_nonzero(brain._speech_memory_summary(hidden, empty_c, empty_m)) == 0
+
+    # Default / legacy disabled state: memory attention and channel gate are silent.
+    legacy_logits = brain.speech_logits(hidden, features, memory_contents=mem_c, memory_mask=mem_m)
+    legacy_no_mem = brain.speech_logits(hidden, features)
+    assert torch.equal(legacy_logits, legacy_no_mem)
+
+    motor_before = brain.forward_prefix_and_text(batch)
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_channel_gate.enabled.fill_(True)
+        brain.speech_ground_head[2].weight.normal_(std=0.1)
+        brain.speech_memory_attention["query"].weight.normal_(std=0.2)
+        brain.speech_memory_attention["key"].weight.normal_(std=0.2)
+        brain.speech_memory_attention["value"].weight.normal_(std=0.2)
+        brain.speech_memory_attention["out"].weight.normal_(std=0.2)
+        brain.speech_channel_gate[2].weight.normal_(std=0.2)
+
+    gated_with_mem = brain.speech_logits(hidden, features, memory_contents=mem_c, memory_mask=mem_m)
+    gated_empty_mem = brain.speech_logits(hidden, features, memory_contents=empty_c, memory_mask=empty_m)
+    assert not torch.equal(gated_with_mem, gated_empty_mem)
+    assert torch.isfinite(gated_empty_mem).all()
+
+    motor_after = brain.forward_prefix_and_text(batch)
+    assert all(torch.equal(a, b) for a, b in zip(motor_before, motor_after))
+
+
+def test_kv_cached_speech_hidden_matches_uncached_prefix_step():
+    """Incremental past_key_values decoding must match uncached full-sequence hidden states."""
+    brain = _tiny_brain()
+    brain.eval()
+    obs = _obs(ShapeType.STAR, ColorType.GREEN)
+    batch = brain.encoder.encode([obs])
+    brain.context.append_text("Caretaker: What do you see?\nMochling:", brain.tokenizer)
+    inputs_embeds, attn_mask, positions = brain.build_prefix_inputs(
+        batch, brain.context.to_tensor(brain.device), query_type="speech"
+    )
+    wte = brain.model.get_input_embeddings()
+    next_tok = torch.tensor([[7]], dtype=torch.long)
+    tok_emb = wte(next_tok)
+
+    with torch.no_grad():
+        h_pref, past = brain.forward_speech_hidden(
+            inputs_embeds=inputs_embeds, attention_mask=attn_mask, position_ids=positions, return_past=True
+        )
+        assert past is not None
+        pos_1 = positions[:, -1:] + 1
+        mask_1 = torch.cat([attn_mask, torch.ones((1, 1), dtype=attn_mask.dtype)], dim=1)
+        h_cached, _ = brain.forward_speech_hidden(
+            inputs_embeds=tok_emb, attention_mask=mask_1, position_ids=pos_1, past_key_values=past, return_past=True
+        )
+
+        full_embeds = torch.cat([inputs_embeds, tok_emb], dim=1)
+        full_mask = mask_1
+        full_pos = torch.cat([positions, pos_1], dim=1)
+        h_uncached = brain.forward_speech_hidden(
+            inputs_embeds=full_embeds, attention_mask=full_mask, position_ids=full_pos, return_past=False
+        )
+    assert torch.allclose(h_cached, h_uncached[:, -1:, :], atol=1e-4, rtol=1e-4)
+
+
+def test_ground_fusion_uses_working_vector_and_preserves_legacy_and_motor():
+    """speech_ground_fusion conditions on working_vector & sensory channels when enabled, without altering motor."""
+    from mochi.actions import ActionStatus, ActionVerb
+    from mochi.perception.working_state import WorkingInteractionState
+
+    brain = _tiny_brain()
+    obs_ok = Observation(
+        body_state=BodyState(hunger=0.5),
+        perceived_entities=[_obs(ShapeType.CIRCLE, ColorType.RED).perceived_entities[0]],
+        working_state=WorkingInteractionState(
+            last_action=ActionVerb.EAT,
+            last_outcome_status=ActionStatus.SUCCESS,
+            ticks_since_action=1,
+        ),
+    )
+    obs_fail = Observation(
+        body_state=BodyState(hunger=0.5),
+        perceived_entities=[_obs(ShapeType.CIRCLE, ColorType.RED).perceived_entities[0]],
+        working_state=WorkingInteractionState(
+            last_action=ActionVerb.APPROACH,
+            last_outcome_status=ActionStatus.REJECTED_OUT_OF_RANGE,
+            ticks_since_action=1,
+        ),
+    )
+    b_ok = brain.encoder.encode([obs_ok])
+    b_fail = brain.encoder.encode([obs_fail])
+    f_ok = brain.speech_features(b_ok)
+    f_fail = brain.speech_features(b_fail)
+    hidden = torch.randn(1, brain.d_model)
+
+    # Legacy mode (speech_ground_fusion_enabled == False): identical output even with differing working vectors
+    motor_before = brain.forward_prefix_and_text(b_ok)
+    assert torch.equal(
+        brain.speech_logits(hidden, f_ok, working_vector=b_ok.working_vector),
+        brain.speech_logits(hidden, f_ok),
+    )
+
+    with torch.no_grad():
+        brain.speech_readout.enabled.fill_(True)
+        brain.speech_channel_gate.enabled.fill_(True)
+        brain.speech_ground_fusion_enabled.fill_(True)
+        brain.speech_ground_fusion["out"].weight.normal_(std=0.25)
+
+    logits_ok = brain.speech_logits(hidden, f_ok, working_vector=b_ok.working_vector)
+    logits_fail = brain.speech_logits(hidden, f_fail, working_vector=b_fail.working_vector)
+    assert not torch.allclose(logits_ok, logits_fail)
+    assert torch.isfinite(logits_ok).all() and torch.isfinite(logits_fail).all()
+
+    motor_after = brain.forward_prefix_and_text(b_ok)
+    assert all(torch.equal(a, b) for a, b in zip(motor_before, motor_after))
+
+
+def test_speech_grounded_v2_adapter_preserves_motor_and_grounds_body():
+    import pytest
+    from mochi.brain.causal import MochiCausalBrain
+    from mochi.checkpoints import resolve_checkpoint
+
+    repo_root = Path(__file__).resolve().parents[2]
+    v2_path = repo_root / "mochi" / "adapters" / "speech_grounded_v2.pt"
+    if not v2_path.exists():
+        pytest.skip("speech_grounded_v2.pt not present")
+    try:
+        ckpt = resolve_checkpoint(checkpoint_id="mvp-0.11", allow_download=False)
+    except Exception:
+        pytest.skip("Base mvp-0.11 checkpoint not present locally")
+
+    brain_base = MochiCausalBrain(device="cpu", seed=123)
+    brain_base.load_bridge_checkpoint(ckpt)
+    brain_base.eval()
+
+    brain_v2 = MochiCausalBrain(device="cpu", seed=123)
+    brain_v2.load_bridge_checkpoint(ckpt)
+    brain_v2.load_speech_adapter(v2_path)
+    brain_v2.eval()
+
+    obs_hungry = Observation(
+        tick=5,
+        body_state=BodyState(energy=0.55, hunger=0.80, fatigue=0.15, curiosity=0.55),
+        perceived_entities=[],
+    )
+    obs_full = Observation(
+        tick=5,
+        body_state=BodyState(energy=0.85, hunger=0.12, fatigue=0.15, curiosity=0.55),
+        perceived_entities=[],
+    )
+    batch = brain_base.encoder.encode([obs_hungry])
+    with torch.no_grad():
+        m_base = brain_base.forward_prefix_and_text(batch)
+        m_v2 = brain_v2.forward_prefix_and_text(batch)
+    for a, b in zip(m_base, m_v2):
+        assert float((a - b).abs().max().item()) == 0.0
+
+    for ob, expect in ((obs_hungry, "yes"), (obs_full, "no")):
+        brain_v2.context.clear()
+        brain_v2.context.append_text("Caretaker: Are you hungry?\nMochi:", brain_v2.tokenizer)
+        reply = brain_v2.generate_grounded_speech(
+            ob, max_new_tokens=16, temperature=0.0, current_question="Are you hungry?"
+        )
+        assert expect in reply.lower(), f"Expected {expect!r} in {reply!r}"
+
+
