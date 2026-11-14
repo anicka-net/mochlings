@@ -176,6 +176,12 @@ def parse_args(args=None) -> argparse.Namespace:
         default="auto",
         help="Optional CPU speech adapter overlay ('auto', 'none', or path to .pt file)",
     )
+    parser.add_argument(
+        "--motor-adapter",
+        type=str,
+        default="auto",
+        help="Optional CPU motor foraging adapter overlay ('auto', 'none', or path to .pt file)",
+    )
     parsed = parser.parse_args(args)
     if parsed.creatures is None:
         # The family scenario is only meaningful with two founders, so asking for it
@@ -208,6 +214,24 @@ def _resolve_speech_adapter_path(raw_value: str | None, repo_root: Path) -> Path
     return path
 
 
+def _resolve_motor_adapter_path(raw_value: str | None, repo_root: Path) -> Path | None:
+    if not raw_value or raw_value.lower() == "none":
+        return None
+    if raw_value.lower() == "auto":
+        for rel in (
+            Path("mochi/adapters/motor_foraging_v1.pt"),
+            Path("checkpoints/grounding/motor_foraging_v1.pt"),
+        ):
+            candidate = repo_root / rel
+            if candidate.exists():
+                return candidate
+        return None
+    path = Path(raw_value)
+    if not path.exists():
+        raise FileNotFoundError(f"Motor adapter not found at {path}")
+    return path
+
+
 def main(args=None) -> int:
     parsed = parse_args(args)
     repo_root = Path(__file__).resolve().parent.parent.parent
@@ -222,6 +246,7 @@ def main(args=None) -> int:
             allow_download=not parsed.offline,
         )
         speech_adapter_path = _resolve_speech_adapter_path(parsed.speech_adapter, repo_root)
+        motor_adapter_path = _resolve_motor_adapter_path(parsed.motor_adapter, repo_root)
     except (FileNotFoundError, ValueError, RuntimeError) as err:
         print(f"\n[!] CRITICAL CHECKPOINT ERROR:\n    {err}\n")
         print("[!] Refusing to substitute an older or unrelated bridge checkpoint.")
@@ -234,6 +259,7 @@ def main(args=None) -> int:
     print(f"[*] Checkpoint : {checkpoint_path}")
     print(f"[*] Checkpoint ID: {parsed.checkpoint_id if parsed.checkpoint is None else 'explicit'}")
     print(f"[*] Speech Adpt: {speech_adapter_path or 'none (checkpoint baseline)'}")
+    print(f"[*] Motor Adpt : {motor_adapter_path or 'none (checkpoint baseline)'}")
     print(f"[*] Ancestor   : {parsed.ancestor}")
     print(f"[*] Seed       : {parsed.seed}")
     print(f"[*] Founders   : {parsed.creatures}")
@@ -265,6 +291,7 @@ def main(args=None) -> int:
                 day_length=parsed.day_length,
                 garden_mode=parsed.garden,
                 speech_adapter_path=speech_adapter_path,
+                motor_adapter_path=motor_adapter_path,
             )
         else:
             from mochi.terrarium.population_session import PopulationSession
@@ -285,6 +312,7 @@ def main(args=None) -> int:
                 day_length=parsed.day_length,
                 garden_mode=parsed.garden,
                 speech_adapter_path=speech_adapter_path,
+                motor_adapter_path=motor_adapter_path,
             )
     except FileNotFoundError as err:
         print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")

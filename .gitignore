@@ -23,6 +23,7 @@ env/
 
 # Model weights & checkpoint data
 *.pt
+!mochi/adapters/*.pt
 *.pth
 *.bin
 *.safetensors

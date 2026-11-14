@@ -15,6 +15,7 @@ from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, GPT2Co
 
 from mochi.actions.schema import Action, ActionVerb
 from mochi.brain.base import BrainInterface
+from mochi.brain.motor_adapter import MotorForagingAdapter
 from mochi.brain.selection import (
     OrganismActionSelector,
     SelectionTelemetry,
@@ -289,6 +290,13 @@ class MochiCausalBrain(nn.Module, BrainInterface):
             "out": nn.Linear(16, 64, bias=False),
         })
         nn.init.zeros_(self.speech_referent_attention["out"].weight)
+        self.motor_adapter = MotorForagingAdapter(
+            max_distance=self.encoder.max_distance,
+            contact_threshold=self.action_selector.contact_threshold,
+            reach_distance=self.action_selector.reach_distance,
+            num_verbs=len(self.verb_list),
+        )
+        self.motor_adapter_path: Optional[str] = None
 
         if seed is not None:
             self.reset(seed)
@@ -472,6 +480,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         memory_embeds: Optional[torch.Tensor] = None,
         memory_mask: Optional[torch.Tensor] = None,
         query_type: str = "action",
+        memories: Optional[List[Optional[List[Any]]]] = None,
+        observations: Optional[List[Observation]] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Return verb logits, target logits and hidden states for a multimodal prefix."""
         bsz = batch.body_vector.size(0)
@@ -506,23 +516,128 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         null_score = self.null_target_logit.expand(bsz, 1)
         target_logits = torch.cat([null_score, slot_scores], dim=1)  # [B, 1 + max_ent]
 
+        if bool(self.motor_adapter.enabled.item()):
+            delta_v, delta_t = self.motor_adapter(
+                batch, memories=memories, observations=observations
+            )
+            verb_logits = verb_logits + delta_v
+            # Compress noisy unadapted slot logit spread (~15-25 pts) so bounded [-5,+5]
+            # cue-relational adapter residuals and +/-10 pointer bias cleanly resolve targets.
+            target_logits = target_logits * 0.3 + delta_t
+
         return verb_logits, target_logits, last_hidden
+
+    def _motor_context_memories(
+        self,
+        observation: Observation,
+        primary_memories: List[Any],
+    ) -> List[Any]:
+        """Collect up to 8 cue-relevant engrams for the cue-invariant motor adapter.
+
+        Preserves the exact top-k (`max_retrieved_memories`) list fed to the GPT-2
+        prefix and audit telemetry while preventing >4 visible object categories
+        in the terrarium from crowding out relevant rejection/food engrams.
+        """
+        if not bool(self.motor_adapter.enabled.item()) or self.memory_bank is None or not self.memory_enabled:
+            return list(primary_memories)
+        q_key = build_retrieval_key(observation)
+        expanded = self.memory_bank.retrieve(
+            q_key,
+            top_k=8,
+            min_similarity=self.memory_min_similarity,
+            current_tick=observation.tick,
+            reinforce=False,
+            refresh_keys=False,
+        )
+        out: List[Engram] = []
+        seen_ids = set()
+        seen_sigs = set()
+
+        def _polarity(eng: Engram) -> str:
+            delta = eng.content.outcome_delta
+            st = str(delta.get("status") or "")
+            rw = float(delta.get("reward", 0.0))
+            if rw > 0.1 or float(delta.get("delta_hunger", 0.0)) < -0.05 or st == "success":
+                return "pos"
+            if st in ("rejected_not_edible", "rejected_not_movable") or rw < 0.0:
+                return "neg"
+            return st or "neu"
+
+        # First guarantee 1 representative engram per distinct (visible cue, verb, outcome)
+        # ordered by entity distance so repeated meals on one berry cue cannot crowd out
+        # negative eat/push memories on nearby peers or obstacles.
+        entities = sorted(observation.perceived_entities, key=lambda e: e.distance)
+        cues = [
+            (tuple(1 if v > 0.5 else 0 for v in build_perceptual_features(e)[:8]),)
+            for e in entities
+        ]
+        bank_candidates = [item[0] if isinstance(item, tuple) else item for item in list(primary_memories) + list(expanded)]
+        seen_cand_ids = {e.id for e in bank_candidates}
+        for e in self.memory_bank.engrams:
+            if e.id not in seen_cand_ids:
+                bank_candidates.append(e)
+
+        for (cue_bits,) in cues:
+            for eng in bank_candidates:
+                if eng.id in seen_ids:
+                    continue
+                feats = eng.content.perceptual_features
+                if len(feats) < 8:
+                    continue
+                if not all(feats[i] > 0.5 for i, bit in enumerate(cue_bits) if bit):
+                    continue
+                sig = (cue_bits, eng.content.action_verb, _polarity(eng))
+                if sig in seen_sigs:
+                    continue
+                out.append(eng)
+                seen_ids.add(eng.id)
+                seen_sigs.add(sig)
+                if len(out) >= 8:
+                    return out
+
+        for item in list(primary_memories) + list(expanded):
+            eng = item[0] if isinstance(item, tuple) else item
+            if eng.id not in seen_ids:
+                out.append(eng)
+                seen_ids.add(eng.id)
+            if len(out) >= 8:
+                return out
+        return out
 
     def _contact_has_harmful_memory(self, observation: Observation, memories: List[Engram]) -> bool:
         """Scope the existing contact gate to experienced outcomes of matching visible cues."""
-        entity = min(observation.perceived_entities, key=lambda e: e.distance, default=None)
-        if entity is None or not within_contact(entity.distance, self.action_selector.contact_threshold):
+        if not observation.perceived_entities:
             return False
-        cue = build_perceptual_features(entity)[:8]
+        adapter_enabled = bool(self.motor_adapter.enabled.item())
+        if not adapter_enabled:
+            entity = min(observation.perceived_entities, key=lambda item: item.distance)
+            if not within_contact(entity.distance, self.action_selector.contact_threshold):
+                return False
+            cues = [build_perceptual_features(entity)[:8]]
+            rejected_statuses = ("rejected_not_edible",)
+        else:
+            contact_entities = [
+                e for e in observation.perceived_entities
+                if within_contact(e.distance, self.action_selector.contact_threshold)
+            ]
+            if not contact_entities:
+                return False
+            cues = [build_perceptual_features(entity)[:8] for entity in contact_entities]
+            rejected_statuses = ("rejected_not_edible", "rejected_not_movable")
         for memory in memories:
             content = getattr(memory, "content", None)
             if content is None or len(content.perceptual_features) < 8:
                 continue
             outcome = content.outcome_delta
-            rejected = outcome.get("status") == "rejected_not_edible" or outcome.get("reward", 0.0) < 0
-            if rejected and all(content.perceptual_features[i] > 0.5
-                                for i, value in enumerate(cue) if value > 0.5):
-                return True
+            rejected = (
+                outcome.get("status") in rejected_statuses
+                or outcome.get("reward", 0.0) < 0
+            )
+            if not rejected:
+                continue
+            for cue in cues:
+                if all(content.perceptual_features[i] > 0.5 for i, value in enumerate(cue) if value > 0.5):
+                    return True
         return False
 
     # Memory->target pointer bias magnitude, in logit units. The frozen 24-d
@@ -645,21 +760,28 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 "memory_bank_size": len(self.memory_bank) if self.memory_bank else 0,
             }
 
+        motor_mems = self._motor_context_memories(observation, mem_list)
         verb_logits, target_logits, _ = self.forward_prefix_and_text(
-            batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
+            batch,
+            text_ids,
+            memory_embeds=mem_embeds,
+            memory_mask=mem_mask,
+            memories=[motor_mems] if motor_mems else None,
+            observations=[observation],
         )
 
         # Memory->target pointer bias: retrieved experiences name the slot
         # they were about. Applied only on the memory-enabled path (retrieval
         # itself is gated on memory_enabled), never to the verb head.
-        if retrieved:
+        bias_source = motor_mems if (bool(self.motor_adapter.enabled.item()) and motor_mems) else retrieved
+        if bias_source:
             pointer_bias = self._memory_target_pointer_bias(
-                retrieved, batch.slot_to_entity_id[0]
+                bias_source, batch.slot_to_entity_id[0]
             )
             if pointer_bias is not None:
                 target_logits = target_logits + pointer_bias
 
-        is_known_harmful = self._contact_has_harmful_memory(observation, mem_list)
+        is_known_harmful = self._contact_has_harmful_memory(observation, motor_mems)
 
         action, telemetry = self.action_selector.select_action(
             verb_logits=verb_logits,
@@ -726,13 +848,18 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 )
                 if retrieved:
                     mem_list = [e for e, _ in retrieved]
-                    bias_memories = list(retrieved)
+                    bias_memories = self._motor_context_memories(observation, mem_list)
                     mem_embeds, mem_mask = self.memory_projector.project_engrams(
                         [mem_list], max_memories=self.max_retrieved_memories, device=self.device
                     )
 
         verb_logits, target_logits, _ = self.forward_prefix_and_text(
-            batch, text_ids, memory_embeds=mem_embeds, memory_mask=mem_mask
+            batch,
+            text_ids,
+            memory_embeds=mem_embeds,
+            memory_mask=mem_mask,
+            memories=[bias_memories] if bias_memories else None,
+            observations=[observation],
         )
 
         # Memory->target pointer bias, on the same condition as the memory
@@ -757,7 +884,7 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                     current_tick=observation.tick,
                     reinforce=False,
                 )
-                mems_to_check = [e for e, _ in ret]
+                mems_to_check = self._motor_context_memories(observation, [e for e, _ in ret])
             if mems_to_check:
                 is_known_harmful = self._contact_has_harmful_memory(observation, mems_to_check)
 
@@ -1332,6 +1459,14 @@ class MochiCausalBrain(nn.Module, BrainInterface):
         self.load_state_dict(payload, strict=False)
         self.eval()
 
+    def load_motor_adapter(self, adapter_path: str | Path) -> Dict[str, Any]:
+        """Load CPU motor foraging adapter overlay without mutating bridge or speech."""
+        meta = self.motor_adapter.load_checkpoint(adapter_path)
+        self.motor_adapter.to(self.device)
+        self.motor_adapter_path = str(Path(adapter_path))
+        self.eval()
+        return meta
+
     def _validate_speech_start_tokens(self, state: dict) -> None:
         if "speech_start_head" not in state:
             return
@@ -1378,6 +1513,8 @@ class MochiCausalBrain(nn.Module, BrainInterface):
                 text_ids=text_ids,
                 memory_embeds=mem_embeds,
                 memory_mask=mem_mask,
+                memories=[[] if disable_memory else (s.retrieved_memories or [])],
+                observations=[s.observation],
             )
 
             pred_verb_idx = int(torch.argmax(verb_logits[0]).item())

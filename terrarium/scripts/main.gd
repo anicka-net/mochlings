@@ -168,6 +168,7 @@ func _setup_family_ui() -> void:
 		_family_ui.size = Vector2(280, 220)
 		_family_ui.visible = true
 		_family_ui.pair_mochlings_requested.connect(_on_pair_mochlings_requested)
+		_family_ui.guide_to_nest_requested.connect(_on_guide_to_nest_requested)
 		_collection_control = load("res://scripts/collection_control.gd").new()
 		_family_ui.get_node("VBox").add_child(_collection_control)
 		_collection_control.command_requested.connect(_send_command)
@@ -272,6 +273,14 @@ func _on_pair_mochlings_requested(parent_a: String, parent_b: String) -> void:
 		"command": "pair_mochlings",
 		"parent_a": parent_a,
 		"parent_b": parent_b
+	}
+	_send_command(cmd)
+
+
+func _on_guide_to_nest_requested() -> void:
+	# Honest player caretaker assistance: guide adult founders toward the nest.
+	var cmd: Dictionary = {
+		"command": "guide_to_nest"
 	}
 	_send_command(cmd)
 
@@ -433,10 +442,11 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 	if str(ack.get("command", "")) == "rename_mochling" and str(ack.get("status", "")) == "error":
 		_rename_error.dialog_text = str(ack.get("message", "Name could not be saved"))
 		_rename_error.popup_centered()
-	if str(ack.get("command", "")) == "pair_mochlings":
+	if str(ack.get("command", "")) in ["pair_mochlings", "guide_to_nest"]:
 		var status = str(ack.get("status", ""))
 		if status == "error":
-			var err_msg = str(ack.get("message", "Pairing rejected"))
+			var default_msg = "Guide rejected" if str(ack.get("command", "")) == "guide_to_nest" else "Pairing rejected"
+			var err_msg = str(ack.get("message", default_msg))
 			if _family_ui and _family_ui.has_method("show_ack_error"):
 				_family_ui.show_ack_error(err_msg)
 		elif status == "ok":

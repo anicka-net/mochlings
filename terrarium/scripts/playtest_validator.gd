@@ -473,6 +473,16 @@ func _run_playtest() -> void:
 		print("    [+] Coordinate transform is exact under camera scroll.")
 		await _save_screenshot("playtest_10_layered_camera_scrolled.png")
 
+		# Switch to manual pan so incoming WorldState snapshots from move_hand/point
+		# do not lerp the camera away from yellow_rock between the motion and click frames.
+		terr._switch_to_manual_pan()
+		terr.target_camera_scroll_x = 2000.0
+		terr.target_camera_scroll_y = 400.0
+		terr._clamp_manual_scroll()
+		terr.camera_scroll_x = terr.target_camera_scroll_x
+		terr.camera_scroll_y = terr.target_camera_scroll_y
+		await process_frame
+
 		# Test pointer interaction on yellow_rock visible under scrolled camera
 		var yellow_rock_ent: Dictionary = {}
 		for e in terr.entities_data:
@@ -506,7 +516,7 @@ func _run_playtest() -> void:
 		print("    [+] Right-click yellow_rock verified under scrolled camera.")
 
 		# Clear pointed state by right-clicking empty space in scrolled view
-		var clear_screen: Vector2 = terr.sim_to_screen(Vector2(25.0, 1.0))
+		var clear_screen: Vector2 = terr.sim_to_screen(Vector2(28.0, 9.0))
 		_send_motion(clear_screen)
 		await process_frame
 		_send_button(clear_screen, MOUSE_BUTTON_RIGHT, true)
@@ -515,6 +525,7 @@ func _run_playtest() -> void:
 		await process_frame
 		await process_frame
 		assert(terr.pointed_entity_id == "", "pointed_entity_id should be cleared under scrolled camera!")
+		terr.camera_mode = "overview"
 
 	# Verify wandering mote stimulus
 	var found_mote := false

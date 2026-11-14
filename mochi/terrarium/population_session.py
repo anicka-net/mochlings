@@ -59,6 +59,7 @@ from mochi.terrarium.protocol import (
     POPULATION_PROTOCOL_VERSION,
     BeginGrabCommand,
     EndGrabCommand,
+    GuideToNestCommand,
     LoadWorldCommand,
     MochlingEnvelope,
     MoveGrabbedCommand,
@@ -129,6 +130,7 @@ class PopulationSession:
         history_max_events: int = 4096,
         garden_mode: str = "off",
         speech_adapter_path: Optional[str | Path] = None,
+        motor_adapter_path: Optional[str | Path] = None,
     ) -> None:
         if runtime is None:
             resolved = (
@@ -145,7 +147,8 @@ class PopulationSession:
                 starter_food=starter_food, birth_scenario=birth_scenario,
                 care_profile=care_profile,
                 research_rejection_engram_reward=research_rejection_engram_reward,
-                speech_adapter_path=speech_adapter_path)
+                speech_adapter_path=speech_adapter_path,
+                motor_adapter_path=motor_adapter_path)
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
@@ -771,6 +774,13 @@ class PopulationSession:
                 self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
             return {"type": "player_ack", **result, "command": cmd.command,
                     "last_applied_player_seq": self.last_applied_player_seq}
+        if isinstance(cmd, GuideToNestCommand):
+            result = self.runtime.request_guide_to_nest(cmd.mochling_id)
+            if result["status"] == "ok":
+                self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+                self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+            return {"type": "player_ack", **result, "command": cmd.command,
+                    "last_applied_player_seq": self.last_applied_player_seq}
         # Loading must complete identity/schema preflight before live mutation.
         if not isinstance(cmd, LoadWorldCommand):
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
@@ -893,6 +903,7 @@ class PopulationSession:
             meta = PopulationSaveManager.load_from_file(
                 filepath=path, runtime=self.runtime,
                 checkpoint_path=self.checkpoint_path)
+            self.runtime.nest_guide_until.clear()
             self._apply_load_meta(meta)
             return {"type": "player_ack", "status": "ok",
                     "last_applied_player_seq": self.last_applied_player_seq,

@@ -496,6 +496,8 @@ def assemble_for_tick(evidence: Dict[str, Any],
     executed = evidence.get("executed") or {}
     if notable and evidence.get("body_gate"):
         return _assemble_gate_event(evidence)
+    if str(evidence.get("source") or "") == "caretaker":
+        return None
     if notable and status != _SUCCESS:
         return _assemble_rejected_event(evidence)
     if notable:

@@ -592,6 +592,30 @@ class SetMemoryEnabledCommand:
 
 
 @dataclass(frozen=True)
+class GuideToNestCommand:
+    """Explicit caretaker assistance guiding Mochling(s) toward the nest.
+
+    Unlike autonomous mating intent, this is an explicit player-requested
+    caretaker movement intervention; physiology gates still bind and no fake
+    mating motivation or memory is written.
+    """
+
+    mochling_id: Optional[str] = None
+    player_seq: int = 0
+    command: str = field(default="guide_to_nest", init=False)
+
+    def __post_init__(self):
+        if self.mochling_id is not None and (
+            not isinstance(self.mochling_id, str)
+            or not self.mochling_id
+            or self.mochling_id.strip() != self.mochling_id
+        ):
+            raise ValueError("guide_to_nest requires a nonempty actor ID when provided")
+        if isinstance(self.player_seq, bool) or not isinstance(self.player_seq, int) or self.player_seq < 0:
+            raise ValueError("player_seq must be a nonnegative integer")
+
+
+@dataclass(frozen=True)
 class SetGardenModeCommand:
     """Live g1/g2 epistemic toggle for the persistent garden.
 
@@ -618,6 +642,7 @@ PlayerCommand = Union[
     SetMemoryEnabledCommand,
     SetGardenModeCommand,
     PairMochlingsCommand,
+    GuideToNestCommand,
     PointAtCommand,
     TouchMochlingCommand,
     MoveObjectCommand,
@@ -667,7 +692,7 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         raise ValueError("mochling_id must be a string when provided")
     if raw_mochling_id is not None and cmd not in (
         "say", "touch_mochling", "touch", "release_touch", "hand_feed", "rename_mochling", "archive_mochling", "restore_mochling",
-        "set_memory_enabled",
+        "set_memory_enabled", "guide_to_nest",
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
@@ -713,6 +738,11 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
             raise ValueError("Pairing accepts only parent IDs and player_seq")
         return PairMochlingsCommand(parent_a=data.get("parent_a"), parent_b=data.get("parent_b"),
                                     player_seq=data.get("player_seq", 0))
+    elif cmd == "guide_to_nest":
+        allowed = {"command", "mochling_id", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("guide_to_nest accepts only mochling_id and player_seq")
+        return GuideToNestCommand(mochling_id=raw_mochling_id, player_seq=data.get("player_seq", 0))
     elif cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
         return SayCommand(text=raw_text, player_seq=seq, mochling_id=raw_mochling_id)

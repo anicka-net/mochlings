@@ -14,6 +14,7 @@ extends PanelContainer
 # - Emits pair_mochlings_requested(parent_a, parent_b) to main, which adds player_seq via _send_command.
 
 signal pair_mochlings_requested(parent_a: String, parent_b: String)
+signal guide_to_nest_requested()
 
 var _lbl_header: Label = null
 var _lbl_stage_age: Label = null
@@ -24,6 +25,7 @@ var _lbl_provenance: Label = null
 var _sep_family: HSeparator = null
 var _lbl_pairing_header: Label = null
 var _lbl_pair_status: Label = null
+var _btn_guide: Button = null
 var _btn_pair: Button = null
 var _lbl_pending: Label = null
 var _lbl_ack_error: Label = null
@@ -116,6 +118,16 @@ func _init() -> void:
 	_lbl_pair_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_lbl_pair_status)
 
+	_btn_guide = Button.new()
+	_btn_guide.name = "BtnGuide"
+	_btn_guide.text = "Call to Nest"
+	_btn_guide.disabled = true
+	_btn_guide.visible = false
+	_btn_guide.custom_minimum_size = Vector2(0, 22)
+	_btn_guide.tooltip_text = "Player assistance: call adult founders to walk to the nest"
+	_btn_guide.pressed.connect(_on_btn_guide_pressed)
+	vbox.add_child(_btn_guide)
+
 	_btn_pair = Button.new()
 	_btn_pair.name = "BtnPair"
 	_btn_pair.text = "Pair Mochlings"
@@ -161,6 +173,9 @@ func clear_all() -> void:
 	clear_lineage()
 	_current_pair_parents.clear()
 	_lbl_pair_status.text = ""
+	if _btn_guide:
+		_btn_guide.disabled = true
+		_btn_guide.visible = false
 	_btn_pair.disabled = true
 	_lbl_pending.visible = false
 	_lbl_pending.text = ""
@@ -221,6 +236,9 @@ func update_family_ui(projected_state: Dictionary) -> void:
 	else:
 		_current_pair_parents.clear()
 		_lbl_pair_status.text = ""
+		if _btn_guide:
+			_btn_guide.disabled = true
+			_btn_guide.visible = false
 		_btn_pair.disabled = true
 		_lbl_pending.visible = false
 		_lbl_pending.text = ""
@@ -304,12 +322,20 @@ func _update_family(family: Dictionary) -> void:
 		_lbl_pending.text = ""
 
 	# Check population cap
+	var guiding_raw = family.get("guiding_actor_ids", [])
+	var is_guiding: bool = (guiding_raw is Array and not guiding_raw.is_empty())
 	if count >= cap:
 		_lbl_pair_status.text = "Population at cap (%d/%d)" % [count, cap]
+		if _btn_guide:
+			_btn_guide.disabled = true
+			_btn_guide.visible = false
 		_btn_pair.disabled = true
 		_current_pair_parents.clear()
 	elif has_pending:
 		_lbl_pair_status.text = "Birth pending..."
+		if _btn_guide:
+			_btn_guide.disabled = true
+			_btn_guide.visible = false
 		_btn_pair.disabled = true
 		_current_pair_parents.clear()
 	else:
@@ -323,22 +349,55 @@ func _update_family(family: Dictionary) -> void:
 				_current_pair_parents = p_ids if p_ids is Array else []
 				if is_ready:
 					_lbl_pair_status.text = "Mochlings ready to pair"
+					if _btn_guide:
+						_btn_guide.disabled = true
+						_btn_guide.visible = false
 					_btn_pair.disabled = false
 				else:
 					var reasons_raw = first_pair.get("reasons", [])
 					var reasons: Array = []
+					var needs_nest_help := false
+					var needs_body_care := false
 					if reasons_raw is Array:
 						for r in reasons_raw:
-							reasons.append(str(r))
+							var rs := str(r)
+							reasons.append(rs)
+							if "nest" in rs or "separation" in rs:
+								needs_nest_help = true
+							if "energy" in rs or "hunger" in rs or "fatigue" in rs:
+								needs_body_care = true
 					var r_text = ", ".join(reasons) if not reasons.is_empty() else "Conditions not met"
-					_lbl_pair_status.text = "Cannot pair: %s" % r_text
+					var hint := ""
+					if is_guiding and needs_nest_help and needs_body_care:
+						hint = " (Guiding to nest — use Hand Feed below)"
+					elif is_guiding and not needs_nest_help and needs_body_care:
+						hint = " (In nest — use Hand Feed below)"
+					elif is_guiding:
+						hint = " (Guiding to nest...)"
+					elif needs_nest_help and needs_body_care:
+						hint = " (Use Call to Nest & Hand Feed)"
+					elif needs_nest_help:
+						hint = " (Click Call to Nest)"
+					elif needs_body_care:
+						hint = " (Use Hand Feed below)"
+					_lbl_pair_status.text = "Cannot pair: %s%s" % [r_text, hint]
+					if _btn_guide:
+						_btn_guide.visible = true
+						_btn_guide.text = "Guiding to Nest..." if is_guiding else "Call to Nest"
+						_btn_guide.disabled = is_guiding
 					_btn_pair.disabled = true
 			else:
 				_lbl_pair_status.text = "No pair candidate"
+				if _btn_guide:
+					_btn_guide.disabled = true
+					_btn_guide.visible = false
 				_btn_pair.disabled = true
 				_current_pair_parents.clear()
 		else:
 			_lbl_pair_status.text = "No pair candidate"
+			if _btn_guide:
+				_btn_guide.disabled = true
+				_btn_guide.visible = false
 			_btn_pair.disabled = true
 			_current_pair_parents.clear()
 
@@ -375,6 +434,12 @@ func _on_btn_pair_pressed() -> void:
 		pair_mochlings_requested.emit(str(_current_pair_parents[0]), str(_current_pair_parents[1]))
 
 
+func _on_btn_guide_pressed() -> void:
+	if _btn_guide and not _btn_guide.disabled:
+		_btn_guide.disabled = true
+		guide_to_nest_requested.emit()
+
+
 func get_stage_age_text() -> String:
 	return _lbl_stage_age.text if _lbl_stage_age else ""
 
@@ -397,6 +462,10 @@ func get_pair_status_text() -> String:
 
 func is_pair_button_disabled() -> bool:
 	return _btn_pair.disabled if _btn_pair else true
+
+
+func is_guide_button_disabled() -> bool:
+	return _btn_guide.disabled if _btn_guide else true
 
 
 func get_pending_text() -> String:
