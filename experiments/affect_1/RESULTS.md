@@ -124,3 +124,9 @@ Both candidates consume only an unprivileged 7-dim step vector `u_t = [clip(delt
    - Retraining/regularizing `GRUAffectWorkspace` (or an EMA-stabilized GRU variant) on length `1..8` `approach`/`look`/`wait` neutral foraging trajectories with per-step `ld -> 0` identity loss until `NEU_FREQ` matches `baseline` (`~0.85`) and `cozy-v3` meals/hunger match baseline (`~50 / ~0.02`).
    - Production integration under `mochi/` (per-actor persistence/save-load, `PopulationSession`, and `LabNotebookPanel` inspection hooks).
    - **Phase E (Arrow 4):** Affective speech grounding (`"I am happy"`, `"That was fun"`, `"I don't feel good"`) conditioned on the validated latent affect state, preserving `speech_grounded_v2.pt` homeostatic accuracy and avoiding open-ended template collapse.
+
+---
+
+## 6. V2 Continuation Summary (PR #52 Update)
+
+Follow-up work testing neutral-drift repair (`gru_beh_repaired`), confound-free out-of-sample confirmation (`CONFIRM`), prediction/consequence-grounded challenge (`gru_pred_pure` / `gru_pred_util`), real runtime streams, and causal ablations is documented in [`PROTOCOL_V2.md`](PROTOCOL_V2.md) and [`RESULTS_V2.md`](RESULTS_V2.md). Across unexposed confirmation runs (`artifacts/affect_1/v2_confirmation.json`), all tested candidates failed the pre-registered closed-loop + playability gates (`DO NOT integrate` into `mochi/`).
