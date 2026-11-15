@@ -35,6 +35,11 @@ from mochi.perception.observation import Observation
 from mochi.perception.working_state import update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.cognition import CognitionState
+from mochi.terrarium.control_lab import (
+    build_execution_diff,
+    compute_counterfactual_preview,
+    maybe_consume_one_shot,
+)
 from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import (
     CARE_EXPENSE_SCALES,
@@ -457,8 +462,24 @@ class SharedWorldRuntime:
             exhaustion_recovery_energy=care_pacing(self.family.care_profile)['exhaustion_recovery_energy'],
             research_rejection_engram_reward=self.research_rejection_engram_reward)
         proposals, inputs, telemetry, memories = {}, {}, {}, {}
+        # Control Lab pre-decision state per actor: pre-decision body and, only
+        # while steering is ACTIVE, a non-mutating counterfactual preview from
+        # this exact pre-decision state (zero extra passes when steering off).
+        cl_body_before, cl_preview, cl_active = {}, {}, {}
         for actor in self.actors:
             brain, observation = actor.cognition.brain, observations[actor.id]
+            clab = actor.cognition.control_lab
+            cl_body_before[actor.id] = actor.state.body_state.to_dict()
+            steering_cfg = getattr(brain, "steering_config", None)
+            active = steering_cfg is not None and steering_cfg.is_active
+            cl_active[actor.id] = active
+            cl_preview[actor.id] = None
+            if active:
+                preview = compute_counterfactual_preview(
+                    brain, observation, steering_cfg,
+                    direction_id=clab.get("steering_direction_id", "satiety_action_query"))
+                clab["last_preview"] = preview
+                cl_preview[actor.id] = preview
             inputs[actor.id] = {
                 'controller': type(brain).__name__,
                 'checkpoint_identity': getattr(brain, 'checkpoint_identity', None),
@@ -657,6 +678,25 @@ class SharedWorldRuntime:
                     curiosity=min(1, state.body_state.curiosity + .02))
                 deltas['delta_curiosity'] = deltas.get('delta_curiosity', 0) + .02
                 deltas['delta_fatigue'] = deltas.get('delta_fatigue', 0) - .01
+            # Control Lab post-decision telemetry: pre/post diff for this
+            # actor's decision, then auto-clear a one-shot intervention so the
+            # next boundary returns strictly to baseline.
+            cl_steering_now = getattr(cognition.brain, 'steering_config', None)
+            cognition.control_lab['last_execution_diff'] = build_execution_diff(
+                decision_tick=world.tick,
+                direction_id=cognition.control_lab.get('steering_direction_id', 'satiety_action_query'),
+                mode=cognition.control_lab.get('steering_mode', 'continuous'),
+                steering_was_active=cl_active[actor.id],
+                steering_alpha=float(cl_steering_now.alpha) if cl_steering_now is not None else 0.0,
+                preview=cl_preview[actor.id],
+                telemetry=telemetry[actor.id],
+                proposed_action=action,
+                executed_action=outcome.executed_action,
+                action_status=outcome.status.value,
+                execution_source=sources[actor.id],
+                body_before=cl_body_before[actor.id],
+                body_after=state.body_state.to_dict())
+            maybe_consume_one_shot(cognition, world.tick, steering_was_active=cl_active[actor.id])
             if sources[actor.id] != 'controller':
                 # Body rest must not be credited to the controller: recovery
                 # and the clamped intent form no engram. The proposal, the

@@ -506,7 +506,7 @@ func _apply_arrow_pan(event: InputEvent) -> bool:
 	# Text editing keeps the arrow keys for caret movement, and an active
 	# Lab Notebook keeps arrows for scrolling/navigating its controls.
 	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
-	if focus_owner is LineEdit or focus_owner is TextEdit or InspectorStyle.is_focus_in_panel(get_viewport(), "LabNotebookPanel"):
+	if focus_owner is LineEdit or focus_owner is TextEdit or _is_focus_in_blocking_panel():
 		return false
 	var pan_step := 40.0
 	if event.keycode == KEY_LEFT:
@@ -532,6 +532,13 @@ func _apply_arrow_pan(event: InputEvent) -> bool:
 	return false
 
 
+func _is_focus_in_blocking_panel() -> bool:
+	# Lab Notebook and Control Lab keep their own keyboard focus (scrolling,
+	# slider dragging, chip navigation) without leaking arrows/hotkeys to the world.
+	return InspectorStyle.is_focus_in_panel(get_viewport(), "LabNotebookPanel") \
+		or InspectorStyle.is_focus_in_panel(get_viewport(), "ControlLabPanel")
+
+
 func _is_point_over_blocking_panel(screen_pos: Vector2) -> bool:
 	var parent_node := get_parent()
 	if parent_node == null:
@@ -539,7 +546,7 @@ func _is_point_over_blocking_panel(screen_pos: Vector2) -> bool:
 	for sibling in parent_node.get_children():
 		if sibling is Control and sibling != self:
 			var ctrl := sibling as Control
-			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel"]:
+			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "ControlLabPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel"]:
 				if ctrl.get_global_rect().has_point(screen_pos):
 					return true
 	return false
@@ -588,7 +595,7 @@ func _handle_input_event(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		if InspectorStyle.is_focus_in_panel(get_viewport(), "LabNotebookPanel"):
+		if _is_focus_in_blocking_panel():
 			var vp_focus = get_viewport().gui_get_focus_owner()
 			if vp_focus:
 				vp_focus.release_focus()

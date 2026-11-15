@@ -27,6 +27,7 @@ import torch
 from mochi.brain.causal import MochiCausalBrain
 from mochi.memory.bank import EngramMemoryBank
 from mochi.terrarium.appearance import MochlingAppearance
+from mochi.terrarium.control_lab import default_control_lab_state
 
 # ~2.5 Hz cognitive cadence (seconds between cognitive decisions).
 DEFAULT_COGNITION_INTERVAL = 0.4
@@ -80,6 +81,12 @@ class CognitionState:
     # Per-creature decision telemetry
     last_decision_latency_ms: float = 0.0
 
+    # Playable Control Lab state for this actor: validated steering selection,
+    # physiology experiment overrides (with auto-captured baseline), the last
+    # non-mutating counterfactual preview and the last pre/post-decision
+    # execution diff. Presentation/audit state only; never a neural input.
+    control_lab: Dict[str, Any] = field(default_factory=default_control_lab_state)
+
     def reset(self, seed: int) -> None:
         """Reset this creature's cognition deterministically, in place.
 
@@ -95,6 +102,10 @@ class CognitionState:
         # seeds it afterwards, retaining the original session behavior.
         with torch.random.fork_rng(devices=[]):
             self.brain.reset(seed=seed)
+        # A reset timeline starts at baseline: no leftover steering config.
+        if hasattr(self.brain, "clear_steering"):
+            self.brain.clear_steering()
+        self.control_lab = default_control_lab_state()
         self.time_since_last_cognition = 0.0
         self.latest_written_engram_id = None
         self.last_decision_latency_ms = 0.0

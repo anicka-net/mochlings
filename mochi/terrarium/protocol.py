@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 import json
+import math
 from typing import Any, Dict, List, Optional, Union
 
 from mochi.terrarium.garden import GARDEN_MODE_TO_OBSERVATION
@@ -224,11 +225,16 @@ class MochlingEnvelope:
     # L1a pinned explanation event for this actor's latest notable tick
     # (living-lab-explain/1.1). Absent on quiet frames.
     explanation: Optional[Dict[str, Any]] = None
+    # Playable Control Lab view for this actor (steering availability, body
+    # override state, last preview / execution diff). Absent on legacy frames.
+    control_lab: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
         if self.explanation is None:
             d.pop("explanation", None)
+        if self.control_lab is None:
+            d.pop("control_lab", None)
         return d
 
     @classmethod
@@ -242,6 +248,7 @@ class MochlingEnvelope:
             learning_plane=LearningPlaneView(**data["learning_plane"]) if data.get("learning_plane") else None,
             lineage=data.get("lineage"),
             explanation=data.get("explanation"),
+            control_lab=data.get("control_lab"),
         )
 
 
@@ -286,6 +293,12 @@ class WorldState:
     # L1a pinned explanation event (living-lab-explain/1.1) for the primary
     # actor's latest notable tick. Absent on quiet frames and in legacy saves.
     explanation: Optional[Dict[str, Any]] = None
+    # Playable Control Lab view (primary actor). Omitted when None so legacy
+    # frames keep their exact shape.
+    control_lab: Optional[Dict[str, Any]] = None
+    # Experiment snapshot summary (capture_experiment_snapshot), world-level.
+    # Omitted when None so legacy frames keep their exact shape.
+    experiment_snapshot: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -311,6 +324,10 @@ class WorldState:
             d.pop("care", None)
         if self.garden is None:
             d.pop("garden", None)
+        if self.control_lab is None:
+            d.pop("control_lab", None)
+        if self.experiment_snapshot is None:
+            d.pop("experiment_snapshot", None)
         return d
 
     def to_json(self) -> str:
@@ -347,6 +364,8 @@ class WorldState:
             care=data.get("care"),
             inspected_actor=data.get("inspected_actor"),
             explanation=data.get("explanation"),
+            control_lab=data.get("control_lab"),
+            experiment_snapshot=data.get("experiment_snapshot"),
         )
 
 
@@ -645,12 +664,167 @@ class SetGardenModeCommand:
             raise ValueError("player_seq must be a nonnegative integer")
 
 
+def _validate_control_lab_drive(name: str, value: Any) -> float:
+    """Validate one body-drive override: a finite float in [0.0, 1.0], never a bool."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a real number in [0.0, 1.0], got {value!r}")
+    v = float(value)
+    if not math.isfinite(v) or not 0.0 <= v <= 1.0:
+        raise ValueError(f"{name} must be a finite float in [0.0, 1.0], got {value!r}")
+    return v
+
+
+def _validate_actor_id(value: Any, cmd: str) -> None:
+    if value is not None and (not isinstance(value, str) or not value or value.strip() != value):
+        raise ValueError(f"{cmd} requires a nonempty actor ID when mochling_id is provided")
+
+
+def _validate_player_seq(player_seq: Any) -> None:
+    if isinstance(player_seq, bool) or not isinstance(player_seq, int) or player_seq < 0:
+        raise ValueError("player_seq must be a nonnegative integer")
+
+
+@dataclass(frozen=True)
+class SetBodyStateCommand:
+    """Physiology experiment override for one actor's BodyState.
+
+    Optional drives (hunger/energy/fatigue/curiosity) must each be a finite
+    float in [0.0, 1.0] (bools rejected); at least one must be provided. The
+    override never writes an episodic engram for the artificial state.
+    """
+
+    mochling_id: Optional[str] = None
+    hunger: Optional[float] = None
+    energy: Optional[float] = None
+    fatigue: Optional[float] = None
+    curiosity: Optional[float] = None
+    player_seq: int = 0
+    command: str = field(default="set_body_state", init=False)
+
+    def __post_init__(self):
+        _validate_actor_id(self.mochling_id, "set_body_state")
+        provided = {
+            name: value
+            for name, value in (("hunger", self.hunger), ("energy", self.energy),
+                                ("fatigue", self.fatigue), ("curiosity", self.curiosity))
+            if value is not None
+        }
+        if not provided:
+            raise ValueError("set_body_state requires at least one of hunger/energy/fatigue/curiosity")
+        for name, value in provided.items():
+            object.__setattr__(self, name, _validate_control_lab_drive(name, value))
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class RestoreBodyBaselineCommand:
+    """Restore the auto-captured body baseline of one actor."""
+
+    mochling_id: Optional[str] = None
+    player_seq: int = 0
+    command: str = field(default="restore_body_baseline", init=False)
+
+    def __post_init__(self):
+        _validate_actor_id(self.mochling_id, "restore_body_baseline")
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class SetSteeringCommand:
+    """Select/enable a validated Control Lab steering direction for one actor.
+
+    `direction_id` must come from the frozen Control Lab catalog (never a
+    path); `alpha` is bounded by MAX_ABS_ALPHA; `mode` is 'continuous' or
+    'one_shot' (auto-cleared after exactly one cognitive step).
+    """
+
+    mochling_id: Optional[str] = None
+    direction_id: str = "satiety_action_query"
+    enabled: bool = False
+    alpha: float = 0.0
+    mode: str = "continuous"
+    preview: bool = True
+    player_seq: int = 0
+    command: str = field(default="set_steering", init=False)
+
+    def __post_init__(self):
+        from mochi.brain.steering import MAX_ABS_ALPHA
+        _validate_actor_id(self.mochling_id, "set_steering")
+        if not isinstance(self.direction_id, str) or not self.direction_id:
+            raise ValueError("set_steering requires a nonempty string direction_id")
+        if not isinstance(self.enabled, bool):
+            raise ValueError("set_steering requires a boolean 'enabled'")
+        if isinstance(self.alpha, bool) or not isinstance(self.alpha, (int, float)) \
+                or not math.isfinite(self.alpha) or abs(float(self.alpha)) > MAX_ABS_ALPHA:
+            raise ValueError(f"set_steering alpha must be a finite number with |alpha| <= {MAX_ABS_ALPHA}")
+        object.__setattr__(self, "alpha", float(self.alpha))
+        if self.mode not in ("continuous", "one_shot"):
+            raise ValueError("set_steering mode must be 'continuous' or 'one_shot'")
+        if not isinstance(self.preview, bool):
+            raise ValueError("set_steering 'preview' must be a boolean")
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class PreviewControlLabCommand:
+    """Non-mutating counterfactual preview; optional fields override the actor's current selection."""
+
+    mochling_id: Optional[str] = None
+    direction_id: Optional[str] = None
+    alpha: Optional[float] = None
+    enabled: Optional[bool] = None
+    player_seq: int = 0
+    command: str = field(default="preview_control_lab", init=False)
+
+    def __post_init__(self):
+        from mochi.brain.steering import MAX_ABS_ALPHA
+        _validate_actor_id(self.mochling_id, "preview_control_lab")
+        if self.direction_id is not None and (not isinstance(self.direction_id, str) or not self.direction_id):
+            raise ValueError("preview_control_lab direction_id must be a nonempty string when provided")
+        if self.enabled is not None and not isinstance(self.enabled, bool):
+            raise ValueError("preview_control_lab 'enabled' must be a boolean when provided")
+        if self.alpha is not None:
+            if isinstance(self.alpha, bool) or not isinstance(self.alpha, (int, float)) \
+                    or not math.isfinite(self.alpha) or abs(float(self.alpha)) > MAX_ABS_ALPHA:
+                raise ValueError(f"preview_control_lab alpha must be finite with |alpha| <= {MAX_ABS_ALPHA}")
+            object.__setattr__(self, "alpha", float(self.alpha))
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class CaptureExperimentSnapshotCommand:
+    """Capture an in-memory experiment snapshot of the whole world."""
+
+    player_seq: int = 0
+    command: str = field(default="capture_experiment_snapshot", init=False)
+
+    def __post_init__(self):
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class RestoreExperimentSnapshotCommand:
+    """Restore the most recently captured in-memory experiment snapshot."""
+
+    player_seq: int = 0
+    command: str = field(default="restore_experiment_snapshot", init=False)
+
+    def __post_init__(self):
+        _validate_player_seq(self.player_seq)
+
+
 PlayerCommand = Union[
     ArchiveMochlingCommand,
     RenameMochlingCommand,
     HandFeedCommand,
     SetMemoryEnabledCommand,
     SetGardenModeCommand,
+    SetBodyStateCommand,
+    RestoreBodyBaselineCommand,
+    SetSteeringCommand,
+    PreviewControlLabCommand,
+    CaptureExperimentSnapshotCommand,
+    RestoreExperimentSnapshotCommand,
     PairMochlingsCommand,
     GuideToNestCommand,
     PointAtCommand,
@@ -703,6 +877,7 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     if raw_mochling_id is not None and cmd not in (
         "say", "touch_mochling", "touch", "release_touch", "hand_feed", "rename_mochling", "archive_mochling", "restore_mochling",
         "set_memory_enabled", "guide_to_nest", "step",
+        "set_body_state", "restore_body_baseline", "set_steering", "preview_control_lab",
     ):
         raise ValueError(f"Command '{cmd}' does not support mochling_id")
 
@@ -753,6 +928,55 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         if set(data) - allowed:
             raise ValueError("guide_to_nest accepts only mochling_id and player_seq")
         return GuideToNestCommand(mochling_id=raw_mochling_id, player_seq=data.get("player_seq", 0))
+    elif cmd == "set_body_state":
+        allowed = {"command", "mochling_id", "hunger", "energy", "fatigue", "curiosity", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("set_body_state accepts only mochling_id, drive values and player_seq")
+        return SetBodyStateCommand(
+            mochling_id=raw_mochling_id,
+            hunger=data.get("hunger"), energy=data.get("energy"),
+            fatigue=data.get("fatigue"), curiosity=data.get("curiosity"),
+            player_seq=data.get("player_seq", 0),
+        )
+    elif cmd == "restore_body_baseline":
+        allowed = {"command", "mochling_id", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("restore_body_baseline accepts only mochling_id and player_seq")
+        return RestoreBodyBaselineCommand(mochling_id=raw_mochling_id, player_seq=data.get("player_seq", 0))
+    elif cmd == "set_steering":
+        allowed = {"command", "mochling_id", "direction_id", "enabled", "alpha", "mode", "preview", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("set_steering accepts only mochling_id, direction_id, enabled, alpha, mode, preview and player_seq")
+        return SetSteeringCommand(
+            mochling_id=raw_mochling_id,
+            direction_id=data.get("direction_id", "satiety_action_query"),
+            enabled=data.get("enabled", False),
+            alpha=data.get("alpha", 0.0),
+            mode=data.get("mode", "continuous"),
+            preview=data.get("preview", True),
+            player_seq=data.get("player_seq", 0),
+        )
+    elif cmd == "preview_control_lab":
+        allowed = {"command", "mochling_id", "direction_id", "alpha", "enabled", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("preview_control_lab accepts only mochling_id, direction_id, alpha, enabled and player_seq")
+        return PreviewControlLabCommand(
+            mochling_id=raw_mochling_id,
+            direction_id=data.get("direction_id"),
+            alpha=data.get("alpha"),
+            enabled=data.get("enabled"),
+            player_seq=data.get("player_seq", 0),
+        )
+    elif cmd == "capture_experiment_snapshot":
+        allowed = {"command", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("capture_experiment_snapshot accepts only player_seq")
+        return CaptureExperimentSnapshotCommand(player_seq=data.get("player_seq", 0))
+    elif cmd == "restore_experiment_snapshot":
+        allowed = {"command", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("restore_experiment_snapshot accepts only player_seq")
+        return RestoreExperimentSnapshotCommand(player_seq=data.get("player_seq", 0))
     elif cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
         return SayCommand(text=raw_text, player_seq=seq, mochling_id=raw_mochling_id)
