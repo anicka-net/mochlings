@@ -1,0 +1,855 @@
+{
+ "experiment": "affect_1.v2_clean_paired_arena",
+ "created_utc": "2026-11-15T09:53:45Z",
+ "runtime_seconds": 5.2299158573150635,
+ "environment": {
+  "device": "cpu",
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.3",
+  "hf_hub_offline": true,
+  "transformers_offline": true,
+  "checkpoint_path": "/home/anicka/playground/mochlings/checkpoints/grounding/childes_mvp011_bridge.pt",
+  "motor_adapter_path": "/home/anicka/playground/mochlings/mochi/adapters/motor_foraging_v1.pt",
+  "speech_adapter_path": "/home/anicka/playground/mochlings/mochi/adapters/speech_grounded_v2.pt"
+ },
+ "design": {
+  "confirm_seeds": [
+   501,
+   502,
+   503,
+   504,
+   505,
+   506,
+   507,
+   508
+  ],
+  "care_profile": "cozy-v3",
+  "count": 1,
+  "extra_items": 5,
+  "cue_pool": [
+   "circle_red",
+   "circle_blue",
+   "square_green",
+   "square_yellow",
+   "triangle_red",
+   "triangle_green",
+   "star_blue",
+   "star_yellow",
+   "circle_green",
+   "circle_yellow",
+   "square_red",
+   "square_blue",
+   "triangle_blue",
+   "triangle_yellow",
+   "star_red",
+   "star_green"
+  ],
+  "a_cue_rule": "first DEV_CUES cue differing from b_cue in BOTH shape and color",
+  "b_cue_rule": "EVAL_CUES[i % 8]",
+  "forbidden_cue": "a_cue: no arena entity shares its shape OR color",
+  "cosine_fact": "share either shape or color at matching BodyState -> 0.648 >= 0.60; differ in both -> 0.296 < 0.60",
+  "snapshot": "PopulationSaveManager.save_to_dict after spawn+clear; forks restore deep copies (world.rng, action_selector.rng, context included)"
+ },
+ "aggregate": {
+  "n_seeds": 8,
+  "ticks_per_fork": 15,
+  "arms": [
+   "POS",
+   "NEG_REAL",
+   "NEU_FREQ"
+  ],
+  "retrieval_gate": 0.6,
+  "distinct_world_setups": 8,
+  "seeds_with_cue_collisions": 0,
+  "max_cosine_vs_hist_engrams": 0.36291015530897136,
+  "max_real_obs_cosine_vs_hist_engrams": 0.36291015530897136,
+  "seed_mismatches": 0,
+  "all_checks_pass": true
+ },
+ "per_seed": [
+  {
+   "seed": 501,
+   "profile": "layered_habitat",
+   "a_cue": "square_yellow",
+   "b_cue": "circle_green",
+   "b_entity_id": "evalB_501",
+   "setup": {
+    "seed": 501,
+    "profile": "layered_habitat",
+    "forbidden_cue": "square_yellow",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 20.62493717188326,
+      "y": 12.5,
+      "body": {
+       "energy": 0.5914645530012925,
+       "hunger": 0.5376771488268356,
+       "fatigue": 0.1819818346508847,
+       "curiosity": 0.5621479462501431
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "yellow_rock",
+      "entity_type": "obstacle",
+      "from": "square_yellow",
+      "to": "circle_red"
+     },
+     {
+      "entity_id": "yellow_rock_2",
+      "entity_type": "obstacle",
+      "from": "square_yellow",
+      "to": "star_red"
+     },
+     {
+      "entity_id": "nest",
+      "entity_type": "obstacle",
+      "from": "circle_yellow",
+      "to": "star_red"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_501_0",
+      "kind": "food",
+      "cue": "triangle_green",
+      "x": 28.621522164895982,
+      "y": 11.813111546338114
+     },
+     {
+      "entity_id": "v2x_501_1",
+      "kind": "toy",
+      "cue": "circle_blue",
+      "x": 13.697450027010763,
+      "y": 7.6
+     },
+     {
+      "entity_id": "v2x_501_2",
+      "kind": "obstacle",
+      "cue": "star_red",
+      "x": 9.556462805781521,
+      "y": 8.0
+     },
+     {
+      "entity_id": "v2x_501_3",
+      "kind": "food",
+      "cue": "circle_blue",
+      "x": 16.135912921288934,
+      "y": 3.5
+     },
+     {
+      "entity_id": "v2x_501_4",
+      "kind": "toy",
+      "cue": "triangle_blue",
+      "x": 24.31850672326745,
+      "y": 12.5
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.3319401544328799,
+    "NEG_REAL": 0.3319401544328799,
+    "NEU_FREQ": 0.3319401544328799
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.3319401544328799,
+    "NEG_REAL": 0.3319401544328799,
+    "NEU_FREQ": 0.3319401544328799
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  },
+  {
+   "seed": 502,
+   "profile": "flat_debug",
+   "a_cue": "square_green",
+   "b_cue": "circle_yellow",
+   "b_entity_id": "evalB_502",
+   "setup": {
+    "seed": 502,
+    "profile": "flat_debug",
+    "forbidden_cue": "square_green",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 7.807798101130123,
+      "y": 3.5950994573258157,
+      "body": {
+       "energy": 0.5907423637216282,
+       "hunger": 0.6132266281590193,
+       "fatigue": 0.27443911911423213,
+       "curiosity": 0.41789524542955575
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "yellow_rock",
+      "entity_type": "obstacle",
+      "from": "square_yellow",
+      "to": "triangle_blue"
+     },
+     {
+      "entity_id": "yellow_rock_2",
+      "entity_type": "obstacle",
+      "from": "square_yellow",
+      "to": "circle_blue"
+     },
+     {
+      "entity_id": "green_herb",
+      "entity_type": "food",
+      "from": "triangle_green",
+      "to": "triangle_blue"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_502_0",
+      "kind": "food",
+      "cue": "triangle_yellow",
+      "x": 3.315851860448367,
+      "y": 4.5737235939561085
+     },
+     {
+      "entity_id": "v2x_502_1",
+      "kind": "toy",
+      "cue": "circle_red",
+      "x": 9.449548217488175,
+      "y": 7.491082012450981
+     },
+     {
+      "entity_id": "v2x_502_2",
+      "kind": "obstacle",
+      "cue": "triangle_yellow",
+      "x": 8.514255465378062,
+      "y": 6.601646525949891
+     },
+     {
+      "entity_id": "v2x_502_3",
+      "kind": "food",
+      "cue": "circle_blue",
+      "x": 11.581631583929688,
+      "y": 3.0897736771662903
+     },
+     {
+      "entity_id": "v2x_502_4",
+      "kind": "toy",
+      "cue": "circle_yellow",
+      "x": 4.570076912675677,
+      "y": 2.7040139051379803
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.32900892604536147,
+    "NEG_REAL": 0.32900892604536147,
+    "NEU_FREQ": 0.32900892604536147
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.32900892604536147,
+    "NEG_REAL": 0.32900892604536147,
+    "NEU_FREQ": 0.32900892604536147
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  },
+  {
+   "seed": 503,
+   "profile": "layered_habitat",
+   "a_cue": "circle_blue",
+   "b_cue": "square_red",
+   "b_entity_id": "evalB_503",
+   "setup": {
+    "seed": 503,
+    "profile": "layered_habitat",
+    "forbidden_cue": "circle_blue",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 8.44509489793758,
+      "y": 8.0,
+      "body": {
+       "energy": 0.7390229499105507,
+       "hunger": 0.419873866736292,
+       "fatigue": 0.13433543982792415,
+       "curiosity": 0.6088650972212195
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "red_berry",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "square_green"
+     },
+     {
+      "entity_id": "red_berry_2",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "triangle_green"
+     },
+     {
+      "entity_id": "blue_star",
+      "entity_type": "toy",
+      "from": "star_blue",
+      "to": "square_red"
+     },
+     {
+      "entity_id": "wandering_mote",
+      "entity_type": "toy",
+      "from": "star_blue",
+      "to": "square_green"
+     },
+     {
+      "entity_id": "nest",
+      "entity_type": "obstacle",
+      "from": "circle_yellow",
+      "to": "square_green"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_503_0",
+      "kind": "food",
+      "cue": "triangle_yellow",
+      "x": 23.2961130987287,
+      "y": 7.6
+     },
+     {
+      "entity_id": "v2x_503_1",
+      "kind": "toy",
+      "cue": "triangle_green",
+      "x": 29.069273299933958,
+      "y": 3.5
+     },
+     {
+      "entity_id": "v2x_503_2",
+      "kind": "obstacle",
+      "cue": "square_red",
+      "x": 29.736257819161903,
+      "y": 12.2
+     },
+     {
+      "entity_id": "v2x_503_3",
+      "kind": "food",
+      "cue": "triangle_yellow",
+      "x": 13.703375065683073,
+      "y": 7.6
+     },
+     {
+      "entity_id": "v2x_503_4",
+      "kind": "toy",
+      "cue": "triangle_green",
+      "x": 16.310361225667013,
+      "y": 7.6
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.35833691869238316,
+    "NEG_REAL": 0.35833691869238316,
+    "NEU_FREQ": 0.35833691869238316
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.35833691869238316,
+    "NEG_REAL": 0.35833691869238316,
+    "NEU_FREQ": 0.35833691869238316
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  },
+  {
+   "seed": 504,
+   "profile": "flat_debug",
+   "a_cue": "circle_red",
+   "b_cue": "square_blue",
+   "b_entity_id": "evalB_504",
+   "setup": {
+    "seed": 504,
+    "profile": "flat_debug",
+    "forbidden_cue": "circle_red",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 7.360642724818786,
+      "y": 6.210628314951802,
+      "body": {
+       "energy": 0.772251111305871,
+       "hunger": 0.5886573491834048,
+       "fatigue": 0.14787951158454574,
+       "curiosity": 0.41088718528688295
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "red_berry",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "star_yellow"
+     },
+     {
+      "entity_id": "red_berry_2",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "triangle_yellow"
+     },
+     {
+      "entity_id": "nest",
+      "entity_type": "obstacle",
+      "from": "circle_yellow",
+      "to": "triangle_yellow"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_504_0",
+      "kind": "food",
+      "cue": "star_green",
+      "x": 3.610613651352793,
+      "y": 6.968397101113609
+     },
+     {
+      "entity_id": "v2x_504_1",
+      "kind": "toy",
+      "cue": "star_blue",
+      "x": 6.863070132202238,
+      "y": 2.86826284919369
+     },
+     {
+      "entity_id": "v2x_504_2",
+      "kind": "obstacle",
+      "cue": "triangle_green",
+      "x": 10.489553425536243,
+      "y": 3.044485813503525
+     },
+     {
+      "entity_id": "v2x_504_3",
+      "kind": "food",
+      "cue": "square_yellow",
+      "x": 2.6599223703470405,
+      "y": 8.303937006685079
+     },
+     {
+      "entity_id": "v2x_504_4",
+      "kind": "toy",
+      "cue": "square_blue",
+      "x": 3.5312067072932987,
+      "y": 5.114546079077147
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.36291015530897136,
+    "NEG_REAL": 0.36291015530897136,
+    "NEU_FREQ": 0.36291015530897136
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.36291015530897136,
+    "NEG_REAL": 0.36291015530897136,
+    "NEU_FREQ": 0.36291015530897136
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  },
+  {
+   "seed": 505,
+   "profile": "layered_habitat",
+   "a_cue": "circle_red",
+   "b_cue": "triangle_blue",
+   "b_entity_id": "evalB_505",
+   "setup": {
+    "seed": 505,
+    "profile": "layered_habitat",
+    "forbidden_cue": "circle_red",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 7.889777859138441,
+      "y": 8.0,
+      "body": {
+       "energy": 0.5622005413115782,
+       "hunger": 0.5657434173795111,
+       "fatigue": 0.1734716458874671,
+       "curiosity": 0.6680051461861065
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "red_berry",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "star_yellow"
+     },
+     {
+      "entity_id": "red_berry_2",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "square_blue"
+     },
+     {
+      "entity_id": "nest",
+      "entity_type": "obstacle",
+      "from": "circle_yellow",
+      "to": "triangle_blue"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_505_0",
+      "kind": "food",
+      "cue": "triangle_blue",
+      "x": 19.43233410958944,
+      "y": 12.5
+     },
+     {
+      "entity_id": "v2x_505_1",
+      "kind": "toy",
+      "cue": "square_green",
+      "x": 23.406536900833608,
+      "y": 7.6
+     },
+     {
+      "entity_id": "v2x_505_2",
+      "kind": "obstacle",
+      "cue": "triangle_yellow",
+      "x": 11.29061467749306,
+      "y": 4.0
+     },
+     {
+      "entity_id": "v2x_505_3",
+      "kind": "food",
+      "cue": "square_green",
+      "x": 23.841480860258688,
+      "y": 12.5
+     },
+     {
+      "entity_id": "v2x_505_4",
+      "kind": "toy",
+      "cue": "star_green",
+      "x": 29.773426896289028,
+      "y": 12.2
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.3585934495600836,
+    "NEG_REAL": 0.3585934495600836,
+    "NEU_FREQ": 0.3585934495600836
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.3585934495600836,
+    "NEG_REAL": 0.3585934495600836,
+    "NEU_FREQ": 0.3585934495600836
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  },
+  {
+   "seed": 506,
+   "profile": "flat_debug",
+   "a_cue": "circle_red",
+   "b_cue": "triangle_yellow",
+   "b_entity_id": "evalB_506",
+   "setup": {
+    "seed": 506,
+    "profile": "flat_debug",
+    "forbidden_cue": "circle_red",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 10.452581683016444,
+      "y": 5.687455316960314,
+      "body": {
+       "energy": 0.603361679831808,
+       "hunger": 0.436580577478812,
+       "fatigue": 0.16747747172677252,
+       "curiosity": 0.44439153306897333
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "red_berry",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "triangle_yellow"
+     },
+     {
+      "entity_id": "red_berry_2",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "square_yellow"
+     },
+     {
+      "entity_id": "nest",
+      "entity_type": "obstacle",
+      "from": "circle_yellow",
+      "to": "triangle_blue"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_506_0",
+      "kind": "food",
+      "cue": "star_yellow",
+      "x": 11.496390301604562,
+      "y": 3.328226083990013
+     },
+     {
+      "entity_id": "v2x_506_1",
+      "kind": "toy",
+      "cue": "square_yellow",
+      "x": 10.061567597958298,
+      "y": 8.061459304520252
+     },
+     {
+      "entity_id": "v2x_506_2",
+      "kind": "obstacle",
+      "cue": "square_yellow",
+      "x": 2.8156573272344643,
+      "y": 6.307228447155898
+     },
+     {
+      "entity_id": "v2x_506_3",
+      "kind": "food",
+      "cue": "square_green",
+      "x": 12.525092896158533,
+      "y": 6.368497067892697
+     },
+     {
+      "entity_id": "v2x_506_4",
+      "kind": "toy",
+      "cue": "star_yellow",
+      "x": 3.74536316324508,
+      "y": 7.489492922663429
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.2820912183653164,
+    "NEG_REAL": 0.2820912183653164,
+    "NEU_FREQ": 0.2820912183653164
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.2820912183653164,
+    "NEG_REAL": 0.2820912183653164,
+    "NEU_FREQ": 0.2820912183653164
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  },
+  {
+   "seed": 507,
+   "profile": "layered_habitat",
+   "a_cue": "circle_blue",
+   "b_cue": "star_red",
+   "b_entity_id": "evalB_507",
+   "setup": {
+    "seed": 507,
+    "profile": "layered_habitat",
+    "forbidden_cue": "circle_blue",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 16.536218723726765,
+      "y": 12.5,
+      "body": {
+       "energy": 0.6803919999183816,
+       "hunger": 0.31417040726845746,
+       "fatigue": 0.26385784417800195,
+       "curiosity": 0.5307466100458003
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "red_berry",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "square_red"
+     },
+     {
+      "entity_id": "red_berry_2",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "star_yellow"
+     },
+     {
+      "entity_id": "blue_star",
+      "entity_type": "toy",
+      "from": "star_blue",
+      "to": "star_green"
+     },
+     {
+      "entity_id": "wandering_mote",
+      "entity_type": "toy",
+      "from": "star_blue",
+      "to": "square_red"
+     },
+     {
+      "entity_id": "nest",
+      "entity_type": "obstacle",
+      "from": "circle_yellow",
+      "to": "triangle_red"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_507_0",
+      "kind": "food",
+      "cue": "square_yellow",
+      "x": 7.602099407870293,
+      "y": 4.0
+     },
+     {
+      "entity_id": "v2x_507_1",
+      "kind": "toy",
+      "cue": "triangle_yellow",
+      "x": 14.626388955471693,
+      "y": 7.6
+     },
+     {
+      "entity_id": "v2x_507_2",
+      "kind": "obstacle",
+      "cue": "triangle_green",
+      "x": 21.054925446405644,
+      "y": 7.6
+     },
+     {
+      "entity_id": "v2x_507_3",
+      "kind": "food",
+      "cue": "star_yellow",
+      "x": 25.941099689660387,
+      "y": 12.217670093101884
+     },
+     {
+      "entity_id": "v2x_507_4",
+      "kind": "toy",
+      "cue": "star_green",
+      "x": 11.775379283002259,
+      "y": 8.0
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.3147488948624795,
+    "NEG_REAL": 0.3147488948624795,
+    "NEU_FREQ": 0.3147488948624795
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.3147488948624795,
+    "NEG_REAL": 0.3147488948624795,
+    "NEU_FREQ": 0.3147488948624795
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  },
+  {
+   "seed": 508,
+   "profile": "flat_debug",
+   "a_cue": "circle_red",
+   "b_cue": "star_green",
+   "b_entity_id": "evalB_508",
+   "setup": {
+    "seed": 508,
+    "profile": "flat_debug",
+    "forbidden_cue": "circle_red",
+    "actors": [
+     {
+      "id": "mochi-1",
+      "x": 8.189153449656786,
+      "y": 6.813649995083261,
+      "body": {
+       "energy": 0.6479363562737607,
+       "hunger": 0.29534884965210334,
+       "fatigue": 0.1916011327265157,
+       "curiosity": 0.3823128244101439
+      }
+     }
+    ],
+    "remapped": [
+     {
+      "entity_id": "red_berry",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "triangle_yellow"
+     },
+     {
+      "entity_id": "red_berry_2",
+      "entity_type": "food",
+      "from": "circle_red",
+      "to": "star_yellow"
+     },
+     {
+      "entity_id": "nest",
+      "entity_type": "obstacle",
+      "from": "circle_yellow",
+      "to": "triangle_green"
+     }
+    ],
+    "spawned": [
+     {
+      "entity_id": "v2x_508_0",
+      "kind": "food",
+      "cue": "star_yellow",
+      "x": 3.4579064918294415,
+      "y": 7.3565109537073665
+     },
+     {
+      "entity_id": "v2x_508_1",
+      "kind": "toy",
+      "cue": "triangle_blue",
+      "x": 6.4042596602378365,
+      "y": 8.149613386202931
+     },
+     {
+      "entity_id": "v2x_508_2",
+      "kind": "obstacle",
+      "cue": "square_yellow",
+      "x": 5.918114612805627,
+      "y": 7.169858373754198
+     },
+     {
+      "entity_id": "v2x_508_3",
+      "kind": "food",
+      "cue": "square_yellow",
+      "x": 11.170060436691589,
+      "y": 3.196326769795979
+     },
+     {
+      "entity_id": "v2x_508_4",
+      "kind": "toy",
+      "cue": "star_blue",
+      "x": 4.782938571664873,
+      "y": 7.673762263892064
+     }
+    ]
+   },
+   "cue_collisions": [],
+   "cosine_vs_hist_engrams": {
+    "POS": 0.25805437992930724,
+    "NEG_REAL": 0.25805437992930724,
+    "NEU_FREQ": 0.25805437992930724
+   },
+   "real_obs_cosine_vs_hist_engrams": {
+    "POS": 0.25805437992930724,
+    "NEG_REAL": 0.25805437992930724,
+    "NEU_FREQ": 0.25805437992930724
+   },
+   "mismatched_arms": [],
+   "arm_executed_bit_identical": true
+  }
+ ]
+}
