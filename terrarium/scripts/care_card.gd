@@ -18,6 +18,7 @@ var _lbl_memories: Label = null
 var _lbl_ecology: Label = null
 var _lbl_profile: Label = null
 var _lbl_warning: Label = null
+var _lbl_diagnostic: Label = null
 var _is_exhausted_state: bool = false
 
 var _cached_actor_id: String = ""
@@ -96,6 +97,16 @@ func _init() -> void:
 	_lbl_warning.visible = false
 	vbox.add_child(_lbl_warning)
 
+	# Observed gameplay diagnostic (read-only): distinguishes why an organism did
+	# not eat, did not move, or is not pair-ready without claiming intentions.
+	_lbl_diagnostic = Label.new()
+	_lbl_diagnostic.name = "LblDiagnostic"
+	_lbl_diagnostic.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_diagnostic.add_theme_color_override("font_color", Color(0.76, 0.85, 0.88))
+	_lbl_diagnostic.add_theme_font_size_override("font_size", 11)
+	_lbl_diagnostic.visible = false
+	vbox.add_child(_lbl_diagnostic)
+
 	_lbl_memories = Label.new()
 	_lbl_memories.name = "LblMemories"
 	_lbl_memories.add_theme_color_override("font_color", Color(0.85, 0.88, 0.9))
@@ -147,6 +158,9 @@ func clear_card() -> void:
 	_lbl_profile.text = ""
 	_lbl_warning.visible = false
 	_lbl_warning.text = ""
+	if _lbl_diagnostic:
+		_lbl_diagnostic.visible = false
+		_lbl_diagnostic.text = ""
 	_is_exhausted_state = false
 
 
@@ -268,7 +282,10 @@ func _update_profile(care_val) -> void:
 		return
 
 	var prof_name: String = str(prof.get("name", ""))
-	if prof_name == "cozy-v2":
+	if prof_name == "cozy-v3":
+		_lbl_profile.text = "Care pace: relaxed (v3) \u00b7 nonlethal exhaustion"
+		_lbl_profile.visible = true
+	elif prof_name == "cozy-v2":
 		_lbl_profile.text = "Care pace: relaxed \u00b7 nonlethal exhaustion"
 		_lbl_profile.visible = true
 	elif prof_name == "cozy-v1":
@@ -308,6 +325,19 @@ func _update_care_warning(care_val, actor_id: String) -> void:
 	var warn := str(row.get("warning", "")).strip_edges()
 	_lbl_warning.text = warn
 	_lbl_warning.visible = not warn.is_empty()
+
+	if _lbl_diagnostic:
+		var diag_val = row.get("diagnostic", null)
+		var diag_summary := ""
+		var diag_cat := ""
+		if diag_val is Dictionary:
+			diag_cat = str(diag_val.get("category", ""))
+			diag_summary = str(diag_val.get("summary", "")).strip_edges()
+		# Avoid duplicating the exhaustion warning already displayed above.
+		if diag_cat == "physical_exhaustion" and not warn.is_empty() and diag_summary.begins_with("Physical exhaustion"):
+			diag_summary = ""
+		_lbl_diagnostic.text = diag_summary
+		_lbl_diagnostic.visible = not diag_summary.is_empty()
 
 
 func _update_ecology(eco_val) -> void:
@@ -363,6 +393,10 @@ func get_fatigue_text() -> String:
 
 func get_warning_text() -> String:
 	return _lbl_warning.text if _lbl_warning else ""
+
+
+func get_diagnostic_text() -> String:
+	return _lbl_diagnostic.text if _lbl_diagnostic else ""
 
 
 func is_warning_visible() -> bool:

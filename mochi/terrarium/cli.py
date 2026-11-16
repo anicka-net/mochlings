@@ -86,11 +86,9 @@ def parse_args(args=None) -> argparse.Namespace:
         type=str,
         default=None,
         choices=list(CARE_PROFILES),
-        help=("Authored world pacing profile. Defaults to cozy-v2 with --family-demo "
-              "and legacy otherwise. cozy-v3 is the 29 October 2026 activity-audit "
-              "variant: the same nonlethal exhaustion gate with a cheaper stride and "
-              "faster passive recovery, so a body that cannot yet feed itself spends "
-              "more decisions acting and fewer immobilized."),
+        help=("Authored world pacing profile. Defaults to cozy-v3 with --family-demo "
+              "and legacy otherwise (cozy-v2 remains available via --care-profile cozy-v2 "
+              "for comparative research)."),
     )
     parser.add_argument(
         "--host",

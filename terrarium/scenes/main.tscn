@@ -241,7 +241,7 @@ theme_override_constants/separation = 8
 [node name="DialogueInput" type="LineEdit" parent="UIController/ConversationBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Say something to Mochi..."
+placeholder_text = "Talk to Mochi (speech only — not a motor command)..."
 
 [node name="BtnSay" type="Button" parent="UIController/ConversationBar/HBox"]
 layout_mode = 2
@@ -270,7 +270,7 @@ offset_bottom = -8.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 12
 text = "Talk (T)"
-tooltip_text = "Experimental prefix dialogue. Show or hide the Talk bar (T)."
+tooltip_text = "Experimental grounded speech (conversation only — not a motor command). Show or hide Talk bar (T)."
 
 [node name="DebugOverlay" type="PanelContainer" parent="."]
 z_index = 2

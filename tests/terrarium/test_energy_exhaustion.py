@@ -433,7 +433,7 @@ def test_a_genuine_night_sleeper_still_consolidates_normally():
 def test_pause_advances_neither_recovery_nor_exhaustion_counters():
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     actor = session.actors[0]
     actor.state.body_state = BodyState(energy=0.005, hunger=0.6, fatigue=0.5, curiosity=0.5)
     actor.state.position = Vec2D(15.0, 10.0)
@@ -462,7 +462,7 @@ def test_pause_advances_neither_recovery_nor_exhaustion_counters():
 def exhausted_family_session():
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.set_paused(True)
     actor = session.actors[0]
     actor.state.position = Vec2D(15.0, 10.0)
@@ -554,7 +554,7 @@ def test_exhaustion_is_accepted_only_by_profiles_that_have_the_gate(tmp_path):
     """
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.set_paused(True)
     path = tmp_path / 'good.json'
     session.dispatch_command(dict(command='save_world', filepath=str(path)))
@@ -584,7 +584,7 @@ def test_exhaustion_is_accepted_only_by_profiles_that_have_the_gate(tmp_path):
 def test_archive_round_trip_keeps_the_creature_actual_exhaustion_state(tmp_path):
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.set_paused(True)
     # The first founder anchors the habitat, so archive a non-primary actor.
     actor = session.actors[1]
@@ -640,7 +640,7 @@ def test_legacy_and_cozy_v1_keep_zero_energy_inert_and_unexhausted():
 def test_historical_saves_restore_their_own_profile_and_replay_unchanged():
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.dispatch_command(dict(command='load_world', filepath=str(
         ROOT / 'artifacts/family-demo-20261022/newborn-family.json')))
     assert session.runtime.family.care_profile == CARE_PROFILE_LEGACY
@@ -659,7 +659,7 @@ def test_historical_saves_restore_their_own_profile_and_replay_unchanged():
 def test_cozy_v1_fixture_save_still_restores_as_cozy_v1(tmp_path):
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.runtime.family.care_profile = CARE_PROFILE_COZY_V1
     path = tmp_path / 'v1.json'
     session.dispatch_command(dict(command='save_world', filepath=str(path)))
@@ -702,7 +702,7 @@ def test_real_cpu_family_recovery_trace(tmp_path):
     """
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.set_paused(True)
     assert session.runtime.family.care_profile == CARE_PROFILE_COZY_V2
     session.step(force_step=True)
@@ -819,7 +819,7 @@ def test_exhausted_descendant_survives_a_world_reset_return_save_and_load(tmp_pa
     """
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.set_paused(True)
     session.step(force_step=True)
     session.step(force_step=True)
@@ -921,7 +921,7 @@ def test_historical_save_without_day_cycle_clears_live_exhaustion(tmp_path):
     """Loading an old save into an exhausted session must not inherit the gate."""
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat',
-                                family_demo=True)
+                                family_demo=True, care_profile=CARE_PROFILE_COZY_V2)
     session.set_paused(True)
     actor = session.actors[0]
     actor.state.position = Vec2D(15.0, 10.0)

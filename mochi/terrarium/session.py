@@ -1605,7 +1605,17 @@ class TerrariumSession:
             # the session buffers, so in-process consumers cannot corrupt
             # recorded telemetry.
             learning_plane=build_learning_plane_view(self.primary_cognition),
-            care=care_view(self.habitat, [(PRIMARY_ACTOR_ID, self.habitat.primary_creature)]),
+            care=care_view(
+                self.habitat,
+                [(PRIMARY_ACTOR_ID, self.habitat.primary_creature)],
+                diagnostics_context={
+                    PRIMARY_ACTOR_ID: {
+                        "cognition": self.primary_cognition,
+                        "is_guiding": False,
+                        "family_reasons": [],
+                    }
+                },
+            ),
             garden=(self.habitat.garden.summary()
                     if getattr(self.habitat, "garden", None) is not None else None),
             explanation=copy.deepcopy(self.primary_cognition.last_explanation),

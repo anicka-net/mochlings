@@ -505,8 +505,7 @@ class PopulationSession:
             learning_plane=primary.learning_plane,
             mochlings=envelopes,
             family=self.runtime.family_view(),
-            care=care_view(habitat, [(a.id, a.state) for a in self.actors],
-                           care_profile=self.runtime.family.care_profile),
+            care=self._build_care_view(habitat),
             ecology={"regrowing": [{
                 "cue": f"{getattr(item['color'], 'value', item['color'])} {getattr(item['shape'], 'value', item['shape'])}",
                 "seconds_remaining": round(max(0.0, item["time_left"]), 2),
@@ -520,6 +519,29 @@ class PopulationSession:
             control_lab=copy.deepcopy(primary.control_lab),
             experiment_snapshot=(copy.deepcopy(self._experiment_snapshot["summary"])
                                  if self._experiment_snapshot is not None else None),
+        )
+
+    def _build_care_view(self, habitat: TerrariumHabitat) -> Dict[str, Any]:
+        family = self.runtime.family_view()
+        pairs = family.get("pairs") or []
+        pair_reasons = list(pairs[0].get("reasons") or []) if pairs else []
+        guiding_ids = set(family.get("guiding_actor_ids") or [])
+        diag_ctx = {
+            a.id: {
+                "cognition": a.cognition,
+                "is_guiding": a.id in guiding_ids,
+                "family_reasons": [
+                    r for r in pair_reasons
+                    if r.startswith(f"{a.id} ") or r.startswith("pair ")
+                ],
+            }
+            for a in self.actors
+        }
+        return care_view(
+            habitat,
+            [(a.id, a.state) for a in self.actors],
+            care_profile=self.runtime.family.care_profile,
+            diagnostics_context=diag_ctx,
         )
 
     # --- Actor-targeted dialogue -------------------------------------------

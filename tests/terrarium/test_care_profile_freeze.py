@@ -1,12 +1,8 @@
-"""Pins the care-profile freeze declared on 2026-10-30.
+"""Pins the care-profile constants declared on 2026-10-30.
 
-`cozy-v3` is an opt-in research profile, not a default. During the binding study it must keep its
-authored constants exactly as they are, so that any behaviour measured in that study is not a side
-effect of pacing drift. `cozy-v2` stays the default for the prepared family demo, and the historical
-profiles keep their original constants.
-
-These tests are deliberately about numbers, not behaviour: they fail if someone edits a pacing
-constant during the study, which is the whole point of a freeze.
+All four profiles keep their authored constants frozen so comparative research
+remains bit-reproducible (`--care-profile cozy-v2` stays selectable alongside
+`cozy-v3`, which is now the default for `--family-demo`).
 """
 
 from __future__ import annotations

@@ -228,11 +228,12 @@ func update_family_ui(projected_state: Dictionary) -> void:
 	else:
 		clear_lineage()
 
+	var care_val = projected_state.get("care", null)
 	# Handle world family state
 	var family_val = projected_state.get("family", null)
 	if family_val is Dictionary and not family_val.is_empty():
 		_has_data = true
-		_update_family(family_val)
+		_update_family(family_val, care_val)
 	else:
 		_current_pair_parents.clear()
 		_lbl_pair_status.text = ""
@@ -302,7 +303,7 @@ func _update_lineage(lineage: Dictionary) -> void:
 		_lbl_provenance.visible = false
 
 
-func _update_family(family: Dictionary) -> void:
+func _update_family(family: Dictionary, care_val = null) -> void:
 	var cap: int = int(family.get("cap", 3))
 	var count: int = int(family.get("count", 0))
 
@@ -367,8 +368,23 @@ func _update_family(family: Dictionary) -> void:
 							if "energy" in rs or "hunger" in rs or "fatigue" in rs:
 								needs_body_care = true
 					var r_text = ", ".join(reasons) if not reasons.is_empty() else "Conditions not met"
+					var guiding_paused_by := ""
+					if is_guiding and care_val is Dictionary:
+						var care_actors = care_val.get("actors", [])
+						if care_actors is Array:
+							for crow in care_actors:
+								if crow is Dictionary and str(crow.get("mochling_id", "")) in guiding_raw:
+									var ex = crow.get("exhaustion", {})
+									var rs = crow.get("rest", {})
+									if ex is Dictionary and bool(ex.get("active", false)):
+										guiding_paused_by = "exhaustion"
+										break
+									elif rs is Dictionary and bool(rs.get("active", false)):
+										guiding_paused_by = "fatigue rest"
 					var hint := ""
-					if is_guiding and needs_nest_help and needs_body_care:
+					if is_guiding and not guiding_paused_by.is_empty() and needs_nest_help:
+						hint = " (Guiding paused by %s)" % guiding_paused_by
+					elif is_guiding and needs_nest_help and needs_body_care:
 						hint = " (Guiding to nest — use Hand Feed below)"
 					elif is_guiding and not needs_nest_help and needs_body_care:
 						hint = " (In nest — use Hand Feed below)"

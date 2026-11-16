@@ -36,6 +36,8 @@ var _is_connected: bool = false
 var _has_active_feedback: bool = false
 var is_science_mode: bool = false
 var _talk_chips: HFlowContainer = null
+var _talk_fact_banner: PanelContainer = null
+var _lbl_speech_fact: Label = null
 
 @onready var btn_play_pause: Button = $TopBar/HBox/BtnPlayPause
 @onready var btn_step: Button = $TopBar/HBox/BtnStep
@@ -87,6 +89,7 @@ func _ready() -> void:
 	_style_help_panel()
 	_style_talk_bar()
 	_build_talk_chips()
+	_build_talk_fact_banner()
 	if btn_talk_toggle:
 		_style_talk_toggle()
 		btn_talk_toggle.pressed.connect(_toggle_talk)
@@ -314,9 +317,44 @@ func _build_talk_chips() -> void:
 	_talk_chips = chips
 
 
+func _build_talk_fact_banner() -> void:
+	if not bar_conversation:
+		return
+	var banner := PanelContainer.new()
+	banner.name = "TalkFactBanner"
+	banner.visible = false
+	banner.anchor_left = 0.44
+	banner.anchor_right = bar_conversation.anchor_right
+	banner.anchor_top = bar_conversation.anchor_top
+	banner.anchor_bottom = bar_conversation.anchor_bottom
+	banner.offset_left = 0.0
+	banner.offset_right = bar_conversation.offset_right
+	banner.offset_top = bar_conversation.offset_top - 34.0
+	banner.offset_bottom = bar_conversation.offset_top - 6.0
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := _talk_box(Color(CHROME_BG.r, CHROME_BG.g, CHROME_BG.b, 0.92), CHROME_BORDER)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
+	banner.add_theme_stylebox_override("panel", style)
+	var lbl := Label.new()
+	lbl.name = "LblSpeechFact"
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", CHROME_TEXT_DIM)
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	lbl.text = "Speech only (not a motor command)"
+	banner.add_child(lbl)
+	add_child(banner)
+	_talk_fact_banner = banner
+	_lbl_speech_fact = lbl
+
+
 func _sync_talk_chips_visible() -> void:
 	if _talk_chips and bar_conversation:
 		_talk_chips.visible = bar_conversation.visible
+	if _talk_fact_banner and bar_conversation:
+		_talk_fact_banner.visible = bar_conversation.visible
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -404,6 +442,18 @@ func update_from_state(state: Dictionary) -> void:
 			lbl_dialogue_history.text = "Mochi: \"%s\"" % last_mochi_msg
 		elif last_caretaker_msg != "":
 			lbl_dialogue_history.text = "You: \"%s\"" % last_caretaker_msg
+
+	if _lbl_speech_fact:
+		var body_d: Dictionary = moch.get("body", {})
+		var e_val = body_d.get("energy", null)
+		var h_val = body_d.get("hunger", null)
+		var e_str := ("%.0f%%" % (float(e_val) * 100.0)) if (e_val is float or e_val is int) else "--"
+		var h_str := ("%.0f%%" % (float(h_val) * 100.0)) if (h_val is float or h_val is int) else "--"
+		var st_str := _safe_str(act.get("status", "success"))
+		var act_str := "%s%s" % [verb, (" -> " + tid if tid != "" and tid != "None" else "")]
+		_lbl_speech_fact.text = "Speech != command | Actual body: E %s H %s | Action: %s (%s)" % [
+			e_str, h_str, act_str, st_str
+		]
 
 
 func _toggle_talk() -> void:

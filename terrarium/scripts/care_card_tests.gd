@@ -243,7 +243,38 @@ func _init() -> void:
 	if not main_node._rename_error.visible or main_node._rename_error.dialog_text != "Invalid name":
 		_fail("Name validation error was not shown")
 		return
+	if main_node._rename_error.visible:
+		pass
 	main_node._rename_error.hide()
+
+	# 7. Verify cozy-v3 care pace label and observed gameplay diagnostic rendering
+	var diag_state: Dictionary = fixture_data.duplicate(true)
+	diag_state["care"] = {
+		"profile": {"name": "cozy-v3", "expense_scale": 0.25},
+		"actors": [
+			{
+				"mochling_id": "mochi-1",
+				"can_feed": false,
+				"warning": "",
+				"rest": {"active": false, "ticks": 0, "minimum_ticks": 25},
+				"exhaustion": {"active": false, "enabled": true, "ticks": 0},
+				"diagnostic": {
+					"category": "brain_proposed_other",
+					"summary": "Food visible (green_herb, 2.0m), but the brain proposed LOOK (red_berry)."
+				}
+			}
+		],
+		"events": []
+	}
+	main_node._on_creature_selected("mochi-1")
+	main_node._on_world_state_updated(diag_state)
+	await process_frame
+	if card.get_profile_text().find("nonlethal exhaustion") == -1 or card.get_profile_text().find("v3") == -1:
+		_fail("Expected cozy-v3 relaxed + nonlethal exhaustion label, got: %s" % card.get_profile_text())
+		return
+	if card.get_diagnostic_text().find("brain proposed LOOK") == -1:
+		_fail("Expected CareCard diagnostic text to surface brain_proposed_other summary, got: %s" % card.get_diagnostic_text())
+		return
 
 	print("====================================================================")
 	print(" [ALL PASS] CARE CARD VALIDATOR")
