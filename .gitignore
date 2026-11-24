@@ -37,6 +37,10 @@ logs/
 runs/
 saves/
 artifacts/
+# Validated Control Lab steering direction (4.3 KB, SHA-256 pinned in control_lab.py).
+!experiments/steering_exp1/artifacts/
+experiments/steering_exp1/artifacts/*
+!experiments/steering_exp1/artifacts/d_explore.pt
 
 # Local agent runtime state (pi loops/tasks), never product source.
 .pi/
