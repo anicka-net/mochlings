@@ -234,7 +234,9 @@ class TerrariumServer:
                             result['player_seq'] = seq_val
                     cmd_name = command.get('command')
                     structural = cmd_name in {
-                        'pause','resume','step','reset_world','load_world','spawn_object','spawn_entity','move_object','say','pair_mochlings','hand_feed','rename_mochling','archive_mochling','restore_mochling'
+                        'pause','resume','step','reset_world','load_world','spawn_object','spawn_entity','move_object','say','pair_mochlings','hand_feed','rename_mochling','archive_mochling','restore_mochling',
+                        'set_memory_enabled','guide_to_nest',
+                        'set_body_state','restore_body_baseline','set_steering','preview_control_lab','capture_experiment_snapshot','restore_experiment_snapshot'
                     } or (self.session.is_paused and cmd_name in {
                         'begin_grab','move_grabbed','end_grab','move_hand','move_pointer',
                         'point_at','point','touch_mochling','touch','release_touch'

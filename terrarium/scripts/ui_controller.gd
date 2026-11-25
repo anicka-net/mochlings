@@ -5,6 +5,7 @@ signal toggle_debug_requested()
 signal toggle_memory_requested()
 signal toggle_learning_requested()
 signal toggle_notebook_requested()
+signal toggle_control_lab_requested()
 
 const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 
@@ -48,6 +49,7 @@ var _talk_chips: HFlowContainer = null
 @onready var btn_memory: Button = $TopBar/HBox/BtnMemory
 @onready var btn_learning: Button = $TopBar/HBox/BtnLearning
 @onready var btn_notebook: Button = $TopBar/HBox/BtnNotebook if has_node("TopBar/HBox/BtnNotebook") else null
+@onready var btn_control_lab: Button = $TopBar/HBox/BtnControlLab if has_node("TopBar/HBox/BtnControlLab") else null
 @onready var btn_help: Button = $TopBar/HBox/BtnHelp
 
 @onready var lbl_status: Label = $TopBar/HBox/StatusLabel
@@ -76,6 +78,9 @@ func _ready() -> void:
 	if btn_notebook:
 		btn_notebook.toggle_mode = true
 		btn_notebook.pressed.connect(func(): toggle_notebook_requested.emit())
+	if btn_control_lab:
+		btn_control_lab.toggle_mode = true
+		btn_control_lab.pressed.connect(func(): toggle_control_lab_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
 
 	_style_toolbar()
@@ -147,7 +152,7 @@ func _style_toolbar() -> void:
 		bar.add_theme_stylebox_override("panel", strip)
 
 	for btn in [btn_play_pause, btn_step, btn_speed_1x, btn_speed_2x, btn_speed_4x,
-			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_learning, btn_notebook, btn_help]:
+			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_learning, btn_notebook, btn_control_lab, btn_help]:
 		if btn:
 			_style_strip_button(btn)
 
@@ -316,9 +321,14 @@ func _sync_talk_chips_visible() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		# Strict input isolation: while keyboard focus is inside a blocking
+		# inspector panel (Lab Notebook or Control Lab), world hotkeys must not
+		# fire from that panel.
 		var notebook_focused := InspectorStyle.is_focus_in_panel(get_viewport(), "LabNotebookPanel")
+		var lab_focused := InspectorStyle.is_focus_in_panel(get_viewport(), "ControlLabPanel")
+		var panel_focused := notebook_focused or lab_focused
 		if event.keycode == KEY_SPACE:
-			if not notebook_focused:
+			if not panel_focused:
 				_on_play_pause_pressed()
 		elif event.keycode == KEY_R and event.ctrl_pressed:
 			_on_reset_pressed()
@@ -327,16 +337,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_L and event.ctrl_pressed:
 			_on_load_pressed()
 		elif event.keycode == KEY_H:
-			if not notebook_focused:
+			if not panel_focused:
 				_toggle_help()
 		elif event.keycode == KEY_T and not event.ctrl_pressed and not event.alt_pressed:
 			var focus_owner = get_viewport().gui_get_focus_owner()
-			if not (focus_owner is LineEdit) and not notebook_focused:
+			if not (focus_owner is LineEdit) and not panel_focused:
 				_toggle_talk()
 		elif event.keycode == KEY_N and not event.ctrl_pressed and not event.alt_pressed:
 			var focus_owner_n = get_viewport().gui_get_focus_owner()
-			if not (focus_owner_n is LineEdit):
+			if not (focus_owner_n is LineEdit) and not panel_focused:
 				toggle_notebook_requested.emit()
+		elif event.keycode == KEY_C and not event.ctrl_pressed and not event.alt_pressed:
+			var focus_owner_c = get_viewport().gui_get_focus_owner()
+			if not (focus_owner_c is LineEdit) and not panel_focused:
+				toggle_control_lab_requested.emit()
 		elif event.keycode == KEY_ESCAPE:
 			if line_dialogue and line_dialogue.has_focus():
 				_close_talk()
@@ -417,6 +431,12 @@ func _close_talk() -> void:
 func set_notebook_active(active: bool) -> void:
 	if btn_notebook:
 		btn_notebook.set_pressed_no_signal(active)
+
+
+# Keeps the Control Lab toggle button honest when the panel is toggled elsewhere.
+func set_control_lab_active(active: bool) -> void:
+	if btn_control_lab:
+		btn_control_lab.set_pressed_no_signal(active)
 
 
 func _on_dialogue_gui_input(event: InputEvent) -> void:

@@ -15,6 +15,7 @@ var _collection_control: Control = null
 var _hand_feed_control: Control = null
 var _creature_selector: Control = null
 var _lab_notebook_panel: Control = null
+var _control_lab_panel: Control = null
 var _inspector_toggle: Button = null
 var _inspector_collapsed: bool = false
 var _selected_mochling_id: String = ""
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_setup_family_ui()
 	_setup_hand_feed_control()
 	_setup_lab_notebook()
+	_setup_control_lab()
 	_setup_inspector_toggle()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
@@ -74,6 +76,14 @@ func _ready() -> void:
 	if ui_controller and ui_controller.has_signal("toggle_notebook_requested"):
 		ui_controller.toggle_notebook_requested.connect(_on_toggle_notebook)
 
+	# Control Lab: typed commands go through the same sequenced _send_command path.
+	if _control_lab_panel:
+		_control_lab_panel.command_requested.connect(_send_command)
+		if _control_lab_panel.has_signal("close_requested"):
+			_control_lab_panel.close_requested.connect(_on_toggle_control_lab)
+	if ui_controller and ui_controller.has_signal("toggle_control_lab_requested"):
+		ui_controller.toggle_control_lab_requested.connect(_on_toggle_control_lab)
+
 
 func _send_command(cmd: Dictionary) -> void:
 	var raw_seq = cmd.get("player_seq", null)
@@ -92,7 +102,13 @@ func _send_command(cmd: Dictionary) -> void:
 		cmd["player_seq"] = seq
 		_sync_view_seq()
 
-	if str(cmd.get("command", "")) in ["say", "touch", "touch_mochling", "release_touch", "step"]:
+	# Actor-targeted commands may default mochling_id to the selected actor.
+	# World-level commands (pause/resume, spawn_object/spawn_entity, move_hand,
+	# move_pointer, capture_experiment_snapshot, restore_experiment_snapshot,
+	# guide_to_nest without an explicit id, pair_mochlings, ...) must NEVER get
+	# a mochling_id injected here, so they are deliberately absent from this list.
+	if str(cmd.get("command", "")) in ["say", "touch", "touch_mochling", "release_touch", "step",
+			"hand_feed", "set_body_state", "restore_body_baseline", "set_steering", "preview_control_lab"]:
 		if not cmd.has("mochling_id") and not _selected_mochling_id.is_empty():
 			cmd["mochling_id"] = _selected_mochling_id
 
@@ -200,6 +216,68 @@ func _setup_lab_notebook() -> void:
 		_update_lab_notebook_layout(true)
 
 
+var _last_clab_avoid_sig: String = ""
+
+
+func _setup_control_lab() -> void:
+	var lab_script = load("res://scripts/control_lab_panel.gd")
+	if lab_script:
+		_control_lab_panel = lab_script.new()
+		_control_lab_panel.z_index = 2
+		add_child(_control_lab_panel)
+		_control_lab_panel.visible = false
+		_update_control_lab_layout(true)
+
+
+func _on_toggle_control_lab() -> void:
+	if _control_lab_panel:
+		_control_lab_panel.visible = not _control_lab_panel.visible
+		if _control_lab_panel.visible:
+			_update_control_lab_layout(true)
+		if ui_controller and ui_controller.has_method("set_control_lab_active"):
+			ui_controller.set_control_lab_active(_control_lab_panel.visible)
+
+
+func _collect_control_lab_avoid_rects() -> Array:
+	var rects: Array = []
+	if terrarium_view:
+		if "shelf_origin" in terrarium_view and "shelf_size" in terrarium_view:
+			rects.append(Rect2(terrarium_view.shelf_origin, terrarium_view.shelf_size))
+		var gp = terrarium_view.get("garden_panel")
+		if gp is Control and gp.visible:
+			rects.append(gp.get_global_rect())
+	for ctrl in [debug_overlay, memory_viewer, learning_plane_panel, _lab_notebook_panel,
+			_care_card, _family_ui, _hand_feed_control, _inspector_toggle]:
+		if ctrl is Control and ctrl.visible:
+			rects.append(ctrl.get_global_rect())
+	if ui_controller:
+		# The Talk/Ask bar is anchored along the bottom even while hidden; the
+		# Control Lab must never cover the strip it occupies when toggled on.
+		var conv = ui_controller.get("bar_conversation")
+		if conv is Control:
+			rects.append(conv.get_global_rect())
+		var talk_btn = ui_controller.get("btn_talk_toggle")
+		if talk_btn is Control and talk_btn.visible:
+			rects.append(talk_btn.get_global_rect())
+	return rects
+
+
+func _update_control_lab_layout(force: bool = false) -> void:
+	if _control_lab_panel == null or not _control_lab_panel.has_method("set_avoid_rects"):
+		return
+	if not force and not _control_lab_panel.visible:
+		return
+	var rects := _collect_control_lab_avoid_rects()
+	var sig := ""
+	for r in rects:
+		if r is Rect2:
+			var rr := r as Rect2
+			sig += "%d,%d,%d,%d;" % [int(rr.position.x), int(rr.position.y), int(rr.size.x), int(rr.size.y)]
+	if force or sig != _last_clab_avoid_sig:
+		_last_clab_avoid_sig = sig
+		_control_lab_panel.set_avoid_rects(rects)
+
+
 func _setup_inspector_toggle() -> void:
 	_inspector_toggle = Button.new()
 	_inspector_toggle.name = "InspectorToggle"
@@ -250,7 +328,7 @@ func _collect_notebook_avoid_rects() -> Array:
 		var gp = terrarium_view.get("garden_panel")
 		if gp is Control and gp.visible:
 			rects.append(gp.get_global_rect())
-	for ctrl in [debug_overlay, memory_viewer, learning_plane_panel, _care_card, _family_ui, _hand_feed_control, _inspector_toggle]:
+	for ctrl in [debug_overlay, memory_viewer, learning_plane_panel, _control_lab_panel, _care_card, _family_ui, _hand_feed_control, _inspector_toggle]:
 		if ctrl is Control and ctrl.visible:
 			rects.append(ctrl.get_global_rect())
 	if ui_controller:
@@ -307,6 +385,9 @@ func _process(_delta: float) -> void:
 
 	if _lab_notebook_panel and _lab_notebook_panel.visible:
 		_update_lab_notebook_layout(false)
+
+	if _control_lab_panel and _control_lab_panel.visible:
+		_update_control_lab_layout(false)
 
 
 func _on_pair_mochlings_requested(parent_a: String, parent_b: String) -> void:
@@ -410,6 +491,8 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		learning_plane_panel.update_learning_plane(projected_state)
 	if _lab_notebook_panel and _lab_notebook_panel.has_method("update_from_state"):
 		_lab_notebook_panel.update_from_state(projected_state, _selected_mochling_id)
+	if _control_lab_panel and _control_lab_panel.has_method("update_from_state"):
+		_control_lab_panel.update_from_state(projected_state, _selected_mochling_id)
 
 
 func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
@@ -426,6 +509,7 @@ func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
 		proj["recent_engrams"] = []
 		proj["learning_plane"] = {}
 		proj["inspected_actor"] = {}
+		proj["control_lab"] = {}
 		proj["player"]["last_utterance"] = null
 		return proj
 
@@ -444,6 +528,7 @@ func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
 		proj["recent_engrams"] = []
 		proj["learning_plane"] = {}
 		proj["inspected_actor"] = {}
+		proj["control_lab"] = {}
 		proj["player"]["last_utterance"] = null
 		return proj
 
@@ -472,6 +557,10 @@ func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
 	var raw_plane = matched_env.get("learning_plane")
 	var lp: Dictionary = raw_plane.duplicate(true) if raw_plane is Dictionary else {}
 	proj["learning_plane"] = lp
+
+	# Control Lab view for the selected actor envelope (per-actor projection).
+	var raw_cl = matched_env.get("control_lab")
+	proj["control_lab"] = raw_cl.duplicate(true) if raw_cl is Dictionary else {}
 
 	return proj
 
@@ -511,6 +600,8 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 		ui_controller.receive_player_ack(ack)
 	if _lab_notebook_panel and _lab_notebook_panel.has_method("receive_player_ack"):
 		_lab_notebook_panel.receive_player_ack(ack)
+	if _control_lab_panel and _control_lab_panel.has_method("on_player_ack"):
+		_control_lab_panel.on_player_ack(ack)
 	_sync_view_seq()
 
 
@@ -556,3 +647,4 @@ func _sync_mode_buttons() -> void:
 	if terrarium_view and terrarium_view.get("garden_panel") != null:
 		terrarium_view.garden_panel.visible = not (science or memory or learning) and terrarium_view.has_garden()
 	_update_lab_notebook_layout(true)
+	_update_control_lab_layout(true)

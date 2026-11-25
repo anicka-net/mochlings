@@ -46,6 +46,15 @@ from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
 from mochi.core.geometry import Vec2D
 from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.garden import GARDEN_MODE_TO_OBSERVATION
+from mochi.terrarium.control_lab import (
+    apply_body_override,
+    apply_preview_command,
+    apply_set_steering,
+    build_control_lab_view,
+    clear_actor_steering,
+    log_control_lab_event,
+    restore_body_baseline_for_actor,
+)
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
@@ -58,6 +67,7 @@ from mochi.terrarium.population_persistence import PopulationSaveManager
 from mochi.terrarium.protocol import (
     POPULATION_PROTOCOL_VERSION,
     BeginGrabCommand,
+    CaptureExperimentSnapshotCommand,
     EndGrabCommand,
     GuideToNestCommand,
     LoadWorldCommand,
@@ -72,12 +82,17 @@ from mochi.terrarium.protocol import (
     PauseCommand,
     PlayerCommand,
     PointAtCommand,
+    PreviewControlLabCommand,
     ResetWorldCommand,
+    RestoreBodyBaselineCommand,
+    RestoreExperimentSnapshotCommand,
     ResumeCommand,
     SaveWorldCommand,
     SayCommand,
+    SetBodyStateCommand,
     SetGardenModeCommand,
     SetMemoryEnabledCommand,
+    SetSteeringCommand,
     SetSpeedCommand,
     SpawnObjectCommand,
     StepCommand,
@@ -228,6 +243,10 @@ class PopulationSession:
         self.world_id: str = new_world_id()
         self.runtime.timeline_epoch = self.timeline_epoch
         self._pending_presentation_sync: bool = False
+        # In-memory Control Lab experiment snapshot; cleared by reset_world and
+        # by any archive/restore transition so a stale population's snapshot can
+        # never be restored into a different world.
+        self._experiment_snapshot: Optional[Dict[str, Any]] = None
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
 
@@ -447,6 +466,8 @@ class PopulationSession:
                 learning_plane=build_learning_plane_view(actor.cognition),
                 lineage=self.runtime.lineage_view(actor),
                 explanation=copy.deepcopy(actor.cognition.last_explanation),
+                control_lab=build_control_lab_view(
+                    actor.state, actor.cognition, actor.cognition.brain),
             ))
         primary = envelopes[0]
 
@@ -494,6 +515,11 @@ class PopulationSession:
             garden=(habitat.garden.summary()
                     if getattr(habitat, "garden", None) is not None else None),
             explanation=copy.deepcopy(primary.explanation),
+            # Top-level compatibility view reuses the primary envelope's
+            # already-built Control Lab view instead of rebuilding it.
+            control_lab=copy.deepcopy(primary.control_lab),
+            experiment_snapshot=(copy.deepcopy(self._experiment_snapshot["summary"])
+                                 if self._experiment_snapshot is not None else None),
         )
 
     # --- Actor-targeted dialogue -------------------------------------------
@@ -553,6 +579,8 @@ class PopulationSession:
         self.simulation_time = 0.0
         self.last_applied_player_seq = 0
         self._last_say_ack = None
+        # A reset invalidates any snapshot from the previous world.
+        self._experiment_snapshot = None
         self.timeline_epoch += 1
         self.world_id = new_world_id()
         self.runtime.timeline_epoch = self.timeline_epoch
@@ -683,6 +711,23 @@ class PopulationSession:
                 return {"type": "player_ack", "status": "error", "command": cmd.command,
                         "message": f"Unknown mochling_id {cmd.mochling_id!r}; known actors: {known}",
                         "last_applied_player_seq": self.last_applied_player_seq}
+        # Control Lab commands: exact actor resolution BEFORE sequence
+        # bookkeeping; an unknown target is rejected without consuming seq.
+        if isinstance(cmd, (SetBodyStateCommand, RestoreBodyBaselineCommand,
+                            SetSteeringCommand, PreviewControlLabCommand)):
+            if cmd.mochling_id is not None and not isinstance(cmd.mochling_id, str):
+                return {"type": "player_ack", "status": "error", "command": cmd.command,
+                        "message": "mochling_id must be a string when provided",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            lab_target = self._resolve_actor(cmd.mochling_id)
+            if lab_target is None:
+                known = [a.id for a in self.runtime.actors]
+                return {"type": "player_ack", "status": "error", "command": cmd.command,
+                        "message": f"Unknown mochling_id {cmd.mochling_id!r}; known actors: {known}",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            return self._dispatch_control_lab_actor_command(cmd, lab_target)
+        if isinstance(cmd, (CaptureExperimentSnapshotCommand, RestoreExperimentSnapshotCommand)):
+            return self._dispatch_control_lab_world_command(cmd)
         cached_say = getattr(self, "_last_say_ack", None)
         if (isinstance(cmd, SayCommand) and seq > 0 and cached_say is not None
                 and seq == cached_say["player_seq"]
@@ -713,6 +758,9 @@ class PopulationSession:
                 return {'type': 'player_ack', 'status': 'error', 'command': cmd.command,
                         'message': str(err), 'last_applied_player_seq': self.last_applied_player_seq}
             self.runtime.actors, self.runtime.archive = staged.actors, staged.archive
+            # The population changed: a snapshot of the previous population must
+            # not be restorable into this one.
+            self._experiment_snapshot = None
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
             self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
             # Archiving or restoring an actor is a timeline event like reset and load:
@@ -950,6 +998,9 @@ class PopulationSession:
                 checkpoint_path=self.checkpoint_path)
             self.runtime.nest_guide_until.clear()
             self._apply_load_meta(meta)
+            # A loaded world is a different timeline: any snapshot captured in
+            # this world must not be restorable into it.
+            self._experiment_snapshot = None
             return {"type": "player_ack", "status": "ok", "command": "load_world",
                     "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
                     "last_applied_player_seq": self.last_applied_player_seq,
@@ -978,6 +1029,120 @@ class PopulationSession:
                     "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None
+
+    # --- Control Lab command handlers ----------------------------------------
+
+    def _control_lab_stale(self, seq: int) -> bool:
+        """Control Lab mutations are exactly-once per sequence number."""
+        return seq > 0 and seq <= self.last_applied_player_seq
+
+    def _control_lab_ack(self, cmd, status: str, message: Optional[str] = None, **extra) -> Dict[str, Any]:
+        ack = {"type": "player_ack", "status": status, "command": cmd.command,
+               "last_applied_player_seq": self.last_applied_player_seq}
+        if message is not None:
+            ack["message"] = message
+        ack.update(extra)
+        return ack
+
+    def _dispatch_control_lab_actor_command(self, cmd, target: CreatureActor) -> Dict[str, Any]:
+        seq = getattr(cmd, "player_seq", 0)
+        if self._control_lab_stale(seq):
+            return self._control_lab_ack(cmd, "stale")
+        cognition = target.cognition
+        creature = target.state
+        brain = cognition.brain
+        care_profile = self.runtime.family.care_profile
+
+        def make_observation():
+            return self.runtime.observation_for(target)
+
+        try:
+            if isinstance(cmd, SetBodyStateCommand):
+                intervention = apply_body_override(
+                    creature, cognition, habitat_tick=self.habitat.tick,
+                    care_profile=care_profile, brain=brain, make_observation=make_observation,
+                    hunger=cmd.hunger, energy=cmd.energy, fatigue=cmd.fatigue,
+                    curiosity=cmd.curiosity)
+                detail = {"intervention": intervention, "body_state": creature.body_state.to_dict()}
+            elif isinstance(cmd, RestoreBodyBaselineCommand):
+                intervention = restore_body_baseline_for_actor(
+                    creature, cognition, habitat_tick=self.habitat.tick,
+                    care_profile=care_profile, brain=brain, make_observation=make_observation)
+                detail = {"intervention": intervention, "body_state": creature.body_state.to_dict()}
+            elif isinstance(cmd, SetSteeringCommand):
+                detail = {"steering": apply_set_steering(
+                    brain, cognition, direction_id=cmd.direction_id, enabled=cmd.enabled,
+                    alpha=cmd.alpha, mode=cmd.mode, preview=cmd.preview,
+                    make_observation=make_observation)}
+            elif isinstance(cmd, PreviewControlLabCommand):
+                detail = {"preview": apply_preview_command(
+                    brain, cognition, make_observation=make_observation,
+                    direction_id=cmd.direction_id, alpha=cmd.alpha, enabled=cmd.enabled)}
+            else:
+                return self._control_lab_ack(cmd, "error", f"Unsupported Control Lab command {cmd.command!r}")
+        except ValueError as err:
+            return self._control_lab_ack(cmd, "error", str(err))
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+        log_control_lab_event(self.log_file, {
+            "command": cmd.command, "mochling_id": target.id, "player_seq": seq,
+            "tick": self.habitat.tick, "world_id": self.world_id,
+            "timeline_epoch": self.timeline_epoch, "detail": detail,
+        })
+        return self._control_lab_ack(cmd, "ok", mochling_id=target.id, **detail)
+
+    def _capture_experiment_snapshot(self) -> Dict[str, Any]:
+        primary_brain = self.primary_actor.cognition.brain
+        if getattr(primary_brain, "checkpoint_identity", None) is None:
+            raise ValueError("cannot capture an experiment snapshot without a verified brain checkpoint identity")
+        data = PopulationSaveManager.save_to_dict(
+            self.runtime, seed=self.seed, simulation_time=self.simulation_time,
+            is_paused=self.is_paused, speed_multiplier=self.speed_multiplier,
+            last_applied_player_seq=self.last_applied_player_seq,
+        )
+        summary = {
+            "has_snapshot": True,
+            "captured_tick": self.habitat.tick,
+            "captured_sim_time": self.simulation_time,
+            "captured_world_id": self.world_id,
+        }
+        self._experiment_snapshot = {"data": data, "summary": summary}
+        return summary
+
+    def _restore_experiment_snapshot(self) -> Dict[str, Any]:
+        if self._experiment_snapshot is None:
+            raise ValueError("no experiment snapshot captured in this world; capture_experiment_snapshot first")
+        data = copy.deepcopy(self._experiment_snapshot["data"])
+        meta = PopulationSaveManager.restore_population(
+            data, self.runtime, checkpoint_path=self.checkpoint_path)
+        self.runtime.nest_guide_until.clear()
+        self._apply_load_meta(meta)
+        # The restored timeline starts clean at baseline: no active steering.
+        for actor in self.runtime.actors:
+            clear_actor_steering(actor.cognition)
+        return copy.deepcopy(self._experiment_snapshot["summary"])
+
+    def _dispatch_control_lab_world_command(self, cmd) -> Dict[str, Any]:
+        seq = getattr(cmd, "player_seq", 0)
+        if self._control_lab_stale(seq):
+            return self._control_lab_ack(cmd, "stale")
+        try:
+            if isinstance(cmd, CaptureExperimentSnapshotCommand):
+                detail = {"snapshot": self._capture_experiment_snapshot()}
+            elif isinstance(cmd, RestoreExperimentSnapshotCommand):
+                detail = {"restored": self._restore_experiment_snapshot(),
+                          "tick": self.habitat.tick}
+            else:
+                return self._control_lab_ack(cmd, "error", f"Unsupported Control Lab command {cmd.command!r}")
+        except ValueError as err:
+            return self._control_lab_ack(cmd, "error", str(err))
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+        log_control_lab_event(self.log_file, {
+            "command": cmd.command, "player_seq": seq, "tick": self.habitat.tick,
+            "world_id": self.world_id, "timeline_epoch": self.timeline_epoch, "detail": detail,
+        })
+        return self._control_lab_ack(cmd, "ok", **detail)
 
     def _pin_care_explanation(self, actor: CreatureActor, care_event: Dict[str, Any]) -> None:
         """Assemble and pin the L1a care hand-feed receipt for one actor.

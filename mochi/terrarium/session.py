@@ -26,6 +26,19 @@ from mochi.perception.observation import Observation
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.cognition import CognitionState
+from mochi.terrarium.control_lab import (
+    apply_body_override,
+    apply_preview_command,
+    apply_set_steering,
+    build_control_lab_view,
+    build_execution_diff,
+    clear_actor_steering,
+    compute_counterfactual_preview,
+    default_control_lab_state,
+    log_control_lab_event,
+    maybe_consume_one_shot,
+    restore_body_baseline_for_actor,
+)
 from mochi.terrarium.day_cycle import (
     DAY_LENGTH_SECONDS,
     day_cycle_dict,
@@ -38,11 +51,13 @@ from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.persistence import TerrariumSaveManager
 from mochi.terrarium.protocol import (
     BeginGrabCommand,
+    CaptureExperimentSnapshotCommand,
     CaretakerView,
     DayCycleView,
     DebugTelemetryView,
     EndGrabCommand,
     EntityView,
+    GuideToNestCommand,
     LearningPlaneView,
     LoadWorldCommand,
     MochlingStateView,
@@ -57,12 +72,17 @@ from mochi.terrarium.protocol import (
     PlayerAck,
     PlayerCommand,
     PointAtCommand,
+    PreviewControlLabCommand,
     ResetWorldCommand,
+    RestoreBodyBaselineCommand,
+    RestoreExperimentSnapshotCommand,
     ResumeCommand,
     SaveWorldCommand,
     SayCommand,
+    SetBodyStateCommand,
     SetGardenModeCommand,
     SetMemoryEnabledCommand,
+    SetSteeringCommand,
     SetSpeedCommand,
     SpawnObjectCommand,
     StepCommand,
@@ -486,6 +506,9 @@ class TerrariumSession:
         # Experiment identity for this world instance; rotated on reset/load.
         self.world_id: str = new_world_id()
         self._pending_presentation_sync: bool = False
+        # In-memory Control Lab experiment snapshot (capture/restore commands);
+        # cleared by reset_world and by any archive/restore transition.
+        self._experiment_snapshot: Optional[Dict[str, Any]] = None
 
         # 7. Session Telemetry Logging
         self.log_session = log_session
@@ -666,6 +689,169 @@ class TerrariumSession:
         self.timeline_epoch += 1
         self.world_id = new_world_id()
         self._pending_presentation_sync = True
+        # A reset invalidates any snapshot from the previous world.
+        self._experiment_snapshot = None
+
+    # --- Control Lab command handlers --------------------------------------
+
+    def _control_lab_stale(self, seq: int) -> bool:
+        """Control Lab mutations are exactly-once per sequence number."""
+        return seq > 0 and seq <= self.last_applied_player_seq
+
+    def _control_lab_ack(self, cmd, status: str, message: Optional[str] = None, **extra) -> Dict[str, Any]:
+        ack = {"type": "player_ack", "status": status, "command": cmd.command,
+               "last_applied_player_seq": self.last_applied_player_seq}
+        if message is not None:
+            ack["message"] = message
+        ack.update(extra)
+        return ack
+
+    def _dispatch_control_lab_actor_command(self, cmd) -> Dict[str, Any]:
+        """Actor-targeted Control Lab commands for the single primary actor.
+
+        Actor resolution happened before any sequence bookkeeping (an unknown
+        mochling_id never consumes player_seq); stale sequences are rejected
+        before mutation, and failures leave state untouched.
+        """
+        seq = getattr(cmd, "player_seq", 0)
+        if self._control_lab_stale(seq):
+            return self._control_lab_ack(cmd, "stale")
+        cognition = self.primary_cognition
+        creature = self.habitat.primary_creature
+        brain = self.brain
+
+        def make_observation():
+            return self.habitat.get_observation(creature=creature)
+
+        try:
+            if isinstance(cmd, SetBodyStateCommand):
+                intervention = apply_body_override(
+                    creature, cognition, habitat_tick=self.habitat.tick,
+                    care_profile="legacy", brain=brain, make_observation=make_observation,
+                    hunger=cmd.hunger, energy=cmd.energy, fatigue=cmd.fatigue,
+                    curiosity=cmd.curiosity)
+                detail = {"intervention": intervention, "body_state": creature.body_state.to_dict()}
+            elif isinstance(cmd, RestoreBodyBaselineCommand):
+                intervention = restore_body_baseline_for_actor(
+                    creature, cognition, habitat_tick=self.habitat.tick,
+                    care_profile="legacy", brain=brain, make_observation=make_observation)
+                detail = {"intervention": intervention, "body_state": creature.body_state.to_dict()}
+            elif isinstance(cmd, SetSteeringCommand):
+                detail = {"steering": apply_set_steering(
+                    brain, cognition, direction_id=cmd.direction_id, enabled=cmd.enabled,
+                    alpha=cmd.alpha, mode=cmd.mode, preview=cmd.preview,
+                    make_observation=make_observation)}
+            elif isinstance(cmd, PreviewControlLabCommand):
+                detail = {"preview": apply_preview_command(
+                    brain, cognition, make_observation=make_observation,
+                    direction_id=cmd.direction_id, alpha=cmd.alpha, enabled=cmd.enabled)}
+            else:
+                return self._control_lab_ack(cmd, "error", f"Unsupported Control Lab command {cmd.command!r}")
+        except ValueError as err:
+            return self._control_lab_ack(cmd, "error", str(err))
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+        log_control_lab_event(self.log_file, {
+            "command": cmd.command, "mochling_id": PRIMARY_ACTOR_ID, "player_seq": seq,
+            "tick": self.habitat.tick, "world_id": self.world_id,
+            "timeline_epoch": self.timeline_epoch, "detail": detail,
+        })
+        return self._control_lab_ack(cmd, "ok", mochling_id=PRIMARY_ACTOR_ID, **detail)
+
+    def _capture_experiment_snapshot(self) -> Dict[str, Any]:
+        """Serialize the whole world via the canonical save path (in-memory)."""
+        brain = self.brain if getattr(self.brain, "checkpoint_identity", None) else None
+        data = TerrariumSaveManager.save_to_dict(
+            self.habitat, self.memory_bank, self.appearance, str(self.checkpoint_path),
+            seed=self.seed, brain=brain, simulation_time=self.simulation_time,
+            is_paused=self.is_paused, speed_multiplier=self.speed_multiplier,
+            time_since_last_cognition=self.time_since_last_cognition,
+            last_caretaker_utterance=self.last_caretaker_utterance,
+            last_mochi_utterance=self.last_mochi_utterance,
+            last_mochi_utterance_seq=self.last_mochi_utterance_seq,
+            action_event_seq=self.action_event_seq,
+            last_applied_player_seq=self.last_applied_player_seq,
+            sleep_consolidation_count=self.sleep_consolidation_count,
+            mochling_name=self.mochling_name,
+        )
+        summary = {
+            "has_snapshot": True,
+            "captured_tick": self.habitat.tick,
+            "captured_sim_time": self.simulation_time,
+            "captured_world_id": self.world_id,
+        }
+        self._experiment_snapshot = {"data": data, "summary": summary}
+        return summary
+
+    def _restore_experiment_snapshot(self) -> Dict[str, Any]:
+        if self._experiment_snapshot is None:
+            raise ValueError("no experiment snapshot captured in this world; capture_experiment_snapshot first")
+        data = copy.deepcopy(self._experiment_snapshot["data"])
+        brain = self.brain if getattr(self.brain, "checkpoint_identity", None) else None
+        load_meta = TerrariumSaveManager.restore_from_dict(
+            data, habitat=self.habitat, memory_bank=self.memory_bank, brain=brain)
+        self.mochling_name = load_meta["mochling_name"]
+        self._last_say_ack = None
+        if load_meta.get("appearance") is not None:
+            self.appearance = load_meta["appearance"]
+        if "simulation_time" in load_meta:
+            self.simulation_time = float(load_meta["simulation_time"])
+        if "time_since_last_cognition" in load_meta:
+            self.time_since_last_cognition = float(load_meta["time_since_last_cognition"])
+        if "last_applied_player_seq" in load_meta:
+            self.last_applied_player_seq = int(load_meta["last_applied_player_seq"])
+        if "sleep_consolidation_count" in load_meta:
+            self.sleep_consolidation_count = int(load_meta["sleep_consolidation_count"])
+        if "last_caretaker_utterance" in load_meta:
+            self.last_caretaker_utterance = load_meta["last_caretaker_utterance"]
+        if "last_mochi_utterance" in load_meta:
+            self.last_mochi_utterance = load_meta["last_mochi_utterance"]
+        if "last_mochi_utterance_seq" in load_meta:
+            self.last_mochi_utterance_seq = int(load_meta["last_mochi_utterance_seq"])
+        if "action_event_seq" in load_meta:
+            self.action_event_seq = int(load_meta["action_event_seq"])
+        # The learning plane describes one timeline only; the restored world
+        # starts a fresh presentation history rather than splicing timelines.
+        self.decision_history = []
+        self.last_engram_write = None
+        self.consolidation_events = []
+        self.primary_cognition.last_explanation = None
+        if load_meta.get("seed") is not None:
+            self.seed = int(load_meta["seed"])
+        if load_meta.get("is_paused") is not None:
+            self.is_paused = bool(load_meta["is_paused"])
+        if load_meta.get("speed_multiplier") is not None:
+            self.speed_multiplier = float(load_meta["speed_multiplier"])
+        # Structural world replacement: advance the timeline epoch, mint a new
+        # world id and flag the presentation sync, exactly like load_world.
+        self.timeline_epoch += 1
+        self.world_id = new_world_id()
+        self._pending_presentation_sync = True
+        # The restored timeline starts clean at baseline: no active steering.
+        clear_actor_steering(self.primary_cognition)
+        return copy.deepcopy(self._experiment_snapshot["summary"])
+
+    def _dispatch_control_lab_world_command(self, cmd) -> Dict[str, Any]:
+        seq = getattr(cmd, "player_seq", 0)
+        if self._control_lab_stale(seq):
+            return self._control_lab_ack(cmd, "stale")
+        try:
+            if isinstance(cmd, CaptureExperimentSnapshotCommand):
+                detail = {"snapshot": self._capture_experiment_snapshot()}
+            elif isinstance(cmd, RestoreExperimentSnapshotCommand):
+                detail = {"restored": self._restore_experiment_snapshot(),
+                          "tick": self.habitat.tick}
+            else:
+                return self._control_lab_ack(cmd, "error", f"Unsupported Control Lab command {cmd.command!r}")
+        except ValueError as err:
+            return self._control_lab_ack(cmd, "error", str(err))
+        self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
+        self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
+        log_control_lab_event(self.log_file, {
+            "command": cmd.command, "player_seq": seq, "tick": self.habitat.tick,
+            "world_id": self.world_id, "timeline_epoch": self.timeline_epoch, "detail": detail,
+        })
+        return self._control_lab_ack(cmd, "ok", **detail)
 
     def dispatch_command(self, cmd_input: PlayerCommand | Dict[str, Any] | str) -> Optional[Dict[str, Any]]:
         """Dispatch and execute an incoming player command safely."""
@@ -675,8 +861,26 @@ class TerrariumSession:
             cmd = cmd_input
 
         if isinstance(cmd, (PairMochlingsCommand, ArchiveMochlingCommand)):
+            # Archive/restore transitions invalidate any captured snapshot.
+            self._experiment_snapshot = None
             return {"type": "player_ack", "status": "error", "command": cmd.command,
                     "message": "Pairing requires a population session; launch with --creatures 2",
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        # Control Lab commands: exact actor resolution BEFORE sequence bookkeeping.
+        if isinstance(cmd, (SetBodyStateCommand, RestoreBodyBaselineCommand, SetSteeringCommand, PreviewControlLabCommand)):
+            if cmd.mochling_id not in (None, PRIMARY_ACTOR_ID):
+                return {"type": "player_ack", "status": "error", "command": cmd.command,
+                        "message": f"Unknown mochling_id {cmd.mochling_id!r}; this session owns only {PRIMARY_ACTOR_ID}",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            return self._dispatch_control_lab_actor_command(cmd)
+        if isinstance(cmd, (CaptureExperimentSnapshotCommand, RestoreExperimentSnapshotCommand)):
+            return self._dispatch_control_lab_world_command(cmd)
+        if isinstance(cmd, GuideToNestCommand):
+            # Nest guidance is a population-runtime caretaker intervention; the
+            # single-creature session rejects it clearly instead of guessing.
+            return {"type": "player_ack", "status": "error", "command": cmd.command,
+                    "message": "guide_to_nest applies to population sessions with a shared nest; "
+                               "this single-creature session does not support it",
                     "last_applied_player_seq": self.last_applied_player_seq}
         seq = getattr(cmd, "player_seq", 0)
         # A sequenced SAY must have exactly-once side effects. Replaying an ACK
@@ -950,6 +1154,9 @@ class TerrariumSession:
                 self.is_paused = bool(load_meta["is_paused"])
             if "speed_multiplier" in load_meta and load_meta["speed_multiplier"] is not None:
                 self.speed_multiplier = float(load_meta["speed_multiplier"])
+            # A loaded world is a different timeline: any snapshot captured in
+            # this world must not be restorable into it.
+            self._experiment_snapshot = None
             return {"type": "player_ack", "status": "ok", "command": "load_world",
                     "world_id": self.world_id, "timeline_epoch": self.timeline_epoch,
                     "last_applied_player_seq": self.last_applied_player_seq, "loaded_path": str(path), "tick": self.habitat.tick}
@@ -1039,6 +1246,20 @@ class TerrariumSession:
             }
 
         # 2. Organism Action Selection with Bounded Exploration
+        # Control Lab pre-decision hook: capture the pre-decision body and,
+        # only while steering is ACTIVE, a non-mutating baseline-vs-steered
+        # counterfactual preview from this exact pre-decision state. With
+        # steering off this performs ZERO extra forward passes.
+        control_lab = self.primary_cognition.control_lab
+        cl_body_before = self.habitat.body_state.to_dict()
+        cl_steering = getattr(self.brain, "steering_config", None)
+        cl_steering_active = cl_steering is not None and cl_steering.is_active
+        cl_preview = None
+        if cl_steering_active:
+            cl_preview = compute_counterfactual_preview(
+                self.brain, current_obs, cl_steering,
+                direction_id=control_lab.get("steering_direction_id", "satiety_action_query"))
+            control_lab["last_preview"] = cl_preview
         action = self.brain.decide(current_obs)
         telemetry = self.brain.get_last_selection_telemetry()
         mem_state = self.brain.get_last_memory_state() or {}
@@ -1124,6 +1345,28 @@ class TerrariumSession:
                 )
 
         self.last_decision_latency_ms = (time.perf_counter() - start_time) * 1000.0
+
+        # 6b. Control Lab post-decision telemetry: record the pre/post diff for
+        # this decision, then auto-clear a one-shot intervention so the next
+        # tick returns strictly to baseline.
+        cl_body_after = self.habitat.body_state.to_dict()
+        control_lab["last_execution_diff"] = build_execution_diff(
+            decision_tick=self.habitat.tick,
+            direction_id=control_lab.get("steering_direction_id", "satiety_action_query"),
+            mode=control_lab.get("steering_mode", "continuous"),
+            steering_was_active=cl_steering_active,
+            steering_alpha=float(cl_steering.alpha) if cl_steering is not None else 0.0,
+            preview=cl_preview,
+            telemetry=telemetry,
+            proposed_action=action,
+            executed_action=outcome.executed_action,
+            action_status=outcome.status.value,
+            execution_source="controller",
+            body_before=cl_body_before,
+            body_after=cl_body_after,
+        )
+        maybe_consume_one_shot(self.primary_cognition, self.habitat.tick,
+                               steering_was_active=cl_steering_active)
 
         # 7. Process Experience (Episodic Memory Formation)
         # Deduplicating write path: one trace per (target, verb, outcome
@@ -1366,4 +1609,8 @@ class TerrariumSession:
             garden=(self.habitat.garden.summary()
                     if getattr(self.habitat, "garden", None) is not None else None),
             explanation=copy.deepcopy(self.primary_cognition.last_explanation),
+            control_lab=build_control_lab_view(
+                self.habitat.primary_creature, self.primary_cognition, self.brain),
+            experiment_snapshot=(copy.deepcopy(self._experiment_snapshot["summary"])
+                                 if self._experiment_snapshot is not None else None),
         )
