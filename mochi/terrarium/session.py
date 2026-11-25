@@ -1252,7 +1252,7 @@ class TerrariumSession:
         # steering off this performs ZERO extra forward passes.
         control_lab = self.primary_cognition.control_lab
         cl_body_before = self.habitat.body_state.to_dict()
-        cl_steering = self.brain.steering_config
+        cl_steering = getattr(self.brain, "steering_config", None)
         cl_steering_active = cl_steering is not None and cl_steering.is_active
         cl_preview = None
         if cl_steering_active:
