@@ -43,6 +43,7 @@ func _run_all_tests() -> void:
 	_test_load_cancels_pending(root)
 	_test_reset_clears_pending(root)
 	_test_interleaved_gesture_and_say_sequence_preservation()
+	_test_talk_fact_banner_separates_speech_from_body_and_action(root)
 
 	if _fail_count == 0:
 		print("--- All Conversation Feedback Validator Tests Passed ---")
@@ -420,6 +421,34 @@ func _test_reset_clears_pending(ui: Control) -> void:
 	_assert(ui.line_dialogue.editable == true, "Dialogue input must be editable after reset")
 	_assert(ui.line_dialogue.text == "", "Dialogue input text cleared after reset")
 	_assert(ui.lbl_dialogue_history.text == "", "Reset must clear dialogue history label")
+
+
+func _test_talk_fact_banner_separates_speech_from_body_and_action(ui: Control) -> void:
+	var fact_lbl := ui.get_node_or_null("TalkFactBanner/LblSpeechFact") as Label
+	_assert(fact_lbl != null, "TalkFactBanner/LblSpeechFact must exist on UIController")
+	if fact_lbl == null:
+		return
+	ui.bar_conversation.visible = true
+	ui._sync_talk_chips_visible()
+	_assert(ui.get_node("TalkFactBanner").visible == true, "TalkFactBanner shows alongside open ConversationBar")
+	ui.update_from_state({
+		"tick": 30,
+		"sim_time": 12.0,
+		"is_paused": false,
+		"speed_multiplier": 1.0,
+		"mochling": {
+			"body": {"energy": 0.48, "hunger": 0.56, "fatigue": 0.2, "curiosity": 0.5},
+			"action": {"verb": "look", "target_id": "green_herb", "status": "success"},
+			"last_utterance": "No, I am not hungry.",
+		},
+		"player": {"last_utterance": "eat, please"},
+	})
+	_assert(fact_lbl.text.contains("Speech != command"), "Fact banner must state speech is not a command")
+	_assert(fact_lbl.text.contains("E 48%") and fact_lbl.text.contains("H 56%"), "Fact banner must show real body state")
+	_assert(fact_lbl.text.contains("LOOK"), "Fact banner must show real executed action")
+	_assert(ui.lbl_dialogue_history.text == "Mochi: \"No, I am not hungry.\"", "DialogueHistory keeps clean utterance text")
+	ui._close_talk()
+	_assert(ui.get_node("TalkFactBanner").visible == false, "TalkFactBanner hides when ConversationBar closes")
 
 
 class StubNetworkClient extends Node:

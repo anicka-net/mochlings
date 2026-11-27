@@ -44,6 +44,7 @@ from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import (
     CARE_EXPENSE_SCALES,
     CARE_PROFILE_COZY_V2,
+    CARE_PROFILE_COZY_V3,
     CARE_PROFILE_LEGACY,
     CARE_PROFILES,
     DAY_LENGTH_SECONDS,
@@ -576,9 +577,20 @@ class SharedWorldRuntime:
         order = self.actors[offset:] + self.actors[:offset]
         ceremony = set(self.family.pending['parent_ids']) if self.family.pending and self.family.pending.get('ceremony', False) else set()
         guided = {a.id for a in self.actors if a.id in self.nest_guide_until}
+        # While guided inside the nest, an organism whose own brain proposes EAT
+        # when it still needs energy/food executes normally as 'controller' rather
+        # than starving inside a forced caretaker WAIT lock.
+        guided_eat_in_nest = {
+            a.id for a in self.actors
+            if (a.id in guided and world.is_in_nest(a.state)
+                and not exhausted[a.id] and not resting[a.id]
+                and proposals[a.id].verb == ActionVerb.EAT
+                and (a.state.body_state.energy < PAIR_MIN_ENERGY
+                     or a.state.body_state.hunger >= 0.30))
+        }
         sources = {a.id: 'family' if a.id in ceremony else
                    'physiology' if (exhausted[a.id] or resting[a.id]) else
-                   'caretaker' if a.id in guided else 'controller'
+                   'caretaker' if (a.id in guided and a.id not in guided_eat_in_nest) else 'controller'
                    for a in self.actors}
         results = {}
         for actor in order:
@@ -594,7 +606,7 @@ class SharedWorldRuntime:
                 continue
             if resting[actor.id]:
                 results[actor.id] = self._apply_rest_tick(actor, proposals[actor.id])
-            elif actor.id in guided:
+            elif actor.id in guided and actor.id not in guided_eat_in_nest:
                 results[actor.id] = self._apply_caretaker_guide_tick(
                     actor, proposals[actor.id], peer_targets[actor.id])
             else:
@@ -982,7 +994,7 @@ class SharedWorldRuntime:
                 'birth_id': pending['id']}
 
     def request_guide_to_nest(self, mochling_id: str | None = None,
-                              duration_seconds: float = 60.0) -> dict[str, Any]:
+                              duration_seconds: float = 90.0) -> dict[str, Any]:
         """Explicit player caretaker command guiding Mochling(s) to the nest.
 
         Marks the targeted actors as caretaker-guided for up to `duration_seconds`
@@ -1357,12 +1369,12 @@ def create_founders(*, seed: int = 42, count: int = 2,
                                    generated_name(seed, f'mochi-{i + 1}', (a.name for a in actors)),
                                     state, cognition, life))
     prepare_founder_scenario(world, actors, family_demo=family_demo)
-    # The prepared family demo runs the cozy-v2 care pacing profile (reduced
-    # expense scale, the body fatigue rest reflex and the nonlethal energy
-    # exhaustion gate); every standard, non-family or single-creature scenario
-    # stays legacy unless the caller explicitly asks for a profile.
+    # The prepared family demo runs the cozy-v3 care pacing profile (cheaper
+    # movement stride, faster passive recovery from nonlethal exhaustion, and
+    # fatigue rest); cozy-v2 stays explicitly selectable via --care-profile for
+    # comparative research, and non-family scenarios default to legacy.
     if care_profile is None:
-        care_profile = CARE_PROFILE_COZY_V2 if family_demo else CARE_PROFILE_LEGACY
+        care_profile = CARE_PROFILE_COZY_V3 if family_demo else CARE_PROFILE_LEGACY
     if care_profile not in CARE_PROFILES:
         raise ValueError(
             f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')

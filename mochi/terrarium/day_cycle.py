@@ -41,10 +41,9 @@ CARE_PROFILE_COZY_V1: str = "cozy-v1"
 CARE_PROFILE_COZY_V2: str = "cozy-v2"
 # cozy-v3 keeps cozy-v2's nonlethal exhaustion gate and its care economics, and
 # adds two authored pacing changes measured in the 29 October 2026 activity
-# audit (artifacts/activity-audit-20261029): a cheaper stride so a creature that
-# cannot yet feed itself is not billed a full movement cost for every misdirected
-# approach, and a faster passive recovery so the gated episode is shorter than
-# the active window it follows. It is OPT-IN; cozy-v2 stays the default.
+# audit (artifacts/activity-audit-20261029): a cheaper stride (0.6x movement
+# expense) and a faster passive exhaustion recovery (0.0045). Promoted to the
+# default --family-demo profile while keeping cozy-v2 explicitly selectable.
 CARE_PROFILE_COZY_V3: str = "cozy-v3"
 CARE_PROFILES: tuple = (CARE_PROFILE_LEGACY, CARE_PROFILE_COZY_V1,
                         CARE_PROFILE_COZY_V2, CARE_PROFILE_COZY_V3)

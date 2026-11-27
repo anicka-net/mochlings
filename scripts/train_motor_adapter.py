@@ -141,6 +141,8 @@ def _generate_terrarium_counterfactuals(
         "hungry_contact_unknown_peer_with_distant_food",
         "hungry_contact_harmful_peer_with_distant_novel_and_nest",
         "hungry_harmful_in_reach_distant_food",
+        "satiated_food_in_reach",
+        "hungry_moderate_known_food",
     )
 
     for idx in range(num_samples):
@@ -151,9 +153,17 @@ def _generate_terrarium_counterfactuals(
         s2, c2 = rng.choice(alt_pairs)
         s3, c3 = rng.choice([p for p in alt_pairs if p != (s2, c2)])
 
+        # Cover the full hungry regime down to InformationLimitedTeacher.hunger_threshold (0.35),
+        # with extra density in the [0.35, 0.55] onset zone so creatures feed before starving.
+        if rng.random() < 0.40:
+            h_val = rng.uniform(0.35, 0.55)
+            e_val = rng.uniform(0.08, 0.72)
+        else:
+            h_val = rng.uniform(0.45, 0.95)
+            e_val = rng.uniform(0.10, 0.85)
         hungry_body = BodyState(
-            energy=rng.uniform(0.15, 0.85),
-            hunger=rng.uniform(0.45, 0.95),
+            energy=e_val,
+            hunger=h_val,
             fatigue=rng.uniform(0.05, 0.50),
             curiosity=rng.uniform(0.15, 0.70),
         )
@@ -422,6 +432,47 @@ def _generate_terrarium_counterfactuals(
                 memories = [
                     _make_engram(ent_peer, "eat", "rejected_not_edible", 0.0, 0.01, -0.01, f"hhr_pe_{idx}"),
                 ]
+
+        elif scen == "satiated_food_in_reach":
+            # Satiated and high-energy organism right next to known food must NOT
+            # obsessively hoard food every regrowth cycle (LOOK/WAIT instead of EAT).
+            hungry_body = BodyState(
+                energy=rng.uniform(0.75, 1.0),
+                hunger=rng.uniform(0.0, 0.24),
+                fatigue=rng.uniform(0.0, 0.55),
+                curiosity=rng.uniform(0.10, 0.90),
+            )
+            ent_food = _make_entity("food_near", s1, c1, rng.uniform(0.03, 0.95), rng.uniform(-3.1, 3.1), True)
+            ent_peer = _make_entity("peer_1", s2, c2, rng.uniform(0.50, 3.50), rng.uniform(-3.1, 3.1), False)
+            ent_other = _make_entity("toy_1", s3, c3, rng.uniform(1.20, 6.00), rng.uniform(-3.1, 3.1), False)
+            entities = [ent_food, ent_peer, ent_other]
+            memories = [
+                _make_engram(ent_food, "eat", "success", 1.8, -0.45, 0.30, f"sfr_pf1_{idx}"),
+                _make_engram(ent_food, "eat", "success", 1.8, -0.45, 0.30, f"sfr_pf2_{idx}"),
+                _make_engram(ent_peer, "eat", "rejected_not_edible", 0.0, 0.01, -0.01, f"sfr_pe_{idx}"),
+            ]
+
+        elif scen == "hungry_moderate_known_food":
+            # Moderate hunger [0.35..0.52] + low/mid energy with visible food and distractors
+            # (e.g. distant blue_star or nearby nest/peer) must forage food promptly.
+            hungry_body = BodyState(
+                energy=rng.uniform(0.12, 0.72),
+                hunger=rng.uniform(0.35, 0.54),
+                fatigue=rng.uniform(0.05, 0.55),
+                curiosity=rng.uniform(0.15, 0.75),
+            )
+            d_food = rng.uniform(0.04, 0.95) if rng.random() < 0.45 else rng.uniform(1.05, 7.50)
+            ent_food = _make_entity("food_mod", s1, c1, d_food, rng.uniform(-3.1, 3.1), True)
+            ent_peer = _make_entity("peer_1", s2, c2, rng.uniform(0.25, 2.50), rng.uniform(-3.1, 3.1), False)
+            ent_toy = _make_entity("toy_dist", s3, c3, rng.uniform(1.50, 7.00), rng.uniform(-3.1, 3.1), False)
+            entities = [ent_food, ent_peer, ent_toy]
+            memories = [
+                _make_engram(ent_food, "eat", "success", 1.8, -0.45, 0.30, f"hmk_pf_{idx}"),
+                _make_engram(ent_peer, "eat", "rejected_not_edible", 0.0, 0.01, -0.01, f"hmk_pe_{idx}"),
+                _make_engram(ent_toy, "push", "rejected_not_movable", 0.0, 0.01, -0.02, f"hmk_tp_{idx}"),
+            ]
+            if d_food <= 0.95 and rng.random() < 0.4:
+                working = _after_look(ent_food, entities)
 
         else:  # multi_entity_mixed_outcomes
             ent_bad = _make_entity("e_bad", s2, c2, rng.uniform(0.05, 0.60), -0.5, False)

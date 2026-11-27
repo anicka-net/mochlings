@@ -91,9 +91,8 @@ def test_daytime_rest_is_not_sleep_and_legacy_has_no_fatigue_gate():
 def test_original_saved_newborn_stays_legacy_and_matches_twelve_recorded_decisions():
     from mochi.terrarium.population_session import PopulationSession
     session = PopulationSession(seed=42, count=2, habitat_profile='layered_habitat', family_demo=True)
-    # A fresh family demo selects the successor profile; the historical save
-    # below must still restore its OWN recorded profile rather than upgrade.
-    assert session.runtime.family.care_profile == 'cozy-v2'
+    # A fresh family demo defaults to cozy-v3; legacy saves restore their OWN profile.
+    assert session.runtime.family.care_profile == 'cozy-v3'
     session.dispatch_command(dict(command='load_world', filepath=str(
         ROOT / 'artifacts/family-demo-20261022/newborn-family.json')))
     assert session.runtime.family.care_profile == 'legacy'
@@ -143,5 +142,5 @@ def test_primary_and_secondary_mid_sleep_save_continue_once_and_reset(tmp_path):
     assert all(a.state.sleep_episode_count == 1 for a in session.actors)
     assert all(not a.state.is_resting and a.state.rest_ticks == 0 for a in session.actors)
     session.reset_world(seed=42)
-    assert session.runtime.family.care_profile == 'cozy-v2'
+    assert session.runtime.family.care_profile == 'cozy-v3'
     assert all(not a.state.is_resting and a.state.rest_ticks == 0 for a in session.actors)
