@@ -312,6 +312,10 @@ class WorldState:
     # Experiment snapshot summary (capture_experiment_snapshot), world-level.
     # Omitted when None so legacy frames keep their exact shape.
     experiment_snapshot: Optional[Dict[str, Any]] = None
+    # Causal Construction Sandbox view (world-side devices, wiring and the
+    # player-visible stock/cooldown/signal state). Omitted when None so
+    # legacy frames keep their exact shape; never a neural input.
+    devices: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -346,6 +350,8 @@ class WorldState:
             d.pop("control_lab", None)
         if self.experiment_snapshot is None:
             d.pop("experiment_snapshot", None)
+        if self.devices is None:
+            d.pop("devices", None)
         return d
 
     def to_json(self) -> str:
@@ -384,6 +390,7 @@ class WorldState:
             explanation=data.get("explanation"),
             control_lab=data.get("control_lab"),
             experiment_snapshot=data.get("experiment_snapshot"),
+            devices=data.get("devices"),
         )
 
 
@@ -846,6 +853,145 @@ class RestoreExperimentSnapshotCommand:
         _validate_player_seq(self.player_seq)
 
 
+# --- Causal Construction Sandbox commands (world-side devices) ---
+
+def _validate_device_xy(cmd: str, x: Any, y: Any) -> None:
+    for name, value in (("x", x), ("y", y)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{cmd} requires numeric '{name}', got {value!r}")
+        if not math.isfinite(float(value)):
+            raise ValueError(f"{cmd} requires finite '{name}', got {value!r}")
+
+
+def _validate_device_id(value: Any, cmd: str) -> None:
+    if not isinstance(value, str) or not value or value.strip() != value:
+        raise ValueError(f"{cmd} requires a nonempty device ID without surrounding spaces")
+
+
+@dataclass(frozen=True)
+class PlaceDeviceCommand:
+    """Place one causal sandbox device (pressure_plate | berry_dispenser)."""
+
+    kind: str
+    x: float
+    y: float
+    player_seq: int = 0
+    command: str = field(default="place_device", init=False)
+
+    def __post_init__(self):
+        from mochi.terrarium.devices import DEVICE_KINDS
+        if self.kind not in DEVICE_KINDS:
+            raise ValueError(f"place_device kind must be one of {list(DEVICE_KINDS)}")
+        _validate_device_xy("place_device", self.x, self.y)
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class MoveDeviceCommand:
+    """Move one placed device to a new position."""
+
+    device_id: str
+    x: float
+    y: float
+    player_seq: int = 0
+    command: str = field(default="move_device", init=False)
+
+    def __post_init__(self):
+        _validate_device_id(self.device_id, "move_device")
+        _validate_device_xy("move_device", self.x, self.y)
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class RemoveDeviceCommand:
+    """Remove one device and its attached wiring (cascade)."""
+
+    device_id: str
+    player_seq: int = 0
+    command: str = field(default="remove_device", init=False)
+
+    def __post_init__(self):
+        _validate_device_id(self.device_id, "remove_device")
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class ConnectDevicesCommand:
+    """Wire one pressure plate's signal to one berry dispenser."""
+
+    source_id: str
+    target_id: str
+    player_seq: int = 0
+    command: str = field(default="connect_devices", init=False)
+
+    def __post_init__(self):
+        _validate_device_id(self.source_id, "connect_devices")
+        _validate_device_id(self.target_id, "connect_devices")
+        if self.source_id == self.target_id:
+            raise ValueError("connect_devices cannot wire a device to itself")
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class DisconnectDevicesCommand:
+    """Remove one wiring link, addressed by link id or by both endpoints."""
+
+    link_id: Optional[str] = None
+    source_id: Optional[str] = None
+    target_id: Optional[str] = None
+    player_seq: int = 0
+    command: str = field(default="disconnect_devices", init=False)
+
+    def __post_init__(self):
+        if self.link_id is not None:
+            _validate_device_id(self.link_id, "disconnect_devices")
+            if self.source_id is not None or self.target_id is not None:
+                raise ValueError("disconnect_devices accepts a link_id OR endpoints, not both")
+        else:
+            _validate_device_id(self.source_id, "disconnect_devices")
+            _validate_device_id(self.target_id, "disconnect_devices")
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class TestDeviceCommand:
+    """Caretaker manual test of one device signal (honestly attributed)."""
+
+    device_id: str
+    player_seq: int = 0
+    command: str = field(default="test_device", init=False)
+
+    def __post_init__(self):
+        _validate_device_id(self.device_id, "test_device")
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class LoadDevicePresetCommand:
+    """Load one ready-to-edit example contraption."""
+
+    preset: str = "starter_contraption"
+    player_seq: int = 0
+    command: str = field(default="load_device_preset", init=False)
+
+    def __post_init__(self):
+        from mochi.terrarium.devices import DEVICE_PRESETS
+        if self.preset not in DEVICE_PRESETS:
+            raise ValueError(f"load_device_preset must be one of {list(DEVICE_PRESETS)}")
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass(frozen=True)
+class ClearDevicesCommand:
+    """Remove every device and wiring link."""
+
+    player_seq: int = 0
+    command: str = field(default="clear_devices", init=False)
+
+    def __post_init__(self):
+        _validate_player_seq(self.player_seq)
+
+
 PlayerCommand = Union[
     ArchiveMochlingCommand,
     RenameMochlingCommand,
@@ -858,6 +1004,14 @@ PlayerCommand = Union[
     PreviewControlLabCommand,
     CaptureExperimentSnapshotCommand,
     RestoreExperimentSnapshotCommand,
+    PlaceDeviceCommand,
+    MoveDeviceCommand,
+    RemoveDeviceCommand,
+    ConnectDevicesCommand,
+    DisconnectDevicesCommand,
+    TestDeviceCommand,
+    LoadDevicePresetCommand,
+    ClearDevicesCommand,
     PairMochlingsCommand,
     GuideToNestCommand,
     PointAtCommand,
@@ -1018,6 +1172,72 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         if set(data) - allowed:
             raise ValueError("restore_experiment_snapshot accepts only player_seq")
         return RestoreExperimentSnapshotCommand(player_seq=data.get("player_seq", 0))
+    elif cmd == "place_device":
+        allowed = {"command", "kind", "x", "y", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("place_device accepts only kind, x, y and player_seq")
+        for key in ("kind", "x", "y"):
+            if key not in data:
+                raise ValueError(f"place_device requires '{key}'")
+        return PlaceDeviceCommand(kind=data["kind"], x=data["x"], y=data["y"],
+                                  player_seq=data.get("player_seq", 0))
+    elif cmd == "move_device":
+        allowed = {"command", "device_id", "x", "y", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("move_device accepts only device_id, x, y and player_seq")
+        for key in ("device_id", "x", "y"):
+            if key not in data:
+                raise ValueError(f"move_device requires '{key}'")
+        return MoveDeviceCommand(device_id=data["device_id"], x=data["x"], y=data["y"],
+                                 player_seq=data.get("player_seq", 0))
+    elif cmd == "remove_device":
+        allowed = {"command", "device_id", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("remove_device accepts only device_id and player_seq")
+        if "device_id" not in data:
+            raise ValueError("remove_device requires 'device_id'")
+        return RemoveDeviceCommand(device_id=data["device_id"],
+                                   player_seq=data.get("player_seq", 0))
+    elif cmd == "connect_devices":
+        allowed = {"command", "source_id", "target_id", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("connect_devices accepts only source_id, target_id and player_seq")
+        for key in ("source_id", "target_id"):
+            if key not in data:
+                raise ValueError(f"connect_devices requires '{key}'")
+        return ConnectDevicesCommand(source_id=data["source_id"],
+                                     target_id=data["target_id"],
+                                     player_seq=data.get("player_seq", 0))
+    elif cmd == "disconnect_devices":
+        allowed = {"command", "link_id", "source_id", "target_id", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("disconnect_devices accepts only link_id or endpoint ids, and player_seq")
+        provided = [key for key in ("link_id", "source_id", "target_id") if key in data]
+        if "link_id" not in provided and not {"source_id", "target_id"} <= set(data):
+            raise ValueError("disconnect_devices requires link_id or both source_id and target_id")
+        return DisconnectDevicesCommand(link_id=data.get("link_id"),
+                                        source_id=data.get("source_id"),
+                                        target_id=data.get("target_id"),
+                                        player_seq=data.get("player_seq", 0))
+    elif cmd == "test_device":
+        allowed = {"command", "device_id", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("test_device accepts only device_id and player_seq")
+        if "device_id" not in data:
+            raise ValueError("test_device requires 'device_id'")
+        return TestDeviceCommand(device_id=data["device_id"],
+                                 player_seq=data.get("player_seq", 0))
+    elif cmd == "load_device_preset":
+        allowed = {"command", "preset", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("load_device_preset accepts only preset and player_seq")
+        return LoadDevicePresetCommand(preset=data.get("preset", "starter_contraption"),
+                                       player_seq=data.get("player_seq", 0))
+    elif cmd == "clear_devices":
+        allowed = {"command", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("clear_devices accepts only player_seq")
+        return ClearDevicesCommand(player_seq=data.get("player_seq", 0))
     elif cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
         return SayCommand(text=raw_text, player_seq=seq, mochling_id=raw_mochling_id)
