@@ -84,6 +84,15 @@ func _ready() -> void:
 	if ui_controller and ui_controller.has_signal("toggle_control_lab_requested"):
 		ui_controller.toggle_control_lab_requested.connect(_on_toggle_control_lab)
 
+	# Keep UIController (TopBar, ConversationBar, TalkChips, BtnTalkToggle, HelpPanel)
+	# above every inspector overlay in both draw and hit-test order. UIController itself
+	# uses MOUSE_FILTER_IGNORE so it only captures input on its own visible controls,
+	# guaranteeing open Science / Memory / Learning / Control Lab panels never block chat.
+	if ui_controller:
+		if ui_controller is CanvasItem:
+			ui_controller.z_index = 4
+		move_child(ui_controller, get_child_count() - 1)
+
 
 func _send_command(cmd: Dictionary) -> void:
 	var raw_seq = cmd.get("player_seq", null)
@@ -251,11 +260,15 @@ func _collect_control_lab_avoid_rects() -> Array:
 		if ctrl is Control and ctrl.visible:
 			rects.append(ctrl.get_global_rect())
 	if ui_controller:
-		# The Talk/Ask bar is anchored along the bottom even while hidden; the
-		# Control Lab must never cover the strip it occupies when toggled on.
-		var conv = ui_controller.get("bar_conversation")
-		if conv is Control:
-			rects.append(conv.get_global_rect())
+		# The Talk/Ask bar and its chip/fact strip are anchored along the bottom;
+		# the Control Lab must never cover the strip they occupy when toggled on.
+		for ui_node in [
+			ui_controller.get("bar_conversation"),
+			ui_controller.get("_talk_chips"),
+			ui_controller.get("_talk_fact_banner"),
+		]:
+			if ui_node is Control:
+				rects.append(ui_node.get_global_rect())
 		var talk_btn = ui_controller.get("btn_talk_toggle")
 		if talk_btn is Control and talk_btn.visible:
 			rects.append(talk_btn.get_global_rect())
@@ -332,7 +345,12 @@ func _collect_notebook_avoid_rects() -> Array:
 		if ctrl is Control and ctrl.visible:
 			rects.append(ctrl.get_global_rect())
 	if ui_controller:
-		for ui_node in [ui_controller.get("bar_conversation"), ui_controller.get("btn_talk_toggle")]:
+		for ui_node in [
+			ui_controller.get("bar_conversation"),
+			ui_controller.get("_talk_chips"),
+			ui_controller.get("_talk_fact_banner"),
+			ui_controller.get("btn_talk_toggle"),
+		]:
 			if ui_node is Control and ui_node.visible:
 				rects.append(ui_node.get_global_rect())
 	return rects

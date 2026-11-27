@@ -42,6 +42,18 @@ const FLAT_NOTE := "Flat probability trace: no strong preference this tick. Hone
 func _ready() -> void:
 	_build_ui()
 	visible = is_visible_plane
+	_apply_viewport_layout()
+	if not get_viewport().size_changed.is_connected(_apply_viewport_layout):
+		get_viewport().size_changed.connect(_apply_viewport_layout)
+
+
+func _apply_viewport_layout(viewport_size: Vector2 = Vector2.ZERO) -> void:
+	var vp: Vector2 = viewport_size if viewport_size != Vector2.ZERO else get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var max_bottom: float = maxf(offset_top + 120.0, vp.y - 118.0)
+	if offset_bottom > max_bottom:
+		offset_bottom = max_bottom
 
 
 # Frosted instrument look shared with the memory viewer: same panel language,

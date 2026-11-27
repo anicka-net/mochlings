@@ -26,6 +26,7 @@ var _last_state: Dictionary = {}
 const PANEL_MAX_WIDTH := 364.0   # offset_right (-16) - offset_left (-380) at the designed layout
 const PANEL_MAX_HEIGHT := 404.0  # offset_bottom (440) - offset_top (36)
 const VIEWPORT_MARGIN := 8.0
+const BOTTOM_TALK_CLEARANCE := 118.0  # reserves room for BtnTalkToggle + ConversationBar + TalkChips
 const MIN_PANEL_HEIGHT := 80.0
 
 
@@ -54,8 +55,9 @@ func _apply_viewport_layout(viewport_size: Vector2 = Vector2.ZERO) -> void:
 	offset_left = -(width + 16.0)   # right-anchored: keep the 16 px right margin, shrink leftwards
 	offset_right = -16.0
 
-	var top: float = minf(36.0, maxf(VIEWPORT_MARGIN, vp.y - MIN_PANEL_HEIGHT - VIEWPORT_MARGIN))
-	var available: float = vp.y - top - VIEWPORT_MARGIN
+	var bottom_margin: float = BOTTOM_TALK_CLEARANCE if vp.y >= 260.0 else VIEWPORT_MARGIN
+	var top: float = minf(36.0, maxf(VIEWPORT_MARGIN, vp.y - MIN_PANEL_HEIGHT - bottom_margin))
+	var available: float = vp.y - top - bottom_margin
 	var height: float = maxf(1.0, minf(PANEL_MAX_HEIGHT, available))
 	offset_top = top
 	offset_bottom = top + height

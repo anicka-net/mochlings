@@ -142,6 +142,24 @@ func _init() -> void:
 			return
 	print("  [PASS] (b) panel stays inside the viewport at four logical sizes and four injected ones.")
 
+	# (b2) TALK BAR COEXISTENCE: UIController sits above DebugOverlay in scene-tree & z-order
+	# so chat inputs/buttons are never swallowed, and DebugOverlay reserves clearance above the
+	# bottom Talk strip (ConversationBar + TalkChips) even on shorter windows like 1024x520.
+	var ui_ctrl: Control = main_node.get_node_or_null("UIController")
+	if ui_ctrl == null:
+		_fail("UIController node not found")
+		return
+	if ui_ctrl.get_index() <= _panel.get_index() or ui_ctrl.z_index <= _panel.z_index:
+		_fail("UIController must sit above DebugOverlay in tree and z_index so chat stays clickable (idx %d vs %d, z %d vs %d)" % [
+			ui_ctrl.get_index(), _panel.get_index(), ui_ctrl.z_index, _panel.z_index])
+		return
+	_panel._apply_viewport_layout(Vector2(1024, 520))
+	await process_frame
+	if _panel.offset_bottom > 520.0 - 118.0 + 0.5:
+		_fail("(1024x520) DebugOverlay overlapped Talk strip: bottom=%f > %f" % [_panel.offset_bottom, 520.0 - 118.0])
+		return
+	print("  [PASS] (b2) UIController sits above DebugOverlay and Science reserves Talk bar clearance.")
+
 	# Restore the designed layout for the remaining checks (logical size == window size, so the
 	# wheel positions below are in both coordinate systems at once).
 	root.size = Vector2i(1280, 800)
