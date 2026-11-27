@@ -504,14 +504,17 @@ func _test_care_commands(panel: Control) -> void:
 	var btn_pet: Button = panel.get_node("RootVBox/Scroll/VBox/TabCARE/BtnPet")
 	btn_pet.set_pressed_no_signal(true)
 	btn_pet.toggled.emit(true)
-	_assert(str(cmds[2].get("command", "")) == "touch_mochling" and cmds[2].get("is_touching") == true
-		and str(cmds[2].get("mochling_id", "")) == "mochi-1",
-		"Pet emits touch_mochling is_touching=true (range error surfaces via ACK)")
+	_assert(str(cmds[2].get("command", "")) == "move_hand"
+		and is_equal_approx(float(cmds[2].get("x", 0.0)), 15.9) and not cmds[2].has("mochling_id"),
+		"Pet moves the caretaker hand to the Mochling first so petting never fails out of range")
+	_assert(str(cmds[3].get("command", "")) == "touch_mochling" and cmds[3].get("is_touching") == true
+		and str(cmds[3].get("mochling_id", "")) == "mochi-1",
+		"Pet emits touch_mochling is_touching=true right after moving the hand")
 	_assert(btn_pet.text == "Stop Petting", "Pet toggle reads Stop Petting while active")
 
 	var btn_nest: Button = panel.get_node("RootVBox/Scroll/VBox/TabCARE/BtnGuideNest")
 	btn_nest.pressed.emit()
-	_assert(str(cmds[3].get("command", "")) == "guide_to_nest" and str(cmds[3].get("mochling_id", "")) == "mochi-1",
+	_assert(str(cmds[4].get("command", "")) == "guide_to_nest" and str(cmds[4].get("mochling_id", "")) == "mochi-1",
 		"Guide to Nest emits guide_to_nest with mochling_id")
 
 	# Pet button label syncs from the authoritative player.is_touching frame.

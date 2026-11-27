@@ -363,7 +363,7 @@ func _build_care_tab() -> VBoxContainer:
 	_btn_move_hand.pressed.connect(func() -> void: _emit_command({"command": "move_hand", "x": _mochling_pos.x, "y": _mochling_pos.y}))
 	tab.add_child(_btn_move_hand)
 
-	_btn_pet = _make_button("Pet", "Pet the selected Mochling (hand must be within 1.5m).")
+	_btn_pet = _make_button("Pet", "Move the caretaker hand to the selected Mochling and pet it.")
 	_btn_pet.name = "BtnPet"
 	_btn_pet.toggle_mode = true
 	_btn_pet.toggled.connect(_on_pet_toggled)
@@ -808,6 +808,8 @@ func _on_hand_feed_pressed() -> void:
 
 func _on_pet_toggled(pressed: bool) -> void:
 	_btn_pet.text = "Stop Petting" if pressed else "Pet"
+	if pressed:
+		_emit_command({"command": "move_hand", "x": _mochling_pos.x, "y": _mochling_pos.y})
 	_emit_command({"command": "touch_mochling", "is_touching": pressed, "mochling_id": _actor_id()})
 
 
