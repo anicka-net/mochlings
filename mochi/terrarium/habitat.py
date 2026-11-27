@@ -38,7 +38,11 @@ from mochi.terrarium.day_cycle import (
     SLEEP_RECOVERY_NIGHT_BONUS,
     is_night,
 )
-from mochi.terrarium.topology import HabitatTopology, create_default_layered_topology
+from mochi.terrarium.topology import (
+    HabitatTopology,
+    create_default_layered_topology,
+    create_multibiome_topology,
+)
 
 
 class TerrariumHabitat(ToyWorld):
@@ -48,6 +52,8 @@ class TerrariumHabitat(ToyWorld):
       - 'flat_debug': 16x12 flat arena (legacy test/benchmark compatibility).
       - 'layered_habitat': 36x14 multi-level side-view habitat with 3 levels,
         7 distinct zones, walkable ledges, ramps, and surface navigation.
+      - 'multi_biome': 60x14 spacious 4-biome habitat (greenhouse, meadow,
+        forest, beach) with solid boundary margins and full navigation.
     """
 
     DEFAULT_WIDTH: float = 16.0
@@ -63,7 +69,23 @@ class TerrariumHabitat(ToyWorld):
 
     PROFILE_FLAT_DEBUG: str = "flat_debug"
     PROFILE_LAYERED_HABITAT: str = "layered_habitat"
-    KNOWN_PROFILES: Tuple[str, ...] = (PROFILE_FLAT_DEBUG, PROFILE_LAYERED_HABITAT)
+    PROFILE_MULTI_BIOME: str = "multi_biome"
+    KNOWN_PROFILES: Tuple[str, ...] = (
+        PROFILE_FLAT_DEBUG,
+        PROFILE_LAYERED_HABITAT,
+        PROFILE_MULTI_BIOME,
+    )
+
+    MULTI_BIOME_WIDTH: float = 60.0
+    MULTI_BIOME_HEIGHT: float = 14.0
+    MULTI_BIOME_NEST_POS: Vec2D = Vec2D(4.0, 12.2)
+    MULTI_BIOME_NEST_RADIUS: float = 2.0
+    MULTI_BIOME_CREATURE_START: Vec2D = Vec2D(5.0, 12.2)
+    # Solid boundary margins for the multi-biome world: creatures and world
+    # objects are clamped inside this walkable x-range so nothing ever clips
+    # into the end walls (all surfaces already lie within [1.5, width - 2.0]).
+    MULTI_BIOME_MIN_X: float = 1.2
+    MULTI_BIOME_MAX_MARGIN_X: float = 1.5
 
     # Garden plants replace the ordinary berries that stood at these positions, in the
     # same spot and with the same radius, so the opt-in garden changes the *lifecycle*
@@ -73,11 +95,30 @@ class TerrariumHabitat(ToyWorld):
     GARDEN_REPLACED_ENTITIES: Dict[str, Tuple[str, ...]] = {
         PROFILE_LAYERED_HABITAT: ("red_berry", "red_berry_2"),
         PROFILE_FLAT_DEBUG: ("red_berry", "red_berry_2"),
+        PROFILE_MULTI_BIOME: ("red_berry", "red_berry_2"),
     }
     GARDEN_POSITIONS: Dict[str, Dict[str, Tuple[float, float]]] = {
         PROFILE_LAYERED_HABITAT: {"bush_terrace": (20.0, 3.5), "bush_terrace_2": (28.0, 3.5)},
         PROFILE_FLAT_DEBUG: {"bush_meadow": (10.5, 6.5), "bush_meadow_2": (13.0, 8.5)},
+        PROFILE_MULTI_BIOME: {"bush_greenhouse": (10.0, 12.5), "bush_meadow": (24.0, 12.5)},
     }
+
+    @classmethod
+    def topology_for_profile(
+        cls, profile: str, width: float, height: float
+    ) -> Optional[HabitatTopology]:
+        """The authoritative topology graph for a habitat profile, or None.
+
+        Single wiring point for profile -> topology construction. Integrations
+        (e.g. save restoration) should call this instead of hard-coding
+        `create_default_layered_topology`, so a saved profile always restores
+        its own world geometry.
+        """
+        if profile == cls.PROFILE_LAYERED_HABITAT:
+            return create_default_layered_topology(width, height)
+        if profile == cls.PROFILE_MULTI_BIOME:
+            return create_multibiome_topology(width, height)
+        return None
 
     # --- WS-3 playful objects, taste discovery & ambient micro-events ------
     # All play/taste semantics below are keyed on the same observable cues the
@@ -320,7 +361,14 @@ class TerrariumHabitat(ToyWorld):
         self.is_resting: bool = False
         self.rest_ticks: int = 0
 
-        if profile == self.PROFILE_LAYERED_HABITAT:
+        if profile == self.PROFILE_MULTI_BIOME:
+            eff_width = width if width is not None else self.MULTI_BIOME_WIDTH
+            eff_height = height if height is not None else self.MULTI_BIOME_HEIGHT
+            self.topology: Optional[HabitatTopology] = create_multibiome_topology(eff_width, eff_height)
+            self.nest_pos = Vec2D(self.MULTI_BIOME_NEST_POS.x, self.MULTI_BIOME_NEST_POS.y)
+            self.nest_radius = self.MULTI_BIOME_NEST_RADIUS
+            self.creature_pos = Vec2D(self.MULTI_BIOME_CREATURE_START.x, self.MULTI_BIOME_CREATURE_START.y)
+        elif profile == self.PROFILE_LAYERED_HABITAT:
             eff_width = width if width is not None else self.LAYERED_WIDTH
             eff_height = height if height is not None else self.LAYERED_HEIGHT
             self.topology: Optional[HabitatTopology] = create_default_layered_topology(eff_width, eff_height)
@@ -393,7 +441,8 @@ class TerrariumHabitat(ToyWorld):
         # Default: enabled in the non-debug layered habitat, off in the flat
         # debug arena; `ambient_events` forces it.
         self.ambient_events_enabled: bool = (
-            profile == self.PROFILE_LAYERED_HABITAT if ambient_events is None
+            profile in (self.PROFILE_LAYERED_HABITAT, self.PROFILE_MULTI_BIOME)
+            if ambient_events is None
             else bool(ambient_events)
         )
         self.ambient_motes: Dict[str, Dict[str, float]] = {}
@@ -428,7 +477,10 @@ class TerrariumHabitat(ToyWorld):
         self.exhausted_ticks = 0
 
         self.tick = 0
-        if self.profile == self.PROFILE_LAYERED_HABITAT:
+        if self.profile == self.PROFILE_MULTI_BIOME:
+            self.creature_pos = Vec2D(self.MULTI_BIOME_CREATURE_START.x, self.MULTI_BIOME_CREATURE_START.y)
+            self.caretaker_pos = Vec2D(self.width / 2.0, self.height / 2.0)
+        elif self.profile == self.PROFILE_LAYERED_HABITAT:
             self.creature_pos = Vec2D(self.LAYERED_CREATURE_START.x, self.LAYERED_CREATURE_START.y)
             self.caretaker_pos = Vec2D(self.width / 2.0, self.height / 2.0)
         else:
@@ -466,7 +518,9 @@ class TerrariumHabitat(ToyWorld):
         self.care_events.clear()
         self.replenishment_counter = 0
 
-        if self.profile == self.PROFILE_LAYERED_HABITAT:
+        if self.profile == self.PROFILE_MULTI_BIOME:
+            self._spawn_multibiome_entities()
+        elif self.profile == self.PROFILE_LAYERED_HABITAT:
             self._spawn_layered_entities()
         else:
             self._spawn_default_entities()
@@ -606,7 +660,7 @@ class TerrariumHabitat(ToyWorld):
         state = GardenState(observation_mode=observation_mode)
         for entity_id, (x, y) in placement.items():
             position = Vec2D(x, y)
-            if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
+            if self._surface_navigable():
                 position = self.topology.settle_position(position)
             state.add_plant(self, species, entity_id, position)
         self.garden = state
@@ -760,13 +814,109 @@ class TerrariumHabitat(ToyWorld):
             name="nest",
         )
 
+    def _spawn_multibiome_entities(self) -> None:
+        """Populate the 4-biome habitat with natural entities on valid surfaces.
+
+        All entities are ordinary world objects with zero privileged-label
+        leakage: edible items are cue-consistent food (red circle berries,
+        green triangle mint herbs, benign yellow square tart pod) and the
+        play objects reuse the WS-3 toy cues (blue circle ball, blue star
+        chime, green square cushion). Taste tags are presentation-only world
+        state, never Observation fields.
+        """
+        # Greenhouse: primary sweet red berry on the greenhouse floor
+        self.entities["red_berry"] = create_food(
+            entity_id="red_berry",
+            position=Vec2D(10.0, 12.5),
+            color=ColorType.RED,
+            shape=ShapeType.CIRCLE,
+            nutrition=0.45,
+            name="red_berry",
+        )
+        # Meadow: second sweet red berry on the sunlit meadow floor
+        self.entities["red_berry_2"] = create_food(
+            entity_id="red_berry_2",
+            position=Vec2D(24.0, 12.5),
+            color=ColorType.RED,
+            shape=ShapeType.CIRCLE,
+            nutrition=0.40,
+            name="red_berry_2",
+        )
+        # Forest: energizing mint herb (green triangle) on the glade floor
+        self.entities["green_herb"] = create_food(
+            entity_id="green_herb",
+            position=Vec2D(36.0, 12.2),
+            color=ColorType.GREEN,
+            shape=ShapeType.TRIANGLE,
+            nutrition=0.35,
+            name="green_herb",
+        )
+        self.taste_tags["green_herb"] = "mint"
+        # Beach: benign tart yellow pod on the pebble shore
+        self.entities["tart_pod"] = create_food(
+            entity_id="tart_pod",
+            position=Vec2D(52.5, 12.4),
+            color=ColorType.YELLOW,
+            shape=ShapeType.SQUARE,
+            nutrition=0.05,
+            name="tart_pod",
+        )
+        self.taste_tags["tart_pod"] = "tart"
+        # Meadow: bouncy ball (blue circle) on the meadow floor
+        self.entities["bouncy_ball"] = create_toy(
+            entity_id="bouncy_ball",
+            position=Vec2D(27.0, 12.5),
+            color=ColorType.BLUE,
+            shape=ShapeType.CIRCLE,
+            name="bouncy_ball",
+        )
+        # Forest: wind chime (blue star) on the forest canopy ledge
+        self.entities["wind_chime"] = create_toy(
+            entity_id="wind_chime",
+            position=Vec2D(40.0, 7.8),
+            color=ColorType.BLUE,
+            shape=ShapeType.STAR,
+            name="wind_chime",
+        )
+        # Greenhouse: cozy cushion (green square) beside the nest
+        self.entities["cozy_cushion"] = create_toy(
+            entity_id="cozy_cushion",
+            position=Vec2D(3.0, 12.2),
+            color=ColorType.GREEN,
+            shape=ShapeType.SQUARE,
+            name="cozy_cushion",
+        )
+        # Nest region environmental anchor in the Mossy Greenhouse Nest
+        self.entities["nest"] = create_obstacle(
+            entity_id="nest",
+            position=Vec2D(self.nest_pos.x, self.nest_pos.y),
+            color=ColorType.YELLOW,
+            shape=ShapeType.CIRCLE,
+            name="nest",
+        )
+
+    def _surface_navigable(self) -> bool:
+        """True when surface-constrained navigation and settling apply.
+
+        Exactly the profiles that own an `HabitatTopology` (layered_habitat,
+        multi_biome); the flat debug arena stays a free 2D arena.
+        """
+        return self.topology is not None
+
+    def _clamp_walkable_x(self, x: float) -> float:
+        """Clamp an x coordinate inside the profile's solid boundary margin."""
+        if self.profile == self.PROFILE_MULTI_BIOME:
+            return max(self.MULTI_BIOME_MIN_X,
+                       min(self.width - self.MULTI_BIOME_MAX_MARGIN_X, x))
+        return max(1.0, min(self.width - 1.0, x))
+
     def move_entity(self, entity_id: str, new_x: float, new_y: float) -> bool:
         """Reposition an existing entity (settling onto valid surface in layered habitat)."""
         if entity_id not in self.entities:
             return False
 
-        if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and entity_id != "wandering_mote":
-            clamped_x = max(1.0, min(self.width - 1.0, new_x))
+        if self._surface_navigable() and entity_id != "wandering_mote":
+            clamped_x = self._clamp_walkable_x(new_x)
             settled = self.topology.settle_position(Vec2D(clamped_x, new_y))
             self.entities[entity_id].position = settled
         else:
@@ -800,8 +950,9 @@ class TerrariumHabitat(ToyWorld):
         s_enum = ShapeType(shape) if isinstance(shape, str) else shape
         c_enum = ColorType(color) if isinstance(color, str) else color
 
-        if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and kind not in ("mote", "stimulus"):
-            clamped_pos = self.topology.settle_position(Vec2D(x, y))
+        if self._surface_navigable() and kind not in ("mote", "stimulus"):
+            clamped_pos = self.topology.settle_position(
+                Vec2D(self._clamp_walkable_x(x), y))
         else:
             clamped_pos = Vec2D(
                 max(0.5, min(self.width - 0.5, x)),
@@ -921,7 +1072,7 @@ class TerrariumHabitat(ToyWorld):
         clamped_y = max(0.5, min(self.height - 0.5, y))
         self.caretaker_pos = Vec2D(clamped_x, clamped_y)
         if entity_id in self.entities:
-            if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and entity_id != "wandering_mote":
+            if self._surface_navigable() and entity_id != "wandering_mote":
                 settled = self.topology.settle_position(Vec2D(clamped_x, clamped_y))
                 self.entities[entity_id].position = settled
             else:
@@ -971,7 +1122,7 @@ class TerrariumHabitat(ToyWorld):
     def clear_caretaker_interactions(self) -> None:
         """Clear all ongoing caretaker physical manipulations upon disconnect or focus loss."""
         if self.held_entity_id and self.held_entity_id in self.entities:
-            if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and self.held_entity_id != "wandering_mote":
+            if self._surface_navigable() and self.held_entity_id != "wandering_mote":
                 self.entities[self.held_entity_id].position = self.topology.settle_position(
                     self.entities[self.held_entity_id].position
                 )
@@ -1190,7 +1341,7 @@ class TerrariumHabitat(ToyWorld):
                 target = combined[executed_action.target_id]
                 creature.motor_mode = "walking"
                 creature.motor_target_id = executed_action.target_id
-                if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
+                if self._surface_navigable():
                     creature.current_waypoints = self.topology.find_path(creature.position, target.position)
                     creature.current_waypoint_idx = 0
                     if creature.current_waypoints:
@@ -1287,7 +1438,7 @@ class TerrariumHabitat(ToyWorld):
                     # in `_step_toy_physics`, with restitution 0.65 wall bounces).
                     push_dist = self.BALL_PUSH_DISPLACEMENT
                     self.toy_velocities[executed_action.target_id] = push_dir * self.BALL_PUSH_SPEED
-                elif self.profile == self.PROFILE_LAYERED_HABITAT:
+                elif self._surface_navigable():
                     if target.shape in (ShapeType.CIRCLE, ShapeType.STAR):
                         push_dist = 1.2  # round toy rolls farther
                     elif target.shape == ShapeType.SQUARE:
@@ -1297,7 +1448,7 @@ class TerrariumHabitat(ToyWorld):
                 else:
                     push_dist = 0.8  # Legacy flat_debug constant push distance
                 new_pos = target.position + push_dir * push_dist
-                if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology and executed_action.target_id != "wandering_mote":
+                if self._surface_navigable() and executed_action.target_id != "wandering_mote":
                     settled = self.topology.settle_position(new_pos)
                     displacement = target.position.distance_to(settled)
                     target.position = settled
@@ -1584,7 +1735,7 @@ class TerrariumHabitat(ToyWorld):
                     # Reached contact distance
                     creature.motor_mode = "stopped"
                     creature.motor_velocity = Vec2D(0.0, 0.0)
-                elif self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
+                elif self._surface_navigable():
                     # Refresh a route when its target moves, including peers.
                     target_surface = self.topology.find_surface_at(target.position)
                     goal = target_surface.project_point(target.position) if target_surface else target.position
@@ -1688,7 +1839,7 @@ class TerrariumHabitat(ToyWorld):
                 target = targets[creature.motor_target_id]
                 initial_pos = creature.position
                 budget = self.walk_speed * dt
-                if self.profile == self.PROFILE_LAYERED_HABITAT and self.topology:
+                if self._surface_navigable():
                     surf = self.topology.find_surface_at(creature.position)
                     if surf:
                         surf_dx = surf.x_end - surf.x_start
@@ -1755,7 +1906,7 @@ class TerrariumHabitat(ToyWorld):
             new_x = mote.position.x + self.mote_velocity.x * dt
             new_y = mote.position.y + self.mote_velocity.y * dt
             vx, vy = self.mote_velocity.x, self.mote_velocity.y
-            if self.profile == self.PROFILE_LAYERED_HABITAT:
+            if self._surface_navigable():
                 min_x, max_x = (2.0, self.width - 2.0)
                 min_y, max_y = (2.0, self.height - 2.0)
             else:

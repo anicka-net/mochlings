@@ -535,3 +535,433 @@ def create_default_layered_topology(
         connectors=connectors,
         zones=zones,
     )
+
+
+def create_multibiome_topology(
+    width: float = 60.0, height: float = 14.0
+) -> HabitatTopology:
+    """Construct the spacious 4-biome 60m x 14m Project Mochi habitat topology.
+
+    Layout Structure (solid boundary margins):
+    ------------------------------------------
+    Every walkable surface lies strictly inside the physical margin
+    ``[1.5, width - 2.0]`` so no creature can ever clip into the end walls
+    at x=0 or x=width. The four biomes are chained floor-to-floor by gentle
+    ramps, so the navigation graph is fully connected.
+
+    Biome 1 — ``greenhouse`` (x: 0..15m), Mossy Greenhouse & Nest:
+      - surf_nest            : x ∈ [1.5, 7.0],  y = 12.2 (nest alcove)
+      - surf_greenhouse_floor: x ∈ [8.0, 15.0], y = 12.5
+      - surf_nursery         : x ∈ [2.0, 12.0], y = 8.0  (mid level)
+      - surf_lookout         : x ∈ [2.5, 12.5], y = 4.0  (upper level)
+      - ramp_nest_greenhouse, ramp_greenhouse_floor_nursery,
+        ramp_greenhouse_lookout connect them.
+
+    Biome 2 — ``meadow`` (x: 15..30m), Sunlit Berry Meadow:
+      - surf_meadow_floor : x ∈ [15.0, 30.0], y = 12.5
+      - surf_meadow_bridge: x ∈ [14.0, 27.0], y = 7.6  (mid level)
+      - surf_meadow_terrace: x ∈ [16.0, 29.0], y = 3.6 (upper level)
+      - ramp_meadow_floor_bridge, ramp_meadow_bridge_terrace.
+
+    Biome 3 — ``forest`` (x: 30..45m), Whispering Forest Glade:
+      - surf_forest_floor : x ∈ [30.0, 45.0], y = 12.2
+      - surf_forest_canopy: x ∈ [31.0, 44.0], y = 7.8  (mid level)
+      - surf_forest_bough : x ∈ [33.0, 43.0], y = 3.8  (upper level)
+      - ramp_forest_floor_canopy, ramp_forest_canopy_bough.
+
+    Biome 4 — ``beach`` (x: 45..60m), Pebble Beach & Tidepool Cove:
+      - surf_beach_shore   : x ∈ [45.0, 58.0], y = 12.4 (stops ahead of the
+                             eastern cove cliff bookend)
+      - surf_driftwood_deck: x ∈ [46.5, 57.5], y = 8.0  (mid level)
+      - ramp_beach_shore_deck.
+
+    Inter-biome transitions:
+      - conn_gh_meadow   : greenhouse floor -> meadow floor (shared edge x=15)
+      - ramp_meadow_forest: meadow floor -> forest floor (gentle 0.3m step)
+      - ramp_forest_beach : forest floor -> beach shore (gentle 0.2m step)
+
+    Biome metadata is carried on each ``HabitatZone`` through its ``id``
+    prefix and its ``description`` ("Biome: <name>"); the dataclass itself
+    is unchanged, so legacy saves remain compatible.
+    """
+    zones = [
+        # Greenhouse
+        HabitatZone(
+            id="greenhouse_nest",
+            name="Mossy Greenhouse Nest",
+            level=0,
+            x_min=1.5,
+            x_max=7.0,
+            y_min=10.0,
+            y_max=13.5,
+            description="Biome: greenhouse. Warm mossy nest alcove with soft bedding.",
+        ),
+        HabitatZone(
+            id="greenhouse_floor",
+            name="Greenhouse Floor",
+            level=0,
+            x_min=8.0,
+            x_max=15.0,
+            y_min=10.0,
+            y_max=13.5,
+            description="Biome: greenhouse. Sunlit moss-and-glass ground with ferns.",
+        ),
+        HabitatZone(
+            id="greenhouse_nursery",
+            name="Greenhouse Nursery",
+            level=1,
+            x_min=2.0,
+            x_max=12.0,
+            y_min=6.5,
+            y_max=9.5,
+            description="Biome: greenhouse. Mid-level shelf for sprouts and playthings.",
+        ),
+        HabitatZone(
+            id="greenhouse_lookout",
+            name="Greenhouse Lookout",
+            level=2,
+            x_min=2.5,
+            x_max=12.5,
+            y_min=1.5,
+            y_max=5.5,
+            description="Biome: greenhouse. High quiet canopy perch under the glass roof.",
+        ),
+        # Meadow
+        HabitatZone(
+            id="meadow_floor",
+            name="Sunlit Berry Meadow",
+            level=0,
+            x_min=15.0,
+            x_max=30.0,
+            y_min=10.0,
+            y_max=13.5,
+            description="Biome: meadow. Open grassy ground dotted with wild berries.",
+        ),
+        HabitatZone(
+            id="meadow_bridge",
+            name="Meadow Bridge",
+            level=1,
+            x_min=14.0,
+            x_max=27.0,
+            y_min=6.0,
+            y_max=9.0,
+            description="Biome: meadow. Long wooden bridge across the meadow air.",
+        ),
+        HabitatZone(
+            id="meadow_terrace",
+            name="Meadow Terrace",
+            level=2,
+            x_min=16.0,
+            x_max=29.0,
+            y_min=1.5,
+            y_max=5.5,
+            description="Biome: meadow. High sunny terrace above the berry rows.",
+        ),
+        # Forest
+        HabitatZone(
+            id="forest_floor",
+            name="Whispering Forest Glade",
+            level=0,
+            x_min=30.0,
+            x_max=45.0,
+            y_min=10.0,
+            y_max=13.5,
+            description="Biome: forest. Soft shaded glade floor among tall trunks.",
+        ),
+        HabitatZone(
+            id="forest_canopy",
+            name="Forest Canopy",
+            level=1,
+            x_min=31.0,
+            x_max=44.0,
+            y_min=6.5,
+            y_max=9.0,
+            description="Biome: forest. Mid-level platform woven into the canopy.",
+        ),
+        HabitatZone(
+            id="forest_bough",
+            name="Forest Bough",
+            level=2,
+            x_min=33.0,
+            x_max=43.0,
+            y_min=1.5,
+            y_max=5.5,
+            description="Biome: forest. Highest bough perch with dappled light.",
+        ),
+        # Beach
+        HabitatZone(
+            id="beach_shore",
+            name="Pebble Beach Shore",
+            level=0,
+            x_min=45.0,
+            x_max=58.0,
+            y_min=10.0,
+            y_max=13.5,
+            description="Biome: beach. Smooth pebble shore by the tidepool cove.",
+        ),
+        HabitatZone(
+            id="beach_deck",
+            name="Driftwood Deck",
+            level=1,
+            x_min=46.5,
+            x_max=57.5,
+            y_min=6.5,
+            y_max=9.0,
+            description="Biome: beach. Mid-level driftwood deck overlooking the tidepools.",
+        ),
+    ]
+
+    surfaces = [
+        # Greenhouse
+        HabitatSurface(
+            id="surf_nest",
+            x_start=1.5,
+            x_end=7.0,
+            y_start=12.2,
+            y_end=12.2,
+            level=0,
+            zone_id="greenhouse_nest",
+        ),
+        HabitatSurface(
+            id="ramp_nest_greenhouse",
+            x_start=7.0,
+            x_end=8.0,
+            y_start=12.2,
+            y_end=12.5,
+            level=0,
+            zone_id="greenhouse_floor",
+            is_ramp=True,
+        ),
+        HabitatSurface(
+            id="surf_greenhouse_floor",
+            x_start=8.0,
+            x_end=15.0,
+            y_start=12.5,
+            y_end=12.5,
+            level=0,
+            zone_id="greenhouse_floor",
+        ),
+        HabitatSurface(
+            id="surf_nursery",
+            x_start=2.0,
+            x_end=12.0,
+            y_start=8.0,
+            y_end=8.0,
+            level=1,
+            zone_id="greenhouse_nursery",
+        ),
+        HabitatSurface(
+            id="surf_lookout",
+            x_start=2.5,
+            x_end=12.5,
+            y_start=4.0,
+            y_end=4.0,
+            level=2,
+            zone_id="greenhouse_lookout",
+        ),
+        HabitatSurface(
+            id="ramp_greenhouse_floor_nursery",
+            x_start=9.0,
+            x_end=14.0,
+            y_start=8.0,
+            y_end=12.5,
+            level=0,
+            zone_id="greenhouse_floor",
+            is_ramp=True,
+        ),
+        HabitatSurface(
+            id="ramp_greenhouse_lookout",
+            x_start=2.5,
+            x_end=5.5,
+            y_start=8.0,
+            y_end=4.0,
+            level=1,
+            zone_id="greenhouse_lookout",
+            is_ramp=True,
+        ),
+        # Meadow
+        HabitatSurface(
+            id="surf_meadow_floor",
+            x_start=15.0,
+            x_end=30.0,
+            y_start=12.5,
+            y_end=12.5,
+            level=0,
+            zone_id="meadow_floor",
+        ),
+        HabitatSurface(
+            id="surf_meadow_bridge",
+            x_start=14.0,
+            x_end=27.0,
+            y_start=7.6,
+            y_end=7.6,
+            level=1,
+            zone_id="meadow_bridge",
+        ),
+        HabitatSurface(
+            id="surf_meadow_terrace",
+            x_start=16.0,
+            x_end=29.0,
+            y_start=3.6,
+            y_end=3.6,
+            level=2,
+            zone_id="meadow_terrace",
+        ),
+        HabitatSurface(
+            id="ramp_meadow_floor_bridge",
+            x_start=16.5,
+            x_end=21.5,
+            y_start=12.5,
+            y_end=7.6,
+            level=0,
+            zone_id="meadow_floor",
+            is_ramp=True,
+        ),
+        HabitatSurface(
+            id="ramp_meadow_bridge_terrace",
+            x_start=22.0,
+            x_end=26.5,
+            y_start=7.6,
+            y_end=3.6,
+            level=1,
+            zone_id="meadow_terrace",
+            is_ramp=True,
+        ),
+        # Forest
+        HabitatSurface(
+            id="surf_forest_floor",
+            x_start=30.0,
+            x_end=45.0,
+            y_start=12.2,
+            y_end=12.2,
+            level=0,
+            zone_id="forest_floor",
+        ),
+        HabitatSurface(
+            id="surf_forest_canopy",
+            x_start=31.0,
+            x_end=44.0,
+            y_start=7.8,
+            y_end=7.8,
+            level=1,
+            zone_id="forest_canopy",
+        ),
+        HabitatSurface(
+            id="surf_forest_bough",
+            x_start=33.0,
+            x_end=43.0,
+            y_start=3.8,
+            y_end=3.8,
+            level=2,
+            zone_id="forest_bough",
+        ),
+        HabitatSurface(
+            id="ramp_forest_floor_canopy",
+            x_start=33.0,
+            x_end=37.5,
+            y_start=12.2,
+            y_end=7.8,
+            level=0,
+            zone_id="forest_floor",
+            is_ramp=True,
+        ),
+        HabitatSurface(
+            id="ramp_forest_canopy_bough",
+            x_start=38.5,
+            x_end=43.0,
+            y_start=7.8,
+            y_end=3.8,
+            level=1,
+            zone_id="forest_bough",
+            is_ramp=True,
+        ),
+        # Beach
+        HabitatSurface(
+            id="surf_beach_shore",
+            x_start=45.0,
+            x_end=58.0,
+            y_start=12.4,
+            y_end=12.4,
+            level=0,
+            zone_id="beach_shore",
+        ),
+        HabitatSurface(
+            id="surf_driftwood_deck",
+            x_start=46.5,
+            x_end=57.5,
+            y_start=8.0,
+            y_end=8.0,
+            level=1,
+            zone_id="beach_deck",
+        ),
+        HabitatSurface(
+            id="ramp_beach_shore_deck",
+            x_start=50.0,
+            x_end=54.5,
+            y_start=12.4,
+            y_end=8.0,
+            level=0,
+            zone_id="beach_shore",
+            is_ramp=True,
+        ),
+        # Inter-biome transitions
+        HabitatSurface(
+            id="ramp_meadow_forest",
+            x_start=29.5,
+            x_end=30.5,
+            y_start=12.5,
+            y_end=12.2,
+            level=0,
+            zone_id="forest_floor",
+            is_ramp=True,
+        ),
+        HabitatSurface(
+            id="ramp_forest_beach",
+            x_start=44.5,
+            x_end=45.5,
+            y_start=12.2,
+            y_end=12.4,
+            level=0,
+            zone_id="beach_shore",
+            is_ramp=True,
+        ),
+    ]
+
+    connectors = [
+        # Greenhouse internals
+        HabitatConnector("conn_nest_greenhouse_a", "surf_nest", "ramp_nest_greenhouse", 7.0, 12.2),
+        HabitatConnector("conn_nest_greenhouse_b", "ramp_nest_greenhouse", "surf_greenhouse_floor", 8.0, 12.5),
+        HabitatConnector("conn_gh_floor_nursery_lower", "surf_greenhouse_floor", "ramp_greenhouse_floor_nursery", 14.0, 12.5),
+        HabitatConnector("conn_gh_floor_nursery_upper", "surf_nursery", "ramp_greenhouse_floor_nursery", 9.0, 8.0),
+        HabitatConnector("conn_gh_lookout_upper", "surf_lookout", "ramp_greenhouse_lookout", 5.5, 4.0),
+        HabitatConnector("conn_gh_lookout_mid", "surf_nursery", "ramp_greenhouse_lookout", 2.5, 8.0),
+        # Greenhouse -> meadow (shared edge at x=15, same height)
+        HabitatConnector("conn_gh_meadow", "surf_greenhouse_floor", "surf_meadow_floor", 15.0, 12.5),
+        # Meadow internals
+        HabitatConnector("conn_meadow_floor_bridge_lower", "surf_meadow_floor", "ramp_meadow_floor_bridge", 16.5, 12.5),
+        HabitatConnector("conn_meadow_floor_bridge_upper", "surf_meadow_bridge", "ramp_meadow_floor_bridge", 21.5, 7.6),
+        HabitatConnector("conn_meadow_bridge_terrace_mid", "surf_meadow_bridge", "ramp_meadow_bridge_terrace", 22.0, 7.6),
+        HabitatConnector("conn_meadow_bridge_terrace_upper", "surf_meadow_terrace", "ramp_meadow_bridge_terrace", 26.5, 3.6),
+        # Meadow -> forest
+        HabitatConnector("conn_meadow_forest_a", "surf_meadow_floor", "ramp_meadow_forest", 29.5, 12.5),
+        HabitatConnector("conn_meadow_forest_b", "ramp_meadow_forest", "surf_forest_floor", 30.5, 12.2),
+        # Forest internals
+        HabitatConnector("conn_forest_floor_canopy_lower", "surf_forest_floor", "ramp_forest_floor_canopy", 33.0, 12.2),
+        HabitatConnector("conn_forest_floor_canopy_upper", "surf_forest_canopy", "ramp_forest_floor_canopy", 37.5, 7.8),
+        HabitatConnector("conn_forest_canopy_bough_mid", "surf_forest_canopy", "ramp_forest_canopy_bough", 38.5, 7.8),
+        HabitatConnector("conn_forest_canopy_bough_upper", "surf_forest_bough", "ramp_forest_canopy_bough", 43.0, 3.8),
+        # Forest -> beach
+        HabitatConnector("conn_forest_beach_a", "surf_forest_floor", "ramp_forest_beach", 44.5, 12.2),
+        HabitatConnector("conn_forest_beach_b", "ramp_forest_beach", "surf_beach_shore", 45.5, 12.4),
+        # Beach internals
+        HabitatConnector("conn_beach_shore_deck_lower", "surf_beach_shore", "ramp_beach_shore_deck", 50.0, 12.4),
+        HabitatConnector("conn_beach_shore_deck_upper", "surf_driftwood_deck", "ramp_beach_shore_deck", 54.5, 8.0),
+    ]
+
+    return HabitatTopology(
+        width=width,
+        height=height,
+        surfaces=surfaces,
+        connectors=connectors,
+        zones=zones,
+    )

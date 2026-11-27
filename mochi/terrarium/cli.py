@@ -148,8 +148,10 @@ def parse_args(args=None) -> argparse.Namespace:
         "--profile",
         type=str,
         choices=list(TerrariumHabitat.KNOWN_PROFILES),
-        default=TerrariumHabitat.PROFILE_LAYERED_HABITAT,
-        help="Habitat world profile (layered_habitat or flat_debug)",
+        default=None,
+        help=("Habitat world profile (multi_biome, layered_habitat or flat_debug). "
+              "Defaults to multi_biome with --family-demo and layered_habitat "
+              "otherwise; an explicit --profile always wins."),
     )
     parser.add_argument(
         "--garden",
@@ -187,6 +189,15 @@ def parse_args(args=None) -> argparse.Namespace:
         help="Optional CPU motor foraging adapter overlay ('auto', 'none', or path to .pt file)",
     )
     parsed = parser.parse_args(args)
+    if parsed.profile is None:
+        # The family demo now opens the spacious 4-biome world; every other
+        # entry point keeps the historical 36m layered habitat. An explicit
+        # --profile always wins over both defaults.
+        parsed.profile = (
+            TerrariumHabitat.PROFILE_MULTI_BIOME
+            if parsed.family_demo
+            else TerrariumHabitat.PROFILE_LAYERED_HABITAT
+        )
     if parsed.creatures is None:
         # The family scenario is only meaningful with two founders, so asking for it
         # is enough: `--family-demo` alone now starts the intended world instead of
