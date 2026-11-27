@@ -129,9 +129,17 @@ class MochlingStateView:
     # Experiment identity: the world tick of this actor's latest attributed
     # decision (0 when no decision has been recorded yet).
     decision_tick: int = 0
+    # WS-3 benign taste discovery: presentation-only flavour outcome of this
+    # actor's latest successful EAT (e.g. 'tart'), so audio/animation can play
+    # a playful reaction. Strictly frontend state — it is never a neural input
+    # and is omitted from frames while None, keeping legacy frames identical.
+    taste_outcome: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        d = asdict(self)
+        if self.taste_outcome is None:
+            d.pop("taste_outcome", None)
+        return d
 
 
 @dataclass
@@ -235,6 +243,11 @@ class MochlingEnvelope:
             d.pop("explanation", None)
         if self.control_lab is None:
             d.pop("control_lab", None)
+        # `asdict` recurses past the nested view's own to_dict, so the
+        # presentation-only taste field must be omitted here as well to keep
+        # legacy frames byte-identical while it is unused.
+        if self.state.taste_outcome is None:
+            d["state"].pop("taste_outcome", None)
         return d
 
     @classmethod
@@ -307,6 +320,11 @@ class WorldState:
         # byte-identical and the wire format honest.
         if d.get("entities"):
             d["entities"] = [entity.to_dict() for entity in self.entities]
+        if self.mochling.taste_outcome is None:
+            d.get("mochling", {}).pop("taste_outcome", None)
+        for envelope in d.get("mochlings", []) or []:
+            if envelope.get("state", {}).get("taste_outcome", None) is None:
+                envelope["state"].pop("taste_outcome", None)
         if self.inspected_actor is None:
             d.pop("inspected_actor", None)
         if self.explanation is None:
