@@ -243,7 +243,10 @@ func _setup_hand_feed_control() -> void:
 	if hand_feed_script:
 		_hand_feed_control = hand_feed_script.new()
 		add_child(_hand_feed_control)
-		_hand_feed_control.position = Vector2(16, 440)
+		var y_below: float = 472.0
+		if _family_ui:
+			y_below = maxf(y_below, _family_ui.position.y + _family_ui.get_combined_minimum_size().y + 8.0)
+		_hand_feed_control.position = Vector2(16, y_below)
 		_hand_feed_control.size = Vector2(280, 110)
 		_hand_feed_control.visible = false
 		_hand_feed_control.hand_feed_requested.connect(_on_hand_feed_requested)

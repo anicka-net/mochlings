@@ -400,21 +400,17 @@ class TerrariumSaveManager:
                 habitat.profile = str(configuration["habitat_profile"])
                 if habitat.profile not in TerrariumHabitat.KNOWN_PROFILES:
                     raise ValueError(f"Invalid saved habitat profile {habitat.profile}")
-                if habitat.profile == "layered_habitat":
-                    from mochi.terrarium.topology import create_default_layered_topology
-                    habitat.topology = create_default_layered_topology(habitat.width, habitat.height)
-                else:
-                    habitat.topology = None
+                habitat.topology = TerrariumHabitat.topology_for_profile(
+                    habitat.profile, habitat.width, habitat.height
+                )
             else:
                 if "habitat_profile" in configuration:
                     habitat.profile = str(configuration["habitat_profile"])
                     if habitat.profile not in TerrariumHabitat.KNOWN_PROFILES:
                         raise ValueError(f"Invalid saved habitat profile {habitat.profile}")
-                    if habitat.profile == "layered_habitat":
-                        from mochi.terrarium.topology import create_default_layered_topology
-                        habitat.topology = create_default_layered_topology(habitat.width, habitat.height)
-                    else:
-                        habitat.topology = None
+                    habitat.topology = TerrariumHabitat.topology_for_profile(
+                        habitat.profile, habitat.width, habitat.height
+                    )
                 else:
                     # Pre-profile format-1.2 saves default to flat_debug
                     habitat.profile = "flat_debug"

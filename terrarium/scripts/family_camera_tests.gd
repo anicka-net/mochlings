@@ -273,7 +273,7 @@ func _init() -> void:
 
 	# Clamp check: excessive arrow pans stay clamped within habitat bounds
 	var vp_size = terr.get_viewport_rect().size
-	var max_x = maxf(0.0, terr.terrarium_origin.x + terr.world_bounds.x * terr.meter_to_pixels - vp_size.x)
+	var max_x = maxf(0.0, terr.terrarium_origin.x + terr.world_bounds.x * terr.meter_to_pixels - vp_size.x + terr.shelf_size.x + 24.0)
 	var max_y = maxf(0.0, terr.world_bounds.y * terr.meter_to_pixels - (vp_size.y - 28.0))
 	terr.target_camera_scroll_x = 99999.0
 	terr.target_camera_scroll_y = 99999.0

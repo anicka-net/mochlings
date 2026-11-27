@@ -913,7 +913,7 @@ class SharedWorldRuntime:
             if state.motor_mode != 'walking' or state.motor_target_id != 'nest' or not state.current_waypoints:
                 state.motor_mode = 'walking'
                 state.motor_target_id = 'nest'
-                if world.profile == world.PROFILE_LAYERED_HABITAT and world.topology:
+                if world.topology is not None:
                     state.current_waypoints = world.topology.find_path(state.position, target_pos)
                     state.current_waypoint_idx = 0
                     if state.current_waypoints:
@@ -1328,7 +1328,7 @@ def _birth_scenario(fam) -> BirthScenario | None:
 
 def prepare_founder_scenario(world: TerrariumHabitat, actors, *, family_demo: bool = False) -> None:
     """Authored nest-side starting positions and meals; no body/policy override."""
-    if len(actors) > 1 and world.profile == TerrariumHabitat.PROFILE_LAYERED_HABITAT:
+    if len(actors) > 1 and world.topology is not None:
         if family_demo and len(actors) == 2:
             for index, actor in enumerate(actors):
                 actor.state.position = world.topology.settle_position(
