@@ -457,6 +457,7 @@ def _serialize_family(runtime) -> Dict[str, Any]:
         "events": copy.deepcopy(fam.events),
         "birth_counter": int(fam.birth_counter),
         "next_actor_number": int(fam.next_actor_number),
+        "max_creatures": int(fam.max_creatures),
         "cooldown_until_sim": float(fam.cooldown_until_sim),
         "birth_rng": [rng_state[0], list(rng_state[1]), rng_state[2]],
     }
@@ -732,9 +733,19 @@ def _parse_family_block(family_data: Any, primary_id: str,
         "events": parsed_events,
         "birth_counter": counter,
         "next_actor_number": next_number,
+        "max_creatures": _parse_max_creatures(family_data.get("max_creatures")),
         "cooldown_until_sim": float(cooldown),
         "birth_rng": birth_rng,
     }
+
+
+def _parse_max_creatures(raw: Any) -> int:
+    from mochi.terrarium.population import FAMILY_CAP, MIN_FAMILY_CAP, MAX_FAMILY_CAP
+    if raw is None:
+        return FAMILY_CAP
+    if isinstance(raw, bool) or not isinstance(raw, int) or not (MIN_FAMILY_CAP <= raw <= MAX_FAMILY_CAP):
+        raise ValueError(f"Family max_creatures must be an integer in [{MIN_FAMILY_CAP}, {MAX_FAMILY_CAP}]")
+    return raw
 
 
 def _commit_family(runtime, fam_parsed: Dict[str, Any]) -> None:
@@ -753,6 +764,7 @@ def _commit_family(runtime, fam_parsed: Dict[str, Any]) -> None:
         birth_counter=fam_parsed["birth_counter"],
         cooldown_until_sim=fam_parsed["cooldown_until_sim"],
         next_actor_number=fam_parsed["next_actor_number"],
+        max_creatures=fam_parsed["max_creatures"],
         family_demo=scenario['family_demo'],
         care_profile=scenario['care_profile'],
         starter_food=scenario['starter_food'],

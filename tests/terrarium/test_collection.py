@@ -13,7 +13,7 @@ from tests.terrarium.test_family_transport import saved_state
 
 
 def family_with_child():
-    session = PopulationSession(checkpoint_path=Path(__file__).resolve().parents[2] / 'checkpoints/grounding/childes_mvp011_bridge.pt', seed=42, count=2, habitat_profile='layered_habitat', family_demo=True)
+    session = PopulationSession(checkpoint_path=Path(__file__).resolve().parents[2] / 'checkpoints/grounding/childes_mvp011_bridge.pt', seed=42, count=2, habitat_profile='layered_habitat', family_demo=True, max_creatures=3)
     session.is_paused = True
     session.step(force_step=True)
     session.step(force_step=True)

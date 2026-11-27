@@ -229,6 +229,10 @@ func _setup_family_ui() -> void:
 		_family_ui.visible = true
 		_family_ui.pair_mochlings_requested.connect(_on_pair_mochlings_requested)
 		_family_ui.guide_to_nest_requested.connect(_on_guide_to_nest_requested)
+		if _family_ui.has_signal("set_max_creatures_requested"):
+			_family_ui.set_max_creatures_requested.connect(func(cap: int) -> void:
+				_send_command({"command": "set_max_creatures", "max_creatures": cap})
+			)
 		_collection_control = load("res://scripts/collection_control.gd").new()
 		_family_ui.get_node("VBox").add_child(_collection_control)
 		_collection_control.command_requested.connect(_send_command)

@@ -82,6 +82,12 @@ def parse_args(args=None) -> argparse.Namespace:
     parser.add_argument("--family-demo", action="store_true",
                         help="Prepared nest-side birth scenario (defaults to two founders)")
     parser.add_argument(
+        "--max-creatures",
+        type=int,
+        default=6,
+        help="Maximum Mochlings allowed in the habitat before archiving (2..12, default 6)",
+    )
+    parser.add_argument(
         "--care-profile",
         type=str,
         default=None,
@@ -307,6 +313,7 @@ def main(args=None) -> int:
                 family_demo=parsed.family_demo,
                 starter_food=parsed.starter_food,
                 care_profile=parsed.care_profile,
+                max_creatures=parsed.max_creatures,
                 record_history=parsed.record_history,
                 habitat_profile=parsed.profile,
                 day_length=parsed.day_length,

@@ -89,6 +89,7 @@ var last_confirmed_player_seq: int = 0
 # 6px gaps between slots, 6px bottom padding (7 items -> 412px).
 var shelf_size := Vector2(64.0, 412.0)
 var shelf_origin := Vector2(1280.0 - 64.0 - 8.0, 36.0)
+var _shelf_overlay: Node2D = null
 var hovered_shelf_idx: int = -1
 var is_dragging_shelf_item: bool = false
 var dragged_shelf_idx: int = -1
@@ -244,6 +245,13 @@ func _ready() -> void:
 	fg.name = "ForegroundLayer"
 	fg.z_index = 1
 	add_child(fg)
+
+	var shelf_script = load("res://scripts/shelf_overlay.gd")
+	if shelf_script:
+		_shelf_overlay = shelf_script.new()
+		_shelf_overlay.name = "ShelfOverlay"
+		_shelf_overlay.z_index = 2
+		add_child(_shelf_overlay)
 
 	var gp_script = load("res://scripts/garden_panel.gd")
 	if gp_script:
@@ -1843,13 +1851,15 @@ func _draw() -> void:
 	# Living Lab Mode 1: uniform ambient notebook pin (notable events only)
 	_draw_ambient_pin()
 
-	# Caretaker Supplies Shelf (Always screen-fixed)
-	_draw_shelf()
-
-	# Dragged shelf item ghost
-	if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
-		var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
-		_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0)
+	# Caretaker Supplies Shelf + dragged shelf ghost render on ShelfOverlay (z_index = 2)
+	# so Mochlings climbing near the top-right never draw on top of the supplies panel.
+	if _shelf_overlay != null:
+		_shelf_overlay.queue_redraw()
+	else:
+		_draw_shelf()
+		if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
+			var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
+			_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0)
 
 	# Caretaker Hand Cursor / Pointing Beam
 	if _pointer_seen or is_dragging or is_caretaker_touching:
@@ -2315,13 +2325,20 @@ func _draw_nest_hollow(center_sim: Vector2, radius_m: float) -> void:
 		draw_line(Vector2(x0, p.y - h * 0.30), Vector2(x0 + half_w * 0.18, p.y - h * 0.05), Color("#8A744E"), 1.5)
 
 
-func _draw_shelf() -> void:
+func _draw_shelf_overlay(canvas: CanvasItem) -> void:
+	_draw_shelf(canvas)
+	if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
+		var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
+		_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0, canvas)
+
+
+func _draw_shelf(canvas: CanvasItem = self) -> void:
 	var frame_rect := Rect2(shelf_origin, shelf_size)
-	draw_rect(frame_rect, COLOR_BORDER_WOOD, true)
-	draw_rect(frame_rect, Color(0, 0, 0, 0.4), false, 1.5)
+	canvas.draw_rect(frame_rect, COLOR_BORDER_WOOD, true)
+	canvas.draw_rect(frame_rect, Color(0, 0, 0, 0.4), false, 1.5)
 
 	var inner_rect := Rect2(shelf_origin + Vector2(2, 2), shelf_size - Vector2(4, 4))
-	draw_rect(inner_rect, Color("#1E2320"), true)
+	canvas.draw_rect(inner_rect, Color("#1E2320"), true)
 
 	for i in range(SHELF_ITEMS.size()):
 		var item: Dictionary = SHELF_ITEMS[i]
@@ -2331,11 +2348,11 @@ func _draw_shelf() -> void:
 		var bg_col := Color("#353F36") if is_hovered else Color("#262D27")
 		var border_col := Color("#EE9B00") if is_hovered else Color("#414E43")
 
-		draw_rect(slot_rect, bg_col, true)
-		draw_rect(slot_rect, border_col, false, 2.0 if is_hovered else 1.0)
+		canvas.draw_rect(slot_rect, bg_col, true)
+		canvas.draw_rect(slot_rect, border_col, false, 2.0 if is_hovered else 1.0)
 
 		var icon_pos := slot_rect.get_center()
-		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 14.0)
+		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 14.0, canvas)
 
 	if hovered_shelf_idx >= 0 and hovered_shelf_idx < SHELF_ITEMS.size() and not is_dragging_shelf_item and not is_dragging:
 		var item: Dictionary = SHELF_ITEMS[hovered_shelf_idx]
@@ -2347,11 +2364,11 @@ func _draw_shelf() -> void:
 		var pad := Vector2(6.0, 4.0)
 		var tip_size := text_size + pad * 2.0
 		var tip_pos := Vector2(slot_rect.position.x - tip_size.x - 6.0, slot_rect.get_center().y - tip_size.y * 0.5)
-		draw_rect(Rect2(tip_pos, tip_size), Color(0.0, 0.0, 0.0, 0.6), true)
-		draw_string(font, tip_pos + Vector2(pad.x, pad.y + text_size.y * 0.8), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+		canvas.draw_rect(Rect2(tip_pos, tip_size), Color(0.0, 0.0, 0.0, 0.6), true)
+		canvas.draw_string(font, tip_pos + Vector2(pad.x, pad.y + text_size.y * 0.8), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
 
 
-func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, size: float) -> void:
+func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, size: float, canvas: CanvasItem = self) -> void:
 	var col_idx := 0
 	if color_name == "blue":
 		col_idx = 1
@@ -2369,9 +2386,9 @@ func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, siz
 		var spr_h := size * 2.0
 		var spr_w := spr_h * aspect
 		var spr_rect := Rect2(pos.x - spr_w * 0.5, pos.y - spr_h * 0.5, spr_w, spr_h)
-		draw_circle(pos + Vector2(0, size * 0.4), size * 0.7, Color(0, 0, 0, 0.3))
+		canvas.draw_circle(pos + Vector2(0, size * 0.4), size * 0.7, Color(0, 0, 0, 0.3))
 		var src_rect := Rect2(float(col_idx) * col_w, 0.0, col_w, tex_h)
-		draw_texture_rect_region(tex, spr_rect, src_rect)
+		canvas.draw_texture_rect_region(tex, spr_rect, src_rect)
 		return
 
 	var col := COLOR_ENT_RED
@@ -2382,16 +2399,21 @@ func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, siz
 	elif color_name == "yellow":
 		col = COLOR_ENT_YELLOW
 
-	draw_circle(pos + Vector2(0, size * 0.4), size * 0.7, Color(0, 0, 0, 0.3))
+	canvas.draw_circle(pos + Vector2(0, size * 0.4), size * 0.7, Color(0, 0, 0, 0.3))
 
 	if shape == "circle":
-		_draw_glossy_berry(pos, size, col)
+		canvas.draw_circle(pos, size * 0.75, col)
 	elif shape == "square":
-		_draw_wooden_block(pos, size, col)
+		canvas.draw_rect(Rect2(pos - Vector2(size * 0.65, size * 0.65), Vector2(size * 1.3, size * 1.3)), col, true)
 	elif shape == "triangle":
-		_draw_herb_sprig(pos, size, col)
+		var pts := PackedVector2Array([
+			pos + Vector2(0, -size * 0.8),
+			pos + Vector2(-size * 0.7, size * 0.65),
+			pos + Vector2(size * 0.7, size * 0.65),
+		])
+		canvas.draw_colored_polygon(pts, col)
 	elif shape == "star":
-		_draw_sparkle_star(pos, size, col)
+		canvas.draw_circle(pos, size * 0.65, col)
 
 
 func _rebuild_entity_render_records() -> void:

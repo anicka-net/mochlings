@@ -145,6 +145,7 @@ def test_request_pair_rejections_mutate_no_state_or_rng(checkpoint_path):
 
     # The family cap blocks pairs in a full population.
     full = scripted_family(count=3, checkpoint=checkpoint_path)
+    full.set_max_creatures(3)
     make_eligible(full)
     before = full_snapshot(full)
     result = full.request_pair('mochi-1', 'mochi-2')
@@ -158,7 +159,7 @@ def test_acceptance_schedules_stable_pending_and_pairing_event(checkpoint_path):
     result = population.request_pair('mochi-1', 'mochi-2')
     assert result == {'status': 'ok', 'message': 'birth scheduled', 'birth_id': 'birth-1'}
     view = population.family_view()
-    assert view['cap'] == 3 and view['count'] == 2
+    assert view['cap'] == 6 and view['count'] == 2
     assert view['pending_birth']['id'] == 'birth-1'
     assert view['pending_birth']['parent_ids'] == ['mochi-1', 'mochi-2']
     assert view['pending_birth']['seconds_remaining'] == pytest.approx(8.0)

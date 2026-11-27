@@ -15,6 +15,7 @@ extends PanelContainer
 
 signal pair_mochlings_requested(parent_a: String, parent_b: String)
 signal guide_to_nest_requested()
+signal set_max_creatures_requested(max_creatures: int)
 
 var _lbl_header: Label = null
 var _lbl_stage_age: Label = null
@@ -27,6 +28,12 @@ var _lbl_pairing_header: Label = null
 var _lbl_pair_status: Label = null
 var _btn_guide: Button = null
 var _btn_pair: Button = null
+var _lbl_cap: Label = null
+var _btn_cap_dec: Button = null
+var _btn_cap_inc: Button = null
+var _current_cap: int = 6
+var _min_cap: int = 2
+var _max_cap: int = 12
 var _lbl_pending: Label = null
 var _lbl_ack_error: Label = null
 var _lbl_events: Label = null
@@ -135,6 +142,40 @@ func _init() -> void:
 	_btn_pair.custom_minimum_size = Vector2(0, 24)
 	_btn_pair.pressed.connect(_on_btn_pair_pressed)
 	vbox.add_child(_btn_pair)
+
+	var cap_row = HBoxContainer.new()
+	cap_row.name = "CapRow"
+	cap_row.add_theme_constant_override("separation", 4)
+	_lbl_cap = Label.new()
+	_lbl_cap.name = "LblCap"
+	_lbl_cap.text = "Max Mochlings: -- / 6"
+	_lbl_cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lbl_cap.add_theme_color_override("font_color", Color("#C9C4B6"))
+	_lbl_cap.add_theme_font_size_override("font_size", 11)
+	cap_row.add_child(_lbl_cap)
+
+	_btn_cap_dec = Button.new()
+	_btn_cap_dec.name = "BtnCapDec"
+	_btn_cap_dec.text = "-"
+	_btn_cap_dec.custom_minimum_size = Vector2(24, 20)
+	_btn_cap_dec.tooltip_text = "Decrease maximum Mochlings allowed in habitat"
+	_btn_cap_dec.pressed.connect(func() -> void:
+		if _current_cap > _min_cap:
+			set_max_creatures_requested.emit(_current_cap - 1)
+	)
+	cap_row.add_child(_btn_cap_dec)
+
+	_btn_cap_inc = Button.new()
+	_btn_cap_inc.name = "BtnCapInc"
+	_btn_cap_inc.text = "+"
+	_btn_cap_inc.custom_minimum_size = Vector2(24, 20)
+	_btn_cap_inc.tooltip_text = "Increase maximum Mochlings allowed in habitat"
+	_btn_cap_inc.pressed.connect(func() -> void:
+		if _current_cap < _max_cap:
+			set_max_creatures_requested.emit(_current_cap + 1)
+	)
+	cap_row.add_child(_btn_cap_inc)
+	vbox.add_child(cap_row)
 
 	_lbl_pending = Label.new()
 	_lbl_pending.name = "LblPending"
@@ -304,8 +345,17 @@ func _update_lineage(lineage: Dictionary) -> void:
 
 
 func _update_family(family: Dictionary, care_val = null) -> void:
-	var cap: int = int(family.get("cap", 3))
+	var cap: int = int(family.get("cap", 6))
 	var count: int = int(family.get("count", 0))
+	_current_cap = cap
+	_min_cap = int(family.get("min_cap", 2))
+	_max_cap = int(family.get("max_cap", 12))
+	if _lbl_cap:
+		_lbl_cap.text = "Max Mochlings: %d / %d" % [count, cap]
+	if _btn_cap_dec:
+		_btn_cap_dec.disabled = _current_cap <= _min_cap
+	if _btn_cap_inc:
+		_btn_cap_inc.disabled = _current_cap >= _max_cap
 
 	# Pending birth
 	var pending = family.get("pending_birth", null)

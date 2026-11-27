@@ -166,8 +166,11 @@ def peer_entity_view(actor: CreatureActor) -> Entity:
 
 
 # Authored world-owned family rules (transparent simulator mechanics, not a
-# learned mating/social model). Fixed for the October demo scenario.
-FAMILY_CAP = 3
+# learned mating/social model). Default cap is 6 (configurable 2..12 via
+# --max-creatures or live set_max_creatures).
+FAMILY_CAP = 6
+MIN_FAMILY_CAP = 2
+MAX_FAMILY_CAP = 12
 BIRTH_DELAY_SECONDS = 8.0
 BIRTH_COOLDOWN_SECONDS = 60.0
 PAIR_MIN_ENERGY = 0.65
@@ -223,6 +226,7 @@ class FamilyState:
     birth_counter: int = 0
     cooldown_until_sim: float = 0.0
     next_actor_number: int = 3
+    max_creatures: int = FAMILY_CAP
     family_demo: bool = False
     # Care pacing profile ('legacy' or 'cozy-v1'): authored world pacing rules,
     # never a gene and never a player-editable runtime command. Missing on
@@ -254,6 +258,7 @@ class SharedWorldRuntime:
 
     def __init__(self, habitat: TerrariumHabitat, actors: list[CreatureActor],
                  *, care_profile: str = CARE_PROFILE_LEGACY,
+                 max_creatures: int = FAMILY_CAP,
                  research_rejection_engram_reward: float | None = None,
                  speech_adapter_path: str | Path | None = None,
                  motor_adapter_path: str | Path | None = None):
@@ -272,8 +277,12 @@ class SharedWorldRuntime:
         if care_profile not in CARE_PROFILES:
             raise ValueError(
                 f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
-        if not actors or len(actors) > 3:
-            raise ValueError('The demo population requires one to three actors')
+        if isinstance(max_creatures, bool) or not isinstance(max_creatures, int) \
+                or not (MIN_FAMILY_CAP <= max_creatures <= MAX_FAMILY_CAP):
+            raise ValueError(
+                f'max_creatures must be an integer in [{MIN_FAMILY_CAP}, {MAX_FAMILY_CAP}], got {max_creatures!r}')
+        if not actors or len(actors) > MAX_FAMILY_CAP:
+            raise ValueError(f'The population requires one to {MAX_FAMILY_CAP} actors')
         if len({a.id for a in actors}) != len(actors) or any(not a.id for a in actors):
             raise ValueError('Actor IDs must be nonempty and unique')
         # Aliasing any of these would cross physiology, memories, or RNG streams.
@@ -322,6 +331,7 @@ class SharedWorldRuntime:
             ancestor_name=(getattr(actors[0].cognition.brain, 'model_name', '')
                             or 'qyxu1994/instanton-childes-heavy'),
             next_actor_number=len(actors) + 1,
+            max_creatures=max_creatures,
             care_profile=care_profile,
         )
         self.speech_adapter_path = (
@@ -963,8 +973,9 @@ class SharedWorldRuntime:
             separation = a.state.position.distance_to(b.state.position)
             if separation > PAIR_MAX_SEPARATION:
                 reasons.append(f'pair separation {separation:.2f} above {PAIR_MAX_SEPARATION}')
-        if len(self.actors) >= FAMILY_CAP:
-            reasons.append(f'family cap of {FAMILY_CAP} reached')
+        cap = self.family.max_creatures
+        if len(self.actors) >= cap:
+            reasons.append(f'family cap of {cap} reached')
         if self.family.pending is not None:
             reasons.append('a birth is already pending')
         if world.sim_clock < self.family.cooldown_until_sim:
@@ -1047,6 +1058,16 @@ class SharedWorldRuntime:
         self.family.events.append(event)
         del self.family.events[:-FAMILY_EVENT_LIMIT]
 
+    def set_max_creatures(self, cap: int) -> dict[str, Any]:
+        """Update the world's live population cap (never deletes existing actors)."""
+        if isinstance(cap, bool) or not isinstance(cap, int) or not (MIN_FAMILY_CAP <= cap <= MAX_FAMILY_CAP):
+            return {
+                'status': 'error',
+                'message': f'max_creatures must be an integer between {MIN_FAMILY_CAP} and {MAX_FAMILY_CAP}',
+            }
+        self.family.max_creatures = cap
+        return {'status': 'ok', 'max_creatures': cap}
+
     def family_view(self) -> dict[str, Any]:
         """Read-only family snapshot for the client (IPC WorldState.family)."""
         world = self.habitat
@@ -1072,7 +1093,9 @@ class SharedWorldRuntime:
             'pairs': pairs,
             'pending_birth': pending_view,
             'events': copy.deepcopy(self.family.events),
-            'cap': FAMILY_CAP,
+            'cap': self.family.max_creatures,
+            'min_cap': MIN_FAMILY_CAP,
+            'max_cap': MAX_FAMILY_CAP,
             'count': len(self.actors),
             'guiding_actor_ids': sorted(
                 aid for aid, until in self.nest_guide_until.items() if until > world.sim_clock),
@@ -1323,6 +1346,7 @@ def create_founders(*, seed: int = 42, count: int = 2,
                     starter_food: bool = False,
                     birth_scenario=None,
                     care_profile: str | None = None,
+                    max_creatures: int = FAMILY_CAP,
                     research_rejection_engram_reward: float | None = None,
                     speech_adapter_path: str | Path | None = None,
                     motor_adapter_path: str | Path | None = None) -> SharedWorldRuntime:
@@ -1414,6 +1438,7 @@ def create_founders(*, seed: int = 42, count: int = 2,
         raise ValueError(
             f'Unknown care profile {care_profile!r}; known profiles: {CARE_PROFILES}')
     runtime = SharedWorldRuntime(world, actors, care_profile=care_profile,
+                                 max_creatures=max_creatures,
                                  research_rejection_engram_reward=research_rejection_engram_reward,
                                  speech_adapter_path=speech_adapter_path,
                                  motor_adapter_path=motor_adapter_path)

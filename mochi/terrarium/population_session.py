@@ -69,7 +69,7 @@ from mochi.terrarium.spatial_history import SpatialHistory
 from mochi.terrarium.care import care_view, derive_trait_labels, hand_feed
 from mochi.terrarium.explanation import assemble_care_event
 from mochi.terrarium.protocol import HandFeedCommand
-from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_scenario
+from mochi.terrarium.population import CreatureActor, FAMILY_CAP, SharedWorldRuntime, create_founders, prepare_founder_scenario
 from mochi.terrarium.population_persistence import PopulationSaveManager
 from mochi.terrarium.protocol import (
     POPULATION_PROTOCOL_VERSION,
@@ -98,6 +98,7 @@ from mochi.terrarium.protocol import (
     SayCommand,
     SetBodyStateCommand,
     SetGardenModeCommand,
+    SetMaxCreaturesCommand,
     SetMemoryEnabledCommand,
     SetSteeringCommand,
     SetSpeedCommand,
@@ -181,6 +182,7 @@ class PopulationSession:
         starter_food: bool = False,
         birth_scenario=None,
         care_profile: Optional[str] = None,
+        max_creatures: int = FAMILY_CAP,
         research_rejection_engram_reward: Optional[float] = None,
         log_session: bool = False,
         log_dir: str | Path = "logs/sessions",
@@ -204,6 +206,7 @@ class PopulationSession:
                 day_length=day_length, family_demo=family_demo,
                 starter_food=starter_food, birth_scenario=birth_scenario,
                 care_profile=care_profile,
+                max_creatures=max_creatures,
                 research_rejection_engram_reward=research_rejection_engram_reward,
                 speech_adapter_path=speech_adapter_path,
                 motor_adapter_path=motor_adapter_path)
@@ -1205,6 +1208,15 @@ class PopulationSession:
                 actor_decisions=actor_decisions,
                 target_actor_id=cmd.mochling_id or self.primary_actor.id,
             )
+
+        elif isinstance(cmd, SetMaxCreaturesCommand):
+            result = self.runtime.set_max_creatures(cmd.max_creatures)
+            return {
+                "type": "player_ack",
+                "command": "set_max_creatures",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                **result,
+            }
 
         elif isinstance(cmd, SetSpeedCommand):
             self.set_speed(cmd.speed)

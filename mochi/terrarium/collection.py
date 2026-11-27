@@ -29,7 +29,8 @@ def restore_reason(runtime) -> str:
     from mochi.terrarium.population import FAMILY_CAP
     if runtime.family.pending:
         return 'Wait until the nesting ceremony and birth are complete'
-    if len(runtime.actors) >= FAMILY_CAP:
+    cap = getattr(runtime.family, 'max_creatures', FAMILY_CAP)
+    if len(runtime.actors) >= cap:
         return 'Archive another Mochling to make room first'
     return ''
 

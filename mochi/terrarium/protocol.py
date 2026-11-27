@@ -548,6 +548,21 @@ class ResetWorldCommand:
 
 
 @dataclass(frozen=True)
+class SetMaxCreaturesCommand:
+    """World-level live population cap adjustment (2..12)."""
+
+    max_creatures: int
+    player_seq: int = 0
+    command: str = field(default="set_max_creatures", init=False)
+
+    def __post_init__(self) -> None:
+        if isinstance(self.max_creatures, bool) or not isinstance(self.max_creatures, int):
+            raise ValueError("max_creatures must be an integer")
+        if not (2 <= self.max_creatures <= 12):
+            raise ValueError("max_creatures must be between 2 and 12")
+
+
+@dataclass(frozen=True)
 class PairMochlingsCommand:
     """World-level pairing request; child traits are owned by the simulation."""
 
@@ -935,6 +950,14 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         if mode not in ('g1_visible', 'g2_hidden'):
             raise ValueError("set_garden_mode requires mode 'g1_visible' or 'g2_hidden'")
         return SetGardenModeCommand(mode=mode, player_seq=data.get('player_seq', 0))
+    elif cmd == "set_max_creatures":
+        allowed = {"command", "max_creatures", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("set_max_creatures accepts only max_creatures and player_seq")
+        return SetMaxCreaturesCommand(
+            max_creatures=data.get("max_creatures"),
+            player_seq=data.get("player_seq", 0),
+        )
     elif cmd == "pair_mochlings":
         allowed = {"command", "parent_a", "parent_b", "player_seq"}
         if set(data) - allowed:
