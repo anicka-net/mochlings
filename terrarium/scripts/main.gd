@@ -8,6 +8,8 @@ extends Node
 @onready var debug_overlay = $DebugOverlay
 @onready var memory_viewer = $MemoryViewer
 @onready var learning_plane_panel = $LearningPlanePanel
+# Null-safe: stub test harnesses build main.gd without the full scene tree.
+@onready var sound_manager = get_node_or_null("SoundManager")
 
 var _care_card: Control = null
 var _family_ui: Control = null
@@ -26,6 +28,14 @@ var _rename_dialog: ConfirmationDialog
 var _name_input: LineEdit
 var _rename_actor_id: String = ""
 var _rename_error: AcceptDialog
+# Cozy foley trackers: per-actor authoritative counters read from world-state
+# deltas. Presentation only -- nothing here feeds back into the simulation.
+var _audio_world_id: String = "__uninitialized__"
+var _audio_timeline_epoch: int = -1
+var _audio_actors_baselined: bool = false
+var _audio_actor_action_seq: Dictionary = {}
+var _audio_actor_memory_count: Dictionary = {}
+var _audio_known_actor_ids: Dictionary = {}
 
 
 func _ready() -> void:
@@ -84,6 +94,12 @@ func _ready() -> void:
 	if ui_controller and ui_controller.has_signal("toggle_control_lab_requested"):
 		ui_controller.toggle_control_lab_requested.connect(_on_toggle_control_lab)
 
+	# Cozy foley: mute toggle reaches the SoundManager through main.gd so the
+	# button state always mirrors the single authoritative mute flag.
+	if ui_controller and ui_controller.has_signal("toggle_mute_requested"):
+		ui_controller.toggle_mute_requested.connect(_on_toggle_mute_requested)
+	_sync_mute_button()
+
 	# Keep UIController (TopBar, ConversationBar, TalkChips, BtnTalkToggle, HelpPanel)
 	# above every inspector overlay in both draw and hit-test order. UIController itself
 	# uses MOUSE_FILTER_IGNORE so it only captures input on its own visible controls,
@@ -124,7 +140,24 @@ func _send_command(cmd: Dictionary) -> void:
 	if str(cmd.get("command", "")) == "say":
 		if ui_controller and ui_controller.has_method("notify_say_sent"):
 			ui_controller.notify_say_sent(seq, str(cmd.get("text", "")))
+
+	# Cozy foley for caretaker hand actions: played when the command is sent,
+	# because the hand gesture itself is the tactile event the player hears.
+	_play_caretaker_command_foley(str(cmd.get("command", "")), cmd)
+
 	network_client.send_command(cmd)
+
+
+func _play_caretaker_command_foley(command: String, cmd: Dictionary) -> void:
+	if sound_manager == null or command.is_empty():
+		return
+	match command:
+		"end_grab", "spawn_object", "spawn_entity":
+			sound_manager.play_drop_object()
+		"touch", "touch_mochling":
+			# Petting starts the purr; releasing touch is silent by design.
+			if bool(cmd.get("is_touching", true)):
+				sound_manager.play_pet()
 
 
 func _setup_creature_selector() -> void:
@@ -446,6 +479,9 @@ func _on_network_disconnected() -> void:
 	terrarium_view.clear_local_interactions()
 	if terrarium_view.has_method("reset_presentation_sync"):
 		terrarium_view.reset_presentation_sync()
+	# The next world push may be a different timeline; rebaseline the foley
+	# trackers so reconnecting never replays stale counters as sounds.
+	_reset_audio_trackers()
 
 
 func _on_world_state_updated(state: Dictionary) -> void:
@@ -482,8 +518,106 @@ func _on_world_state_updated(state: Dictionary) -> void:
 	terrarium_view.update_world_state(state)
 	_sync_view_seq()
 	_refresh_inspector_projections(state)
+	_process_audio_events(state)
 	# Panels can also be toggled by F1/F2 inside the panel nodes, so state is re-read each push.
 	_sync_mode_buttons()
+
+
+# --- Cozy foley: authoritative world-state delta triggers ------------------
+#
+# Every foley cue comes from real backend state deltas, never speculative
+# guesses: an action_event_seq increment names the executed verb, a
+# memory_bank_count increase names a newly formed engram, and a new actor ID
+# names a birth. Per-actor counters reset on world_id / timeline_epoch change,
+# so world reset, load, or snapshot restore never fires spurious sounds.
+
+
+func _process_audio_events(state: Dictionary) -> void:
+	if sound_manager == null:
+		return
+	var world_id := str(state.get("world_id", ""))
+	var epoch := int(state.get("timeline_epoch", 0))
+	if world_id != _audio_world_id or epoch != _audio_timeline_epoch:
+		_audio_world_id = world_id
+		_audio_timeline_epoch = epoch
+		_reset_audio_trackers()
+	var actors := _collect_audio_actor_states(state)
+	if actors.is_empty():
+		return
+	if not _audio_actors_baselined:
+		# First frame of a timeline is the baseline: record counters silently.
+		for entry in actors:
+			var base_id: String = entry["id"]
+			var base_state: Dictionary = entry["state"]
+			_audio_actor_action_seq[base_id] = int(base_state.get("action_event_seq", 0))
+			_audio_actor_memory_count[base_id] = int(base_state.get("memory_bank_count", 0))
+			_audio_known_actor_ids[base_id] = true
+		_audio_actors_baselined = true
+		return
+	for entry in actors:
+		var actor_id: String = entry["id"]
+		var st: Dictionary = entry["state"]
+		var seq := int(st.get("action_event_seq", 0))
+		var prev_seq: int = int(_audio_actor_action_seq.get(actor_id, seq))
+		if seq > prev_seq:
+			var executed = st.get("executed_action")
+			var verb := str(executed.get("verb", "")) if executed is Dictionary else ""
+			var status := str(st.get("action_status", ""))
+			if verb == "eat" and status == "success":
+				var taste := str(st.get("taste_outcome", ""))
+				if taste.is_empty() and executed is Dictionary:
+					taste = str(executed.get("taste_outcome", ""))
+				if taste == "tart":
+					sound_manager.play_tart()
+				else:
+					sound_manager.play_eat()
+			elif verb == "push" and status == "success":
+				sound_manager.play_push_toy()
+		_audio_actor_action_seq[actor_id] = seq
+		var mem := int(st.get("memory_bank_count", 0))
+		var prev_mem: int = int(_audio_actor_memory_count.get(actor_id, mem))
+		if mem > prev_mem:
+			sound_manager.play_engram_new()
+		_audio_actor_memory_count[actor_id] = mem
+		if not _audio_known_actor_ids.has(actor_id):
+			_audio_known_actor_ids[actor_id] = true
+			sound_manager.play_birth()
+
+
+func _collect_audio_actor_states(state: Dictionary) -> Array:
+	var out: Array = []
+	var raw_list = state.get("mochlings", null)
+	if raw_list is Array:
+		# Population 1.5 frames: one entry per actor envelope.
+		for env in raw_list:
+			if env is Dictionary:
+				var st = env.get("state")
+				if st is Dictionary:
+					out.append({"id": str(env.get("id", "")), "state": st})
+		return out
+	var legacy = state.get("mochling", null)
+	if legacy is Dictionary:
+		# Legacy 1.4 single-creature frame: the primary actor has no ID here.
+		out.append({"id": "_primary", "state": legacy})
+	return out
+
+
+func _reset_audio_trackers() -> void:
+	_audio_actors_baselined = false
+	_audio_actor_action_seq.clear()
+	_audio_actor_memory_count.clear()
+	_audio_known_actor_ids.clear()
+
+
+func _on_toggle_mute_requested() -> void:
+	if sound_manager:
+		sound_manager.toggle_muted()
+	_sync_mute_button()
+
+
+func _sync_mute_button() -> void:
+	if ui_controller and ui_controller.has_method("set_mute_state") and sound_manager:
+		ui_controller.set_mute_state(sound_manager.is_muted())
 
 
 func _refresh_inspector_projections(state: Dictionary) -> void:

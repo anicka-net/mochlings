@@ -42,6 +42,24 @@ var _last_seen_birth_event_id: String = ""
 var _last_sim_time: float = 0.0
 var _is_world_paused: bool = false
 
+# WS-3 playful presentation state. Strictly client-side cues derived from the
+# authoritative world frame (observable action + entity cues only); nothing
+# here is fed back into the simulation except the one-time family-demo ball
+# spawn below, which goes through the ordinary validated spawn command.
+var _demo_play_ball_sent: bool = false
+var _pending_tart_spawn_seq: int = -1
+var _tart_pod_ids: Dictionary = {}
+var chime_pulse_sim: Vector2 = Vector2(-999.0, -999.0)
+var chime_pulse_age: float = 99.0
+var _chime_pulse_seen_key: String = ""
+var taste_wiggle_sim: Vector2 = Vector2(-999.0, -999.0)
+var taste_wiggle_time: float = 0.0
+var _taste_wiggle_seen_key: String = ""
+var _firefly_first_seen: Dictionary = {}
+
+const CHIME_PULSE_DURATION_S := 1.0
+const TASTE_WIGGLE_DURATION_S := 1.2
+
 var entities_data: Array = []
 var held_entity_id: String = ""
 var is_dragging: bool = false
@@ -67,7 +85,9 @@ var last_sent_player_seq: int = 0
 var last_confirmed_player_seq: int = 0
 
 # Caretaker Object Shelf
-var shelf_size := Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+# Panel height follows the item count: 6px padding, one 52px slot per item,
+# 6px gaps between slots, 6px bottom padding (7 items -> 412px).
+var shelf_size := Vector2(64.0, 412.0)
 var shelf_origin := Vector2(1280.0 - 64.0 - 8.0, 36.0)
 var hovered_shelf_idx: int = -1
 var is_dragging_shelf_item: bool = false
@@ -82,9 +102,33 @@ const SHELF_ITEMS = [
 		"color": "red",
 	},
 	{
-		"title": "Crisp Herb",
+		"title": "Mint Herb",
 		"kind": "food",
 		"shape": "triangle",
+		"color": "green",
+	},
+	{
+		"title": "Tart Yellow Pod",
+		"kind": "food",
+		"shape": "square",
+		"color": "yellow",
+	},
+	{
+		"title": "Bouncy Ball",
+		"kind": "toy",
+		"shape": "circle",
+		"color": "blue",
+	},
+	{
+		"title": "Wind Chime",
+		"kind": "toy",
+		"shape": "star",
+		"color": "blue",
+	},
+	{
+		"title": "Cozy Cushion",
+		"kind": "toy",
+		"shape": "square",
 		"color": "green",
 	},
 	{
@@ -92,14 +136,12 @@ const SHELF_ITEMS = [
 		"kind": "obstacle",
 		"shape": "square",
 		"color": "yellow",
-	},
-	{
-		"title": "Sparkle Star",
-		"kind": "toy",
-		"shape": "star",
-		"color": "blue",
 	}
 ]
+
+func _shelf_panel_size() -> Vector2:
+	var n := SHELF_ITEMS.size()
+	return Vector2(64.0, 6.0 + float(n) * 52.0 + float(n - 1) * 6.0 + 6.0)
 
 # Deterministic Floor Decor (moss, pebbles)
 const MOSS_PATCHES = [
@@ -193,7 +235,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var vp_w := get_viewport_rect().size.x
 	shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
-	shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+	shelf_size = _shelf_panel_size()
 	if input_telemetry_label:
 		input_telemetry_label.visible = false
 	_update_debug_hud()
@@ -302,6 +344,10 @@ func _get_actor_under_cursor(sim_p: Vector2, max_dist: float = 1.0) -> Dictionar
 func _process(delta: float) -> void:
 	_anim_time += delta
 
+	# WS-3 play presentation clocks (client-side cues only)
+	chime_pulse_age += delta
+	taste_wiggle_time = maxf(0.0, taste_wiggle_time - delta)
+
 	# Smooth the warm nest glow toward its night-time target (presentation-only easing)
 	var glow_target: float = clampf((1.0 - day_illumination) * 1.25, 0.0, 1.0) if is_night_state else 0.0
 	nest_glow = lerpf(nest_glow, glow_target, 1.0 - exp(-3.0 * delta))
@@ -321,7 +367,7 @@ func _process(delta: float) -> void:
 			meter_to_pixels = 50.0
 			terrarium_origin = Vector2(40.0, 52.0)
 			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
-			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+			shelf_size = _shelf_panel_size()
 
 			# Camera follow Mochling horizontally
 			var visible_w := vp_w - 250.0
@@ -346,7 +392,7 @@ func _process(delta: float) -> void:
 			meter_to_pixels = 85.0
 			terrarium_origin = Vector2(320.0, 28.0)
 			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
-			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+			shelf_size = _shelf_panel_size()
 
 			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w)
 			var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
@@ -366,7 +412,7 @@ func _process(delta: float) -> void:
 			meter_to_pixels = 85.0
 			terrarium_origin = Vector2(320.0, 28.0)
 			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
-			shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+			shelf_size = _shelf_panel_size()
 
 			var moch_sim := Vector2(world_bounds.x * 0.5, world_bounds.y * 0.5)
 			var active_rig: Node2D = get_active_mochling_view()
@@ -419,7 +465,7 @@ func _process(delta: float) -> void:
 		terrarium_origin = Vector2(80.0, 70.0)
 		var vp_w := get_viewport_rect().size.x
 		shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
-		shelf_size = Vector2(64.0, 6.0 + 4.0 * 52.0 + 3.0 * 6.0 + 6.0)
+		shelf_size = _shelf_panel_size()
 		camera_scroll_x = 0.0
 		target_camera_scroll_x = 0.0
 		camera_scroll_y = 0.0
@@ -776,6 +822,10 @@ func _handle_input_event(event: InputEvent) -> void:
 							"y": snapped(dropped_sim.y, 0.1),
 							"player_seq": player_seq,
 						})
+						# Remember which placed item is a tart pod, so the
+						# playful "yuck" reaction can key off the eat event.
+						if item_to_spawn["kind"] == "food" and item_to_spawn["shape"] == "square" and item_to_spawn["color"] == "yellow":
+							_pending_tart_spawn_seq = player_seq
 					is_dragging_shelf_item = false
 					dragged_shelf_idx = -1
 					queue_redraw()
@@ -873,6 +923,15 @@ func _get_shelf_slot_at(mouse_pos: Vector2) -> int:
 func receive_player_ack(ack: Dictionary) -> void:
 	if str(ack.get("status", "")) == "error":
 		clear_local_interactions()
+	# A placed tart pod was acknowledged: remember its real entity id so the
+	# playful "yuck" reaction can key off the authoritative eat event.
+	if (_pending_tart_spawn_seq > 0
+			and str(ack.get("command", "")) in ["spawn_object", "spawn_entity"]
+			and int(ack.get("last_applied_player_seq", 0)) >= _pending_tart_spawn_seq):
+		var tart_id := str(ack.get("entity_id", ""))
+		if not tart_id.is_empty():
+			_tart_pod_ids[tart_id] = true
+		_pending_tart_spawn_seq = -1
 	var ack_seq: int = int(ack.get("last_applied_player_seq", 0))
 	if ack_seq > last_confirmed_player_seq:
 		last_confirmed_player_seq = ack_seq
@@ -911,6 +970,17 @@ func reset_presentation_sync() -> void:
 	birth_cue_child_id = ""
 	birth_cue_timer = 0.0
 	_last_seen_birth_event_id = ""
+	# A fresh world may legitimately contain no play ball yet, so the one-time
+	# family-demo spawn is rearmed; presentation cues all clear.
+	_demo_play_ball_sent = false
+	_tart_pod_ids.clear()
+	chime_pulse_sim = Vector2(-999.0, -999.0)
+	chime_pulse_age = 99.0
+	_chime_pulse_seen_key = ""
+	taste_wiggle_sim = Vector2(-999.0, -999.0)
+	taste_wiggle_time = 0.0
+	_taste_wiggle_seen_key = ""
+	_firefly_first_seen.clear()
 	_clear_garden_presentation()
 	if mochling_node and mochling_node.has_method("reset_presentation_sync"):
 		mochling_node.reset_presentation_sync()
@@ -1423,10 +1493,132 @@ func update_world_state(state: Dictionary) -> void:
 			moch_dict["presentation_sync"] = state["presentation_sync"]
 		mochling_node.update_from_state(moch_dict, is_caretaker_touching)
 
+	_update_play_presentation(state)
 	_update_garden_state(state)
 	_update_explanation_state(state)
 	queue_redraw()
 	_update_debug_hud()
+
+
+# WS-3 play presentation: the family-demo play ball, the wind chime ripple cue,
+# the benign tart reaction and the firefly fade-in bookkeeping. Everything is
+# derived from the authoritative frame using observable cues only (actions and
+# entity shape/colour); the only outgoing effect is the one-time demo ball
+# spawn, sent through the ordinary validated caretaker spawn command.
+func _update_play_presentation(state: Dictionary) -> void:
+	var family_block = state.get("family", null)
+	var family_present: bool = family_block is Dictionary and not (family_block as Dictionary).is_empty()
+
+	# 1. One Bouncy Ball in the open play area of a --family-demo world, so the
+	#    player immediately sees the play potential. Sent exactly once.
+	if family_present and habitat_profile == "layered_habitat" and not _demo_play_ball_sent:
+		var has_ball := false
+		for ent in entities_data:
+			if str(ent.get("shape", "")) == "circle" and str(ent.get("color", "")) == "blue" \
+					and bool(ent.get("is_movable", true)):
+				has_ball = true
+				break
+		if not has_ball:
+			player_seq += 1
+			last_sent_player_seq = player_seq
+			command_requested.emit({
+				"command": "spawn_object",
+				"kind": "toy",
+				"shape": "circle",
+				"color": "blue",
+				"x": 12.5,
+				"y": 8.0,
+				"player_seq": player_seq,
+			})
+		_demo_play_ball_sent = true
+
+	# 2. Firefly fade-in bookkeeping (the backend owns spawn/despawn and drift).
+	var present_ids := {}
+	for ent in entities_data:
+		var eid := str(ent.get("id", ""))
+		if eid.begins_with("firefly_mote_"):
+			if not _firefly_first_seen.has(eid):
+				_firefly_first_seen[eid] = _anim_time
+			present_ids[eid] = true
+	for seen_id in _firefly_first_seen.keys():
+		if not present_ids.has(seen_id):
+			_firefly_first_seen.erase(seen_id)
+
+	# 3. Wind chime ripple (push on a blue star) and tart taste reaction (eat).
+	var actor_states: Array = []
+	var mochlings_raw = state.get("mochlings", null)
+	if mochlings_raw is Array and (mochlings_raw as Array).size() > 0:
+		for m_env in mochlings_raw:
+			if m_env is Dictionary and m_env.get("state", null) is Dictionary:
+				actor_states.append([str(m_env.get("id", "")), m_env["state"]])
+	elif state.get("mochling", null) is Dictionary:
+		actor_states.append(["mochi-1", state["mochling"]])
+	for entry in actor_states:
+		var actor_id: String = entry[0]
+		var m_state: Dictionary = entry[1]
+		var action: Dictionary = m_state.get("action", {})
+		var verb := str(action.get("verb", ""))
+		var target_id := str(action.get("target_id", ""))
+		var event_key := actor_id + "_" + str(int(m_state.get("action_event_seq", 0))) + "_" + verb + "_" + target_id
+		if event_key.is_empty() or event_key == _chime_pulse_seen_key or event_key == _taste_wiggle_seen_key:
+			continue
+		if verb == "push" and not target_id.is_empty():
+			var target_ent: Dictionary = {}
+			for ent in entities_data:
+				if str(ent.get("id", "")) == target_id:
+					target_ent = ent
+					break
+			if not target_ent.is_empty() and str(target_ent.get("shape", "")) == "star" \
+					and str(target_ent.get("color", "")) == "blue":
+				_chime_pulse_seen_key = event_key
+				chime_pulse_sim = _get_ent_pos(target_ent)
+				chime_pulse_age = 0.0
+		elif verb == "eat" and not target_id.is_empty():
+			var taste_outcome := str(m_state.get("taste_outcome", ""))
+			if taste_outcome == "tart" or _tart_pod_ids.has(target_id):
+				_taste_wiggle_seen_key = event_key
+				var pos: Dictionary = m_state.get("position", {})
+				taste_wiggle_sim = Vector2(float(pos.get("x", 0.0)), float(pos.get("y", 0.0)))
+				taste_wiggle_time = TASTE_WIGGLE_DURATION_S
+
+
+# Expanding ripple ring when a wind chime (blue star toy) is pushed.
+func _draw_chime_pulse() -> void:
+	if chime_pulse_age >= CHIME_PULSE_DURATION_S:
+		return
+	var t := clampf(chime_pulse_age / CHIME_PULSE_DURATION_S, 0.0, 1.0)
+	var center := sim_to_screen(chime_pulse_sim)
+	var alpha := (1.0 - t) * 0.55
+	draw_arc(center, (0.3 + 1.3 * t) * meter_to_pixels, 0.0, TAU, 40,
+		Color(0.78, 0.9, 1.0, alpha), 2.5, true)
+	draw_arc(center, (0.2 + 0.8 * t) * meter_to_pixels, 0.0, TAU, 32,
+		Color(0.92, 0.97, 1.0, alpha * 0.7), 1.5, true)
+
+
+# Brief playful "yuck" wiggle cue above a Mochling that just ate a tart pod.
+func _draw_taste_wiggle() -> void:
+	if taste_wiggle_time <= 0.0:
+		return
+	var t := 1.0 - taste_wiggle_time / TASTE_WIGGLE_DURATION_S
+	var center := sim_to_screen(taste_wiggle_sim) + Vector2(0.0, -1.25 * meter_to_pixels)
+	var sway := sin(t * TAU * 4.0) * 5.0 * (1.0 - t)
+	var col := Color(0.98, 0.85, 0.35, 0.9 * (1.0 - t * 0.5))
+	for i in range(3):
+		var yy := center.y + float(i) * 4.0
+		draw_line(Vector2(center.x - 7.0 + sway, yy), Vector2(center.x + 7.0 - sway, yy), col, 2.0)
+
+
+# Soft warm glow halo for a drifting firefly / sun-mote ambient event.
+func _draw_firefly_glow(screen_pos: Vector2, eid: String) -> void:
+	var first_seen: float = float(_firefly_first_seen.get(eid, _anim_time))
+	var fade_in := clampf((_anim_time - first_seen) / 1.2, 0.0, 1.0)
+	if fade_in <= 0.0:
+		return
+	var pulse := 0.55 + 0.45 * sin(_anim_time * 5.0)
+	var radius := (0.55 + 0.18 * pulse) * meter_to_pixels
+	draw_circle(screen_pos, radius, Color(1.0, 0.9, 0.5, 0.16 * fade_in))
+	draw_circle(screen_pos, radius * 0.55, Color(1.0, 0.95, 0.6, 0.32 * fade_in * pulse))
+	draw_circle(screen_pos, radius * 0.22, Color(1.0, 0.98, 0.7, 0.6 * fade_in * pulse))
 
 
 # Unified world <-> screen coordinate transforms (single source of truth)
@@ -1640,6 +1832,10 @@ func _draw() -> void:
 
 	# Emergence cue upon actual birth
 	_draw_birth_cue()
+
+	# WS-3 play presentation: wind chime ripple and tart taste wiggle
+	_draw_chime_pulse()
+	_draw_taste_wiggle()
 
 	# Science Mode Gaze Bezier Arc
 	_draw_science_gaze_arcs()
@@ -2219,6 +2415,12 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 	var shape: String = str(ent.get("shape", "circle"))
 	var color_name: String = str(ent.get("color", "red"))
 	var ent_size: float = float(ent.get("size", 0.5))
+	# Drifting firefly / sun-mote: soft warm glow halo, no ground shadow
+	# (it floats through the mid-canopy; presentation-only, the backend owns
+	# the deterministic spawn, drift and fade-out).
+	var is_firefly := eid.begins_with("firefly_mote_")
+	if is_firefly:
+		_draw_firefly_glow(screen_pos, eid)
 
 	var col_idx := 0
 	if color_name == "blue":
@@ -2243,7 +2445,8 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 
 		if emit_canvas_ops:
 			# Contact shadow: flat ellipse under the base (rx = 0.45*sprite width, ry = 3 px, Color(0,0,0,0.35))
-			_draw_ellipse(base_pos, 0.45 * spr_w, 3.0, Color(0.0, 0.0, 0.0, 0.35))
+			if not is_firefly:
+				_draw_ellipse(base_pos, 0.45 * spr_w, 3.0, Color(0.0, 0.0, 0.0, 0.35))
 
 			# Ground marks for pointed/held at base of sprite
 			if eid == pointed_entity_id:
@@ -2271,7 +2474,8 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 			col = COLOR_ENT_YELLOW
 
 		if emit_canvas_ops:
-			_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
+			if not is_firefly:
+				_draw_ellipse(screen_pos + Vector2(0.0, size * 0.55), size * 0.85, size * 0.35, Color(0.0, 0.0, 0.0, 0.26))
 
 			if eid == pointed_entity_id:
 				_draw_ground_mark(screen_pos + Vector2(0.0, size * 0.55), size * 1.05, size * 0.32, Color(0.92, 0.90, 0.82, 0.55), 1.5)

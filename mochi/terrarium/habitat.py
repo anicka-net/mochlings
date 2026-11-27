@@ -79,6 +79,39 @@ class TerrariumHabitat(ToyWorld):
         PROFILE_FLAT_DEBUG: {"bush_meadow": (10.5, 6.5), "bush_meadow_2": (13.0, 8.5)},
     }
 
+    # --- WS-3 playful objects, taste discovery & ambient micro-events ------
+    # All play/taste semantics below are keyed on the same observable cues the
+    # creature perceives (shape + color + affordance physics). They are world
+    # state only: nothing here ever adds a privileged label, taste tag, toy
+    # kind or nutrition number to `Observation` (AGENTS.md §2.2).
+    PLAY_TOY_KINDS: Dict[Tuple[str, str], str] = {
+        ("circle", "blue"): "ball",     # Bouncy Ball: elastic rolling toy
+        ("star", "blue"): "chime",      # Wind Chime: rings when nudged
+        ("square", "green"): "cushion", # Cozy Cushion: soft rest pad
+    }
+    # Tray-spawnable taste-discovery food: catalog nutrition and presentation
+    # taste tags for cues with no historical default. Unknown cue combinations
+    # keep the historical 0.40 default and no tag.
+    TASTE_DISCOVERY_FOOD: Dict[Tuple[str, str], Tuple[float, str]] = {
+        ("triangle", "green"): (0.25, "mint"),  # Energizing Mint Herb
+        ("square", "yellow"): (0.05, "tart"),   # Tart Yellow Pod (benign, zero harm)
+    }
+    BALL_RESTITUTION: float = 0.65
+    BALL_PUSH_SPEED: float = 2.4
+    BALL_ROLL_FRICTION_PER_S: float = 0.55
+    BALL_REST_SPEED: float = 0.05
+    BALL_PUSH_DISPLACEMENT: float = 0.3
+    PLAY_PUSH_ENGAGEMENT_REWARD: float = 0.50
+    PLAY_CURIOSITY_RELIEF: float = 0.06
+    MINT_ENERGY_BOOST: float = 0.10
+    CUSHION_REST_RADIUS: float = 1.2
+    CUSHION_REST_BONUS: float = 0.15
+    # Deterministic drifting firefly / sun-mote ambient micro-events.
+    FIREFLY_MIN_INTERVAL_S: float = 45.0
+    FIREFLY_MAX_INTERVAL_S: float = 75.0
+    FIREFLY_LIFETIME_S: float = 12.0
+    AMBIENT_MOTE_ID_PREFIX: str = "firefly_mote_"
+
     # --- Per-creature state forwarding (ownership extraction) -----------
     # All embodied state below belongs to `self.primary_creature`, a
     # CreatureState container (position/heading/body/physiology/motor/
@@ -263,6 +296,7 @@ class TerrariumHabitat(ToyWorld):
         seed: Optional[int] = None,
         profile: str = PROFILE_FLAT_DEBUG,
         day_length: float = DAY_LENGTH_SECONDS,
+        ambient_events: Optional[bool] = None,
     ) -> None:
         if profile not in self.KNOWN_PROFILES:
             raise ValueError(
@@ -343,6 +377,29 @@ class TerrariumHabitat(ToyWorld):
         self.seen_entity_ids: set[str] = set()
         self.mote_velocity: Vec2D = Vec2D(0.25, 0.18)
 
+        # WS-3 play & taste state. All of it is world-side: toy velocities are
+        # physical state, taste tags/outcome and chime pulses are presentation
+        # records for the frontend. None of it enters `Observation`.
+        self.toy_velocities: Dict[str, Vec2D] = {}
+        self.taste_tags: Dict[str, str] = {}
+        self.taste_outcome: Optional[str] = None
+        self.last_chime_pulse: Optional[Dict[str, Any]] = None
+        # Deterministic ambient micro-events (drifting firefly motes). The
+        # event stream is a pure function of (seed, sim_clock), drawn from a
+        # dedicated stream that never touches `self.rng`: identical seeds
+        # reproduce identical events, the ecology RNG sequence is identical
+        # with and without ambient events, and a save/load mid-flight
+        # reconciles exactly (no unpersisted countdown state exists).
+        # Default: enabled in the non-debug layered habitat, off in the flat
+        # debug arena; `ambient_events` forces it.
+        self.ambient_events_enabled: bool = (
+            profile == self.PROFILE_LAYERED_HABITAT if ambient_events is None
+            else bool(ambient_events)
+        )
+        self.ambient_motes: Dict[str, Dict[str, float]] = {}
+        self._ambient_rng = random.Random(f"mochi-ambient-{seed if seed is not None else 0}")
+        self._ambient_events: List[Dict[str, float]] = []
+
         super().__init__(
             width=eff_width,
             height=eff_height,
@@ -384,6 +441,14 @@ class TerrariumHabitat(ToyWorld):
         self.inspected_entity_ids.clear()
         self.seen_entity_ids.clear()
         self.mote_velocity = Vec2D(0.25, 0.18)
+        self.toy_velocities = {}
+        self.taste_tags = {}
+        self.taste_outcome = None
+        self.last_chime_pulse = None
+        self.ambient_motes = {}
+        self._ambient_rng = random.Random(
+            f"mochi-ambient-{self.seed if self.seed is not None else 0}")
+        self._ambient_events = []
         self.working_state = WorkingInteractionState()
         self.is_caretaker_touching = False
         self.touch_target_creature = None
@@ -441,6 +506,11 @@ class TerrariumHabitat(ToyWorld):
             waypoint for waypoint in creature.current_waypoints
             if waypoint[0] not in entity_ids
         ]
+        # WS-3 play/taste/ambient state must never point at removed objects.
+        for entity_id in entity_ids:
+            self.toy_velocities.pop(entity_id, None)
+            self.taste_tags.pop(entity_id, None)
+            self.ambient_motes.pop(entity_id, None)
 
     def enable_garden(
         self,
@@ -717,8 +787,16 @@ class TerrariumHabitat(ToyWorld):
         regrows: bool = True,
         movable: Optional[bool] = None,
         authored: bool = False,
+        taste: Optional[str] = None,
     ) -> str:
-        """Spawn a new entity into the terrarium."""
+        """Spawn a new entity into the terrarium.
+
+        WS-3 taste discovery: when a food's nutrition is not given explicitly,
+        tray-spawnable taste-discovery cues (green triangle, yellow square)
+        receive their catalog nutrition and presentation-only taste tag
+        (`self.taste_tags`, never an `Observation` field). Every other cue
+        combination keeps the historical 0.40 default.
+        """
         s_enum = ShapeType(shape) if isinstance(shape, str) else shape
         c_enum = ColorType(color) if isinstance(color, str) else color
 
@@ -743,12 +821,18 @@ class TerrariumHabitat(ToyWorld):
                 if eid not in self.entities and eid not in self.seen_entity_ids:
                     break
         if kind == "food":
+            food_nutrition = nutrition
+            if nutrition is None and taste is None:
+                catalog = self.TASTE_DISCOVERY_FOOD.get((s_enum.value, c_enum.value))
+                if catalog is not None:
+                    food_nutrition = catalog[0]
+                    taste = catalog[1]
             ent = create_food(
                 entity_id=eid,
                 position=clamped_pos,
                 color=c_enum,
                 shape=s_enum,
-                nutrition=nutrition if nutrition is not None else 0.40,
+                nutrition=food_nutrition if food_nutrition is not None else 0.40,
                 name=eid,
             )
         elif kind == "obstacle":
@@ -778,6 +862,10 @@ class TerrariumHabitat(ToyWorld):
             if movable is not None:
                 ent.affordances = replace(ent.affordances, is_movable=bool(movable))
         self.entities[eid] = ent
+        if taste is not None:
+            # Presentation-only flavour record (frontend audio/animation cue);
+            # it is world state and never an Observation or engram feature.
+            self.taste_tags[eid] = str(taste)
         return eid
 
     def begin_grab(
@@ -1000,6 +1088,10 @@ class TerrariumHabitat(ToyWorld):
                             *, at_origin: bool = False) -> None:
         """Queue replenishment of a consumed entity after a delay."""
         prefix = "red_berry" if entity.color == ColorType.RED else "green_herb"
+        if (entity.shape, entity.color) == (ShapeType.SQUARE, ColorType.YELLOW):
+            # WS-3 taste discovery: a tart yellow pod regrows as itself, never
+            # as an unrelated green herb.
+            prefix = "tart_pod"
         movable = entity.affordances.is_movable
         self.replenishment_queue.append({
             "time_left": delay,
@@ -1008,6 +1100,9 @@ class TerrariumHabitat(ToyWorld):
             "color": entity.color,
             "nutrition": entity.affordances.nutrition,
             "prefix": prefix,
+            # Presentation-only taste identity of the consumed item, so the
+            # regrown entity keeps the same benign flavour record.
+            "taste": self.taste_tags.get(entity.id),
             # A replenished entity is the same kind of object as the one consumed:
             # a rooted authored berry must not come back pushable. Ordinary food
             # passes None so its spawn stays byte-identical to the historical call.
@@ -1029,7 +1124,8 @@ class TerrariumHabitat(ToyWorld):
         if origin is not None:
             return self.spawn_entity(kind=item["kind"], shape=item["shape"], color=item["color"],
                 x=origin["x"], y=origin["y"], entity_id=eid, nutrition=item.get("nutrition"),
-                movable=item.get("movable"), authored=bool(item.get("authored")))
+                movable=item.get("movable"), authored=bool(item.get("authored")),
+                taste=item.get("taste"))
         candidate = Vec2D(10.0, 7.0)
         for _ in range(25):
             rx = self.rng.uniform(3.5, self.width - 2.0)
@@ -1048,6 +1144,7 @@ class TerrariumHabitat(ToyWorld):
             nutrition=item.get("nutrition"),
             movable=item.get("movable"),
             authored=bool(item.get("authored")),
+            taste=item.get("taste"),
         )
 
     def apply_cognitive_action(
@@ -1083,6 +1180,10 @@ class TerrariumHabitat(ToyWorld):
         nutrition_gained = 0.0
         displacement = 0.0
         reward = 0.0
+        extras: Dict[str, float] = {}
+        # Per-action presentation record: only a successful flavoured EAT sets
+        # it, and any other action clears it. Frontend-only state.
+        self.taste_outcome = None
 
         if executed_action.verb == ActionVerb.APPROACH and executed_action.target_id:
             if executed_action.target_id in combined:
@@ -1148,9 +1249,26 @@ class TerrariumHabitat(ToyWorld):
                 else:
                     nutrition_gained = target.affordances.nutrition
                     reward += 1.0 + (nutrition_gained * 2.0)
+                    # WS-3 benign taste discovery: the world records the item's
+                    # presentation-only flavour and applies its benign body
+                    # effect (mint refresh). The tart pod carries zero harm:
+                    # its low nutrition is the whole outcome the creature (and
+                    # its engram bank) ever sees.
+                    taste = self.taste_tags.get(executed_action.target_id)
+                    self.taste_outcome = taste
+                    if taste == "mint" and creature.body_state.energy < 1.0:
+                        boosted = min(1.0, creature.body_state.energy + self.MINT_ENERGY_BOOST)
+                        extras["delta_energy_boost"] = boosted - creature.body_state.energy
+                        creature.body_state = BodyState(
+                            energy=boosted,
+                            hunger=creature.body_state.hunger,
+                            fatigue=creature.body_state.fatigue,
+                            curiosity=creature.body_state.curiosity,
+                        )
                     if target.regrows:
                         self.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
                                                  at_origin=regrow_at_origin)
+                    self.taste_tags.pop(executed_action.target_id, None)
                     del self.entities[executed_action.target_id]
 
         elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
@@ -1162,10 +1280,16 @@ class TerrariumHabitat(ToyWorld):
                 target = self.entities[executed_action.target_id]
                 disp = target.position - creature.position
                 push_dir = disp.normalized() if disp.norm() > 1e-6 else Vec2D(1.0, 0.0)
-                # Readable physical differences (Section 11)
-                if self.profile == self.PROFILE_LAYERED_HABITAT:
+                toy_kind = self._play_toy_kind(target)
+                if toy_kind == "ball":
+                    # The bouncy ball barely shifts at the touch itself; the
+                    # satisfying part is the elastic roll it starts (integrated
+                    # in `_step_toy_physics`, with restitution 0.65 wall bounces).
+                    push_dist = self.BALL_PUSH_DISPLACEMENT
+                    self.toy_velocities[executed_action.target_id] = push_dir * self.BALL_PUSH_SPEED
+                elif self.profile == self.PROFILE_LAYERED_HABITAT:
                     if target.shape in (ShapeType.CIRCLE, ShapeType.STAR):
-                        push_dist = 1.2  # round toy / ball rolls farther
+                        push_dist = 1.2  # round toy rolls farther
                     elif target.shape == ShapeType.SQUARE:
                         push_dist = 0.5  # block / rock has heavier response
                     else:
@@ -1182,6 +1306,30 @@ class TerrariumHabitat(ToyWorld):
                     displacement = target.position.distance_to(clamped)
                     target.position = clamped
                 reward += 0.15
+                if toy_kind in ("ball", "chime"):
+                    # Genuine play engagement: the push itself is satisfying
+                    # (curiosity relief + engagement reward), so a real
+                    # positive PUSH engram is written from the ordinary
+                    # salience path. This is a world outcome, not a neural
+                    # input label.
+                    reward += self.PLAY_PUSH_ENGAGEMENT_REWARD
+                    relief = min(self.PLAY_CURIOSITY_RELIEF, creature.body_state.curiosity)
+                    if relief > 0.0:
+                        creature.body_state = BodyState(
+                            energy=creature.body_state.energy,
+                            hunger=creature.body_state.hunger,
+                            fatigue=creature.body_state.fatigue,
+                            curiosity=creature.body_state.curiosity - relief,
+                        )
+                        extras["engagement_curiosity_relief"] = relief
+                    if toy_kind == "chime":
+                        # Frontend presentation record for the ripple ring.
+                        self.last_chime_pulse = {
+                            "entity_id": executed_action.target_id,
+                            "x": target.position.x,
+                            "y": target.position.y,
+                            "sim_time": self.sim_clock,
+                        }
 
         else:  # WAIT or unhandled
             creature.motor_mode = "stopped"
@@ -1198,7 +1346,10 @@ class TerrariumHabitat(ToyWorld):
             reward=reward,
             message=reason,
         )
-        return outcome, {"reward": reward, "nutrition_gained": nutrition_gained, "displacement": displacement}
+        deltas = {"reward": reward, "nutrition_gained": nutrition_gained,
+                  "displacement": displacement}
+        deltas.update(extras)
+        return outcome, deltas
 
     def step_physics(self, dt: float) -> None:
         """Advance the legacy primary creature and shared ecology once."""
@@ -1226,6 +1377,180 @@ class TerrariumHabitat(ToyWorld):
         for creature in creatures:
             self._step_creature_motor(creature, dt, combined)
         self._step_mote(dt)
+        self._step_toy_physics(dt)
+        self._step_ambient_motes(dt)
+
+    def _play_toy_kind(self, entity: Entity) -> Optional[str]:
+        """Catalog play kind of an entity, keyed on observable toy cues only.
+
+        World-side lookup (the simulator may consult its own affordances); it
+        never adds a label to `Observation` or to engram features.
+        """
+        if entity.entity_type != EntityType.TOY:
+            return None
+        return self.PLAY_TOY_KINDS.get((entity.shape.value, entity.color.value))
+
+    def _nearest_cushion(self, creature: CreatureState) -> Optional[Entity]:
+        """The closest cozy cushion within `CUSHION_REST_RADIUS`, or None."""
+        best: Optional[Entity] = None
+        best_dist = self.CUSHION_REST_RADIUS
+        for entity in self.entities.values():
+            if self._play_toy_kind(entity) != "cushion":
+                continue
+            dist = creature.position.distance_to(entity.position)
+            if dist <= best_dist:
+                best = entity
+                best_dist = dist
+        return best
+
+    def _step_toy_physics(self, dt: float) -> None:
+        """Integrate rolling toy motion (bouncy ball) with elastic wall bounces.
+
+        Deterministic pure function of the recorded velocity, `dt` and the
+        world bounds. A ball released by the caretaker stays at rest: only a
+        genuine PUSH sets a velocity, which keeps every run reproducible under
+        the seed (client drag timing never enters world physics).
+        """
+        if not self.toy_velocities:
+            return
+        min_x, max_x = 0.5, self.width - 0.5
+        min_y, max_y = 0.5, self.height - 0.5
+        for entity_id in list(self.toy_velocities):
+            entity = self.entities.get(entity_id)
+            velocity = self.toy_velocities[entity_id]
+            if entity is None or velocity.norm() <= 1e-9:
+                self.toy_velocities.pop(entity_id, None)
+                continue
+            new_x = entity.position.x + velocity.x * dt
+            new_y = entity.position.y + velocity.y * dt
+            if new_x <= min_x:
+                new_x = min_x
+                velocity = Vec2D(-velocity.x * self.BALL_RESTITUTION, velocity.y)
+            elif new_x >= max_x:
+                new_x = max_x
+                velocity = Vec2D(-velocity.x * self.BALL_RESTITUTION, velocity.y)
+            if new_y <= min_y:
+                new_y = min_y
+                velocity = Vec2D(velocity.x, -velocity.y * self.BALL_RESTITUTION)
+            elif new_y >= max_y:
+                new_y = max_y
+                velocity = Vec2D(velocity.x, -velocity.y * self.BALL_RESTITUTION)
+            # Low rolling friction: linear speed damping per second.
+            speed = velocity.norm()
+            if speed > 1e-9:
+                velocity = velocity * max(0.0, 1.0 - self.BALL_ROLL_FRICTION_PER_S * dt)
+            if velocity.norm() < self.BALL_REST_SPEED:
+                # The ball comes to rest; it keeps its final position (the
+                # layered topology settles it onto a surface on the next grab
+                # or push, exactly like every other resting object).
+                self.toy_velocities.pop(entity_id, None)
+                entity.position = Vec2D(new_x, new_y)
+                continue
+            self.toy_velocities[entity_id] = velocity
+            entity.position = Vec2D(new_x, new_y)
+
+    def _ambient_event(self, index: int) -> Dict[str, float]:
+        """Parameters of ambient event `index`, drawn lazily in strict order.
+
+        Pure function of (seed, index): the dedicated ambient stream never
+        touches `self.rng`, so the ecology RNG sequence is identical with and
+        without ambient events, and a restored save replays exactly the same
+        schedule (it only needs the persisted `sim_clock`).
+        """
+        while len(self._ambient_events) <= index:
+            rng = self._ambient_rng
+            prev_start = self._ambient_events[-1]["t_start"] if self._ambient_events else 0.0
+            self._ambient_events.append({
+                "t_start": prev_start + rng.uniform(
+                    self.FIREFLY_MIN_INTERVAL_S, self.FIREFLY_MAX_INTERVAL_S),
+                "x0": rng.uniform(4.0, self.width - 4.0),
+                "y0": rng.uniform(self.height * 0.35, self.height * 0.65),
+                "vx": (1.0 if rng.random() < 0.5 else -1.0) * rng.uniform(0.15, 0.45),
+                "vy": rng.uniform(-0.12, 0.12),
+            })
+        return self._ambient_events[index]
+
+    def _active_ambient_events(self) -> Dict[str, Dict[str, float]]:
+        """Motes in flight at `sim_clock`, keyed by their entity id."""
+        active: Dict[str, Dict[str, float]] = {}
+        if not self.ambient_events_enabled:
+            return active
+        index = 0
+        while True:
+            event = self._ambient_event(index)
+            if event["t_start"] > self.sim_clock:
+                break
+            elapsed = self.sim_clock - event["t_start"]
+            if elapsed < self.FIREFLY_LIFETIME_S:
+                active[f"{self.AMBIENT_MOTE_ID_PREFIX}{index}"] = {
+                    "x": min(max(event["x0"] + event["vx"] * elapsed, 0.5), self.width - 0.5),
+                    "y": min(max(event["y0"] + event["vy"] * elapsed, 0.5), self.height - 0.5),
+                    "vx": event["vx"],
+                    "vy": event["vy"],
+                    "time_left": self.FIREFLY_LIFETIME_S - elapsed,
+                }
+            index += 1
+        return active
+
+    def _step_ambient_motes(self, dt: float) -> None:
+        """Deterministic drifting firefly / sun-mote micro-events.
+
+        The event stream is a pure function of (seed, sim_clock): every step
+        reconciles the live entities to that stream. Identical seeds
+        reproduce identical events, and a save/load mid-flight reconciles
+        exactly: a restored entity table is re-adopted at the same ids and
+        positions, and an orphan the schedule no longer owns (a mote whose
+        lifetime elapsed while saved) fades out deterministically.
+        """
+        active = self._active_ambient_events()
+        # 1. Orphan cleanup: prefix entities the schedule does not own right
+        #    now (a restored save's leftover after its lifetime elapsed).
+        orphans = [
+            entity_id for entity_id in self.entities
+            if entity_id.startswith(self.AMBIENT_MOTE_ID_PREFIX)
+            and entity_id not in active
+        ]
+        if orphans:
+            self._expire_ambient_motes(set(orphans))
+        # 2. Drop live records for events that ended.
+        ended = [entity_id for entity_id in self.ambient_motes if entity_id not in active]
+        if ended:
+            self._expire_ambient_motes(set(ended))
+        # 3. Create or update the in-flight motes: every ~45-75 simulated
+        #    seconds a glowing yellow star drifts through the mid-canopy
+        #    for ~12 s, then fades out.
+        for entity_id, mote in active.items():
+            position = Vec2D(mote["x"], mote["y"])
+            entity = self.entities.get(entity_id)
+            if entity is None:
+                entity = create_toy(
+                    entity_id=entity_id,
+                    position=position,
+                    color=ColorType.YELLOW,
+                    shape=ShapeType.STAR,
+                    name=entity_id,
+                )
+                # A transient ambient phenomenon is not baseline population
+                # content: neither edible, nor movable, nor counted by the
+                # food cap.
+                entity.affordances = replace(entity.affordances, is_movable=False)
+                entity.authored = True
+                self.entities[entity_id] = entity
+            else:
+                entity.position = position
+            self.ambient_motes[entity_id] = {
+                "vx": mote["vx"],
+                "vy": mote["vy"],
+                "time_left": mote["time_left"],
+            }
+
+    def _expire_ambient_motes(self, entity_ids: Set[str]) -> None:
+        if not entity_ids:
+            return
+        self._drop_entity_references(entity_ids)
+        for entity_id in entity_ids:
+            self.entities.pop(entity_id, None)
+            self.ambient_motes.pop(entity_id, None)
 
     def _step_replenishment(self, dt: float) -> None:
         # 0. Garden regrowth. Called once per shared physics microstep, exactly like the
@@ -1543,6 +1868,29 @@ class TerrariumHabitat(ToyWorld):
                 creature.sleep_episode_count += 1
         else:
             creature.sleep_ticks = 0
+
+        # WS-3 cozy cushion: resting (a WAIT tick, or an active body rest
+        # episode) within reach of a soft green square pad recovers fatigue
+        # 15% faster. This is authored world comfort applied to the body by
+        # the habitat (the brain still only ever observes the result); it adds
+        # no neural input and claims nothing about how resting "feels".
+        resting_now = (
+            action_verb == ActionVerb.WAIT.value
+            or bool(getattr(creature, "is_resting", False))
+        )
+        if resting_now and creature.body_state.fatigue > 0.0 \
+                and self._nearest_cushion(creature) is not None:
+            bonus = self.CUSHION_REST_BONUS * creature.physiology.fatigue_recovery
+            new_fatigue = max(0.0, creature.body_state.fatigue - bonus)
+            actual_recovery = creature.body_state.fatigue - new_fatigue
+            if actual_recovery > 0.0:
+                creature.body_state = BodyState(
+                    energy=creature.body_state.energy,
+                    hunger=creature.body_state.hunger,
+                    fatigue=new_fatigue,
+                    curiosity=creature.body_state.curiosity,
+                )
+                deltas["delta_fatigue"] = deltas.get("delta_fatigue", 0.0) - actual_recovery
 
     def step_simulation(
         self, proposed_action: Action, dt_physics: float = 0.4
