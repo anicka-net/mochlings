@@ -18,13 +18,13 @@ const CHROME_TEXT := Color("#E8E2D2")
 const CHROME_TEXT_DIM := Color("#A8B0A4")
 const CHROME_ACCENT := Color("#2A9D8F")
 
+# Four crisp, non-overlapping quick prompts. Kept to four so the chip row
+# never wraps or hides behind the TalkFactBanner on narrow windows.
 const TALK_CHIPS := [
-	"What do you see?",
 	"Are you hungry?",
-	"What did you just try?",
-	"Did that work?",
-	"What did you see?",
+	"What do you see?",
 	"Want to play?",
+	"Did that work?",
 ]
 
 const SPEECH_TIMEOUT_SEC: float = 10.0

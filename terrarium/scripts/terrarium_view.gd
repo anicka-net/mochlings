@@ -11,6 +11,83 @@ var nest_radius := 1.8
 var habitat_profile: String = "flat_debug"
 var topology_data: Dictionary = {}
 
+# Layered side-view habitats. `layered_habitat` is the 36 m greenhouse world;
+# `multi_biome` is the 60 m four-biome world. Both share the same side-view
+# camera, topology surfaces, ramps and lighting pipeline; only the backdrop
+# dressing differs (see _draw_biome_backdrops / _draw_biome_foreground).
+const LAYERED_PROFILES := ["layered_habitat", "multi_biome"]
+
+# Biome quick-jump strip (multi_biome worlds): labels and per-biome sim x ranges.
+const BIOME_STRIP_LABELS := ["Nest", "Meadow", "Forest", "Beach"]
+const BIOME_ZONE_IDS := ["greenhouse", "meadow", "forest", "beach"]
+var _biome_zone_ranges: Array = [] # of [x_start, x_end] sim pairs, one per biome
+var _biome_zone_ids: Array = [] # zone ids as received, when present
+var _biome_strip_rect := Rect2()
+var _biome_strip_hover_idx: int = -1
+
+
+func _is_layered_profile() -> bool:
+	return habitat_profile in LAYERED_PROFILES
+
+
+# Worlds that get the four-biome backdrop dressing and bookend walls: the
+# explicit multi_biome profile, or any layered world wide enough (>= 50 m)
+# that it reads as a multi-biome habitat. The 36 m layered greenhouse keeps
+# its original look untouched.
+func _is_biome_dressed_world() -> bool:
+	return _is_layered_profile() and (habitat_profile == "multi_biome" or world_bounds.x >= 50.0)
+
+
+# The quick-jump strip is shown for multi_biome worlds, or for layered worlds
+# whose zones carry the four biome ids.
+func is_biome_strip_active() -> bool:
+	if habitat_profile == "multi_biome":
+		return true
+	if not _is_layered_profile():
+		return false
+	var found := 0
+	for zid in _biome_zone_ids:
+		if str(zid) in BIOME_ZONE_IDS:
+			found += 1
+	return found >= BIOME_ZONE_IDS.size()
+
+
+func get_biome_strip_rect() -> Rect2:
+	return _biome_strip_rect
+
+
+func get_biome_labels() -> Array:
+	return BIOME_STRIP_LABELS.duplicate()
+
+
+func _default_biome_ranges() -> Array:
+	var w := maxf(1.0, world_bounds.x)
+	var ranges: Array = []
+	for i in range(BIOME_STRIP_LABELS.size()):
+		ranges.append([w * float(i) / 4.0, w * float(i + 1) / 4.0])
+	return ranges
+
+
+func _load_biome_zones(zones_raw) -> void:
+	var ranges: Array = []
+	var ids: Array = []
+	if zones_raw is Array:
+		for z in zones_raw:
+			if not (z is Dictionary):
+				continue
+			var x0 := float(z.get("x_start", z.get("x_min", -1.0)))
+			var x1 := float(z.get("x_end", z.get("x_max", -1.0)))
+			if x1 <= x0:
+				continue
+			ranges.append([x0, x1])
+			ids.append(str(z.get("id", z.get("zone_id", ""))))
+	if ranges.size() == BIOME_STRIP_LABELS.size():
+		_biome_zone_ranges = ranges
+		_biome_zone_ids = ids
+	else:
+		_biome_zone_ranges = []
+		_biome_zone_ids = []
+
 # Day/night cycle presentation state (world-level visual phenomenon)
 var day_illumination: float = 1.0
 var is_night_state: bool = false
@@ -360,8 +437,8 @@ func _process(delta: float) -> void:
 	var glow_target: float = clampf((1.0 - day_illumination) * 1.25, 0.0, 1.0) if is_night_state else 0.0
 	nest_glow = lerpf(nest_glow, glow_target, 1.0 - exp(-3.0 * delta))
 
-	if habitat_profile == "layered_habitat":
-		if _prev_habitat_profile != "layered_habitat" or camera_mode != _prev_camera_mode:
+	if _is_layered_profile():
+		if _prev_habitat_profile != habitat_profile or camera_mode != _prev_camera_mode:
 			if camera_mode != "manual":
 				_snap_camera = true
 		_prev_habitat_profile = habitat_profile
@@ -385,7 +462,7 @@ func _process(delta: float) -> void:
 				moch_x = active_rig.target_sim_pos.x
 			var moch_px := terrarium_origin.x + moch_x * meter_to_pixels
 			var desired_scroll := moch_px - (visible_w * 0.5)
-			var max_scroll := maxf(0.0, (world_bounds.x * meter_to_pixels) - visible_w + 50.0)
+			var max_scroll := maxf(0.0, (world_bounds.x * meter_to_pixels) - visible_w + 50.0 + _camera_right_clearance())
 			target_camera_scroll_x = clampf(desired_scroll, 0.0, max_scroll)
 			target_camera_scroll_y = 0.0
 
@@ -402,7 +479,7 @@ func _process(delta: float) -> void:
 			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
 			shelf_size = _shelf_panel_size()
 
-			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w)
+			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w + _camera_right_clearance())
 			var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
 			target_camera_scroll_x = clampf(target_camera_scroll_x, 0.0, max_scroll_x)
 			target_camera_scroll_y = clampf(target_camera_scroll_y, 0.0, max_scroll_y)
@@ -435,7 +512,7 @@ func _process(delta: float) -> void:
 			var box_min_y := center_y - 90.0
 			var box_max_y := center_y + 90.0
 
-			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w)
+			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w + _camera_right_clearance())
 			var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
 
 			if _snap_camera:
@@ -634,10 +711,18 @@ func _clamp_manual_scroll() -> void:
 	var vp_size := get_viewport_rect().size
 	var vp_w := vp_size.x if vp_size.x >= 200.0 else 1280.0
 	var vp_h := vp_size.y if vp_size.y >= 200.0 else 720.0
-	var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w)
+	var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w + _camera_right_clearance())
 	var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
 	target_camera_scroll_x = clampf(target_camera_scroll_x, 0.0, max_scroll_x)
 	target_camera_scroll_y = clampf(target_camera_scroll_y, 0.0, max_scroll_y)
+
+
+# Right-hand camera breathing room: the supplies shelf hangs at the viewport's
+# right edge, so the eastern end of the habitat must be able to scroll fully
+# clear of it. Every horizontal scroll clamp reserves the shelf width plus a
+# 24 px margin on the right-hand side of max_scroll_x.
+func _camera_right_clearance() -> float:
+	return shelf_size.x + 24.0
 
 
 func _handle_input_event(event: InputEvent) -> void:
@@ -653,6 +738,28 @@ func _handle_input_event(event: InputEvent) -> void:
 			var vp_focus = get_viewport().gui_get_focus_owner()
 			if vp_focus:
 				vp_focus.release_focus()
+
+	# Biome quick-jump strip: hovering highlights a segment, clicking pans the
+	# manual camera to that biome. While the pointer is over the strip it is HUD,
+	# not world, so no caretaker hand command is emitted for it.
+	if is_biome_strip_active():
+		var strip_bar := _compute_biome_strip_rect()
+		if strip_bar.has_area() and strip_bar.has_point(mouse_event.position):
+			if event is InputEventMouseButton:
+				var strip_btn := event as InputEventMouseButton
+				if strip_btn.button_index == MOUSE_BUTTON_LEFT and strip_btn.pressed:
+					var strip_idx := _biome_strip_index_at(mouse_event.position)
+					if strip_idx >= 0:
+						jump_to_biome_index(strip_idx)
+						return
+			var new_hover := _biome_strip_index_at(mouse_event.position)
+			if new_hover != _biome_strip_hover_idx:
+				_biome_strip_hover_idx = new_hover
+				queue_redraw()
+			return
+		if _biome_strip_hover_idx != -1:
+			_biome_strip_hover_idx = -1
+			queue_redraw()
 
 	# Middle mouse button manual panning
 	if event is InputEventMouseButton:
@@ -1389,6 +1496,14 @@ func update_world_state(state: Dictionary) -> void:
 		habitat_profile = str(state.get("habitat_profile", "flat_debug"))
 	if state.has("topology") and state["topology"] != null:
 		topology_data = state["topology"]
+	if state.has("zones"):
+		_load_biome_zones(state["zones"])
+	else:
+		# A frame without zone data belongs to a different world: drop stale
+		# ranges/ids so the strip and dressing reflect the current profile.
+		# _biome_range() falls back to bounds-derived defaults when empty.
+		_biome_zone_ranges = []
+		_biome_zone_ids = []
 
 	if state.has("bounds"):
 		world_bounds = Vector2(float(state["bounds"].get("width", 16.0)), float(state["bounds"].get("height", 12.0)))
@@ -1647,7 +1762,7 @@ func _screen_to_sim(p: Vector2) -> Vector2:
 
 
 func get_visible_sim_rect() -> Rect2:
-	var top_left_screen := Vector2(0.0, 28.0) if (habitat_profile == "layered_habitat" and camera_mode == "follow") else Vector2.ZERO
+	var top_left_screen := Vector2(0.0, 28.0) if (_is_layered_profile() and camera_mode == "follow") else Vector2.ZERO
 	var bot_right_screen := get_viewport_rect().size
 	var p1 := screen_to_sim(top_left_screen)
 	var p2 := screen_to_sim(bot_right_screen)
@@ -1821,7 +1936,7 @@ func _draw() -> void:
 	_plant_render_records.clear()
 	_entity_draw_records.clear()
 
-	if habitat_profile == "layered_habitat":
+	if _is_layered_profile():
 		_draw_layered_habitat()
 	else:
 		_draw_flat_habitat()
@@ -1850,6 +1965,9 @@ func _draw() -> void:
 
 	# Living Lab Mode 1: uniform ambient notebook pin (notable events only)
 	_draw_ambient_pin()
+
+	# WS-C biome quick-jump strip (multi_biome worlds only)
+	_draw_biome_strip()
 
 	# Caretaker Supplies Shelf + dragged shelf ghost render on ShelfOverlay (z_index = 2)
 	# so Mochlings climbing near the top-right never draw on top of the supplies panel.
@@ -2024,6 +2142,11 @@ func _draw_layered_habitat() -> void:
 		Vector2(0, H),
 	])
 	_tex_poly(world_poly, "tex_stone_wall.png", 6.0, Color(0.36, 0.38, 0.35), Color("#2A2D28"))
+
+	# 2b. Four-biome atmospheric dressing (washes, arches, hills, trunks,
+	# canopy) sits on the back wall, behind every opening, mass and prop.
+	if _is_biome_dressed_world():
+		_draw_biome_backdrops(W, H)
 
 	# 3. Openings into the deep backdrop (topology-derived)
 	for surf in surfaces:
@@ -2205,6 +2328,12 @@ func _draw_layered_habitat() -> void:
 		if tex_moss != null:
 			draw_colored_polygon(moss_pts, Color(0.9, 0.95, 0.9), moss_uvs, tex_moss)
 
+	# 6b. Foreground biome dressing (golden beach pebbles, animated tidepool
+	# water) and the solid west/east bookend walls, above the ground masses so
+	# the habitat ends read as cozy physical boundaries.
+	if _is_biome_dressed_world():
+		_draw_biome_foreground(W, H)
+
 	# 7. Front props on surfaces
 	var nest_w := 2.0 * nest_radius * 0.85
 	var nest_h := 0.75
@@ -2234,6 +2363,368 @@ func _draw_layered_habitat() -> void:
 	# Entities
 	for ent in entities_data:
 		_draw_entity(ent)
+
+
+# ---------------------------------------------------------------------------
+# Multi-biome dressing (WS-C). Pure presentation: every biome wash, prop and
+# bookend wall is painted from world-space sim coordinates only and never
+# feeds anything back into the simulation. The 36 m layered greenhouse world
+# (habitat_profile "layered_habitat", bounds < 50 m) skips all of it.
+# ---------------------------------------------------------------------------
+
+const BIOME_WASHES := [
+	{"top": Color(0.62, 0.58, 0.44, 0.42), "bottom": Color(0.42, 0.40, 0.32, 0.30)}, # greenhouse: warm mossy stone
+	{"top": Color(0.60, 0.78, 0.90, 0.50), "bottom": Color(0.84, 0.86, 0.62, 0.34)}, # meadow: sunlit sky
+	{"top": Color(0.09, 0.22, 0.15, 0.62), "bottom": Color(0.05, 0.12, 0.09, 0.46)}, # forest: deep whispering canopy
+	{"top": Color(0.70, 0.85, 0.88, 0.46), "bottom": Color(0.92, 0.83, 0.62, 0.30)}, # beach: sunlit cove sky
+]
+const BIOME_STRIP_SEG_W := 74.0
+const BIOME_STRIP_PAD := 12.0
+const BIOME_STRIP_BAR_H := 28.0
+const BIOME_STRIP_TOP_Y := 34.0
+
+
+func _biome_range(i: int) -> Array:
+	if _biome_zone_ranges.size() == BIOME_STRIP_LABELS.size():
+		return _biome_zone_ranges[i]
+	return _default_biome_ranges()[i]
+
+
+# Ground level (sim y of the level-0 surface top) under a world x position.
+func _ground_y_at(x: float) -> float:
+	var surfaces: Array = topology_data.get("surfaces", [])
+	var best: float = world_bounds.y - 1.0
+	for s in surfaces:
+		if bool(s.get("is_ramp", false)) or int(s.get("level", 0)) != 0:
+			continue
+		var xs: float = float(s.get("x_start", 0.0))
+		var xe: float = float(s.get("x_end", 0.0))
+		if x >= xs and x <= xe:
+			best = minf(best, float(s.get("y_start", world_bounds.y - 1.0)))
+	return best
+
+
+func _draw_sim_polygon(sim_pts: PackedVector2Array, cols: PackedColorArray) -> void:
+	var screen_pts := PackedVector2Array()
+	for p in sim_pts:
+		screen_pts.append(sim_to_screen(p))
+	draw_polygon(screen_pts, cols)
+
+
+# One biome's sky wash across its full height, as a vertical gradient quad.
+func _draw_biome_wash_band(x0: float, x1: float, wash: Dictionary) -> void:
+	var H := world_bounds.y
+	_draw_sim_polygon(
+		PackedVector2Array([Vector2(x0, 0.0), Vector2(x1, 0.0), Vector2(x1, H), Vector2(x0, H)]),
+		PackedColorArray([wash.top, wash.top, wash.bottom, wash.bottom])
+	)
+
+
+# ~3 m of smooth cross-fade where two biome washes meet.
+func _draw_biome_transition(xb: float, wa: Dictionary, wb: Dictionary) -> void:
+	var H := world_bounds.y
+	var span := 3.0
+	var steps := 12
+	for s in range(steps):
+		var t0 := float(s) / float(steps)
+		var t1 := float(s + 1) / float(steps)
+		var xa := xb - span * 0.5 + span * t0
+		var xc := xb - span * 0.5 + span * t1
+		var tm := (t0 + t1) * 0.5
+		var top: Color = wa.top.lerp(wb.top, tm)
+		var bot: Color = wa.bottom.lerp(wb.bottom, tm)
+		_draw_sim_polygon(
+			PackedVector2Array([Vector2(xa, 0.0), Vector2(xc, 0.0), Vector2(xc, H), Vector2(xa, H)]),
+			PackedColorArray([top, top, bot, bot])
+		)
+
+
+# Warm mossy stone greenhouse arches along the west biome's back wall.
+func _draw_greenhouse_arches(x0: float, x1: float) -> void:
+	var stone := Color("#6E6A5C")
+	var r := 1.7
+	for ax in [x0 + 3.0, x0 + 7.5, x0 + 12.0]:
+		if ax + r > x1 - 0.2:
+			continue
+		var ground := _ground_y_at(ax)
+		var spring := maxf(2.2, ground - 2.8)
+		var c := Vector2(ax, spring - r)
+		# Jamb stones down to the ground so the arc reads as an opening.
+		for jx in [ax - r, ax + r]:
+			var jamb := Rect2(jx - 0.25, spring, 0.5, ground - spring)
+			var jamb_pts := PackedVector2Array([
+				jamb.position,
+				Vector2(jamb.end.x, jamb.position.y),
+				jamb.end,
+				Vector2(jamb.position.x, jamb.end.y),
+			])
+			_tex_poly(jamb_pts, "tex_stone_wall.png", 1.6, Color(0.72, 0.70, 0.62), stone)
+		draw_arc(sim_to_screen(c), r * meter_to_pixels, PI, TAU, 28, stone, 0.42 * meter_to_pixels, true)
+		draw_arc(sim_to_screen(c), (r - 0.28) * meter_to_pixels, PI, TAU, 24, Color(0.35, 0.48, 0.30, 0.55), 0.14 * meter_to_pixels, true)
+		if _art("strip_moss.png") != null:
+			_sprite("strip_moss.png", Rect2(ax - r, c.y - 0.22, 2.0 * r, 0.3), Color(0.85, 0.94, 0.82, 0.85))
+		else:
+			draw_rect(Rect2(sim_to_screen(Vector2(ax - r, c.y - 0.22)), Vector2(2.0 * r, 0.3) * meter_to_pixels), Color(0.35, 0.48, 0.30, 0.7), true)
+
+
+# Soft rolling hill silhouettes plus slanted golden sunbeams for the meadow.
+func _draw_meadow_hills(x0: float, x1: float) -> void:
+	var H := world_bounds.y
+	for layer in range(2):
+		var col := Color(0.30 + 0.08 * layer, 0.45 + 0.09 * layer, 0.26 + 0.05 * layer, 0.55 - 0.16 * layer)
+		var amp := 1.6 - 0.5 * layer
+		var base := _ground_y_at((x0 + x1) * 0.5) - 1.2 - 1.9 * layer
+		var pts := PackedVector2Array()
+		var segs := 24
+		for i in range(segs + 1):
+			var xx := x0 + (x1 - x0) * float(i) / float(segs)
+			var yy := base - sin((xx - x0) * 0.9 + layer * 1.7) * amp - cos((xx - x0) * 0.5 + layer) * amp * 0.4
+			pts.append(Vector2(xx, yy))
+		pts.append(Vector2(x1, H))
+		pts.append(Vector2(x0, H))
+		var cols := PackedColorArray()
+		for _i in range(pts.size()):
+			cols.append(col)
+		_draw_sim_polygon(pts, cols)
+	# Golden sunbeams slanting from the sky toward the ground, gently pulsing.
+	for k in range(3):
+		var bx := x0 + 2.6 + 4.2 * float(k)
+		if bx > x1 - 1.5:
+			continue
+		var ground := _ground_y_at(bx + 1.0)
+		var alpha := 0.09 + 0.03 * (0.5 + 0.5 * sin(_anim_time * 0.7 + float(k)))
+		var beam := Color(1.0, 0.92, 0.60, alpha)
+		_draw_sim_polygon(
+			PackedVector2Array([Vector2(bx, 0.0), Vector2(bx + 1.2, 0.0), Vector2(bx + 3.4, ground), Vector2(bx + 2.2, ground)]),
+			PackedColorArray([beam, beam, beam, beam])
+		)
+
+
+# Tall mossy tree trunks and a dappled emerald canopy for the forest biome.
+func _draw_forest(x0: float, x1: float) -> void:
+	var trunk_fallback := Color("#3A2E22")
+	var trunk_xs := [x0 + 1.6, x0 + 4.4, x0 + 7.2, x0 + 10.0, x0 + 12.8]
+	for tx in trunk_xs:
+		if tx > x1 - 0.8:
+			continue
+		var ground := _ground_y_at(tx)
+		var w := 0.55
+		var trunk_pts := PackedVector2Array([
+			Vector2(tx - w * 0.5, 0.0),
+			Vector2(tx + w * 0.5, 0.0),
+			Vector2(tx + w * 0.5, ground),
+			Vector2(tx - w * 0.5, ground),
+		])
+		_tex_poly(trunk_pts, "tex_root.png", 3.0, Color(0.55, 0.52, 0.48), trunk_fallback)
+		# Mossy trunk foot
+		if _art("strip_moss.png") != null:
+			_sprite("strip_moss.png", Rect2(tx - w * 0.5 - 0.1, ground - 0.25, w + 0.2, 0.3), Color(0.75, 0.88, 0.75, 0.8))
+	# Emerald canopy blobs near the top, with lighter dapple highlights.
+	var canopy_cols := [
+		Color(0.13, 0.35, 0.20, 0.68), Color(0.16, 0.42, 0.24, 0.55), Color(0.10, 0.30, 0.18, 0.6),
+	]
+	var canopy := [x0 + 1.6, x0 + 4.4, x0 + 7.2, x0 + 10.0, x0 + 12.8, x0 + 2.8, x0 + 8.4, x0 + 11.4]
+	for k in range(canopy.size()):
+		var cx: float = canopy[k]
+		if cx > x1 + 0.5:
+			continue
+		var cy := 0.9 + 0.35 * float(k % 3)
+		var rad := 1.7 + 0.35 * float((k + 1) % 3)
+		var c := sim_to_screen(Vector2(cx, cy))
+		draw_circle(c, rad * meter_to_pixels, canopy_cols[k % canopy_cols.size()])
+		draw_circle(c + Vector2(-rad * 0.2, -rad * 0.25) * meter_to_pixels, rad * 0.45 * meter_to_pixels,
+			Color(0.30, 0.55, 0.34, 0.30))
+
+
+# Everything the four-biome world paints on the back wall, behind the topology
+# masses: sky washes with smooth transitions plus each biome's silhouettes.
+func _draw_biome_backdrops(W: float, H: float) -> void:
+	for i in range(BIOME_WASHES.size()):
+		var r := _biome_range(i)
+		_draw_biome_wash_band(r[0], r[1], BIOME_WASHES[i])
+	for i in range(BIOME_WASHES.size() - 1):
+		var ra := _biome_range(i)
+		var rb := _biome_range(i + 1)
+		_draw_biome_transition((ra[1] + rb[0]) * 0.5, BIOME_WASHES[i], BIOME_WASHES[i + 1])
+	var g := _biome_range(0)
+	_draw_greenhouse_arches(g[0], g[1])
+	var m := _biome_range(1)
+	_draw_meadow_hills(m[0], m[1])
+	var f := _biome_range(2)
+	_draw_forest(f[0], f[1])
+
+
+# Golden pebbles along the beach ground line.
+func _draw_beach_pebbles(x0: float, x1: float) -> void:
+	var tones := [Color("#D9BC84"), Color("#C7A56C"), Color("#E4CDA0")]
+	var k := 0
+	var xx := x0 + 0.7
+	while xx < x1 - 1.8:
+		var ground := _ground_y_at(xx)
+		var rad := 0.10 + 0.06 * float(k % 3)
+		var p := sim_to_screen(Vector2(xx, ground - 0.05))
+		_draw_ellipse(p + Vector2(0.0, rad * meter_to_pixels * 0.3), rad * meter_to_pixels * 1.3, 2.5, Color(0.0, 0.0, 0.0, 0.25))
+		draw_circle(p, rad * meter_to_pixels, tones[k % tones.size()])
+		xx += 0.8 + 0.35 * float((k * 7) % 5)
+		k += 1
+
+
+# Gentle animated shimmering tidepool water along the beach's lower edge.
+func _draw_tidepool(x0: float, x1: float, H: float) -> void:
+	var y0 := H - 1.15
+	var water_top := Color(0.36, 0.62, 0.66, 0.35)
+	var water_bot := Color(0.14, 0.38, 0.46, 0.72)
+	_draw_sim_polygon(
+		PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, H), Vector2(x0, H)]),
+		PackedColorArray([water_top, water_top, water_bot, water_bot])
+	)
+	# Foam line along the water's top edge.
+	var foam := PackedVector2Array()
+	var segs := 28
+	for i in range(segs + 1):
+		var xx := x0 + (x1 - x0) * float(i) / float(segs)
+		var yy := y0 + 0.03 * sin(_anim_time * 1.4 + xx * 2.2)
+		foam.append(sim_to_screen(Vector2(xx, yy)))
+	draw_polyline(foam, Color(0.88, 0.95, 0.92, 0.5), 1.5)
+	# Slow shimmer bands inside the water.
+	for k in range(3):
+		var yy := y0 + 0.28 + 0.28 * float(k)
+		var pts := PackedVector2Array()
+		for i in range(segs + 1):
+			var xx := x0 + (x1 - x0) * float(i) / float(segs)
+			var wob := 0.05 * sin(_anim_time * (1.1 + 0.25 * k) + xx * (1.8 + 0.4 * k) + float(k))
+			pts.append(sim_to_screen(Vector2(xx, yy + wob)))
+		draw_polyline(pts, Color(0.75, 0.92, 0.90, 0.22 + 0.06 * float(k)), 1.2)
+
+
+# Solid mossy greenhouse masonry bookend wall on the west edge (x = 0 .. 1.2 m).
+func _draw_west_bookend_wall(H: float) -> void:
+	var x1 := 1.2
+	var pts := PackedVector2Array([
+		Vector2(0.0, 0.0), Vector2(x1, 0.0), Vector2(x1, H), Vector2(0.0, H),
+	])
+	_tex_poly(pts, "tex_stone_wall.png", 2.2, Color(0.66, 0.63, 0.52), Color("#5A5348"))
+	draw_line(sim_to_screen(Vector2(x1, 0.0)), sim_to_screen(Vector2(x1, H)), Color(0.05, 0.05, 0.04, 0.55), 3.0)
+	if _art("strip_moss.png") != null:
+		_sprite("strip_moss.png", Rect2(0.0, -0.05, x1 + 0.12, 0.3), Color(0.85, 0.94, 0.82, 0.9))
+	else:
+		draw_rect(Rect2(sim_to_screen(Vector2(0.0, -0.05)), Vector2(x1 + 0.12, 0.3) * meter_to_pixels), Color(0.35, 0.48, 0.30, 0.75), true)
+	# Mossy tufts down the inner edge.
+	for hy in [H * 0.25, H * 0.55]:
+		draw_circle(sim_to_screen(Vector2(x1 - 0.15, hy)), 0.22 * meter_to_pixels, Color(0.30, 0.44, 0.26, 0.8))
+
+
+# Solid warm coastal cliff / stone abutment bookend wall on the east edge.
+func _draw_east_bookend_wall(W: float, H: float) -> void:
+	var x0 := W - 1.5
+	var pts := PackedVector2Array([
+		Vector2(x0, 0.0), Vector2(W, 0.0), Vector2(W, H), Vector2(x0, H),
+	])
+	_tex_poly(pts, "tex_stone_wall.png", 2.2, Color(0.74, 0.64, 0.48), Color("#6B5A42"))
+	draw_line(sim_to_screen(Vector2(x0, 0.0)), sim_to_screen(Vector2(x0, H)), Color(0.06, 0.05, 0.04, 0.55), 3.0)
+	# Sunlit top rim and a warm sandy base band so it reads as a cove abutment.
+	draw_line(sim_to_screen(Vector2(x0 + 0.06, 0.05)), sim_to_screen(Vector2(W - 0.06, 0.05)), Color(0.92, 0.82, 0.60, 0.4), 2.0)
+	var band := PackedVector2Array([
+		Vector2(x0, H - 0.7), Vector2(W, H - 0.7), Vector2(W, H), Vector2(x0, H),
+	])
+	_tex_poly(band, "tex_stone_floor.png", 1.6, Color(0.88, 0.78, 0.58), Color("#B49A6C"))
+
+
+func _draw_biome_foreground(W: float, H: float) -> void:
+	var b := _biome_range(3)
+	_draw_beach_pebbles(b[0], b[1])
+	_draw_tidepool(b[0], W, H)
+	_draw_west_bookend_wall(H)
+	_draw_east_bookend_wall(W, H)
+
+
+# ---------------------------------------------------------------------------
+# Biome quick-jump strip (WS-C): a small translucent pill bar docked top-center
+# for multi_biome worlds. Clicking a segment pans the manual camera to center
+# that biome; Z returns to follow mode as usual.
+# ---------------------------------------------------------------------------
+
+func _compute_biome_strip_rect() -> Rect2:
+	if not is_biome_strip_active():
+		return Rect2()
+	var vp := get_viewport_rect().size
+	if vp.x < 400.0 or vp.y < 240.0:
+		return Rect2()
+	var total_w := BIOME_STRIP_PAD * 2.0 + BIOME_STRIP_SEG_W * float(BIOME_STRIP_LABELS.size())
+	return Rect2(vp.x * 0.5 - total_w * 0.5, BIOME_STRIP_TOP_Y, total_w, BIOME_STRIP_BAR_H)
+
+
+func _biome_strip_index_at(mouse_pos: Vector2) -> int:
+	var bar := _compute_biome_strip_rect()
+	if not bar.has_area() or not bar.has_point(mouse_pos):
+		return -1
+	var rel := mouse_pos.x - bar.position.x - BIOME_STRIP_PAD
+	return clampi(int(floor(rel / BIOME_STRIP_SEG_W)), 0, BIOME_STRIP_LABELS.size() - 1)
+
+
+func _active_biome_index() -> int:
+	var vp := get_viewport_rect().size
+	var center_x := screen_to_sim(Vector2(vp.x * 0.5, 0.0)).x
+	for i in range(BIOME_STRIP_LABELS.size()):
+		var r := _biome_range(i)
+		if center_x >= float(r[0]) and center_x <= float(r[1]):
+			return i
+	return -1
+
+
+# Pan the manual camera so the given biome's x midpoint is centered on screen.
+func jump_to_biome_index(i: int) -> void:
+	if not is_biome_strip_active():
+		return
+	if i < 0 or i >= BIOME_STRIP_LABELS.size():
+		return
+	var vp := get_viewport_rect().size
+	if vp.x < 200.0 or vp.y < 200.0:
+		return
+	camera_mode = "manual"
+	meter_to_pixels = 85.0
+	terrarium_origin = Vector2(320.0, 28.0)
+	var r := _biome_range(i)
+	var mid_x := (float(r[0]) + float(r[1])) * 0.5
+	target_camera_scroll_x = terrarium_origin.x + mid_x * meter_to_pixels - vp.x * 0.5
+	var mid_y := world_bounds.y * 0.5
+	target_camera_scroll_y = terrarium_origin.y + mid_y * meter_to_pixels - (28.0 + (vp.y - 28.0) * 0.5)
+	_clamp_manual_scroll()
+	queue_redraw()
+	_update_debug_hud()
+
+
+func _draw_biome_strip() -> void:
+	_biome_strip_rect = _compute_biome_strip_rect()
+	if not _biome_strip_rect.has_area():
+		_biome_strip_hover_idx = -1
+		return
+	var bar := _biome_strip_rect
+	var pts := _get_rounded_rect_points(bar, 13.0)
+	draw_colored_polygon(pts, Color(0.08, 0.11, 0.10, 0.72))
+	draw_polyline(pts, Color(0.29, 0.34, 0.30, 0.9), 1.0)
+	var font: Font = ThemeDB.fallback_font
+	var active := _active_biome_index()
+	for i in range(BIOME_STRIP_LABELS.size()):
+		var seg := Rect2(
+			bar.position.x + BIOME_STRIP_PAD + BIOME_STRIP_SEG_W * float(i),
+			bar.position.y,
+			BIOME_STRIP_SEG_W,
+			BIOME_STRIP_BAR_H
+		)
+		var hovered := _biome_strip_hover_idx == i
+		var is_active := active == i
+		if hovered or is_active:
+			var hi_pts := _get_rounded_rect_points(seg.grow(-2.0), 11.0)
+			var hi_col := Color(0.16, 0.62, 0.56, 0.35) if is_active else Color(0.20, 0.24, 0.21, 0.75)
+			draw_colored_polygon(hi_pts, hi_col)
+		var label: String = BIOME_STRIP_LABELS[i]
+		var fsz := 12
+		var txt_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz)
+		var center := seg.get_center()
+		var col := Color("#F4EFE2") if (hovered or is_active) else Color("#C9C4B6")
+		draw_string(font, Vector2(center.x - txt_size.x * 0.5, center.y + txt_size.y * 0.35), label,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
 
 
 # Stone-and-moss frame around the greenhouse glass so the arch reads as a

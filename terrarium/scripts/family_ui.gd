@@ -42,6 +42,41 @@ var _current_pair_parents: Array = []
 var _cached_actor_id: String = ""
 var _has_data: bool = false
 
+# Bottom clearance: the open Talk bar (plus its chip/fact strip) occupies the
+# bottom ~112 px of the window. The panel must always end above vp.y - 118 so
+# it never tucks behind the bar, even on 800p windows.
+const BOTTOM_CLEARANCE_PX := 118.0
+
+
+func _process(_delta: float) -> void:
+	var vp := get_viewport_rect().size
+	if vp.y >= 240.0:
+		clamp_above_bottom_limit(vp.y - BOTTOM_CLEARANCE_PX)
+
+
+# Clamp the panel so its bottom edge stays above `limit_y` (the top of the
+# Talk bar strip plus margin). The panel container insists on its natural
+# content height, so the clamp shifts the whole panel up first; it only
+# shrinks (with clipping) when the panel alone is taller than the available
+# strip. Runs after the parent's layout pass each frame, so external
+# repositioning is re-clamped continuously.
+func clamp_above_bottom_limit(limit_y: float) -> void:
+	if limit_y <= 0.0:
+		return
+	if position.y + size.y > limit_y:
+		if size.y <= limit_y:
+			position.y = limit_y - size.y
+		else:
+			position.y = 0.0
+			size.y = limit_y
+			clip_contents = true
+	elif clip_contents and size.y < limit_y:
+		# Room again: restore the natural content height and stop clipping.
+		var natural_h := get_combined_minimum_size().y
+		if natural_h <= limit_y:
+			size.y = natural_h
+			clip_contents = false
+
 
 func _init() -> void:
 	name = "FamilyUI"
