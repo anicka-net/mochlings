@@ -34,6 +34,7 @@ const HYPOTHESIS_VERBS := ["WAIT", "APPROACH", "EAT", "PUSH", "RETREAT", "LOOK"]
 const TALK_NOTE := "Pick a verb, then Step & Check."
 const MAX_RECENT_FRAMES := 16
 const MAX_SEEN_RESOLVED_KEYS := 64
+const FIELD_NOTES_NOTE := "field notes"
 
 var _selected_actor_id: String = ""
 var _hypothesis_verb: String = ""
@@ -55,6 +56,15 @@ var _garden_mode: String = ""
 var _garden_mode_requested: String = ""
 var _garden_pending: bool = false
 var _garden_present: int = -1 # -1 unknown, 0 absent, 1 active
+
+# WS-5 Field Notes: purely observational milestones projected by the backend
+# care view. The notebook only renders what the state carries; it never infers
+# an achievement itself.
+var _field_notes_box: VBoxContainer
+var _field_notes_toggle: Button
+var _field_notes_list: VBoxContainer
+var _field_notes_expanded: bool = true
+var _field_notes_labels: Array[Label] = []
 
 var _cached_avoid_rects: Array = []
 
@@ -285,6 +295,41 @@ func _build_ui() -> void:
 	_lbl_command_status.add_theme_color_override("font_color", TEXT_DIM)
 	_lbl_command_status.add_theme_font_size_override("font_size", 11)
 	_vbox.add_child(_lbl_command_status)
+
+	# WS-5 Field Notes: a compact collapsible checklist of observational
+	# milestones. Hidden until the backend projects milestone data, so legacy
+	# snapshots render exactly as before.
+	_field_notes_box = VBoxContainer.new()
+	_field_notes_box.name = "FieldNotesBox"
+	_field_notes_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field_notes_box.add_theme_constant_override("separation", 3)
+	_field_notes_box.mouse_filter = Control.MOUSE_FILTER_PASS
+	_field_notes_box.visible = false
+	_vbox.add_child(_field_notes_box)
+
+	_field_notes_box.add_child(InspectorStyle.make_divider())
+
+	_field_notes_toggle = Button.new()
+	_field_notes_toggle.name = "FieldNotesToggle"
+	_field_notes_toggle.text = "Field Notes ▾"
+	_field_notes_toggle.toggle_mode = true
+	_field_notes_toggle.button_pressed = true
+	_field_notes_toggle.tooltip_text = "Show or hide the observational Field Notes checklist."
+	_field_notes_toggle.focus_mode = Control.FOCUS_ALL
+	_field_notes_toggle.mouse_filter = Control.MOUSE_FILTER_PASS
+	_field_notes_toggle.clip_text = true
+	_field_notes_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	InspectorStyle.style_button(_field_notes_toggle, false, _field_notes_expanded)
+	_field_notes_toggle.toggled.connect(_on_field_notes_toggled)
+	_wire_child_input(_field_notes_toggle)
+	_field_notes_box.add_child(_field_notes_toggle)
+
+	_field_notes_list = VBoxContainer.new()
+	_field_notes_list.name = "FieldNotesList"
+	_field_notes_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_field_notes_list.add_theme_constant_override("separation", 1)
+	_field_notes_list.mouse_filter = Control.MOUSE_FILTER_PASS
+	_field_notes_box.add_child(_field_notes_list)
 
 
 func _make_button(p_text: String) -> Button:
@@ -628,6 +673,60 @@ func _on_memory_toggled(enabled: bool) -> void:
 	if not _selected_actor_id.is_empty():
 		cmd["actor_id"] = _selected_actor_id
 	command_requested.emit(cmd)
+
+
+func _on_field_notes_toggled(expanded: bool) -> void:
+	_field_notes_expanded = expanded
+	if _field_notes_toggle:
+		_field_notes_toggle.text = "Field Notes %s" % ("▾" if expanded else "▸")
+		InspectorStyle.style_button(_field_notes_toggle, false, expanded)
+	if _field_notes_list:
+		_field_notes_list.visible = expanded
+
+
+# Field Notes checklist: checked [x] vs unchecked [ ] lines rendered straight
+# from the backend's observational milestone projection. The panel never
+# decides an achievement; it only displays the honest achieved flags.
+func _update_field_notes(state: Dictionary) -> void:
+	if _field_notes_box == null or _field_notes_list == null:
+		return
+	var milestones: Array = []
+	var care_val = state.get("care", null)
+	if care_val is Dictionary:
+		var raw = (care_val as Dictionary).get("milestones", null)
+		if raw is Array:
+			milestones = raw
+	if milestones.is_empty():
+		_field_notes_box.visible = false
+		return
+	_field_notes_box.visible = true
+	# Rebuild the compact label list when the projected milestone count changes.
+	while _field_notes_labels.size() > milestones.size():
+		var extra: Label = _field_notes_labels.pop_back()
+		extra.get_parent().remove_child(extra)
+		extra.queue_free()
+	for i in range(_field_notes_labels.size(), milestones.size()):
+		var lbl := Label.new()
+		lbl.name = "FieldNote%d" % i
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_field_notes_list.add_child(lbl)
+		_field_notes_labels.append(lbl)
+	_field_notes_list.visible = _field_notes_expanded
+	for i in range(milestones.size()):
+		var entry = milestones[i]
+		if not (entry is Dictionary):
+			entry = {}
+		var ed := entry as Dictionary
+		var achieved := bool(ed.get("achieved", false))
+		var label_text := str(ed.get("label", ed.get("id", "")))
+		var mark := "[x]" if achieved else "[ ]"
+		_field_notes_labels[i].text = "%s %s" % [mark, label_text]
+		_field_notes_labels[i].add_theme_color_override(
+			"font_color", TEXT_MAIN if achieved else TEXT_DIM)
 
 
 func _on_garden_pressed() -> void:
@@ -1076,6 +1175,9 @@ func update_from_state(state: Dictionary, selected_actor_id: String) -> void:
 		if not _garden_pending:
 			_sync_garden_button()
 
+	# WS-5 observational Field Notes checklist (hidden without projection).
+	_update_field_notes(state)
+
 
 func get_hypothesis_verb() -> String:
 	return _hypothesis_verb
@@ -1115,3 +1217,18 @@ func is_garden_pending() -> bool:
 
 func get_command_status_text() -> String:
 	return _lbl_command_status.text if _lbl_command_status else ""
+
+
+func is_field_notes_visible() -> bool:
+	return _field_notes_box.visible if _field_notes_box else false
+
+
+func is_field_notes_expanded() -> bool:
+	return _field_notes_expanded
+
+
+func get_field_notes_lines() -> Array[String]:
+	var lines: Array[String] = []
+	for lbl in _field_notes_labels:
+		lines.append(lbl.text if lbl else "")
+	return lines
