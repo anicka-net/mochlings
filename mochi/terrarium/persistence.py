@@ -356,6 +356,12 @@ class TerrariumSaveManager:
                 habitat.seed = int(data["seed"])
             except (KeyError, ValueError, TypeError):
                 raise ValueError("Missing or invalid 'seed' in save data")
+            # Re-seed the dedicated ambient micro-event stream from the loaded
+            # world seed so save/load across different initial seeds reconciles
+            # identically (firefly events are a pure function of (seed, sim_clock)).
+            habitat._ambient_rng = random.Random(f"mochi-ambient-{habitat.seed}")
+            habitat._ambient_events = []
+            habitat.ambient_motes = {}
 
             bounds = data.get("bounds")
             if not isinstance(bounds, dict):

@@ -1192,7 +1192,7 @@ class SharedWorldRuntime:
         birth_rng.setstate(fam.birth_rng.getstate())
         genome = Genome.sample_child_genome(
             parent_a.life.genome, parent_b.life.genome,
-            parent_a.id, parent_b.id, birth_rng)
+            parent_a.id, parent_b.id, birth_rng, allow_mutation=True)
         coat_base = genome.expressed_coat('coat_base', birth_rng)
         coat_accent = genome.expressed_coat('coat_accent', birth_rng)
         child_number = fam.next_actor_number

@@ -471,15 +471,14 @@ class Genome:
     def sample_child_genome(cls, genome_a: "Genome", genome_b: "Genome",
                             parent_id_a: str, parent_id_b: str,
                             rng: random.Random,
-                            *, allow_mutation: bool = True) -> "Genome":
+                            *, allow_mutation: bool = False) -> "Genome":
         """Recombine one allele per locus from each parent.
 
-        Mutation is OFF only when the caller passes `allow_mutation=False`.
-        With the default, each locus takes one authored mutation roll (rare
-        vivid/pastel coat colour or gentle coat jitter, a discrete morph hop,
-        or a narrow continuous step); the sampling draw order for the original
-        four loci is unchanged, so historical recombination stays bit-identical
-        when no mutation fires.
+        Defaults to `allow_mutation=False` for exact historical Mendelian
+        recombination; live births in `PopulationRuntime` pass
+        `allow_mutation=True` so each locus takes one authored mutation roll
+        (rare vivid/pastel coat colour or gentle coat jitter, a discrete morph
+        hop, or a narrow continuous step).
         """
         sampled: Dict[str, Tuple[Allele, Allele]] = {}
         for name in ALL_LOCI:

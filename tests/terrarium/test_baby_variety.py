@@ -94,7 +94,8 @@ def test_five_siblings_from_same_parents_vary_in_morphology_and_colors():
     for i in range(5):
         rng = random.Random(9000 + i)
         child = Genome.sample_child_genome(genomes[0], genomes[1],
-                                           'mochi-1', 'mochi-2', rng)
+                                           'mochi-1', 'mochi-2', rng,
+                                           allow_mutation=True)
         phenotypes.append(expressed_phenotype(child, rng))
         genome_dicts.append(child.to_dict())
         # Morphology expression always lands on a valid choice.
@@ -134,10 +135,12 @@ def test_offspring_genomes_and_appearances_are_deterministic_per_seed():
         assert genomes[1].to_dict() == founder_pair(seed=1234)[1].to_dict()
         first = Genome.sample_child_genome(genomes[0], genomes[1],
                                            'mochi-1', 'mochi-2',
-                                           random.Random(555))
+                                           random.Random(555),
+                                           allow_mutation=True)
         second = Genome.sample_child_genome(genomes[0], genomes[1],
                                             'mochi-1', 'mochi-2',
-                                            random.Random(555))
+                                            random.Random(555),
+                                            allow_mutation=True)
         assert first.to_dict() == second.to_dict()
         assert expressed_phenotype(first, random.Random(1)) == \
             expressed_phenotype(second, random.Random(1))
@@ -202,7 +205,8 @@ def test_mutated_offspring_save_load_roundtrip_and_legacy_genome_dicts():
     parents = founder_pair(seed=31)
     rng = random.Random(123)
     child = Genome.sample_child_genome(parents[0], parents[1],
-                                       'mochi-1', 'mochi-2', rng)
+                                       'mochi-1', 'mochi-2', rng,
+                                       allow_mutation=True)
     mutated_loci = [locus for locus in ALL_LOCI
                     if any(a.mutated for a in child.locus(locus))]
     assert mutated_loci  # this stream genuinely produced mutations
@@ -259,7 +263,8 @@ def test_curiosity_drive_modulates_novelty_gain_and_preserves_default():
     # A mutated curiosity_drive child modulates only the novelty gain.
     parents = founder_pair(seed=31)
     child = Genome.sample_child_genome(parents[0], parents[1], 'mochi-1',
-                                       'mochi-2', random.Random(123))
+                                       'mochi-2', random.Random(123),
+                                       allow_mutation=True)
     apply_expression(engine, child)
     expected = BASELINE_CURIOSITY_NOVELTY_GAIN * child.expressed_factor('curiosity_drive')
     assert engine.curiosity_novelty_gain == pytest.approx(expected)
