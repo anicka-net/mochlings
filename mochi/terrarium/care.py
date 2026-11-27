@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+from typing import Any, Dict, List, Optional
 
 from mochi.actions.schema import Action, ActionStatus, ActionVerb
 from mochi.actions.validator import ActionValidator
@@ -14,6 +15,49 @@ from mochi.terrarium.day_cycle import (
     care_pacing,
     profile_has_energy_exhaustion,
 )
+
+# WS-5 heritable personality trait badges. Compact, honest, threshold-based
+# labels read from the WS-1 personality loci (`mochi/terrarium/genetics.py`).
+# A label appears only when the expressed factor meaningfully differs from the
+# 1.0 baseline; the thresholds deliberately sit inside the authored locus band
+# (0.85..1.15) so a near-baseline genome never earns a badge. The labels are
+# presentation-only: no trait is a neural input, and none claims subjective
+# experience (nothing says 'loving' or 'anxious').
+TRAIT_FACTOR_LABELS = (
+    # (locus, high threshold, high label, low threshold, low label)
+    ('curiosity_drive', 1.05, 'Curious', 0.95, 'Reflective'),
+    ('boldness', 1.05, 'Bold', 0.95, 'Cautious'),
+    ('social_affinity', 1.05, 'Social', 0.95, 'Independent'),
+)
+TRAIT_BALANCED_LABEL = 'Balanced'
+
+
+def derive_trait_labels(genome) -> List[str]:
+    """Threshold-based personality labels from a real genome, or [] without one.
+
+    Reads only the expressed factors of the WS-1 personality loci. A genome
+    whose factors all sit near 1.0 yields ['Balanced']; a genome without
+    lineage metadata (None, or a caller outside the population runtime) yields
+    [] so the caller can omit the badges entirely instead of guessing.
+    """
+    if genome is None:
+        return []
+    labels: List[str] = []
+    all_near_baseline = True
+    for locus, high, high_label, low, low_label in TRAIT_FACTOR_LABELS:
+        try:
+            factor = float(genome.expressed_factor(locus))
+        except (AttributeError, ValueError, KeyError):
+            return []
+        if factor >= high:
+            labels.append(high_label)
+            all_near_baseline = False
+        elif factor <= low:
+            labels.append(low_label)
+            all_near_baseline = False
+    if all_near_baseline:
+        labels.append(TRAIT_BALANCED_LABEL)
+    return labels
 
 
 def feeding_offer(habitat, creature, mochling_id, *, care_profile: str = 'legacy'):
@@ -199,13 +243,19 @@ def build_actor_diagnostic(
     }
 
 
-def care_view(habitat, actors, *, care_profile: str = 'legacy', diagnostics_context=None):
+def care_view(habitat, actors, *, care_profile: str = 'legacy', diagnostics_context=None,
+              traits_by_actor: Optional[Dict[str, List[str]]] = None):
     """Care panel snapshot; the profile names the world's authored pacing rules.
 
     The single-creature session keeps the default legacy profile; population
     sessions pass their runtime profile. The rest rows read the creatures'
     actual body-gate state (is_resting/rest_ticks); they add no controller
     inference of their own.
+
+    `traits_by_actor` (WS-5, additive) maps actor ids to genome-derived trait
+    labels; when provided, each actor row carries a `traits` list. Callers
+    without genome information omit the mapping and the rows keep their exact
+    historical shape.
     """
     if care_profile not in CARE_PROFILES:
         raise ValueError(
@@ -214,6 +264,8 @@ def care_view(habitat, actors, *, care_profile: str = 'legacy', diagnostics_cont
     actor_rows = []
     for actor_id, state in actors:
         row = feeding_offer(habitat, state, actor_id, care_profile=care_profile)
+        if traits_by_actor is not None and actor_id in traits_by_actor:
+            row['traits'] = list(traits_by_actor[actor_id])
         if actor_id in diag_ctx:
             ctx = diag_ctx[actor_id] or {}
             row['diagnostic'] = build_actor_diagnostic(

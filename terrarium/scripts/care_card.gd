@@ -17,6 +17,7 @@ var _lbl_motor: Label = null
 var _lbl_memories: Label = null
 var _lbl_ecology: Label = null
 var _lbl_profile: Label = null
+var _lbl_traits: Label = null
 var _lbl_warning: Label = null
 var _lbl_diagnostic: Label = null
 var _is_exhausted_state: bool = false
@@ -127,6 +128,18 @@ func _init() -> void:
 	_lbl_profile.visible = false
 	vbox.add_child(_lbl_profile)
 
+	# WS-5 heritable personality trait chips: compact genome-derived labels
+	# (Curious / Reflective, Bold / Cautious, Social / Independent, Balanced).
+	# Read-only text from the authoritative care view; never inferred here.
+	_lbl_traits = Label.new()
+	_lbl_traits.name = "LblTraits"
+	_lbl_traits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_traits.add_theme_color_override("font_color", Color(0.83, 0.78, 0.9))
+	_lbl_traits.add_theme_font_size_override("font_size", 11)
+	_lbl_traits.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_lbl_traits.visible = false
+	vbox.add_child(_lbl_traits)
+
 
 func _create_val_label(p_name: String, parent: Node, title: String) -> Label:
 	var lbl_title = Label.new()
@@ -156,6 +169,9 @@ func clear_card() -> void:
 	_lbl_ecology.text = ""
 	_lbl_profile.visible = false
 	_lbl_profile.text = ""
+	if _lbl_traits:
+		_lbl_traits.visible = false
+		_lbl_traits.text = ""
 	_lbl_warning.visible = false
 	_lbl_warning.text = ""
 	if _lbl_diagnostic:
@@ -266,7 +282,47 @@ func update_care_card(projected_state: Dictionary) -> void:
 
 	# Optional care profile and body-gate warning
 	_update_profile(projected_state.get("care", null))
+	_update_traits(projected_state.get("care", null), actor_id)
 	_update_care_warning(projected_state.get("care", null), actor_id)
+
+
+func _update_traits(care_val, actor_id: String) -> void:
+	# Genome-derived trait chips, projected by the backend care view. The card
+	# only renders labels it actually received; a legacy care view without
+	# genome information shows no traits row at all.
+	if _lbl_traits == null:
+		return
+	if not (care_val is Dictionary):
+		_lbl_traits.visible = false
+		_lbl_traits.text = ""
+		return
+	var rows = care_val.get("actors", [])
+	var row: Dictionary = {}
+	if rows is Array:
+		for entry in rows:
+			if entry is Dictionary and str(entry.get("mochling_id", "")) == actor_id:
+				row = entry
+				break
+		if row.is_empty() and actor_id == "primary" and not rows.is_empty() \
+				and rows[0] is Dictionary:
+			row = rows[0]
+	if not row.has("traits"):
+		_lbl_traits.visible = false
+		_lbl_traits.text = ""
+		return
+	var raw_traits = row.get("traits", [])
+	var traits: Array = raw_traits if raw_traits is Array else []
+	var chips: Array[String] = []
+	for raw_chip in traits:
+		var chip := str(raw_chip).strip_edges()
+		if not chip.is_empty():
+			chips.append(chip)
+	if chips.is_empty():
+		_lbl_traits.visible = false
+		_lbl_traits.text = ""
+		return
+	_lbl_traits.text = "Traits: " + " · ".join(chips)
+	_lbl_traits.visible = true
 
 
 func _update_profile(care_val) -> void:
@@ -421,3 +477,11 @@ func get_ecology_text() -> String:
 
 func get_profile_text() -> String:
 	return _lbl_profile.text if _lbl_profile else ""
+
+
+func get_traits_text() -> String:
+	return _lbl_traits.text if _lbl_traits else ""
+
+
+func is_traits_visible() -> bool:
+	return _lbl_traits.visible if _lbl_traits else false

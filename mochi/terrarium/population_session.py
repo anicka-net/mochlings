@@ -44,6 +44,13 @@ import torch
 
 from mochi.checkpoints import LATEST_CHECKPOINT_ID, resolve_checkpoint
 from mochi.core.geometry import Vec2D
+from mochi.core.physiology import BodyState
+from mochi.memory.engram import (
+    Engram,
+    EngramContent,
+    EngramMetadata,
+    build_retrieval_key,
+)
 from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.garden import GARDEN_MODE_TO_OBSERVATION
 from mochi.terrarium.control_lab import (
@@ -59,7 +66,7 @@ from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.spatial_history import SpatialHistory
-from mochi.terrarium.care import care_view, hand_feed
+from mochi.terrarium.care import care_view, derive_trait_labels, hand_feed
 from mochi.terrarium.explanation import assemble_care_event
 from mochi.terrarium.protocol import HandFeedCommand
 from mochi.terrarium.population import CreatureActor, SharedWorldRuntime, create_founders, prepare_founder_scenario
@@ -118,6 +125,37 @@ from mochi.terrarium.session_attribution import (
 )
 
 DEFAULT_ANCESTOR_NAME = "qyxu1994/instanton-childes-heavy"
+
+# --- WS-5 caretaker comfort petting (authored world rules, not learning) ---
+# One gentle pet writes at most one comfort engram per actor per interval of
+# SIMULATED time, so a held touch does not spam the memory bank. The relief is
+# a small authored physiology credit, exactly like the hand-feed nutrition.
+COMFORT_PET_INTERVAL_SECONDS: float = 15.0
+COMFORT_PET_FATIGUE_RELIEF: float = 0.04
+# A pet eases fatigue only for a body that is resting or running low; the
+# threshold is gentler than the exhaustion warning (0.15) on purpose.
+COMFORT_PET_LOW_ENERGY: float = 0.25
+# Authored salience of a calm tactile comfort trace: deliberately well below
+# the salience of a successful meal, and carrying zero reward.
+COMFORT_ENGRAM_SALIENCE: float = 0.35
+
+# --- WS-5 Field Notes: purely observational per-world milestones -----------
+# Each entry flips exactly once per world when the real event is observed;
+# reset_world starts a fresh list. Nothing here feeds back into the world,
+# perception or the controllers.
+FIELD_NOTE_MILESTONES = (
+    ("first_autonomous_meal", "First Autonomous Meal"),
+    ("toy_time", "Toy Time"),
+    ("taste_explorer", "Taste Explorer"),
+    ("new_generation", "New Generation"),
+    ("newborn_first_meal", "First Independent Steps"),
+    ("causal_scientist", "Causal Scientist"),
+)
+
+
+def _fresh_milestones() -> List[Dict[str, Any]]:
+    return [{"id": milestone_id, "label": label, "achieved": False}
+            for milestone_id, label in FIELD_NOTE_MILESTONES]
 
 
 class PopulationSession:
@@ -247,6 +285,14 @@ class PopulationSession:
         # by any archive/restore transition so a stale population's snapshot can
         # never be restored into a different world.
         self._experiment_snapshot: Optional[Dict[str, Any]] = None
+        # WS-5 comfort petting: last comfort engram write per actor, on the
+        # deterministic world clock (habitat.sim_clock), never wall time.
+        self._comfort_last_pet: Dict[str, float] = {}
+        # WS-5 Field Notes: observational milestones for THIS world, plus the
+        # per-actor sets of distinct edible item types eaten (for the
+        # taste-explorer note). reset_world clears both.
+        self._milestones: List[Dict[str, Any]] = _fresh_milestones()
+        self._taste_types_by_actor: Dict[str, set] = {}
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
 
@@ -320,6 +366,159 @@ class PopulationSession:
             self._log_step()
         if self.history is not None:
             self._record_history()
+        self._observe_field_notes()
+
+    # --- WS-5 Field Notes (purely observational) ----------------------------
+
+    def _observe_field_notes(self) -> None:
+        """Flip observational milestones on real events; never mutate the world.
+
+        Reads the last cognition boundary's audits (each carries the pre-action
+        world snapshot, so consumed food and pushed toys are still inspectable)
+        and the live actor lineage records. Every check is idempotent, so being
+        called on a physics slice without a new boundary changes nothing.
+        """
+        audits = self.runtime.last_step_audits or {}
+        for actor in self.runtime.actors:
+            audit = audits.get(actor.id)
+            if not audit:
+                continue
+            executed = audit.get("executed_action") or {}
+            verb = str(executed.get("verb") or "").lower()
+            status = str(executed.get("status") or "")
+            source = str(executed.get("source") or "")
+            if status != "success" or source != "controller":
+                continue
+            generation = int(getattr(actor.life, "generation", 0) or 0)
+            if verb == "eat":
+                # A hand-feed runs no cognitive tick and produces no audit, so
+                # an audited controller EAT is by construction autonomous.
+                if generation == 0:
+                    self._achieve_milestone("first_autonomous_meal")
+                else:
+                    self._achieve_milestone("newborn_first_meal")
+                self._record_eaten_item_type(actor.id, audit,
+                                             executed.get("target_id"))
+            elif verb == "push":
+                entity = ((audit.get("world_state") or {}).get("entities")
+                          or {}).get(executed.get("target_id"))
+                if entity is not None and self._is_toy_snapshot(entity):
+                    self._achieve_milestone("toy_time")
+        if any(int(getattr(a.life, "generation", 0) or 0) >= 1
+               for a in self.runtime.actors):
+            self._achieve_milestone("new_generation")
+
+    def _achieve_milestone(self, milestone_id: str) -> bool:
+        """Mark one milestone achieved; returns False if it already was."""
+        for milestone in self._milestones:
+            if milestone["id"] == milestone_id:
+                if milestone["achieved"]:
+                    return False
+                milestone["achieved"] = True
+                return True
+        return False
+
+    @staticmethod
+    def _is_toy_snapshot(entity: Dict[str, Any]) -> bool:
+        """Whether an audit's pre-action entity snapshot is a toy."""
+        entity_type = entity.get("entity_type")
+        return str(getattr(entity_type, "value", entity_type)) == "toy"
+
+    def _record_eaten_item_type(self, actor_id: str, audit: Dict[str, Any],
+                                 target_id: Optional[str]) -> None:
+        """Track distinct edible item types eaten by one actor (shape + color)."""
+        if target_id is None:
+            return
+        entity = ((audit.get("world_state") or {}).get("entities")
+                  or {}).get(target_id) or {}
+        affordances = entity.get("affordances") or {}
+        if not affordances.get("is_edible"):
+            return
+        shape = entity.get("shape")
+        color = entity.get("color")
+        item_type = (str(getattr(shape, "value", shape)),
+                     str(getattr(color, "value", color)))
+        eaten = self._taste_types_by_actor.setdefault(actor_id, set())
+        eaten.add(item_type)
+        if len(eaten) >= 2:
+            self._achieve_milestone("taste_explorer")
+
+    # --- WS-5 caretaker comfort petting -------------------------------------
+
+    def _apply_comfort_pet(self, actor: CreatureActor) -> Optional[str]:
+        """One gentle pet: a real grounded comfort engram, rate-limited per actor.
+
+        Fires only on an in-range touch with `is_touching=True`. Rate limiting is
+        keyed on the deterministic world clock (`habitat.sim_clock`), so replays
+        under the same seed reproduce the exact same writes. The engram is a
+        plain episodic trace of the tactile interaction: the caretaker's
+        observable geometry from the actor's own current observation, the body
+        state before the touch, and the honest physiological delta only. There
+        is no fabricated happiness/comfort value and no reward: the world never
+        claims subjective feeling. If the body is resting or low on energy, the
+        pet grants a gentle authored fatigue relief (clamped to [0, 1]).
+
+        Returns the new engram id, or None when rate-limited.
+        """
+        now = self.habitat.sim_clock
+        last = self._comfort_last_pet.get(actor.id)
+        if last is not None and now - last < COMFORT_PET_INTERVAL_SECONDS:
+            return None
+        self._comfort_last_pet[actor.id] = now
+        observation = self.runtime.observation_for(actor)
+        body_before = actor.state.body_state
+        body_before_dict = body_before.to_dict()
+        resting = (bool(getattr(actor.state, "is_resting", False))
+                   or body_before.energy <= COMFORT_PET_LOW_ENERGY)
+        delta_fatigue = 0.0
+        if resting:
+            delta_fatigue = -COMFORT_PET_FATIGUE_RELIEF
+            actor.state.body_state = BodyState(
+                energy=body_before.energy,
+                hunger=body_before.hunger,
+                fatigue=max(0.0, min(1.0, body_before.fatigue + delta_fatigue)),
+                curiosity=body_before.curiosity)
+        caretaker = observation.caretaker
+        # Observable caretaker-hand geometry only: the hand has no categorical
+        # shape/color slot in perception, so those one-hots stay zero.
+        perceptual_features = [0.0] * 8 + [
+            max(-1.0, min(1.0, float(caretaker.rel_x) / 15.0)),
+            max(-1.0, min(1.0, float(caretaker.rel_y) / 15.0)),
+            max(0.0, min(1.0, float(caretaker.distance) / 15.0)),
+        ]
+        content = EngramContent(
+            perceptual_features=perceptual_features,
+            body_state_before=body_before_dict,
+            # The organism executed no motor action during the touch; WAIT is
+            # the honest no-op verb, never a fake 'pet' or 'enjoy' action.
+            action_verb="wait",
+            outcome_delta={
+                "delta_energy": 0.0,
+                "delta_hunger": 0.0,
+                "delta_fatigue": delta_fatigue,
+                "reward": 0.0,
+                "nutrition_gained": 0.0,
+                "status": "caretaker_touch",
+            },
+            target_id=None,
+            social_context="caretaker_touch",
+        )
+        metadata = EngramMetadata(
+            timestamp=self.habitat.tick,
+            salience=COMFORT_ENGRAM_SALIENCE,
+            strength=1.0,
+            salience_reasons=["caretaker_touch"],
+            source="caretaker_comfort",
+        )
+        bank = actor.cognition.memory_bank
+        engram = Engram.create(
+            key=build_retrieval_key(observation),
+            content=content,
+            metadata=metadata,
+            engram_id=bank.allocate_id(),
+        )
+        bank.insert(engram)
+        return engram.id
 
     def _record_history(self) -> None:
         """Passive observer call: never returns a value into the simulation path."""
@@ -537,12 +736,20 @@ class PopulationSession:
             }
             for a in self.actors
         }
-        return care_view(
+        view = care_view(
             habitat,
             [(a.id, a.state) for a in self.actors],
             care_profile=self.runtime.family.care_profile,
             diagnostics_context=diag_ctx,
+            traits_by_actor={
+                a.id: derive_trait_labels(a.life.genome if a.life is not None else None)
+                for a in self.actors
+            },
         )
+        # Additive WS-5 Field Notes projection: the full six-milestone list with
+        # honest achieved flags, in the fixed authored order.
+        view["milestones"] = copy.deepcopy(self._milestones)
+        return view
 
     # --- Actor-targeted dialogue -------------------------------------------
 
@@ -601,6 +808,11 @@ class PopulationSession:
         self.simulation_time = 0.0
         self.last_applied_player_seq = 0
         self._last_say_ack = None
+        # A reset starts a fresh world: the previous world's Field Notes and
+        # comfort-pet rate-limit bookkeeping do not belong to the new one.
+        self._milestones = _fresh_milestones()
+        self._taste_types_by_actor = {}
+        self._comfort_last_pet = {}
         # A reset invalidates any snapshot from the previous world.
         self._experiment_snapshot = None
         self.timeline_epoch += 1
@@ -914,6 +1126,8 @@ class PopulationSession:
             # but only the target's sensory contact and soothing apply.
             if ok:
                 self.habitat.touch_target_creature = target.state if cmd.is_touching else None
+                if cmd.is_touching:
+                    self._apply_comfort_pet(target)
             return {"type": "player_ack",
                     "status": "ok" if ok else "error",
                     "last_applied_player_seq": self.last_applied_player_seq,
@@ -1104,6 +1318,10 @@ class PopulationSession:
                 return self._control_lab_ack(cmd, "error", f"Unsupported Control Lab command {cmd.command!r}")
         except ValueError as err:
             return self._control_lab_ack(cmd, "error", str(err))
+        # A completed steering preview or a snapshot/restore fork is the
+        # player's first genuine causal experiment on this world.
+        if isinstance(cmd, PreviewControlLabCommand):
+            self._achieve_milestone("causal_scientist")
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
         log_control_lab_event(self.log_file, {
@@ -1158,6 +1376,9 @@ class PopulationSession:
                 return self._control_lab_ack(cmd, "error", f"Unsupported Control Lab command {cmd.command!r}")
         except ValueError as err:
             return self._control_lab_ack(cmd, "error", str(err))
+        # Capturing or restoring an experiment fork is a real causal
+        # intervention on this world, exactly like a steering preview.
+        self._achieve_milestone("causal_scientist")
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
         log_control_lab_event(self.log_file, {

@@ -23,9 +23,15 @@ const TALK_CHIPS := [
 	"Are you hungry?",
 	"What did you just try?",
 	"Did that work?",
+	"What did you see?",
+	"Want to play?",
 ]
 
 const SPEECH_TIMEOUT_SEC: float = 10.0
+# WS-5 Field Notes toast: a subtle non-blocking note when a new observational
+# milestone is observed. It fades itself out and never captures input.
+const MILESTONE_TOAST_SEC: float = 3.5
+const MILESTONE_TOAST_FADE_SEC: float = 0.7
 
 var is_paused: bool = false
 var speed_multiplier: float = 1.0
@@ -39,6 +45,12 @@ var is_science_mode: bool = false
 var _talk_chips: HFlowContainer = null
 var _talk_fact_banner: PanelContainer = null
 var _lbl_speech_fact: Label = null
+var _milestone_toast: Label = null
+var _milestone_toast_timeleft: float = 0.0
+# Last observed Field Notes achieved flags (id -> bool). A toast fires only on
+# a genuine False -> True transition, so load and reset never announce
+# milestones by themselves.
+var _milestone_achieved_seen: Dictionary = {}
 
 @onready var btn_play_pause: Button = $TopBar/HBox/BtnPlayPause
 @onready var btn_step: Button = $TopBar/HBox/BtnStep
@@ -95,6 +107,7 @@ func _ready() -> void:
 	_style_talk_bar()
 	_build_talk_chips()
 	_build_talk_fact_banner()
+	_build_milestone_toast()
 	if btn_talk_toggle:
 		_style_talk_toggle()
 		btn_talk_toggle.pressed.connect(_toggle_talk)
@@ -113,6 +126,13 @@ func _process(delta: float) -> void:
 		_speech_timeout_timer += delta
 		if _speech_timeout_timer >= SPEECH_TIMEOUT_SEC:
 			handle_speech_timeout()
+	if _milestone_toast and _milestone_toast_timeleft > 0.0:
+		_milestone_toast_timeleft = maxf(0.0, _milestone_toast_timeleft - delta)
+		if _milestone_toast_timeleft == 0.0:
+			_milestone_toast.visible = false
+		else:
+			_milestone_toast.modulate.a = clampf(
+				_milestone_toast_timeleft / MILESTONE_TOAST_FADE_SEC, 0.0, 1.0)
 
 
 # Player-facing help shares the strip's material language; it is the only place affordance claims
@@ -322,6 +342,79 @@ func _build_talk_chips() -> void:
 	_talk_chips = chips
 
 
+# WS-5 Field Notes toast: a small top-center label that fades out after
+# MILESTONE_TOAST_SEC. It never intercepts the mouse (MOUSE_FILTER_IGNORE), so
+# it can never block the world hand, a panel or the Talk bar.
+func _build_milestone_toast() -> void:
+	var toast := Label.new()
+	toast.name = "MilestoneToast"
+	toast.visible = false
+	toast.anchor_left = 0.5
+	toast.anchor_right = 0.5
+	toast.anchor_top = 0.0
+	toast.anchor_bottom = 0.0
+	toast.offset_left = -220.0
+	toast.offset_right = 220.0
+	toast.offset_top = 46.0
+	toast.offset_bottom = 68.0
+	toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.z_index = 16
+	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	toast.add_theme_font_size_override("font_size", 12)
+	toast.add_theme_color_override("font_color", Color("#F4EFE2"))
+	var style := _talk_box(Color(CHROME_BG.r, CHROME_BG.g, CHROME_BG.b, 0.92), CHROME_BORDER)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	toast.add_theme_stylebox_override("normal", style)
+	add_child(toast)
+	_milestone_toast = toast
+
+
+# Field Notes observation: announce only a genuine newly-achieved milestone.
+# The first frame that carries milestone data initializes the seen map without
+# announcing anything, and load/reset never flip a flag True by themselves.
+func _check_milestone_toast(state: Dictionary) -> void:
+	var care_val = state.get("care", null)
+	if not (care_val is Dictionary):
+		return
+	var raw = (care_val as Dictionary).get("milestones", null)
+	if not (raw is Array) or (raw as Array).is_empty():
+		return
+	var first_sight := _milestone_achieved_seen.is_empty()
+	var newly: Array[String] = []
+	for entry in raw:
+		if not (entry is Dictionary):
+			continue
+		var ed := entry as Dictionary
+		var mid := str(ed.get("id", ""))
+		if mid.is_empty():
+			continue
+		var achieved := bool(ed.get("achieved", false))
+		if mid in _milestone_achieved_seen \
+				and achieved and not bool(_milestone_achieved_seen[mid]):
+			var label := str(ed.get("label", mid))
+			if not label.is_empty():
+				newly.append(label)
+		_milestone_achieved_seen[mid] = achieved
+	if first_sight or newly.is_empty():
+		return
+	if _milestone_toast == null:
+		_build_milestone_toast()
+	_milestone_toast.text = "Field note: " + " · ".join(PackedStringArray(newly))
+	_milestone_toast.modulate.a = 1.0
+	_milestone_toast.visible = true
+	_milestone_toast_timeleft = MILESTONE_TOAST_SEC
+
+
+# Dismiss the Field Notes toast immediately (also used by tests).
+func dismiss_milestone_toast() -> void:
+	_milestone_toast_timeleft = 0.0
+	if _milestone_toast:
+		_milestone_toast.visible = false
+
+
 func _build_talk_fact_banner() -> void:
 	if not bar_conversation:
 		return
@@ -463,6 +556,9 @@ func update_from_state(state: Dictionary) -> void:
 		_lbl_speech_fact.text = "Speech != command | Actual body: E %s H %s | Action: %s (%s)" % [
 			e_str, h_str, act_str, st_str
 		]
+
+	# WS-5 Field Notes: a subtle toast fires only on a newly achieved milestone.
+	_check_milestone_toast(state)
 
 
 func _toggle_talk() -> void:
