@@ -113,6 +113,10 @@ const RIG_EYE_ANCHOR := Vector2(0.845, 0.32)
 const RIG_MOUTH_ANCHOR := Vector2(0.955, 0.455)
 const RIG_HEAD_ANCHOR := Vector2(0.78, 0.08)
 const RIG_LEG_SWING := 0.28
+# WS-1 morphology: the painted bodyhead texture carries body (left of the cut)
+# and head (right of the cut, profile view). head_scale widens only the head
+# region from the neck cut, so the seam stays pixel-exact.
+const RIG_HEAD_CUT_FRAC := 0.57
 
 
 func _ready() -> void:
@@ -626,7 +630,17 @@ func _rig_body_top_left() -> Vector2:
 
 
 func _rig_point(frac: Vector2) -> Vector2:
-	return _rig_body_top_left() + frac * _rig_body_size()
+	var fx := frac.x
+	if fx > RIG_HEAD_CUT_FRAC:
+		fx = RIG_HEAD_CUT_FRAC + (fx - RIG_HEAD_CUT_FRAC) * _rig_head_factor()
+	return _rig_body_top_left() + Vector2(fx, frac.y) * _rig_body_size()
+
+
+func _rig_head_factor() -> float:
+	# The painted head region widens with the inherited head_scale; the
+	# phenotype default 1.25 maps to exactly 1.0, so default renders are
+	# pixel-identical to the unmodified rig.
+	return clampf(head_scale / 1.25, 0.896, 1.104)
 
 
 # Rig space -> MochlingView local space.
@@ -687,6 +701,8 @@ func _rig_tail_params() -> Dictionary:
 		length = 24.0
 		thick = 1.25
 	elif tail_shape == "curled":
+		length = 22.0
+		thick = 1.35
 		rot = -0.65
 	if _is_moving:
 		rot += sin(_gait_phase) * 0.06
@@ -728,7 +744,27 @@ func _draw_rig_body() -> void:
 	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(4.0, 1.0), Vector2(0.5, 0.92), ear["size"], float(ear["rot"]) - 0.32, ear_far)
 	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.94, 0.5), tail["size"], tail["rot"], Color.WHITE)
 
-	_rig_part(_body_layer, xf, _rig["bodyhead"], _rig_body_top_left(), Vector2.ZERO, _rig_body_size(), 0.0, Color.WHITE)
+	# WS-1 morphology: head_scale stretches only the painted head region (right
+	# of the neck cut) horizontally from the seam, so a baby's head proportions
+	# are visible on the rig; the body strip stays unscaled.
+	var bodyhead_tex: Texture2D = _rig["bodyhead"]
+	var bodyhead_sz := _rig_body_size()
+	var bodyhead_tl := _rig_body_top_left()
+	var cut_px := RIG_HEAD_CUT_FRAC * bodyhead_sz.x
+	var tex_w := float(bodyhead_tex.get_width())
+	var tex_h := float(bodyhead_tex.get_height())
+	_body_layer.draw_set_transform_matrix(xf)
+	_body_layer.draw_texture_rect_region(
+		bodyhead_tex,
+		Rect2(bodyhead_tl, Vector2(cut_px, bodyhead_sz.y)),
+		Rect2(0.0, 0.0, RIG_HEAD_CUT_FRAC * tex_w, tex_h),
+		Color.WHITE)
+	_body_layer.draw_texture_rect_region(
+		bodyhead_tex,
+		Rect2(bodyhead_tl + Vector2(cut_px, 0.0),
+			Vector2((bodyhead_sz.x - cut_px) * _rig_head_factor(), bodyhead_sz.y)),
+		Rect2(RIG_HEAD_CUT_FRAC * tex_w, 0.0, (1.0 - RIG_HEAD_CUT_FRAC) * tex_w, tex_h),
+		Color.WHITE)
 
 	# Near side.
 	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_near)
@@ -797,7 +833,13 @@ func _draw() -> void:
 	# While moving, tail may follow the gait; no idle tail wiggle.
 	var tail_y_offset: float = sin(_gait_phase) * 2.0 if _is_moving else 0.0
 	var tail_pos := pose_root_offset + Vector2(-facing * 18.0 * body_scale, (2.0 + tail_y_offset) * pose_scale.y)
-	if tail_shape == "curled":
+	if tail_shape == "slim":
+		# Elongated sleek tail: a narrow tapered ellipse trailing the body.
+		_draw_ellipse(tail_pos + Vector2(-3.0 * body_scale * pose_scale.x, 0.0),
+			11.0 * body_scale * pose_scale.x, 3.4 * body_scale * pose_scale.y, accent_color)
+		_draw_ellipse(tail_pos + Vector2(2.0, 0.0),
+			3.0 * body_scale * pose_scale.x, 2.2 * body_scale * pose_scale.y, base_color)
+	elif tail_shape == "curled":
 		_draw_ellipse(tail_pos, 7.0 * pose_scale.x, 10.0 * pose_scale.y, accent_color)
 	else: # puff
 		_draw_circle_shape(tail_pos, 8.0 * body_scale * pose_scale.x, accent_color)

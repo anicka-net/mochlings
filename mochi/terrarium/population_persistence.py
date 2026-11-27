@@ -54,10 +54,14 @@ from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import (
     CARE_PROFILE_LEGACY, CARE_PROFILES, profile_has_energy_exhaustion)
 from mochi.terrarium.genetics import (
+    ALL_LOCI,
+    LOCUS_DEFAULTS,
+    REQUIRED_LOCI,
     Genome,
     LifeRecord,
     check_expressed_consistency,
     neutral_life,
+    plausible_mutation,
 )
 from mochi.terrarium.persistence import (
     SUPPORTED_SAVE_FORMAT_VERSIONS,
@@ -488,7 +492,7 @@ def _parse_family_block(family_data: Any, primary_id: str,
     founder_genomes: Dict[str, Genome] = {}
     for fid in founder_ids:
         genome = Genome.from_dict(founder_genomes_data[fid])
-        for name in ("coat_base", "coat_accent", "metabolic_rate", "fatigue_recovery"):
+        for name in ALL_LOCI:
             for allele in genome.locus(name):
                 if allele.origin_parent_id is not None:
                     raise ValueError(f"Founder {fid!r} genome carries parental provenance")
@@ -564,7 +568,7 @@ def _parse_family_block(family_data: Any, primary_id: str,
         if life.generation == 0:
             if life.parent_ids:
                 raise ValueError(f"Founder {actor_id!r} record carries parent ids")
-            for name in ("coat_base", "coat_accent", "metabolic_rate", "fatigue_recovery"):
+            for name in ALL_LOCI:
                 for allele in life.genome.locus(name):
                     if allele.origin_parent_id is not None:
                         raise ValueError(f"Founder {actor_id!r} alleles carry provenance")
@@ -584,16 +588,32 @@ def _parse_family_block(family_data: Any, primary_id: str,
             if life.generation != max(
                     lives[p].generation for p in life.parent_ids) + 1:
                 raise ValueError(f"Child {actor_id!r} generation is inconsistent")
-            for name in ("coat_base", "coat_accent", "metabolic_rate", "fatigue_recovery"):
-                if {a.origin_parent_id for a in life.genome.locus(name)} != set(life.parent_ids):
-                    raise ValueError("Each child locus must inherit one allele from each parent")
-                for allele in life.genome.locus(name):
+            for name in ALL_LOCI:
+                alleles = life.genome.locus(name)
+                # The original four loci always recombine one allele from each
+                # parent. Optional morphology/personality loci may predate an
+                # older save; without provenance they must be the safe default.
+                if name in REQUIRED_LOCI:
+                    if {a.origin_parent_id for a in alleles} != set(life.parent_ids):
+                        raise ValueError("Each child locus must inherit one allele from each parent")
+                for allele in alleles:
+                    if allele.origin_parent_id is None:
+                        if name not in REQUIRED_LOCI and allele.value == LOCUS_DEFAULTS[name]:
+                            continue
+                        raise ValueError(
+                            f"Child {actor_id!r} allele provenance must cite a parent")
                     if allele.origin_parent_id not in life.parent_ids:
                         raise ValueError(
                             f"Child {actor_id!r} allele provenance cites a non-parent")
                     parent_genome = lives[allele.origin_parent_id].genome
                     origin = parent_genome.locus(name)[allele.origin_allele_index]
                     if allele.value != origin.value:
+                        # A controlled deterministic mutation may differ from
+                        # the parental origin allele, but only by one authored
+                        # mutation step; anything else is tampering.
+                        if allele.mutated and plausible_mutation(
+                                name, origin.value, allele.value):
+                            continue
                         raise ValueError(
                             f"Child {actor_id!r} allele value does not match its "
                             "parental origin allele")

@@ -94,6 +94,20 @@ class CreatureActor:
             # existing positional constructors working unchanged.
             object.__setattr__(self, 'life', neutral_life(self.cognition.appearance))
 
+    @property
+    def boldness(self) -> float:
+        """Narrow heritable exploration/novelty preference factor (1.0 baseline).
+
+        Exposed for subtle presentation/research reads only; it is never a
+        neural input and grants no new behaviour.
+        """
+        return self.life.genome.expressed_factor('boldness')
+
+    @property
+    def social_affinity(self) -> float:
+        """Narrow heritable peer-comfort/rest-proximity factor (1.0 baseline)."""
+        return self.life.genome.expressed_factor('social_affinity')
+
 
 def coarse_color_category(base_color: str) -> ColorType:
     """Map a rendered base color deterministically onto the four color categories.
@@ -1204,9 +1218,16 @@ class SharedWorldRuntime:
         bank.merge_requires_target_match = self._memory_lab_active()
         appearance = MochlingAppearance(
             pattern_seed=inherited_pattern_seed(
-                parent_a.cognition.appearance, parent_b.cognition.appearance),
+                parent_a.cognition.appearance, parent_b.cognition.appearance,
+                birth_index=fam.birth_counter),
             base_color=coat_base, accent_color=coat_accent,
-            body_scale=JUVENILE_BODY_SCALE)
+            body_scale=JUVENILE_BODY_SCALE,
+            ear_shape=genome.expressed_discrete('ear_shape', birth_rng),
+            tail_shape=genome.expressed_discrete('tail_shape', birth_rng),
+            eye_color=genome.expressed_discrete('eye_color', birth_rng),
+            ear_size=genome.expressed_factor('ear_size'),
+            head_scale=genome.expressed_factor('head_scale'),
+            eye_scale=genome.expressed_factor('eye_scale'))
         scenario = _birth_scenario(fam)
         position = Vec2D(world.nest_pos.x, world.nest_pos.y)
         if scenario is not None:
@@ -1359,10 +1380,24 @@ def create_founders(*, seed: int = 42, count: int = 2,
         # carries narrow 1.05 metabolic/fatigue-recovery alleles so births can
         # inherit real physiological variation. Expression is applied once,
         # from baseline values.
+        # WS-1 founder variety: morphology and eye alleles are seeded from a
+        # deterministic private stream (world seed + founder index), so the
+        # founders carry varied heterozygous potential for their offspring.
+        # Coat colours stay the explicit appearance overrides above, and the
+        # personality/physiology loci stay homozygous neutral so a single
+        # founder reproduces the legacy body dynamics exactly.
+        founder_rng = random.Random(seed * 1000003 + 17 + i)
         life = LifeRecord(genome=Genome.founder_genome(
             appearance,
             metabolic_rate=1.0 if i != 1 else 1.05,
-            fatigue_recovery=1.0 if i != 1 else 1.05))
+            fatigue_recovery=1.0 if i != 1 else 1.05,
+            rng=founder_rng))
+        appearance.ear_shape = life.genome.expressed_discrete('ear_shape', founder_rng)
+        appearance.tail_shape = life.genome.expressed_discrete('tail_shape', founder_rng)
+        appearance.eye_color = life.genome.expressed_discrete('eye_color', founder_rng)
+        appearance.ear_size = life.genome.expressed_factor('ear_size')
+        appearance.head_scale = life.genome.expressed_factor('head_scale')
+        appearance.eye_scale = life.genome.expressed_factor('eye_scale')
         apply_expression(state.physiology, life.genome)
         cognition = CognitionState(brain, bank, appearance)
         actors.append(CreatureActor(f'mochi-{i + 1}',
