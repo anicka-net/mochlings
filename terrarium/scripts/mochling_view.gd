@@ -55,6 +55,7 @@ var active_feedback_kind: String = "none" # "speech", "recoil", "none"
 var pose_root_offset := Vector2.ZERO
 var pose_scale := Vector2.ONE
 var pose_breath: float = 0.0
+var pose_lean: float = 0.0
 
 # Facing direction of travel (Phase-0 approximation)
 var facing: float = 1.0
@@ -78,6 +79,24 @@ var _eat_animation_timer: float = 0.0
 var _push_animation_timer: float = 0.0
 const EAT_ANIM_DURATION: float = 0.70
 const PUSH_ANIM_DURATION: float = 0.50
+
+# WS-4 grounded micro-animation windows: strictly one-shot, event-driven,
+# decayed in _process, and zero while the creature is awake and idle.
+var _tart_wiggle_timer: float = 0.0
+var _look_lean_timer: float = 0.0
+var _engram_write_timer: float = 0.0
+var _engram_retrieve_timer: float = 0.0
+const TART_WIGGLE_DURATION: float = 0.55
+const LOOK_LEAN_DURATION: float = 0.45
+const ENGRAM_WRITE_DURATION: float = 0.65
+const ENGRAM_RETRIEVE_DURATION: float = 0.45
+
+# WS-4 grounded non-verbal state mirroring (authoritative protocol fields only)
+var show_action_icons: bool = true
+var is_exhausted: bool = false
+var taste_outcome: String = ""
+var memory_bank_count: int = 0
+var _prev_memory_bank_count: int = 0
 
 # Animation timer (strictly for breathing and eat chewing)
 var _anim_time: float = 0.0
@@ -198,12 +217,19 @@ func reset_presentation_sync() -> void:
 	_recoil_timer = 0.0
 	_eat_animation_timer = 0.0
 	_push_animation_timer = 0.0
+	_tart_wiggle_timer = 0.0
+	_look_lean_timer = 0.0
+	_engram_write_timer = 0.0
+	_engram_retrieve_timer = 0.0
+	_prev_memory_bank_count = 0
 	speech_bubble_visible = false
 	eat_animation_active = false
 	push_exertion_active = false
 	last_utterance = ""
 	is_sleeping = false
 	is_resting = false
+	is_exhausted = false
+	taste_outcome = ""
 	rest_ticks = 0
 	execution_source = "controller"
 	current_executed_verb = "wait"
@@ -231,6 +257,16 @@ func _process(delta: float) -> void:
 	if _push_animation_timer > 0.0:
 		_push_animation_timer = maxf(0.0, _push_animation_timer - delta)
 	push_exertion_active = (_push_animation_timer > 0.0)
+
+	# WS-4 micro-animation windows decay identically to the eat/push windows
+	if _tart_wiggle_timer > 0.0:
+		_tart_wiggle_timer = maxf(0.0, _tart_wiggle_timer - delta)
+	if _look_lean_timer > 0.0:
+		_look_lean_timer = maxf(0.0, _look_lean_timer - delta)
+	if _engram_write_timer > 0.0:
+		_engram_write_timer = maxf(0.0, _engram_write_timer - delta)
+	if _engram_retrieve_timer > 0.0:
+		_engram_retrieve_timer = maxf(0.0, _engram_retrieve_timer - delta)
 
 	# Presentation TTL: speech bubble expires automatically after SPEECH_TTL
 	if _speech_timer > 0.0:
@@ -291,6 +327,7 @@ func _process(delta: float) -> void:
 
 	# Posture & authoritative displacement offsets
 	var nest_dip: float = 3.5 if is_nesting else 0.0
+	var sleepy_dip: float = 2.0 if _is_sleepy_posture() else 0.0
 	var recoil_offset := Vector2.ZERO
 	if _recoil_timer > 0.0:
 		var recoil_norm := _recoil_timer / 0.55
@@ -298,7 +335,15 @@ func _process(delta: float) -> void:
 	elif push_exertion_active:
 		recoil_offset = Vector2(cos(current_heading), sin(current_heading)) * 3.0
 
-	pose_root_offset = Vector2(0.0, nest_dip) + recoil_offset
+	pose_root_offset = Vector2(0.0, nest_dip + sleepy_dip) + recoil_offset
+
+	# WS-4 grounded lean windows: curious LOOK tilt and bouncy PUSH lean.
+	# Exactly zero when idle, so the default pose stays perfectly still.
+	pose_lean = 0.0
+	if _look_lean_timer > 0.0 and current_executed_verb == "look" and attended_target_id != "":
+		pose_lean = facing * 0.05 * clampf(_look_lean_timer / LOOK_LEAN_DURATION, 0.0, 1.0)
+	elif push_exertion_active:
+		pose_lean = facing * 0.07 * clampf(_push_animation_timer / PUSH_ANIM_DURATION, 0.0, 1.0)
 
 	# --- Pupil Gaze Steering ---
 	_update_gaze_steering(delta)
@@ -424,6 +469,10 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		_recoil_timer = 0.0
 		_eat_animation_timer = 0.0
 		_push_animation_timer = 0.0
+		_tart_wiggle_timer = 0.0
+		_look_lean_timer = 0.0
+		_engram_write_timer = 0.0
+		_engram_retrieve_timer = 0.0
 		speech_bubble_visible = false
 		eat_animation_active = false
 		push_exertion_active = false
@@ -447,6 +496,10 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 	is_sleeping = bool(moch_data.get("is_sleeping", false))
 	is_resting = bool(moch_data.get("is_resting", false))
 	rest_ticks = int(moch_data.get("rest_ticks", 0))
+	# WS-4 grounded state mirrors: benign taste outcome, exhaustion flag
+	is_exhausted = bool(moch_data.get("is_exhausted", false))
+	var raw_taste = moch_data.get("taste_outcome", null)
+	taste_outcome = "" if (raw_taste == null or str(raw_taste) == "<null>") else str(raw_taste)
 
 	if moch_data.has("execution_source"):
 		execution_source = str(moch_data["execution_source"])
@@ -475,6 +528,8 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		else:
 			attended_target_id = str(raw_tid) if (raw_tid != null and str(raw_tid) != "<null>") else ""
 
+	# WS-4: a fresh decision (new action_event_seq) may also carry retrieved memories
+	var fresh_decision := false
 	if moch_data.has("action_status"):
 		var has_action_seq_field: bool = moch_data.has("action_event_seq")
 		var incoming_action_seq: int = int(moch_data.get("action_event_seq", 0))
@@ -492,6 +547,8 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 			_recoil_timer = 0.0
 			_eat_animation_timer = 0.0
 			_push_animation_timer = 0.0
+			_tart_wiggle_timer = 0.0
+			_look_lean_timer = 0.0
 			eat_animation_active = false
 			push_exertion_active = false
 			action_status = new_status
@@ -500,19 +557,32 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 			if incoming_action_seq > 0:
 				if incoming_action_seq != _last_seen_action_seq:
 					_last_seen_action_seq = incoming_action_seq
+					fresh_decision = true
 					if is_rejection:
 						_recoil_timer = 0.55
 						_eat_animation_timer = 0.0
 						_push_animation_timer = 0.0
+						_tart_wiggle_timer = 0.0
+						_look_lean_timer = 0.0
 						eat_animation_active = false
 						push_exertion_active = false
-					elif new_status == "success":
-						if act_verb == "eat":
-							_eat_animation_timer = EAT_ANIM_DURATION
-							eat_animation_active = true
-						elif act_verb == "push":
-							_push_animation_timer = PUSH_ANIM_DURATION
-							push_exertion_active = true
+					else:
+						# WS-4 curious lean: only a fresh LOOK at a real target
+						if act_verb == "look" and attended_target_id != "":
+							_look_lean_timer = LOOK_LEAN_DURATION
+						if new_status == "success":
+							if act_verb == "eat":
+								_eat_animation_timer = EAT_ANIM_DURATION
+								eat_animation_active = true
+								_look_lean_timer = 0.0
+								# WS-3 benign taste outcome drives a playful, benign wiggle
+								if taste_outcome == "tart":
+									_tart_wiggle_timer = TART_WIGGLE_DURATION
+							elif act_verb == "push":
+								_push_animation_timer = PUSH_ANIM_DURATION
+								push_exertion_active = true
+								_tart_wiggle_timer = 0.0
+								_look_lean_timer = 0.0
 			else:
 				_last_seen_action_seq = 0
 			action_status = new_status
@@ -521,15 +591,22 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 				_recoil_timer = 0.55
 				_eat_animation_timer = 0.0
 				_push_animation_timer = 0.0
+				_tart_wiggle_timer = 0.0
+				_look_lean_timer = 0.0
 				eat_animation_active = false
 				push_exertion_active = false
 			elif new_status == "success" and action_status != new_status:
+				fresh_decision = true
 				if act_verb == "eat":
 					_eat_animation_timer = EAT_ANIM_DURATION
 					eat_animation_active = true
+					if taste_outcome == "tart":
+						_tart_wiggle_timer = TART_WIGGLE_DURATION
 				elif act_verb == "push":
 					_push_animation_timer = PUSH_ANIM_DURATION
 					push_exertion_active = true
+				elif act_verb == "look" and attended_target_id != "":
+					_look_lean_timer = LOOK_LEAN_DURATION
 			action_status = new_status
 
 	if moch_data.has("body"):
@@ -543,6 +620,22 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		var mems = moch_data["retrieved_memories"]
 		if mems is Array:
 			retrieved_memories_count = mems.size()
+
+	# WS-4 real engram feedback: a fresh decision that retrieved memories gets
+	# a brief glint; growth of the memory bank gets a brief write halo. The
+	# baseline count is re-adopted on every timeline epoch change so resets and
+	# loads never fire a spurious shimmer.
+	if fresh_decision and retrieved_memories_count >= 1:
+		_engram_retrieve_timer = ENGRAM_RETRIEVE_DURATION
+
+	if moch_data.has("memory_bank_count"):
+		memory_bank_count = int(moch_data["memory_bank_count"])
+		if is_sync:
+			_prev_memory_bank_count = memory_bank_count
+		else:
+			if memory_bank_count > _prev_memory_bank_count:
+				_engram_write_timer = ENGRAM_WRITE_DURATION
+			_prev_memory_bank_count = memory_bank_count
 
 	is_touching = player_touching
 
@@ -652,7 +745,11 @@ func _rig_xf() -> Transform2D:
 	var sx := turn_sign * lerpf(0.90, 1.0, absf(facing)) * body_scale * pose_scale.x * (1.0 - pose_breath * 0.5)
 	var sy := body_scale * pose_scale.y * (1.0 + pose_breath)
 	var ground := Vector2(0.0, 18.0) + pose_root_offset
-	return Transform2D(Vector2(sx, 0.0), Vector2(0.0, sy), ground)
+	# WS-4 grounded lean (curious LOOK tilt / bouncy PUSH lean), rotating the
+	# rig about the ground contact point; exactly identity when idle.
+	var ca := cos(pose_lean)
+	var sa := sin(pose_lean)
+	return Transform2D(Vector2(sx * ca, sx * sa), Vector2(-sy * sa, sy * ca), ground)
 
 
 # Draw texture `tex` into `node` so that image point `pivot_frac` lands on rig point `at`,
@@ -685,9 +782,14 @@ func _rig_ear_params() -> Dictionary:
 		rot -= 0.7
 	elif current_executed_verb == "look":
 		rot += 0.2
+		if _look_lean_timer > 0.0:
+			rot += 0.15 * clampf(_look_lean_timer / LOOK_LEAN_DURATION, 0.0, 1.0)
+	if _is_sleepy_posture():
+		rot += 0.45
 	var tex: Texture2D = _rig["ear"]
 	var w := length * float(tex.get_width()) / float(tex.get_height()) * width_mul
-	return {"size": Vector2(w, length), "rot": rot}
+	var chew_bob := _eat_ear_bob_px()
+	return {"size": Vector2(w, length), "rot": rot, "bob": chew_bob}
 
 
 func _rig_tail_params() -> Dictionary:
@@ -736,7 +838,7 @@ func _draw_rig_body() -> void:
 	var fore := _rig_point(RIG_FORE_ANCHOR)
 	var ear := _rig_ear_params()
 	var tail := _rig_tail_params()
-	var ear_at := _rig_point(RIG_EAR_ANCHOR)
+	var ear_at := _rig_point(RIG_EAR_ANCHOR) + Vector2(_tart_shake_px(), float(ear["bob"]))
 
 	# Far side (behind the body, darker): legs in diagonal gait opposite to the near side, far ear, tail.
 	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_far)
@@ -761,7 +863,7 @@ func _draw_rig_body() -> void:
 		Color.WHITE)
 	_body_layer.draw_texture_rect_region(
 		bodyhead_tex,
-		Rect2(bodyhead_tl + Vector2(cut_px, 0.0),
+		Rect2(bodyhead_tl + Vector2(cut_px + _tart_shake_px(), 0.0),
 			Vector2((bodyhead_sz.x - cut_px) * _rig_head_factor(), bodyhead_sz.y)),
 		Rect2(RIG_HEAD_CUT_FRAC * tex_w, 0.0, (1.0 - RIG_HEAD_CUT_FRAC) * tex_w, tex_h),
 		Color.WHITE)
@@ -778,7 +880,7 @@ func _draw_rig_face() -> void:
 	var turn_sign := 1.0 if facing >= 0.0 else -1.0
 
 	# Eye (profile: one visible eye). Eyelid lowers continuously with fatigue.
-	var eye := _rig_point(RIG_EYE_ANCHOR)
+	var eye := _rig_point(RIG_EYE_ANCHOR) + Vector2(_tart_shake_px(), 0.0)
 	var eye_rx := 3.3 * eye_scale
 	var eye_ry := 3.7 * eye_scale
 	var lid: float = clampf((fatigue_level - 0.4) / 0.6, 0.0, 1.0) * 0.75
@@ -796,7 +898,7 @@ func _draw_rig_face() -> void:
 		_draw_ellipse_node(_face_layer, eye + Vector2(1.0, -1.2) + gaze_local, eye_rx * 0.28, current_eye_ry * 0.28, Color(1, 1, 1, 0.9))
 
 	# Mouth: faint seam; chew only inside the authoritative EAT window.
-	var mouth := _rig_point(RIG_MOUTH_ANCHOR)
+	var mouth := _rig_point(RIG_MOUTH_ANCHOR) + Vector2(_tart_shake_px(), 0.0)
 	if eat_animation_active:
 		var chew: float = absf(sin(_anim_time * 16.0)) * 1.6 + 0.8
 		_draw_ellipse_node(_face_layer, mouth + Vector2(-1.5, 0.0), 2.2, chew, eye_color)
@@ -809,13 +911,17 @@ func _draw_rig_face() -> void:
 			p_col.a = clampf(p["life"] / p["max_life"], 0.0, 1.0)
 			_face_layer.draw_circle(mouth_local + p["pos"], 2.0, p_col)
 
-	_draw_diegetic_feedback(xf * _rig_point(RIG_HEAD_ANCHOR) + Vector2(0.0, 6.0))
+	var head_pos := xf * _rig_point(RIG_HEAD_ANCHOR) + Vector2(_tart_shake_px(), 6.0)
+	_draw_diegetic_feedback(head_pos)
+	_draw_micro_animations(head_pos)
 
 
 # --- LAYER 1: Shadow & Tail (Drawn directly by MochlingView behind body) ---
 func _draw() -> void:
+	_draw_engram_halos()
 	if _rig_ready:
 		_draw_rig_shadow()
+		_draw_push_ripple()
 		return
 	var is_nesting := _check_is_nesting()
 	var nest_dip: float = 3.5 if is_nesting else 0.0
@@ -828,6 +934,8 @@ func _draw() -> void:
 		8.0 * body_scale,
 		Color(0.0, 0.0, 0.0, 0.22)
 	)
+
+	_draw_push_ripple()
 
 	# 2. Tail (rendered behind body, on side opposite to facing)
 	# While moving, tail may follow the gait; no idle tail wiggle.
@@ -880,7 +988,7 @@ func _on_draw_face() -> void:
 	if _rig_ready:
 		_draw_rig_face()
 		return
-	var h_center := pose_root_offset + Vector2(0.0, -11.0 * pose_scale.y)
+	var h_center := pose_root_offset + Vector2(0.0, -11.0 * pose_scale.y) + Vector2(sin(pose_lean) * 10.0, 0.0)
 	var head_radius := 21.0 * head_scale
 	var head_h := head_radius * pose_scale.y
 
@@ -893,13 +1001,18 @@ func _on_draw_face() -> void:
 
 	# Face feature horizontal shift from travel facing
 	# TODO(phase1): Replace horizontal shift with full profile rig and turn pose.
-	var face_shift_x: float = facing * 4.0 * head_scale
+	var face_shift_x: float = facing * 4.0 * head_scale + _tart_shake_px()
 
 	# 2. Ears / Tufts on top of head
 	var ear_dist: float = 12.0 * head_scale * pose_scale.x
 	# Recoil lowers ears/tufts by 3 px for the duration of _recoil_timer (authoritative recoil cue)
 	# TODO(phase1): Authoritative ear-frond flattening rig for recoil.
 	var ear_perk: float = 3.0 if _recoil_timer > 0.0 else (-3.0 if current_executed_verb == "look" else 0.0)
+	ear_perk += _eat_ear_bob_px()
+	if _is_sleepy_posture():
+		ear_perk += 2.5
+	if current_executed_verb == "look" and _look_lean_timer > 0.0:
+		ear_perk -= 1.0 * clampf(_look_lean_timer / LOOK_LEAN_DURATION, 0.0, 1.0)
 	var ear_l_pos := h_center + Vector2(face_shift_x - ear_dist, -head_h * 0.78 + ear_perk)
 	var ear_r_pos := h_center + Vector2(face_shift_x + ear_dist, -head_h * 0.78 + ear_perk)
 
@@ -972,6 +1085,7 @@ func _on_draw_face() -> void:
 
 	# 5. Diegetic Feedback (authoritative physical/dialogue state only)
 	_draw_diegetic_feedback(h_center)
+	_draw_micro_animations(h_center)
 
 
 func _draw_diegetic_feedback(head_center: Vector2) -> void:
@@ -1030,3 +1144,93 @@ func _draw_ellipse_node(node: Node2D, center: Vector2, rx: float, ry: float, col
 		var theta := i * TAU / segs
 		points.append(center + Vector2(cos(theta) * rx, sin(theta) * ry))
 	node.draw_colored_polygon(points, color)
+
+# --- WS-4 Grounded Micro-Animation Channels ---
+# Every channel below is gated by an authoritative one-shot event window or a
+# real body-state flag. When all timers are zero and the creature is awake and
+# idle, these helpers return zero / draw nothing and the pose stays still.
+
+
+func _is_sleepy_posture() -> bool:
+	return is_sleeping or is_resting or is_exhausted
+
+
+func _eat_ear_bob_px() -> float:
+	# Gentle rhythmic ear perk/bob, only inside the authoritative EAT window.
+	if not eat_animation_active:
+		return 0.0
+	return sin(_anim_time * 16.0) * 1.2
+
+
+func _tart_shake_px() -> float:
+	# Playful, benign horizontal head wiggle for a tart EAT outcome (WS-3).
+	if _tart_wiggle_timer <= 0.0:
+		return 0.0
+	return sin(_anim_time * 36.0) * 2.0 * clampf(_tart_wiggle_timer / TART_WIGGLE_DURATION, 0.0, 1.0)
+
+
+func _draw_engram_halos() -> void:
+	# Real engram feedback only: soft warm gold pulse on a memory write, soft
+	# cyan glint on a fresh retrieval. Nothing at all while idle.
+	var center := pose_root_offset + Vector2(0.0, -6.0)
+	if _engram_write_timer > 0.0:
+		var write_fade := clampf(_engram_write_timer / ENGRAM_WRITE_DURATION, 0.0, 1.0)
+		var pulse := 0.75 + 0.25 * sin(_anim_time * 18.0)
+		draw_arc(center, 42.0 * body_scale, 0.0, TAU, 48, Color(1.0, 0.82, 0.45, 0.35 * write_fade * pulse), 2.5, true)
+	if _engram_retrieve_timer > 0.0:
+		var retrieve_fade := clampf(_engram_retrieve_timer / ENGRAM_RETRIEVE_DURATION, 0.0, 1.0)
+		draw_arc(center, 37.0 * body_scale, 0.0, TAU, 48, Color(0.55, 0.85, 0.95, 0.30 * retrieve_fade), 2.0, true)
+
+
+func _draw_push_ripple() -> void:
+	# Small expanding soft ring at the contact side during authoritative PUSH.
+	if _push_animation_timer <= 0.0:
+		return
+	var t := 1.0 - clampf(_push_animation_timer / PUSH_ANIM_DURATION, 0.0, 1.0)
+	var dir := Vector2(cos(current_heading), sin(current_heading))
+	var contact := pose_root_offset + Vector2(0.0, 10.0) + dir * (26.0 * body_scale)
+	draw_arc(contact, 5.0 + t * 13.0, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.28 * (1.0 - t)), 2.0, true)
+
+
+func _draw_micro_animations(head_pos: Vector2) -> void:
+	if is_sleeping or is_resting:
+		_draw_rest_glyphs(head_pos)
+	if show_action_icons:
+		_draw_action_icon(head_pos)
+
+
+func _draw_rest_glyphs(head_pos: Vector2) -> void:
+	# Authoritative rest cue: tiny subtle drifting z marks above a sleeping or
+	# resting body. Geometric glyphs only, never prose.
+	var font: Font = ThemeDB.fallback_font
+	var drift := fmod(_anim_time * 3.0, 4.5)
+	for i in range(2):
+		var p := head_pos + Vector2(9.0 + 8.0 * float(i), -30.0 - 10.0 * float(i) - drift - 2.0 * sin(_anim_time * 1.6 + float(i)))
+		var col := Color(0.45, 0.45, 0.55, 0.40 if i == 0 else 0.30)
+		_face_layer.draw_string(font, p, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 11 - 2 * i, col)
+
+
+func _draw_action_icon(head_pos: Vector2) -> void:
+	# Tiny translucent non-verbal icons, strictly grounded in authoritative
+	# action windows: berry (or tart square) for EAT, chevron for PUSH, eye for
+	# LOOK at a target. Never prose, never affect symbols; each icon fades out
+	# with its window so idle creatures stay completely uncluttered.
+	var icon_pos := head_pos + Vector2(0.0, -26.0)
+	if _eat_animation_timer > 0.0:
+		var eat_fade := clampf(_eat_animation_timer / EAT_ANIM_DURATION, 0.0, 1.0)
+		if taste_outcome == "tart":
+			_face_layer.draw_rect(Rect2(icon_pos + Vector2(-3.5, -3.5), Vector2(7.0, 7.0)), Color(1.0, 0.86, 0.40, 0.55 * eat_fade))
+		else:
+			_face_layer.draw_circle(icon_pos, 3.5, Color(0.95, 0.45, 0.45, 0.55 * eat_fade))
+	elif _push_animation_timer > 0.0:
+		var push_fade := clampf(_push_animation_timer / PUSH_ANIM_DURATION, 0.0, 1.0)
+		var dir := Vector2(cos(current_heading), sin(current_heading))
+		var perp := Vector2(-dir.y, dir.x)
+		var col := Color(1.0, 1.0, 1.0, 0.55 * push_fade)
+		var tip := icon_pos + dir * 2.0
+		_face_layer.draw_polyline(PackedVector2Array([tip - dir * 5.0 - perp * 3.5, tip, tip - dir * 5.0 + perp * 3.5]), col, 1.5)
+		_face_layer.draw_polyline(PackedVector2Array([tip - dir * 9.0 - perp * 2.0, tip - dir * 5.0, tip - dir * 9.0 + perp * 2.0]), col, 1.2)
+	elif _look_lean_timer > 0.0 and attended_target_id != "":
+		var look_fade := clampf(_look_lean_timer / LOOK_LEAN_DURATION, 0.0, 1.0)
+		_draw_ellipse_node(_face_layer, icon_pos, 5.0, 3.0, Color(1.0, 1.0, 1.0, 0.35 * look_fade))
+		_face_layer.draw_circle(icon_pos, 1.3, Color(0.17, 0.18, 0.26, 0.5 * look_fade))
