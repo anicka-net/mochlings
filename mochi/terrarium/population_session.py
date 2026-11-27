@@ -64,6 +64,7 @@ from mochi.terrarium.control_lab import (
 )
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
+from mochi.terrarium.devices import DeviceGraph
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.spatial_history import SpatialHistory
 from mochi.terrarium.care import care_view, derive_trait_labels, hand_feed
@@ -75,9 +76,14 @@ from mochi.terrarium.protocol import (
     POPULATION_PROTOCOL_VERSION,
     BeginGrabCommand,
     CaptureExperimentSnapshotCommand,
+    ClearDevicesCommand,
+    ConnectDevicesCommand,
+    DisconnectDevicesCommand,
     EndGrabCommand,
     GuideToNestCommand,
+    LoadDevicePresetCommand,
     LoadWorldCommand,
+    MoveDeviceCommand,
     MochlingEnvelope,
     MoveGrabbedCommand,
     MoveHandCommand,
@@ -88,8 +94,10 @@ from mochi.terrarium.protocol import (
     RenameMochlingCommand,
     PauseCommand,
     PlayerCommand,
+    PlaceDeviceCommand,
     PointAtCommand,
     PreviewControlLabCommand,
+    RemoveDeviceCommand,
     ResetWorldCommand,
     RestoreBodyBaselineCommand,
     RestoreExperimentSnapshotCommand,
@@ -104,6 +112,7 @@ from mochi.terrarium.protocol import (
     SetSpeedCommand,
     SpawnObjectCommand,
     StepCommand,
+    TestDeviceCommand,
     TouchMochlingCommand,
     WorldState,
     parse_player_command,
@@ -139,6 +148,12 @@ COMFORT_PET_LOW_ENERGY: float = 0.25
 # Authored salience of a calm tactile comfort trace: deliberately well below
 # the salience of a successful meal, and carrying zero reward.
 COMFORT_ENGRAM_SALIENCE: float = 0.35
+
+# --- WS-B Causal Construction Sandbox --------------------------------------
+# Bounded rolling window of honest device audit events (each names its source
+# as autonomous_occupancy or caretaker_test). World-side bookkeeping only;
+# never a neural input and never shown to a controller.
+DEVICE_EVENT_LOG_MAX: int = 64
 
 # --- WS-5 Field Notes: purely observational per-world milestones -----------
 # Each entry flips exactly once per world when the real event is observed;
@@ -296,6 +311,13 @@ class PopulationSession:
         # taste-explorer note). reset_world clears both.
         self._milestones: List[Dict[str, Any]] = _fresh_milestones()
         self._taste_types_by_actor: Dict[str, set] = {}
+        # WS-B causal construction sandbox: the player's authored machine.
+        # A deterministic world-side DeviceGraph (pressure plates, berry
+        # dispensers, wiring) plus a bounded honest audit event log. It
+        # steps on the world clock, spawns ordinary world entities, and is
+        # never exposed to any Observation or controller input.
+        self.devices: DeviceGraph = DeviceGraph()
+        self.device_events: deque = deque(maxlen=DEVICE_EVENT_LOG_MAX)
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
 
@@ -354,8 +376,20 @@ class PopulationSession:
                 break
             self.simulation_time += consumed
             remaining -= consumed
+            # WS-B: the device graph evaluates on the same deterministic
+            # world clock, at every physics/cognition boundary slice. It
+            # only reads actor positions and spawns ordinary world entities;
+            # it never touches observations or controllers.
+            self._step_devices()
             self._observe_boundary()
         return self.get_world_state()
+
+    def _step_devices(self) -> None:
+        """Evaluate world-side causal devices; record honest bounded audits."""
+        events = self.devices.step(self.habitat, self.runtime.actors,
+                                   self.habitat.sim_clock)
+        if events:
+            self.device_events.extend(events)
 
     def _observe_boundary(self, runtime=None) -> None:
         """Passive observer call: never returns a value into the simulation path.
@@ -721,6 +755,11 @@ class PopulationSession:
             control_lab=copy.deepcopy(primary.control_lab),
             experiment_snapshot=(copy.deepcopy(self._experiment_snapshot["summary"])
                                  if self._experiment_snapshot is not None else None),
+            # WS-B Causal Construction Sandbox: player-visible authoritative
+            # device state (stock, cooldown, active signals, wiring). World
+            # state only -- never a neural input.
+            devices=self.devices.view(self.habitat.sim_clock,
+                                      recent_events=list(self.device_events)),
         )
 
     def _build_care_view(self, habitat: TerrariumHabitat) -> Dict[str, Any]:
@@ -816,6 +855,10 @@ class PopulationSession:
         self._milestones = _fresh_milestones()
         self._taste_types_by_actor = {}
         self._comfort_last_pet = {}
+        # A fresh world carries none of the previous world's constructions:
+        # the device graph and its audit log reset cleanly.
+        self.devices = DeviceGraph()
+        self.device_events.clear()
         # A reset invalidates any snapshot from the previous world.
         self._experiment_snapshot = None
         self.timeline_epoch += 1
@@ -900,6 +943,14 @@ class PopulationSession:
             self.is_paused = bool(meta["is_paused"])
         if "speed_multiplier" in meta and meta["speed_multiplier"] is not None:
             self.speed_multiplier = float(meta["speed_multiplier"])
+        # WS-B causal construction sandbox: the additive save key. A save
+        # that carries it restores the device graph exactly (devices, links,
+        # stock, cooldown and counters); an older save without it restores an
+        # empty graph, the honest legacy default.
+        saved_devices = meta.get("devices")
+        self.devices = (DeviceGraph.from_dict(saved_devices)
+                        if saved_devices else DeviceGraph())
+        self.device_events.clear()
         # Structural world replacement: advance the timeline epoch and flag
         # the presentation sync like the single-creature session.
         self.timeline_epoch += 1
@@ -1084,6 +1135,14 @@ class PopulationSession:
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
             self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
 
+        # WS-B Causal Construction Sandbox: world-side device edits. These
+        # are typed, validated commands against the deterministic DeviceGraph;
+        # every rejection is an explicit error ack, never a silent no-op.
+        if isinstance(cmd, (PlaceDeviceCommand, MoveDeviceCommand, RemoveDeviceCommand,
+                            ConnectDevicesCommand, DisconnectDevicesCommand,
+                            TestDeviceCommand, LoadDevicePresetCommand, ClearDevicesCommand)):
+            return self._dispatch_device_command(cmd)
+
         if isinstance(cmd, BeginGrabCommand):
             ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
             return {"type": "player_ack",
@@ -1234,6 +1293,7 @@ class PopulationSession:
                 is_paused=self.is_paused,
                 speed_multiplier=self.speed_multiplier,
                 last_applied_player_seq=self.last_applied_player_seq,
+                devices=self.devices.to_dict(),
             )
             return {"type": "player_ack", "status": "ok",
                     "last_applied_player_seq": self.last_applied_player_seq,
@@ -1277,6 +1337,59 @@ class PopulationSession:
                     "last_applied_player_seq": self.last_applied_player_seq, "seed": self.seed}
 
         return None
+
+    # --- Causal Construction Sandbox commands -------------------------------
+
+    def _dispatch_device_command(self, cmd) -> Dict[str, Any]:
+        """Apply one typed device command to the world-side DeviceGraph.
+
+        Validation happens inside the graph (unknown ids, wrong endpoint
+        types, duplicates, self-links, cycles, out-of-bounds placements) and
+        raises ``ValueError``; every rejection maps to an explicit error ack.
+        A manual test records its events with ``source="caretaker_test"``
+        so it can never be confused with autonomous creature occupancy.
+        """
+        habitat = self.habitat
+        sim_clock = habitat.sim_clock
+        try:
+            detail: Dict[str, Any]
+            if isinstance(cmd, PlaceDeviceCommand):
+                device = self.devices.place_device(cmd.kind, cmd.x, cmd.y, habitat)
+                detail = {"device": device.to_dict()}
+            elif isinstance(cmd, MoveDeviceCommand):
+                device = self.devices.move_device(cmd.device_id, cmd.x, cmd.y, habitat)
+                detail = {"device": device.to_dict()}
+            elif isinstance(cmd, RemoveDeviceCommand):
+                device = self.devices.remove_device(cmd.device_id)
+                detail = {"device": device.to_dict()}
+            elif isinstance(cmd, ConnectDevicesCommand):
+                link = self.devices.connect(cmd.source_id, cmd.target_id)
+                detail = {"link": link.to_dict()}
+            elif isinstance(cmd, DisconnectDevicesCommand):
+                link = self.devices.disconnect(link_id=cmd.link_id,
+                                               source_id=cmd.source_id,
+                                               target_id=cmd.target_id)
+                detail = {"link": link.to_dict()}
+            elif isinstance(cmd, TestDeviceCommand):
+                events = self.devices.manual_test(cmd.device_id, habitat, sim_clock)
+                self.device_events.extend(events)
+                detail = {"events": events,
+                          "devices": [d.to_dict() for d in self.devices.devices.values()]}
+            elif isinstance(cmd, LoadDevicePresetCommand):
+                detail = {"preset": cmd.preset,
+                           **self.devices.load_preset(cmd.preset, habitat)}
+            elif isinstance(cmd, ClearDevicesCommand):
+                self.devices.clear()
+                self.device_events.clear()
+                detail = {"cleared": True}
+            else:  # pragma: no cover - guarded by the dispatch isinstance
+                raise ValueError(f"Unsupported device command {cmd.command!r}")
+        except ValueError as err:
+            return {"type": "player_ack", "status": "error", "command": cmd.command,
+                    "message": str(err),
+                    "last_applied_player_seq": self.last_applied_player_seq}
+        return {"type": "player_ack", "status": "ok", "command": cmd.command,
+                "last_applied_player_seq": self.last_applied_player_seq, **detail}
 
     # --- Control Lab command handlers ----------------------------------------
 
@@ -1351,6 +1464,7 @@ class PopulationSession:
             self.runtime, seed=self.seed, simulation_time=self.simulation_time,
             is_paused=self.is_paused, speed_multiplier=self.speed_multiplier,
             last_applied_player_seq=self.last_applied_player_seq,
+            devices=self.devices.to_dict(),
         )
         summary = {
             "has_snapshot": True,

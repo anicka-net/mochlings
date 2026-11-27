@@ -53,6 +53,7 @@ from mochi.terrarium.appearance import MochlingAppearance
 from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.day_cycle import (
     CARE_PROFILE_LEGACY, CARE_PROFILES, profile_has_energy_exhaustion)
+from mochi.terrarium.devices import DeviceGraph
 from mochi.terrarium.genetics import (
     ALL_LOCI,
     LOCUS_DEFAULTS,
@@ -805,8 +806,15 @@ class PopulationSaveManager:
 
     @staticmethod
     def save_to_dict(runtime, *, seed: int, simulation_time: float, is_paused: bool,
-                     speed_multiplier: float, last_applied_player_seq: int) -> Dict[str, Any]:
-        """Serialize shared world + primary via the canonical 1.4 path, plus population records."""
+                     speed_multiplier: float, last_applied_player_seq: int,
+                     devices: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Serialize shared world + primary via the canonical 1.4 path, plus population records.
+
+        ``devices`` is the OPTIONAL additive causal-sandbox block (the world-side
+        DeviceGraph bundle). None keeps the save byte-identical to the previous
+        format; a provided block is validated through ``DeviceGraph.from_dict``
+        before it is written, so a save can never carry an unrestorable graph.
+        """
         primary = runtime.actors[0]
         cognition = primary.cognition
         bundle = TerrariumSaveManager.save_to_dict(
@@ -842,6 +850,11 @@ class PopulationSaveManager:
         bundle["family"] = _serialize_family(runtime)
         if runtime.archive:
             bundle["archive"] = copy.deepcopy(list(runtime.archive.values()))
+        if devices is not None:
+            # Validate before writing: a save may never carry a device graph
+            # that cannot be restored.
+            DeviceGraph.from_dict(devices)
+            bundle["devices"] = copy.deepcopy(devices)
         return bundle
 
     @classmethod
@@ -873,16 +886,26 @@ class PopulationSaveManager:
         restore every non-primary actor and the shared partial-frame schedule
         offset. Any validation failure leaves the live runtime untouched.
         """
+        # WS-B causal construction sandbox: the optional additive `devices`
+        # block. It is fully validated on a scratch graph BEFORE any staging
+        # or mutation, so a malformed block rejects the whole save atomically;
+        # an absent block is an older save and restores as None (the session
+        # then applies the empty-graph legacy default).
+        raw_devices = data.get("devices")
+        if raw_devices is not None:
+            DeviceGraph.from_dict(raw_devices)
         version = data.get("format_version")
         if version == POPULATION_SAVE_FORMAT_VERSION:
             meta = cls._restore_population_1_5(data, runtime, checkpoint_path)
             meta["population_format"] = POPULATION_SAVE_FORMAT_VERSION
             meta["actor_count"] = len(runtime.actors)
+            meta["devices"] = raw_devices
             return meta
         if version in SUPPORTED_SAVE_FORMAT_VERSIONS:
             meta = cls._restore_legacy(data, runtime)
             meta["population_format"] = "legacy"
             meta["actor_count"] = len(runtime.actors)
+            meta["devices"] = raw_devices
             return meta
         raise ValueError(
             f"Unsupported save format version {version!r}; supported: "
