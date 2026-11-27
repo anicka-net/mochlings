@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://mochiterrarium01"]
+[gd_scene load_steps=10 format=3 uid="uid://mochiterrarium01"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/network_client.gd" id="2_net"]
@@ -8,12 +8,16 @@
 [ext_resource type="Script" path="res://scripts/debug_overlay.gd" id="6_dbg"]
 [ext_resource type="Script" path="res://scripts/memory_viewer.gd" id="7_mem"]
 [ext_resource type="Script" path="res://scripts/learning_plane_panel.gd" id="8_lp"]
+[ext_resource type="Script" path="res://scripts/sound_manager.gd" id="9_snd"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 
 [node name="NetworkClient" type="Node" parent="."]
 script = ExtResource("2_net")
+
+[node name="SoundManager" type="Node" parent="."]
+script = ExtResource("9_snd")
 
 [node name="Background" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -157,6 +161,12 @@ toggle_mode = true
 theme_override_font_sizes/font_size = 12
 text = "Control Lab (C)"
 tooltip_text = "Show or hide the Mochling Control Lab (C)."
+
+[node name="BtnMute" type="Button" parent="UIController/TopBar/HBox"]
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "Sound (M)"
+tooltip_text = "Mute or unmute the cozy soundscape (M)."
 
 [node name="BtnHelp" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2

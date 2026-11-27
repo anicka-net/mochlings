@@ -6,6 +6,7 @@ signal toggle_memory_requested()
 signal toggle_learning_requested()
 signal toggle_notebook_requested()
 signal toggle_control_lab_requested()
+signal toggle_mute_requested()
 
 const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 
@@ -52,6 +53,7 @@ var _lbl_speech_fact: Label = null
 @onready var btn_learning: Button = $TopBar/HBox/BtnLearning
 @onready var btn_notebook: Button = $TopBar/HBox/BtnNotebook if has_node("TopBar/HBox/BtnNotebook") else null
 @onready var btn_control_lab: Button = $TopBar/HBox/BtnControlLab if has_node("TopBar/HBox/BtnControlLab") else null
+@onready var btn_mute: Button = $TopBar/HBox/BtnMute if has_node("TopBar/HBox/BtnMute") else null
 @onready var btn_help: Button = $TopBar/HBox/BtnHelp
 
 @onready var lbl_status: Label = $TopBar/HBox/StatusLabel
@@ -83,6 +85,9 @@ func _ready() -> void:
 	if btn_control_lab:
 		btn_control_lab.toggle_mode = true
 		btn_control_lab.pressed.connect(func(): toggle_control_lab_requested.emit())
+	if btn_mute:
+		btn_mute.toggle_mode = true
+		btn_mute.pressed.connect(func(): toggle_mute_requested.emit())
 	btn_help.pressed.connect(_toggle_help)
 
 	_style_toolbar()
@@ -155,7 +160,7 @@ func _style_toolbar() -> void:
 		bar.add_theme_stylebox_override("panel", strip)
 
 	for btn in [btn_play_pause, btn_step, btn_speed_1x, btn_speed_2x, btn_speed_4x,
-			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_learning, btn_notebook, btn_control_lab, btn_help]:
+			btn_save, btn_load, btn_reset, btn_debug, btn_memory, btn_learning, btn_notebook, btn_control_lab, btn_mute, btn_help]:
 		if btn:
 			_style_strip_button(btn)
 
@@ -389,6 +394,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			var focus_owner_c = get_viewport().gui_get_focus_owner()
 			if not (focus_owner_c is LineEdit) and not panel_focused:
 				toggle_control_lab_requested.emit()
+		elif event.keycode == KEY_M and not event.ctrl_pressed and not event.alt_pressed:
+			var focus_owner_m = get_viewport().gui_get_focus_owner()
+			if not (focus_owner_m is LineEdit) and not panel_focused:
+				toggle_mute_requested.emit()
 		elif event.keycode == KEY_ESCAPE:
 			if line_dialogue and line_dialogue.has_focus():
 				_close_talk()
@@ -487,6 +496,13 @@ func set_notebook_active(active: bool) -> void:
 func set_control_lab_active(active: bool) -> void:
 	if btn_control_lab:
 		btn_control_lab.set_pressed_no_signal(active)
+
+
+# Keeps the Sound toggle button honest with the SoundManager's real mute state.
+func set_mute_state(muted: bool) -> void:
+	if btn_mute:
+		btn_mute.text = "Muted (M)" if muted else "Sound (M)"
+		btn_mute.set_pressed_no_signal(muted)
 
 
 func _on_dialogue_gui_input(event: InputEvent) -> void:
