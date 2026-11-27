@@ -162,6 +162,13 @@ theme_override_font_sizes/font_size = 12
 text = "Control Lab (C)"
 tooltip_text = "Show or hide the Mochling Control Lab (C)."
 
+[node name="BtnBuild" type="Button" parent="UIController/TopBar/HBox"]
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "Build (B)"
+tooltip_text = "Open the causal contraption build mode (B)."
+
 [node name="BtnMute" type="Button" parent="UIController/TopBar/HBox"]
 toggle_mode = true
 theme_override_font_sizes/font_size = 12

@@ -18,6 +18,14 @@ var _hand_feed_control: Control = null
 var _creature_selector: Control = null
 var _lab_notebook_panel: Control = null
 var _control_lab_panel: Control = null
+var _device_overlay: Node2D = null
+var _device_toolbar: Control = null
+# WS-D causal construction commands: world-level edits that must never get a
+# mochling_id injected and whose ACKs feed the Build toolbar status line.
+const DEVICE_COMMANDS := [
+	"place_device", "move_device", "remove_device", "connect_devices",
+	"disconnect_devices", "test_device", "load_device_preset", "clear_devices",
+]
 var _inspector_toggle: Button = null
 var _inspector_collapsed: bool = false
 var _selected_mochling_id: String = ""
@@ -46,6 +54,7 @@ func _ready() -> void:
 	_setup_hand_feed_control()
 	_setup_lab_notebook()
 	_setup_control_lab()
+	_setup_devices()
 	_setup_inspector_toggle()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
@@ -99,6 +108,10 @@ func _ready() -> void:
 	if ui_controller and ui_controller.has_signal("toggle_mute_requested"):
 		ui_controller.toggle_mute_requested.connect(_on_toggle_mute_requested)
 	_sync_mute_button()
+
+	# Build (B): the causal construction sandbox is strictly opt-in.
+	if ui_controller and ui_controller.has_signal("toggle_build_requested"):
+		ui_controller.toggle_build_requested.connect(_on_toggle_build)
 
 	# Keep UIController (TopBar, ConversationBar, TalkChips, BtnTalkToggle, HelpPanel)
 	# above every inspector overlay in both draw and hit-test order. UIController itself
@@ -285,6 +298,53 @@ func _on_toggle_control_lab() -> void:
 			_update_control_lab_layout(true)
 		if ui_controller and ui_controller.has_method("set_control_lab_active"):
 			ui_controller.set_control_lab_active(_control_lab_panel.visible)
+
+
+# WS-D: world-space device overlay (renders the authoritative device graph at
+# z_index 1, below ShelfOverlay and UIController) plus the opt-in Build (B)
+# toolbar. Both start out of the way; the toolbar only appears on request.
+func _setup_devices() -> void:
+	var overlay_script = load("res://scripts/device_overlay.gd")
+	if overlay_script:
+		_device_overlay = overlay_script.new()
+		_device_overlay.name = "DeviceOverlay"
+		_device_overlay.z_index = 1
+		terrarium_view.add_child(_device_overlay)
+		_device_overlay.command_requested.connect(_send_command)
+		_device_overlay.status_message.connect(_on_device_status_message)
+	var toolbar_script = load("res://scripts/device_toolbar.gd")
+	if toolbar_script:
+		_device_toolbar = toolbar_script.new()
+		_device_toolbar.name = "DeviceToolbar"
+		_device_toolbar.z_index = 3
+		add_child(_device_toolbar)
+		_device_toolbar.visible = false
+		_device_toolbar.command_requested.connect(_send_command)
+		_device_toolbar.tool_selected.connect(_on_device_tool_selected)
+		_device_toolbar.close_requested.connect(_on_toggle_build)
+
+
+func _on_toggle_build() -> void:
+	var active := not (_device_toolbar != null and _device_toolbar.visible)
+	if _device_toolbar:
+		if _device_toolbar.has_method("set_active"):
+			_device_toolbar.set_active(active)
+		else:
+			_device_toolbar.visible = active
+	if _device_overlay and _device_overlay.has_method("set_build_active"):
+		_device_overlay.set_build_active(active)
+	if ui_controller and ui_controller.has_method("set_build_active"):
+		ui_controller.set_build_active(active)
+
+
+func _on_device_tool_selected(tool: String) -> void:
+	if _device_overlay and _device_overlay.has_method("set_tool"):
+		_device_overlay.set_tool(tool)
+
+
+func _on_device_status_message(message: String) -> void:
+	if _device_toolbar and _device_toolbar.has_method("show_hint"):
+		_device_toolbar.show_hint(message)
 
 
 func _collect_control_lab_avoid_rects() -> Array:
@@ -524,6 +584,13 @@ func _on_world_state_updated(state: Dictionary) -> void:
 
 	terrarium_view.update_world_state(state)
 	_sync_view_seq()
+	# WS-D: forward the player-visible device graph view to the world overlay
+	# and the Build toolbar (world state only; never a neural input).
+	var devices_view = state.get("devices", null)
+	if _device_overlay and _device_overlay.has_method("update_devices_state"):
+		_device_overlay.update_devices_state(devices_view)
+	if _device_toolbar and _device_toolbar.has_method("update_devices_state"):
+		_device_toolbar.update_devices_state(devices_view)
 	_refresh_inspector_projections(state)
 	_process_audio_events(state)
 	# Panels can also be toggled by F1/F2 inside the panel nodes, so state is re-read each push.
@@ -728,6 +795,10 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 	var ack_seq: int = maxi(int(ack.get("player_seq", 0)), int(ack.get("last_applied_player_seq", 0)))
 	if ack_seq >= _next_player_seq:
 		_next_player_seq = ack_seq + 1
+	# WS-D: Build toolbar honest ACK feedback for every device command.
+	if str(ack.get("command", "")) in DEVICE_COMMANDS \
+			and _device_toolbar and _device_toolbar.has_method("receive_player_ack"):
+		_device_toolbar.receive_player_ack(ack)
 	if str(ack.get("command", "")) in ["archive_mochling", "restore_mochling"] and str(ack.get("status", "")) != "ok":
 		if _collection_control:
 			_collection_control.show_error(str(ack.get("message", "This collection request is no longer current")))
