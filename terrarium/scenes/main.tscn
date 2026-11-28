@@ -78,7 +78,7 @@ grow_horizontal = 2
 
 [node name="HBox" type="HBoxContainer" parent="UIController/TopBar"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="BtnPlayPause" type="Button" parent="UIController/TopBar/HBox"]
 layout_mode = 2
