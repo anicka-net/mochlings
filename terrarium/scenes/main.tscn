@@ -229,7 +229,7 @@ text = "[b]Caretaker Hand & Habitat:[/b]
 • [b]Space[/b]: Pause / Resume simulation
 • [b]T[/b]: Show/hide the experimental Talk bar
 • [b]Z[/b]: Toggle overview / follow camera (resumes follow if in manual pan)
-• [b]Middle Mouse Drag / Arrows[/b]: Pan camera freely across habitat
+• [b]Scroll Wheel / Trackpad / Left-Drag Background / WASD / Arrows[/b]: Pan camera across biomes (Shift+Wheel for vertical, or click Nest/Meadow/Forest/Beach strip)
 • [b]F1[/b]: Toggle Real-Time Science & Neural Telemetry
 • [b]F2[/b]: Toggle Episodic Engram Memory Card Viewer
 • [b]F3[/b]: Toggle Learning Plane Decision Timeline (developer telemetry)

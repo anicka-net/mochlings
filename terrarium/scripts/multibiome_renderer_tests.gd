@@ -64,6 +64,7 @@ func _run_all_tests() -> void:
 	await _test_biome_quick_jump_strip(main, terr)
 	await _test_talk_chips_dedupe()
 	await _test_family_ui_above_talk_bar(main)
+	await _test_environment_scrolling(terr)
 	await _test_legacy_profiles_unchanged(main, terr)
 
 	main.queue_free()
@@ -384,3 +385,105 @@ func _test_legacy_profiles_unchanged(main: Node, terr) -> void:
 	_assert(terr._is_biome_dressed_world(), "a >= 50m layered world must receive biome dressing")
 	_assert(terr.is_biome_strip_active(), "biome zone ids must activate the quick-jump strip")
 	print("  [PASS] 36m greenhouse and flat_debug behavior preserved.")
+
+
+# --- Test 7: wheel, trackpad, left-drag background, and WASD scrolling --------
+
+func _test_environment_scrolling(terr) -> void:
+	print("[RUN] Test 7: wheel, trackpad gesture, left-drag background & WASD scrolling...")
+	var recorded_cmds: Array = []
+	var record_cmd := func(cmd: Dictionary): recorded_cmds.append(cmd)
+	terr.command_requested.connect(record_cmd)
+
+	# Start in manual mode near the middle so we can scroll both directions.
+	terr.camera_mode = "manual"
+	terr.terrarium_origin = Vector2(320.0, 28.0)
+	terr.meter_to_pixels = 85.0
+	terr.target_camera_scroll_x = 1200.0
+	terr.camera_scroll_x = 1200.0
+	terr.target_camera_scroll_y = 120.0
+	terr.camera_scroll_y = 120.0
+
+	# 1. Mouse wheel down scrolls right; wheel up scrolls left.
+	var wheel_down := InputEventMouseButton.new()
+	wheel_down.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel_down.pressed = true
+	wheel_down.position = Vector2(500.0, 300.0)
+	terr._handle_input_event(wheel_down)
+	_assert(terr.target_camera_scroll_x > 1250.0,
+		"wheel down must scroll right (got %.1f)" % terr.target_camera_scroll_x)
+
+	var after_down: float = terr.target_camera_scroll_x
+	var wheel_up := InputEventMouseButton.new()
+	wheel_up.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel_up.pressed = true
+	wheel_up.position = Vector2(500.0, 300.0)
+	terr._handle_input_event(wheel_up)
+	_assert(terr.target_camera_scroll_x < after_down - 50.0,
+		"wheel up must scroll left (got %.1f vs %.1f)" % [terr.target_camera_scroll_x, after_down])
+
+	# 2. Shift + wheel scrolls vertically without shifting x.
+	var x_before_shift: float = terr.target_camera_scroll_x
+	var y_before_shift: float = terr.target_camera_scroll_y
+	var shift_wheel := InputEventMouseButton.new()
+	shift_wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	shift_wheel.shift_pressed = true
+	shift_wheel.pressed = true
+	shift_wheel.position = Vector2(500.0, 300.0)
+	terr._handle_input_event(shift_wheel)
+	_assert(absf(terr.target_camera_scroll_x - x_before_shift) < 0.01,
+		"Shift+wheel must not change horizontal scroll")
+	_assert(terr.target_camera_scroll_y > y_before_shift + 40.0,
+		"Shift+wheel down must scroll vertically (got %.1f vs %.1f)" % [terr.target_camera_scroll_y, y_before_shift])
+
+	# 3. Trackpad two-finger pan gesture scrolls smoothly.
+	var x_before_gesture: float = terr.target_camera_scroll_x
+	var gesture := InputEventPanGesture.new()
+	gesture.position = Vector2(500.0, 300.0)
+	gesture.delta = Vector2(2.5, 0.0)
+	terr._handle_input_event(gesture)
+	_assert(terr.target_camera_scroll_x > x_before_gesture + 80.0,
+		"InputEventPanGesture must pan horizontally (got %.1f vs %.1f)" % [terr.target_camera_scroll_x, x_before_gesture])
+
+	# 4. Left-click drag on empty sky background pans camera and emits no commands.
+	terr.camera_scroll_x = terr.target_camera_scroll_x
+	terr.camera_scroll_y = terr.target_camera_scroll_y
+	var scroll_before_drag: float = terr.camera_scroll_x
+	var lmb_down := InputEventMouseButton.new()
+	lmb_down.button_index = MOUSE_BUTTON_LEFT
+	lmb_down.pressed = true
+	lmb_down.position = Vector2(500.0, 120.0)
+	terr._handle_input_event(lmb_down)
+	_assert(terr.is_panning_camera, "left-click on empty background must start camera pan")
+
+	var lmb_drag := InputEventMouseMotion.new()
+	lmb_drag.position = Vector2(360.0, 120.0)
+	terr._handle_input_event(lmb_drag)
+	_assert(absf(terr.camera_scroll_x - (scroll_before_drag + 140.0)) < 1.0,
+		"dragging left by 140px must pan camera right by 140px (got %.1f vs %.1f)" % [terr.camera_scroll_x, scroll_before_drag + 140.0])
+
+	var lmb_up := InputEventMouseButton.new()
+	lmb_up.button_index = MOUSE_BUTTON_LEFT
+	lmb_up.pressed = false
+	lmb_up.position = Vector2(360.0, 120.0)
+	terr._handle_input_event(lmb_up)
+	_assert(not terr.is_panning_camera, "left-mouse release must end background pan")
+
+	# 5. WASD keys pan camera; Ctrl+S must NOT pan.
+	var x_before_d: float = terr.target_camera_scroll_x
+	var key_d := InputEventKey.new()
+	key_d.keycode = KEY_D
+	key_d.pressed = true
+	_assert(terr._apply_arrow_pan(key_d), "D key must pan right")
+	_assert(terr.target_camera_scroll_x > x_before_d + 30.0, "D key must increase scroll_x")
+
+	var key_ctrl_s := InputEventKey.new()
+	key_ctrl_s.keycode = KEY_S
+	key_ctrl_s.ctrl_pressed = true
+	key_ctrl_s.pressed = true
+	_assert(not terr._apply_arrow_pan(key_ctrl_s), "Ctrl+S must never be hijacked by camera pan")
+
+	_assert(recorded_cmds.is_empty(),
+		"environment scrolling must never emit world commands, got: %s" % str(recorded_cmds))
+	terr.command_requested.disconnect(record_cmd)
+	print("  [PASS] wheel, Shift+wheel, trackpad pan, left-drag background, and WASD verified.")

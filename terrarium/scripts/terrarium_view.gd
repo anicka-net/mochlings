@@ -103,6 +103,7 @@ var _snap_camera: bool = true
 var _prev_habitat_profile: String = ""
 var _prev_camera_mode: String = ""
 var is_panning_camera: bool = false
+var _pan_mouse_button: int = 0
 var pan_drag_start_mouse := Vector2.ZERO
 var pan_drag_start_scroll := Vector2.ZERO
 
@@ -630,32 +631,34 @@ func _apply_arrow_pan(event: InputEvent) -> bool:
 	# Godot's GUI focus navigation.
 	if not (event is InputEventKey) or not event.pressed:
 		return false
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return false
 	if not _is_arrow_key(event.keycode):
 		return false
 	if is_dragging or is_dragging_shelf_item or is_caretaker_touching:
 		return false
-	# Text editing keeps the arrow keys for caret movement, and an active
-	# Lab Notebook keeps arrows for scrolling/navigating its controls.
+	# Text editing keeps the arrow/WASD keys for typing/caret movement, and an
+	# active Lab Notebook keeps arrows for scrolling/navigating its controls.
 	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
 	if focus_owner is LineEdit or focus_owner is TextEdit or _is_focus_in_blocking_panel():
 		return false
 	var pan_step := 40.0
-	if event.keycode == KEY_LEFT:
+	if event.keycode == KEY_LEFT or event.keycode == KEY_A:
 		_switch_to_manual_pan()
 		target_camera_scroll_x -= pan_step
 		_clamp_manual_scroll()
 		return true
-	if event.keycode == KEY_RIGHT:
+	if event.keycode == KEY_RIGHT or event.keycode == KEY_D:
 		_switch_to_manual_pan()
 		target_camera_scroll_x += pan_step
 		_clamp_manual_scroll()
 		return true
-	if event.keycode == KEY_UP:
+	if event.keycode == KEY_UP or event.keycode == KEY_W:
 		_switch_to_manual_pan()
 		target_camera_scroll_y -= pan_step
 		_clamp_manual_scroll()
 		return true
-	if event.keycode == KEY_DOWN:
+	if event.keycode == KEY_DOWN or event.keycode == KEY_S:
 		_switch_to_manual_pan()
 		target_camera_scroll_y += pan_step
 		_clamp_manual_scroll()
@@ -677,10 +680,17 @@ func _is_point_over_blocking_panel(screen_pos: Vector2) -> bool:
 	for sibling in parent_node.get_children():
 		if sibling is Control and sibling != self:
 			var ctrl := sibling as Control
-			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "ControlLabPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel"]:
+			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "ControlLabPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel", "DeviceToolbar"]:
 				if ctrl.get_global_rect().has_point(screen_pos):
 					return true
 	return false
+
+
+func _is_build_tool_active() -> bool:
+	var ov := get_node_or_null("DeviceOverlay")
+	if ov == null:
+		return false
+	return bool(ov.get("build_mode_active")) and not str(ov.get("active_tool")).is_empty()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -688,7 +698,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _is_arrow_key(code: int) -> bool:
-	return code in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]
+	return code in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_A, KEY_D, KEY_W, KEY_S]
 
 
 func _switch_to_manual_pan() -> void:
@@ -726,6 +736,20 @@ func _camera_right_clearance() -> float:
 
 
 func _handle_input_event(event: InputEvent) -> void:
+	# Two-finger trackpad pan gesture (macOS / Wayland / laptop touchpads).
+	if event is InputEventPanGesture:
+		var gesture := event as InputEventPanGesture
+		if _is_point_over_blocking_panel(gesture.position) or gesture.position.y < 28.0:
+			return
+		if is_dragging or is_dragging_shelf_item or is_caretaker_touching or is_panning_camera:
+			return
+		_switch_to_manual_pan()
+		target_camera_scroll_x += gesture.delta.x * 48.0
+		target_camera_scroll_y += gesture.delta.y * 48.0
+		_clamp_manual_scroll()
+		queue_redraw()
+		return
+
 	if not (event is InputEventMouse):
 		return
 
@@ -761,22 +785,53 @@ func _handle_input_event(event: InputEvent) -> void:
 			_biome_strip_hover_idx = -1
 			queue_redraw()
 
-	# Middle mouse button manual panning
+	# Mouse wheel scrolling & manual drag panning (middle mouse, or left-drag on empty background)
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			if not is_dragging and not is_dragging_shelf_item and not is_caretaker_touching and not is_panning_camera:
+				if mb.position.y >= 28.0 and _get_shelf_slot_at(mb.position) < 0:
+					var wheel_factor: float = mb.factor if mb.factor > 0.0 else 1.0
+					var wheel_step_x := 110.0 * wheel_factor
+					var wheel_step_y := 90.0 * wheel_factor
+					_switch_to_manual_pan()
+					if mb.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+						target_camera_scroll_x -= wheel_step_x
+					elif mb.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+						target_camera_scroll_x += wheel_step_x
+					elif mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+						if mb.shift_pressed:
+							target_camera_scroll_y -= wheel_step_y
+						else:
+							target_camera_scroll_x -= wheel_step_x
+					elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+						if mb.shift_pressed:
+							target_camera_scroll_y += wheel_step_y
+						else:
+							target_camera_scroll_x += wheel_step_x
+					_clamp_manual_scroll()
+					queue_redraw()
+					return
 		if mb.button_index == MOUSE_BUTTON_MIDDLE:
 			if mb.pressed:
 				# Do not start panning if currently dragging an object or shelf
 				if not is_dragging and not is_dragging_shelf_item and not is_caretaker_touching:
 					is_panning_camera = true
+					_pan_mouse_button = MOUSE_BUTTON_MIDDLE
 					_switch_to_manual_pan()
 					pan_drag_start_mouse = mb.position
 					pan_drag_start_scroll = Vector2(camera_scroll_x, camera_scroll_y)
 					return
 			else:
-				if is_panning_camera:
+				if is_panning_camera and _pan_mouse_button in [0, MOUSE_BUTTON_MIDDLE]:
 					is_panning_camera = false
+					_pan_mouse_button = 0
 					return
+		elif mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+			if is_panning_camera and _pan_mouse_button == MOUSE_BUTTON_LEFT:
+				is_panning_camera = false
+				_pan_mouse_button = 0
+				return
 
 	if event is InputEventMouseMotion:
 		if is_panning_camera:
@@ -921,6 +976,18 @@ func _handle_input_event(event: InputEvent) -> void:
 					command_requested.emit(touch_cmd)
 					queue_redraw()
 					_update_debug_hud()
+					return
+
+				# Empty-background left-click drag pans the camera freely when
+				# no build tool is active (never interferes with grabs/pets/build).
+				if not _is_build_tool_active():
+					is_panning_camera = true
+					_pan_mouse_button = MOUSE_BUTTON_LEFT
+					_switch_to_manual_pan()
+					pan_drag_start_mouse = btn_event.position
+					pan_drag_start_scroll = Vector2(camera_scroll_x, camera_scroll_y)
+					queue_redraw()
+					return
 			else:
 				if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
 					var dropped_sim := screen_to_sim(btn_event.position)
@@ -1055,6 +1122,7 @@ func receive_player_ack(ack: Dictionary) -> void:
 
 func clear_local_interactions() -> void:
 	is_panning_camera = false
+	_pan_mouse_button = 0
 	held_entity_id = ""
 	is_dragging = false
 	is_dragging_shelf_item = false
@@ -1077,6 +1145,7 @@ func clear_local_interactions() -> void:
 
 func reset_presentation_sync() -> void:
 	is_panning_camera = false
+	_pan_mouse_button = 0
 	_snap_camera = true
 	ceremony_active = false
 	ceremony_parents.clear()
