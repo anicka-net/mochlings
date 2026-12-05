@@ -251,7 +251,8 @@ def _resolve_motor_adapter_path(raw_value: str | None, repo_root: Path) -> Path 
 
 def main(args=None) -> int:
     parsed = parse_args(args)
-    repo_root = Path(__file__).resolve().parent.parent.parent
+    asset_root_env = os.environ.get("MOCHI_ASSET_ROOT")
+    repo_root = Path(asset_root_env).resolve() if asset_root_env else Path(__file__).resolve().parent.parent.parent
 
     try:
         checkpoint_path = resolve_checkpoint(

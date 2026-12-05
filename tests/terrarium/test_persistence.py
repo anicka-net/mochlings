@@ -218,9 +218,11 @@ def test_exact_rng_continuation_persistence(tmp_path):
     assert restored_actions == control_actions, (
         f"Restored actions {restored_actions} did not match control actions {control_actions}"
     )
-    assert restored_positions == pytest.approx(control_positions), (
-        f"Restored positions {restored_positions} did not match control positions {control_positions}"
-    )
+    assert len(restored_positions) == len(control_positions)
+    for rp, cp in zip(restored_positions, control_positions):
+        assert rp == pytest.approx(cp), (
+            f"Restored positions {restored_positions} did not match control positions {control_positions}"
+        )
 
 
 def test_causal_brain_memory_persistence(tmp_path):

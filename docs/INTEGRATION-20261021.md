@@ -56,8 +56,8 @@ playtest reports the existing unsupported-V-Sync warning. Headless editor import
 under the restricted sandbox reported local listener denial; the actual scene
 probe still completed. Neither is evidence of a failed gameplay assertion.
 
-An independent Gemini Flash pass was prepared under the
-[`codex-review` skill](/home/anicka/.agents/skills/codex-review/SKILL.md), with
+An independent Gemini Flash pass was prepared under the local
+`codex-review` workflow, with
 `gemini-3.8-flash-high` verified in the live CLI catalog. Automatic approval review
 rejected exporting private source to that service. **No review inference/source
 transfer occurred.** No alternate provider or indirect route was attempted.
