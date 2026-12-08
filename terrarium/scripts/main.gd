@@ -13,6 +13,12 @@ extends Node
 
 var _care_card: Control = null
 var _family_ui: Control = null
+var _birth_reveal_card: Control = null
+var _birth_reveal_seen_events: Dictionary = {}
+var _birth_reveal_baselined: bool = false
+var _save_slots_panel: Control = null
+var _save_toast_label: Label = null
+var _save_toast_timer: float = 0.0
 var _collection_control: Control = null
 var _hand_feed_control: Control = null
 var _creature_selector: Control = null
@@ -249,6 +255,52 @@ func _setup_family_ui() -> void:
 		_collection_control = load("res://scripts/collection_control.gd").new()
 		_family_ui.get_node("VBox").add_child(_collection_control)
 		_collection_control.command_requested.connect(_send_command)
+	var birth_card_script = load("res://scripts/birth_reveal_card.gd")
+	if birth_card_script:
+		_birth_reveal_card = birth_card_script.new()
+		add_child(_birth_reveal_card)
+		_birth_reveal_card.select_newborn_requested.connect(func(cid: String) -> void:
+			if _creature_selector and _creature_selector.has_method("select_creature"):
+				_creature_selector.select_creature(cid)
+			else:
+				_on_creature_selected(cid)
+		)
+	var save_slots_script = load("res://scripts/save_slots_panel.gd")
+	if save_slots_script:
+		_save_slots_panel = save_slots_script.new()
+		add_child(_save_slots_panel)
+		_save_slots_panel.refresh_requested.connect(func() -> void:
+			_send_command({"command": "list_saves"})
+		)
+		_save_slots_panel.save_slot_requested.connect(func(fp: String, _slot: int) -> void:
+			_send_command({"command": "save_world", "filepath": fp})
+		)
+		_save_slots_panel.load_slot_requested.connect(func(fp: String, _slot: int) -> void:
+			if ui_controller and ui_controller.has_method("reset_speech_pending"):
+				ui_controller.reset_speech_pending()
+			_send_command({"command": "load_world", "filepath": fp})
+		)
+	if ui_controller and ui_controller.has_signal("save_slots_requested"):
+		ui_controller.save_slots_requested.connect(func(mode: String) -> void:
+			if _save_slots_panel and _save_slots_panel.has_method("open_for_mode"):
+				_save_slots_panel.open_for_mode(mode)
+		)
+	_save_toast_label = Label.new()
+	_save_toast_label.name = "SaveToastLabel"
+	_save_toast_label.visible = false
+	_save_toast_label.add_theme_font_size_override("font_size", 12)
+	_save_toast_label.add_theme_color_override("font_color", Color("#F0E6D2"))
+	var toast_style := StyleBoxFlat.new()
+	toast_style.bg_color = Color(0.11, 0.16, 0.12, 0.92)
+	toast_style.border_color = Color("#6F8A59")
+	toast_style.set_border_width_all(1)
+	toast_style.set_corner_radius_all(6)
+	toast_style.content_margin_left = 12
+	toast_style.content_margin_right = 12
+	toast_style.content_margin_top = 5
+	toast_style.content_margin_bottom = 5
+	_save_toast_label.add_theme_stylebox_override("normal", toast_style)
+	add_child(_save_toast_label)
 
 
 func _setup_hand_feed_control() -> void:
@@ -507,6 +559,21 @@ func _process(_delta: float) -> void:
 	if _control_lab_panel and _control_lab_panel.visible:
 		_update_control_lab_layout(false)
 
+	if _birth_reveal_card and _birth_reveal_card.visible:
+		var vp := get_viewport().get_visible_rect().size
+		_birth_reveal_card.position = Vector2(maxf(310.0, (vp.x - _birth_reveal_card.size.x) * 0.5), 40.0)
+
+	if _save_slots_panel and _save_slots_panel.visible:
+		var vp_s := get_viewport().get_visible_rect().size
+		_save_slots_panel.position = Vector2((vp_s.x - _save_slots_panel.size.x) * 0.5, (vp_s.y - _save_slots_panel.size.y) * 0.45)
+
+	if _save_toast_timer > 0.0:
+		_save_toast_timer = maxf(0.0, _save_toast_timer - _delta)
+		if _save_toast_label:
+			_save_toast_label.visible = _save_toast_timer > 0.0
+			var vp_t := get_viewport().get_visible_rect().size
+			_save_toast_label.position = Vector2((vp_t.x - _save_toast_label.size.x) * 0.5, 36.0)
+
 	if terrarium_view and ui_controller and terrarium_view.has_method("set_speech_pending_for_actor"):
 		terrarium_view.set_speech_pending_for_actor(_selected_mochling_id, bool(ui_controller.get("_is_speech_pending")))
 
@@ -684,6 +751,10 @@ func _reset_audio_trackers() -> void:
 	_audio_actor_action_seq.clear()
 	_audio_actor_memory_count.clear()
 	_audio_known_actor_ids.clear()
+	_birth_reveal_baselined = false
+	_birth_reveal_seen_events.clear()
+	if _birth_reveal_card:
+		_birth_reveal_card.visible = false
 
 
 func _on_toggle_mute_requested() -> void:
@@ -708,6 +779,7 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		_care_card.update_care_card(projected_state)
 	if _family_ui and _family_ui.has_method("update_family_ui"):
 		_family_ui.update_family_ui(projected_state)
+	_check_birth_reveal(state)
 	if _collection_control:
 		_collection_control.update_collection(projected_state)
 	if _hand_feed_control and _hand_feed_control.has_method("update_care"):
@@ -722,6 +794,45 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		_lab_notebook_panel.update_from_state(projected_state, _selected_mochling_id)
 	if _control_lab_panel and _control_lab_panel.has_method("update_from_state"):
 		_control_lab_panel.update_from_state(projected_state, _selected_mochling_id)
+
+
+func _check_birth_reveal(state: Dictionary) -> void:
+	if _birth_reveal_card == null or not _birth_reveal_card.has_method("show_birth"):
+		return
+	var fam = state.get("family", null)
+	if not (fam is Dictionary):
+		return
+	var events = fam.get("events", [])
+	if not (events is Array):
+		return
+	var is_sync := bool(state.get("presentation_sync", false))
+	if is_sync or not _birth_reveal_baselined:
+		for ev in events:
+			if ev is Dictionary and str(ev.get("kind", "")) == "birth":
+				var eid := str(ev.get("id", ""))
+				if not eid.is_empty():
+					_birth_reveal_seen_events[eid] = true
+		_birth_reveal_baselined = true
+		return
+	var moch_by_id: Dictionary = {}
+	var moch_list = state.get("mochlings", [])
+	if moch_list is Array:
+		for m in moch_list:
+			if m is Dictionary:
+				moch_by_id[str(m.get("id", ""))] = m
+	for ev in events:
+		if not (ev is Dictionary) or str(ev.get("kind", "")) != "birth":
+			continue
+		var eid := str(ev.get("id", ""))
+		if eid.is_empty() or _birth_reveal_seen_events.has(eid):
+			continue
+		_birth_reveal_seen_events[eid] = true
+		var child_id := str(ev.get("child_id", ""))
+		var pids = ev.get("parent_ids", [])
+		if not child_id.is_empty() and moch_by_id.has(child_id):
+			var pa: Dictionary = moch_by_id.get(str(pids[0]), {}) if (pids is Array and pids.size() >= 1) else {}
+			var pb: Dictionary = moch_by_id.get(str(pids[1]), {}) if (pids is Array and pids.size() >= 2) else {}
+			_birth_reveal_card.show_birth(moch_by_id[child_id], pa, pb)
 
 
 func _build_projected_state(state: Dictionary, target_id: String) -> Dictionary:
@@ -808,6 +919,34 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 	if str(ack.get("command", "")) == "rename_mochling" and str(ack.get("status", "")) == "error":
 		_rename_error.dialog_text = str(ack.get("message", "Name could not be saved"))
 		_rename_error.popup_centered()
+	if str(ack.get("command", "")) == "list_saves" and str(ack.get("status", "")) == "ok":
+		if _save_slots_panel and _save_slots_panel.has_method("update_slots"):
+			var raw_slots = ack.get("slots", [])
+			if raw_slots is Array:
+				_save_slots_panel.update_slots(raw_slots)
+	elif str(ack.get("command", "")) == "save_world":
+		if str(ack.get("status", "")) == "ok":
+			var sp := str(ack.get("saved_path", "save"))
+			_show_save_toast("Saved: %s" % sp.get_file())
+			if _save_slots_panel and _save_slots_panel.visible:
+				_save_slots_panel.show_feedback("Saved to %s" % sp.get_file(), false)
+				_send_command({"command": "list_saves"})
+		else:
+			var err_s := str(ack.get("message", "Save failed"))
+			_show_save_toast("Save error: %s" % err_s)
+			if _save_slots_panel and _save_slots_panel.visible:
+				_save_slots_panel.show_feedback(err_s, true)
+	elif str(ack.get("command", "")) == "load_world":
+		if str(ack.get("status", "")) == "ok":
+			var lp := str(ack.get("loaded_path", "save"))
+			_show_save_toast("Loaded: %s" % lp.get_file())
+			if _save_slots_panel:
+				_save_slots_panel.visible = false
+		else:
+			var err_l := str(ack.get("message", "Load failed"))
+			_show_save_toast("Load error: %s" % err_l)
+			if _save_slots_panel and _save_slots_panel.visible:
+				_save_slots_panel.show_feedback(err_l, true)
 	if str(ack.get("command", "")) in ["pair_mochlings", "guide_to_nest"]:
 		var status = str(ack.get("status", ""))
 		if status == "error":
@@ -827,6 +966,10 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 		elif status == "ok":
 			if _hand_feed_control and _hand_feed_control.has_method("show_ack_error"):
 				_hand_feed_control.show_ack_error("")
+			if terrarium_view and terrarium_view.has_method("trigger_hand_feed_feedback_for_actor"):
+				var fed_id := str(ack.get("mochling_id", _selected_mochling_id))
+				var e_gain := float(ack.get("energy_delta", ack.get("nutrition_gained", 0.0)))
+				terrarium_view.trigger_hand_feed_feedback_for_actor(fed_id, e_gain)
 	if terrarium_view and terrarium_view.has_method("receive_player_ack"):
 		terrarium_view.receive_player_ack(ack)
 	if ui_controller and ui_controller.has_method("receive_player_ack"):
@@ -836,6 +979,14 @@ func _on_player_ack_received(ack: Dictionary) -> void:
 	if _control_lab_panel and _control_lab_panel.has_method("on_player_ack"):
 		_control_lab_panel.on_player_ack(ack)
 	_sync_view_seq()
+
+
+func _show_save_toast(msg: String) -> void:
+	if _save_toast_label == null:
+		return
+	_save_toast_label.text = msg
+	_save_toast_label.visible = true
+	_save_toast_timer = 2.6
 
 
 func _sync_view_seq() -> void:

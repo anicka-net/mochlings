@@ -164,6 +164,30 @@ func _init() -> void:
 	vbox.add_child(_lbl_traits)
 
 
+func _format_energy_text(raw_val) -> String:
+	if not (raw_val is float or raw_val is int):
+		return "--"
+	var v := float(raw_val)
+	var word := "lively" if v >= 0.70 else ("steady" if v >= 0.40 else ("low" if v >= 0.18 else "exhausted"))
+	return "%.1f%% (%s)" % [v * 100.0, word]
+
+
+func _format_hunger_text(raw_val) -> String:
+	if not (raw_val is float or raw_val is int):
+		return "--"
+	var v := float(raw_val)
+	var word := "well-fed" if v < 0.30 else ("peckish" if v < 0.60 else ("hungry" if v < 0.85 else "very hungry"))
+	return "%.1f%% (%s)" % [v * 100.0, word]
+
+
+func _format_fatigue_text(raw_val) -> String:
+	if not (raw_val is float or raw_val is int):
+		return "--"
+	var v := float(raw_val)
+	var word := "rested" if v < 0.35 else ("tiring" if v < 0.65 else "drowsy")
+	return "%.1f%% (%s)" % [v * 100.0, word]
+
+
 func _create_val_label(p_name: String, parent: Node, title: String) -> Label:
 	var lbl_title = Label.new()
 	lbl_title.text = title
@@ -247,9 +271,9 @@ func update_care_card(projected_state: Dictionary) -> void:
 	var raw_hunger = body.get("hunger", null)
 	var raw_fatigue = body.get("fatigue", null)
 
-	_lbl_energy.text = "%.1f%%" % (float(raw_energy) * 100.0) if (raw_energy is float or raw_energy is int) else "--"
-	_lbl_hunger.text = "%.1f%%" % (float(raw_hunger) * 100.0) if (raw_hunger is float or raw_hunger is int) else "--"
-	_lbl_fatigue.text = "%.1f%%" % (float(raw_fatigue) * 100.0) if (raw_fatigue is float or raw_fatigue is int) else "--"
+	_lbl_energy.text = _format_energy_text(raw_energy)
+	_lbl_hunger.text = _format_hunger_text(raw_hunger)
+	_lbl_fatigue.text = _format_fatigue_text(raw_fatigue)
 
 	var is_sleeping: bool = bool(m_state.get("is_sleeping", false))
 	var is_resting: bool = bool(m_state.get("is_resting", false))

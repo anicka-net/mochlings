@@ -3,7 +3,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${MOCHI_VERSION:-0.1.0}"
+VERSION="${MOCHI_VERSION:-0.2.0}"
 ARCH="x86_64"
 
 GODOT_VERSION="4.6.3-stable"

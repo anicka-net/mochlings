@@ -548,6 +548,12 @@ class LoadWorldCommand:
 
 
 @dataclass
+class ListSavesCommand:
+    player_seq: int = 0
+    command: str = "list_saves"
+
+
+@dataclass
 class ResetWorldCommand:
     seed: Optional[int] = None
     player_seq: int = 0
@@ -1313,6 +1319,8 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         return SaveWorldCommand(filepath=data.get("filepath"), player_seq=seq)
     elif cmd == "load_world":
         return LoadWorldCommand(filepath=data.get("filepath"), player_seq=seq)
+    elif cmd == "list_saves":
+        return ListSavesCommand(player_seq=seq)
     elif cmd == "reset_world":
         seed = int(data["seed"]) if data.get("seed") is not None else None
         return ResetWorldCommand(seed=seed, player_seq=seq)

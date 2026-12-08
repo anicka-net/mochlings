@@ -79,8 +79,11 @@ const SPEECH_TTL: float = 5.0
 # Authoritative action-event presentation timers
 var _eat_animation_timer: float = 0.0
 var _push_animation_timer: float = 0.0
+var _hand_feed_feedback_timer: float = 0.0
+var _hand_feed_feedback_text: String = ""
 const EAT_ANIM_DURATION: float = 0.70
 const PUSH_ANIM_DURATION: float = 0.50
+const HAND_FEED_FEEDBACK_DURATION: float = 1.25
 
 # WS-4 grounded micro-animation windows: strictly one-shot, event-driven,
 # decayed in _process, and zero while the creature is awake and idle.
@@ -243,6 +246,8 @@ func reset_presentation_sync() -> void:
 	_recoil_timer = 0.0
 	_eat_animation_timer = 0.0
 	_push_animation_timer = 0.0
+	_hand_feed_feedback_timer = 0.0
+	_hand_feed_feedback_text = ""
 	_tart_wiggle_timer = 0.0
 	_look_lean_timer = 0.0
 	_engram_write_timer = 0.0
@@ -284,6 +289,11 @@ func _process(delta: float) -> void:
 	if _push_animation_timer > 0.0:
 		_push_animation_timer = maxf(0.0, _push_animation_timer - delta)
 	push_exertion_active = (_push_animation_timer > 0.0)
+
+	if _hand_feed_feedback_timer > 0.0:
+		_hand_feed_feedback_timer = maxf(0.0, _hand_feed_feedback_timer - delta)
+		if _hand_feed_feedback_timer <= 0.0:
+			_hand_feed_feedback_text = ""
 
 	# WS-4 micro-animation windows decay identically to the eat/push windows
 	if _tart_wiggle_timer > 0.0:
@@ -860,10 +870,28 @@ func _rig_leg_rot(phase_offset: float) -> float:
 	return sin(_gait_phase + phase_offset) * RIG_LEG_SWING
 
 
+func trigger_hand_feed_feedback(energy_gain: float = 0.0) -> void:
+	# Honest physical feedback for an accepted caretaker hand-feed (crumbs + chew + telemetry float; no fake emotions).
+	_hand_feed_feedback_timer = HAND_FEED_FEEDBACK_DURATION
+	if energy_gain > 0.005:
+		_hand_feed_feedback_text = "+%.0f%% energy" % (energy_gain * 100.0)
+	else:
+		_hand_feed_feedback_text = "+energy"
+	if _eat_animation_timer < 0.45:
+		_eat_animation_timer = 0.55
+		eat_animation_active = true
+	_redraw_all()
+
+
 func _draw_rig_shadow() -> void:
 	var is_nesting := _check_is_nesting()
 	var nest_dip: float = 3.5 if is_nesting else 0.0
-	_draw_ellipse(Vector2(0, 18.0 + nest_dip), 30.0 * body_scale * pose_scale.x, 5.5 * body_scale, Color(0.0, 0.0, 0.0, 0.28))
+	var shadow_center := Vector2(0, 18.0 + nest_dip)
+	_draw_ellipse(shadow_center, 30.0 * body_scale * pose_scale.x, 5.5 * body_scale, Color(0.0, 0.0, 0.0, 0.28))
+	if is_exhausted:
+		# Subtle diegetic recovery ring when the authoritative exhaustion gate is active.
+		var pulse := 0.55 + 0.25 * sin(_anim_time * 3.0)
+		draw_arc(shadow_center, 34.0 * body_scale, 0.0, TAU, 36, Color(0.92, 0.72, 0.34, 0.55 * pulse), 2.0, true)
 
 
 func _draw_rig_body() -> void:
@@ -1249,10 +1277,39 @@ func _draw_push_ripple() -> void:
 func _draw_micro_animations(head_pos: Vector2) -> void:
 	if is_speech_pending and not speech_bubble_visible:
 		_draw_thinking_icon(head_pos)
+	if _hand_feed_feedback_timer > 0.0 and not _hand_feed_feedback_text.is_empty():
+		_draw_hand_feed_float(head_pos)
+	if is_exhausted:
+		_draw_recovering_badge(head_pos)
 	if is_sleeping or is_resting:
 		_draw_rest_glyphs(head_pos)
 	if show_action_icons:
 		_draw_action_icon(head_pos)
+
+
+func _draw_hand_feed_float(head_pos: Vector2) -> void:
+	var t := 1.0 - clampf(_hand_feed_feedback_timer / HAND_FEED_FEEDBACK_DURATION, 0.0, 1.0)
+	var fade := clampf(_hand_feed_feedback_timer / 0.45, 0.0, 1.0)
+	var font: Font = ThemeDB.fallback_font
+	var font_size := 11
+	var text_sz := font.get_string_size(_hand_feed_feedback_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var pos := head_pos + Vector2(-text_sz.x * 0.5, -34.0 - t * 20.0)
+	var pill := Rect2(pos - Vector2(5.0, text_sz.y), text_sz + Vector2(10.0, 6.0))
+	_face_layer.draw_rect(pill, Color(0.11, 0.16, 0.12, 0.80 * fade), true)
+	_face_layer.draw_rect(pill, Color(0.50, 0.72, 0.44, 0.85 * fade), false, 1.0)
+	_face_layer.draw_string(font, pos + Vector2(0.0, -1.0), _hand_feed_feedback_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.86, 0.96, 0.78, fade))
+
+
+func _draw_recovering_badge(_head_pos: Vector2) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var txt := "recovering"
+	var font_size := 10
+	var text_sz := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var pos := Vector2(-text_sz.x * 0.5, 31.0)
+	var pill := Rect2(pos - Vector2(5.0, text_sz.y - 1.0), text_sz + Vector2(10.0, 4.0))
+	_face_layer.draw_rect(pill, Color(0.14, 0.12, 0.08, 0.78), true)
+	_face_layer.draw_rect(pill, Color(0.88, 0.68, 0.34, 0.75), false, 1.0)
+	_face_layer.draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.95, 0.82, 0.52, 0.95))
 
 
 func _draw_thinking_icon(head_pos: Vector2) -> void:

@@ -25,9 +25,13 @@ var _lbl_provenance: Label = null
 
 var _sep_family: HSeparator = null
 var _lbl_pairing_header: Label = null
+var _pair_picker: OptionButton = null
 var _lbl_pair_status: Label = null
 var _btn_guide: Button = null
 var _btn_pair: Button = null
+var _actor_names_by_id: Dictionary = {}
+var _selected_pair_key: String = ""
+var _last_pairs_snapshot: Array = []
 var _lbl_cap: Label = null
 var _btn_cap_dec: Button = null
 var _btn_cap_inc: Button = null
@@ -176,6 +180,17 @@ func _init() -> void:
 	_lbl_pairing_header.add_theme_font_size_override("font_size", 12)
 	vbox.add_child(_lbl_pairing_header)
 
+	_pair_picker = OptionButton.new()
+	_pair_picker.name = "PairPicker"
+	_pair_picker.visible = false
+	_pair_picker.clip_text = true
+	_pair_picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_pair_picker.custom_minimum_size = Vector2(0, 22)
+	_pair_picker.add_theme_font_size_override("font_size", 11)
+	_pair_picker.tooltip_text = "Choose which two adult Mochlings to pair"
+	_pair_picker.item_selected.connect(_on_pair_picker_selected)
+	vbox.add_child(_pair_picker)
+
 	_lbl_pair_status = Label.new()
 	_lbl_pair_status.name = "LblPairStatus"
 	_lbl_pair_status.add_theme_color_override("font_color", Color("#D8D3C4"))
@@ -271,6 +286,12 @@ func clear_all() -> void:
 	_has_data = false
 	clear_lineage()
 	_current_pair_parents.clear()
+	_selected_pair_key = ""
+	_last_pairs_snapshot.clear()
+	_actor_names_by_id.clear()
+	if _pair_picker:
+		_pair_picker.clear()
+		_pair_picker.visible = false
 	_lbl_pair_status.text = ""
 	if _btn_guide:
 		_btn_guide.disabled = true
@@ -302,6 +323,16 @@ func update_family_ui(projected_state: Dictionary) -> void:
 	if projected_state.is_empty():
 		clear_all()
 		return
+
+	_actor_names_by_id.clear()
+	var moch_list = projected_state.get("mochlings", [])
+	if moch_list is Array:
+		for m in moch_list:
+			if m is Dictionary:
+				var mid := str(m.get("id", ""))
+				var mname := str(m.get("name", mid))
+				if not mid.is_empty():
+					_actor_names_by_id[mid] = mname if not mname.is_empty() else mid
 
 	# Handle actor lineage
 	var inspected = projected_state.get("inspected_actor", null)
@@ -435,6 +466,8 @@ func _update_family(family: Dictionary, care_val = null) -> void:
 	var is_guiding: bool = (guiding_raw is Array and not guiding_raw.is_empty())
 	if count >= cap:
 		_lbl_pair_status.text = "Population at cap (%d/%d)" % [count, cap]
+		if _pair_picker:
+			_pair_picker.visible = false
 		if _btn_guide:
 			_btn_guide.disabled = true
 			_btn_guide.visible = false
@@ -442,82 +475,85 @@ func _update_family(family: Dictionary, care_val = null) -> void:
 		_current_pair_parents.clear()
 	elif has_pending:
 		_lbl_pair_status.text = "Birth pending..."
+		if _pair_picker:
+			_pair_picker.visible = false
 		if _btn_guide:
 			_btn_guide.disabled = true
 			_btn_guide.visible = false
 		_btn_pair.disabled = true
 		_current_pair_parents.clear()
 	else:
-		# Authoritative pairs check
+		# Authoritative pairs check (supports multi-generation adult pair selection)
 		var pairs_raw = family.get("pairs", [])
-		if pairs_raw is Array and not pairs_raw.is_empty():
-			var first_pair = pairs_raw[0]
-			if first_pair is Dictionary:
-				var is_ready = bool(first_pair.get("ready", false))
-				var p_ids = first_pair.get("parent_ids", [])
-				_current_pair_parents = p_ids if p_ids is Array else []
-				if is_ready:
-					_lbl_pair_status.text = "Mochlings ready to pair"
-					if _btn_guide:
-						_btn_guide.disabled = true
-						_btn_guide.visible = false
-					_btn_pair.disabled = false
-				else:
-					var reasons_raw = first_pair.get("reasons", [])
-					var reasons: Array = []
-					var needs_nest_help := false
-					var needs_body_care := false
-					if reasons_raw is Array:
-						for r in reasons_raw:
-							var rs := str(r)
-							reasons.append(rs)
-							if "nest" in rs or "separation" in rs:
-								needs_nest_help = true
-							if "energy" in rs or "hunger" in rs or "fatigue" in rs:
-								needs_body_care = true
-					var r_text = ", ".join(reasons) if not reasons.is_empty() else "Conditions not met"
-					var guiding_paused_by := ""
-					if is_guiding and care_val is Dictionary:
-						var care_actors = care_val.get("actors", [])
-						if care_actors is Array:
-							for crow in care_actors:
-								if crow is Dictionary and str(crow.get("mochling_id", "")) in guiding_raw:
-									var ex = crow.get("exhaustion", {})
-									var rs = crow.get("rest", {})
-									if ex is Dictionary and bool(ex.get("active", false)):
-										guiding_paused_by = "exhaustion"
-										break
-									elif rs is Dictionary and bool(rs.get("active", false)):
-										guiding_paused_by = "fatigue rest"
-					var hint := ""
-					if is_guiding and not guiding_paused_by.is_empty() and needs_nest_help:
-						hint = " (Guiding paused by %s)" % guiding_paused_by
-					elif is_guiding and needs_nest_help and needs_body_care:
-						hint = " (Guiding to nest — use Hand Feed below)"
-					elif is_guiding and not needs_nest_help and needs_body_care:
-						hint = " (In nest — use Hand Feed below)"
-					elif is_guiding:
-						hint = " (Guiding to nest...)"
-					elif needs_nest_help and needs_body_care:
-						hint = " (Use Call to Nest & Hand Feed)"
-					elif needs_nest_help:
-						hint = " (Click Call to Nest)"
-					elif needs_body_care:
-						hint = " (Use Hand Feed below)"
-					_lbl_pair_status.text = "Cannot pair: %s%s" % [r_text, hint]
-					if _btn_guide:
-						_btn_guide.visible = true
-						_btn_guide.text = "Guiding to Nest..." if is_guiding else "Call to Nest"
-						_btn_guide.disabled = is_guiding
-					_btn_pair.disabled = true
-			else:
-				_lbl_pair_status.text = "No pair candidate"
+		var valid_pairs: Array = []
+		if pairs_raw is Array:
+			for p in pairs_raw:
+				if p is Dictionary and p.get("parent_ids") is Array and p["parent_ids"].size() == 2:
+					valid_pairs.append(p)
+		_last_pairs_snapshot = valid_pairs
+		if not valid_pairs.is_empty():
+			var chosen_idx := _sync_pair_picker(valid_pairs)
+			var chosen_pair: Dictionary = valid_pairs[chosen_idx]
+			var is_ready = bool(chosen_pair.get("ready", false))
+			var p_ids = chosen_pair.get("parent_ids", [])
+			_current_pair_parents = p_ids if p_ids is Array else []
+			if is_ready:
+				_lbl_pair_status.text = "Mochlings ready to pair"
 				if _btn_guide:
 					_btn_guide.disabled = true
 					_btn_guide.visible = false
+				_btn_pair.disabled = false
+			else:
+				var reasons_raw = chosen_pair.get("reasons", [])
+				var reasons: Array = []
+				var needs_nest_help := false
+				var needs_body_care := false
+				if reasons_raw is Array:
+					for r in reasons_raw:
+						var rs := str(r)
+						reasons.append(rs)
+						if "nest" in rs or "separation" in rs:
+							needs_nest_help = true
+						if "energy" in rs or "hunger" in rs or "fatigue" in rs:
+							needs_body_care = true
+				var r_text = ", ".join(reasons) if not reasons.is_empty() else "Conditions not met"
+				var guiding_paused_by := ""
+				if is_guiding and care_val is Dictionary:
+					var care_actors = care_val.get("actors", [])
+					if care_actors is Array:
+						for crow in care_actors:
+							if crow is Dictionary and str(crow.get("mochling_id", "")) in guiding_raw:
+								var ex = crow.get("exhaustion", {})
+								var rs = crow.get("rest", {})
+								if ex is Dictionary and bool(ex.get("active", false)):
+									guiding_paused_by = "exhaustion"
+									break
+								elif rs is Dictionary and bool(rs.get("active", false)):
+									guiding_paused_by = "fatigue rest"
+				var hint := ""
+				if is_guiding and not guiding_paused_by.is_empty() and needs_nest_help:
+					hint = " (Guiding paused by %s)" % guiding_paused_by
+				elif is_guiding and needs_nest_help and needs_body_care:
+					hint = " (Guiding to nest — use Hand Feed below)"
+				elif is_guiding and not needs_nest_help and needs_body_care:
+					hint = " (In nest — use Hand Feed below)"
+				elif is_guiding:
+					hint = " (Guiding to nest...)"
+				elif needs_nest_help and needs_body_care:
+					hint = " (Use Call to Nest & Hand Feed)"
+				elif needs_nest_help:
+					hint = " (Click Call to Nest)"
+				elif needs_body_care:
+					hint = " (Use Hand Feed below)"
+				_lbl_pair_status.text = "Cannot pair: %s%s" % [r_text, hint]
+				if _btn_guide:
+					_btn_guide.visible = true
+					_btn_guide.text = "Guiding to Nest..." if is_guiding else "Call to Nest"
+					_btn_guide.disabled = is_guiding
 				_btn_pair.disabled = true
-				_current_pair_parents.clear()
 		else:
+			if _pair_picker:
+				_pair_picker.visible = false
 			_lbl_pair_status.text = "No pair candidate"
 			if _btn_guide:
 				_btn_guide.disabled = true
@@ -602,3 +638,80 @@ func get_ack_error_text() -> String:
 
 func get_events_text() -> String:
 	return _lbl_events.text if _lbl_events else ""
+
+
+func get_pair_picker() -> OptionButton:
+	return _pair_picker
+
+
+func _pair_key(parent_ids: Array) -> String:
+	return "%s+%s" % [str(parent_ids[0]), str(parent_ids[1])]
+
+
+func _display_actor_name(aid: String) -> String:
+	if _actor_names_by_id.has(aid):
+		return str(_actor_names_by_id[aid])
+	return aid
+
+
+func _sync_pair_picker(valid_pairs: Array) -> int:
+	var chosen_idx := -1
+	if not _selected_pair_key.is_empty():
+		for i in range(valid_pairs.size()):
+			if _pair_key(valid_pairs[i]["parent_ids"]) == _selected_pair_key:
+				chosen_idx = i
+				break
+	if chosen_idx < 0:
+		# Default to the first ready pair if any, else pairs[0]
+		for i in range(valid_pairs.size()):
+			if bool(valid_pairs[i].get("ready", false)):
+				chosen_idx = i
+				break
+		if chosen_idx < 0:
+			chosen_idx = 0
+		_selected_pair_key = _pair_key(valid_pairs[chosen_idx]["parent_ids"])
+
+	if _pair_picker != null:
+		_pair_picker.visible = valid_pairs.size() > 1
+		if valid_pairs.size() > 1:
+			var needs_rebuild := (_pair_picker.item_count != valid_pairs.size())
+			var labels: Array[String] = []
+			for i in range(valid_pairs.size()):
+				var p: Dictionary = valid_pairs[i]
+				var pids: Array = p["parent_ids"]
+				var a_name := _display_actor_name(str(pids[0]))
+				var b_name := _display_actor_name(str(pids[1]))
+				var ready_tag := " [ready]" if bool(p.get("ready", false)) else ""
+				var lbl := "Pair: %s + %s%s" % [a_name, b_name, ready_tag]
+				labels.append(lbl)
+				if not needs_rebuild and _pair_picker.get_item_text(i) != lbl:
+					needs_rebuild = true
+			if needs_rebuild:
+				_pair_picker.clear()
+				for i in range(valid_pairs.size()):
+					_pair_picker.add_item(labels[i], i)
+					_pair_picker.set_item_metadata(i, _pair_key(valid_pairs[i]["parent_ids"]))
+			if _pair_picker.selected != chosen_idx:
+				_pair_picker.select(chosen_idx)
+	return chosen_idx
+
+
+func _on_pair_picker_selected(index: int) -> void:
+	if index < 0 or index >= _last_pairs_snapshot.size():
+		return
+	var p: Dictionary = _last_pairs_snapshot[index]
+	var pids: Array = p.get("parent_ids", [])
+	if pids.size() == 2:
+		_selected_pair_key = _pair_key(pids)
+		_current_pair_parents = pids
+		var is_ready := bool(p.get("ready", false))
+		_btn_pair.disabled = not is_ready
+		if is_ready:
+			_lbl_pair_status.text = "Mochlings ready to pair"
+		else:
+			var reasons_raw = p.get("reasons", [])
+			var r_strs: Array = []
+			if reasons_raw is Array:
+				for r in reasons_raw:
+					r_strs.append(str(r))
+			_lbl_pair_status.text = "Cannot pair: %s" % (", ".join(r_strs) if not r_strs.is_empty() else "Conditions not met")

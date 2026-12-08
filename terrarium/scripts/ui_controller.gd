@@ -8,6 +8,7 @@ signal toggle_notebook_requested()
 signal toggle_control_lab_requested()
 signal toggle_build_requested()
 signal toggle_mute_requested()
+signal save_slots_requested(mode: String)
 
 const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 
@@ -87,8 +88,18 @@ func _ready() -> void:
 	btn_speed_1x.pressed.connect(func(): _set_speed(1.0))
 	btn_speed_2x.pressed.connect(func(): _set_speed(2.0))
 	btn_speed_4x.pressed.connect(func(): _set_speed(4.0))
-	btn_save.pressed.connect(_on_save_pressed)
-	btn_load.pressed.connect(_on_load_pressed)
+	btn_save.pressed.connect(func():
+		if save_slots_requested.get_connections().size() > 0:
+			save_slots_requested.emit("save")
+		else:
+			_on_save_pressed()
+	)
+	btn_load.pressed.connect(func():
+		if save_slots_requested.get_connections().size() > 0:
+			save_slots_requested.emit("load")
+		else:
+			_on_load_pressed()
+	)
 	btn_reset.pressed.connect(_on_reset_pressed)
 	btn_debug.pressed.connect(func(): toggle_debug_requested.emit())
 	btn_memory.pressed.connect(func(): toggle_memory_requested.emit())

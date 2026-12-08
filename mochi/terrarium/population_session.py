@@ -82,6 +82,7 @@ from mochi.terrarium.protocol import (
     EndGrabCommand,
     GuideToNestCommand,
     LoadDevicePresetCommand,
+    ListSavesCommand,
     LoadWorldCommand,
     MoveDeviceCommand,
     MochlingEnvelope,
@@ -1295,9 +1296,14 @@ class PopulationSession:
                 last_applied_player_seq=self.last_applied_player_seq,
                 devices=self.devices.to_dict(),
             )
-            return {"type": "player_ack", "status": "ok",
+            return {"type": "player_ack", "status": "ok", "command": "save_world",
                     "last_applied_player_seq": self.last_applied_player_seq,
                     "saved_path": str(saved_path)}
+
+        elif isinstance(cmd, ListSavesCommand):
+            return {"type": "player_ack", "status": "ok", "command": "list_saves",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "slots": _inspect_save_slots()}
 
         elif isinstance(cmd, LoadWorldCommand):
             path = cmd.filepath or f"saves/population_seed{self.seed}.json"
@@ -1535,3 +1541,56 @@ class PopulationSession:
         })
         if event is not None:
             actor.cognition.last_explanation = event
+
+
+def _inspect_save_slots(saves_dir: str | Path = "saves", num_slots: int = 5) -> list[dict[str, Any]]:
+    """Read lightweight metadata for savegame slots 1..num_slots without mutating state."""
+    base = Path(saves_dir)
+    slots: list[dict[str, Any]] = []
+    for i in range(1, num_slots + 1):
+        rel = f"saves/slot_{i}.json"
+        fp = base / f"slot_{i}.json"
+        if not fp.is_file():
+            slots.append({"slot": i, "filepath": rel, "exists": False})
+            continue
+        names: list[str] = []
+        count = 0
+        sim_time = 0.0
+        seed = None
+        try:
+            data = json.loads(fp.read_text(encoding="utf-8"))
+            sim_time = float(data.get("simulation_time", data.get("sim_time", 0.0)) or 0.0)
+            seed = data.get("seed")
+            pop = data.get("population")
+            if isinstance(pop, dict):
+                prim = pop.get("primary")
+                if isinstance(prim, dict):
+                    pnm = str(prim.get("name") or prim.get("id") or "").strip()
+                    if pnm:
+                        names.append(pnm)
+                    count += 1
+                others = pop.get("actors")
+                if isinstance(others, list):
+                    count += len(others)
+                    for a in others:
+                        if isinstance(a, dict):
+                            nm = str(a.get("name") or a.get("id") or "").strip()
+                            if nm:
+                                names.append(nm)
+            elif "mochling_name" in data or "habitat" in data or "creature" in data:
+                count = 1
+                nm = str(data.get("mochling_name") or "Mochling").strip()
+                if nm:
+                    names.append(nm)
+        except Exception:
+            pass
+        slots.append({
+            "slot": i,
+            "filepath": rel,
+            "exists": True,
+            "names": names,
+            "count": count,
+            "sim_time": round(sim_time, 1),
+            "seed": seed,
+        })
+    return slots

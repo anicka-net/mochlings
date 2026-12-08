@@ -134,6 +134,9 @@ var taste_wiggle_sim: Vector2 = Vector2(-999.0, -999.0)
 var taste_wiggle_time: float = 0.0
 var _taste_wiggle_seen_key: String = ""
 var _firefly_first_seen: Dictionary = {}
+var _entity_bounce: Dictionary = {} # eid -> {y: float, vy: float} (presentation-only bounce for moving/dropped blue circles)
+var _entity_prev_sim_pos: Dictionary = {}
+var _pending_ball_spawn_seq: int = -1
 
 const CHIME_PULSE_DURATION_S := 1.0
 const TASTE_WIGGLE_DURATION_S := 1.2
@@ -433,6 +436,7 @@ func _process(delta: float) -> void:
 	# WS-3 play presentation clocks (client-side cues only)
 	chime_pulse_age += delta
 	taste_wiggle_time = maxf(0.0, taste_wiggle_time - delta)
+	_step_entity_bounces(delta)
 
 	# Smooth the warm nest glow toward its night-time target (presentation-only easing)
 	var glow_target: float = clampf((1.0 - day_illumination) * 1.25, 0.0, 1.0) if is_night_state else 0.0
@@ -680,7 +684,7 @@ func _is_point_over_blocking_panel(screen_pos: Vector2) -> bool:
 	for sibling in parent_node.get_children():
 		if sibling is Control and sibling != self:
 			var ctrl := sibling as Control
-			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "ControlLabPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel", "DeviceToolbar"]:
+			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "ControlLabPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel", "DeviceToolbar", "SaveSlotsPanel", "BirthRevealCard"]:
 				if ctrl.get_global_rect().has_point(screen_pos):
 					return true
 	return false
@@ -1008,6 +1012,8 @@ func _handle_input_event(event: InputEvent) -> void:
 						# playful "yuck" reaction can key off the eat event.
 						if item_to_spawn["kind"] == "food" and item_to_spawn["shape"] == "square" and item_to_spawn["color"] == "yellow":
 							_pending_tart_spawn_seq = player_seq
+						if item_to_spawn["shape"] == "circle" and item_to_spawn["color"] == "blue":
+							_pending_ball_spawn_seq = player_seq
 					is_dragging_shelf_item = false
 					dragged_shelf_idx = -1
 					queue_redraw()
@@ -1028,8 +1034,14 @@ func _handle_input_event(event: InputEvent) -> void:
 						"y": snapped(target_pos.y, 0.05),
 						"player_seq": player_seq,
 					})
+					var released_id := held_entity_id
 					is_dragging = false
 					held_entity_id = ""
+					for ent in entities_data:
+						if ent is Dictionary and str(ent.get("id", "")) == released_id:
+							if str(ent.get("shape", "")) == "circle" and str(ent.get("color", "")) == "blue":
+								_trigger_ball_bounce(released_id, -16.0, -135.0)
+							break
 					queue_redraw()
 					_update_debug_hud()
 
@@ -1114,6 +1126,13 @@ func receive_player_ack(ack: Dictionary) -> void:
 		if not tart_id.is_empty():
 			_tart_pod_ids[tart_id] = true
 		_pending_tart_spawn_seq = -1
+	if (_pending_ball_spawn_seq > 0
+			and str(ack.get("command", "")) in ["spawn_object", "spawn_entity"]
+			and int(ack.get("last_applied_player_seq", 0)) >= _pending_ball_spawn_seq):
+		var ball_id := str(ack.get("entity_id", ""))
+		if not ball_id.is_empty():
+			_trigger_ball_bounce(ball_id, -22.0, -120.0)
+		_pending_ball_spawn_seq = -1
 	var ack_seq: int = int(ack.get("last_applied_player_seq", 0))
 	if ack_seq > last_confirmed_player_seq:
 		last_confirmed_player_seq = ack_seq
@@ -1158,6 +1177,9 @@ func reset_presentation_sync() -> void:
 	# family-demo spawn is rearmed; presentation cues all clear.
 	_demo_play_ball_sent = false
 	_tart_pod_ids.clear()
+	_entity_bounce.clear()
+	_entity_prev_sim_pos.clear()
+	_pending_ball_spawn_seq = -1
 	chime_pulse_sim = Vector2(-999.0, -999.0)
 	chime_pulse_age = 99.0
 	_chime_pulse_seen_key = ""
@@ -1690,6 +1712,7 @@ func update_world_state(state: Dictionary) -> void:
 		mochling_node.update_from_state(moch_dict, is_caretaker_touching)
 
 	_update_play_presentation(state)
+	_update_entity_bounces_from_state(bool(state.get("presentation_sync", false)))
 	_update_garden_state(state)
 	_update_explanation_state(state)
 	queue_redraw()
@@ -1779,6 +1802,62 @@ func _update_play_presentation(state: Dictionary) -> void:
 
 
 # Expanding ripple ring when a wind chime (blue star toy) is pushed.
+func _trigger_ball_bounce(eid: String, start_y: float = -12.0, start_vy: float = -140.0) -> void:
+	if eid.is_empty():
+		return
+	_entity_bounce[eid] = {"y": start_y, "vy": start_vy}
+
+
+func _step_entity_bounces(delta: float) -> void:
+	if _entity_bounce.is_empty():
+		return
+	var dt := minf(delta, 0.05)
+	var done_ids: Array = []
+	for eid in _entity_bounce.keys():
+		var st: Dictionary = _entity_bounce[eid]
+		var y: float = float(st.get("y", 0.0))
+		var vy: float = float(st.get("vy", 0.0))
+		vy += 880.0 * dt
+		y += vy * dt
+		if y >= 0.0:
+			y = 0.0
+			vy = -vy * 0.62
+			if absf(vy) < 24.0:
+				done_ids.append(eid)
+				continue
+		st["y"] = y
+		st["vy"] = vy
+		_entity_bounce[eid] = st
+	for eid in done_ids:
+		_entity_bounce.erase(eid)
+	queue_redraw()
+
+
+func _update_entity_bounces_from_state(is_sync: bool) -> void:
+	var live_ids: Dictionary = {}
+	for ent in entities_data:
+		if not (ent is Dictionary):
+			continue
+		var eid: String = str(ent.get("id", ""))
+		if eid.is_empty():
+			continue
+		live_ids[eid] = true
+		var cur_pos := _get_ent_pos(ent)
+		var is_blue_circle := (str(ent.get("shape", "")) == "circle" and str(ent.get("color", "")) == "blue")
+		if is_blue_circle and not is_sync and eid != held_entity_id and _entity_prev_sim_pos.has(eid):
+			var prev_pos: Vector2 = _entity_prev_sim_pos[eid]
+			var dx := absf(cur_pos.x - prev_pos.x)
+			if dx > 0.015:
+				var cur_b: Dictionary = _entity_bounce.get(eid, {})
+				if cur_b.is_empty() or float(cur_b.get("y", 0.0)) >= -2.0:
+					_trigger_ball_bounce(eid, 0.0, -clampf(dx * 850.0, 120.0, 230.0))
+		_entity_prev_sim_pos[eid] = cur_pos
+	for old_id in _entity_prev_sim_pos.keys():
+		if not live_ids.has(old_id):
+			_entity_prev_sim_pos.erase(old_id)
+			_entity_bounce.erase(old_id)
+
+
 func _draw_chime_pulse() -> void:
 	if chime_pulse_age >= CHIME_PULSE_DURATION_S:
 		return
@@ -1923,6 +2002,16 @@ func set_speech_pending_for_actor(actor_id: String, pending: bool) -> void:
 		if mochling_node.is_speech_pending != pending:
 			mochling_node.is_speech_pending = pending
 			mochling_node._redraw_all()
+
+
+func trigger_hand_feed_feedback_for_actor(actor_id: String, energy_gain: float = 0.0) -> void:
+	if not _mochling_views_by_id.is_empty():
+		var v = _mochling_views_by_id.get(actor_id, null)
+		if v != null and is_instance_valid(v) and v.has_method("trigger_hand_feed_feedback"):
+			v.trigger_hand_feed_feedback(energy_gain)
+			return
+	if mochling_node != null and is_instance_valid(mochling_node) and mochling_node.has_method("trigger_hand_feed_feedback"):
+		mochling_node.trigger_hand_feed_feedback(energy_gain)
 
 
 func set_missing_art_simulation(tex_name: String, is_missing: bool) -> void:
@@ -3094,15 +3183,17 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 
 		var is_movable_ent: bool = bool(ent.get("is_movable", true))
 		var embed_y: float = 0.0 if is_movable_ent else 3.0
+		var bounce_y: float = float(_entity_bounce.get(eid, {}).get("y", 0.0)) if eid != held_entity_id else 0.0
 		var base_pos := Vector2(screen_pos.x, screen_pos.y + 2.0 + embed_y)
-		var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h, spr_w, spr_h)
+		var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h + bounce_y, spr_w, spr_h)
 		var src_rect := Rect2(float(col_idx) * col_w, 0.0, col_w, tex_h)
 
 		if emit_canvas_ops:
-			# Contact shadow: flat ellipse under the base (immovable objects sit slightly embedded in the soil)
+			# Contact shadow: flat ellipse under the base (shrinks softly while bouncing in the air)
 			if not is_firefly:
-				var shadow_rx := (0.45 if is_movable_ent else 0.56) * spr_w
-				var shadow_a := 0.35 if is_movable_ent else 0.52
+				var air_scale := clampf(1.0 + bounce_y / 70.0, 0.45, 1.0)
+				var shadow_rx := (0.45 if is_movable_ent else 0.56) * spr_w * air_scale
+				var shadow_a := (0.35 if is_movable_ent else 0.52) * air_scale
 				_draw_ellipse(base_pos, shadow_rx, 3.0 if is_movable_ent else 4.0, Color(0.0, 0.0, 0.0, shadow_a))
 
 			# Ground marks for pointed/held at base of sprite

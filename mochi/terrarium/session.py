@@ -59,6 +59,7 @@ from mochi.terrarium.protocol import (
     EntityView,
     GuideToNestCommand,
     LearningPlaneView,
+    ListSavesCommand,
     LoadWorldCommand,
     MochlingStateView,
     MoveGrabbedCommand,
@@ -1107,7 +1108,13 @@ class TerrariumSession:
                 sleep_consolidation_count=self.sleep_consolidation_count,
                 mochling_name=self.mochling_name,
             )
-            return {"type": "player_ack", "status": "ok", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
+            return {"type": "player_ack", "status": "ok", "command": "save_world", "last_applied_player_seq": self.last_applied_player_seq, "saved_path": str(saved_path)}
+
+        elif isinstance(cmd, ListSavesCommand):
+            from mochi.terrarium.population_session import _inspect_save_slots
+            return {"type": "player_ack", "status": "ok", "command": "list_saves",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                    "slots": _inspect_save_slots()}
 
         elif isinstance(cmd, LoadWorldCommand):
             path = cmd.filepath or f"saves/terrarium_seed{self.seed}.json"
