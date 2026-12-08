@@ -156,6 +156,36 @@ def test_guide_to_nest_walks_adults_to_nest_honestly_without_fake_memories(tmp_p
     assert restored.runtime.family_view()["guiding_actor_ids"] == []
 
 
+def test_guide_to_nest_converges_opposite_sides_within_pair_separation():
+    """Founders approaching the nest from opposite sides must settle close enough
+    to the nest centre to satisfy PAIR_MAX_SEPARATION rather than freezing at
+    the outer nest_radius edges."""
+    repo = _repo_root()
+    ckpt = resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, repo_root=repo, allow_download=False)
+    session = PopulationSession(
+        checkpoint_path=ckpt, seed=42, count=2, habitat_profile="multi_biome",
+        family_demo=True,
+    )
+    rt = session.runtime
+    # Place founders on opposite sides of the multi_biome nest (x=4.0, r=2.0).
+    rt.actors[0].state.position = Vec2D(10.0, 12.2)
+    rt.actors[1].state.position = Vec2D(1.0, 12.2)
+    for a in rt.actors:
+        a.state.body_state = BodyState(energy=0.95, hunger=0.20, fatigue=0.10, curiosity=0.50)
+
+    ack = session.dispatch_command({"command": "guide_to_nest", "player_seq": 1})
+    assert ack["status"] == "ok"
+    for _ in range(80):
+        session.step()
+        if rt.family_view()["pairs"][0]["ready"]:
+            break
+
+    pair = rt.family_view()["pairs"][0]
+    assert pair["ready"], f"Founders failed to converge to pair-ready: {pair}"
+    sep = rt.actors[0].state.position.distance_to(rt.actors[1].state.position)
+    assert sep <= 2.5, f"Expected separation <= 2.5, got {sep:.2f}"
+
+
 def test_motor_adapter_unprivileged_memory_causality_and_invariance():
     from mochi.memory.bank import EngramMemoryBank
 

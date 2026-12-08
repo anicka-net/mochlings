@@ -507,6 +507,9 @@ func _process(_delta: float) -> void:
 	if _control_lab_panel and _control_lab_panel.visible:
 		_update_control_lab_layout(false)
 
+	if terrarium_view and ui_controller and terrarium_view.has_method("set_speech_pending_for_actor"):
+		terrarium_view.set_speech_pending_for_actor(_selected_mochling_id, bool(ui_controller.get("_is_speech_pending")))
+
 
 func _on_pair_mochlings_requested(parent_a: String, parent_b: String) -> void:
 	# Pair mochlings command: exact schema {command: "pair_mochlings", parent_a: ..., parent_b: ...}

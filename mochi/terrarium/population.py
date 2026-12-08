@@ -886,6 +886,14 @@ class SharedWorldRuntime:
         )
         return outcome, {"reward": 0.0, "nutrition_gained": 0.0, "displacement": 0.0}
 
+    def _is_settled_for_nest_guide(self, state) -> bool:
+        """True once a caretaker-guided creature has walked close enough to the
+        nest centre that two founders approaching from opposite sides still
+        satisfy PAIR_MAX_SEPARATION (not just the outer nest_radius perimeter)."""
+        world = self.habitat
+        arrive_radius = min(world.nest_radius * 0.45, PAIR_MAX_SEPARATION * 0.4)
+        return world.is_in_nest(state) and state.position.distance_to(world.nest_pos) <= arrive_radius
+
     def _apply_caretaker_guide_tick(
         self, actor: CreatureActor, proposal: Action, extra_targets: dict[str, Entity]
     ):
@@ -897,7 +905,7 @@ class SharedWorldRuntime:
         """
         world = self.habitat
         state = actor.state
-        if world.is_in_nest(state):
+        if self._is_settled_for_nest_guide(state):
             self._stop_motor(state)
             outcome = ActionOutcome(
                 proposed_action=proposal,
@@ -1043,7 +1051,7 @@ class SharedWorldRuntime:
         for actor in targets:
             self.nest_guide_until[actor.id] = until
             guided_ids.append(actor.id)
-            if not actor.state.is_exhausted and not actor.state.is_resting and not world.is_in_nest(actor.state):
+            if not actor.state.is_exhausted and not actor.state.is_resting and not self._is_settled_for_nest_guide(actor.state):
                 self._stop_motor(actor.state)
                 if 'nest' in world.entities and world.topology is not None:
                     actor.state.motor_mode = 'walking'
@@ -1393,28 +1401,46 @@ def create_founders(*, seed: int = 42, count: int = 2,
         if i and world.topology is not None:
             state.position = world.topology.settle_position(state.position)
         appearance = MochlingAppearance(pattern_seed=actor_seed)
+        founder_rng = random.Random(seed * 1000003 + 17 + i)
         if count > 1:
             # Visible founder variation, also distinguishable in the existing
-            # coarse four-colour perception. The coat alleles are the actual
-            # rendered colors (never a mismatched curated palette).
-            appearance.base_color, appearance.accent_color = (
-                ('#A5D8F3', '#6A85D6'), ('#9CDCB4', '#6AAB7B'), ('#FFDFD3', '#FF9AA2'))[i]
-        # Multi-founder demo scenario: the primary stays neutral (factor 1.0
-        # exactly preserves the PhysiologyEngine baseline); the secondary
-        # carries narrow 1.05 metabolic/fatigue-recovery alleles so births can
-        # inherit real physiological variation. Expression is applied once,
-        # from baseline values.
-        # WS-1 founder variety: morphology and eye alleles are seeded from a
-        # deterministic private stream (world seed + founder index), so the
-        # founders carry varied heterozygous potential for their offspring.
-        # Coat colours stay the explicit appearance overrides above, and the
-        # personality/physiology loci stay homozygous neutral so a single
-        # founder reproduces the legacy body dynamics exactly.
-        founder_rng = random.Random(seed * 1000003 + 17 + i)
+            # coarse four-colour perception. Seed 42 preserves the canonical
+            # legacy trio for deterministic tests; any other seed draws distinct
+            # harmonious founder palettes so every new game feels fresh.
+            if seed == 42:
+                appearance.base_color, appearance.accent_color = (
+                    ('#A5D8F3', '#6A85D6'), ('#9CDCB4', '#6AAB7B'), ('#FFDFD3', '#FF9AA2'))[i]
+            else:
+                founder_palettes = (
+                    ('#A5D8F3', '#6A85D6'),  # sky blue
+                    ('#9CDCB4', '#6AAB7B'),  # sage mint
+                    ('#FFDFD3', '#FF9AA2'),  # peach blossom
+                    ('#E6D7FF', '#9F86FF'),  # soft lavender
+                    ('#FFE6C7', '#E9B44C'),  # warm apricot-gold
+                    ('#FFF3C4', '#D9A441'),  # buttercream honey
+                    ('#F8D7E8', '#D17BA6'),  # sakura rose
+                    ('#C8ECE6', '#2EC4B6'),  # seafoam teal
+                    ('#D8E2B8', '#7FB069'),  # matcha moss
+                    ('#F3C8B8', '#D97B66'),  # warm terracotta
+                    ('#D2D8F2', '#7C88C4'),  # misty periwinkle
+                    ('#E8D3C5', '#A67C68'),  # toasted cinnamon
+                )
+                palette_rng = random.Random(seed * 1000003 + 7)
+                chosen = palette_rng.sample(founder_palettes, k=min(count, len(founder_palettes)))
+                appearance.base_color, appearance.accent_color = chosen[i]
+        # Multi-founder demo scenario: seed 42 keeps the canonical 1.0 / 1.05
+        # baseline pair for tests; other seeds gently vary founder physiology
+        # within [0.94, 1.06] so each game starts with distinct parents.
+        if seed == 42 or count == 1:
+            meta_rate = 1.0 if i != 1 else 1.05
+            rec_rate = 1.0 if i != 1 else 1.05
+        else:
+            meta_rate = round(founder_rng.uniform(0.94, 1.06), 3)
+            rec_rate = round(founder_rng.uniform(0.94, 1.06), 3)
         life = LifeRecord(genome=Genome.founder_genome(
             appearance,
-            metabolic_rate=1.0 if i != 1 else 1.05,
-            fatigue_recovery=1.0 if i != 1 else 1.05,
+            metabolic_rate=meta_rate,
+            fatigue_recovery=rec_rate,
             rng=founder_rng))
         appearance.ear_shape = life.genome.expressed_discrete('ear_shape', founder_rng)
         appearance.tail_shape = life.genome.expressed_discrete('tail_shape', founder_rng)

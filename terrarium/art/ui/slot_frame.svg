@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="52" height="52">
+  <defs>
+    <linearGradient id="slotBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1B211C"/>
+      <stop offset="100%" stop-color="#252C25"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="49" height="49" rx="8" ry="8" fill="url(#slotBg)" stroke="#4C5A48" stroke-width="1.5"/>
+  <rect x="3.5" y="3.5" width="45" height="45" rx="6.5" ry="6.5" fill="none" stroke="#0F1310" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Subtle stone bevel corner ticks -->
+  <path d="M6 11 L6 7.5 Q6 6 7.5 6 L11 6" fill="none" stroke="#7A8C6E" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M46 41 L46 44.5 Q46 46 44.5 46 L41 46" fill="none" stroke="#5A6952" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+</svg>

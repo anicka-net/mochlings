@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 26" width="44" height="26">
+  <!-- Subtle moss & tiny leaf cluster accent for terrarium HUD card corners -->
+  <path d="M2 10 C4 3, 12 2, 18 4 C24 2, 32 3, 38 6 C33 7, 27 8, 21 7 C14 9, 8 10, 4 16 C2 14, 1.5 12, 2 10 Z" fill="#5A7249" opacity="0.72"/>
+  <path d="M5 7 C9 4, 15 4, 21 5 C26 4, 31 5, 34 6.5 C28 7, 22 6.5, 16 7.5 C11 8, 7 9.5, 5 12 Z" fill="#7B9662" opacity="0.65"/>
+  <ellipse cx="11" cy="5.5" rx="3" ry="1.6" transform="rotate(-12 11 5.5)" fill="#96B07A" opacity="0.6"/>
+  <ellipse cx="24" cy="4.8" rx="2.8" ry="1.3" transform="rotate(8 24 4.8)" fill="#8FA874" opacity="0.55"/>
+  <circle cx="4.5" cy="14" r="1.8" fill="#6F8A59" opacity="0.65"/>
+</svg>

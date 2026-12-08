@@ -41,6 +41,25 @@ var _lbl_events: Label = null
 var _current_pair_parents: Array = []
 var _cached_actor_id: String = ""
 var _has_data: bool = false
+var _moss_accent_tex: Texture2D = null
+
+
+func _load_moss_accent() -> Texture2D:
+	var p := "res://art/ui/panel_corner_moss.svg"
+	if not FileAccess.file_exists(p):
+		return null
+	var svg_text := FileAccess.get_file_as_string(p)
+	if svg_text.is_empty():
+		return null
+	var img := Image.new()
+	if img.load_svg_from_string(svg_text, 1.0) != OK:
+		return null
+	return ImageTexture.create_from_image(img)
+
+
+func _draw() -> void:
+	if _moss_accent_tex != null:
+		draw_texture_rect(_moss_accent_tex, Rect2(Vector2(size.x - 46.0, 1.0), Vector2(40.0, 20.0)), false, Color(1.0, 1.0, 1.0, 0.78))
 
 # Bottom clearance: the open Talk bar (plus its chip/fact strip) occupies the
 # bottom ~112 px of the window. The panel must always end above vp.y - 118 so
@@ -86,15 +105,19 @@ func _init() -> void:
 	custom_minimum_size = Vector2(280, 220)
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.133, 0.157, 0.137, 0.88)
-	style.border_color = Color(0.29, 0.337, 0.282, 0.95)
+	style.bg_color = Color(0.11, 0.14, 0.115, 0.90)
+	style.border_color = Color(0.36, 0.44, 0.34, 0.92)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 10
-	style.content_margin_top = 8
-	style.content_margin_right = 10
-	style.content_margin_bottom = 8
+	style.border_width_top = 2
+	style.set_corner_radius_all(8)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
+	style.shadow_size = 6
+	style.content_margin_left = 11
+	style.content_margin_top = 9
+	style.content_margin_right = 11
+	style.content_margin_bottom = 9
 	add_theme_stylebox_override("panel", style)
+	_moss_accent_tex = _load_moss_accent()
 
 	var vbox = VBoxContainer.new()
 	vbox.name = "VBox"

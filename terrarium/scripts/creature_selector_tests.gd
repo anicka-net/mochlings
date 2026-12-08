@@ -187,6 +187,40 @@ func _init() -> void:
 	if named_button.size.x > 100 or not named_button.tooltip_text.contains(long_name):
 		_fail("Long creature name overflowed the selector or lost its tooltip")
 		return
+
+	# ------------------------------------------------------------------
+	# (i) SCALABLE DROPDOWN MODE (4..6 creatures fit compact toolbar)
+	# ------------------------------------------------------------------
+	print("[RUN] (i) SCALABLE DROPDOWN MODE (6 creatures)...")
+	_signals_received.clear()
+	var records_six := []
+	var six_names := ["Clover", "Pippin", "Hazel", "Sprout", "Willow", "Bramble"]
+	for idx in range(six_names.size()):
+		records_six.append({"id": "mochi-%d" % (idx + 1), "name": six_names[idx]})
+	selector.update_creatures(records_six, "mochi-4")
+	if not selector.is_compact_dropdown_mode():
+		_fail("(i) Expected compact dropdown mode for 6 creatures")
+		return
+	if selector.get_selected_id() != "mochi-4":
+		_fail("(i) Expected mochi-4 selected, got: " + selector.get_selected_id())
+		return
+	var dd: OptionButton = selector.get_dropdown()
+	if dd == null or dd.item_count != 6 or dd.selected != 3:
+		_fail("(i) Dropdown item_count or selected index mismatch")
+		return
+	if not dd.get_item_text(3).contains("Sprout"):
+		_fail("(i) Expected Sprout in dropdown label, got: " + dd.get_item_text(3))
+		return
+	selector.select_next()
+	if selector.get_selected_id() != "mochi-5":
+		_fail("(i) select_next failed, got: " + selector.get_selected_id())
+		return
+	selector.select_prev()
+	if selector.get_selected_id() != "mochi-4":
+		_fail("(i) select_prev failed, got: " + selector.get_selected_id())
+		return
+	print("  [PASS] (i) Compact dropdown + prev/next verified for 6 creatures: " + dd.get_item_text(dd.selected))
+
 	print(" [ALL PASS] All creature selector tests passed.")
 	print("====================================================================")
 	selector.queue_free()

@@ -68,8 +68,8 @@ def parse_args(args=None) -> argparse.Namespace:
     parser.add_argument(
         "--seed",
         type=int,
-        default=42,
-        help="Random seed for world and creature generation",
+        default=None,
+        help="Random seed for world and creature generation (default: fresh random seed per run)",
     )
     parser.add_argument(
         "--creatures",
@@ -198,6 +198,11 @@ def parse_args(args=None) -> argparse.Namespace:
             if parsed.family_demo
             else TerrariumHabitat.PROFILE_LAYERED_HABITAT
         )
+    if parsed.seed is None:
+        import random
+        parsed.seed = random.SystemRandom().randint(1, 2_147_483_647)
+        print(f"Using random world seed: {parsed.seed} (pass --seed {parsed.seed} to replay)")
+
     if parsed.creatures is None:
         # The family scenario is only meaningful with two founders, so asking for it
         # is enough: `--family-demo` alone now starts the intended world instead of

@@ -24,6 +24,7 @@ var base_color := Color("#FFDFD3")
 var accent_color := Color("#FF9AA2")
 var eye_color := Color("#2B2D42")
 var pattern_seed: int = 42
+var life_stage: String = "adult"
 
 # Internal state
 var current_action_verb: String = "wait"
@@ -34,6 +35,7 @@ var action_status: String = "success"
 var is_touching: bool = false
 var is_sleeping: bool = false
 var is_resting: bool = false
+var is_speech_pending: bool = false
 var rest_ticks: int = 0
 var fatigue_level: float = 0.0
 var hunger_level: float = 0.0
@@ -120,6 +122,8 @@ var _turing_material: ShaderMaterial = null
 var _rig: Dictionary = {}
 var _rig_material: ShaderMaterial = null
 var _rig_ready: bool = false
+var _pattern_mask_tex: Texture2D = null
+var _thinking_icon_tex: Texture2D = null
 # Rig-space layout, in local px (x forward, y down, ground contact at y = 0).
 const RIG_BODY_W := 84.0
 const RIG_BODY_BOTTOM_FRAC := 0.84
@@ -185,13 +189,30 @@ func _load_part(name: String) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+func _load_svg_icon(res_path: String, scale_factor: float = 1.0) -> Texture2D:
+	if not FileAccess.file_exists(res_path):
+		return null
+	var svg_text := FileAccess.get_file_as_string(res_path)
+	if svg_text.is_empty():
+		return null
+	var img := Image.new()
+	if img.load_svg_from_string(svg_text, scale_factor) != OK:
+		return null
+	return ImageTexture.create_from_image(img)
+
+
 func _setup_rig() -> void:
+	_thinking_icon_tex = _load_svg_icon("res://art/ui/icon_thinking.svg", 1.0)
 	for part in ["bodyhead", "leg", "ear", "tail"]:
 		var tex := _load_part("part_" + part + ".png")
 		if tex == null:
 			push_warning("creature rig part missing: " + part + "; using procedural creature")
 			return
 		_rig[part] = tex
+	var juv_tex := _load_part("part_bodyhead_juvenile.png")
+	if juv_tex != null:
+		_rig["bodyhead_juvenile"] = juv_tex
+	_pattern_mask_tex = _load_part("part_pattern_mask.png")
 	var shader_path := "res://shaders/coat_rig.gdshader"
 	if not FileAccess.file_exists(shader_path):
 		push_warning("coat_rig shader missing; using procedural creature")
@@ -200,6 +221,11 @@ func _setup_rig() -> void:
 	sh.code = FileAccess.get_file_as_string(shader_path)
 	_rig_material = ShaderMaterial.new()
 	_rig_material.shader = sh
+	if _pattern_mask_tex != null:
+		_rig_material.set_shader_parameter("pattern_mask", _pattern_mask_tex)
+		_rig_material.set_shader_parameter("has_pattern_mask", true)
+	else:
+		_rig_material.set_shader_parameter("has_pattern_mask", false)
 	_body_layer.material = _rig_material
 	_body_layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_rig_ready = true
@@ -228,6 +254,7 @@ func reset_presentation_sync() -> void:
 	last_utterance = ""
 	is_sleeping = false
 	is_resting = false
+	is_speech_pending = false
 	is_exhausted = false
 	taste_outcome = ""
 	rest_ticks = 0
@@ -639,6 +666,14 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 
 	is_touching = player_touching
 
+	if moch_data.has("stage") and moch_data["stage"] != null:
+		life_stage = str(moch_data["stage"])
+	elif moch_data.has("life_stage") and moch_data["life_stage"] != null:
+		life_stage = str(moch_data["life_stage"])
+	elif moch_data.has("appearance"):
+		var sc := float(moch_data["appearance"].get("body_scale", 1.0))
+		life_stage = "juvenile" if sc < 0.82 else "adult"
+
 	# Update phenotype appearance
 	if moch_data.has("appearance"):
 		var app: Dictionary = moch_data["appearance"]
@@ -780,10 +815,16 @@ func _rig_ear_params() -> Dictionary:
 		rot = -1.35
 	if _recoil_timer > 0.0:
 		rot -= 0.7
+	elif is_speech_pending or speech_bubble_visible:
+		# Authoritative dialogue/talking cue: perked ear-plumes while attending to caretaker speech.
+		rot += 0.28
 	elif current_executed_verb == "look":
-		rot += 0.2
+		rot += 0.22
 		if _look_lean_timer > 0.0:
 			rot += 0.15 * clampf(_look_lean_timer / LOOK_LEAN_DURATION, 0.0, 1.0)
+	elif attended_target_id != "" and curiosity_level > 0.65:
+		# Subtle curiosity perk when actively attending a target with high curiosity.
+		rot += 0.16 * clampf((curiosity_level - 0.65) / 0.35, 0.0, 1.0)
 	if _is_sleepy_posture():
 		rot += 0.45
 	var tex: Texture2D = _rig["ear"]
@@ -850,6 +891,8 @@ func _draw_rig_body() -> void:
 	# of the neck cut) horizontally from the seam, so a baby's head proportions
 	# are visible on the rig; the body strip stays unscaled.
 	var bodyhead_tex: Texture2D = _rig["bodyhead"]
+	if life_stage == "juvenile" and _rig.has("bodyhead_juvenile"):
+		bodyhead_tex = _rig["bodyhead_juvenile"]
 	var bodyhead_sz := _rig_body_size()
 	var bodyhead_tl := _rig_body_top_left()
 	var cut_px := RIG_HEAD_CUT_FRAC * bodyhead_sz.x
@@ -883,7 +926,7 @@ func _draw_rig_face() -> void:
 	var eye := _rig_point(RIG_EYE_ANCHOR) + Vector2(_tart_shake_px(), 0.0)
 	var eye_rx := 3.3 * eye_scale
 	var eye_ry := 3.7 * eye_scale
-	var lid: float = clampf((fatigue_level - 0.4) / 0.6, 0.0, 1.0) * 0.75
+	var lid: float = clampf((fatigue_level - 0.30) / 0.70, 0.0, 1.0) * 0.78
 	var current_eye_ry: float = eye_ry * (1.0 - lid)
 	if is_sleeping:
 		# Authoritative rest cue: eyes fully closed while the organism sleeps.
@@ -896,6 +939,17 @@ func _draw_rig_face() -> void:
 		# Static glint; displaced only by the neural-attention gaze offset (screen x mirrored into rig space).
 		var gaze_local := Vector2(_gaze_offset.x * turn_sign, _gaze_offset.y) * 0.35
 		_draw_ellipse_node(_face_layer, eye + Vector2(1.0, -1.2) + gaze_local, eye_rx * 0.28, current_eye_ry * 0.28, Color(1, 1, 1, 0.9))
+		# Soft upper-eyelid droop arc when fatigued so fatigue reads clearly at a glance.
+		if lid > 0.12:
+			var lid_col := base_color.darkened(0.28)
+			var lid_y := eye.y - current_eye_ry - 0.4
+			_face_layer.draw_line(
+				Vector2(eye.x - eye_rx * 1.05, lid_y + lid * 0.8),
+				Vector2(eye.x + eye_rx * 1.05, lid_y + lid * 0.4),
+				lid_col,
+				1.6 + lid * 1.1,
+				true
+			)
 
 	# Mouth: faint seam; chew only inside the authoritative EAT window.
 	var mouth := _rig_point(RIG_MOUTH_ANCHOR) + Vector2(_tart_shake_px(), 0.0)
@@ -1193,10 +1247,27 @@ func _draw_push_ripple() -> void:
 
 
 func _draw_micro_animations(head_pos: Vector2) -> void:
+	if is_speech_pending and not speech_bubble_visible:
+		_draw_thinking_icon(head_pos)
 	if is_sleeping or is_resting:
 		_draw_rest_glyphs(head_pos)
 	if show_action_icons:
 		_draw_action_icon(head_pos)
+
+
+func _draw_thinking_icon(head_pos: Vector2) -> void:
+	# Authoritative dialogue-pending indicator: shown strictly while the caretaker
+	# is waiting for a reply from the backend dialogue model.
+	var pos := head_pos + Vector2(6.0, -52.0)
+	if _thinking_icon_tex != null:
+		var sz := Vector2(36.0, 28.0)
+		_face_layer.draw_texture_rect(_thinking_icon_tex, Rect2(pos - Vector2(sz.x * 0.5, sz.y), sz), false, Color(1.0, 1.0, 1.0, 0.94))
+	else:
+		var r := Rect2(pos + Vector2(-16.0, -22.0), Vector2(32.0, 18.0))
+		_face_layer.draw_rect(r, Color("#F7F2E4"), true)
+		_face_layer.draw_rect(r, Color("#5A6352"), false, 1.4)
+		for i in range(3):
+			_face_layer.draw_circle(pos + Vector2(-6.0 + float(i) * 6.0, -13.0), 1.8, Color("#5A6B54"))
 
 
 func _draw_rest_glyphs(head_pos: Vector2) -> void:

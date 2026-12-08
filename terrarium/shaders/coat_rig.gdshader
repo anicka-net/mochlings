@@ -16,7 +16,9 @@ uniform float spot_scale = 0.17;
 uniform float pattern_intensity : hint_range(0.0, 1.0) = 0.65;
 uniform float fatigue_softness : hint_range(0.0, 1.0) = 0.0;
 // Mid-grey value of the painted parts; shading is expressed relative to it.
-uniform float paint_mid = 0.78;
+uniform float paint_mid = 0.80;
+uniform sampler2D pattern_mask : repeat_enable, filter_linear;
+uniform bool has_pattern_mask = false;
 
 varying vec2 local_pos;
 varying vec4 modulate;
@@ -51,7 +53,15 @@ void fragment() {
 	);
 	float pattern_val = procedural_wave_pattern(p + warp * 0.9, pattern_seed);
 	float edge_width = mix(0.12, 0.35, fatigue_softness);
-	float spot_mask = smoothstep(0.15 - edge_width, 0.15 + edge_width, pattern_val) * pattern_intensity;
+	float proc_mask = smoothstep(0.15 - edge_width, 0.15 + edge_width, pattern_val);
+	float spot_mask = proc_mask * pattern_intensity;
+	if (has_pattern_mask) {
+		// Deterministic UV shift from pattern_seed so siblings with distinct seeds show distinct markings.
+		vec2 mask_uv = vec2(fract(UV.x + fract(pattern_seed * 0.317)), clamp(UV.y, 0.0, 1.0));
+		vec4 m_sample = texture(pattern_mask, mask_uv);
+		float authored = smoothstep(0.18, 0.72, m_sample.a * dot(m_sample.rgb, vec3(0.3333)));
+		spot_mask = mix(proc_mask, authored, 0.62) * clamp(pattern_intensity * 1.15, 0.0, 1.0);
+	}
 
 	vec3 coat;
 	if (modulate.a < 0.75) {

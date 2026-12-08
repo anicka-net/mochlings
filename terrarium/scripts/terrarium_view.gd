@@ -1646,6 +1646,10 @@ func update_world_state(state: Dictionary) -> void:
 							_mochling_views_by_id[m_id] = v
 						v.visible = true
 						var m_state: Dictionary = m_env.get("state", {}).duplicate(true)
+						if m_env.has("stage") and not m_state.has("stage"):
+							m_state["stage"] = m_env["stage"]
+						elif m_env.has("life_stage") and not m_state.has("stage"):
+							m_state["stage"] = m_env["life_stage"]
 						if state.has("timeline_epoch") and not m_state.has("timeline_epoch"):
 							m_state["timeline_epoch"] = state["timeline_epoch"]
 						if state.has("presentation_sync") and not m_state.has("presentation_sync"):
@@ -1890,13 +1894,35 @@ func _art(name: String) -> Texture2D:
 	if not FileAccess.file_exists(res_path) and not FileAccess.file_exists(global_path):
 		_art_cache[name] = null
 		return null
-	var img := Image.load_from_file(global_path)
+	var img: Image = null
+	if name.ends_with(".svg"):
+		var svg_text := FileAccess.get_file_as_string(res_path if FileAccess.file_exists(res_path) else global_path)
+		if not svg_text.is_empty():
+			img = Image.new()
+			if img.load_svg_from_string(svg_text, 1.0) != OK:
+				img = null
+	else:
+		img = Image.load_from_file(global_path)
 	if img == null:
 		_art_cache[name] = null
 		return null
 	var tex := ImageTexture.create_from_image(img)
 	_art_cache[name] = tex
 	return tex
+
+
+func set_speech_pending_for_actor(actor_id: String, pending: bool) -> void:
+	for mid in _mochling_views_by_id.keys():
+		var v = _mochling_views_by_id[mid]
+		if v != null and is_instance_valid(v):
+			var want: bool = pending and (mid == actor_id or actor_id.is_empty())
+			if v.is_speech_pending != want:
+				v.is_speech_pending = want
+				v._redraw_all()
+	if _mochling_views_by_id.is_empty() and mochling_node != null and is_instance_valid(mochling_node):
+		if mochling_node.is_speech_pending != pending:
+			mochling_node.is_speech_pending = pending
+			mochling_node._redraw_all()
 
 
 func set_missing_art_simulation(tex_name: String, is_missing: bool) -> void:
@@ -2246,6 +2272,17 @@ func _draw_layered_habitat() -> void:
 			_tex_poly(arch_pts, "backdrop_deep.png", 12.0, Color(0.62, 0.66, 0.62), Color("#1A1F1C"))
 
 			_draw_soft_rim(arch_pts, Vector2(cx, y_bot - 1.0), 0.35, Color(0.08, 0.08, 0.07, 0.75))
+			# Hand-painted mossy stone archway frame around the cavern opening
+			if _art("prop_arch_frame.png") != null:
+				var frame_pad_x := arch_w * 0.16
+				var frame_pad_top := 0.35
+				var frame_rect := Rect2(
+					cx - arch_r - frame_pad_x,
+					top_y - frame_pad_top,
+					arch_w + frame_pad_x * 2.0,
+					(y_bot - top_y) + frame_pad_top + 0.12
+				)
+				_sprite("prop_arch_frame.png", frame_rect, Color(0.92, 0.94, 0.90, 0.96))
 
 	# 4. Baked light
 	var light_screen_pts := PackedVector2Array([
@@ -2277,6 +2314,7 @@ func _draw_layered_habitat() -> void:
 			_draw_greenhouse_frame(glass_rect)
 		elif zid == "alcove":
 			var pillar_rect := Rect2((xe - 2.0) - 0.55, ys - 3.6, 1.1, 3.6)
+			_draw_ground_contact_shadow(Rect2((xe - 2.0) - 0.68, ys - 0.14, 1.36, 0.28))
 			_sprite("prop_pillar.png", pillar_rect)
 
 	var lamp_rect := Rect2(0.8 * W - 0.8, 0.0, 1.6, 2.0)
@@ -2407,6 +2445,7 @@ func _draw_layered_habitat() -> void:
 	var nest_w := 2.0 * nest_radius * 0.85
 	var nest_h := 0.75
 	var nest_rect := Rect2(nest_center.x - nest_w * 0.5, nest_center.y + 0.08 - nest_h, nest_w, nest_h)
+	_draw_ground_contact_shadow(Rect2(nest_center.x - nest_w * 0.54, nest_center.y - 0.10, nest_w * 1.08, 0.28))
 	if _art("prop_nest.png") != null:
 		_sprite("prop_nest.png", nest_rect)
 	else:
@@ -2894,25 +2933,55 @@ func _draw_shelf_overlay(canvas: CanvasItem) -> void:
 
 func _draw_shelf(canvas: CanvasItem = self) -> void:
 	var frame_rect := Rect2(shelf_origin, shelf_size)
-	canvas.draw_rect(frame_rect, COLOR_BORDER_WOOD, true)
-	canvas.draw_rect(frame_rect, Color(0, 0, 0, 0.4), false, 1.5)
+	# Soft drop shadow behind the right-hand terrarium supply tray
+	var shadow_rect := Rect2(frame_rect.position + Vector2(2.0, 3.0), frame_rect.size).grow(2.0)
+	canvas.draw_rect(shadow_rect, Color(0.0, 0.0, 0.0, 0.28), true)
+	var shelf_tex := _art("ui/shelf_frame.svg")
+	if shelf_tex != null:
+		canvas.draw_texture_rect(shelf_tex, frame_rect, false)
+	else:
+		canvas.draw_rect(frame_rect, COLOR_BORDER_WOOD, true)
+		canvas.draw_rect(frame_rect, Color(0, 0, 0, 0.4), false, 1.5)
+		var inner_rect := Rect2(shelf_origin + Vector2(2, 2), shelf_size - Vector2(4, 4))
+		canvas.draw_rect(inner_rect, Color("#1E2320"), true)
 
-	var inner_rect := Rect2(shelf_origin + Vector2(2, 2), shelf_size - Vector2(4, 4))
-	canvas.draw_rect(inner_rect, Color("#1E2320"), true)
+	var slot_tex := _art("ui/slot_frame.svg")
+	var slot_hover_tex := _art("ui/slot_frame_hover.svg")
 
 	for i in range(SHELF_ITEMS.size()):
 		var item: Dictionary = SHELF_ITEMS[i]
 		var slot_rect := get_shelf_slot_rect(i)
 
 		var is_hovered := (hovered_shelf_idx == i and not is_dragging_shelf_item and not is_dragging)
-		var bg_col := Color("#353F36") if is_hovered else Color("#262D27")
-		var border_col := Color("#EE9B00") if is_hovered else Color("#414E43")
-
-		canvas.draw_rect(slot_rect, bg_col, true)
-		canvas.draw_rect(slot_rect, border_col, false, 2.0 if is_hovered else 1.0)
+		var use_tex: Texture2D = slot_hover_tex if is_hovered else slot_tex
+		if use_tex != null:
+			canvas.draw_texture_rect(use_tex, slot_rect, false)
+		else:
+			var bg_col := Color("#353F36") if is_hovered else Color("#262D27")
+			var border_col := Color("#EE9B00") if is_hovered else Color("#414E43")
+			canvas.draw_rect(slot_rect, bg_col, true)
+			canvas.draw_rect(slot_rect, border_col, false, 2.0 if is_hovered else 1.0)
 
 		var icon_pos := slot_rect.get_center()
-		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 14.0, canvas)
+		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 15.0, canvas)
+		# Subtle caretaker-tray category pip (UI only, never in-world): distinguishes
+		# items that intentionally share observable (shape, color), e.g. Tart Yellow Pod vs Wood Block.
+		var item_kind: String = str(item.get("kind", ""))
+		var pip_pos := slot_rect.position + Vector2(slot_rect.size.x - 9.0, slot_rect.size.y - 9.0)
+		if item_kind == "food":
+			# Tiny botanical leaf pip
+			var leaf_pts := PackedVector2Array([
+				pip_pos + Vector2(-4.0, 2.0),
+				pip_pos + Vector2(0.0, -3.5),
+				pip_pos + Vector2(4.0, 0.5),
+				pip_pos + Vector2(-0.5, 3.5),
+			])
+			canvas.draw_colored_polygon(leaf_pts, Color("#7FB069"))
+		elif item_kind == "toy":
+			canvas.draw_arc(pip_pos, 3.2, 0.0, TAU, 16, Color("#E9C46A"), 1.5, true)
+		elif item_kind == "obstacle":
+			canvas.draw_rect(Rect2(pip_pos - Vector2(3.5, 2.0), Vector2(7.0, 4.5)), Color("#9AA5A0"), true)
+			canvas.draw_line(pip_pos + Vector2(-5.0, 3.0), pip_pos + Vector2(5.0, 3.0), Color("#6E7873"), 1.4)
 
 	if hovered_shelf_idx >= 0 and hovered_shelf_idx < SHELF_ITEMS.size() and not is_dragging_shelf_item and not is_dragging:
 		var item: Dictionary = SHELF_ITEMS[hovered_shelf_idx]
@@ -2921,11 +2990,13 @@ func _draw_shelf(canvas: CanvasItem = self) -> void:
 		var title_str: String = item["title"]
 		var font_size := 11
 		var text_size := font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-		var pad := Vector2(6.0, 4.0)
+		var pad := Vector2(8.0, 5.0)
 		var tip_size := text_size + pad * 2.0
-		var tip_pos := Vector2(slot_rect.position.x - tip_size.x - 6.0, slot_rect.get_center().y - tip_size.y * 0.5)
-		canvas.draw_rect(Rect2(tip_pos, tip_size), Color(0.0, 0.0, 0.0, 0.6), true)
-		canvas.draw_string(font, tip_pos + Vector2(pad.x, pad.y + text_size.y * 0.8), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+		var tip_pos := Vector2(slot_rect.position.x - tip_size.x - 8.0, slot_rect.get_center().y - tip_size.y * 0.5)
+		var tip_rect := Rect2(tip_pos, tip_size)
+		canvas.draw_rect(tip_rect, Color(0.11, 0.14, 0.12, 0.92), true)
+		canvas.draw_rect(tip_rect, Color("#6C7D60"), false, 1.2)
+		canvas.draw_string(font, tip_pos + Vector2(pad.x, pad.y + text_size.y * 0.8), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#EBE4D4"))
 
 
 func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, size: float, canvas: CanvasItem = self) -> void:
@@ -3021,14 +3092,18 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 		var spr_h := ent_size * meter_to_pixels * 1.5
 		var spr_w := spr_h * aspect
 
-		var base_pos := Vector2(screen_pos.x, screen_pos.y + 2.0)
+		var is_movable_ent: bool = bool(ent.get("is_movable", true))
+		var embed_y: float = 0.0 if is_movable_ent else 3.0
+		var base_pos := Vector2(screen_pos.x, screen_pos.y + 2.0 + embed_y)
 		var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h, spr_w, spr_h)
 		var src_rect := Rect2(float(col_idx) * col_w, 0.0, col_w, tex_h)
 
 		if emit_canvas_ops:
-			# Contact shadow: flat ellipse under the base (rx = 0.45*sprite width, ry = 3 px, Color(0,0,0,0.35))
+			# Contact shadow: flat ellipse under the base (immovable objects sit slightly embedded in the soil)
 			if not is_firefly:
-				_draw_ellipse(base_pos, 0.45 * spr_w, 3.0, Color(0.0, 0.0, 0.0, 0.35))
+				var shadow_rx := (0.45 if is_movable_ent else 0.56) * spr_w
+				var shadow_a := 0.35 if is_movable_ent else 0.52
+				_draw_ellipse(base_pos, shadow_rx, 3.0 if is_movable_ent else 4.0, Color(0.0, 0.0, 0.0, shadow_a))
 
 			# Ground marks for pointed/held at base of sprite
 			if eid == pointed_entity_id:
