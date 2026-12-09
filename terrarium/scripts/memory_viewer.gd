@@ -11,6 +11,9 @@ var is_visible_viewer: bool = false
 var _last_engram_count: int = 0
 var _last_signature: String = ""
 var _last_state: Dictionary = {}
+var _quirk_badges: Array[String] = []
+var _last_badge_signature: String = ""
+var _badges_row: HFlowContainer = null
 
 @onready var lbl_header: Label = $VBox/HeaderLabel
 @onready var scroll_box: ScrollContainer = $VBox/Scroll
@@ -35,6 +38,17 @@ func _ready() -> void:
 		InspectorStyle.style_scrollbar(scroll_box)
 	if container_cards:
 		container_cards.add_theme_constant_override("separation", 6)
+	# Empirical quirk badge strip, directly under the header (built in code so
+	# the scene keeps its existing node names; hidden when nothing qualifies).
+	_badges_row = HFlowContainer.new()
+	_badges_row.name = "QuirkBadges"
+	_badges_row.visible = false
+	_badges_row.add_theme_constant_override("h_separation", 4)
+	_badges_row.add_theme_constant_override("v_separation", 4)
+	var vbox: Node = get_node_or_null("VBox")
+	if vbox:
+		vbox.add_child(_badges_row)
+		vbox.move_child(_badges_row, 1)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -45,6 +59,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func engram_count() -> int:
 	return _last_engram_count
+
+
+## Empirical quirk badges derived strictly from recorded engram counts.
+## Empty when nothing qualifies; never invents traits or hidden scores.
+func get_quirk_badges() -> Array[String]:
+	return _quirk_badges.duplicate()
 
 
 func toggle_viewer() -> void:
@@ -60,6 +80,14 @@ func update_memories(state: Dictionary) -> void:
 	_last_state = state
 	var recent_engrams: Array = state.get("recent_engrams", [])
 	_last_engram_count = recent_engrams.size()
+	# Badges track the recorded engram counts even while the panel is hidden,
+	# so get_quirk_badges() always reflects the currently inspected actor.
+	_quirk_badges = _compute_quirk_badges(recent_engrams, state.get("learning_plane", {}))
+	if visible and _badges_row:
+		var badge_signature := "|".join(_quirk_badges)
+		if badge_signature != _last_badge_signature:
+			_last_badge_signature = badge_signature
+			_rebuild_badge_row(_quirk_badges)
 	if not visible:
 		return
 
@@ -100,7 +128,6 @@ func update_memories(state: Dictionary) -> void:
 func _build_card(eng: Dictionary, is_active: bool) -> Control:
 	var eid: String = str(eng.get("id", ""))
 	var cue: String = str(eng.get("cue", "object"))
-	var action: String = str(eng.get("action", "")).to_upper()
 	var out: Dictionary = eng.get("outcome", {})
 	var status: String = str(out.get("status", ""))
 	var d_hunger := float(out.get("delta_hunger", 0.0))
@@ -133,7 +160,7 @@ func _build_card(eng: Dictionary, is_active: bool) -> Control:
 	row.add_child(col)
 
 	var title := Label.new()
-	title.text = "%s  %s" % [action, cue]
+	title.text = _plain_caption(eng, cue, status)
 	title.add_theme_font_size_override("font_size", 13)
 	title.add_theme_color_override("font_color", ACTIVE if is_active else Color("#E6ECE8"))
 	title.clip_text = true
@@ -163,6 +190,118 @@ func _build_card(eng: Dictionary, is_active: bool) -> Control:
 	side.add_child(_small_label("sal %.2f" % salience, HORIZONTAL_ALIGNMENT_RIGHT))
 	side.add_child(_small_label("recalled %d×" % ret_count, HORIZONTAL_ALIGNMENT_RIGHT))
 	return card
+
+
+# Plain-language scrapbook caption: past-tense English lead line built only
+# from the engram's stored verb, cue and outcome fields. Never invents feelings
+# or intentions; the factual status/delta/salience detail stays on the card.
+func _plain_caption(eng: Dictionary, cue: String, status: String) -> String:
+	var verb := str(eng.get("action", "")).to_lower()
+	var out: Dictionary = eng.get("outcome", {}) if eng.get("outcome") is Dictionary else {}
+	var reward := float(out.get("reward", 0.0))
+	var d_hunger := float(out.get("delta_hunger", 0.0))
+	var rejected := status.begins_with("rejected_")
+	if verb == "eat":
+		if rejected:
+			return "Tried %s (rejected)" % cue
+		if status == "success" and reward > 0.0 and d_hunger < 0.0:
+			return "Ate %s (%+.2f)" % [cue, -d_hunger]
+		return "Ate %s" % cue
+	if verb == "push":
+		return ("Tried to push %s (rejected)" % cue) if rejected else ("Pushed %s" % cue)
+	if verb == "look":
+		return ("Tried to look at %s (rejected)" % cue) if rejected else ("Looked at %s" % cue)
+	if verb == "approach":
+		return "Approached %s" % cue
+	if verb == "retreat":
+		return "Retreated from %s" % cue
+	if cue.is_empty():
+		return verb.capitalize() if not verb.is_empty() else "Acted"
+	return "%s %s" % [verb.capitalize(), cue]
+
+
+# Empirical quirk badges: each trigger is a plain count of recorded engrams
+# (verb + outcome status/reward) or the backend's own consolidation audit.
+# Zero invented traits, zero hidden scores, no privileged labels.
+func _compute_quirk_badges(recent_engrams: Array, plane: Dictionary) -> Array[String]:
+	var badges: Array[String] = []
+	var eat_counts := {}
+	var avoid_counts := {}
+	var push_count := 0
+	var look_count := 0
+	for eng in recent_engrams:
+		if not (eng is Dictionary):
+			continue
+		var verb := str(eng.get("action", "")).to_lower()
+		var out: Dictionary = eng.get("outcome", {}) if eng.get("outcome") is Dictionary else {}
+		var status := str(out.get("status", ""))
+		var reward := float(out.get("reward", 0.0))
+		var cue := str(eng.get("cue", "object"))
+		if verb == "eat" and status == "success" and reward > 0.0:
+			eat_counts[cue] = int(eat_counts.get(cue, 0)) + 1
+		if status.begins_with("rejected_") or reward < 0.0:
+			avoid_counts[cue] = int(avoid_counts.get(cue, 0)) + 1
+		if verb == "push" and status == "success":
+			push_count += 1
+		if verb == "look" and status == "success":
+			look_count += 1
+	var best_eat := _top_count_key(eat_counts, 2)
+	if not best_eat.is_empty():
+		badges.append("Likes %s (%d eats)" % [best_eat, int(eat_counts[best_eat])])
+	var best_avoid := _top_count_key(avoid_counts, 1)
+	if not best_avoid.is_empty():
+		badges.append("Learned to avoid %s" % best_avoid)
+	if push_count >= 2:
+		badges.append("Playful pusher (%d pushes)" % push_count)
+	if look_count >= 3:
+		badges.append("Curious observer (%d looks)" % look_count)
+	var consolidated := 0
+	if plane is Dictionary:
+		for c in plane.get("consolidation_events", []):
+			if c is Dictionary:
+				consolidated += int(c.get("consolidated_count", 0))
+	if consolidated >= 2:
+		badges.append("Consolidated (%d memories)" % consolidated)
+	return badges
+
+
+func _top_count_key(counts: Dictionary, threshold: int) -> String:
+	var best_key := ""
+	var best_count := 0
+	for key in counts:
+		var count := int(counts[key])
+		if count > best_count:
+			best_count = count
+			best_key = str(key)
+	return best_key if best_count >= threshold else ""
+
+
+func _rebuild_badge_row(badges: Array[String]) -> void:
+	if _badges_row == null:
+		return
+	for child in _badges_row.get_children():
+		child.queue_free()
+	_badges_row.visible = badges.size() > 0
+	for text in badges:
+		_badges_row.add_child(_badge_pill(text))
+
+
+func _badge_pill(text: String) -> Control:
+	var pill := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(ACTIVE, 0.14)
+	sb.set_corner_radius_all(9)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
+	pill.add_theme_stylebox_override("panel", sb)
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", ACTIVE)
+	pill.add_child(lbl)
+	return pill
 
 
 func _small_label(text: String, align: HorizontalAlignment) -> Label:

@@ -148,6 +148,18 @@ var drag_offset := Vector2.ZERO
 var pending_reconcile_entity_id: String = ""
 var pending_reconcile_seq: int = 0
 
+# Flick-throw: smoothed horizontal mouse velocity in sim units while dragging.
+# Decays toward zero between motion events, so pausing before release yields
+# vx = 0.0 and a plain drop instead of a throw.
+var _drag_sim_vx: float = 0.0
+var _drag_last_sim_x: float = 0.0
+var _drag_last_motion_time: float = -1.0
+
+const DRAG_VX_DECAY_PER_S := 6.0
+const DRAG_VX_MIN_EVENT_DT := 0.004
+const DRAG_VX_SMOOTH := 0.6
+const DRAG_VX_THROW_THRESHOLD := 0.35
+
 # Caretaker presence
 var caretaker_cursor := Vector2(8.0, 6.0) # Local mouse in sim coords
 var is_caretaker_touching: bool = false
@@ -432,6 +444,10 @@ func _get_actor_under_cursor(sim_p: Vector2, max_dist: float = 1.0) -> Dictionar
 
 func _process(delta: float) -> void:
 	_anim_time += delta
+
+	# Smoothed drag velocity decays toward zero whenever the mouse pauses.
+	if is_dragging:
+		_drag_sim_vx *= exp(-DRAG_VX_DECAY_PER_S * delta)
 
 	# WS-3 play presentation clocks (client-side cues only)
 	chime_pulse_age += delta
@@ -881,6 +897,17 @@ func _handle_input_event(event: InputEvent) -> void:
 			target_pos.x = clampf(target_pos.x, 0.5, world_bounds.x - 0.5)
 			target_pos.y = clampf(target_pos.y, 0.5, world_bounds.y - 0.5)
 
+			# Flick-throw: blend this motion event's instantaneous horizontal
+			# sim velocity into the smoothed value (presentation-only; the
+			# backend receives the release velocity only in end_grab).
+			if _drag_last_motion_time >= 0.0:
+				var event_dt := current_time - _drag_last_motion_time
+				if event_dt >= DRAG_VX_MIN_EVENT_DT:
+					var inst_vx := (sim_pos.x - _drag_last_sim_x) / event_dt
+					_drag_sim_vx = lerpf(_drag_sim_vx, clampf(inst_vx, -12.0, 12.0), DRAG_VX_SMOOTH)
+			_drag_last_sim_x = sim_pos.x
+			_drag_last_motion_time = current_time
+
 			for ent in entities_data:
 				if str(ent.get("id", "")) == held_entity_id:
 					var p_dict: Dictionary = ent.get("position", {})
@@ -950,6 +977,9 @@ func _handle_input_event(event: InputEvent) -> void:
 					if dist_to_ent < dist_to_moch or dist_to_moch > 1.0:
 						held_entity_id = str(clicked_ent.get("id", ""))
 						is_dragging = true
+						_drag_sim_vx = 0.0
+						_drag_last_sim_x = sim_pos.x
+						_drag_last_motion_time = Time.get_ticks_msec() / 1000.0
 						drag_offset = ent_p - sim_pos
 						player_seq += 1
 						last_sent_player_seq = player_seq
@@ -1027,20 +1057,31 @@ func _handle_input_event(event: InputEvent) -> void:
 					last_sent_player_seq = player_seq
 					pending_reconcile_entity_id = held_entity_id
 					pending_reconcile_seq = player_seq
-					command_requested.emit({
+					var release_cmd := {
 						"command": "end_grab",
 						"entity_id": held_entity_id,
 						"x": snapped(target_pos.x, 0.05),
 						"y": snapped(target_pos.y, 0.05),
 						"player_seq": player_seq,
-					})
+					}
+					# Flick-throw: a fast horizontal release hands the backend the
+					# throw velocity so the ball rolls across the floor there.
+					if absf(_drag_sim_vx) > DRAG_VX_THROW_THRESHOLD:
+						release_cmd["vx"] = snapped(clampf(_drag_sim_vx, -4.0, 4.0), 0.1)
+					command_requested.emit(release_cmd)
 					var released_id := held_entity_id
+					var release_vx := absf(_drag_sim_vx)
 					is_dragging = false
 					held_entity_id = ""
+					_drag_sim_vx = 0.0
+					_drag_last_motion_time = -1.0
 					for ent in entities_data:
 						if ent is Dictionary and str(ent.get("id", "")) == released_id:
 							if str(ent.get("shape", "")) == "circle" and str(ent.get("color", "")) == "blue":
-								_trigger_ball_bounce(released_id, -16.0, -135.0)
+								if release_vx > DRAG_VX_THROW_THRESHOLD:
+									_trigger_ball_bounce(released_id, -18.0, -clampf(release_vx * 55.0, 135.0, 230.0))
+								else:
+									_trigger_ball_bounce(released_id, -16.0, -135.0)
 							break
 					queue_redraw()
 					_update_debug_hud()
@@ -1144,6 +1185,8 @@ func clear_local_interactions() -> void:
 	_pan_mouse_button = 0
 	held_entity_id = ""
 	is_dragging = false
+	_drag_sim_vx = 0.0
+	_drag_last_motion_time = -1.0
 	is_dragging_shelf_item = false
 	dragged_shelf_idx = -1
 	pending_reconcile_entity_id = ""
