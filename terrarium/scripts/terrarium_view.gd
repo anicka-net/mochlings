@@ -684,7 +684,7 @@ func _is_point_over_blocking_panel(screen_pos: Vector2) -> bool:
 	for sibling in parent_node.get_children():
 		if sibling is Control and sibling != self:
 			var ctrl := sibling as Control
-			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "ControlLabPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel", "DeviceToolbar", "SaveSlotsPanel", "BirthRevealCard"]:
+			if ctrl.visible and ctrl.name in ["LabNotebookPanel", "ControlLabPanel", "DebugOverlay", "MemoryViewer", "LearningPlanePanel", "DeviceToolbar", "SaveSlotsPanel", "BirthRevealCard", "FamilyTreePanel"]:
 				if ctrl.get_global_rect().has_point(screen_pos):
 					return true
 	return false

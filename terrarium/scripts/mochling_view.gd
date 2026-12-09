@@ -20,6 +20,7 @@ var eye_scale: float = 1.15
 var ear_shape: String = "tuft"
 var ear_size: float = 0.90
 var tail_shape: String = "puff"
+var pattern_type: String = "dappled"
 var base_color := Color("#FFDFD3")
 var accent_color := Color("#FF9AA2")
 var eye_color := Color("#2B2D42")
@@ -125,7 +126,9 @@ var _turing_material: ShaderMaterial = null
 var _rig: Dictionary = {}
 var _rig_material: ShaderMaterial = null
 var _rig_ready: bool = false
-var _pattern_mask_tex: Texture2D = null
+# Heritable coat pattern masks, keyed by pattern_type ("dappled", "striped",
+# "saddle", "starry"). Any missing texture falls back to the dappled mask.
+var _pattern_masks: Dictionary = {}
 var _thinking_icon_tex: Texture2D = null
 # Rig-space layout, in local px (x forward, y down, ground contact at y = 0).
 const RIG_BODY_W := 84.0
@@ -215,7 +218,11 @@ func _setup_rig() -> void:
 	var juv_tex := _load_part("part_bodyhead_juvenile.png")
 	if juv_tex != null:
 		_rig["bodyhead_juvenile"] = juv_tex
-	_pattern_mask_tex = _load_part("part_pattern_mask.png")
+	for pattern_key in ["dappled", "striped", "saddle", "starry"]:
+		var mask_tex := _load_part("part_pattern_mask.png" if pattern_key == "dappled" \
+			else "part_pattern_" + pattern_key + ".png")
+		if mask_tex != null:
+			_pattern_masks[pattern_key] = mask_tex
 	var shader_path := "res://shaders/coat_rig.gdshader"
 	if not FileAccess.file_exists(shader_path):
 		push_warning("coat_rig shader missing; using procedural creature")
@@ -224,8 +231,9 @@ func _setup_rig() -> void:
 	sh.code = FileAccess.get_file_as_string(shader_path)
 	_rig_material = ShaderMaterial.new()
 	_rig_material.shader = sh
-	if _pattern_mask_tex != null:
-		_rig_material.set_shader_parameter("pattern_mask", _pattern_mask_tex)
+	var default_mask: Texture2D = _pattern_masks.get("dappled", null)
+	if default_mask != null:
+		_rig_material.set_shader_parameter("pattern_mask", default_mask)
 		_rig_material.set_shader_parameter("has_pattern_mask", true)
 	else:
 		_rig_material.set_shader_parameter("has_pattern_mask", false)
@@ -454,6 +462,14 @@ func _update_shader_uniforms() -> void:
 		_rig_material.set_shader_parameter("accent_color", accent_color)
 		_rig_material.set_shader_parameter("pattern_seed", float(pattern_seed))
 		_rig_material.set_shader_parameter("fatigue_softness", clampf(fatigue_level, 0.0, 1.0))
+		var mask: Texture2D = _pattern_masks.get(pattern_type, null)
+		if mask == null:
+			mask = _pattern_masks.get("dappled", null)
+		if mask != null:
+			_rig_material.set_shader_parameter("pattern_mask", mask)
+			_rig_material.set_shader_parameter("has_pattern_mask", true)
+		else:
+			_rig_material.set_shader_parameter("has_pattern_mask", false)
 		return
 	if not _turing_material:
 		return
@@ -693,6 +709,7 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		ear_shape = str(app.get("ear_shape", "tuft"))
 		ear_size = float(app.get("ear_size", 0.90))
 		tail_shape = str(app.get("tail_shape", "puff"))
+		pattern_type = str(app.get("pattern_type", "dappled"))
 		pattern_seed = int(app.get("pattern_seed", 42))
 		if app.has("base_color"):
 			base_color = _parse_color(app["base_color"], base_color)

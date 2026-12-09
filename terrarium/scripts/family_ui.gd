@@ -16,6 +16,7 @@ extends PanelContainer
 signal pair_mochlings_requested(parent_a: String, parent_b: String)
 signal guide_to_nest_requested()
 signal set_max_creatures_requested(max_creatures: int)
+signal open_family_tree_requested()
 
 var _lbl_header: Label = null
 var _lbl_stage_age: Label = null
@@ -25,6 +26,7 @@ var _lbl_provenance: Label = null
 
 var _sep_family: HSeparator = null
 var _lbl_pairing_header: Label = null
+var _btn_family_tree: Button = null
 var _pair_picker: OptionButton = null
 var _lbl_pair_status: Label = null
 var _btn_guide: Button = null
@@ -173,12 +175,26 @@ func _init() -> void:
 	_sep_family.add_theme_stylebox_override("separator", hs_style2)
 	vbox.add_child(_sep_family)
 
+	var pair_header_row = HBoxContainer.new()
+	pair_header_row.name = "PairHeaderRow"
+	pair_header_row.add_theme_constant_override("separation", 6)
+	vbox.add_child(pair_header_row)
+
 	_lbl_pairing_header = Label.new()
 	_lbl_pairing_header.name = "LblPairingHeader"
 	_lbl_pairing_header.text = "Family & Pairing"
+	_lbl_pairing_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lbl_pairing_header.add_theme_color_override("font_color", Color("#E8E2D2"))
 	_lbl_pairing_header.add_theme_font_size_override("font_size", 12)
-	vbox.add_child(_lbl_pairing_header)
+	pair_header_row.add_child(_lbl_pairing_header)
+
+	_btn_family_tree = Button.new()
+	_btn_family_tree.name = "BtnFamilyTree"
+	_btn_family_tree.text = "Tree & Codex"
+	_btn_family_tree.custom_minimum_size = Vector2(0, 22)
+	_btn_family_tree.tooltip_text = "Open the Family Tree & Morph Codex panel"
+	_btn_family_tree.pressed.connect(func() -> void: open_family_tree_requested.emit())
+	pair_header_row.add_child(_btn_family_tree)
 
 	_pair_picker = OptionButton.new()
 	_pair_picker.name = "PairPicker"

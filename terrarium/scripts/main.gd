@@ -13,6 +13,7 @@ extends Node
 
 var _care_card: Control = null
 var _family_ui: Control = null
+var _family_tree_panel: Control = null
 var _birth_reveal_card: Control = null
 var _birth_reveal_seen_events: Dictionary = {}
 var _birth_reveal_baselined: bool = false
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_setup_care_card()
 	_setup_rename_dialog()
 	_setup_family_ui()
+	_setup_family_tree_panel()
 	_setup_hand_feed_control()
 	_setup_lab_notebook()
 	_setup_control_lab()
@@ -248,6 +250,8 @@ func _setup_family_ui() -> void:
 		_family_ui.visible = true
 		_family_ui.pair_mochlings_requested.connect(_on_pair_mochlings_requested)
 		_family_ui.guide_to_nest_requested.connect(_on_guide_to_nest_requested)
+		if _family_ui.has_signal("open_family_tree_requested"):
+			_family_ui.open_family_tree_requested.connect(_on_toggle_family_tree)
 		if _family_ui.has_signal("set_max_creatures_requested"):
 			_family_ui.set_max_creatures_requested.connect(func(cap: int) -> void:
 				_send_command({"command": "set_max_creatures", "max_creatures": cap})
@@ -301,6 +305,33 @@ func _setup_family_ui() -> void:
 	toast_style.content_margin_bottom = 5
 	_save_toast_label.add_theme_stylebox_override("normal", toast_style)
 	add_child(_save_toast_label)
+
+
+func _setup_family_tree_panel() -> void:
+	var panel_script = load("res://scripts/family_tree_panel.gd")
+	if panel_script:
+		_family_tree_panel = panel_script.new()
+		_family_tree_panel.z_index = 2
+		add_child(_family_tree_panel)
+		_family_tree_panel.select_actor_requested.connect(func(mid: String) -> void:
+			if _creature_selector and _creature_selector.has_method("select_creature"):
+				_creature_selector.select_creature(mid)
+			else:
+				_on_creature_selected(mid)
+		)
+		_family_tree_panel.restore_actor_requested.connect(func(mid: String) -> void:
+			_send_command({"command": "restore_mochling", "mochling_id": mid})
+		)
+
+
+func _on_toggle_family_tree() -> void:
+	if _family_tree_panel == null:
+		return
+	if _family_tree_panel.visible:
+		_family_tree_panel.visible = false
+	else:
+		if _family_tree_panel.has_method("open_panel"):
+			_family_tree_panel.open_panel("tree")
 
 
 func _setup_hand_feed_control() -> void:
@@ -563,6 +594,10 @@ func _process(_delta: float) -> void:
 		var vp := get_viewport().get_visible_rect().size
 		_birth_reveal_card.position = Vector2(maxf(310.0, (vp.x - _birth_reveal_card.size.x) * 0.5), 40.0)
 
+	if _family_tree_panel and _family_tree_panel.visible:
+		var vp_ft := get_viewport().get_visible_rect().size
+		_family_tree_panel.position = Vector2((vp_ft.x - _family_tree_panel.size.x) * 0.5, (vp_ft.y - _family_tree_panel.size.y) * 0.5)
+
 	if _save_slots_panel and _save_slots_panel.visible:
 		var vp_s := get_viewport().get_visible_rect().size
 		_save_slots_panel.position = Vector2((vp_s.x - _save_slots_panel.size.x) * 0.5, (vp_s.y - _save_slots_panel.size.y) * 0.45)
@@ -779,6 +814,8 @@ func _refresh_inspector_projections(state: Dictionary) -> void:
 		_care_card.update_care_card(projected_state)
 	if _family_ui and _family_ui.has_method("update_family_ui"):
 		_family_ui.update_family_ui(projected_state)
+	if _family_tree_panel and _family_tree_panel.has_method("update_from_state"):
+		_family_tree_panel.update_from_state(state, _selected_mochling_id)
 	_check_birth_reveal(state)
 	if _collection_control:
 		_collection_control.update_collection(projected_state)

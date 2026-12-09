@@ -127,12 +127,18 @@ func show_birth(child_env: Dictionary, parent_a_env: Dictionary, parent_b_env: D
 	var rec_str := "%.2fx" % float(traits.get("fatigue_recovery", 1.0)) if traits.get("fatigue_recovery") != null else "--"
 	var ear := str(app.get("ear_shape", "tuft"))
 	var tail := str(app.get("tail_shape", "puff"))
-	_lbl_traits.text = "Coat %s  |  Ears: %s  |  Tail: %s  |  Metab %s  |  Recov %s" % [ch_col, ear, tail, meta_str, rec_str]
+	var pattern_type := str(app.get("pattern_type", traits.get("pattern_type", "dappled")))
+	_lbl_traits.text = "Coat %s  |  Pattern: %s  |  Ears: %s  |  Tail: %s  |  Metab %s  |  Recov %s" % [ch_col, pattern_type, ear, tail, meta_str, rec_str]
 
 	var is_new_coat := (ch_col.to_upper() != pa_col.to_upper() and ch_col.to_upper() != pb_col.to_upper() and not ch_col.is_empty())
-	_lbl_mutation.visible = is_new_coat
+	var mutation_parts: Array = []
 	if is_new_coat:
-		_lbl_mutation.text = "New coat variation expressed (%s)!" % ch_col
+		mutation_parts.append("New coat variation expressed (%s)!" % ch_col)
+	if pattern_type == "starry":
+		mutation_parts.append("Rare starry coat pattern!")
+	_lbl_mutation.visible = not mutation_parts.is_empty()
+	if not mutation_parts.is_empty():
+		_lbl_mutation.text = "  ".join(mutation_parts)
 
 	visible = true
 
