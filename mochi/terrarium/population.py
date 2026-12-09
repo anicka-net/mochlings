@@ -225,6 +225,10 @@ class FamilyState:
     events: list[dict[str, Any]] = field(default_factory=list)
     birth_counter: int = 0
     cooldown_until_sim: float = 0.0
+    # Per-parent breeding cooldowns (sim-clock deadlines keyed by actor id).
+    # The legacy `cooldown_until_sim` stays as a derived mirror of the latest
+    # deadline so older readers and saves keep working unchanged.
+    parent_cooldowns: dict[str, float] = field(default_factory=dict)
     next_actor_number: int = 3
     max_creatures: int = FAMILY_CAP
     family_demo: bool = False
@@ -986,7 +990,14 @@ class SharedWorldRuntime:
             reasons.append(f'family cap of {cap} reached')
         if self.family.pending is not None:
             reasons.append('a birth is already pending')
-        if world.sim_clock < self.family.cooldown_until_sim:
+        if self.family.parent_cooldowns:
+            # Cooldowns belong to the parents that just gave birth; unrelated
+            # rested adults stay free to pair immediately.
+            for parent in (a, b):
+                if world.sim_clock < self.family.parent_cooldowns.get(parent.id, 0.0):
+                    reasons.append(f'{parent.id} birth cooldown in progress')
+        elif world.sim_clock < self.family.cooldown_until_sim:
+            # Legacy saves without per-parent records keep the global cooldown.
             reasons.append('birth cooldown in progress')
         return reasons
 
@@ -1170,6 +1181,7 @@ class SharedWorldRuntime:
         fam.events = []
         fam.birth_counter = 0
         fam.cooldown_until_sim = 0.0
+        fam.parent_cooldowns.clear()
         fam.next_actor_number = len(fam.founder_ids) + 1
         fam.fresh_birth_rng()
         dropped = {id(a.state) for a in self.actors} - {id(a.state) for a in founders}
@@ -1287,7 +1299,9 @@ class SharedWorldRuntime:
         # eat it.
         if scenario is not None and scenario.food != "none":
             self._place_birth_food(child, world, scenario)
-        fam.cooldown_until_sim = world.sim_clock + BIRTH_COOLDOWN_SECONDS
+        fam.parent_cooldowns[parent_a.id] = world.sim_clock + BIRTH_COOLDOWN_SECONDS
+        fam.parent_cooldowns[parent_b.id] = world.sim_clock + BIRTH_COOLDOWN_SECONDS
+        fam.cooldown_until_sim = max(fam.parent_cooldowns.values(), default=0.0)
         fam.next_actor_number = child_number + 1
         self._record_family_event({
             'id': pending['id'], 'kind': 'birth', 'sim_time': world.sim_clock,

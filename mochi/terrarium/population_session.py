@@ -1161,7 +1161,7 @@ class PopulationSession:
                     "entity_id": cmd.entity_id}
 
         elif isinstance(cmd, EndGrabCommand):
-            ok = self.habitat.end_grab(cmd.entity_id, cmd.x, cmd.y, seq=seq)
+            ok = self.habitat.end_grab(cmd.entity_id, cmd.x, cmd.y, seq=seq, vx=cmd.vx)
             return {"type": "player_ack",
                     "status": "ok" if ok else "error",
                     "last_applied_player_seq": self.last_applied_player_seq,

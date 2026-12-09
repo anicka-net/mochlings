@@ -460,6 +460,8 @@ def _serialize_family(runtime) -> Dict[str, Any]:
         "next_actor_number": int(fam.next_actor_number),
         "max_creatures": int(fam.max_creatures),
         "cooldown_until_sim": float(fam.cooldown_until_sim),
+        "parent_cooldowns": {str(pid): float(until)
+                             for pid, until in fam.parent_cooldowns.items()},
         "birth_rng": [rng_state[0], list(rng_state[1]), rng_state[2]],
     }
 
@@ -710,6 +712,22 @@ def _parse_family_block(family_data: Any, primary_id: str,
             or not math.isfinite(cooldown) or cooldown < 0:
         raise ValueError("Family cooldown must be finite and non-negative")
 
+    # Per-parent breeding cooldowns; older saves default to an empty mapping
+    # and fall back to the legacy global `cooldown_until_sim`.
+    parent_cooldowns: Dict[str, float] = {}
+    raw_parent_cooldowns = family_data.get("parent_cooldowns")
+    if raw_parent_cooldowns is not None:
+        if not isinstance(raw_parent_cooldowns, dict):
+            raise ValueError("Family parent_cooldowns must be an object")
+        for pid, until in raw_parent_cooldowns.items():
+            if not isinstance(pid, str) or not pid:
+                raise ValueError("Family parent_cooldowns keys must be actor ids")
+            if isinstance(until, bool) or not isinstance(until, (int, float)) \
+                    or not math.isfinite(until) or until < 0:
+                raise ValueError(
+                    "Family parent_cooldowns must map ids to finite non-negative numbers")
+            parent_cooldowns[pid] = float(until)
+
     rng_data = family_data.get("birth_rng")
     if (not isinstance(rng_data, list) or len(rng_data) != 3
             or rng_data[0] != 3 or not isinstance(rng_data[1], list)
@@ -736,6 +754,7 @@ def _parse_family_block(family_data: Any, primary_id: str,
         "next_actor_number": next_number,
         "max_creatures": _parse_max_creatures(family_data.get("max_creatures")),
         "cooldown_until_sim": float(cooldown),
+        "parent_cooldowns": parent_cooldowns,
         "birth_rng": birth_rng,
     }
 
@@ -764,6 +783,7 @@ def _commit_family(runtime, fam_parsed: Dict[str, Any]) -> None:
         events=fam_parsed["events"],
         birth_counter=fam_parsed["birth_counter"],
         cooldown_until_sim=fam_parsed["cooldown_until_sim"],
+        parent_cooldowns=dict(fam_parsed["parent_cooldowns"]),
         next_actor_number=fam_parsed["next_actor_number"],
         max_creatures=fam_parsed["max_creatures"],
         family_demo=scenario['family_demo'],

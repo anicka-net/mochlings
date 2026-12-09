@@ -1061,8 +1061,15 @@ class TerrariumHabitat(ToyWorld):
             return True
         return False
 
-    def end_grab(self, entity_id: str, x: float, y: float, seq: int = 0) -> bool:
-        """Commit final position and release grabbed entity (settles onto surface in layered habitat)."""
+    def end_grab(self, entity_id: str, x: float, y: float, seq: int = 0,
+                 vx: float = 0.0) -> bool:
+        """Commit final position and release grabbed entity (settles onto surface in layered habitat).
+
+        An optional horizontal `vx` flick-tosses a released bouncy ball: the
+        clamped velocity enters the same deterministic rolling physics as a
+        genuine push, with elastic wall bounces. `vx == 0.0` (and any non-ball
+        entity) keeps the historical rest-on-release behaviour exactly.
+        """
         if seq > 0 and seq < self.last_applied_player_seq:
             return False
         if self.held_entity_id != entity_id:
@@ -1077,6 +1084,10 @@ class TerrariumHabitat(ToyWorld):
                 self.entities[entity_id].position = settled
             else:
                 self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+        if abs(vx) > 0.05:
+            released = self.entities.get(entity_id)
+            if released is not None and self._play_toy_kind(released) == "ball":
+                self.toy_velocities[entity_id] = Vec2D(max(-4.5, min(4.5, float(vx))), 0.0)
         self.held_entity_id = None
         self.caretaker_gesture = CaretakerGesture.NONE
         return True

@@ -479,6 +479,8 @@ class EndGrabCommand:
     y: float
     player_seq: int = 0
     command: str = "end_grab"
+    # Optional horizontal flick-toss velocity (m/s) for a released ball toy.
+    vx: float = 0.0
 
 
 @dataclass
@@ -1272,11 +1274,19 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
     elif cmd == "end_grab":
         if "entity_id" not in data or "x" not in data or "y" not in data:
             raise ValueError("end_grab requires 'entity_id', 'x', and 'y'")
+        vx_raw = data.get("vx")
+        if vx_raw is None:
+            vx = 0.0
+        else:
+            vx = float(vx_raw)
+            if not math.isfinite(vx):
+                raise ValueError("end_grab 'vx' must be a finite float")
         return EndGrabCommand(
             entity_id=str(data["entity_id"]),
             x=float(data["x"]),
             y=float(data["y"]),
             player_seq=seq,
+            vx=vx,
         )
     elif cmd == "move_hand":
         if "x" not in data or "y" not in data:
