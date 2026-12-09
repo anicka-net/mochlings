@@ -29,6 +29,7 @@ from mochi.terrarium.genetics import (
     EYE_PALETTE,
     LOCUS_DEFAULTS,
     LOCUS_RANGES,
+    PATTERN_TYPES,
     PERSONALITY_LOCI,
     TAIL_SHAPES,
     Genome,
@@ -287,6 +288,7 @@ def test_expressed_consistency_rejects_corrupted_coat_and_morphology():
         ear_shape=child.expressed_discrete('ear_shape', rng),
         tail_shape=child.expressed_discrete('tail_shape', rng),
         eye_color=child.expressed_discrete('eye_color', rng),
+        pattern_type=child.expressed_discrete('pattern_type', rng),
         ear_size=child.expressed_factor('ear_size'),
         head_scale=child.expressed_factor('head_scale'),
         eye_scale=child.expressed_factor('eye_scale'))
@@ -320,6 +322,11 @@ def test_expressed_consistency_rejects_corrupted_coat_and_morphology():
                      if c not in {a.value for a in child.locus('eye_color')})
     with pytest.raises(ValueError):
         check_expressed_consistency(life, replace(appearance, eye_color=wrong_eye),
+                                    physiology)
+    wrong_pattern = next(s for s in PATTERN_TYPES
+                         if s not in {a.value for a in child.locus('pattern_type')})
+    with pytest.raises(ValueError):
+        check_expressed_consistency(life, replace(appearance, pattern_type=wrong_pattern),
                                     physiology)
     # Numeric morphology must match the expressed factor.
     lo, hi = LOCUS_RANGES['head_scale']

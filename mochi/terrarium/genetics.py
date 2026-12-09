@@ -48,11 +48,17 @@ NUMERIC_LOCI = ("metabolic_rate", "fatigue_recovery")
 # --- WS-1: morphology and narrow heritable personality loci. ---------------
 EAR_SHAPES = ("tuft", "round", "floppy")
 TAIL_SHAPES = ("puff", "slim", "curled")
+# Heritable coat-pattern locus. "starry" is recessive: it is expressed only
+# when homozygous, so carriers can hide across generations.
+PATTERN_TYPES = ("dappled", "striped", "saddle", "starry")
+# Authored founder allele weights (rng-seeded founders only): "starry" is
+# deliberately rarer so homozygous starry founders are an uncommon treat.
+PATTERN_FOUNDER_WEIGHTS = (0.36, 0.30, 0.24, 0.10)
 # Curated harmonious eye palette (dark, readable irises on pastel coats).
 EYE_PALETTE = ("#2B2D42", "#3D5A80", "#2A9D8F", "#6D597A",
                "#8D5B4C", "#4A7C59", "#B56576")
 
-MORPH_DISCRETE_LOCI = ("ear_shape", "tail_shape", "eye_color")
+MORPH_DISCRETE_LOCI = ("ear_shape", "tail_shape", "eye_color", "pattern_type")
 MORPH_NUMERIC_LOCI = ("ear_size", "head_scale", "eye_scale")
 PERSONALITY_LOCI = ("curiosity_drive", "boldness", "social_affinity")
 MORPHOLOGY_LOCI = MORPH_DISCRETE_LOCI + MORPH_NUMERIC_LOCI
@@ -73,6 +79,7 @@ LOCUS_DEFAULTS: Dict[str, Any] = {
     "ear_shape": "tuft",
     "tail_shape": "puff",
     "eye_color": "#2B2D42",
+    "pattern_type": "dappled",
     "ear_size": 0.90,
     "head_scale": 1.25,
     "eye_scale": 1.15,
@@ -84,6 +91,7 @@ DISCRETE_DOMAINS: Dict[str, Tuple[str, ...]] = {
     "ear_shape": EAR_SHAPES,
     "tail_shape": TAIL_SHAPES,
     "eye_color": EYE_PALETTE,
+    "pattern_type": PATTERN_TYPES,
 }
 
 # Loci every genome must carry; the rest are optional (older saves lack them).
@@ -291,7 +299,8 @@ class Genome:
     """Diploid genome: exactly two alleles per locus, controlled mutation."""
 
     __slots__ = ("coat_base", "coat_accent", "metabolic_rate", "fatigue_recovery",
-                 "ear_shape", "tail_shape", "eye_color", "ear_size", "head_scale",
+                 "ear_shape", "tail_shape", "eye_color", "pattern_type",
+                 "ear_size", "head_scale",
                  "eye_scale", "curiosity_drive", "boldness", "social_affinity")
 
     def __init__(self, coat_base: Tuple[Allele, Allele],
@@ -301,6 +310,7 @@ class Genome:
                  ear_shape: Optional[Tuple[Allele, Allele]] = None,
                  tail_shape: Optional[Tuple[Allele, Allele]] = None,
                  eye_color: Optional[Tuple[Allele, Allele]] = None,
+                 pattern_type: Optional[Tuple[Allele, Allele]] = None,
                  ear_size: Optional[Tuple[Allele, Allele]] = None,
                  head_scale: Optional[Tuple[Allele, Allele]] = None,
                  eye_scale: Optional[Tuple[Allele, Allele]] = None,
@@ -312,7 +322,8 @@ class Genome:
         self.metabolic_rate = tuple(metabolic_rate)
         self.fatigue_recovery = tuple(fatigue_recovery)
         for name, alleles in (("ear_shape", ear_shape), ("tail_shape", tail_shape),
-                              ("eye_color", eye_color), ("ear_size", ear_size),
+                              ("eye_color", eye_color), ("pattern_type", pattern_type),
+                              ("ear_size", ear_size),
                               ("head_scale", head_scale), ("eye_scale", eye_scale),
                               ("curiosity_drive", curiosity_drive),
                               ("boldness", boldness),
@@ -339,10 +350,23 @@ class Genome:
         return self.expressed_discrete(locus, rng)
 
     def expressed_discrete(self, locus: str, rng: random.Random) -> str:
-        """Discrete morphology expression: one inherited allele, chosen
-        deterministically by the caller-owned rng stream."""
+        """Discrete morphology expression, chosen deterministically.
+
+        Most loci express one inherited allele, picked by the caller-owned
+        rng stream. The coat-pattern locus has one recessive allele,
+        "starry": homozygous "starry" expresses "starry", a single "starry"
+        allele always loses to the other (non-"starry") allele, so carriers
+        hide the trait and it can reappear in later generations.
+        """
         alleles = self.locus(locus)
-        return str(alleles[rng.randint(0, len(alleles) - 1)].value)
+        values = [str(a.value) for a in alleles]
+        if locus == "pattern_type":
+            non_starry = [v for v in values if v != "starry"]
+            if not non_starry:
+                return "starry"
+            if len(non_starry) == 1:
+                return non_starry[0]
+        return values[rng.randint(0, len(values) - 1)]
 
     def to_dict(self) -> Dict[str, List[Dict[str, Any]]]:
         return {name: [a.to_dict() for a in self.locus(name)]
@@ -412,7 +436,8 @@ class Genome:
         return cls(parsed["coat_base"], parsed["coat_accent"],
                    parsed["metabolic_rate"], parsed["fatigue_recovery"],
                    ear_shape=parsed["ear_shape"], tail_shape=parsed["tail_shape"],
-                   eye_color=parsed["eye_color"], ear_size=parsed["ear_size"],
+                   eye_color=parsed["eye_color"], pattern_type=parsed["pattern_type"],
+                   ear_size=parsed["ear_size"],
                    head_scale=parsed["head_scale"], eye_scale=parsed["eye_scale"],
                    curiosity_drive=parsed["curiosity_drive"],
                    boldness=parsed["boldness"],
@@ -422,7 +447,8 @@ class Genome:
     def founder_genome(cls, appearance: MochlingAppearance, *,
                        metabolic_rate: float = 1.0,
                        fatigue_recovery: float = 1.0,
-                       rng: Optional[random.Random] = None) -> "Genome":
+                       rng: Optional[random.Random] = None,
+                       sample_pattern_type: bool = True) -> "Genome":
         """Homozygous genome derived from the ACTUAL rendered appearance.
 
         Arbitrary legacy appearances are preserved honestly: the alleles are
@@ -436,6 +462,14 @@ class Genome:
         choice, so offspring can inherit either. Coat colours and physiology
         factors are never overridden by the rng; explicit appearance colours
         always win.
+
+        The coat-pattern locus is the one deliberate exception: with an rng
+        (and `sample_pattern_type=True`) both alleles are drawn from the
+        authored weighted `PATTERN_TYPES` distribution, so recessive "starry"
+        carriers occur naturally and homozygous "starry" founders are a rare
+        hatch. `sample_pattern_type=False` keeps the exact historical
+        homozygous founder behaviour (and rng stream) for the canonical
+        seed-42 scenario.
         """
         mr = _clamp_factor(float(metabolic_rate))
         fr = _clamp_factor(float(fatigue_recovery))
@@ -443,6 +477,8 @@ class Genome:
         coat_accent = (Allele(accent := appearance.accent_color), Allele(accent))
         morphology: Dict[str, Tuple[Allele, Allele]] = {}
         for name in MORPHOLOGY_LOCI:
+            if name == "pattern_type":
+                continue  # sampled below, not from the rendered appearance
             actual = getattr(appearance, name)
             if name in MORPH_DISCRETE_LOCI:
                 if name == "eye_color":
@@ -462,6 +498,15 @@ class Genome:
                     lo, hi = LOCUS_RANGES[name]
                     second = _clamp(actual + rng.uniform(-step, step), lo, hi)
             morphology[name] = (Allele(actual), Allele(second))
+        if rng is not None and sample_pattern_type:
+            first, second = rng.choices(PATTERN_TYPES, weights=PATTERN_FOUNDER_WEIGHTS,
+                                        k=ALLELES_PER_LOCUS)
+        else:
+            actual = appearance.pattern_type
+            if actual not in PATTERN_TYPES:
+                actual = LOCUS_DEFAULTS["pattern_type"]
+            first = second = actual
+        morphology["pattern_type"] = (Allele(first), Allele(second))
         personality = {name: (Allele(1.0), Allele(1.0)) for name in PERSONALITY_LOCI}
         return cls(coat_base, coat_accent,
                     (Allele(mr), Allele(mr)), (Allele(fr), Allele(fr)),
@@ -495,7 +540,8 @@ class Genome:
         return cls(sampled["coat_base"], sampled["coat_accent"],
                    sampled["metabolic_rate"], sampled["fatigue_recovery"],
                    ear_shape=sampled["ear_shape"], tail_shape=sampled["tail_shape"],
-                   eye_color=sampled["eye_color"], ear_size=sampled["ear_size"],
+                   eye_color=sampled["eye_color"], pattern_type=sampled["pattern_type"],
+                   ear_size=sampled["ear_size"],
                    head_scale=sampled["head_scale"], eye_scale=sampled["eye_scale"],
                    curiosity_drive=sampled["curiosity_drive"],
                    boldness=sampled["boldness"],

@@ -20,6 +20,7 @@ class MochlingAppearance:
     accent_color: str = "#FF9AA2"  # soft pastel rose / blush
     eye_color: str = "#2B2D42"  # dark warm charcoal
     pattern_seed: int = 42
+    pattern_type: str = "dappled"  # dappled, striped, saddle, starry (recessive)
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert appearance to serializable dictionary."""
@@ -39,4 +40,5 @@ class MochlingAppearance:
             accent_color=str(data.get("accent_color", "#FF9AA2")),
             eye_color=str(data.get("eye_color", "#2B2D42")),
             pattern_seed=int(data.get("pattern_seed", 42)),
+            pattern_type=str(data.get("pattern_type", "dappled")),
         )

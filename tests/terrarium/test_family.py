@@ -232,7 +232,8 @@ def test_delayed_birth_fires_once_with_truly_empty_child_history(checkpoint_path
                             'stage', 'traits', 'inheritance'}
     assert lineage['parent_ids'] == ['mochi-1', 'mochi-2']
     assert lineage['generation'] == 1 and lineage['stage'] == 'juvenile'
-    assert set(lineage['traits']) == {'coat', 'metabolic_rate', 'fatigue_recovery'}
+    assert set(lineage['traits']) == {'coat', 'pattern_type',
+                                      'metabolic_rate', 'fatigue_recovery'}
     assert lineage['traits']['coat'] == child.cognition.appearance.base_color
     for locus, alleles in lineage['inheritance'].items():
         assert len(alleles['alleles']) == 2

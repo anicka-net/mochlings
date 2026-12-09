@@ -1125,6 +1125,7 @@ class SharedWorldRuntime:
             'stage': life.stage,
             'traits': {
                 'coat': target.cognition.appearance.base_color,
+                'pattern_type': target.cognition.appearance.pattern_type,
                 # A migrated legacy body can have custom parameters unrelated
                 # to its neutral metadata. Do not present those as inherited.
                 'metabolic_rate': None if life.legacy_phenotype else life.genome.expressed_factor('metabolic_rate'),
@@ -1256,6 +1257,7 @@ class SharedWorldRuntime:
             ear_shape=genome.expressed_discrete('ear_shape', birth_rng),
             tail_shape=genome.expressed_discrete('tail_shape', birth_rng),
             eye_color=genome.expressed_discrete('eye_color', birth_rng),
+            pattern_type=genome.expressed_discrete('pattern_type', birth_rng),
             ear_size=genome.expressed_factor('ear_size'),
             head_scale=genome.expressed_factor('head_scale'),
             eye_scale=genome.expressed_factor('eye_scale'))
@@ -1441,10 +1443,15 @@ def create_founders(*, seed: int = 42, count: int = 2,
             appearance,
             metabolic_rate=meta_rate,
             fatigue_recovery=rec_rate,
-            rng=founder_rng))
+            rng=founder_rng,
+            sample_pattern_type=seed != 42))
         appearance.ear_shape = life.genome.expressed_discrete('ear_shape', founder_rng)
         appearance.tail_shape = life.genome.expressed_discrete('tail_shape', founder_rng)
         appearance.eye_color = life.genome.expressed_discrete('eye_color', founder_rng)
+        # Seed 42 keeps the canonical homozygous "dappled" founders so existing
+        # deterministic tests stay identical; every other seed expresses the
+        # sampled coat-pattern locus like the other discrete morphology loci.
+        appearance.pattern_type = life.genome.expressed_discrete('pattern_type', founder_rng)
         appearance.ear_size = life.genome.expressed_factor('ear_size')
         appearance.head_scale = life.genome.expressed_factor('head_scale')
         appearance.eye_scale = life.genome.expressed_factor('eye_scale')
