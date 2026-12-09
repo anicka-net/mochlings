@@ -1069,3 +1069,92 @@ func _sync_mode_buttons() -> void:
 		terrarium_view.garden_panel.visible = not (science or memory or learning) and terrarium_view.has_garden()
 	_update_lab_notebook_layout(true)
 	_update_control_lab_layout(true)
+
+
+# --- WS-B HUD-free photo mode ------------------------------------------------
+#
+# P captures a clean screenshot of the terrarium: every visible HUD control is
+# temporarily hidden, the just-drawn frame is grabbed, and the exact previous
+# visibility of each hidden node is restored immediately afterwards. Text inputs
+# (LineEdit/TextEdit focus) keep the key for typing.
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P:
+		var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
+		if focus_owner is LineEdit or focus_owner is TextEdit:
+			return
+		capture_terrarium_photo()
+		get_viewport().set_input_as_handled()
+
+
+# Photo directory: explicit output_dir wins; otherwise the XDG data home, with
+# a HOME-based fallback. Relative paths are globalized so the caller always
+# receives an absolute directory.
+func resolve_photo_dir(output_dir: String = "") -> String:
+	var dir := output_dir
+	if dir.is_empty():
+		var xdg := OS.get_environment("XDG_DATA_HOME")
+		if not xdg.is_empty():
+			dir = xdg.path_join("mochlings/photos")
+		else:
+			dir = OS.get_environment("HOME").path_join(".local/share/mochlings/photos")
+	if dir.is_relative_path():
+		dir = ProjectSettings.globalize_path(dir)
+	return dir
+
+
+# Every HUD control that must disappear from a photo, plus the drawn supplies
+# shelf overlay living inside the terrarium view.
+func _collect_photo_hud_nodes() -> Array:
+	var nodes: Array = [
+		ui_controller, _care_card, _family_ui, _hand_feed_control, _inspector_toggle,
+		_birth_reveal_card, _save_slots_panel, _family_tree_panel, _save_toast_label,
+		debug_overlay, memory_viewer, learning_plane_panel, _lab_notebook_panel,
+		_control_lab_panel, _device_toolbar,
+	]
+	if terrarium_view:
+		var shelf = terrarium_view.get("_shelf_overlay")
+		if shelf != null:
+			nodes.append(shelf)
+	return nodes
+
+
+func capture_terrarium_photo(output_dir: String = "") -> String:
+	var dir := resolve_photo_dir(output_dir)
+	DirAccess.make_dir_recursive_absolute(dir)
+
+	# Hide every visible HUD control, remembering exactly which nodes were on.
+	# A pending save toast is consumed so _process cannot re-show it mid-capture.
+	var hidden: Array = []
+	for node in _collect_photo_hud_nodes():
+		if node is CanvasItem and (node as CanvasItem).visible:
+			if node == _save_toast_label:
+				_save_toast_timer = 0.0
+			hidden.append(node)
+			(node as CanvasItem).visible = false
+
+	# Headless runs have no rendered frame to wait for or grab; capture is
+	# skipped cleanly there (the null image below shows an honest error toast).
+	var img: Image = null
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		img = get_viewport().get_texture().get_image()
+
+	for node in hidden:
+		(node as CanvasItem).visible = true
+	if img == null:
+		_show_save_toast("Photo error: no frame to capture")
+		return ""
+
+	var dt := Time.get_datetime_dict_from_system()
+	var filename := "mochling_%04d%02d%02d_%02d%02d%02d.png" % [
+		dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second,
+	]
+	var path := dir.path_join(filename)
+	var err := img.save_png(path)
+	if err != OK:
+		_show_save_toast("Photo error: " + filename)
+		return ""
+	_show_save_toast("Photo saved: " + filename)
+	return path

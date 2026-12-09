@@ -93,6 +93,11 @@ var day_illumination: float = 1.0
 var is_night_state: bool = false
 var nest_glow: float = 0.0
 
+# Atmospheric weather presentation state (world-level visual phenomenon).
+# The authoritative weather lives in the backend world frame; the view only renders it.
+var weather_kind: String = "clear"
+var weather_intensity: float = 0.0
+
 # Camera scrolling for side-view layered habitat
 var camera_mode: String = "follow" # "follow" (default, player view), "overview", or "manual"
 var camera_scroll_x: float = 0.0
@@ -1651,6 +1656,15 @@ func update_world_state(state: Dictionary) -> void:
 		day_illumination = float(day_cycle.get("illumination", 1.0))
 		is_night_state = bool(day_cycle.get("is_night", false))
 
+	# Atmospheric weather: absent or malformed weather means clear stillness.
+	var weather_val = state.get("weather", null)
+	if weather_val is Dictionary:
+		weather_kind = str(weather_val.get("kind", "clear"))
+		weather_intensity = clampf(float(weather_val.get("intensity", 0.0)), 0.0, 1.0)
+	else:
+		weather_kind = "clear"
+		weather_intensity = 0.0
+
 	var incoming_seq: int = int(state.get("last_applied_player_seq", 0))
 	if incoming_seq > backend_last_applied_seq:
 		backend_last_applied_seq = incoming_seq
@@ -2196,6 +2210,9 @@ func _draw() -> void:
 	# WS-C biome quick-jump strip (multi_biome worlds only)
 	_draw_biome_strip()
 
+	# WS-B atmospheric weather overlay (layered worlds with active weather only)
+	_draw_weather()
+
 	# Caretaker Supplies Shelf + dragged shelf ghost render on ShelfOverlay (z_index = 2)
 	# so Mochlings climbing near the top-right never draw on top of the supplies panel.
 	if _shelf_overlay != null:
@@ -2305,6 +2322,122 @@ func _draw_day_night() -> void:
 			var r: float = base_r * (1.0 + t * 1.1)
 			var col := Color(1.0, 0.78, 0.45, nest_glow * 0.16 * (1.0 - t))
 			draw_circle(nest_screen, r, col)
+
+
+# ---------------------------------------------------------------------------
+# WS-B atmospheric weather overlay. Presentation only: the kind/intensity pair
+# comes from the authoritative world frame's `weather` record and is rendered
+# as soft screen-space atmosphere. Clear weather or a near-zero intensity
+# draws nothing at all -- stillness is the default.
+# ---------------------------------------------------------------------------
+
+const WEATHER_RAIN_STREAKS := 28
+const WEATHER_SUNBEAM_SHAFTS := 4
+const WEATHER_BREEZE_LEAVES := 10
+
+
+func _draw_weather() -> void:
+	if not _is_layered_profile() or weather_kind == "clear" or weather_intensity <= 0.01:
+		return
+	var vp_size := get_viewport_rect().size
+	if vp_size.x < 50.0 or vp_size.y < 50.0:
+		vp_size = Vector2(1280.0, 720.0)
+	match weather_kind:
+		"light_rain":
+			_draw_weather_light_rain(vp_size)
+		"sunbeams":
+			_draw_weather_sunbeams(vp_size)
+		"warm_breeze":
+			_draw_weather_warm_breeze(vp_size)
+
+
+# ~28 delicate low-opacity cool-blue diagonal streaks falling deterministically
+# across the visible viewport, plus 2-3 subtle expanding water rings where the
+# rain meets the puddle / tidepool area.
+func _draw_weather_light_rain(vp_size: Vector2) -> void:
+	var col := Color(0.72, 0.84, 0.92, 0.22 * weather_intensity)
+	var fall := Vector2(0.42, 1.0).normalized()
+	var streak_len := 30.0
+	var drop_speed := 360.0
+	var span := vp_size.y + streak_len * 2.0
+	for i in range(WEATHER_RAIN_STREAKS):
+		var phase := fmod(_anim_time * drop_speed + float(i) * 97.31, span) - streak_len
+		var x := fmod(float(i) * 131.7 + phase * 0.42 + 60.0, vp_size.x + 120.0) - 60.0
+		var top := Vector2(x, phase)
+		draw_line(top, top + fall * streak_len, col, 1.4)
+
+	var ring_sims := _weather_ring_sim_points()
+	if ring_sims.is_empty():
+		return
+	for k in range(3):
+		var cycle := fmod(_anim_time * 0.42 + float(k) * 0.37, 1.0)
+		var center := sim_to_screen(ring_sims[k % ring_sims.size()])
+		var alpha := (1.0 - cycle) * 0.20 * weather_intensity
+		var radius := (5.0 + 18.0 * cycle) * (meter_to_pixels / 58.0)
+		draw_arc(center, radius, 0.0, TAU, 24, Color(0.72, 0.84, 0.92, alpha), 1.3, true)
+
+
+# Sim positions of standing water where rain rings can land: the beach
+# tidepool for biome-dressed worlds, else the main-floor puddle.
+func _weather_ring_sim_points() -> Array:
+	var pts: Array = []
+	if _is_biome_dressed_world():
+		var b := _biome_range(3)
+		var x0: float = float(b[0])
+		var x1: float = float(b[1])
+		pts.append(Vector2(lerpf(x0, x1, 0.5), world_bounds.y - 0.62))
+		pts.append(Vector2(lerpf(x0, x1, 0.66), world_bounds.y - 0.58))
+		return pts
+	for surf in topology_data.get("surfaces", []):
+		if str(surf.get("zone_id", "")) == "main_floor" and not bool(surf.get("is_ramp", false)):
+			var xs: float = float(surf.get("x_start", 0.0))
+			var xe: float = float(surf.get("x_end", 0.0))
+			var ys: float = float(surf.get("y_start", 0.0))
+			pts.append(Vector2(xs + 0.62 * (xe - xs), ys + 0.05))
+			pts.append(Vector2(xs + 0.52 * (xe - xs), ys + 0.05))
+			break
+	if pts.is_empty():
+		pts.append(Vector2(world_bounds.x * 0.62, world_bounds.y * 0.5))
+	return pts
+
+
+# 3-4 soft warm diagonal light shafts angling gently from the top of the
+# viewport, each fading to fully transparent at its bottom edge.
+func _draw_weather_sunbeams(vp_size: Vector2) -> void:
+	var top_col := Color(1.0, 0.94, 0.72, 0.07 * weather_intensity)
+	var bot_col := Color(1.0, 0.94, 0.72, 0.0)
+	for k in range(WEATHER_SUNBEAM_SHAFTS):
+		var sway := 16.0 * sin(_anim_time * 0.35 + float(k) * 1.3)
+		var top_w := 30.0 + 10.0 * float(k % 2)
+		var bot_w := top_w * 2.6
+		var drift := vp_size.y * 0.55
+		var x_top := vp_size.x * (0.12 + 0.21 * float(k)) + sway
+		var pts := PackedVector2Array([
+			Vector2(x_top, -24.0),
+			Vector2(x_top + top_w, -24.0),
+			Vector2(x_top + drift + bot_w, vp_size.y + 24.0),
+			Vector2(x_top + drift, vp_size.y + 24.0),
+		])
+		draw_polygon(pts, PackedColorArray([top_col, top_col, bot_col, bot_col]))
+
+
+# ~10 tiny muted sage/ochre leaf slivers gliding gently horizontally across the
+# visible viewport, tumbling slowly as the breeze carries them.
+func _draw_weather_warm_breeze(vp_size: Vector2) -> void:
+	for i in range(WEATHER_BREEZE_LEAVES):
+		var speed := 42.0 + 14.0 * float(i % 3)
+		var span := vp_size.x + 120.0
+		var x := fmod(float(i) * 173.3 + _anim_time * speed, span) - 60.0
+		var base_y := 46.0 + float(i) * (vp_size.y - 92.0) / float(WEATHER_BREEZE_LEAVES)
+		var bob := 10.0 * sin(_anim_time * 1.3 + float(i) * 2.1)
+		var pos := Vector2(x, base_y + bob)
+		var rot := 0.6 * sin(_anim_time * 2.0 + float(i))
+		var col := Color(0.56, 0.62, 0.42, 0.30 * weather_intensity)
+		if i % 3 == 1:
+			col = Color(0.72, 0.62, 0.38, 0.28 * weather_intensity)
+		var dir := Vector2(cos(rot), sin(rot)) * 5.5
+		var perp := Vector2(-dir.y, dir.x) * 0.35
+		draw_colored_polygon(PackedVector2Array([pos - dir, pos + perp, pos + dir]), col)
 
 
 func _draw_flat_habitat() -> void:
