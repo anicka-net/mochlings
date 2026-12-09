@@ -18,7 +18,12 @@ from mochi.memory.bank import EngramMemoryBank
 from mochi.memory.engram import Engram
 from mochi.perception.working_state import WorkingInteractionState
 from mochi.terrarium.appearance import MochlingAppearance
-from mochi.terrarium.habitat import TerrariumHabitat, CaretakerGesture
+from mochi.terrarium.habitat import (
+    CaretakerGesture,
+    TerrariumHabitat,
+    WEATHER_KINDS,
+    weather_rng_seed,
+)
 
 
 SAVE_FORMAT_VERSION = "1.4"
@@ -199,8 +204,31 @@ class TerrariumSaveManager:
                 "exhausted_ticks": int(getattr(habitat, "exhausted_ticks", 0)),
             },
             "sleep_consolidation_count": int(sleep_consolidation_count),
+            # Gentle deterministic weather (world presentation state + its
+            # private RNG stream). Bundles without it restore the calm default.
+            "weather": TerrariumSaveManager._weather_block(habitat),
             "rng_state": rng_state,
             "brain": brain_data,
+        }
+
+    @staticmethod
+    def _weather_block(habitat: TerrariumHabitat) -> Dict[str, Any]:
+        """Serialize the gentle deterministic weather state, including its private RNG.
+
+        The weather stream is restored verbatim so a loaded world continues
+        the exact weather schedule it was saved in.
+        """
+        ws = getattr(habitat, "_weather_rng", None)
+        rng_state = None
+        if ws is not None:
+            s = ws.getstate()
+            rng_state = [s[0], list(s[1]), s[2]]
+        return {
+            "kind": str(getattr(habitat, "weather_kind", "clear")),
+            "intensity": float(getattr(habitat, "weather_intensity", 0.0)),
+            "remaining_s": float(getattr(habitat, "weather_remaining_s",
+                                        TerrariumHabitat.WEATHER_INITIAL_REMAINING_S)),
+            "rng_state": rng_state,
         }
 
     @classmethod
@@ -726,6 +754,48 @@ class TerrariumSaveManager:
                 habitat.sleep_episode_count = 0
                 habitat.sleep_consolidation_due = False
                 habitat.is_sleeping = False
+
+            # Gentle deterministic weather. An absent block (older saves)
+            # restores the calm default with the stream re-derived from the
+            # loaded seed; a present block is validated strictly so a
+            # malformed record rejects the whole restore before any mutation.
+            weather_data = data.get("weather")
+            if weather_data is not None:
+                if not isinstance(weather_data, dict):
+                    raise ValueError("weather must be a dictionary")
+                kind = weather_data.get("kind")
+                if kind not in WEATHER_KINDS:
+                    raise ValueError(f"Invalid weather kind {kind!r}")
+                try:
+                    w_intensity = float(weather_data["intensity"])
+                    w_remaining = float(weather_data["remaining_s"])
+                except (KeyError, ValueError, TypeError):
+                    raise ValueError("weather intensity/remaining_s must be numeric")
+                if not math.isfinite(w_intensity) or not 0.0 <= w_intensity <= 1.0:
+                    raise ValueError(f"Invalid weather intensity: {w_intensity}")
+                if not math.isfinite(w_remaining) or w_remaining < 0.0:
+                    raise ValueError(f"Invalid weather remaining_s: {w_remaining}")
+                if kind == "clear" and w_intensity != 0.0:
+                    raise ValueError("Clear weather must have zero intensity")
+                wr = weather_data.get("rng_state")
+                if wr is not None:
+                    try:
+                        w_state = (wr[0], tuple(wr[1]), wr[2])
+                    except (TypeError, IndexError, KeyError):
+                        raise ValueError("Invalid weather rng_state")
+                    habitat._weather_rng.setstate(w_state)
+                else:
+                    habitat._weather_rng = random.Random(weather_rng_seed(habitat.seed))
+                habitat.weather_kind = kind
+                habitat.weather_intensity = w_intensity
+                habitat.weather_remaining_s = w_remaining
+            else:
+                # The staged habitat is a deep copy of the LIVE destination,
+                # so mid-rain weather must never leak into a weatherless save.
+                habitat._weather_rng = random.Random(weather_rng_seed(habitat.seed))
+                habitat.weather_kind = "clear"
+                habitat.weather_intensity = 0.0
+                habitat.weather_remaining_s = TerrariumHabitat.WEATHER_INITIAL_REMAINING_S
 
             # Restore entities with exact affordances (no lossy defaults)
             habitat.entities.clear()

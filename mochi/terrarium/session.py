@@ -1630,4 +1630,5 @@ class TerrariumSession:
                 self.habitat.primary_creature, self.primary_cognition, self.brain),
             experiment_snapshot=(copy.deepcopy(self._experiment_snapshot["summary"])
                                  if self._experiment_snapshot is not None else None),
+            weather=self.habitat.weather_view(),
         )

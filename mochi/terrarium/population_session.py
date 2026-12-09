@@ -761,6 +761,7 @@ class PopulationSession:
             # state only -- never a neural input.
             devices=self.devices.view(self.habitat.sim_clock,
                                       recent_events=list(self.device_events)),
+            weather=habitat.weather_view(),
         )
 
     def _build_care_view(self, habitat: TerrariumHabitat) -> Dict[str, Any]:

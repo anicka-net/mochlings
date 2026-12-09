@@ -45,6 +45,20 @@ from mochi.terrarium.topology import (
 )
 
 
+#: Gentle deterministic weather kinds (world state / presentation only; never
+#: a neural `Observation` field).
+WEATHER_KINDS = ("clear", "sunbeams", "light_rain", "warm_breeze")
+
+
+def weather_rng_seed(seed: Optional[int]) -> int:
+    """Derive the private weather RNG seed from the world seed.
+
+    `seed is None` is treated as 0, matching the ambient stream convention, so
+    the weather schedule stays a pure function of the integer seed.
+    """
+    return (seed if seed is not None else 0) * 1000003 + 911
+
+
 class TerrariumHabitat(ToyWorld):
     """Interactive terrarium habitat supporting flat debug arena and layered side-view topology.
 
@@ -152,6 +166,25 @@ class TerrariumHabitat(ToyWorld):
     FIREFLY_MAX_INTERVAL_S: float = 75.0
     FIREFLY_LIFETIME_S: float = 12.0
     AMBIENT_MOTE_ID_PREFIX: str = "firefly_mote_"
+
+    # --- Gentle deterministic weather & ecological regrowth ----------------
+    # World-level presentation/telemetry state only: weather never enters the
+    # neural `Observation` (no privileged-label leakage, AGENTS.md §2.2).
+    # Transition draws come exclusively from `self._weather_rng`, a private
+    # stream that never consumes `self.rng` or any controller RNG, so the
+    # ecology and controller random sequences are bit-identical with and
+    # without weather. Honest ecological effect: light rain multiplies the
+    # depleted-food replenishment and garden regrowth time step by 1.5.
+    WEATHER_KIND_WEIGHTS: Dict[str, float] = {
+        "clear": 0.40,
+        "sunbeams": 0.25,
+        "light_rain": 0.20,
+        "warm_breeze": 0.15,
+    }
+    WEATHER_INTENSITY_RANGE: Tuple[float, float] = (0.45, 0.90)
+    WEATHER_DURATION_RANGE: Tuple[float, float] = (35.0, 75.0)
+    WEATHER_INITIAL_REMAINING_S: float = 45.0
+    RAIN_REGROWTH_MULTIPLIER: float = 1.5
 
     # --- Per-creature state forwarding (ownership extraction) -----------
     # All embodied state below belongs to `self.primary_creature`, a
@@ -449,6 +482,13 @@ class TerrariumHabitat(ToyWorld):
         self._ambient_rng = random.Random(f"mochi-ambient-{seed if seed is not None else 0}")
         self._ambient_events: List[Dict[str, float]] = []
 
+        # Gentle deterministic weather. The private RNG stream is derived from
+        # the world seed and never touches `self.rng` or any controller RNG.
+        self._weather_rng = random.Random(weather_rng_seed(seed))
+        self.weather_kind: str = "clear"
+        self.weather_intensity: float = 0.0
+        self.weather_remaining_s: float = self.WEATHER_INITIAL_REMAINING_S
+
         super().__init__(
             width=eff_width,
             height=eff_height,
@@ -501,6 +541,13 @@ class TerrariumHabitat(ToyWorld):
         self._ambient_rng = random.Random(
             f"mochi-ambient-{self.seed if self.seed is not None else 0}")
         self._ambient_events = []
+        # Weather resets cleanly to the initial calm state, re-seeded from the
+        # (possibly updated) world seed via the same private-stream derivation
+        # as the constructor.
+        self._weather_rng = random.Random(weather_rng_seed(self.seed))
+        self.weather_kind = "clear"
+        self.weather_intensity = 0.0
+        self.weather_remaining_s = self.WEATHER_INITIAL_REMAINING_S
         self.working_state = WorkingInteractionState()
         self.is_caretaker_touching = False
         self.touch_target_creature = None
@@ -1535,12 +1582,52 @@ class TerrariumHabitat(ToyWorld):
         if len({id(creature) for creature in creatures}) != len(creatures):
             raise ValueError("A creature cannot be advanced twice in one physics step")
         combined = self._combined_entities(extra_targets)
-        self._step_replenishment(dt)
+        self._step_weather(dt)
+        # Honest ecological effect: while the gentle rain is falling, depleted
+        # food replenishes and garden plants regrow 1.5x faster.
+        regrowth_dt = (dt * self.RAIN_REGROWTH_MULTIPLIER
+                       if self.weather_kind == "light_rain" else dt)
+        self._step_replenishment(regrowth_dt)
         for creature in creatures:
             self._step_creature_motor(creature, dt, combined)
         self._step_mote(dt)
         self._step_toy_physics(dt)
         self._step_ambient_motes(dt)
+
+    def _step_weather(self, dt: float) -> None:
+        """Advance the gentle weather state machine by dt simulated seconds.
+
+        Deterministic under the integer seed: every transition draws kind,
+        (optional) intensity and duration from the private `self._weather_rng`
+        stream, which never consumes `self.rng`, the ambient stream or any
+        controller RNG. The weather fields are world/telemetry state only and
+        never enter the neural `Observation`.
+        """
+        self.weather_remaining_s -= dt
+        # A single very large dt may exhaust several consecutive weather
+        # windows; each transition grants a fresh [35, 75] s duration, so the
+        # loop always terminates.
+        while self.weather_remaining_s <= 0.0:
+            rng = self._weather_rng
+            kind = rng.choices(
+                WEATHER_KINDS,
+                weights=[self.WEATHER_KIND_WEIGHTS[k] for k in WEATHER_KINDS],
+                k=1,
+            )[0]
+            intensity = (0.0 if kind == "clear"
+                         else rng.uniform(*self.WEATHER_INTENSITY_RANGE))
+            duration = rng.uniform(*self.WEATHER_DURATION_RANGE)
+            self.weather_kind = kind
+            self.weather_intensity = intensity
+            self.weather_remaining_s = duration
+
+    def weather_view(self) -> Dict[str, Any]:
+        """Renderer/telemetry-facing weather snapshot. Never a neural input."""
+        return {
+            "kind": self.weather_kind,
+            "intensity": round(self.weather_intensity, 3),
+            "remaining_s": round(max(0.0, self.weather_remaining_s), 1),
+        }
 
     def _play_toy_kind(self, entity: Entity) -> Optional[str]:
         """Catalog play kind of an entity, keyed on observable toy cues only.

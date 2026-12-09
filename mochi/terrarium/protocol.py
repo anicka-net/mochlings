@@ -316,6 +316,10 @@ class WorldState:
     # player-visible stock/cooldown/signal state). Omitted when None so
     # legacy frames keep their exact shape; never a neural input.
     devices: Optional[Dict[str, Any]] = None
+    # Gentle deterministic weather snapshot (kind/intensity/remaining_s).
+    # World-level presentation state only -- never a neural input. Omitted
+    # when None so legacy frames keep their exact shape.
+    weather: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -352,6 +356,8 @@ class WorldState:
             d.pop("experiment_snapshot", None)
         if self.devices is None:
             d.pop("devices", None)
+        if self.weather is None:
+            d.pop("weather", None)
         return d
 
     def to_json(self) -> str:
@@ -391,6 +397,7 @@ class WorldState:
             control_lab=data.get("control_lab"),
             experiment_snapshot=data.get("experiment_snapshot"),
             devices=data.get("devices"),
+            weather=data.get("weather"),
         )
 
 
