@@ -1021,8 +1021,10 @@ class PopulationSaveManager:
                 f"Save primary {primary_info.get('id')!r} does not match live primary {primary.id!r}")
         if not isinstance(primary_info.get("name"), str) or not primary_info["name"].strip():
             raise ValueError("Primary actor name must be a nonempty string")
-        if len(actor_records) > 2:
-            raise ValueError("Population saves carry at most two non-primary actors")
+        from mochi.terrarium.population import MAX_FAMILY_CAP
+        max_non_primary = MAX_FAMILY_CAP - 1
+        if len(actor_records) > max_non_primary:
+            raise ValueError(f"Population saves carry at most {max_non_primary} non-primary actors")
 
         # ID/name validation for every record.
         saved_ids: List[str] = []
