@@ -60,14 +60,24 @@ var pose_scale := Vector2.ONE
 var pose_breath: float = 0.0
 var pose_lean: float = 0.0
 
-# Facing direction of travel (Phase-0 approximation)
+# Facing direction of travel (with hysteresis + weight-transfer turn)
 var facing: float = 1.0
 var _facing_target: float = 1.0
+var _turn_weight: float = 0.0 # 1.0 = mid-turn weight transfer trough, decays smoothly to 0.0
+var _prev_facing_sign: float = 1.0
 
-# Distance-driven gait
+# Distance-driven gait & smooth settle
 var _gait_phase: float = 0.0
-const STRIDE_PX: float = 22.0
+const STRIDE_PX: float = 28.0
+const RIG_FOOT_LIFT: float = 3.2
+const TURN_VEL_HYSTERESIS: float = 0.08
+const TURN_POS_HYSTERESIS: float = 0.05
 var _is_moving: bool = false
+var _stride_blend: float = 0.0 # 0.0 = settled stance, 1.0 = active walk
+var _tail_follow: float = 0.0 # brief damped follow-through after travel/turns
+var _ear_follow: float = 0.0
+var _prev_presented_vel_x: float = 0.0
+var _sleep_settle: float = 0.0 # 0.0 = alert height, 1.0 = smoothly settled resting/nesting dip
 
 # Speech bubble presentation TTL and authoritative event sequence tracking
 var _speech_timer: float = 0.0
@@ -273,6 +283,14 @@ func reset_presentation_sync() -> void:
 	rest_ticks = 0
 	execution_source = "controller"
 	current_executed_verb = "wait"
+	_is_moving = false
+	_stride_blend = 0.0
+	_turn_weight = 0.0
+	_tail_follow = 0.0
+	_ear_follow = 0.0
+	_prev_presented_vel_x = 0.0
+	_prev_facing_sign = 1.0 if facing >= 0.0 else -1.0
+	_sleep_settle = 0.0
 
 
 func _redraw_all() -> void:
@@ -326,34 +344,70 @@ func _process(delta: float) -> void:
 	else:
 		active_feedback_kind = "none"
 
-	# Trajectory tracking & distance-driven gait in world (sim) space
+	# Smooth framerate-independent trajectory tracking (no abrupt move_toward snap).
 	var prev_sim := presented_sim_pos
-	presented_sim_pos = presented_sim_pos.lerp(target_sim_pos, clampf(delta * 10.0, 0.0, 1.0))
-	presented_sim_pos = presented_sim_pos.move_toward(target_sim_pos, delta * 0.5)
+	var follow_t := 1.0 - exp(-delta * 6.5)
+	presented_sim_pos = presented_sim_pos.lerp(target_sim_pos, follow_t)
+	if presented_sim_pos.distance_to(target_sim_pos) < 0.0005:
+		presented_sim_pos = target_sim_pos
 
+	var scale_px: float = 58.0
 	var terrarium_view = get_parent()
+	if terrarium_view and "meter_to_pixels" in terrarium_view:
+		scale_px = maxf(1.0, float(terrarium_view.meter_to_pixels))
 	if terrarium_view and terrarium_view.has_method("sim_to_screen"):
 		current_pos = terrarium_view.sim_to_screen(presented_sim_pos)
 	else:
-		current_pos = presented_sim_pos * 58.0
+		current_pos = presented_sim_pos * scale_px
 	position = current_pos
 
-	var moved_local_px := presented_sim_pos.distance_to(prev_sim) * 58.0
-	if moved_local_px > 0.0001:
-		_gait_phase = fmod(_gait_phase + TAU * moved_local_px / STRIDE_PX, TAU)
+	var moved_vec := presented_sim_pos - prev_sim
+	var moved_local_px := moved_vec.length() * scale_px
+	if moved_local_px > 0.05:
+		# Guard against huge teleport/reset spikes advancing a wild gait burst
+		var step_px := minf(moved_local_px, STRIDE_PX * 1.5)
+		_gait_phase = fmod(_gait_phase + TAU * step_px / STRIDE_PX, TAU)
 
-	_is_moving = current_velocity.length() > 0.05 or presented_sim_pos.distance_to(target_sim_pos) > 0.03
+	var pres_vel_x := (moved_vec.x / maxf(0.001, delta)) if delta > 0.0001 else 0.0
+	var dist_to_target := presented_sim_pos.distance_to(target_sim_pos)
+	# Idle deadband prevents tiny separation jitter in place from triggering jerky step flicker.
+	_is_moving = current_velocity.length() > 0.06 or dist_to_target > 0.045
+
+	# Smooth blend into / out of walking stride so feet settle cleanly on stop (no snap to 0.0).
+	var blend_target := 1.0 if _is_moving else 0.0
+	var blend_rate := 8.5 if _is_moving else 6.5
+	_stride_blend = move_toward(_stride_blend, blend_target, delta * blend_rate)
 
 	# Smooth heading
 	current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 9.0, 0.0, 1.0))
 
-	# Facing direction of travel (Phase-0 approximation)
-	# Phase 2: the painted rig mirrors on facing; the procedural fallback still shifts features.
-	if absf(current_velocity.x) > 0.05:
-		_facing_target = signf(current_velocity.x)
-	elif absf(target_sim_pos.x - presented_sim_pos.x) > 0.03:
-		_facing_target = signf(target_sim_pos.x - presented_sim_pos.x)
-	facing = move_toward(facing, _facing_target, delta * 5.0)
+	# Facing direction with low-speed hysteresis (avoids left-right flicker) + readable weight transfer.
+	var desired_sign := _facing_target
+	if absf(current_velocity.x) > TURN_VEL_HYSTERESIS:
+		desired_sign = 1.0 if current_velocity.x > 0.0 else -1.0
+	elif absf(target_sim_pos.x - presented_sim_pos.x) > TURN_POS_HYSTERESIS:
+		desired_sign = 1.0 if (target_sim_pos.x - presented_sim_pos.x) > 0.0 else -1.0
+	_facing_target = desired_sign
+
+	var prev_sign := 1.0 if facing >= 0.0 else -1.0
+	facing = move_toward(facing, _facing_target, delta * 5.2)
+	var cur_sign := 1.0 if facing >= 0.0 else -1.0
+	if cur_sign != _prev_facing_sign:
+		# Moment the painted profile crosses over: peak weight transfer dip + brief follow-through.
+		_prev_facing_sign = cur_sign
+		_turn_weight = 1.0
+		_ear_follow = clampf(_ear_follow - cur_sign * 0.16, -0.25, 0.25)
+		_tail_follow = clampf(_tail_follow + cur_sign * 0.18, -0.25, 0.25)
+	if _turn_weight > 0.0:
+		_turn_weight = maxf(0.0, _turn_weight - delta * 4.2)
+
+	# Brief damped ear & tail follow-through on acceleration / stops (settles to exact 0.0 at idle).
+	var accel_x := clampf(pres_vel_x - _prev_presented_vel_x, -2.5, 2.5)
+	_prev_presented_vel_x = pres_vel_x
+	_ear_follow = move_toward(_ear_follow + clampf(-accel_x * 0.018, -0.04, 0.04), 0.0, delta * 1.45)
+	_ear_follow = clampf(_ear_follow, -0.22, 0.22)
+	_tail_follow = move_toward(_tail_follow + clampf(accel_x * 0.022, -0.05, 0.05), 0.0, delta * 1.25)
+	_tail_follow = clampf(_tail_follow, -0.24, 0.24)
 
 	# --- Single Pose Computation (deduplicated) ---
 	# Touch compression: ease toward Vector2(1.03, 0.95), back to Vector2.ONE when not touching.
@@ -370,9 +424,21 @@ func _process(delta: float) -> void:
 	var breath_speed := 1.2 if (fatigue_level > 0.6 or is_nesting) else 2.6
 	pose_breath = sin(_anim_time * breath_speed) * (0.015 if is_nesting else 0.012)
 
-	# Posture & authoritative displacement offsets
-	var nest_dip: float = 3.5 if is_nesting else 0.0
-	var sleepy_dip: float = 2.0 if _is_sleepy_posture() else 0.0
+	# Smooth gradual settle into nesting / resting / sleeping posture (no abrupt vertical snap).
+	var target_settle := 1.0 if (is_nesting or _is_sleepy_posture()) else 0.0
+	_sleep_settle = move_toward(_sleep_settle, target_settle, delta * (1.8 if target_settle > _sleep_settle else 2.6))
+	var settle_ease := _sleep_settle * _sleep_settle * (3.0 - 2.0 * _sleep_settle)
+	var rest_dip: float = (3.5 if is_nesting else 2.0) * settle_ease
+
+	var eat_dip := 0.0
+	var push_dip := 0.0
+	if eat_animation_active:
+		var eat_u := clampf(_eat_animation_timer / EAT_ANIM_DURATION, 0.0, 1.0)
+		eat_dip = sin(eat_u * PI) * 2.0
+	elif push_exertion_active:
+		var push_u := clampf(_push_animation_timer / PUSH_ANIM_DURATION, 0.0, 1.0)
+		push_dip = sin(push_u * PI) * 1.5
+
 	var recoil_offset := Vector2.ZERO
 	if _recoil_timer > 0.0:
 		var recoil_norm := _recoil_timer / 0.55
@@ -380,15 +446,21 @@ func _process(delta: float) -> void:
 	elif push_exertion_active:
 		recoil_offset = Vector2(cos(current_heading), sin(current_heading)) * 3.0
 
-	pose_root_offset = Vector2(0.0, nest_dip + sleepy_dip) + recoil_offset
+	pose_root_offset = Vector2(0.0, rest_dip + eat_dip + push_dip) + recoil_offset
 
-	# WS-4 grounded lean windows: curious LOOK tilt and bouncy PUSH lean.
+	# WS-4 grounded lean windows + subtle weight-transfer lean during turn / eat / push.
 	# Exactly zero when idle, so the default pose stays perfectly still.
 	pose_lean = 0.0
 	if _look_lean_timer > 0.0 and current_executed_verb == "look" and attended_target_id != "":
 		pose_lean = facing * 0.05 * clampf(_look_lean_timer / LOOK_LEAN_DURATION, 0.0, 1.0)
 	elif push_exertion_active:
-		pose_lean = facing * 0.07 * clampf(_push_animation_timer / PUSH_ANIM_DURATION, 0.0, 1.0)
+		pose_lean = facing * 0.075 * sin(clampf(_push_animation_timer / PUSH_ANIM_DURATION, 0.0, 1.0) * PI)
+	elif eat_animation_active:
+		pose_lean = facing * 0.045 * sin(clampf(_eat_animation_timer / EAT_ANIM_DURATION, 0.0, 1.0) * PI)
+	elif _turn_weight > 0.0:
+		# Subtle counterbalance shift during a direction reversal
+		var w := sin(_turn_weight * PI)
+		pose_lean = _prev_facing_sign * 0.038 * w
 
 	# --- Pupil Gaze Steering ---
 	_update_gaze_steering(delta)
@@ -526,6 +598,12 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		_look_lean_timer = 0.0
 		_engram_write_timer = 0.0
 		_engram_retrieve_timer = 0.0
+		_stride_blend = 0.0
+		_turn_weight = 0.0
+		_tail_follow = 0.0
+		_ear_follow = 0.0
+		_prev_presented_vel_x = 0.0
+		_prev_facing_sign = 1.0 if facing >= 0.0 else -1.0
 		speech_bubble_visible = false
 		eat_animation_active = false
 		push_exertion_active = false
@@ -801,14 +879,12 @@ func _rig_head_factor() -> float:
 # Rig space -> MochlingView local space.
 func _rig_xf() -> Transform2D:
 	var turn_sign := 1.0 if facing >= 0.0 else -1.0
-	# The rig mirrors on facing; a brief width ease is the only turn cue.
-	# TODO(phase3): authored three-quarter turn frames. The concept-sheet 3/4 pose is painted
-	# close-up, so it cannot be swapped in at body scale without changing the creature's proportions.
-	var sx := turn_sign * lerpf(0.90, 1.0, absf(facing)) * body_scale * pose_scale.x * (1.0 - pose_breath * 0.5)
+	# Readable weight transfer without ever collapsing into a paper-thin silhouette (min 0.78 width).
+	var turn_ease := lerpf(0.84, 1.0, absf(facing))
+	var weight_squish := 1.0 - sin(_turn_weight * PI) * 0.07
+	var sx := turn_sign * clampf(turn_ease * weight_squish, 0.78, 1.0) * body_scale * pose_scale.x * (1.0 - pose_breath * 0.5)
 	var sy := body_scale * pose_scale.y * (1.0 + pose_breath)
 	var ground := Vector2(0.0, 18.0) + pose_root_offset
-	# WS-4 grounded lean (curious LOOK tilt / bouncy PUSH lean), rotating the
-	# rig about the ground contact point; exactly identity when idle.
 	var ca := cos(pose_lean)
 	var sa := sin(pose_lean)
 	return Transform2D(Vector2(sx * ca, sx * sa), Vector2(-sy * sa, sy * ca), ground)
@@ -854,6 +930,8 @@ func _rig_ear_params() -> Dictionary:
 		rot += 0.16 * clampf((curiosity_level - 0.65) / 0.35, 0.0, 1.0)
 	if _is_sleepy_posture():
 		rot += 0.45
+	# Subtle damped follow-through during turns/acceleration/deceleration (0.0 at rest).
+	rot += _ear_follow
 	var tex: Texture2D = _rig["ear"]
 	var w := length * float(tex.get_width()) / float(tex.get_height()) * width_mul
 	var chew_bob := _eat_ear_bob_px()
@@ -874,17 +952,44 @@ func _rig_tail_params() -> Dictionary:
 		length = 22.0
 		thick = 1.35
 		rot = -0.65
-	if _is_moving:
-		rot += sin(_gait_phase) * 0.06
+	if _stride_blend > 0.001:
+		rot += sin(_gait_phase) * 0.075 * _stride_blend
+	rot += _tail_follow
 	var tex: Texture2D = _rig["tail"]
 	var h := length * float(tex.get_height()) / float(tex.get_width()) * thick
 	return {"size": Vector2(length, h), "rot": rot}
 
 
+# Planted stance / lifted swing arc gait cycle, smoothly blended into settled pose on stop.
 func _rig_leg_rot(phase_offset: float) -> float:
-	if not _is_moving:
+	if _stride_blend <= 0.001:
 		return 0.0
-	return sin(_gait_phase + phase_offset) * RIG_LEG_SWING
+	var p := fmod(_gait_phase + phase_offset, TAU)
+	if p < 0.0:
+		p += TAU
+	var raw_rot: float
+	if p < PI:
+		# Stance half-cycle: steady linear sweep backward relative to body (foot stays planted on ground).
+		var t := p / PI
+		raw_rot = lerpf(RIG_LEG_SWING, -RIG_LEG_SWING, t)
+	else:
+		# Swing half-cycle: smooth cosine-eased advance forward while lifted on a small arc.
+		var t := (p - PI) / PI
+		raw_rot = lerpf(-RIG_LEG_SWING, RIG_LEG_SWING, 0.5 - 0.5 * cos(t * PI))
+	return raw_rot * _stride_blend
+
+
+func _rig_leg_lift(phase_offset: float) -> float:
+	if _stride_blend <= 0.001:
+		return 0.0
+	var p := fmod(_gait_phase + phase_offset, TAU)
+	if p < 0.0:
+		p += TAU
+	if p < PI:
+		# Planted stance foot stays flush on the ground (0 px lift).
+		return 0.0
+	var t := (p - PI) / PI
+	return -sin(t * PI) * RIG_FOOT_LIFT * _stride_blend
 
 
 func trigger_hand_feed_feedback(energy_gain: float = 0.0) -> void:
@@ -920,6 +1025,11 @@ func _creature_light_tint() -> Color:
 	return ambient
 
 
+func _in_observation_mode() -> bool:
+	var p = get_parent()
+	return p != null and ("observation_mode" in p) and bool(p.observation_mode)
+
+
 func _draw_rig_shadow() -> void:
 	var is_nesting := _check_is_nesting()
 	var nest_dip: float = 3.5 if is_nesting else 0.0
@@ -928,10 +1038,10 @@ func _draw_rig_shadow() -> void:
 	var sx := 31.0 * body_scale * pose_scale.x
 	_draw_ellipse(shadow_center + Vector2(0.0, 1.0), sx * 1.15, 7.2 * body_scale, Color(0.14, 0.10, 0.06, 0.18))
 	_draw_ellipse(shadow_center, sx * 0.88, 4.4 * body_scale, Color(0.11, 0.08, 0.04, 0.34))
-	if is_exhausted:
-		# Subtle diegetic recovery ring when the authoritative exhaustion gate is active.
-		var pulse := 0.55 + 0.25 * sin(_anim_time * 3.0)
-		draw_arc(shadow_center, 34.0 * body_scale, 0.0, TAU, 36, Color(0.92, 0.72, 0.34, 0.55 * pulse), 2.0, true)
+	if is_exhausted and not _in_observation_mode():
+		# Subtle slow-breathing diegetic recovery ring (hidden in serene Observation Mode).
+		var pulse := 0.55 + 0.18 * sin(_anim_time * 1.4)
+		draw_arc(shadow_center, 34.0 * body_scale, 0.0, TAU, 36, Color(0.92, 0.72, 0.34, 0.38 * pulse), 1.8, true)
 
 
 func _draw_rig_body() -> void:
@@ -952,8 +1062,8 @@ func _draw_rig_body() -> void:
 	var ear_at := _rig_point(RIG_EAR_ANCHOR) + Vector2(_tart_shake_px(), float(ear["bob"]))
 
 	# Far side (behind the body, darker): legs in diagonal gait opposite to the near side, far ear, tail.
-	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_far)
-	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_far)
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.5, -1.0 + _rig_leg_lift(PI)), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_far)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(-3.5, -1.0 + _rig_leg_lift(0.0)), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_far)
 	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(4.0, 1.0), Vector2(0.5, 0.92), ear["size"], float(ear["rot"]) - 0.32, ear_far)
 	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.94, 0.5), tail["size"], tail["rot"], body_mod)
 
@@ -982,8 +1092,8 @@ func _draw_rig_body() -> void:
 		body_mod)
 
 	# Near side.
-	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_near)
-	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_near)
+	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(1.5, _rig_leg_lift(0.0)), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_near)
+	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(1.5, _rig_leg_lift(PI)), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_near)
 	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(-1.0, 2.0), Vector2(0.5, 0.92), ear["size"], ear["rot"], ear_near)
 	_body_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
 
@@ -1294,16 +1404,19 @@ func _tart_shake_px() -> float:
 
 
 func _draw_engram_halos() -> void:
-	# Real engram feedback only: soft warm gold pulse on a memory write, soft
-	# cyan glint on a fresh retrieval. Nothing at all while idle.
+	# Hidden in serene Observation Mode so watching creatures feels completely calm.
+	if _in_observation_mode():
+		return
+	# Gentle slow ease-in/ease-out halos (no rapid strobe blink).
 	var center := pose_root_offset + Vector2(0.0, -6.0)
 	if _engram_write_timer > 0.0:
-		var write_fade := clampf(_engram_write_timer / ENGRAM_WRITE_DURATION, 0.0, 1.0)
-		var pulse := 0.75 + 0.25 * sin(_anim_time * 18.0)
-		draw_arc(center, 42.0 * body_scale, 0.0, TAU, 48, Color(1.0, 0.82, 0.45, 0.35 * write_fade * pulse), 2.5, true)
+		var u := clampf(_engram_write_timer / ENGRAM_WRITE_DURATION, 0.0, 1.0)
+		var soft_fade := sin(u * PI)
+		draw_arc(center, 42.0 * body_scale, 0.0, TAU, 48, Color(1.0, 0.84, 0.52, 0.22 * soft_fade), 2.0, true)
 	if _engram_retrieve_timer > 0.0:
-		var retrieve_fade := clampf(_engram_retrieve_timer / ENGRAM_RETRIEVE_DURATION, 0.0, 1.0)
-		draw_arc(center, 37.0 * body_scale, 0.0, TAU, 48, Color(0.55, 0.85, 0.95, 0.30 * retrieve_fade), 2.0, true)
+		var u := clampf(_engram_retrieve_timer / ENGRAM_RETRIEVE_DURATION, 0.0, 1.0)
+		var soft_fade := sin(u * PI)
+		draw_arc(center, 37.0 * body_scale, 0.0, TAU, 48, Color(0.62, 0.86, 0.92, 0.16 * soft_fade), 1.6, true)
 
 
 func _draw_push_ripple() -> void:

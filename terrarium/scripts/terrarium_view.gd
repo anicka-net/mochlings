@@ -2315,7 +2315,7 @@ func _draw() -> void:
 			_draw_shelf()
 			if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
 				var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
-				_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0)
+				_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0, self, str(dragged_item.get("kind", "")))
 
 		# Caretaker Hand Cursor / Pointing Beam
 		if _pointer_seen or is_dragging or is_caretaker_touching:
@@ -3423,7 +3423,7 @@ func _draw_shelf_overlay(canvas: CanvasItem) -> void:
 	_draw_shelf(canvas)
 	if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
 		var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
-		_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0, canvas)
+		_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0, canvas, str(dragged_item.get("kind", "")))
 
 
 func _draw_shelf(canvas: CanvasItem = self) -> void:
@@ -3593,6 +3593,8 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 		col_idx = 3
 
 	var ent_kind: String = str(ent.get("kind", ""))
+	if ent_kind.is_empty() and _tart_pod_ids.has(eid):
+		ent_kind = "food"
 	var item_tex := ConservatoryArt.get_item_texture(shape, color_name, ent_kind)
 	if item_tex != null and not is_firefly:
 		var aspect := float(item_tex.get_width()) / maxf(1.0, float(item_tex.get_height()))
