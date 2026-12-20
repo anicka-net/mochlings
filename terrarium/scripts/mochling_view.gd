@@ -900,11 +900,34 @@ func trigger_hand_feed_feedback(energy_gain: float = 0.0) -> void:
 	_redraw_all()
 
 
+const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
+
+
+func _creature_light_tint() -> Color:
+	var parent = get_parent()
+	if parent == null or not ("day_illumination" in parent):
+		return Color(0.98, 0.96, 0.94, 1.0)
+	var day_i := clampf(float(parent.day_illumination), 0.0, 1.0)
+	var night_amt := 1.0 - day_i
+	# Gentle watercolor daylight harmony preserving individual coat colors.
+	var day_tint := Color(0.98, 0.96, 0.93, 1.0)
+	var night_cool := Color(0.58, 0.70, 0.78, 1.0)
+	var ambient := day_tint.lerp(night_cool, night_amt * 0.85)
+	var local_warm := ConservatoryArt.local_light_at(parent, presented_sim_pos)
+	if local_warm > 0.01:
+		var warm_tint := Color(1.03, 0.93, 0.76, 1.0)
+		ambient = ambient.lerp(warm_tint, local_warm * (0.28 + 0.58 * night_amt))
+	return ambient
+
+
 func _draw_rig_shadow() -> void:
 	var is_nesting := _check_is_nesting()
 	var nest_dip: float = 3.5 if is_nesting else 0.0
-	var shadow_center := Vector2(0, 18.0 + nest_dip)
-	_draw_ellipse(shadow_center, 30.0 * body_scale * pose_scale.x, 5.5 * body_scale, Color(0.0, 0.0, 0.0, 0.28))
+	var shadow_center := Vector2(0, 17.5 + nest_dip)
+	# Two-layer warm-umber contact shadow grounding the paws into mossy terrain.
+	var sx := 31.0 * body_scale * pose_scale.x
+	_draw_ellipse(shadow_center + Vector2(0.0, 1.0), sx * 1.15, 7.2 * body_scale, Color(0.14, 0.10, 0.06, 0.18))
+	_draw_ellipse(shadow_center, sx * 0.88, 4.4 * body_scale, Color(0.11, 0.08, 0.04, 0.34))
 	if is_exhausted:
 		# Subtle diegetic recovery ring when the authoritative exhaustion gate is active.
 		var pulse := 0.55 + 0.25 * sin(_anim_time * 3.0)
@@ -913,10 +936,12 @@ func _draw_rig_shadow() -> void:
 
 func _draw_rig_body() -> void:
 	var xf := _rig_xf()
-	var leg_near := Color(1.0, 1.0, 1.0, 0.85)
-	var leg_far := Color(0.74, 0.71, 0.75, 0.85)
-	var ear_near := Color(1.0, 1.0, 1.0, 0.50)
-	var ear_far := Color(0.80, 0.76, 0.80, 0.50)
+	var light_c := _creature_light_tint()
+	var leg_near := Color(light_c.r, light_c.g, light_c.b, 0.85)
+	var leg_far := Color(0.74 * light_c.r, 0.71 * light_c.g, 0.75 * light_c.b, 0.85)
+	var ear_near := Color(light_c.r, light_c.g, light_c.b, 0.50)
+	var ear_far := Color(0.80 * light_c.r, 0.76 * light_c.g, 0.80 * light_c.b, 0.50)
+	var body_mod := Color(light_c.r, light_c.g, light_c.b, 1.0)
 	var leg_tex: Texture2D = _rig["leg"]
 	var leg_sz := _rig_leg_size()
 	var leg_pivot := Vector2(0.48, 0.18)
@@ -930,7 +955,7 @@ func _draw_rig_body() -> void:
 	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(PI), leg_far)
 	_rig_part(_body_layer, xf, leg_tex, fore + Vector2(-3.5, -1.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_far)
 	_rig_part(_body_layer, xf, _rig["ear"], ear_at + Vector2(4.0, 1.0), Vector2(0.5, 0.92), ear["size"], float(ear["rot"]) - 0.32, ear_far)
-	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.94, 0.5), tail["size"], tail["rot"], Color.WHITE)
+	_rig_part(_body_layer, xf, _rig["tail"], _rig_point(RIG_TAIL_ANCHOR), Vector2(0.94, 0.5), tail["size"], tail["rot"], body_mod)
 
 	# WS-1 morphology: head_scale stretches only the painted head region (right
 	# of the neck cut) horizontally from the seam, so a baby's head proportions
@@ -948,13 +973,13 @@ func _draw_rig_body() -> void:
 		bodyhead_tex,
 		Rect2(bodyhead_tl, Vector2(cut_px, bodyhead_sz.y)),
 		Rect2(0.0, 0.0, RIG_HEAD_CUT_FRAC * tex_w, tex_h),
-		Color.WHITE)
+		body_mod)
 	_body_layer.draw_texture_rect_region(
 		bodyhead_tex,
 		Rect2(bodyhead_tl + Vector2(cut_px + _tart_shake_px(), 0.0),
 			Vector2((bodyhead_sz.x - cut_px) * _rig_head_factor(), bodyhead_sz.y)),
 		Rect2(RIG_HEAD_CUT_FRAC * tex_w, 0.0, (1.0 - RIG_HEAD_CUT_FRAC) * tex_w, tex_h),
-		Color.WHITE)
+		body_mod)
 
 	# Near side.
 	_rig_part(_body_layer, xf, leg_tex, hind + Vector2(1.5, 0.0), leg_pivot, leg_sz, _rig_leg_rot(0.0), leg_near)

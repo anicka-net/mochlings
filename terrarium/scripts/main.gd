@@ -1058,6 +1058,8 @@ func _sync_mode_buttons() -> void:
 	var memory: bool = memory_viewer != null and memory_viewer.is_visible_viewer
 	var learning: bool = learning_plane_panel != null and learning_plane_panel.is_visible_plane
 	ui_controller.set_mode_states(science, memory, learning)
+	if _observation_mode:
+		return
 	var inspector_open := not _inspector_collapsed
 	if _care_card:
 		_care_card.visible = inspector_open and not (science or memory or learning)
@@ -1079,12 +1081,83 @@ func _sync_mode_buttons() -> void:
 # (LineEdit/TextEdit focus) keep the key for typing.
 
 
+var _observation_mode: bool = false
+var _observation_hidden_nodes: Array = []
+
+
+func set_observation_mode(enabled: bool) -> void:
+	if _observation_mode == enabled:
+		return
+	_observation_mode = enabled
+	if enabled:
+		_observation_hidden_nodes.clear()
+		for node in _collect_photo_hud_nodes():
+			if node is CanvasItem and (node as CanvasItem).visible:
+				if node == _save_toast_label:
+					_save_toast_timer = 0.0
+				_observation_hidden_nodes.append(node)
+				(node as CanvasItem).visible = false
+	else:
+		for node in _observation_hidden_nodes:
+			if node != null and is_instance_valid(node) and node is CanvasItem:
+				(node as CanvasItem).visible = true
+		_observation_hidden_nodes.clear()
+	if terrarium_view:
+		terrarium_view.observation_mode = enabled
+		terrarium_view.queue_redraw()
+		var mv_map = terrarium_view.get("_mochling_views_by_id")
+		if mv_map is Dictionary:
+			for mv in mv_map.values():
+				if mv != null and "show_action_icons" in mv:
+					mv.show_action_icons = not enabled
+					mv.queue_redraw()
+
+
+func cycle_lighting_override() -> void:
+	if not terrarium_view:
+		return
+	var order := ["auto", "day", "dusk", "night"]
+	var cur: String = str(terrarium_view.lighting_override)
+	var idx := (order.find(cur) + 1) % order.size()
+	var nxt: String = order[idx]
+	terrarium_view.lighting_override = nxt
+	match nxt:
+		"day":
+			terrarium_view.day_illumination = 1.0
+			terrarium_view.is_night_state = false
+			terrarium_view.nest_glow = 0.1
+		"dusk":
+			terrarium_view.day_illumination = 0.52
+			terrarium_view.is_night_state = false
+			terrarium_view.nest_glow = 0.55
+		"night":
+			terrarium_view.day_illumination = 0.14
+			terrarium_view.is_night_state = true
+			terrarium_view.nest_glow = 0.92
+	terrarium_view.queue_redraw()
+	if sound_manager and sound_manager.has_method("set_ambient_night_mix"):
+		sound_manager.set_ambient_night_mix(1.0 - float(terrarium_view.day_illumination))
+	if not _observation_mode:
+		_show_save_toast("Lighting: " + nxt.capitalize())
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_P:
-		var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
-		if focus_owner is LineEdit or focus_owner is TextEdit:
-			return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var focus_owner = get_viewport().gui_get_focus_owner() if get_viewport() else null
+	if focus_owner is LineEdit or focus_owner is TextEdit:
+		return
+	if event.keycode == KEY_P:
 		capture_terrarium_photo()
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_O:
+		set_observation_mode(not _observation_mode)
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_L:
+		cycle_lighting_override()
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_ESCAPE and _observation_mode:
+		set_observation_mode(false)
 		get_viewport().set_input_as_handled()
 
 

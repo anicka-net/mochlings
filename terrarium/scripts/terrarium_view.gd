@@ -2,6 +2,15 @@ extends Control
 
 signal command_requested(cmd: Dictionary)
 
+const BrambleArt = preload("res://scripts/bramble_art.gd")
+const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
+var _bramble: Dictionary = {}
+var _bramble_coats: Dictionary = {}
+var _push_age := 1.0
+var observation_mode: bool = false
+var lighting_override: String = "auto" # "auto", "day", "dusk", "night"
+var seasonal_override: String = "" # "", "christmas", "losar", "easter", "none"
+
 @export var meter_to_pixels: float = 58.0
 @export var terrarium_origin: Vector2 = Vector2(80.0, 70.0)
 
@@ -184,8 +193,8 @@ var last_confirmed_player_seq: int = 0
 
 # Caretaker Object Shelf
 # Panel height follows the item count: 6px padding, one 52px slot per item,
-# 6px gaps between slots, 6px bottom padding (7 items -> 412px).
-var shelf_size := Vector2(64.0, 412.0)
+# 6px gaps between slots, 6px bottom padding (8 items -> 470px).
+var shelf_size := Vector2(64.0, 470.0)
 var shelf_origin := Vector2(1280.0 - 64.0 - 8.0, 36.0)
 var _shelf_overlay: Node2D = null
 var hovered_shelf_idx: int = -1
@@ -235,6 +244,12 @@ const SHELF_ITEMS = [
 		"kind": "obstacle",
 		"shape": "square",
 		"color": "yellow",
+	},
+	{
+		"title": "Bramblebounce · Drag to place · Flick a ball both ways · Right-click this slot to remove",
+		"kind": "marker",
+		"shape": "arch",
+		"color": "green",
 	}
 ]
 
@@ -455,6 +470,7 @@ func _process(delta: float) -> void:
 		_drag_sim_vx *= exp(-DRAG_VX_DECAY_PER_S * delta)
 
 	# WS-3 play presentation clocks (client-side cues only)
+	_push_age += delta
 	chime_pulse_age += delta
 	taste_wiggle_time = maxf(0.0, taste_wiggle_time - delta)
 	_step_entity_bounces(delta)
@@ -501,7 +517,7 @@ func _process(delta: float) -> void:
 				camera_scroll_y = 0.0
 		elif camera_mode == "manual":
 			meter_to_pixels = 85.0
-			terrarium_origin = Vector2(320.0, 28.0)
+			terrarium_origin = Vector2.ZERO if observation_mode else Vector2(320.0, 28.0)
 			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
 			shelf_size = _shelf_panel_size()
 
@@ -521,14 +537,25 @@ func _process(delta: float) -> void:
 			camera_scroll_y = clampf(camera_scroll_y, 0.0, max_scroll_y)
 		else: # "follow" mode
 			meter_to_pixels = 85.0
-			terrarium_origin = Vector2(320.0, 28.0)
+			terrarium_origin = Vector2.ZERO if observation_mode else Vector2(320.0, 28.0)
 			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
 			shelf_size = _shelf_panel_size()
 
 			var moch_sim := Vector2(world_bounds.x * 0.5, world_bounds.y * 0.5)
-			var active_rig: Node2D = get_active_mochling_view()
-			if active_rig and is_instance_valid(active_rig):
-				moch_sim = active_rig.presented_sim_pos
+			if observation_mode and _mochling_views_by_id.size() > 0:
+				# Quiet observation framing: slow gentle centroid across all living creatures.
+				var sum := Vector2.ZERO
+				var cnt := 0
+				for mv in _mochling_views_by_id.values():
+					if mv != null and is_instance_valid(mv):
+						sum += mv.presented_sim_pos
+						cnt += 1
+				if cnt > 0:
+					moch_sim = sum / float(cnt)
+			else:
+				var active_rig: Node2D = get_active_mochling_view()
+				if active_rig and is_instance_valid(active_rig):
+					moch_sim = active_rig.presented_sim_pos
 
 			# Visible rect = viewport size minus 28 px top strip
 			var center_x := vp_w * 0.5
@@ -618,6 +645,15 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_G and not event.ctrl_pressed and not event.alt_pressed:
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus is LineEdit or focus is TextEdit or is_dragging or is_dragging_shelf_item or _is_build_tool_active():
+				return
+			var pos := get_local_mouse_position()
+			if not _is_point_over_blocking_panel(pos):
+				_place_bramble(null if event.shift_pressed else screen_to_sim(pos).x)
+				get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_F4:
 			toggle_input_telemetry()
 			return
@@ -1030,7 +1066,10 @@ func _handle_input_event(event: InputEvent) -> void:
 			else:
 				if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
 					var dropped_sim := screen_to_sim(btn_event.position)
-					if dropped_sim.x >= 0.5 and dropped_sim.x <= world_bounds.x - 0.5 and dropped_sim.y >= 0.5 and dropped_sim.y <= world_bounds.y - 0.5:
+					if SHELF_ITEMS[dragged_shelf_idx]["kind"] == "marker":
+						if _get_shelf_slot_at(btn_event.position) < 0 and dropped_sim.y >= 0 and dropped_sim.y <= world_bounds.y:
+							_place_bramble(dropped_sim.x)
+					elif dropped_sim.x >= 0.5 and dropped_sim.x <= world_bounds.x - 0.5 and dropped_sim.y >= 0.5 and dropped_sim.y <= world_bounds.y - 0.5:
 						var item_to_spawn: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
 						player_seq += 1
 						last_sent_player_seq = player_seq
@@ -1111,6 +1150,9 @@ func _handle_input_event(event: InputEvent) -> void:
 					_update_debug_hud()
 
 		elif btn_event.button_index == MOUSE_BUTTON_RIGHT and btn_event.pressed:
+			if _get_shelf_slot_at(btn_event.position) == SHELF_ITEMS.size() - 1:
+				_place_bramble(null)
+				return
 			var target_ent := _find_entity_at(sim_pos, 1.2)
 			if target_ent != {}:
 				var target_id: String = str(target_ent.get("id", ""))
@@ -1569,7 +1611,52 @@ func _draw_ambient_pin() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, InspectorStyle.TEXT_MAIN)
 
 
+func _place_bramble(x) -> void:
+	if x != null and (x < 0.5 or x > world_bounds.x - 0.5):
+		return
+	player_seq += 1
+	last_sent_player_seq = player_seq
+	command_requested.emit({"command": "place_bramble", "x": x, "player_seq": player_seq})
+
+
+func _update_bramble(state: Dictionary) -> void:
+	var incoming = state.get("bramblebounce")
+	_bramble_coats.clear()
+	if not incoming is Dictionary:
+		_bramble = {}
+		_push_age = 1.0
+		return
+	if int(incoming.get("push_seq", 0)) > int(_bramble.get("push_seq", 0)):
+		_push_age = 0.0
+	_bramble = incoming
+	var family = state.get("mochlings")
+	if family is Array:
+		for actor in family:
+			var look: Dictionary = actor.get("state", {}).get("appearance", {})
+			_bramble_coats[actor.get("id", "")] = Color.from_string(str(look.get("accent_color", "")), BrambleArt.ROSE)
+
+
+func _draw_bramble() -> void:
+	if not _bramble.get("active", false):
+		return
+	var x := float(_bramble["x"])
+	var foot := sim_to_screen(Vector2(x, _ground_y_at(x)))
+	var radius := maxf(20, meter_to_pixels * 0.47)
+	var coats := []
+	for id in _bramble.get("contributors", []):
+		coats.append(_bramble_coats.get(id, BrambleArt.ROSE))
+	var edge := Vector2.RIGHT * float(_bramble["half_width"]) * meter_to_pixels
+	draw_line(foot - edge, foot + edge, Color("#ffe4a3"), 3, true)
+	BrambleArt.arch(self, foot, radius, _bramble, coats, _anim_time)
+	if _push_age < 0.7 and (_shelf_overlay == null or _shelf_overlay.visible):
+		var pos := sim_to_screen(Vector2(_bramble["push_x"], _bramble["push_y"]))
+		var hue: Color = _bramble_coats.get(_bramble["push_actor"], BrambleArt.CREAM)
+		hue.a = 1.0 - _push_age / 0.7
+		draw_arc(pos, radius * (0.45 + _push_age * 2.4), 0, TAU, 40, hue, 3, true)
+
+
 func update_world_state(state: Dictionary) -> void:
+	_update_bramble(state)
 	if state.has("is_paused"):
 		_is_world_paused = bool(state.get("is_paused", false))
 
@@ -1651,7 +1738,7 @@ func update_world_state(state: Dictionary) -> void:
 		nest_center = Vector2(float(state["nest"].get("x", 2.5)), float(state["nest"].get("y", 2.5)))
 		nest_radius = float(state["nest"].get("radius", 1.8))
 
-	if state.has("day_cycle") and state["day_cycle"] != null:
+	if state.has("day_cycle") and state["day_cycle"] != null and lighting_override == "auto":
 		var day_cycle: Dictionary = state["day_cycle"]
 		day_illumination = float(day_cycle.get("illumination", 1.0))
 		is_night_state = bool(day_cycle.get("is_night", false))
@@ -2185,7 +2272,7 @@ func _draw() -> void:
 	# Day/night dusk tint + warm nest glow (world-level visual phenomenon)
 	_draw_day_night()
 
-	if camera_mode == "manual":
+	if camera_mode == "manual" and not observation_mode:
 		var hint := "Free camera · Z to follow"
 		var hint_pos := Vector2(get_viewport_rect().size.x * 0.5 - 95.0, 50.0)
 		draw_string_outline(ThemeDB.fallback_font, hint_pos, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.05, 0.08, 0.09, 0.9))
@@ -2198,35 +2285,42 @@ func _draw() -> void:
 	_draw_birth_cue()
 
 	# WS-3 play presentation: wind chime ripple and tart taste wiggle
+	_draw_bramble()
 	_draw_chime_pulse()
 	_draw_taste_wiggle()
 
-	# Science Mode Gaze Bezier Arc
-	_draw_science_gaze_arcs()
+	if not observation_mode:
+		# Science Mode Gaze Bezier Arc
+		_draw_science_gaze_arcs()
 
-	# Living Lab Mode 1: uniform ambient notebook pin (notable events only)
-	_draw_ambient_pin()
+		# Living Lab Mode 1: uniform ambient notebook pin (notable events only)
+		_draw_ambient_pin()
 
-	# WS-C biome quick-jump strip (multi_biome worlds only)
-	_draw_biome_strip()
+		# WS-C biome quick-jump strip (multi_biome worlds only)
+		_draw_biome_strip()
 
 	# WS-B atmospheric weather overlay (layered worlds with active weather only)
 	_draw_weather()
 
+	# Symbiotic Conservatory ambient drifting spores & night pearl-spore glow
+	if _is_layered_profile() and ConservatoryArt.has_assets():
+		ConservatoryArt.draw_ambient_spores_and_glow(self, 0.0, ConservatoryArt.slice_end_x(self), world_bounds.y)
+
 	# Caretaker Supplies Shelf + dragged shelf ghost render on ShelfOverlay (z_index = 2)
 	# so Mochlings climbing near the top-right never draw on top of the supplies panel.
-	if _shelf_overlay != null:
-		_shelf_overlay.queue_redraw()
-	else:
-		_draw_shelf()
-		if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
-			var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
-			_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0)
+	if not observation_mode:
+		if _shelf_overlay != null:
+			_shelf_overlay.queue_redraw()
+		else:
+			_draw_shelf()
+			if is_dragging_shelf_item and dragged_shelf_idx >= 0 and dragged_shelf_idx < SHELF_ITEMS.size():
+				var dragged_item: Dictionary = SHELF_ITEMS[dragged_shelf_idx]
+				_draw_shelf_item_shape(shelf_drag_mouse_pos, dragged_item["shape"], dragged_item["color"], 22.0)
 
-	# Caretaker Hand Cursor / Pointing Beam
-	if _pointer_seen or is_dragging or is_caretaker_touching:
-		var cursor_screen := _sim_to_screen(caretaker_cursor)
-		_draw_caretaker_cursor(cursor_screen)
+		# Caretaker Hand Cursor / Pointing Beam
+		if _pointer_seen or is_dragging or is_caretaker_touching:
+			var cursor_screen := _sim_to_screen(caretaker_cursor)
+			_draw_caretaker_cursor(cursor_screen)
 
 
 # Day/night presentation: dusk tint over the habitat plus a warm nest glow.
@@ -2308,20 +2402,19 @@ func _draw_day_night() -> void:
 	if day_illumination >= 0.999 and nest_glow < 0.01:
 		return
 
-	var dusk_alpha: float = clampf(1.0 - day_illumination, 0.0, 1.0) * 0.45
-	var dusk_tint := Color(0.09, 0.07, 0.22, dusk_alpha)
-	var origin_screen := sim_to_screen(Vector2.ZERO)
-	var size_px := world_bounds * meter_to_pixels
-	draw_rect(Rect2(origin_screen, size_px), dusk_tint)
+	if not (_is_layered_profile() and ConservatoryArt.has_assets()):
+		var dusk_alpha: float = clampf(1.0 - day_illumination, 0.0, 1.0) * 0.34
+		var dusk_tint := Color(0.08, 0.14, 0.19, dusk_alpha)
+		var origin_screen := sim_to_screen(Vector2.ZERO)
+		var size_px := world_bounds * meter_to_pixels
+		draw_rect(Rect2(origin_screen, size_px), dusk_tint)
+	else:
+		ConservatoryArt.draw_night_atmosphere(self)
 
 	if nest_glow > 0.01:
 		var nest_screen := sim_to_screen(nest_center)
 		var base_r := nest_radius * meter_to_pixels
-		for i in range(3):
-			var t: float = float(i) / 3.0
-			var r: float = base_r * (1.0 + t * 1.1)
-			var col := Color(1.0, 0.78, 0.45, nest_glow * 0.16 * (1.0 - t))
-			draw_circle(nest_screen, r, col)
+		ConservatoryArt.draw_soft_glow(self, nest_screen, base_r * 2.1, Color(1.0, 0.84, 0.50, nest_glow * 0.48), 18)
 
 
 # ---------------------------------------------------------------------------
@@ -2479,6 +2572,8 @@ func _draw_layered_habitat() -> void:
 	var W: float = world_bounds.x
 	var H: float = world_bounds.y
 	var surfaces: Array = topology_data.get("surfaces", [])
+	var use_conservatory := ConservatoryArt.has_assets()
+	var cons_x_end := ConservatoryArt.slice_end_x(self) if use_conservatory else 0.0
 
 	# 1. Deep backdrop with parallax
 	var world_screen_rect := Rect2(sim_to_screen(Vector2.ZERO), Vector2(W * meter_to_pixels, H * meter_to_pixels))
@@ -2494,21 +2589,37 @@ func _draw_layered_habitat() -> void:
 	else:
 		draw_rect(world_screen_rect, Color("#1A1F1C"), true)
 
-	# 2. Back wall
-	var world_poly := PackedVector2Array([
-		Vector2.ZERO,
-		Vector2(W, 0),
-		Vector2(W, H),
-		Vector2(0, H),
-	])
-	_tex_poly(world_poly, "tex_stone_wall.png", 6.0, Color(0.36, 0.38, 0.35), Color("#2A2D28"))
+	# 2. Back wall (only outside the Conservatory vertical slice so mist shines through)
+	if not use_conservatory or cons_x_end < W:
+		var wall_x0 := cons_x_end if use_conservatory else 0.0
+		var world_poly := PackedVector2Array([
+			Vector2(wall_x0, 0),
+			Vector2(W, 0),
+			Vector2(W, H),
+			Vector2(wall_x0, H),
+		])
+		_tex_poly(world_poly, "tex_stone_wall.png", 6.0, Color(0.36, 0.38, 0.35), Color("#2A2D28"))
 
 	# 2b. Four-biome atmospheric dressing (washes, arches, hills, trunks,
 	# canopy) sits on the back wall, behind every opening, mass and prop.
 	if _is_biome_dressed_world():
 		_draw_biome_backdrops(W, H)
 
+	# 2c. Symbiotic Conservatory (A3) distant mist, light shafts & midground breathing flora
+	if use_conservatory:
+		var nest_end: float = float(_biome_range(0)[1]) if _is_biome_dressed_world() else cons_x_end
+		ConservatoryArt.draw_backdrop_and_midground(self, 0.0, nest_end, H)
+		ConservatoryArt.draw_other_biomes_backdrop(self, H)
+		var bells_shelf_y := H * 0.55
+		for s in surfaces:
+			if not bool(s.get("is_ramp", false)) and int(s.get("level", 0)) == 1 and float(s.get("x_start", 99.0)) < nest_end:
+				bells_shelf_y = float(s.get("y_start", bells_shelf_y))
+				break
+		ConservatoryArt.draw_hanging_seedbells(self, 0.0, nest_end, bells_shelf_y)
+
 	# 3. Openings into the deep backdrop (topology-derived)
+	var cons_arch_drawn := false
+	var cons_bells_y := 5.5
 	for surf in surfaces:
 		var is_ramp: bool = bool(surf.get("is_ramp", false))
 		var xs: float = float(surf.get("x_start", 0.0))
@@ -2519,6 +2630,13 @@ func _draw_layered_habitat() -> void:
 		if not is_ramp and surf_len >= 8.0:
 			var cx := (xs + xe) * 0.5
 			var arch_w := minf(4.0, 0.35 * surf_len)
+			if use_conservatory and cx < cons_x_end:
+				# Place exactly ONE hero nautilus-pod arch on the primary elevated Nest shelf (not stacked on every floor!)
+				if int(surf.get("level", 0)) >= 1 and not cons_arch_drawn:
+					ConservatoryArt.draw_nautilus_arch(self, cx, ys, arch_w)
+					cons_bells_y = ys
+					cons_arch_drawn = true
+				continue
 			var arch_r := arch_w * 0.5
 			var y_bot := ys - 0.2
 			var top_y := maxf(0.3, y_bot - 2.6)
@@ -2549,20 +2667,22 @@ func _draw_layered_habitat() -> void:
 				)
 				_sprite("prop_arch_frame.png", frame_rect, Color(0.92, 0.94, 0.90, 0.96))
 
-	# 4. Baked light
-	var light_screen_pts := PackedVector2Array([
-		sim_to_screen(Vector2.ZERO),
-		sim_to_screen(Vector2(W, 0)),
-		sim_to_screen(Vector2(W, H)),
-		sim_to_screen(Vector2(0, H)),
-	])
-	var light_cols := PackedColorArray([
-		Color(1.0, 0.86, 0.6, 0.04),
-		Color(1.0, 0.86, 0.6, 0.16),
-		Color(0.0, 0.0, 0.0, 0.25),
-		Color(0.0, 0.0, 0.0, 0.25),
-	])
-	draw_polygon(light_screen_pts, light_cols)
+	# 4. Baked light (skip heavy black shadow over Conservatory slice so sunlit mist stays luminous)
+	if not use_conservatory or cons_x_end < W:
+		var light_x0 := cons_x_end if use_conservatory else 0.0
+		var light_screen_pts := PackedVector2Array([
+			sim_to_screen(Vector2(light_x0, 0)),
+			sim_to_screen(Vector2(W, 0)),
+			sim_to_screen(Vector2(W, H)),
+			sim_to_screen(Vector2(light_x0, H)),
+		])
+		var light_cols := PackedColorArray([
+			Color(1.0, 0.86, 0.6, 0.04),
+			Color(1.0, 0.86, 0.6, 0.16),
+			Color(0.0, 0.0, 0.0, 0.25),
+			Color(0.0, 0.0, 0.0, 0.25),
+		])
+		draw_polygon(light_screen_pts, light_cols)
 
 	# 5. Back props (behind masses) — walkable flats only, never ramps.
 	for surf in surfaces:
@@ -2572,6 +2692,8 @@ func _draw_layered_habitat() -> void:
 		var xs: float = float(surf.get("x_start", 0.0))
 		var xe: float = float(surf.get("x_end", 0.0))
 		var ys: float = float(surf.get("y_start", 0.0))
+		if use_conservatory and (xs + xe) * 0.5 < cons_x_end:
+			continue
 		if zid == "garden":
 			var glass_w := maxf(0.0, (xe - 0.5) - (xs + 0.5))
 			var glass_rect := Rect2(xs + 0.5, ys - 2.8, glass_w, 2.8)
@@ -2582,8 +2704,9 @@ func _draw_layered_habitat() -> void:
 			_draw_ground_contact_shadow(Rect2((xe - 2.0) - 0.68, ys - 0.14, 1.36, 0.28))
 			_sprite("prop_pillar.png", pillar_rect)
 
-	var lamp_rect := Rect2(0.8 * W - 0.8, 0.0, 1.6, 2.0)
-	_sprite("prop_lamp.png", lamp_rect)
+	if not use_conservatory or 0.8 * W >= cons_x_end:
+		var lamp_rect := Rect2(0.8 * W - 0.8, 0.0, 1.6, 2.0)
+		_sprite("prop_lamp.png", lamp_rect)
 
 	# 6. Masses (per surface)
 	var ground_y_min := H
@@ -2598,44 +2721,60 @@ func _draw_layered_habitat() -> void:
 		var xe: float = float(surf.get("x_end", 0.0))
 		var ys: float = float(surf.get("y_start", 0.0))
 		var ye: float = float(surf.get("y_end", 0.0))
+		var in_cons := use_conservatory and xs < cons_x_end
 		var mat := _get_surface_material(zid)
 
+		var gx0_moss := xs
+		var gx1_moss := xe
 		if level == 0 and (not is_ramp or minf(ys, ye) >= ground_y_min - 0.5):
 			# a) level 0 ground (incl. short ground-level ramps): one continuous mass, carved to the side walls.
 			var gx0 := 0.0 if xs <= 3.5 else xs
 			var gx1 := W if xe >= W - 3.5 else xe
-			var top_band := PackedVector2Array([
-				Vector2(gx0, ys),
-				Vector2(gx1, ye),
-				Vector2(gx1, ye + 0.45),
-				Vector2(gx0, ys + 0.45),
-			])
-			_tex_poly(top_band, mat.tex, 1.5, Color.WHITE, mat.fallback)
+			gx0_moss = gx0
+			gx1_moss = gx1
+			if not in_cons:
+				var top_band := PackedVector2Array([
+					Vector2(gx0, ys),
+					Vector2(gx1, ye),
+					Vector2(gx1, ye + 0.45),
+					Vector2(gx0, ys + 0.45),
+				])
+				_tex_poly(top_band, mat.tex, 1.5, Color.WHITE, mat.fallback)
 
 			var earth_pts := PackedVector2Array([
-				Vector2(gx0, ys + 0.45),
-				Vector2(gx1, ye + 0.45),
+				Vector2(gx0, ys + (0.04 if in_cons else 0.45)),
+				Vector2(gx1, ye + (0.04 if in_cons else 0.45)),
 				Vector2(gx1, H),
 				Vector2(gx0, H),
 			])
-			_tex_poly(earth_pts, "tex_earth.png", 2.0, Color(0.8, 0.8, 0.8), Color("#3B2E22"))
+			if in_cons:
+				var night_amt := clampf(1.0 - day_illumination, 0.0, 1.0)
+				var soil_tint := Color(0.95, 0.92, 0.86).lerp(Color(0.42, 0.40, 0.42), night_amt * 0.65)
+				_tex_poly(earth_pts, "conservatory/tex_mycelium_soil.png", 3.2, soil_tint, Color("#3B2E22"))
+			else:
+				_tex_poly(earth_pts, "tex_earth.png", 2.0, Color(0.8, 0.8, 0.8), Color("#3B2E22"))
 
 		elif not is_ramp and level >= 1:
 			# b) level >= 1 non-ramp
 			var sx_start := 0.0 if xs <= 3.5 else xs
 			var sx_end := W if xe >= W - 3.5 else xe
-			var slab_bottom_y := ys + 0.6
+			gx0_moss = sx_start
+			gx1_moss = sx_end
+			var slab_bottom_y := ys + (0.48 if in_cons else 0.6)
 			var slab_pts := PackedVector2Array([
 				Vector2(sx_start, ys),
 				Vector2(sx_end, ye),
 				Vector2(sx_end, slab_bottom_y),
 				Vector2(sx_start, slab_bottom_y),
 			])
-			_tex_poly(slab_pts, mat.tex, 1.5, Color.WHITE, mat.fallback)
-
-			# Under slab: hanging-roots
-			var roots_rect := Rect2(sx_start, slab_bottom_y - 0.05, sx_end - sx_start, 0.6)
-			_sprite("prop_roots.png", roots_rect)
+			if in_cons:
+				_tex_poly(slab_pts, "conservatory/tex_mycelium_soil.png", 2.8, Color(0.96, 0.90, 0.78), Color("#4A3B2B"))
+				ConservatoryArt.draw_shelf_fungi(self, sx_start, sx_end, slab_bottom_y)
+			else:
+				_tex_poly(slab_pts, mat.tex, 1.5, Color.WHITE, mat.fallback)
+				# Under slab: hanging-roots
+				var roots_rect := Rect2(sx_start, slab_bottom_y - 0.05, sx_end - sx_start, 0.6)
+				_sprite("prop_roots.png", roots_rect)
 
 			# Support pillar if zone_id != "bridge" and slab does not touch side wall
 			if zid != "bridge":
@@ -2650,8 +2789,9 @@ func _draw_layered_habitat() -> void:
 								target_y_left = minf(target_y_left, oys)
 					var px_l := _clear_pillar_x(surfaces, sx_start + 0.275, 1.0, slab_bottom_y, target_y_left, sx_end)
 					if target_y_left > slab_bottom_y and not is_nan(px_l):
-						var pil_rect_l := Rect2(px_l - 0.275, slab_bottom_y, 0.55, target_y_left - slab_bottom_y)
-						_sprite("prop_pillar.png", pil_rect_l)
+						var pil_rect_l := Rect2(px_l - (0.38 if in_cons else 0.275), slab_bottom_y, 0.76 if in_cons else 0.55, target_y_left - slab_bottom_y)
+						if not (in_cons and ConservatoryArt.draw_pillar(self, pil_rect_l)):
+							_sprite("prop_pillar.png", pil_rect_l)
 
 				if sx_end < W:
 					var target_y_right := H
@@ -2664,41 +2804,57 @@ func _draw_layered_habitat() -> void:
 								target_y_right = minf(target_y_right, oys)
 					var px_r := _clear_pillar_x(surfaces, sx_end - 0.275, -1.0, slab_bottom_y, target_y_right, sx_start)
 					if target_y_right > slab_bottom_y and not is_nan(px_r):
-						var pil_rect_r := Rect2(px_r - 0.275, slab_bottom_y, 0.55, target_y_right - slab_bottom_y)
-						_sprite("prop_pillar.png", pil_rect_r)
+						var pil_rect_r := Rect2(px_r - (0.38 if in_cons else 0.275), slab_bottom_y, 0.76 if in_cons else 0.55, target_y_right - slab_bottom_y)
+						if not (in_cons and ConservatoryArt.draw_pillar(self, pil_rect_r)):
+							_sprite("prop_pillar.png", pil_rect_r)
 
-			draw_line(sim_to_screen(Vector2(sx_start, slab_bottom_y)), sim_to_screen(Vector2(sx_end, slab_bottom_y)), Color(0.0, 0.0, 0.0, 0.45), 2.0)
+			if not in_cons:
+				draw_line(sim_to_screen(Vector2(sx_start, slab_bottom_y)), sim_to_screen(Vector2(sx_end, slab_bottom_y)), Color(0.0, 0.0, 0.0, 0.45), 2.0)
 
 		elif is_ramp:
 			# c) ramps between levels
-			# TODO(phase2): root-stair dressing.
-			var ramp_tex := "tex_root.png" if (zid == "bridge" or zid == "lookout") else "tex_earth.png"
-			var ramp_fallback := Color("#4A3A28") if (zid == "bridge" or zid == "lookout") else Color("#3B2E22")
-			var ramp_pts := PackedVector2Array([
-				Vector2(xs, ys),
-				Vector2(xe, ye),
-				Vector2(xe, ye + 0.55),
-				Vector2(xs, ys + 0.55),
-			])
-			_tex_poly(ramp_pts, ramp_tex, 1.5, Color.WHITE, ramp_fallback)
-			_draw_ramp_landing_seam(surf)
+			if in_cons:
+				ConservatoryArt.draw_ramp_spine(self, xs, ys, xe, ye)
+			else:
+				var ramp_tex := "tex_root.png" if (zid == "bridge" or zid == "lookout") else "tex_earth.png"
+				var ramp_fallback := Color("#4A3A28") if (zid == "bridge" or zid == "lookout") else Color("#3B2E22")
+				var ramp_pts := PackedVector2Array([
+					Vector2(xs, ys),
+					Vector2(xe, ye),
+					Vector2(xe, ye + 0.55),
+					Vector2(xs, ys + 0.55),
+				])
+				_tex_poly(ramp_pts, ramp_tex, 1.5, Color.WHITE, ramp_fallback)
+				_draw_ramp_landing_seam(surf)
 
 		# d) moss strip on every surface (including ramps)
-		var moss_pts := PackedVector2Array([
-			sim_to_screen(Vector2(xs, ys - 0.22)),
-			sim_to_screen(Vector2(xe, ye - 0.22)),
-			sim_to_screen(Vector2(xe, ye + 0.06)),
-			sim_to_screen(Vector2(xs, ys + 0.06)),
-		])
-		var moss_uvs := PackedVector2Array([
-			Vector2(xs * 0.5, 0),
-			Vector2(xe * 0.5, 0),
-			Vector2(xe * 0.5, 1),
-			Vector2(xs * 0.5, 1),
-		])
-		var tex_moss := _art("strip_moss.png")
-		if tex_moss != null:
-			draw_colored_polygon(moss_pts, Color(0.9, 0.95, 0.9), moss_uvs, tex_moss)
+		if in_cons:
+			ConservatoryArt.draw_moss_strip(self, gx0_moss, ys, gx1_moss, ye)
+			if is_ramp:
+				ConservatoryArt.draw_organic_joint(self, Vector2(xs, ys), 1.32, xs > 6.0, 0.96)
+				ConservatoryArt.draw_organic_joint(self, Vector2(xe, ye), 1.38, xe < 8.0, 0.96)
+			elif level >= 1:
+				var end_x := gx1_moss
+				if gx0_moss > 0.5:
+					ConservatoryArt.draw_organic_joint(self, Vector2(gx0_moss + 0.35, ys), 1.35, false, 0.94)
+				if end_x < W - 0.5:
+					ConservatoryArt.draw_organic_joint(self, Vector2(end_x - 0.35, ye), 1.35, true, 0.94)
+		else:
+			var moss_pts := PackedVector2Array([
+				sim_to_screen(Vector2(xs, ys - 0.22)),
+				sim_to_screen(Vector2(xe, ye - 0.22)),
+				sim_to_screen(Vector2(xe, ye + 0.06)),
+				sim_to_screen(Vector2(xs, ys + 0.06)),
+			])
+			var moss_uvs := PackedVector2Array([
+				Vector2(xs * 0.5, 0),
+				Vector2(xe * 0.5, 0),
+				Vector2(xe * 0.5, 1),
+				Vector2(xs * 0.5, 1),
+			])
+			var tex_moss := _art("strip_moss.png")
+			if tex_moss != null:
+				draw_colored_polygon(moss_pts, Color(0.9, 0.95, 0.9), moss_uvs, tex_moss)
 
 	# 6b. Foreground biome dressing (golden beach pebbles, animated tidepool
 	# water) and the solid west/east bookend walls, above the ground masses so
@@ -2707,14 +2863,15 @@ func _draw_layered_habitat() -> void:
 		_draw_biome_foreground(W, H)
 
 	# 7. Front props on surfaces
-	var nest_w := 2.0 * nest_radius * 0.85
-	var nest_h := 0.75
-	var nest_rect := Rect2(nest_center.x - nest_w * 0.5, nest_center.y + 0.08 - nest_h, nest_w, nest_h)
-	_draw_ground_contact_shadow(Rect2(nest_center.x - nest_w * 0.54, nest_center.y - 0.10, nest_w * 1.08, 0.28))
-	if _art("prop_nest.png") != null:
-		_sprite("prop_nest.png", nest_rect)
-	else:
-		_draw_nest_hollow(nest_center, nest_radius)
+	if not (use_conservatory and nest_center.x < cons_x_end and ConservatoryArt.draw_nest(self, nest_center, nest_radius)):
+		var nest_w := 2.0 * nest_radius * 0.85
+		var nest_h := 0.75
+		var nest_rect := Rect2(nest_center.x - nest_w * 0.5, nest_center.y + 0.08 - nest_h, nest_w, nest_h)
+		_draw_ground_contact_shadow(Rect2(nest_center.x - nest_w * 0.54, nest_center.y - 0.10, nest_w * 1.08, 0.28))
+		if _art("prop_nest.png") != null:
+			_sprite("prop_nest.png", nest_rect)
+		else:
+			_draw_nest_hollow(nest_center, nest_radius)
 
 	for surf in surfaces:
 		if bool(surf.get("is_ramp", false)):
@@ -2723,7 +2880,7 @@ func _draw_layered_habitat() -> void:
 		var xs: float = float(surf.get("x_start", 0.0))
 		var xe: float = float(surf.get("x_end", 0.0))
 		var ys: float = float(surf.get("y_start", 0.0))
-		if zid == "nursery":
+		if zid == "nursery" and not (use_conservatory and xs < cons_x_end):
 			var pots_cx := xs + 0.25 * (xe - xs)
 			var pots_rect := Rect2(pots_cx - 1.2, ys - 0.8, 2.4, 0.8)
 			_draw_ground_contact_shadow(Rect2(pots_cx - 1.35, ys - 0.16, 2.7, 0.3))
@@ -2734,6 +2891,14 @@ func _draw_layered_habitat() -> void:
 			_sprite("prop_puddle.png", puddle_rect)
 
 	# Entities
+	if use_conservatory:
+		var se_end: float = float(_biome_range(0)[1]) if _is_biome_dressed_world() else cons_x_end
+		var se_shelf_y := H * 0.55
+		for s in surfaces:
+			if not bool(s.get("is_ramp", false)) and int(s.get("level", 0)) == 1 and float(s.get("x_start", 99.0)) < se_end:
+				se_shelf_y = float(s.get("y_start", se_shelf_y))
+				break
+		ConservatoryArt.draw_seasonal_easter_egg(self, 0.0, se_end, se_shelf_y)
 	for ent in entities_data:
 		_draw_entity(ent)
 
@@ -2912,15 +3077,20 @@ func _draw_forest(x0: float, x1: float) -> void:
 # Everything the four-biome world paints on the back wall, behind the topology
 # masses: sky washes with smooth transitions plus each biome's silhouettes.
 func _draw_biome_backdrops(W: float, H: float) -> void:
-	for i in range(BIOME_WASHES.size()):
+	if ConservatoryArt.has_assets():
+		return
+	var use_cons := ConservatoryArt.has_assets()
+	var start_i := 1 if use_cons else 0
+	for i in range(start_i, BIOME_WASHES.size()):
 		var r := _biome_range(i)
 		_draw_biome_wash_band(r[0], r[1], BIOME_WASHES[i])
 	for i in range(BIOME_WASHES.size() - 1):
 		var ra := _biome_range(i)
 		var rb := _biome_range(i + 1)
 		_draw_biome_transition((ra[1] + rb[0]) * 0.5, BIOME_WASHES[i], BIOME_WASHES[i + 1])
-	var g := _biome_range(0)
-	_draw_greenhouse_arches(g[0], g[1])
+	if not use_cons:
+		var g := _biome_range(0)
+		_draw_greenhouse_arches(g[0], g[1])
 	var m := _biome_range(1)
 	_draw_meadow_hills(m[0], m[1])
 	var f := _biome_range(2)
@@ -2929,6 +3099,8 @@ func _draw_biome_backdrops(W: float, H: float) -> void:
 
 # Golden pebbles along the beach ground line.
 func _draw_beach_pebbles(x0: float, x1: float) -> void:
+	if ConservatoryArt.has_assets():
+		return
 	var tones := [Color("#D9BC84"), Color("#C7A56C"), Color("#E4CDA0")]
 	var k := 0
 	var xx := x0 + 0.7
@@ -2945,6 +3117,58 @@ func _draw_beach_pebbles(x0: float, x1: float) -> void:
 # Gentle animated shimmering tidepool water along the beach's lower edge.
 func _draw_tidepool(x0: float, x1: float, H: float) -> void:
 	var y0 := H - 1.15
+	if ConservatoryArt.has_assets():
+		# Soft organic undulating silica tidepool melting smoothly into soil/moss above
+		var night_amt := clampf(1.0 - day_illumination, 0.0, 1.0)
+		var segs := 36
+		var top_fade := PackedVector2Array()
+		var top_cols := PackedColorArray()
+		for i in range(segs + 1):
+			var t := float(i) / float(segs)
+			var xx := x0 + (x1 - x0) * t
+			var wave := 0.06 * sin(_anim_time * 1.1 + xx * 1.7) + 0.03 * cos(_anim_time * 0.7 + xx * 3.1)
+			var edge_a := clampf(minf(t * 7.0, (1.0 - t) * 14.0), 0.0, 1.0)
+			top_fade.append(Vector2(xx, y0 - 0.25 + wave))
+			top_cols.append(Color(0.32, 0.58, 0.62, 0.0))
+			var _ea := edge_a
+		# Soft mist-to-water body band
+		for i in range(segs):
+			var t0 := float(i) / float(segs)
+			var t1 := float(i + 1) / float(segs)
+			var xx0 := x0 + (x1 - x0) * t0
+			var xx1 := x0 + (x1 - x0) * t1
+			var w0 := 0.05 * sin(_anim_time * 1.1 + xx0 * 1.7)
+			var w1 := 0.05 * sin(_anim_time * 1.1 + xx1 * 1.7)
+			var ea0 := clampf(t0 * 6.0, 0.0, 1.0)
+			var ea1 := clampf(t1 * 6.0, 0.0, 1.0)
+			var c_top0 := Color(0.34, 0.62, 0.66, 0.0)
+			var c_top1 := Color(0.34, 0.62, 0.66, 0.0)
+			var c_mid0 := Color(0.28, 0.54, 0.60, (0.34 + 0.08 * night_amt) * ea0)
+			var c_mid1 := Color(0.28, 0.54, 0.60, (0.34 + 0.08 * night_amt) * ea1)
+			var c_bot0 := Color(0.11, 0.30, 0.38, (0.64 + 0.14 * night_amt) * ea0)
+			var c_bot1 := Color(0.11, 0.30, 0.38, (0.64 + 0.14 * night_amt) * ea1)
+			# Upper feather from earth into tidepool surface
+			_draw_sim_polygon(
+				PackedVector2Array([Vector2(xx0, y0 - 0.18 + w0), Vector2(xx1, y0 - 0.18 + w1), Vector2(xx1, y0 + 0.28 + w1), Vector2(xx0, y0 + 0.28 + w0)]),
+				PackedColorArray([c_top0, c_top1, c_mid1, c_mid0])
+			)
+			# Deeper serene pool gradient
+			_draw_sim_polygon(
+				PackedVector2Array([Vector2(xx0, y0 + 0.28 + w0), Vector2(xx1, y0 + 0.28 + w1), Vector2(xx1, H), Vector2(xx0, H)]),
+				PackedColorArray([c_mid0, c_mid1, c_bot1, c_bot0])
+			)
+		# Gentle pale shimmer ripples inside the pool (no hard straight line!)
+		for k in range(3):
+			var yy := y0 + 0.32 + 0.26 * float(k)
+			var pts := PackedVector2Array()
+			for i in range(segs + 1):
+				var t := float(i) / float(segs)
+				var xx := x0 + (x1 - x0) * t
+				var wob := 0.04 * sin(_anim_time * (0.95 + 0.2 * k) + xx * (1.7 + 0.35 * k) + float(k))
+				pts.append(sim_to_screen(Vector2(xx, yy + wob)))
+			var r_col := Color(0.68, 0.90, 0.88, 0.18 + 0.08 * night_amt)
+			draw_polyline(pts, r_col, 1.4)
+		return
 	var water_top := Color(0.36, 0.62, 0.66, 0.35)
 	var water_bot := Color(0.14, 0.38, 0.46, 0.72)
 	_draw_sim_polygon(
@@ -2972,6 +3196,9 @@ func _draw_tidepool(x0: float, x1: float, H: float) -> void:
 
 # Solid mossy greenhouse masonry bookend wall on the west edge (x = 0 .. 1.2 m).
 func _draw_west_bookend_wall(H: float) -> void:
+	if ConservatoryArt.has_assets():
+		ConservatoryArt.draw_west_bookend(self, H)
+		return
 	var x1 := 1.2
 	var pts := PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(x1, 0.0), Vector2(x1, H), Vector2(0.0, H),
@@ -2989,6 +3216,9 @@ func _draw_west_bookend_wall(H: float) -> void:
 
 # Solid warm coastal cliff / stone abutment bookend wall on the east edge.
 func _draw_east_bookend_wall(W: float, H: float) -> void:
+	if ConservatoryArt.has_assets():
+		ConservatoryArt.draw_east_bookend(self, W, H)
+		return
 	var x0 := W - 1.5
 	var pts := PackedVector2Array([
 		Vector2(x0, 0.0), Vector2(W, 0.0), Vector2(W, H), Vector2(x0, H),
@@ -3228,7 +3458,7 @@ func _draw_shelf(canvas: CanvasItem = self) -> void:
 			canvas.draw_rect(slot_rect, border_col, false, 2.0 if is_hovered else 1.0)
 
 		var icon_pos := slot_rect.get_center()
-		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 15.0, canvas)
+		_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 15.0, canvas, str(item.get("kind", "")))
 		# Subtle caretaker-tray category pip (UI only, never in-world): distinguishes
 		# items that intentionally share observable (shape, color), e.g. Tart Yellow Pod vs Wood Block.
 		var item_kind: String = str(item.get("kind", ""))
@@ -3264,7 +3494,21 @@ func _draw_shelf(canvas: CanvasItem = self) -> void:
 		canvas.draw_string(font, tip_pos + Vector2(pad.x, pad.y + text_size.y * 0.8), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color("#EBE4D4"))
 
 
-func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, size: float, canvas: CanvasItem = self) -> void:
+func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, size: float, canvas: CanvasItem = self, kind: String = "") -> void:
+	if shape == "arch":
+		BrambleArt.arch(canvas, pos + Vector2.DOWN * size * 0.8, size, {}, [], 0.0)
+		return
+	var item_tex := ConservatoryArt.get_item_texture(shape, color_name, kind)
+	if item_tex != null:
+		var aspect := float(item_tex.get_width()) / maxf(1.0, float(item_tex.get_height()))
+		var spr_h := size * 2.05
+		var spr_w := spr_h * aspect
+		if spr_w > size * 2.1:
+			spr_w = size * 2.1
+			spr_h = spr_w / maxf(0.1, aspect)
+		canvas.draw_circle(pos + Vector2(0, size * 0.45), size * 0.62, Color(0.10, 0.07, 0.04, 0.24))
+		canvas.draw_texture_rect(item_tex, Rect2(pos.x - spr_w * 0.5, pos.y - spr_h * 0.5, spr_w, spr_h), false)
+		return
 	var col_idx := 0
 	if color_name == "blue":
 		col_idx = 1
@@ -3347,6 +3591,34 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 		col_idx = 2
 	elif color_name == "yellow":
 		col_idx = 3
+
+	var ent_kind: String = str(ent.get("kind", ""))
+	var item_tex := ConservatoryArt.get_item_texture(shape, color_name, ent_kind)
+	if item_tex != null and not is_firefly:
+		var aspect := float(item_tex.get_width()) / maxf(1.0, float(item_tex.get_height()))
+		var spr_h := ent_size * meter_to_pixels * 1.48
+		var spr_w := spr_h * aspect
+		var bounce_y: float = float(_entity_bounce.get(eid, {}).get("y", 0.0)) if eid != held_entity_id else 0.0
+		var base_pos := Vector2(screen_pos.x, screen_pos.y + 3.0)
+		var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h + bounce_y, spr_w, spr_h)
+		if emit_canvas_ops:
+			var air_scale := clampf(1.0 + bounce_y / 70.0, 0.45, 1.0)
+			_draw_ellipse(base_pos, 0.48 * spr_w * air_scale, 3.6 * air_scale, Color(0.12, 0.08, 0.04, 0.24 * air_scale))
+			_draw_ellipse(base_pos, 0.34 * spr_w * air_scale, 2.2 * air_scale, Color(0.08, 0.05, 0.03, 0.34 * air_scale))
+			if eid == pointed_entity_id:
+				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.55), 1.5)
+			if eid == held_entity_id:
+				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.85), 2.0)
+			var day_i := clampf(day_illumination, 0.0, 1.0)
+			var mod := Color(1.0, 0.99, 0.96).lerp(Color(0.56, 0.68, 0.74), (1.0 - day_i) * 0.72)
+			draw_texture_rect(item_tex, spr_rect, false, mod)
+		_entity_draw_records.append({
+			"id": eid,
+			"render_path": "conservatory_item",
+			"sprite": "item_" + shape + "_" + color_name,
+			"spr_rect": spr_rect,
+		})
+		return
 
 	var tex := _art("obj_" + shape + ".png")
 	if tex != null:

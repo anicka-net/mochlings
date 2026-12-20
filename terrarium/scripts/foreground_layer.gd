@@ -1,11 +1,14 @@
 extends Node2D
 
 
+const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
+
+
 func _draw() -> void:
 	var parent = get_parent()
 	if parent == null:
 		return
-	if parent.habitat_profile != "layered_habitat":
+	if parent.habitat_profile != "layered_habitat" and parent.habitat_profile != "multi_biome":
 		return
 
 	var W: float = parent.world_bounds.x
@@ -21,16 +24,22 @@ func _draw() -> void:
 			max_l0_walk_y = maxf(max_l0_walk_y, maxf(ys, ye))
 
 	if max_l0_walk_y <= 0.0:
-		# Fallback if topology data surfaces not yet populated
 		max_l0_walk_y = 12.5
 
 	# Band strictly below level 0 walk lines: from (max level-0 walk y) + 0.35 to H
-	# Explicit clamp ensures it never draws above any walk line
 	var min_allowed_y := max_l0_walk_y + 0.35
 	var band_top_y := clampf(min_allowed_y, min_allowed_y, H)
 	var band_h := maxf(0.0, H - band_top_y)
 	if band_h <= 0.0:
 		return
+
+	var start_x := 0.0
+	if ConservatoryArt.has_assets():
+		var cons_end := ConservatoryArt.slice_end_x(parent)
+		if ConservatoryArt.draw_foreground_flora(self, parent, 0.0, cons_end, band_top_y, band_h):
+			if cons_end >= W:
+				return
+			start_x = cons_end
 
 	var tex: Texture2D = parent._art("prop_foreground.png")
 	if tex == null:
@@ -39,7 +48,7 @@ func _draw() -> void:
 	# Tiled every 6 m (several sprites side by side)
 	var tile_m: float = 6.0
 	var tex_sz := tex.get_size()
-	var x: float = 0.0
+	var x: float = start_x
 	while x < W:
 		var this_w: float = minf(tile_m, W - x)
 		var sim_p := Vector2(x, band_top_y)

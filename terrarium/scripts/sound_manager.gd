@@ -63,14 +63,102 @@ var _next_player_idx: int = 0
 var _cooldowns: Dictionary = {}
 var _last_play_msec: Dictionary = {}
 var _push_toy_pitch_idx: int = 0
+var _ambient_day_player: AudioStreamPlayer = null
+var _ambient_night_player: AudioStreamPlayer = null
+var _ambient_night_mix: float = 0.0
+var _ambient_event_timer: float = 9.0
+var _ambient_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_headless = str(DisplayServer.get_name()) == "headless"
 	_cooldowns = DEFAULT_COOLDOWNS.duplicate()
+	_ambient_rng.seed = 20261220
 	_build_all_clips()
 	if not _headless:
 		_build_player_pool()
+		_build_ambient_bed()
+
+
+func set_ambient_night_mix(night_amount: float) -> void:
+	_ambient_night_mix = clampf(night_amount, 0.0, 1.0)
+	_update_ambient_volumes()
+
+
+func _update_ambient_volumes() -> void:
+	if _ambient_day_player == null or _ambient_night_player == null:
+		return
+	if _muted:
+		_ambient_day_player.volume_db = -80.0
+		_ambient_night_player.volume_db = -80.0
+		return
+	var day_gain := maxf(0.001, (1.0 - _ambient_night_mix) * 0.90)
+	var night_gain := maxf(0.001, (0.20 + 0.80 * _ambient_night_mix) * 0.85)
+	_ambient_day_player.volume_db = -26.0 + linear_to_db(day_gain)
+	_ambient_night_player.volume_db = -28.0 + linear_to_db(night_gain)
+
+
+func _build_ambient_bed() -> void:
+	var day_buf := _build_ambient_day_loop()
+	var day_wav := _to_wav(day_buf, PEAK_TARGET)
+	day_wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	day_wav.loop_end = day_buf.size()
+	_ambient_day_player = AudioStreamPlayer.new()
+	_ambient_day_player.stream = day_wav
+	add_child(_ambient_day_player)
+	_ambient_day_player.play()
+
+	var night_buf := _build_ambient_night_loop()
+	var night_wav := _to_wav(night_buf, PEAK_TARGET)
+	night_wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	night_wav.loop_end = night_buf.size()
+	_ambient_night_player = AudioStreamPlayer.new()
+	_ambient_night_player.stream = night_wav
+	add_child(_ambient_night_player)
+	_ambient_night_player.play()
+	_update_ambient_volumes()
+
+
+func _process(delta: float) -> void:
+	if _headless or _muted:
+		return
+	# Sparse, quiet biological micro-events separated by long silences.
+	_ambient_event_timer -= delta
+	if _ambient_event_timer <= 0.0:
+		var is_night := _ambient_night_mix > 0.45
+		_ambient_event_timer = _ambient_rng.randf_range(11.0, 24.0) if is_night else _ambient_rng.randf_range(7.0, 17.0)
+		_play_subtle_env_event(is_night)
+
+
+func _play_subtle_env_event(is_night: bool) -> void:
+	var p := _players[_next_player_idx % _players.size()]
+	_next_player_idx += 1
+	var buf := _alloc(0.85)
+	var sr := SAMPLE_RATE
+	if is_night:
+		# Tender hollow glass/spore droplet whisper.
+		var freqs := [329.63, 392.0, 493.88, 587.33]
+		var f: float = freqs[_ambient_rng.randi() % freqs.size()]
+		_add_sine(buf, 0, int(0.75 * sr), f, 0.28, 0.30, 0.14, 1.5)
+		p.volume_db = COZY_VOLUME_DB - 15.0
+	else:
+		# Soft organic rustle or distant warm seed-pod resonance.
+		if _ambient_rng.randf() < 0.5:
+			var f := _ambient_rng.randf_range(220.0, 330.0)
+			_add_sine(buf, 0, int(0.65 * sr), f, 0.24, 0.28, 0.08, 2.0)
+		else:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = _ambient_rng.randi()
+			var lp := 0.0
+			for i in range(int(0.42 * sr)):
+				var t := float(i) / sr
+				var env := sin(PI * t / 0.42)
+				lp += 0.035 * (rng.randf_range(-1.0, 1.0) - lp)
+				buf[i] += env * lp * 0.45
+		p.volume_db = COZY_VOLUME_DB - 14.0
+	p.stream = _to_wav(buf, PEAK_TARGET)
+	p.pitch_scale = _ambient_rng.randf_range(0.95, 1.05)
+	p.play()
 
 
 # --- Public API -------------------------------------------------------------
@@ -116,6 +204,7 @@ func play_tart() -> bool:
 
 func set_muted(muted: bool) -> void:
 	_muted = muted
+	_update_ambient_volumes()
 
 
 func is_muted() -> bool:
@@ -370,4 +459,52 @@ func _build_tart_buffer() -> PackedFloat32Array:
 	var sr := SAMPLE_RATE
 	# Playful low bloop: quick upward lip-pop sweep with a fast decay.
 	_add_sweep(buf, 0, int(0.14 * sr), 175.0, 330.0, 0.60, 0.070)
+	return buf
+
+
+func _build_ambient_day_loop() -> PackedFloat32Array:
+	var dur := 8.0
+	var buf := _alloc(dur)
+	var sr := SAMPLE_RATE
+	var n := buf.size()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261221
+	var lp := 0.0
+	var lp2 := 0.0
+	for i in range(n):
+		var t := float(i) / sr
+		var swell := 0.55 + 0.45 * sin(TAU * t / dur)
+		var white := rng.randf_range(-1.0, 1.0)
+		lp += 0.018 * (white - lp)
+		lp2 += 0.008 * (lp - lp2)
+		# Soft sunlit hollow breeze + faint warm harmonic shimmer
+		var hum := sin(TAU * 130.81 * t) * 0.025 + sin(TAU * 196.0 * t) * 0.016
+		buf[i] = swell * (lp2 * 1.45 + hum)
+	# Crossfade loop seam gently
+	var seam := int(0.25 * sr)
+	for i in range(seam):
+		var a := float(i) / float(seam)
+		buf[i] = buf[i] * a + buf[n - seam + i] * (1.0 - a)
+	return buf
+
+
+func _build_ambient_night_loop() -> PackedFloat32Array:
+	var dur := 10.0
+	var buf := _alloc(dur)
+	var sr := SAMPLE_RATE
+	var n := buf.size()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261222
+	var lp := 0.0
+	for i in range(n):
+		var t := float(i) / sr
+		var swell := 0.45 + 0.55 * sin(TAU * t / dur)
+		lp += 0.009 * (rng.randf_range(-1.0, 1.0) - lp)
+		# Very hushed deep-teal conservatory resonance
+		var drone := sin(TAU * 98.0 * t) * 0.032 + sin(TAU * 146.83 * t) * 0.018
+		buf[i] = swell * (lp * 0.85 + drone)
+	var seam := int(0.30 * sr)
+	for i in range(seam):
+		var a := float(i) / float(seam)
+		buf[i] = buf[i] * a + buf[n - seam + i] * (1.0 - a)
 	return buf
