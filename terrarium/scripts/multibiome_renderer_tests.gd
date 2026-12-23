@@ -53,6 +53,8 @@ func _run_all_tests() -> void:
 		_record_failure("TerrariumView node not found")
 		_finish()
 		return
+	if "botanical_ui_active" in terr:
+		terr.botanical_ui_active = false
 
 	var state := _make_multibiome_state()
 	main._on_world_state_updated(state)

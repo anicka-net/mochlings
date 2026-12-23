@@ -19,6 +19,7 @@ const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 
 const TOOL_PLACE_PLATE := "place_plate"
 const TOOL_PLACE_DISPENSER := "place_dispenser"
+const TOOL_PLACE_GATE := "place_gate"
 const TOOL_WIRE := "wire"
 const TOOL_MOVE := "move"
 const TOOL_TEST := "test"
@@ -32,6 +33,7 @@ const DEVICE_COMMANDS := [
 const TOOL_BUTTONS := [
 	["Plate", TOOL_PLACE_PLATE],
 	["Dispenser", TOOL_PLACE_DISPENSER],
+	["Gate", TOOL_PLACE_GATE],
 	["Wire", TOOL_WIRE],
 	["Move", TOOL_MOVE],
 	["Test", TOOL_TEST],
@@ -39,13 +41,14 @@ const TOOL_BUTTONS := [
 ]
 
 const TOOL_HINTS := {
-	"": "Pick a tool: place, wire, move, test or remove a device",
-	TOOL_PLACE_PLATE: "Click in the world to place a Pressure Plate",
-	TOOL_PLACE_DISPENSER: "Click in the world to place a Berry Dispenser",
-	TOOL_WIRE: "Click a Pressure Plate, then a Berry Dispenser to wire them (a wired pair unlinks)",
-	TOOL_MOVE: "Click a device to pick it up, then click its new spot",
-	TOOL_TEST: "Click a device to fire its signal manually (honest caretaker test)",
-	TOOL_REMOVE: "Click a device to remove it, or a wire midpoint to unlink it",
+	"": "Pick a tool: place, wire, move, test or remove an interactive object",
+	TOOL_PLACE_PLATE: "Click on any terrace or floor to place a Pressure Plate",
+	TOOL_PLACE_DISPENSER: "Click on any terrace or floor to place a Berry Dispenser",
+	TOOL_PLACE_GATE: "Click on any terrace or floor to place a Bramble Gate",
+	TOOL_WIRE: "Click a Plate or Gate, then a Berry Dispenser to wire them (a wired pair unlinks)",
+	TOOL_MOVE: "Click an object to pick it up, then click its new spot",
+	TOOL_TEST: "Click an object to fire its signal manually (honest caretaker test)",
+	TOOL_REMOVE: "Click an object to remove it, or a wire midpoint to unlink it",
 }
 
 const OK_TEXT := {
@@ -90,10 +93,20 @@ func _ready() -> void:
 	row.name = "HBox"
 	row.add_theme_constant_override("separation", 6)
 	vbox.add_child(row)
+	const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
+	const BotanicalTheme = preload("res://scripts/ui/botanical_theme.gd")
 	for entry in TOOL_BUTTONS:
 		var btn := _make_button(entry[0])
 		btn.name = "Btn" + entry[0].replace(" ", "")
 		btn.toggle_mode = true
+		var dev_tex := ConservatoryArt.get_device_texture(str(entry[1]))
+		if dev_tex != null:
+			var img := dev_tex.get_image()
+			if img != null and not img.is_empty():
+				img.resize(20, 20, Image.INTERPOLATE_LANCZOS)
+				btn.icon = ImageTexture.create_from_image(img)
+		elif str(entry[1]) == TOOL_PLACE_GATE:
+			btn.icon = BotanicalTheme.make_svg_icon("arch", Color("#5E7A56"), 18)
 		btn.pressed.connect(_on_tool_pressed.bind(entry[1]))
 		row.add_child(btn)
 		_tool_buttons[entry[1]] = btn

@@ -343,3 +343,90 @@ def test_real_cpu_backend_through_mcp_stdio():
         asyncio.run(exercise())
     finally:
         backend.stop()
+
+
+def test_family_aliases_follow_actors_and_hide_internals():
+    pytest.importorskip("mcp.server")
+    import asyncio
+    from mochi.terrarium.mcp_bridge import create_server
+
+    state = snapshot()
+    state["mochlings"] = [{"id": name, "state": state["mochling"]} for name in ("left", "right")]
+    calls = []
+
+    def command(verb, **kwargs):
+        calls.append((verb, kwargs))
+        return {"mochling_id": kwargs["mochling_id"], "mochi_response": "Hello"}
+
+    client = SimpleNamespace(lock=threading.RLock(), poll=lambda: state, command=command)
+    server = create_server(client)
+
+    async def exercise():
+        await server.call_tool("play_observe", {})
+        state["mochlings"].reverse()
+        reply = await server.call_tool("play_say", {"text": "Hi", "actor_id": "actor_002"})
+        assert calls == [("say", {"text": "Hi", "mochling_id": "right"})]
+        assert reply.structured_content["ack"]["actor_id"] == "actor_002"
+        assert not any(word in reply.model_dump_json() for word in ("right", "private", "left"))
+        state["mochlings"].pop(0)
+        with pytest.raises(Exception, match="Unknown actor"):
+            await server.call_tool("play_say", {"text": "Hi", "actor_id": "actor_002"})
+        assert len(calls) == 1
+
+    asyncio.run(exercise())
+
+
+def test_play_drag_release_velocity_default_wire_shape_and_flick():
+    """A default drop must not add vx to end_grab; a nonzero flick must forward it."""
+    pytest.importorskip("mcp.server")
+    import asyncio
+    from mochi.terrarium.mcp_bridge import create_server
+
+    state = snapshot()
+    sent = []
+
+    def command(verb, **kwargs):
+        sent.append((verb, kwargs))
+        return {"status": "ok"}
+
+    client = SimpleNamespace(lock=threading.RLock(), state=state,
+                             poll=lambda: state, command=command)
+    server = create_server(client)
+    asyncio.run(server.call_tool("play_observe", {}))
+
+    asyncio.run(server.call_tool("play_drag", {"entity_id": "object_001", "x": 4, "y": 5}))
+    assert [verb for verb, _ in sent] == ["begin_grab", "move_grabbed", "end_grab"]
+    assert sent[-1][1] == {"entity_id": "unknown_1", "x": 4, "y": 5}
+
+    sent.clear()
+    asyncio.run(server.call_tool(
+        "play_drag", {"entity_id": "object_001", "x": 4, "y": 5, "vx": 2.5}))
+    assert [verb for verb, _ in sent] == ["begin_grab", "move_grabbed", "end_grab"]
+    assert sent[-1][1]["vx"] == 2.5
+    assert sent[-1][1]["entity_id"] == "unknown_1"
+
+
+def test_play_drag_rejects_invalid_velocity_before_any_gesture():
+    """NaN, infinity, booleans and non-numbers must fail before begin_grab."""
+    pytest.importorskip("mcp.server")
+    import asyncio
+    from mochi.terrarium.mcp_bridge import create_server
+
+    state = snapshot()
+    sent = []
+
+    def command(verb, **kwargs):
+        sent.append((verb, kwargs))
+        return {"status": "ok"}
+
+    client = SimpleNamespace(lock=threading.RLock(), state=state,
+                             poll=lambda: state, command=command)
+    server = create_server(client)
+    asyncio.run(server.call_tool("play_observe", {}))
+
+    for bad in (float("nan"), float("inf"), float("-inf"), True, "2.5"):
+        sent.clear()
+        with pytest.raises(Exception):
+            asyncio.run(server.call_tool(
+                "play_drag", {"entity_id": "object_001", "x": 4, "y": 5, "vx": bad}))
+        assert sent == []

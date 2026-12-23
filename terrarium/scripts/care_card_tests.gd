@@ -14,6 +14,8 @@ func _init() -> void:
 		return
 
 	var main_node = main_scene.instantiate()
+	if "_botanical_ui_enabled" in main_node:
+		main_node._botanical_ui_enabled = false
 	root.add_child(main_node)
 	await process_frame
 

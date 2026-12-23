@@ -82,17 +82,39 @@ rm -rf "${APPDIR}/usr/share/mochlings/terrarium/saves" \
        "${APPDIR}/usr/share/mochlings/terrarium/.godot"
 
 CKPT_SRC="${REPO_ROOT}/checkpoints/grounding/childes_mvp011_bridge.pt"
-if [[ ! -f "${CKPT_SRC}" ]]; then
-    echo "ERROR: missing ${CKPT_SRC} (run scripts/fetch_checkpoint.py --checkpoint-id mvp-0.11 first)" >&2
-    exit 1
-fi
+CKPT_SHA256="03b754aa1179c046b416e8acf701ab1e7caeda587c2a7877fa09e8b163d63abb"
+SPEECH_V4_SRC="${REPO_ROOT}/mochi/adapters/speech_grounded_v4_rc1.pt"
+SPEECH_V4_SHA256="207ffc991b5b719906d58403279ca3366b97bf3257e186564b5ef1b00eb6569c"
+MOTOR_V6_SRC="${REPO_ROOT}/artifacts/education/bramble_v6/traj_disambiguated.pt"
+MOTOR_V6_SHA256="4248cf0b2fd4fa053e3ab8409a1d8b16fd470968d20091df965a365310d2b217"
+
+for pair in \
+    "${CKPT_SRC}:${CKPT_SHA256}" \
+    "${SPEECH_V4_SRC}:${SPEECH_V4_SHA256}" \
+    "${MOTOR_V6_SRC}:${MOTOR_V6_SHA256}"; do
+    f="${pair%%:*}"
+    h="${pair##*:}"
+    if [[ ! -f "${f}" ]]; then
+        echo "ERROR: missing required file ${f}" >&2
+        exit 1
+    fi
+    echo "${h}  ${f}" | sha256sum -c -
+done
 cp "${CKPT_SRC}" "${APPDIR}/usr/share/mochlings/checkpoints/grounding/"
 
+# Preserve existing V3 and V1 fallback assets.
 for adp in speech_grounded_v3.pt motor_foraging_v1.pt; do
     if [[ -f "${REPO_ROOT}/mochi/adapters/${adp}" ]]; then
         cp "${REPO_ROOT}/mochi/adapters/${adp}" "${APPDIR}/usr/share/mochlings/mochi/adapters/"
     fi
 done
+
+# Stage exact V4 RC1 speech and V6 motor candidate adapters and verify copies.
+cp "${SPEECH_V4_SRC}" "${APPDIR}/usr/share/mochlings/mochi/adapters/speech_grounded_v4_rc1.pt"
+cp "${MOTOR_V6_SRC}" "${APPDIR}/usr/share/mochlings/mochi/adapters/traj_disambiguated.pt"
+echo "${CKPT_SHA256}  ${APPDIR}/usr/share/mochlings/checkpoints/grounding/childes_mvp011_bridge.pt" | sha256sum -c -
+echo "${SPEECH_V4_SHA256}  ${APPDIR}/usr/share/mochlings/mochi/adapters/speech_grounded_v4_rc1.pt" | sha256sum -c -
+echo "${MOTOR_V6_SHA256}  ${APPDIR}/usr/share/mochlings/mochi/adapters/traj_disambiguated.pt" | sha256sum -c -
 
 HF_MODEL_DIR="${HOME}/.cache/huggingface/hub/models--qyxu1994--instanton-childes-heavy"
 if [[ ! -d "${HF_MODEL_DIR}" ]]; then
@@ -153,6 +175,9 @@ exec "${HERE}/usr/python/bin/python3" -m mochi.terrarium.cli \
     --family-demo \
     --offline \
     --port 0 \
+    --checkpoint "${MOCHI_ASSET_ROOT}/checkpoints/grounding/childes_mvp011_bridge.pt" \
+    --speech-adapter "${MOCHI_ASSET_ROOT}/mochi/adapters/speech_grounded_v4_rc1.pt" \
+    --motor-adapter "${MOCHI_ASSET_ROOT}/mochi/adapters/traj_disambiguated.pt" \
     --godot-bin "${HERE}/usr/bin/godot" \
     "$@"
 APPRUN

@@ -72,7 +72,18 @@ const STRIDE_PX: float = 28.0
 const RIG_FOOT_LIFT: float = 3.2
 const TURN_VEL_HYSTERESIS: float = 0.08
 const TURN_POS_HYSTERESIS: float = 0.05
+# Stable resting anchor & start/stop hysteresis so stationary Mochlings stand planted.
+const SETTLE_QUIET_S: float = 0.22
+const SETTLE_STOP_VEL: float = 0.06
+const SETTLE_STOP_DIST: float = 0.05
+const DEPART_VEL: float = 0.14
+const DEPART_DIST: float = 0.14
+const DEPART_HOLD_S: float = 0.08
 var _is_moving: bool = false
+var _is_settled: bool = false
+var _rest_anchor_sim := Vector2.ZERO
+var _quiet_timer: float = 0.0
+var _depart_timer: float = 0.0
 var _stride_blend: float = 0.0 # 0.0 = settled stance, 1.0 = active walk
 var _tail_follow: float = 0.0 # brief damped follow-through after travel/turns
 var _ear_follow: float = 0.0
@@ -284,6 +295,10 @@ func reset_presentation_sync() -> void:
 	execution_source = "controller"
 	current_executed_verb = "wait"
 	_is_moving = false
+	_is_settled = false
+	_rest_anchor_sim = target_sim_pos
+	_quiet_timer = 0.0
+	_depart_timer = 0.0
 	_stride_blend = 0.0
 	_turn_weight = 0.0
 	_tail_follow = 0.0
@@ -344,12 +359,42 @@ func _process(delta: float) -> void:
 	else:
 		active_feedback_kind = "none"
 
-	# Smooth framerate-independent trajectory tracking (no abrupt move_toward snap).
+	# Stable resting anchor & start/stop hysteresis: let stationary creatures stand planted.
 	var prev_sim := presented_sim_pos
-	var follow_t := 1.0 - exp(-delta * 6.5)
-	presented_sim_pos = presented_sim_pos.lerp(target_sim_pos, follow_t)
-	if presented_sim_pos.distance_to(target_sim_pos) < 0.0005:
-		presented_sim_pos = target_sim_pos
+	var external_impulse := (_recoil_timer > 0.0 or push_exertion_active)
+	var vel_mag := current_velocity.length()
+	var dist_to_target_raw := target_sim_pos.distance_to(presented_sim_pos)
+	if _is_settled:
+		var net_disp := target_sim_pos.distance_to(_rest_anchor_sim)
+		if vel_mag >= DEPART_VEL:
+			_depart_timer += delta
+		else:
+			_depart_timer = maxf(0.0, _depart_timer - delta * 2.0)
+		if external_impulse or net_disp >= DEPART_DIST or _depart_timer >= DEPART_HOLD_S:
+			_is_settled = false
+			_quiet_timer = 0.0
+			_depart_timer = 0.0
+		else:
+			# Stay planted firmly at the resting anchor (zero pixel shuttle / turn flicker).
+			presented_sim_pos = _rest_anchor_sim
+	else:
+		if not external_impulse and vel_mag <= SETTLE_STOP_VEL and dist_to_target_raw <= SETTLE_STOP_DIST:
+			_quiet_timer += delta
+			if _quiet_timer >= SETTLE_QUIET_S:
+				_is_settled = true
+				_rest_anchor_sim = target_sim_pos
+				presented_sim_pos = _rest_anchor_sim
+				_quiet_timer = 0.0
+				_depart_timer = 0.0
+		else:
+			_quiet_timer = 0.0
+
+	if not _is_settled:
+		# Smooth framerate-independent trajectory tracking (no abrupt move_toward snap).
+		var follow_t := 1.0 - exp(-delta * 6.5)
+		presented_sim_pos = presented_sim_pos.lerp(target_sim_pos, follow_t)
+		if presented_sim_pos.distance_to(target_sim_pos) < 0.0005:
+			presented_sim_pos = target_sim_pos
 
 	var scale_px: float = 58.0
 	var terrarium_view = get_parent()
@@ -363,31 +408,35 @@ func _process(delta: float) -> void:
 
 	var moved_vec := presented_sim_pos - prev_sim
 	var moved_local_px := moved_vec.length() * scale_px
-	if moved_local_px > 0.05:
+	if not _is_settled and moved_local_px > 0.05:
 		# Guard against huge teleport/reset spikes advancing a wild gait burst
 		var step_px := minf(moved_local_px, STRIDE_PX * 1.5)
 		_gait_phase = fmod(_gait_phase + TAU * step_px / STRIDE_PX, TAU)
 
-	var pres_vel_x := (moved_vec.x / maxf(0.001, delta)) if delta > 0.0001 else 0.0
+	var pres_vel_x := (moved_vec.x / maxf(0.001, delta)) if (not _is_settled and delta > 0.0001) else 0.0
 	var dist_to_target := presented_sim_pos.distance_to(target_sim_pos)
 	# Idle deadband prevents tiny separation jitter in place from triggering jerky step flicker.
-	_is_moving = current_velocity.length() > 0.06 or dist_to_target > 0.045
+	_is_moving = (not _is_settled) and (vel_mag > SETTLE_STOP_VEL or dist_to_target > SETTLE_STOP_DIST)
 
 	# Smooth blend into / out of walking stride so feet settle cleanly on stop (no snap to 0.0).
 	var blend_target := 1.0 if _is_moving else 0.0
 	var blend_rate := 8.5 if _is_moving else 6.5
 	_stride_blend = move_toward(_stride_blend, blend_target, delta * blend_rate)
 
-	# Smooth heading
-	current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 9.0, 0.0, 1.0))
+	# Smooth heading (hold heading cleanly when settled so gaze doesn't swing body)
+	if not _is_settled:
+		current_heading = lerp_angle(current_heading, target_heading, clampf(delta * 9.0, 0.0, 1.0))
 
 	# Facing direction with low-speed hysteresis (avoids left-right flicker) + readable weight transfer.
-	var desired_sign := _facing_target
-	if absf(current_velocity.x) > TURN_VEL_HYSTERESIS:
-		desired_sign = 1.0 if current_velocity.x > 0.0 else -1.0
-	elif absf(target_sim_pos.x - presented_sim_pos.x) > TURN_POS_HYSTERESIS:
-		desired_sign = 1.0 if (target_sim_pos.x - presented_sim_pos.x) > 0.0 else -1.0
-	_facing_target = desired_sign
+	if not _is_settled:
+		var desired_sign := _facing_target
+		if absf(current_velocity.x) > TURN_VEL_HYSTERESIS:
+			desired_sign = 1.0 if current_velocity.x > 0.0 else -1.0
+		elif absf(target_sim_pos.x - presented_sim_pos.x) > TURN_POS_HYSTERESIS:
+			desired_sign = 1.0 if (target_sim_pos.x - presented_sim_pos.x) > 0.0 else -1.0
+		_facing_target = desired_sign
+	else:
+		_facing_target = 1.0 if _prev_facing_sign >= 0.0 else -1.0
 
 	var prev_sign := 1.0 if facing >= 0.0 else -1.0
 	facing = move_toward(facing, _facing_target, delta * 5.2)
@@ -598,6 +647,10 @@ func update_from_state(moch_data: Dictionary, player_touching: bool = false) -> 
 		_look_lean_timer = 0.0
 		_engram_write_timer = 0.0
 		_engram_retrieve_timer = 0.0
+		_is_settled = false
+		_rest_anchor_sim = target_sim_pos
+		_quiet_timer = 0.0
+		_depart_timer = 0.0
 		_stride_blend = 0.0
 		_turn_weight = 0.0
 		_tail_follow = 0.0

@@ -165,6 +165,14 @@ def parse_args(args=None) -> argparse.Namespace:
               "to a ripe one, so the creature can only know from its own history."),
     )
     parser.add_argument(
+        "--picnic-layout",
+        action="store_true",
+        default=False,
+        help=("Opt-in Bramblebounce picnic layout (multi_biome): clear flat rolling lane in "
+              "the Meadow with two fixed red-berry snack patches off either side and founders "
+              "starting at the clearing's edge. Ordinary defaults are unchanged."),
+    )
+    parser.add_argument(
         "--day-length",
         type=float,
         default=240.0,
@@ -295,6 +303,8 @@ def main(args=None) -> int:
         "g2": "g2_hidden (depleted and ripe bushes look identical; the creature must remember)",
     }[parsed.garden]
     print(f"[*] Garden     : {garden_label}")
+    if parsed.picnic_layout:
+        print("[*] Layout     : Bramblebounce picnic clearing (Meadow, opt-in)")
     print("=" * 65)
 
     appearance = MochlingAppearance(pattern_seed=parsed.seed)
@@ -337,6 +347,7 @@ def main(args=None) -> int:
                 garden_mode=parsed.garden,
                 speech_adapter_path=speech_adapter_path,
                 motor_adapter_path=motor_adapter_path,
+                picnic_layout=parsed.picnic_layout,
             )
     except FileNotFoundError as err:
         print(f"\n[!] CRITICAL STARTUP ERROR:\n    {err}\n")

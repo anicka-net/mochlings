@@ -4,7 +4,7 @@ A playable terrarium and artificial-life experiment inspired by *Creatures* (199
 
 Tiny creatures run tiny neural controllers grounded in perception, body drives, and physical actions rather than text chat. You watch two founders wander a multi-biome habitat (greenhouse, meadow, forest, beach), drop food and toys from a shelf, wire simple causal contraptions, pair them, and meet their offspring.
 
-![Mochlings terrarium](docs/images/20261022-family-follow.png)
+![Mochlings terrarium](docs/images/20261223-conservatory-v040.png)
 
 ## Quickstart
 
@@ -17,7 +17,7 @@ chmod +x Mochlings-*.AppImage
 ./Mochlings-*.AppImage
 ```
 
-Saves are written to `~/.local/share/mochlings/`. Everything runs locally on CPU with the full bleeding-edge demo stack bundled and enabled by default: two founders in the 4-biome habitat (`cozy-v3`), `mvp-0.11` bridge, `speech_grounded_v3` grounded speech adapter, `motor_foraging_v1` foraging adapter, and causal contraption building (`B`).
+Saves are written to `~/.local/share/mochlings/`. Everything runs locally on CPU with the full demo stack bundled and enabled by default: two founders in the 4-biome Symbiotic Conservatory habitat (`cozy-v3`), `mvp-0.11` bridge, `speech_grounded_v4_rc1` grounded speech adapter, `traj_disambiguated` (V6) motor adapter, the Naturalist's Field Journal (`J`) & Field Lab, and causal contraption building (`B`).
 
 ### From source
 
@@ -45,8 +45,9 @@ mochi-terrarium --family-demo --headless --offline
 
 - **Camera:** mouse wheel / trackpad scroll, left-drag background, or `WASD` / arrow keys.
 - **Objects:** drag berries, herbs, and toys from the shelf into the terrarium; hand-feed directly when a creature is hungry.
-- **Build mode (`B`):** place and wire simple causal devices (pressure plates and berry dispensers).
-- **Inspect & Science (`F3` / `F4`):** inspect body drives, sensory inputs, episodic memories, and lineage.
+- **Bramble Gate & Build mode (`B`):** place, move, remove, and wire interactive objects (pressure plates, bramble gates, and berry dispensers) on any floor or terrace. Flick the blue ball both ways through a Bramble Gate to make it bloom — or wire it to a Berry Dispenser!
+- **Journal & Field Lab (`J` / `F1`):** open the Naturalist's Field Journal to inspect traits, episodic memories vs. historical scrapbook, family lineage, and passive/experimental Field Lab telemetry.
+- **Observe mode (`O` / eye icon):** hide the HUD for unobstructed aquarium viewing (`O` or `Esc` to restore). Press `L` to cycle Day / Dusk / Night lantern lighting.
 - **Family:** pair two founders near the nest and wait for an egg to hatch. Offspring inherit coat and metabolism traits and start with zero memories.
 
 ## Architecture invariants

@@ -78,9 +78,62 @@ func _init() -> void:
 	mv._turn_weight = 0.7
 	mv._ear_follow = 0.15
 	mv._tail_follow = -0.18
+	mv._is_settled = true
 	mv.reset_presentation_sync()
-	_check(mv._stride_blend == 0.0 and mv._turn_weight == 0.0 and mv._ear_follow == 0.0 and mv._tail_follow == 0.0,
-		"reset_presentation_sync must clear gait, turn and follow-through state")
+	_check(mv._stride_blend == 0.0 and mv._turn_weight == 0.0 and mv._ear_follow == 0.0 and mv._tail_follow == 0.0 and not mv._is_settled,
+		"reset_presentation_sync must clear gait, turn, settled anchor and follow-through state")
+
+	# 7. Noisy stationary input at 30 fps & 60 fps: zero shuttle, zero false flips/steps, prompt real departure
+	for fps in [30, 60]:
+		var dt := 1.0 / float(fps)
+		mv.target_sim_pos = Vector2(5.0, 12.5)
+		mv.presented_sim_pos = Vector2(5.0, 12.5)
+		mv.facing = 1.0
+		mv._facing_target = 1.0
+		mv._prev_facing_sign = 1.0
+		mv._is_settled = false
+		mv._quiet_timer = 0.0
+		mv._depart_timer = 0.0
+		mv._stride_blend = 0.0
+		mv._turn_weight = 0.0
+		for _i in range(fps):
+			mv.current_velocity = Vector2.ZERO
+			mv._process(dt)
+		var min_x: float = 9999.0
+		var max_x: float = -9999.0
+		var flips: int = 0
+		var step_starts: int = 0
+		var prev_sign: float = 1.0 if mv.facing >= 0.0 else -1.0
+		var prev_moving: bool = false
+		for i in range(fps * 4):
+			var s: float = 1.0 if (i / 3) % 2 == 0 else -1.0
+			mv.target_sim_pos = Vector2(5.0 + s * 0.038, 12.5)
+			mv.current_velocity = Vector2(s * 0.095, 0.0)
+			mv._process(dt)
+			var px: float = mv.presented_sim_pos.x * 85.0
+			min_x = minf(min_x, px)
+			max_x = maxf(max_x, px)
+			var cur_sign: float = 1.0 if mv.facing >= 0.0 else -1.0
+			if cur_sign != prev_sign:
+				flips += 1
+				prev_sign = cur_sign
+			if mv._is_moving and not prev_moving:
+				step_starts += 1
+			prev_moving = mv._is_moving
+		var p2p := max_x - min_x
+		_check(p2p <= 0.001, "%dfps noisy idle must stay planted (0 px), got %.3f px" % [fps, p2p])
+		_check(flips == 0, "%dfps noisy idle must have 0 false flips, got %d" % [fps, flips])
+		_check(step_starts == 0, "%dfps noisy idle must have 0 false step starts, got %d" % [fps, step_starts])
+		# Prompt departure on real sustained walk
+		var first_step_s: float = -1.0
+		for i in range(fps * 2):
+			mv.current_velocity = Vector2(0.85, 0.0)
+			mv.target_sim_pos.x += 0.85 * dt
+			mv._process(dt)
+			if mv._is_moving and first_step_s < 0.0:
+				first_step_s = float(i + 1) * dt
+		_check(first_step_s > 0.0 and first_step_s <= 0.16, "%dfps departure must respond promptly (<=0.16s), got %.3fs" % [fps, first_step_s])
+		print("AFTER @ %dfps | idle_p2p_px=%.2f | flips=%d | step_starts=%d | first_step_s=%.3f" % [fps, p2p, flips, step_starts, first_step_s])
 
 	print("MOTION REGRESSION TESTS: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

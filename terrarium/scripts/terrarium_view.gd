@@ -8,6 +8,8 @@ var _bramble: Dictionary = {}
 var _bramble_coats: Dictionary = {}
 var _push_age := 1.0
 var observation_mode: bool = false
+var botanical_ui_active: bool = false
+const _BotanicalTheme = preload("res://scripts/ui/botanical_theme.gd")
 var lighting_override: String = "auto" # "auto", "day", "dusk", "night"
 var seasonal_override: String = "" # "", "christmas", "losar", "easter", "none"
 
@@ -245,17 +247,27 @@ const SHELF_ITEMS = [
 		"shape": "square",
 		"color": "yellow",
 	},
-	{
-		"title": "Bramblebounce · Drag to place · Flick a ball both ways · Right-click this slot to remove",
-		"kind": "marker",
-		"shape": "arch",
-		"color": "green",
-	}
 ]
 
 func _shelf_panel_size() -> Vector2:
 	var n := SHELF_ITEMS.size()
+	if botanical_ui_active:
+		return Vector2(10.0 + float(n) * 48.0 + float(n - 1) * 6.0 + 10.0, 58.0)
 	return Vector2(64.0, 6.0 + float(n) * 52.0 + float(n - 1) * 6.0 + 6.0)
+
+
+func get_night_factor() -> float:
+	if lighting_override == "night":
+		return 1.0
+	if lighting_override == "day":
+		return 0.0
+	if lighting_override == "dusk":
+		return 0.55
+	return clampf(1.0 - day_illumination, 0.0, 1.0)
+
+
+func get_active_biome_index() -> int:
+	return _active_biome_index()
 
 # Deterministic Floor Decor (moss, pebbles)
 const MOSS_PATCHES = [
@@ -517,9 +529,9 @@ func _process(delta: float) -> void:
 				camera_scroll_y = 0.0
 		elif camera_mode == "manual":
 			meter_to_pixels = 85.0
-			terrarium_origin = Vector2.ZERO if observation_mode else Vector2(320.0, 28.0)
-			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
+			terrarium_origin = Vector2.ZERO if (observation_mode or botanical_ui_active) else Vector2(320.0, 28.0)
 			shelf_size = _shelf_panel_size()
+			shelf_origin = Vector2(vp_w * 0.5 - shelf_size.x * 0.5, vp_h - shelf_size.y - 12.0) if botanical_ui_active else Vector2(vp_w - 64.0 - 8.0, 36.0)
 
 			var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp_w + _camera_right_clearance())
 			var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp_h - 28.0))
@@ -537,9 +549,9 @@ func _process(delta: float) -> void:
 			camera_scroll_y = clampf(camera_scroll_y, 0.0, max_scroll_y)
 		else: # "follow" mode
 			meter_to_pixels = 85.0
-			terrarium_origin = Vector2.ZERO if observation_mode else Vector2(320.0, 28.0)
-			shelf_origin = Vector2(vp_w - 64.0 - 8.0, 36.0)
+			terrarium_origin = Vector2.ZERO if (observation_mode or botanical_ui_active) else Vector2(320.0, 28.0)
 			shelf_size = _shelf_panel_size()
+			shelf_origin = Vector2(vp_w * 0.5 - shelf_size.x * 0.5, vp_h - shelf_size.y - 12.0) if botanical_ui_active else Vector2(vp_w - 64.0 - 8.0, 36.0)
 
 			var moch_sim := Vector2(world_bounds.x * 0.5, world_bounds.y * 0.5)
 			if observation_mode and _mochling_views_by_id.size() > 0:
@@ -793,6 +805,8 @@ func _clamp_manual_scroll() -> void:
 # clear of it. Every horizontal scroll clamp reserves the shelf width plus a
 # 24 px margin on the right-hand side of max_scroll_x.
 func _camera_right_clearance() -> float:
+	if botanical_ui_active:
+		return 0.0
 	return shelf_size.x + 24.0
 
 
@@ -1150,7 +1164,8 @@ func _handle_input_event(event: InputEvent) -> void:
 					_update_debug_hud()
 
 		elif btn_event.button_index == MOUSE_BUTTON_RIGHT and btn_event.pressed:
-			if _get_shelf_slot_at(btn_event.position) == SHELF_ITEMS.size() - 1:
+			var rclick_slot := _get_shelf_slot_at(btn_event.position)
+			if rclick_slot >= 0 and rclick_slot < SHELF_ITEMS.size() and str(SHELF_ITEMS[rclick_slot].get("kind", "")) == "marker":
 				_place_bramble(null)
 				return
 			var target_ent := _find_entity_at(sim_pos, 1.2)
@@ -1189,6 +1204,10 @@ func _handle_input_event(event: InputEvent) -> void:
 
 
 func get_shelf_slot_rect(i: int) -> Rect2:
+	if botanical_ui_active:
+		var sx := shelf_origin.x + 10.0 + float(i) * (48.0 + 6.0)
+		var sy := shelf_origin.y + 5.0
+		return Rect2(sx, sy, 48.0, 48.0)
 	var slot_x := shelf_origin.x + 6.0
 	var slot_y := shelf_origin.y + 6.0 + float(i) * (52.0 + 6.0)
 	return Rect2(slot_x, slot_y, 52.0, 52.0)
@@ -1572,6 +1591,46 @@ func _draw_ambient_pin() -> void:
 		return
 	var half := AMBIENT_PIN_SIZE * 0.5
 	_ambient_pin_rect = Rect2(center - half, AMBIENT_PIN_SIZE).grow(3.0)
+
+	if botanical_ui_active:
+		var nf := get_night_factor()
+		var tok := _BotanicalTheme.tokens(nf)
+		# Delicate, low-opacity botanical stem down toward the creature
+		var rig_b: Node2D = get_active_mochling_view()
+		if rig_b != null:
+			var head_b := sim_to_screen(rig_b.presented_sim_pos)
+			var stem_col: Color = tok["border"]
+			stem_col.a = 0.42
+			draw_line(center + Vector2(0.0, half.y + 1.0), head_b - Vector2(0.0, 26.0), stem_col, 1.2, true)
+
+		# Soft drop shadow + warm vellum / lantern-slate botanical seal
+		var r := half.x + 1.0
+		draw_circle(center + Vector2(0.0, 1.5), r + 0.5, tok["shadow"])
+		draw_circle(center, r, tok["bg_card"])
+		var rim_col: Color = tok["border_accent"] if _ambient_pin_hovered else tok["border"]
+		draw_arc(center, r, 0.0, TAU, 28, rim_col, 1.8 if _ambient_pin_hovered else 1.2, true)
+
+		# Crisp miniature journal vector icon inside the seal
+		var icon_tex := _BotanicalTheme.make_svg_icon("journal", tok["accent_amber"] if _ambient_pin_hovered else tok["text_secondary"], 13)
+		if icon_tex != null:
+			draw_texture_rect(icon_tex, Rect2(center - Vector2(6.5, 6.5), Vector2(13.0, 13.0)), false)
+
+		# Hover title pill in matching Day/Night botanical card style
+		if _ambient_pin_hovered and not _ambient_pin_title.is_empty():
+			var bfont: Font = ThemeDB.fallback_font
+			var bfsz := 11
+			var btsize := bfont.get_string_size(_ambient_pin_title, HORIZONTAL_ALIGNMENT_LEFT, -1, bfsz)
+			var bpad := Vector2(10.0, 5.0)
+			var bsize := btsize + bpad * 2.0
+			var bpos := Vector2(
+				clampf(_ambient_pin_rect.end.x + 8.0, 10.0, maxf(10.0, get_viewport_rect().size.x - bsize.x - 10.0)),
+				clampf(center.y - bsize.y * 0.5, 52.0, maxf(52.0, get_viewport_rect().size.y - bsize.y - 10.0))
+			)
+			var bsb := _BotanicalTheme.make_card_box(nf, 10, 0, 0)
+			draw_style_box(bsb, Rect2(bpos, bsize))
+			draw_string(bfont, bpos + bpad + Vector2(0.0, btsize.y * 0.8), _ambient_pin_title,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, bfsz, tok["text_primary"])
+		return
 
 	# Stem down toward the creature head so the pin reads as attached to it.
 	var rig: Node2D = get_active_mochling_view()
@@ -2272,7 +2331,7 @@ func _draw() -> void:
 	# Day/night dusk tint + warm nest glow (world-level visual phenomenon)
 	_draw_day_night()
 
-	if camera_mode == "manual" and not observation_mode:
+	if camera_mode == "manual" and not observation_mode and not botanical_ui_active:
 		var hint := "Free camera · Z to follow"
 		var hint_pos := Vector2(get_viewport_rect().size.x * 0.5 - 95.0, 50.0)
 		draw_string_outline(ThemeDB.fallback_font, hint_pos, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.05, 0.08, 0.09, 0.9))
@@ -3298,6 +3357,10 @@ func jump_to_biome_index(i: int) -> void:
 
 
 func _draw_biome_strip() -> void:
+	if botanical_ui_active:
+		_biome_strip_rect = Rect2()
+		_biome_strip_hover_idx = -1
+		return
 	_biome_strip_rect = _compute_biome_strip_rect()
 	if not _biome_strip_rect.has_area():
 		_biome_strip_hover_idx = -1
@@ -3428,6 +3491,34 @@ func _draw_shelf_overlay(canvas: CanvasItem) -> void:
 
 func _draw_shelf(canvas: CanvasItem = self) -> void:
 	var frame_rect := Rect2(shelf_origin, shelf_size)
+	if botanical_ui_active:
+		var tok := _BotanicalTheme.tokens(get_night_factor())
+		var tray_sb := _BotanicalTheme.make_card_box(get_night_factor(), 16, 0, 0)
+		canvas.draw_style_box(tray_sb, frame_rect)
+		for i in range(SHELF_ITEMS.size()):
+			var item: Dictionary = SHELF_ITEMS[i]
+			var slot_rect := get_shelf_slot_rect(i)
+			var is_hovered := (hovered_shelf_idx == i and not is_dragging_shelf_item and not is_dragging)
+			var slot_sb := _BotanicalTheme.make_pill_box(get_night_factor(), is_hovered, 22, 0, 0)
+			canvas.draw_style_box(slot_sb, slot_rect)
+			var icon_pos := slot_rect.get_center()
+			_draw_shelf_item_shape(icon_pos, item["shape"], item["color"], 14.5, canvas, str(item.get("kind", "")))
+		if hovered_shelf_idx >= 0 and hovered_shelf_idx < SHELF_ITEMS.size() and not is_dragging_shelf_item and not is_dragging:
+			var hitem: Dictionary = SHELF_ITEMS[hovered_shelf_idx]
+			var hrect := get_shelf_slot_rect(hovered_shelf_idx)
+			var hfont: Font = ThemeDB.fallback_font
+			var htitle: String = hitem["title"]
+			var htsize := hfont.get_string_size(htitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
+			var hpad := Vector2(10.0, 5.0)
+			var htip_size := htsize + hpad * 2.0
+			var htip_pos := Vector2(
+				clampf(hrect.get_center().x - htip_size.x * 0.5, 12.0, maxf(12.0, get_viewport_rect().size.x - htip_size.x - 12.0)),
+				hrect.position.y - htip_size.y - 8.0
+			)
+			var tip_sb := _BotanicalTheme.make_card_box(get_night_factor(), 10, 0, 0)
+			canvas.draw_style_box(tip_sb, Rect2(htip_pos, htip_size))
+			canvas.draw_string(hfont, htip_pos + Vector2(hpad.x, hpad.y + htsize.y * 0.8), htitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, tok["text_primary"])
+		return
 	# Soft drop shadow behind the right-hand terrarium supply tray
 	var shadow_rect := Rect2(frame_rect.position + Vector2(2.0, 3.0), frame_rect.size).grow(2.0)
 	canvas.draw_rect(shadow_rect, Color(0.0, 0.0, 0.0, 0.28), true)

@@ -639,7 +639,7 @@ class SharedWorldRuntime:
                     actor, proposals[actor.id], peer_targets[actor.id])
             else:
                 results[actor.id] = world.apply_cognitive_action(
-                    proposals[actor.id], creature=actor.state, extra_targets=peer_targets[actor.id],
+                    proposals[actor.id], creature=actor.state, actor_id=actor.id, extra_targets=peer_targets[actor.id],
                     regrow_at_origin=len(self.actors) > 1 and world.profile == 'layered_habitat')
         expense_scale = CARE_EXPENSE_SCALES[self.family.care_profile]
         for actor in self.actors:
@@ -1350,8 +1350,35 @@ def _birth_scenario(fam) -> BirthScenario | None:
     return None
 
 
-def prepare_founder_scenario(world: TerrariumHabitat, actors, *, family_demo: bool = False) -> None:
-    """Authored nest-side starting positions and meals; no body/policy override."""
+def prepare_founder_scenario(world: TerrariumHabitat, actors, *,
+                             family_demo: bool = False,
+                             picnic_layout: bool | None = None) -> None:
+    """Authored starting positions and meals; no body/policy override.
+
+    When `picnic_layout` is enabled on a multi_biome world, places the bouncy
+    ball centered in the flat Meadow clearing, moves the two existing red berries
+    onto fixed patch origins flanking the lane (regrowing at those patch origins
+    even if dragged away before eating), and starts two founders on the clearing
+    edges. Otherwise preserves the historical nest-side setup byte-for-byte.
+    """
+    use_picnic = world.picnic_layout if picnic_layout is None else bool(picnic_layout)
+    if use_picnic and world.profile == TerrariumHabitat.PROFILE_MULTI_BIOME and world.topology is not None:
+        bx, by = world.PICNIC_BALL_POS
+        if 'bouncy_ball' in world.entities:
+            world.move_entity('bouncy_ball', bx, by)
+        lx, ly = world.PICNIC_BERRY_LEFT_POS
+        rx, ry = world.PICNIC_BERRY_RIGHT_POS
+        world.picnic_patch_origins.clear()
+        if 'red_berry' in world.entities:
+            world.move_entity('red_berry', lx, ly)
+            world.picnic_patch_origins['red_berry'] = (lx, ly)
+        if 'red_berry_2' in world.entities:
+            world.move_entity('red_berry_2', rx, ry)
+            world.picnic_patch_origins['red_berry_2'] = (rx, ry)
+        if len(actors) == 2:
+            for fx, actor in zip(world.PICNIC_FOUNDER_XS, actors):
+                actor.state.position = world.topology.settle_position(Vec2D(fx, by))
+        return
     if len(actors) > 1 and world.topology is not None:
         if family_demo and len(actors) == 2:
             for index, actor in enumerate(actors):
@@ -1373,7 +1400,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
                     max_creatures: int = FAMILY_CAP,
                     research_rejection_engram_reward: float | None = None,
                     speech_adapter_path: str | Path | None = None,
-                    motor_adapter_path: str | Path | None = None) -> SharedWorldRuntime:
+                    motor_adapter_path: str | Path | None = None,
+                    picnic_layout: bool = False) -> SharedWorldRuntime:
     """Load actual controllers on CPU, with no bridge download or untrained fallback.
 
     `care_profile` selects the authored world pacing bundle. `None` keeps the
@@ -1398,7 +1426,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
                   resolve_checkpoint(checkpoint_id=LATEST_CHECKPOINT_ID, allow_download=False))
     if not checkpoint.exists():
         raise FileNotFoundError(checkpoint)
-    world = TerrariumHabitat(seed=seed, profile=profile, day_length=day_length)
+    world = TerrariumHabitat(seed=seed, profile=profile, day_length=day_length,
+                             picnic_layout=picnic_layout)
     actors = []
     for i in range(count):
         actor_seed = seed if i == 0 else seed + i * 1009
@@ -1474,7 +1503,8 @@ def create_founders(*, seed: int = 42, count: int = 2,
         actors.append(CreatureActor(f'mochi-{i + 1}',
                                    generated_name(seed, f'mochi-{i + 1}', (a.name for a in actors)),
                                     state, cognition, life))
-    prepare_founder_scenario(world, actors, family_demo=family_demo)
+    prepare_founder_scenario(world, actors, family_demo=family_demo,
+                             picnic_layout=picnic_layout)
     # The prepared family demo runs the cozy-v3 care pacing profile (cheaper
     # movement stride, faster passive recovery from nonlethal exhaustion, and
     # fatigue rest); cozy-v2 stays explicitly selectable via --care-profile for

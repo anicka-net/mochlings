@@ -32,11 +32,15 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from mochi.core.geometry import Vec2D
 
-# Frozen authored catalog: exactly two device kinds and one link direction
-# (pressure_plate -> berry_dispenser) for the first construction slice.
+# Authored interactive world object catalog:
+# - Triggers (emit signals): pressure_plate, bramble_gate
+# - Actuators (react to signals): berry_dispenser
 PLATE_KIND = "pressure_plate"
 DISPENSER_KIND = "berry_dispenser"
-DEVICE_KINDS: Tuple[str, ...] = (PLATE_KIND, DISPENSER_KIND)
+GATE_KIND = "bramble_gate"
+TRIGGER_KINDS: Tuple[str, ...] = (PLATE_KIND, GATE_KIND)
+ACTUATOR_KINDS: Tuple[str, ...] = (DISPENSER_KIND,)
+DEVICE_KINDS: Tuple[str, ...] = (PLATE_KIND, DISPENSER_KIND, GATE_KIND)
 DEVICE_PRESETS: Tuple[str, ...] = ("starter_contraption",)
 
 # Authored limits: the construction sandbox is a small toy, not a build economy.
@@ -64,6 +68,7 @@ CARETAKER_SOURCE = "caretaker_test"
 
 # Event kinds on the bounded audit stream.
 EVENT_PLATE_EDGE = "plate_rising_edge"
+EVENT_GATE_BLOOM = "gate_bloom"
 EVENT_DISPENSE = "dispense"
 
 
@@ -157,8 +162,61 @@ class BerryDispenser:
 
 
 @dataclass
+class BrambleGate:
+    """Interactive floral arch placed at (x, y) on any terrace.
+
+    Counts continuous released-ball crossings within its vertical terrace band:
+    left->right lights ``left``, right->left lights ``right``; when both are
+    lit the gate blooms and fires a trigger signal to any wired actuators.
+    """
+
+    id: str
+    x: float
+    y: float
+    half_width: float = 0.35
+    left: bool = False
+    right: bool = False
+    bloom: bool = False
+    trigger_count: int = 0
+    kind: str = GATE_KIND
+    _armed: Dict[str, str] = field(default_factory=dict, repr=False)
+
+    def reset_crossings(self) -> None:
+        self.left = False
+        self.right = False
+        self.bloom = False
+        self._armed.clear()
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "kind": self.kind,
+            "x": self.x,
+            "y": self.y,
+            "half_width": self.half_width,
+            "left": self.left,
+            "right": self.right,
+            "bloom": self.bloom,
+            "trigger_count": self.trigger_count,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "BrambleGate":
+        return cls(
+            id=_nonempty_str(data.get("id"), "Gate id"),
+            x=_finite_float(data.get("x"), "Gate x"),
+            y=_finite_float(data.get("y"), "Gate y"),
+            half_width=_finite_float(data.get("half_width", 0.35), "Gate half_width", minimum=0.05),
+            left=bool(data.get("left", False)),
+            right=bool(data.get("right", False)),
+            bloom=bool(data.get("bloom", False)),
+            trigger_count=int(data.get("trigger_count", 0)),
+        )
+
+
+@dataclass
 class DeviceLink:
-    """One directed wiring link: a plate's rising edge triggers a dispenser."""
+    """One directed wiring link: a trigger's signal fires an actuator."""
 
     id: str
     source_id: str
@@ -168,7 +226,7 @@ class DeviceLink:
         return asdict(self)
 
 
-Device = Any  # PressurePlate | BerryDispenser
+Device = Any  # PressurePlate | BerryDispenser | BrambleGate
 
 
 class DeviceGraph:
@@ -211,7 +269,12 @@ class DeviceGraph:
                 f"({habitat.width}x{habitat.height})")
 
     def _new_device_id(self, kind: str) -> str:
-        prefix = "plate" if kind == PLATE_KIND else "dispenser"
+        if kind == PLATE_KIND:
+            prefix = "plate"
+        elif kind == GATE_KIND:
+            prefix = "gate"
+        else:
+            prefix = "dispenser"
         while True:
             candidate = f"{prefix}-{self._next_kind_number[kind]}"
             self._next_kind_number[kind] += 1
@@ -233,6 +296,8 @@ class DeviceGraph:
         device_id = self._new_device_id(kind)
         if kind == PLATE_KIND:
             device: Device = PressurePlate(id=device_id, x=position.x, y=position.y)
+        elif kind == GATE_KIND:
+            device = BrambleGate(id=device_id, x=position.x, y=position.y)
         else:
             device = BerryDispenser(id=device_id, x=position.x, y=position.y)
         self.devices[device_id] = device
@@ -246,6 +311,8 @@ class DeviceGraph:
         self._validate_bounds(habitat, x, y)
         position = self._settle_position(habitat, x, y)
         device.x, device.y = position.x, position.y
+        if isinstance(device, BrambleGate):
+            device.reset_crossings()
         return device
 
     def remove_device(self, device_id: str) -> Device:
@@ -263,8 +330,8 @@ class DeviceGraph:
             raise ValueError("A device cannot be linked to itself")
         source = self._require_device(source_id)
         target = self._require_device(target_id)
-        if not isinstance(source, PressurePlate):
-            raise ValueError("Wiring sources must be pressure plates")
+        if not isinstance(source, (PressurePlate, BrambleGate)):
+            raise ValueError("Wiring sources must be trigger devices (pressure plates or bramble gates)")
         if not isinstance(target, BerryDispenser):
             raise ValueError("Wiring targets must be berry dispensers")
         for link in self.links.values():
@@ -334,6 +401,14 @@ class DeviceGraph:
                                              habitat, actor_ids=[]))
             events.extend(self._propagate(device, habitat, sim_clock,
                                            CARETAKER_SOURCE, actor_ids=[]))
+        elif isinstance(device, BrambleGate):
+            device.left = True
+            device.right = True
+            device.bloom = True
+            device.trigger_count += 1
+            events.append(self._gate_event(device, CARETAKER_SOURCE, sim_clock, habitat))
+            events.extend(self._propagate(device, habitat, sim_clock,
+                                           CARETAKER_SOURCE, actor_ids=[]))
         else:
             events.append(self._trigger_dispenser(device, habitat, sim_clock,
                                                   CARETAKER_SOURCE,
@@ -391,24 +466,84 @@ class DeviceGraph:
         layered = getattr(habitat, "topology", None) is not None
         events: List[Dict[str, Any]] = []
         for device in list(self.devices.values()):
-            if not isinstance(device, PressurePlate):
-                continue
-            occupied_ids = self._occupying_actors(device, positions, layered)
-            was_active = device.active
-            device.occupied_by = occupied_ids
-            device.active = bool(occupied_ids)
-            if device.active and not was_active \
-                    and (sim_clock - device.last_edge_sim) >= device.debounce_s:
-                device.last_edge_sim = sim_clock
-                device.trigger_count += 1
-                bounded_ids = occupied_ids[:MAX_EVENT_ACTORS]
-                events.append(self._plate_event(device, AUTONOMOUS_SOURCE,
-                                                sim_clock, habitat,
-                                                actor_ids=bounded_ids))
-                events.extend(self._propagate(device, habitat, sim_clock,
-                                               AUTONOMOUS_SOURCE,
-                                               actor_ids=bounded_ids))
+            if isinstance(device, PressurePlate):
+                occupied_ids = self._occupying_actors(device, positions, layered)
+                was_active = device.active
+                device.occupied_by = occupied_ids
+                device.active = bool(occupied_ids)
+                if device.active and not was_active \
+                        and (sim_clock - device.last_edge_sim) >= device.debounce_s:
+                    device.last_edge_sim = sim_clock
+                    device.trigger_count += 1
+                    bounded_ids = occupied_ids[:MAX_EVENT_ACTORS]
+                    events.append(self._plate_event(device, AUTONOMOUS_SOURCE,
+                                                    sim_clock, habitat,
+                                                    actor_ids=bounded_ids))
+                    events.extend(self._propagate(device, habitat, sim_clock,
+                                                   AUTONOMOUS_SOURCE,
+                                                   actor_ids=bounded_ids))
+            elif isinstance(device, BrambleGate):
+                bloomed_now = self._step_gate(device, habitat, layered)
+                if bloomed_now:
+                    device.trigger_count += 1
+                    events.append(self._gate_event(device, AUTONOMOUS_SOURCE, sim_clock, habitat))
+                    events.extend(self._propagate(device, habitat, sim_clock,
+                                                   AUTONOMOUS_SOURCE, actor_ids=[]))
         return events[:MAX_STEP_EVENTS]
+
+    @staticmethod
+    def _step_gate(gate: BrambleGate, habitat: Any, layered: bool) -> bool:
+        """Evaluate released-ball crossings within this gate's terrace band."""
+        entities = getattr(habitat, "entities", {}) or {}
+        held_id = getattr(habitat, "held_entity_id", None)
+        left_edge = gate.x - gate.half_width
+        right_edge = gate.x + gate.half_width
+        was_bloom = gate.bloom
+        seen_balls: set[str] = set()
+        for eid, ent in entities.items():
+            shape = getattr(ent, "shape", None)
+            kind = getattr(ent, "kind", None)
+            if str(getattr(shape, "value", shape)).lower() != "circle" or str(getattr(kind, "value", kind)).lower() != "toy":
+                continue
+            seen_balls.add(eid)
+            if eid == held_id:
+                gate._armed.pop(eid, None)
+                continue
+            pos = getattr(ent, "position", None)
+            if pos is None:
+                continue
+            if layered and abs(pos.y - gate.y) > LAYERED_OCCUPANCY_MAX_DY:
+                gate._armed.pop(eid, None)
+                continue
+            if pos.x <= left_edge:
+                if gate._armed.get(eid) == "right":
+                    gate.right = True
+                gate._armed[eid] = "left"
+            elif pos.x >= right_edge:
+                if gate._armed.get(eid) == "left":
+                    gate.left = True
+                gate._armed[eid] = "right"
+        for stale in list(gate._armed):
+            if stale not in seen_balls:
+                del gate._armed[stale]
+        if gate.left and gate.right:
+            gate.bloom = True
+        return gate.bloom and not was_bloom
+
+    @staticmethod
+    def _gate_event(gate: BrambleGate, source: str, sim_clock: float,
+                    habitat: Any) -> Dict[str, Any]:
+        return {
+            "event": EVENT_GATE_BLOOM,
+            "device_id": gate.id,
+            "device_kind": gate.kind,
+            "source": source,
+            "actor_ids": [],
+            "tick": int(getattr(habitat, "tick_count", 0)),
+            "sim_clock": sim_clock,
+            "x": gate.x,
+            "y": gate.y,
+        }
 
     @staticmethod
     def _occupying_actors(plate: PressurePlate,
@@ -426,18 +561,18 @@ class DeviceGraph:
             occupied.append(actor_id)
         return occupied
 
-    def _propagate(self, plate: PressurePlate, habitat: Any, sim_clock: float,
+    def _propagate(self, trigger: Any, habitat: Any, sim_clock: float,
                    source: str, actor_ids: List[str]) -> List[Dict[str, Any]]:
-        """Propagate one plate's signal along its outgoing links, in order."""
+        """Propagate one trigger's signal along its outgoing links, in order."""
         events: List[Dict[str, Any]] = []
         for link in self.links.values():
-            if link.source_id != plate.id:
+            if link.source_id != trigger.id:
                 continue
             target = self.devices.get(link.target_id)
             if not isinstance(target, BerryDispenser):
                 continue
             events.append(self._trigger_dispenser(
-                target, habitat, sim_clock, source, triggered_by=plate.id,
+                target, habitat, sim_clock, source, triggered_by=trigger.id,
                 actor_ids=list(actor_ids)))
         return events
 
@@ -555,6 +690,8 @@ class DeviceGraph:
             kind = raw.get("kind")
             if kind == PLATE_KIND:
                 device = PressurePlate.from_dict(raw)
+            elif kind == GATE_KIND:
+                device = BrambleGate.from_dict(raw)
             elif kind == DISPENSER_KIND:
                 device = BerryDispenser.from_dict(raw)
             else:
@@ -573,8 +710,8 @@ class DeviceGraph:
                 raise ValueError(f"Duplicate link id {link.id!r}")
             source = graph.devices.get(link.source_id)
             target = graph.devices.get(link.target_id)
-            if not isinstance(source, PressurePlate):
-                raise ValueError(f"Link {link.id!r} source is not a pressure plate")
+            if not isinstance(source, (PressurePlate, BrambleGate)):
+                raise ValueError(f"Link {link.id!r} source is not a trigger device")
             if not isinstance(target, BerryDispenser):
                 raise ValueError(f"Link {link.id!r} target is not a berry dispenser")
             graph.links[link.id] = link

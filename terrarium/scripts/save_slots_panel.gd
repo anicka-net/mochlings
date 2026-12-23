@@ -133,10 +133,10 @@ func update_slots(slots: Array) -> void:
 				names_str = "%d Mochling(s)" % int(info.get("count", 1))
 			var sim_t := float(info.get("sim_time", 0.0))
 			lbl.text = "Slot %d: %s (%.0fs)" % [num, names_str, sim_t]
-			lbl.add_theme_color_override("font_color", Color("#EAE3D2"))
+			lbl.remove_theme_color_override("font_color")
 		else:
 			lbl.text = "Slot %d — Empty" % num
-			lbl.add_theme_color_override("font_color", Color("#8F988E"))
+			lbl.remove_theme_color_override("font_color")
 	_apply_mode_to_rows()
 
 

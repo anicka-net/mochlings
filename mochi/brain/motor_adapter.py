@@ -19,7 +19,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from mochi.actions.schema import ActionVerb
+from mochi.actions.schema import ActionStatus, ActionVerb
 from mochi.actions.validator import DEFAULT_CONTACT_THRESHOLD
 from mochi.memory.engram import Engram
 from mochi.perception.encoder import EncodedSensoryBatch
@@ -145,6 +145,7 @@ class MotorForagingAdapter(nn.Module):
         self.reach_distance = float(reach_distance)
         self.num_verbs = int(num_verbs)
 
+        self._v6_indicator_mode = "off"
         self.register_buffer("enabled", torch.tensor(False, dtype=torch.bool))
 
         self.mem_outcome_proj = nn.Sequential(
@@ -311,6 +312,17 @@ class MotorForagingAdapter(nn.Module):
             ],
             dim=-1,
         )
+        # V6 folds caretaker presence and gesture NONE into the remaining
+        # mask/gesture weights at training time. Older adapters need both.
+        if self._v6_indicator_mode != "off":
+            global_feats[:, 25] = 0
+            global_feats[:, 30] = 0
+            if self._v6_indicator_mode == "active" and observations is not None:
+                for i, obs in enumerate(observations[:global_feats.shape[0]]):
+                    state = obs.working_state if obs is not None else None
+                    if state is not None:
+                        global_feats[i, 25] = state.last_action == ActionVerb.PUSH
+                        global_feats[i, 30] = state.last_outcome_status == ActionStatus.REJECTED_NOT_MOVABLE
         return slot_feats, global_feats, entity_mask
 
     def forward(
@@ -365,6 +377,8 @@ class MotorForagingAdapter(nn.Module):
             "state_dict": cpu_state,
             "metadata": dict(metadata or {}),
         }
+        if self._v6_indicator_mode != "off":
+            payload["metadata"]["v6_indicator_mode"] = self._v6_indicator_mode
         torch.save(payload, out_path)
 
     def load_checkpoint(self, path: str | Path) -> Dict[str, Any]:
@@ -387,7 +401,12 @@ class MotorForagingAdapter(nn.Module):
                 or not torch.isfinite(tensor).all()
             ):
                 raise ValueError(f"Incompatible motor adapter tensor {key} in {src}")
+        metadata = dict(payload.get("metadata") or {})
+        mode = metadata.get("v6_indicator_mode", "off")
+        if mode not in ("off", "zero", "active"):
+            raise ValueError(f"Unknown V6 indicator mode {mode!r} in {src}")
         self.load_state_dict(state)
+        self._v6_indicator_mode = mode
         with torch.no_grad():
             self.enabled.fill_(True)
-        return dict(payload.get("metadata") or {})
+        return metadata

@@ -320,6 +320,10 @@ class WorldState:
     # World-level presentation state only -- never a neural input. Omitted
     # when None so legacy frames keep their exact shape.
     weather: Optional[Dict[str, Any]] = None
+    # Bramblebounce arch state (world-side presentation marker only).
+    # Omitted when no bramblebounce component exists, keeping legacy frames
+    # unchanged; never a neural input.
+    bramblebounce: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -358,6 +362,8 @@ class WorldState:
             d.pop("devices", None)
         if self.weather is None:
             d.pop("weather", None)
+        if self.bramblebounce is None:
+            d.pop("bramblebounce", None)
         return d
 
     def to_json(self) -> str:
@@ -398,6 +404,7 @@ class WorldState:
             experiment_snapshot=data.get("experiment_snapshot"),
             devices=data.get("devices"),
             weather=data.get("weather"),
+            bramblebounce=data.get("bramblebounce"),
         )
 
 
@@ -1007,6 +1014,25 @@ class ClearDevicesCommand:
         _validate_player_seq(self.player_seq)
 
 
+@dataclass(frozen=True)
+class PlaceBrambleCommand:
+    """Place/move the Bramblebounce arch at world x (None disables it)."""
+
+    x: Optional[float] = None
+    player_seq: int = 0
+    command: str = field(default="place_bramble", init=False)
+
+    def __post_init__(self):
+        if self.x is not None:
+            if isinstance(self.x, bool) or not isinstance(self.x, (int, float)):
+                raise ValueError(f"place_bramble requires numeric 'x' or null, got {self.x!r}")
+            value = float(self.x)
+            if not math.isfinite(value):
+                raise ValueError(f"place_bramble requires finite 'x', got {self.x!r}")
+            object.__setattr__(self, "x", value)
+        _validate_player_seq(self.player_seq)
+
+
 PlayerCommand = Union[
     ArchiveMochlingCommand,
     RenameMochlingCommand,
@@ -1027,6 +1053,7 @@ PlayerCommand = Union[
     TestDeviceCommand,
     LoadDevicePresetCommand,
     ClearDevicesCommand,
+    PlaceBrambleCommand,
     PairMochlingsCommand,
     GuideToNestCommand,
     PointAtCommand,
@@ -1253,6 +1280,13 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         if set(data) - allowed:
             raise ValueError("clear_devices accepts only player_seq")
         return ClearDevicesCommand(player_seq=data.get("player_seq", 0))
+    elif cmd == "place_bramble":
+        allowed = {"command", "x", "player_seq"}
+        if set(data) - allowed:
+            raise ValueError("place_bramble accepts only x and player_seq")
+        if "x" not in data:
+            raise ValueError("place_bramble requires 'x'")
+        return PlaceBrambleCommand(x=data["x"], player_seq=data.get("player_seq", 0))
     elif cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
         return SayCommand(text=raw_text, player_seq=seq, mochling_id=raw_mochling_id)

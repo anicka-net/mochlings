@@ -27,6 +27,14 @@ var _lab_notebook_panel: Control = null
 var _control_lab_panel: Control = null
 var _device_overlay: Node2D = null
 var _device_toolbar: Control = null
+const BotanicalThemeScript = preload("res://scripts/ui/botanical_theme.gd")
+const BotanicalHudScript = preload("res://scripts/ui/botanical_hud.gd")
+const FieldJournalScript = preload("res://scripts/ui/field_journal.gd")
+var _botanical_hud: Control = null
+var _field_journal: Control = null
+var _botanical_ui_enabled: bool = true
+var _last_unified_theme_nf: float = -1.0
+var _last_unified_vis_sig: int = -1
 # WS-D causal construction commands: world-level edits that must never get a
 # mochling_id injected and whose ACKs feed the Build toolbar status line.
 const DEVICE_COMMANDS := [
@@ -64,6 +72,7 @@ func _ready() -> void:
 	_setup_control_lab()
 	_setup_devices()
 	_setup_inspector_toggle()
+	_setup_botanical_ui()
 	# Network signals
 	network_client.connected.connect(_on_network_connected)
 	network_client.disconnected.connect(_on_network_disconnected)
@@ -612,6 +621,22 @@ func _process(_delta: float) -> void:
 	if terrarium_view and ui_controller and terrarium_view.has_method("set_speech_pending_for_actor"):
 		terrarium_view.set_speech_pending_for_actor(_selected_mochling_id, bool(ui_controller.get("_is_speech_pending")))
 
+	if _botanical_ui_enabled and terrarium_view:
+		var nf: float = terrarium_view.get_night_factor() if terrarium_view.has_method("get_night_factor") else 0.0
+		if _botanical_hud:
+			_botanical_hud.apply_theme(nf)
+			var is_multi: bool = terrarium_view.has_method("_is_biome_dressed_world") and terrarium_view._is_biome_dressed_world()
+			var b_idx: int = terrarium_view.get_active_biome_index() if terrarium_view.has_method("get_active_biome_index") else 0
+			_botanical_hud.set_multi_biome_enabled(is_multi, b_idx)
+			var paused_flag: bool = bool(ui_controller.is_paused) if ui_controller else false
+			var spd: float = float(ui_controller.speed_multiplier) if ui_controller else 1.0
+			var muted_flag: bool = sound_manager.is_muted() if (sound_manager and sound_manager.has_method("is_muted")) else false
+			var following_flag: bool = (str(terrarium_view.camera_mode) == "follow")
+			_botanical_hud.set_sim_state(paused_flag, spd, muted_flag, following_flag)
+		if _field_journal:
+			_field_journal.apply_theme(nf)
+		_sync_unified_windows_theme(nf)
+
 
 func _on_pair_mochlings_requested(parent_a: String, parent_b: String) -> void:
 	# Pair mochlings command: exact schema {command: "pair_mochlings", parent_a: ..., parent_b: ...}
@@ -697,6 +722,7 @@ func _on_world_state_updated(state: Dictionary) -> void:
 	if _device_toolbar and _device_toolbar.has_method("update_devices_state"):
 		_device_toolbar.update_devices_state(devices_view)
 	_refresh_inspector_projections(state)
+	_sync_botanical_ui(state)
 	_process_audio_events(state)
 	# Panels can also be toggled by F1/F2 inside the panel nodes, so state is re-read each push.
 	_sync_mode_buttons()
@@ -1060,7 +1086,7 @@ func _sync_mode_buttons() -> void:
 	ui_controller.set_mode_states(science, memory, learning)
 	if _observation_mode:
 		return
-	var inspector_open := not _inspector_collapsed
+	var inspector_open := (not _inspector_collapsed) and (not _botanical_ui_enabled)
 	if _care_card:
 		_care_card.visible = inspector_open and not (science or memory or learning)
 	if _family_ui:
@@ -1092,6 +1118,8 @@ func set_observation_mode(enabled: bool) -> void:
 	if enabled:
 		_observation_hidden_nodes.clear()
 		for node in _collect_photo_hud_nodes():
+			if node == _botanical_hud:
+				continue
 			if node is CanvasItem and (node as CanvasItem).visible:
 				if node == _save_toast_label:
 					_save_toast_timer = 0.0
@@ -1105,6 +1133,10 @@ func set_observation_mode(enabled: bool) -> void:
 	if terrarium_view:
 		terrarium_view.observation_mode = enabled
 		terrarium_view.queue_redraw()
+	if _botanical_hud:
+		_botanical_hud.set_observe_mode(enabled)
+	if _field_journal and enabled and _field_journal.is_open:
+		_field_journal.close_journal()
 		var mv_map = terrarium_view.get("_mochling_views_by_id")
 		if mv_map is Dictionary:
 			for mv in mv_map.values():
@@ -1153,12 +1185,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_O:
 		set_observation_mode(not _observation_mode)
 		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_J and _field_journal != null:
+		_field_journal.toggle_journal("")
+		if _botanical_hud:
+			_botanical_hud.set_journal_open(_field_journal.is_open)
+		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_L:
 		cycle_lighting_override()
 		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_ESCAPE and _observation_mode:
-		set_observation_mode(false)
-		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_ESCAPE:
+		if _observation_mode:
+			set_observation_mode(false)
+			get_viewport().set_input_as_handled()
+		elif _field_journal != null and _field_journal.is_open:
+			_field_journal.close_journal()
+			if _botanical_hud:
+				_botanical_hud.set_journal_open(false)
+			get_viewport().set_input_as_handled()
+		elif _botanical_hud != null and _botanical_hud._is_talk_open:
+			_botanical_hud.set_talk_open(false)
+			get_viewport().set_input_as_handled()
 
 
 # Photo directory: explicit output_dir wins; otherwise the XDG data home, with
@@ -1184,7 +1230,7 @@ func _collect_photo_hud_nodes() -> Array:
 		ui_controller, _care_card, _family_ui, _hand_feed_control, _inspector_toggle,
 		_birth_reveal_card, _save_slots_panel, _family_tree_panel, _save_toast_label,
 		debug_overlay, memory_viewer, learning_plane_panel, _lab_notebook_panel,
-		_control_lab_panel, _device_toolbar,
+		_control_lab_panel, _device_toolbar, _botanical_hud, _field_journal,
 	]
 	if terrarium_view:
 		var shelf = terrarium_view.get("_shelf_overlay")
@@ -1231,3 +1277,198 @@ func capture_terrarium_photo(output_dir: String = "") -> String:
 		return ""
 	_show_save_toast("Photo saved: " + filename)
 	return path
+
+
+# --- Botanical UI System (Living Terrarium + Naturalist's Field Journal) -----
+
+func _setup_botanical_ui() -> void:
+	if not _botanical_ui_enabled:
+		return
+	if terrarium_view == null or ui_controller == null:
+		_botanical_ui_enabled = false
+		return
+
+	if "botanical_ui_active" in terrarium_view:
+		terrarium_view.botanical_ui_active = true
+
+	# Hide legacy dark developer chrome visually while keeping nodes alive for tests/hotkeys
+	var top_bar = ui_controller.get_node_or_null("TopBar")
+	if top_bar is CanvasItem:
+		(top_bar as CanvasItem).visible = false
+	var legacy_talk = ui_controller.get_node_or_null("BtnTalkToggle")
+	if legacy_talk is CanvasItem:
+		(legacy_talk as CanvasItem).visible = false
+	if _inspector_toggle is CanvasItem:
+		_inspector_toggle.visible = false
+	if _care_card is CanvasItem:
+		_care_card.visible = false
+	if _family_ui is CanvasItem:
+		_family_ui.visible = false
+	if _hand_feed_control is CanvasItem:
+		_hand_feed_control.visible = false
+
+	_botanical_hud = BotanicalHudScript.new()
+	_botanical_hud.name = "BotanicalHud"
+	_botanical_hud.z_index = 4
+	add_child(_botanical_hud)
+
+	_field_journal = FieldJournalScript.new()
+	_field_journal.name = "FieldJournal"
+	_field_journal.z_index = 5
+	add_child(_field_journal)
+
+	# Wire BotanicalHud signals
+	_botanical_hud.creature_selected.connect(_on_creature_selected)
+	_botanical_hud.biome_selected.connect(func(idx: int) -> void:
+		if terrarium_view and terrarium_view.has_method("jump_to_biome_index"):
+			terrarium_view.jump_to_biome_index(idx)
+	)
+	_botanical_hud.toggle_pause_requested.connect(func() -> void:
+		if ui_controller:
+			var next_paused := not bool(ui_controller.is_paused)
+			_send_command({"command": "pause" if next_paused else "resume"})
+	)
+	_botanical_hud.speed_requested.connect(func(mult: float) -> void:
+		_send_command({"command": "set_speed", "multiplier": mult})
+	)
+	_botanical_hud.toggle_journal_requested.connect(func(tab_name: String) -> void:
+		if _field_journal:
+			_field_journal.toggle_journal(tab_name)
+			_botanical_hud.set_journal_open(_field_journal.is_open)
+	)
+	_botanical_hud.toggle_observe_requested.connect(func() -> void:
+		set_observation_mode(not _observation_mode)
+	)
+	_botanical_hud.toggle_follow_requested.connect(func() -> void:
+		if terrarium_view:
+			terrarium_view.camera_mode = "overview" if str(terrarium_view.camera_mode) == "follow" else "follow"
+			terrarium_view.queue_redraw()
+	)
+	_botanical_hud.hand_feed_requested.connect(func(aid: String, eid: String) -> void:
+		_on_hand_feed_requested(aid, eid)
+	)
+	_botanical_hud.rename_requested.connect(_open_rename_dialog)
+	_botanical_hud.say_requested.connect(func(txt: String) -> void:
+		_send_command({"command": "say", "text": txt})
+	)
+	_botanical_hud.save_requested.connect(func() -> void:
+		if _save_slots_panel and _save_slots_panel.has_method("open_for_mode"):
+			_save_slots_panel.open_for_mode("save")
+	)
+	_botanical_hud.load_requested.connect(func() -> void:
+		if _save_slots_panel and _save_slots_panel.has_method("open_for_mode"):
+			_save_slots_panel.open_for_mode("load")
+	)
+	_botanical_hud.reset_requested.connect(func() -> void:
+		_send_command({"command": "reset"})
+	)
+	_botanical_hud.toggle_mute_requested.connect(_on_toggle_mute_requested)
+	_botanical_hud.toggle_build_requested.connect(_on_toggle_build)
+	_botanical_hud.help_requested.connect(func() -> void:
+		var hp = ui_controller.get_node_or_null("HelpPanel")
+		if hp is CanvasItem:
+			(hp as CanvasItem).visible = not (hp as CanvasItem).visible
+	)
+
+	# Wire FieldJournal signals
+	_field_journal.closed.connect(func() -> void:
+		if _botanical_hud:
+			_botanical_hud.set_journal_open(false)
+	)
+	_field_journal.creature_selected.connect(_on_creature_selected)
+	_field_journal.rename_requested.connect(_open_rename_dialog)
+	_field_journal.guide_to_nest_requested.connect(_on_guide_to_nest_requested)
+	_field_journal.pair_requested.connect(_on_pair_mochlings_requested)
+	_field_journal.set_max_creatures_requested.connect(func(cap: int) -> void:
+		_send_command({"command": "set_max_creatures", "max_creatures": cap})
+	)
+	_field_journal.open_family_tree_requested.connect(_on_toggle_family_tree)
+	_field_journal.open_collection_requested.connect(func() -> void:
+		if _collection_control and _collection_control.has_method("_open_collection_dialog"):
+			_collection_control._open_collection_dialog()
+	)
+	_field_journal.archive_selected_requested.connect(func(_aid: String) -> void:
+		if _collection_control and _collection_control.has_method("_on_archive_pressed"):
+			_collection_control._on_archive_pressed()
+	)
+	_field_journal.toggle_pause_requested.connect(func() -> void:
+		if ui_controller:
+			var next_paused := not bool(ui_controller.is_paused)
+			_send_command({"command": "pause" if next_paused else "resume"})
+	)
+	_field_journal.step_requested.connect(func() -> void:
+		_send_command({"command": "step"})
+	)
+	_field_journal.speed_requested.connect(func(mult: float) -> void:
+		_send_command({"command": "set_speed", "multiplier": mult})
+	)
+	_field_journal.open_science_overlay_requested.connect(_on_toggle_debug)
+	_field_journal.open_memory_viewer_requested.connect(_on_toggle_memory)
+	_field_journal.open_learning_plane_requested.connect(_on_toggle_learning)
+	_field_journal.open_lab_notebook_requested.connect(_on_toggle_notebook)
+	_field_journal.open_control_lab_requested.connect(_on_toggle_control_lab)
+	_field_journal.open_explanation_card_requested.connect(_on_inspect_why_requested)
+	_field_journal.restore_body_baseline_requested.connect(func() -> void:
+		_send_command({"command": "restore_body_baseline"})
+	)
+
+
+func _sync_botanical_ui(state: Dictionary) -> void:
+	if not _botanical_ui_enabled:
+		return
+	var bubble_pos := Vector2.ZERO
+	var has_pos := false
+	if terrarium_view and terrarium_view.has_method("get_active_mochling_view") and terrarium_view.has_method("sim_to_screen"):
+		var mv = terrarium_view.get_active_mochling_view()
+		if mv != null and is_instance_valid(mv) and "presented_sim_pos" in mv:
+			bubble_pos = terrarium_view.sim_to_screen(mv.presented_sim_pos)
+			has_pos = true
+	if _botanical_hud:
+		_botanical_hud.update_from_world_state(state, _selected_mochling_id, bubble_pos, has_pos)
+	if _field_journal:
+		var paused_flag := bool(ui_controller.is_paused) if ui_controller else false
+		_field_journal.update_from_world_state(state, _selected_mochling_id, paused_flag)
+
+
+func _sync_unified_windows_theme(nf: float) -> void:
+	# Re-apply BotanicalTheme whenever lighting shifts or any secondary modal/panel
+	# opens, so no forgotten legacy dark window or dialog ever clashes.
+	var windows: Array = [
+		[_save_slots_panel, false],
+		[_family_tree_panel, false],
+		[_birth_reveal_card, false],
+		[ui_controller.get_node_or_null("HelpPanel") if ui_controller else null, false],
+		[_rename_dialog, false],
+		[_rename_error, false],
+		[_collection_control, false],
+		[terrarium_view.get_explanation_card() if (terrarium_view and terrarium_view.has_method("get_explanation_card")) else null, true],
+		[debug_overlay, true],
+		[memory_viewer, false],
+		[learning_plane_panel, true],
+		[_lab_notebook_panel, true],
+		[_control_lab_panel, true],
+		[_device_toolbar, false],
+	]
+	var vis_sig := 0
+	for i in range(windows.size()):
+		var w = windows[i][0]
+		if w != null and is_instance_valid(w) and "visible" in w and bool(w.visible):
+			vis_sig = vis_sig * 31 + (i + 1) * 17 + (w as Node).get_child_count()
+			if w is Control and (w as Control).get_child_count() > 0:
+				var first_c := (w as Control).get_child(0)
+				vis_sig = vis_sig * 13 + first_c.get_child_count()
+	if absf(nf - _last_unified_theme_nf) < 0.03 and vis_sig == _last_unified_vis_sig:
+		return
+	_last_unified_theme_nf = nf
+	_last_unified_vis_sig = vis_sig
+
+	for entry in windows:
+		var node = entry[0]
+		var is_lab: bool = bool(entry[1])
+		if node != null and is_instance_valid(node):
+			BotanicalThemeScript.apply_to_panel(node, nf, is_lab)
+
+	if _save_toast_label != null and is_instance_valid(_save_toast_label):
+		var tok := BotanicalThemeScript.tokens(nf)
+		_save_toast_label.add_theme_stylebox_override("normal", BotanicalThemeScript.make_card_box(nf, 10, 12, 6))
+		_save_toast_label.add_theme_color_override("font_color", tok["text_primary"])

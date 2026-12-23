@@ -23,9 +23,11 @@ const TerrariumViewScript := preload("res://scripts/terrarium_view.gd")
 
 const PLATE_KIND := "pressure_plate"
 const DISPENSER_KIND := "berry_dispenser"
+const GATE_KIND := "bramble_gate"
 
 const TOOL_PLACE_PLATE := "place_plate"
 const TOOL_PLACE_DISPENSER := "place_dispenser"
+const TOOL_PLACE_GATE := "place_gate"
 const TOOL_WIRE := "wire"
 const TOOL_MOVE := "move"
 const TOOL_TEST := "test"
@@ -65,6 +67,9 @@ var _anim_time: float = 0.0
 var _plate_pulse_age: Dictionary = {}
 var _link_pulse_age: Dictionary = {}
 var _seen_event_keys: Dictionary = {}
+var _last_cam_scroll := Vector2(-1e9, -1e9)
+var _last_cam_origin := Vector2(-1e9, -1e9)
+var _last_cam_scale: float = -1.0
 
 
 func _process(delta: float) -> void:
@@ -73,7 +78,19 @@ func _process(delta: float) -> void:
 	if animating:
 		_age_pulses(_plate_pulse_age, delta)
 		_age_pulses(_link_pulse_age, delta)
-	if animating or (build_mode_active and _cursor_seen):
+	var camera_moved := false
+	if not _devices.is_empty() or not _links.is_empty():
+		var view := _parent_view()
+		if view != null:
+			var sc := Vector2(float(view.camera_scroll_x), float(view.camera_scroll_y))
+			var orig: Vector2 = view.terrarium_origin
+			var mp := float(view.meter_to_pixels)
+			if sc != _last_cam_scroll or orig != _last_cam_origin or absf(mp - _last_cam_scale) > 0.001:
+				_last_cam_scroll = sc
+				_last_cam_origin = orig
+				_last_cam_scale = mp
+				camera_moved = true
+	if animating or camera_moved or (build_mode_active and _cursor_seen):
 		queue_redraw()
 
 
@@ -128,8 +145,11 @@ func _process_recent_events(events: Variant) -> void:
 		if _seen_event_keys.size() >= MAX_TRACKED_EVENTS:
 			_seen_event_keys.clear()
 		_seen_event_keys[signature] = true
-		if event_kind == "plate_rising_edge":
+		if event_kind == "plate_rising_edge" or event_kind == "gate_bloom":
 			_plate_pulse_age[device_id] = 0.0
+			for link in _links:
+				if str(link.get("source_id", "")) == device_id:
+					_link_pulse_age[str(link.get("id", ""))] = 0.0
 			for link in _links:
 				if str(link.get("source_id", "")) == device_id:
 					_link_pulse_age[str(link.get("id", ""))] = 0.0
@@ -221,6 +241,8 @@ func _apply_tool_click(sim_pos: Vector2) -> bool:
 			return _click_place(PLATE_KIND, sim_pos)
 		TOOL_PLACE_DISPENSER:
 			return _click_place(DISPENSER_KIND, sim_pos)
+		TOOL_PLACE_GATE:
+			return _click_place(GATE_KIND, sim_pos)
 		TOOL_WIRE:
 			return _click_wire(sim_pos)
 		TOOL_MOVE:
@@ -248,11 +270,13 @@ func _click_place(kind: String, sim_pos: Vector2) -> bool:
 func _click_wire(sim_pos: Vector2) -> bool:
 	var picked := _pick_device(sim_pos)
 	if _wire_source_id.is_empty():
-		if not picked.is_empty() and str(picked.get("kind", "")) == PLATE_KIND:
+		var pkind := str(picked.get("kind", ""))
+		if not picked.is_empty() and (pkind == PLATE_KIND or pkind == GATE_KIND):
 			_wire_source_id = str(picked["id"])
-			status_message.emit("Plate selected: now click a Berry Dispenser to wire it")
+			var label := "Gate" if pkind == GATE_KIND else "Plate"
+			status_message.emit("%s selected: now click a Berry Dispenser to wire it" % label)
 		else:
-			status_message.emit("Click a Pressure Plate first, then a Berry Dispenser")
+			status_message.emit("Click a Pressure Plate or Bramble Gate first, then a Berry Dispenser")
 		queue_redraw()
 		return true
 	var source_id := _wire_source_id
@@ -413,12 +437,36 @@ func _draw() -> void:
 		_draw_wire(link)
 	for device in _devices.values():
 		var center := _device_screen_pos(device)
-		if str(device.get("kind", "")) == PLATE_KIND:
+		var kind := str(device.get("kind", ""))
+		if kind == PLATE_KIND:
 			_draw_plate(device, center)
+		elif kind == GATE_KIND:
+			_draw_gate(device, center)
 		else:
 			_draw_dispenser(device, center)
 	_draw_build_preview()
 
+
+const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
+const BrambleArt = preload("res://scripts/bramble_art.gd")
+
+
+func _draw_gate(device: Dictionary, base: Vector2, alpha: float = 1.0) -> void:
+	var mp := _meter_scale()
+	var state_dict := {
+		"left": bool(device.get("left", false)),
+		"right": bool(device.get("right", false)),
+		"bloom": bool(device.get("bloom", false)),
+	}
+	var half_w := float(device.get("half_width", 0.35)) * mp
+	if alpha < 0.99:
+		draw_circle(base, half_w * 0.9, Color(0.75, 0.85, 0.65, 0.18 * alpha))
+	BrambleArt.arch(self, base, half_w, state_dict, [], _anim_time)
+	var age := float(_plate_pulse_age.get(str(device.get("id", "")), -1.0))
+	if age >= 0.0:
+		var progress := clampf(age / PULSE_SEC, 0.0, 1.0)
+		draw_arc(base - Vector2(0.0, half_w * 0.7), (0.6 + 1.1 * progress) * mp, 0.0, TAU, 28,
+			Color(PLATE_ACTIVE.r, PLATE_ACTIVE.g, PLATE_ACTIVE.b, (1.0 - progress) * 0.75 * alpha), 2.0)
 
 func _draw_plate(device: Dictionary, center: Vector2, alpha: float = 1.0) -> void:
 	var mp := _meter_scale()
@@ -426,11 +474,20 @@ func _draw_plate(device: Dictionary, center: Vector2, alpha: float = 1.0) -> voi
 	var fill := PLATE_ACTIVE if active else PLATE_BASE
 	if active:
 		draw_circle(center, 0.85 * mp,
-			Color(PLATE_GLOW.r, PLATE_GLOW.g, PLATE_GLOW.b, 0.20 * alpha))
-	var pts := _rounded_poly(center, Vector2(1.3, 0.32) * mp, 0.10 * mp)
-	draw_colored_polygon(pts, Color(fill.r, fill.g, fill.b, alpha))
-	draw_polyline(_closed(pts),
-		Color(PLATE_BRASS.r, PLATE_BRASS.g, PLATE_BRASS.b, 0.9 * alpha), 1.5)
+			Color(PLATE_GLOW.r, PLATE_GLOW.g, PLATE_GLOW.b, 0.24 * alpha))
+	var tex := ConservatoryArt.get_device_texture("pressure_plate")
+	if tex != null:
+		var w := 1.48 * mp
+		var h := w * (float(tex.get_height()) / maxf(1.0, float(tex.get_width())))
+		var press_y := 2.5 if active else 0.0
+		var tint := Color(1.08, 1.05, 0.92, alpha) if active else Color(1.0, 1.0, 1.0, alpha)
+		draw_circle(center + Vector2(0.0, h * 0.22), w * 0.44, Color(0.06, 0.05, 0.03, 0.24 * alpha))
+		draw_texture_rect(tex, Rect2(center.x - w * 0.5, center.y - h * 0.58 + press_y, w, h), false, tint)
+	else:
+		var pts := _rounded_poly(center, Vector2(1.3, 0.32) * mp, 0.10 * mp)
+		draw_colored_polygon(pts, Color(fill.r, fill.g, fill.b, alpha))
+		draw_polyline(_closed(pts),
+			Color(PLATE_BRASS.r, PLATE_BRASS.g, PLATE_BRASS.b, 0.9 * alpha), 1.5)
 	var age := float(_plate_pulse_age.get(str(device.get("id", "")), -1.0))
 	if age >= 0.0:
 		var progress := clampf(age / PULSE_SEC, 0.0, 1.0)
@@ -441,57 +498,87 @@ func _draw_plate(device: Dictionary, center: Vector2, alpha: float = 1.0) -> voi
 
 func _draw_dispenser(device: Dictionary, base: Vector2, alpha: float = 1.0) -> void:
 	var mp := _meter_scale()
-	var center := base - Vector2(0.0, 0.45 * mp)
-	var size := Vector2(1.05, 0.9) * mp
-	var pts := _rounded_poly(center, size, 0.12 * mp)
-	draw_colored_polygon(pts, Color(WOOD_BODY.r, WOOD_BODY.g, WOOD_BODY.b, alpha))
-	draw_polyline(_closed(pts),
-		Color(PLATE_BRASS.r, PLATE_BRASS.g, PLATE_BRASS.b, 0.9 * alpha), 1.5)
-	# Brass band across the hopper.
-	draw_rect(Rect2(center.x - size.x * 0.5, center.y - 0.16 * mp, size.x, 0.07 * mp),
-		Color(PLATE_BRASS.r, PLATE_BRASS.g, PLATE_BRASS.b, 0.55 * alpha))
-	# Berry emblem with a cooldown arc while the dispenser is not ready.
-	var emblem := center - Vector2(0.0, 0.12 * mp)
-	draw_circle(emblem, 0.16 * mp, Color(BERRY_RED.r, BERRY_RED.g, BERRY_RED.b, alpha))
+	var center := base - Vector2(0.0, 0.52 * mp)
+	var tex := ConservatoryArt.get_device_texture("berry_dispenser")
+	if tex != null:
+		var h := 1.38 * mp
+		var w := h * (float(tex.get_width()) / maxf(1.0, float(tex.get_height())))
+		draw_circle(base + Vector2(0.0, 2.0), w * 0.45, Color(0.06, 0.05, 0.03, 0.28 * alpha))
+		draw_texture_rect(tex, Rect2(base.x - w * 0.5, base.y - h + 0.06 * mp, w, h), false, Color(1.0, 1.0, 1.0, alpha))
+	else:
+		var size := Vector2(1.05, 0.9) * mp
+		var pts := _rounded_poly(center, size, 0.12 * mp)
+		draw_colored_polygon(pts, Color(WOOD_BODY.r, WOOD_BODY.g, WOOD_BODY.b, alpha))
+		draw_polyline(_closed(pts),
+			Color(PLATE_BRASS.r, PLATE_BRASS.g, PLATE_BRASS.b, 0.9 * alpha), 1.5)
+		draw_rect(Rect2(center.x - size.x * 0.5, center.y - 0.16 * mp, size.x, 0.07 * mp),
+			Color(PLATE_BRASS.r, PLATE_BRASS.g, PLATE_BRASS.b, 0.55 * alpha))
+		draw_circle(center - Vector2(0.0, 0.12 * mp), 0.16 * mp, Color(BERRY_RED.r, BERRY_RED.g, BERRY_RED.b, alpha))
+	# Cooldown arc around the upper berry dome while recharging.
+	var emblem := base - Vector2(0.0, 0.92 * mp)
 	var next_ready := float(device.get("next_ready_sim", 0.0))
 	var cooldown_s := maxf(float(device.get("cooldown_s", 6.0)), 0.001)
 	var remaining := clampf((next_ready - _sim_clock) / cooldown_s, 0.0, 1.0)
 	if remaining > 0.001:
-		draw_arc(emblem, 0.26 * mp, -PI * 0.5, -PI * 0.5 + TAU * remaining, 24,
-			Color(1.0, 0.82, 0.42, 0.85 * alpha), 2.0)
-	# Visible stock pips: stock / max_stock.
+		draw_arc(emblem, 0.28 * mp, -PI * 0.5, -PI * 0.5 + TAU * remaining, 24,
+			Color(1.0, 0.82, 0.42, 0.88 * alpha), 2.4, true)
+	# Subtle stock badge only while editing in Build mode (keeps the world clean during cozy play).
 	var stock := int(device.get("stock", 0))
 	var max_stock := int(device.get("max_stock", 0))
-	var pip_count := clampi(max_stock, 0, 10)
-	if pip_count > 0:
-		var pip_r := 0.055 * mp
-		var spacing := 0.13 * mp
-		var row_y := center.y + 0.22 * mp
-		var start_x := center.x - spacing * float(pip_count - 1) * 0.5
-		for i in range(pip_count):
-			var pip := BERRY_RED if i < stock else PIP_EMPTY
-			draw_circle(Vector2(start_x + spacing * float(i), row_y), pip_r,
-				Color(pip.r, pip.g, pip.b, alpha if i < stock else 0.7 * alpha))
+	if build_mode_active and max_stock > 0:
+		var badge_txt := "%d/%d" % [stock, max_stock]
+		var font: Font = ThemeDB.fallback_font
+		var fsz := 10
+		var ts := font.get_string_size(badge_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz)
+		var bpos := Vector2(base.x + 0.32 * mp, base.y - 1.24 * mp)
+		var brect := Rect2(bpos, ts + Vector2(8.0, 4.0))
+		draw_rect(brect, Color(0.14, 0.17, 0.15, 0.85 * alpha), true)
+		draw_rect(brect, Color(PLATE_BRASS.r, PLATE_BRASS.g, PLATE_BRASS.b, 0.8 * alpha), false, 1.0)
+		draw_string(font, bpos + Vector2(4.0, ts.y + 1.0), badge_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz,
+			Color(0.95, 0.91, 0.82, alpha) if stock > 0 else Color(0.88, 0.50, 0.38, alpha))
 
 
 func _draw_wire(link: Dictionary) -> void:
 	var pts := _wire_points(link)
-	if pts.is_empty():
+	if pts.size() < 2:
 		return
 	var pulsing := _link_pulse_age.has(str(link.get("id", "")))
+	# Organic braided copper-and-vine tendril curve
+	var vine_pts := PackedVector2Array()
+	for i in range(pts.size()):
+		var p: Vector2 = pts[i]
+		var prev_p: Vector2 = pts[maxi(0, i - 1)]
+		var next_p: Vector2 = pts[mini(pts.size() - 1, i + 1)]
+		var tang := (next_p - prev_p).normalized()
+		var norm := Vector2(-tang.y, tang.x)
+		var wave := sin(float(i) * 0.95) * 2.6
+		vine_pts.append(p + norm * wave)
+
 	if pulsing:
 		var progress := clampf(float(_link_pulse_age[str(link.get("id", ""))]) / PULSE_SEC, 0.0, 1.0)
-		draw_polyline(pts, Color(WIRE_GOLD.r, WIRE_GOLD.g, WIRE_GOLD.b, 0.25), 7.0)
-		draw_polyline(pts, WIRE_GOLD, 2.5)
-		# Traveling signal dot from source to target.
+		draw_polyline(pts, Color(WIRE_GOLD.r, WIRE_GOLD.g, WIRE_GOLD.b, 0.28), 8.0, true)
+		draw_polyline(pts, Color("#D69B56"), 2.8, true)
+		draw_polyline(vine_pts, Color("#8EB86E"), 1.8, true)
 		var idx := clampi(int(round(progress * float(pts.size() - 1))), 0, pts.size() - 1)
-		draw_circle(pts[idx], 5.0, Color(1.0, 0.92, 0.55, 0.85))
+		draw_circle(pts[idx], 5.5, Color(1.0, 0.92, 0.55, 0.90))
 	else:
-		draw_polyline(pts, Color(WIRE_IDLE.r, WIRE_IDLE.g, WIRE_IDLE.b, 0.75), 2.5)
-	# Small directional dot near the target end.
+		# Soft shadow + braided copper filament + intertwined sage vine
+		draw_polyline(pts, Color(0.10, 0.07, 0.04, 0.30), 4.2, true)
+		draw_polyline(pts, Color(0.72, 0.48, 0.30, 0.90), 2.4, true)
+		draw_polyline(vine_pts, Color(0.45, 0.58, 0.38, 0.85), 1.6, true)
+
+	# Tiny golden-amber leaf buds along the vine
+	for idx_b in [int(pts.size() * 0.30), int(pts.size() * 0.68)]:
+		if idx_b > 0 and idx_b < pts.size() - 1:
+			var bp: Vector2 = vine_pts[idx_b]
+			var bud_col := Color("#F0C264") if pulsing else Color("#C89B4B")
+			draw_circle(bp, 2.8, bud_col)
+			draw_arc(bp, 2.8, 0.0, TAU, 12, Color(0.32, 0.24, 0.14, 0.7), 0.9, true)
+
+	# Small directional brass bud near the target end.
 	if pts.size() >= 3:
-		var dot_color := WIRE_GOLD if pulsing else Color(WIRE_IDLE.r, WIRE_IDLE.g, WIRE_IDLE.b, 0.95)
-		draw_circle(pts[pts.size() - 3], 2.6, dot_color)
+		var dot_color := WIRE_GOLD if pulsing else Color("#D4A158")
+		draw_circle(pts[pts.size() - 3], 3.2, dot_color)
 
 
 func _draw_build_preview() -> void:
@@ -509,6 +596,10 @@ func _draw_build_preview() -> void:
 				draw_arc(center, 0.55 * mp, 0.0, TAU, 24, GHOST_INVALID, 2.0)
 		TOOL_PLACE_DISPENSER:
 			_draw_dispenser({}, center, GHOST_ALPHA)
+			if not _placement_valid(_cursor_sim):
+				draw_arc(center, 0.55 * mp, 0.0, TAU, 24, GHOST_INVALID, 2.0)
+		TOOL_PLACE_GATE:
+			_draw_gate({}, center, GHOST_ALPHA)
 			if not _placement_valid(_cursor_sim):
 				draw_arc(center, 0.55 * mp, 0.0, TAU, 24, GHOST_INVALID, 2.0)
 		TOOL_WIRE:
@@ -529,8 +620,11 @@ func _draw_build_preview() -> void:
 					var origin := _device_screen_pos(device)
 					draw_arc(origin, 0.5 * mp, 0.0, TAU, 24,
 						Color(WIRE_IDLE.r, WIRE_IDLE.g, WIRE_IDLE.b, 0.6), 1.5)
-					if str(device.get("kind", "")) == PLATE_KIND:
+					var mkind := str(device.get("kind", ""))
+					if mkind == PLATE_KIND:
 						_draw_plate(device, center, GHOST_ALPHA)
+					elif mkind == GATE_KIND:
+						_draw_gate(device, center, GHOST_ALPHA)
 					else:
 						_draw_dispenser(device, center, GHOST_ALPHA)
 		TOOL_TEST, TOOL_REMOVE:

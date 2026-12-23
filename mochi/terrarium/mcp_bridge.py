@@ -9,6 +9,7 @@ import argparse
 from functools import wraps
 import math
 from typing import Any
+from pydantic import StrictFloat
 
 from mochi.terrarium.ipc_client import BackendRejected, CaretakerIPC, player_view
 
@@ -51,18 +52,42 @@ def create_server(client: CaretakerIPC):
             raise ValueError("Unknown visible object alias; call play_observe first")
         return reverse[public]
 
+    actors: dict[str, str] = {}
+
+    def actor_views(state):
+        visible = []
+        for envelope in state.get("mochlings", []):
+            real = envelope["id"]
+            public = actors.setdefault(real, f"actor_{len(actors) + 1:03d}")
+            body = envelope["state"]
+            fields = ("position", "body", "last_utterance", "action_status")
+            visible.append({
+                "id": public,
+                **{key: body.get(key) for key in fields},
+                "action": public_action(body.get("action")),
+            })
+        return visible
+
+    def public_action(action):
+        if not isinstance(action, dict):
+            return action
+        return {**action, "target_id": alias(action.get("target_id"))}
+
+    def target(actor_id):
+        if not actor_id:
+            return {}
+        visible = actor_views(client.poll())
+        if not any(actor["id"] == actor_id for actor in visible):
+            raise ValueError("Unknown actor alias; call play_observe first")
+        return {"mochling_id": next(real for real, public in actors.items() if public == actor_id)}
+
     def observe() -> dict[str, Any]:
-        view = player_view(client.poll())
+        state = client.poll()
+        view = player_view(state)
         for entity in view["entities"]:
             entity["id"] = alias(entity["id"])
-        action = view["mochling"].get("action")
-        if isinstance(action, dict):
-            # The IPC state is shared with later science reads; never mutate it
-            # while substituting aliases in the player-facing copy.
-            action = action.copy()
-            view["mochling"]["action"] = action
-            if action.get("target_id"):
-                action["target_id"] = alias(action["target_id"])
+        view["actors"] = actor_views(state)
+        view["mochling"]["action"] = public_action(view["mochling"].get("action"))
         for key in ("pointed_entity_id", "held_entity_id"):
             if view["caretaker"].get(key):
                 view["caretaker"][key] = alias(view["caretaker"][key])
@@ -73,7 +98,12 @@ def create_server(client: CaretakerIPC):
         for key in ("entity_id", "pointed_entity_id"):
             if ack.get(key):
                 ack[key] = alias(ack[key])
-        return {"ack": ack, "view": observe()}
+        view = observe()
+        if kwargs.get("mochling_id") and ack.get("mochling_id") != kwargs["mochling_id"]:
+            raise RuntimeError("Backend did not acknowledge the addressed actor")
+        if "mochling_id" in ack:
+            ack["actor_id"] = actors.get(ack.pop("mochling_id"))
+        return {"ack": ack, "view": view}
 
     def finite_coordinates(x: float, y: float):
         if not all(isinstance(v, (float, int)) and math.isfinite(v) for v in (x, y)):
@@ -98,9 +128,11 @@ def create_server(client: CaretakerIPC):
         return result("touch_mochling", is_touching=enabled)
 
     @caretaker_tool
-    def play_drag(entity_id: str, x: float, y: float) -> dict[str, Any]:
-        """Pick up a visible movable object, relocate and release it."""
+    def play_drag(entity_id: str, x: float, y: float, vx: StrictFloat = 0.0) -> dict[str, Any]:
+        """Pick up a visible movable object, relocate and release it, with optional release speed."""
         finite_coordinates(x, y)
+        if isinstance(vx, bool) or not isinstance(vx, (float, int)) or not math.isfinite(vx):
+            raise ValueError("Release velocity must be finite")
         visible = observe()["entities"]
         obj = next((e for e in visible if e["id"] == entity_id and e["is_movable"]), None)
         if obj is None:
@@ -111,7 +143,10 @@ def create_server(client: CaretakerIPC):
         try:
             client.command("move_grabbed", entity_id=real_id, x=x, y=y)
         finally:
-            client.command("end_grab", entity_id=real_id, x=x, y=y)
+            # A zero/default release keeps the original wire shape; only an
+            # explicit nonzero flick adds the optional velocity field.
+            release = {"vx": float(vx)} if vx else {}
+            client.command("end_grab", entity_id=real_id, x=x, y=y, **release)
         return {"view": observe()}
 
     @caretaker_tool
@@ -127,11 +162,11 @@ def create_server(client: CaretakerIPC):
         return result("spawn_object", kind=kind, shape=shape, color=color, x=x, y=y)
 
     @caretaker_tool
-    def play_say(text: str) -> dict[str, Any]:
-        """Say up to 128 characters to the Mochling. Its speech is experimental."""
+    def play_say(text: str, actor_id: str = "") -> dict[str, Any]:
+        """Address an actor alias from play_observe, defaulting to the primary."""
         if not text.strip() or len(text) > 128:
             raise ValueError("Speech must have 1..128 characters")
-        return result("say", text=text)
+        return result("say", text=text, **target(actor_id))
 
     @caretaker_tool
     def play_pause(paused: bool = True) -> dict[str, Any]:
@@ -150,6 +185,7 @@ def create_server(client: CaretakerIPC):
             snapshot = client.state.get("mochling", {})
             trace.append({
                 "tick": ack.get("tick"),
+                "actors": actor_views(client.state),
                 "action": {**snapshot["action"], "target_id": alias(snapshot["action"].get("target_id"))} if isinstance(snapshot.get("action"), dict) else None,
                 "position": snapshot.get("position"),
                 "body": snapshot.get("body"),
@@ -165,6 +201,7 @@ def create_server(client: CaretakerIPC):
         client.command("reset_world", seed=seed)
         aliases.clear()
         reverse.clear()
+        actors.clear()
         client.history.clear()
         return {"view": observe()}
 

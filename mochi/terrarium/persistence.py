@@ -158,6 +158,17 @@ class TerrariumSaveManager:
                     "view_distance", "reach_distance", "move_speed", "walk_speed", "dt", "contact_distance", "nest_radius")},
                 "nest_pos": {"x": habitat.nest_pos.x, "y": habitat.nest_pos.y},
                 "physiology": dict(vars(habitat.physiology)),
+                **(
+                    {
+                        "picnic_layout": bool(getattr(habitat, "picnic_layout", False)),
+                        "picnic_patch_origins": {
+                            str(k): [float(v[0]), float(v[1])]
+                            for k, v in getattr(habitat, "picnic_patch_origins", {}).items()
+                        },
+                    }
+                    if getattr(habitat, "picnic_layout", False) or getattr(habitat, "picnic_patch_origins", {})
+                    else {}
+                ),
             },
             "caretaker_pos": {"x": habitat.caretaker_pos.x, "y": habitat.caretaker_pos.y},
             "entities": entities_dict,
@@ -444,6 +455,27 @@ class TerrariumSaveManager:
                     habitat.profile = "flat_debug"
                     habitat.topology = None
 
+            # Validate and restore opt-in picnic layout metadata together before mutating habitat.
+            saved_picnic_layout = configuration.get("picnic_layout", False)
+            if not isinstance(saved_picnic_layout, bool):
+                raise ValueError("Invalid 'picnic_layout' flag in habitat_configuration")
+            raw_origins = configuration.get("picnic_patch_origins", {})
+            if not isinstance(raw_origins, dict):
+                raise ValueError("Invalid 'picnic_patch_origins' in habitat_configuration")
+            validated_origins: Dict[str, tuple[float, float]] = {}
+            for eid, coords in raw_origins.items():
+                if (not isinstance(eid, str) or not isinstance(coords, (list, tuple)) or len(coords) != 2):
+                    raise ValueError(f"Invalid picnic patch origin for {eid!r}")
+                ox, oy = coords[0], coords[1]
+                if (not isinstance(ox, (int, float)) or not isinstance(oy, (int, float))
+                        or not math.isfinite(ox) or not math.isfinite(oy)
+                        or not (0.0 <= float(ox) <= habitat.width)
+                        or not (0.0 <= float(oy) <= habitat.height)):
+                    raise ValueError(f"Out-of-bounds picnic patch origin for {eid!r}")
+                validated_origins[eid] = (float(ox), float(oy))
+            habitat.picnic_layout = saved_picnic_layout
+            habitat.picnic_patch_origins = validated_origins
+
             params = configuration.get("parameters")
             if not isinstance(params, dict):
                 raise ValueError("Missing or invalid 'parameters' in habitat_configuration")
@@ -655,6 +687,13 @@ class TerrariumSaveManager:
                                 or not 0 <= position[key] <= limit
                                 for key, limit in (("x", habitat.width), ("y", habitat.height)))):
                             raise ValueError("Invalid replenishment origin")
+                    if "patch_origin" in item:
+                        po = item["patch_origin"]
+                        if (not isinstance(po, (list, tuple)) or len(po) != 2
+                                or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in po)
+                                or not (0.0 <= float(po[0]) <= habitat.width)
+                                or not (0.0 <= float(po[1]) <= habitat.height)):
+                            raise ValueError("Invalid replenishment patch_origin")
                 habitat.replenishment_queue = queue
             if "replenishment_counter" in data:
                 habitat.replenishment_counter = int(data["replenishment_counter"])

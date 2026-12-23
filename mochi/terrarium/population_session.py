@@ -95,6 +95,7 @@ from mochi.terrarium.protocol import (
     RenameMochlingCommand,
     PauseCommand,
     PlayerCommand,
+    PlaceBrambleCommand,
     PlaceDeviceCommand,
     PointAtCommand,
     PreviewControlLabCommand,
@@ -207,6 +208,7 @@ class PopulationSession:
         garden_mode: str = "off",
         speech_adapter_path: Optional[str | Path] = None,
         motor_adapter_path: Optional[str | Path] = None,
+        picnic_layout: bool = False,
     ) -> None:
         if runtime is None:
             resolved = (
@@ -225,7 +227,8 @@ class PopulationSession:
                 max_creatures=max_creatures,
                 research_rejection_engram_reward=research_rejection_engram_reward,
                 speech_adapter_path=speech_adapter_path,
-                motor_adapter_path=motor_adapter_path)
+                motor_adapter_path=motor_adapter_path,
+                picnic_layout=picnic_layout)
             checkpoint_path = resolved
         self.runtime = runtime
         self.habitat = runtime.habitat
@@ -762,6 +765,7 @@ class PopulationSession:
             devices=self.devices.view(self.habitat.sim_clock,
                                       recent_events=list(self.device_events)),
             weather=habitat.weather_view(),
+            bramblebounce=habitat.bramblebounce.snapshot(),
         )
 
     def _build_care_view(self, habitat: TerrariumHabitat) -> Dict[str, Any]:
@@ -847,7 +851,8 @@ class PopulationSession:
             self.runtime.family.birth_counter = sum(entry['life']['generation'] > 0 for entry in self.runtime.archive.values())
             self.runtime.family.next_actor_number = next_actor_number
         prepare_founder_scenario(self.habitat, self.runtime.actors,
-                                 family_demo=self.runtime.family.family_demo)
+                                 family_demo=self.runtime.family.family_demo,
+                                 picnic_layout=self.habitat.picnic_layout)
         torch.manual_seed(new_seed)
         self.simulation_time = 0.0
         self.last_applied_player_seq = 0
@@ -861,6 +866,8 @@ class PopulationSession:
         # the device graph and its audit log reset cleanly.
         self.devices = DeviceGraph()
         self.device_events.clear()
+        # Drop the previous world's Bramblebounce arch on reset.
+        self.habitat.bramblebounce.place(None)
         # A reset invalidates any snapshot from the previous world.
         self._experiment_snapshot = None
         self.timeline_epoch += 1
@@ -1145,6 +1152,23 @@ class PopulationSession:
                             TestDeviceCommand, LoadDevicePresetCommand, ClearDevicesCommand)):
             return self._dispatch_device_command(cmd)
 
+        if isinstance(cmd, PlaceBrambleCommand):
+            if cmd.x is not None and not (0.0 <= cmd.x <= float(self.habitat.width)):
+                return {"type": "player_ack", "status": "error",
+                        "command": cmd.command,
+                        "message": f"place_bramble x {cmd.x!r} is outside the world horizontal bounds 0..{self.habitat.width}",
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            try:
+                self.habitat.bramblebounce.place(cmd.x)
+            except ValueError as err:
+                return {"type": "player_ack", "status": "error",
+                        "command": cmd.command,
+                        "message": str(err),
+                        "last_applied_player_seq": self.last_applied_player_seq}
+            return {"type": "player_ack", "status": "ok",
+                    "command": "place_bramble", "x": cmd.x,
+                    "last_applied_player_seq": self.last_applied_player_seq}
+
         if isinstance(cmd, BeginGrabCommand):
             ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
             return {"type": "player_ack",
@@ -1313,6 +1337,8 @@ class PopulationSession:
                 checkpoint_path=self.checkpoint_path)
             self.runtime.nest_guide_until.clear()
             self._apply_load_meta(meta)
+            # A loaded world starts without the previous timeline's arch.
+            self.habitat.bramblebounce.place(None)
             # A loaded world is a different timeline: any snapshot captured in
             # this world must not be restorable into it.
             self._experiment_snapshot = None

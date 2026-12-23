@@ -67,6 +67,7 @@ from mochi.terrarium.protocol import (
     MoveObjectCommand,
     MovePointerCommand,
     PairMochlingsCommand,
+    PlaceBrambleCommand,
     ArchiveMochlingCommand,
     RenameMochlingCommand,
     PauseCommand,
@@ -255,6 +256,7 @@ def build_recent_engrams(memory_bank) -> List[Dict[str, Any]]:
             "salience": round(eng.metadata.salience, 3),
             "strength": round(eng.metadata.strength, 3),
             "retrieval_count": eng.metadata.retrieval_count,
+            "tick": int(eng.metadata.timestamp),
         })
     return recent_engrams
 
@@ -690,6 +692,8 @@ class TerrariumSession:
         self.timeline_epoch += 1
         self.world_id = new_world_id()
         self._pending_presentation_sync = True
+        # A reset starts a fresh world: drop the previous Bramblebounce arch.
+        self.habitat.bramblebounce.place(None)
         # A reset invalidates any snapshot from the previous world.
         self._experiment_snapshot = None
 
@@ -949,6 +953,33 @@ class TerrariumSession:
             self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
             self.habitat.last_applied_player_seq = max(self.habitat.last_applied_player_seq, seq)
 
+        if isinstance(cmd, PlaceBrambleCommand):
+            if cmd.x is not None and not (0.0 <= cmd.x <= float(self.habitat.width)):
+                return {
+                    "type": "player_ack",
+                    "status": "error",
+                    "command": cmd.command,
+                    "message": f"place_bramble x {cmd.x!r} is outside the world horizontal bounds 0..{self.habitat.width}",
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                }
+            try:
+                self.habitat.bramblebounce.place(cmd.x)
+            except ValueError as err:
+                return {
+                    "type": "player_ack",
+                    "status": "error",
+                    "command": cmd.command,
+                    "message": str(err),
+                    "last_applied_player_seq": self.last_applied_player_seq,
+                }
+            return {
+                "type": "player_ack",
+                "status": "ok",
+                "last_applied_player_seq": self.last_applied_player_seq,
+                "command": "place_bramble",
+                "x": cmd.x,
+            }
+
         if isinstance(cmd, BeginGrabCommand):
             ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
             return {
@@ -1155,6 +1186,8 @@ class TerrariumSession:
             self.timeline_epoch += 1
             self.world_id = new_world_id()
             self._pending_presentation_sync = True
+            # A loaded world starts without the previous timeline's arch.
+            self.habitat.bramblebounce.place(None)
             if "seed" in load_meta and load_meta["seed"] is not None:
                 self.seed = int(load_meta["seed"])
             if "is_paused" in load_meta and load_meta["is_paused"] is not None:
@@ -1631,4 +1664,5 @@ class TerrariumSession:
             experiment_snapshot=(copy.deepcopy(self._experiment_snapshot["summary"])
                                  if self._experiment_snapshot is not None else None),
             weather=self.habitat.weather_view(),
+            bramblebounce=self.habitat.bramblebounce.snapshot(),
         )

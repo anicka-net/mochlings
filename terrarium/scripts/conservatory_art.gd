@@ -189,6 +189,19 @@ static func get_item_texture(shape: String, color_name: String, kind: String = "
 		return _tex("item_chime_blue.png")
 	if shape == "square" and color_name == "yellow" and kind == "food":
 		return _tex("item_pod_yellow.png")
+	if shape == "square" and color_name == "green":
+		return _tex("item_cozy_cushion.png")
+	return null
+
+
+static func get_device_texture(device_key: String) -> Texture2D:
+	match device_key:
+		"pressure_plate", "place_plate":
+			return _tex("device_pressure_plate.png")
+		"berry_dispenser", "place_dispenser":
+			return _tex("device_berry_dispenser.png")
+		"wire":
+			return _tex("icon_device_wire.png")
 	return null
 
 

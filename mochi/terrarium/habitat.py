@@ -23,6 +23,7 @@ from mochi.core.physiology import BodyState, PhysiologyEngine
 from mochi.perception.observation import CaretakerGesture, CaretakerPercept, Observation, PerceivedEntity
 from mochi.perception.working_state import WorkingInteractionState, update_working_state
 from mochi.sim.world import ToyWorld
+from mochi.terrarium.bramblebounce import Bramblebounce
 from mochi.terrarium.creature import CreatureState
 from mochi.terrarium.garden import (
     BERRY_BUSH,
@@ -358,6 +359,14 @@ class TerrariumHabitat(ToyWorld):
     def exhausted_ticks(self, value: int) -> None:
         self.primary_creature.exhausted_ticks = value
 
+    # Opt-in Bramblebounce picnic layout constants (flat unobstructed Meadow clearing).
+    PICNIC_LANE_X: float = 22.5
+    PICNIC_BALL_POS: Tuple[float, float] = (22.5, 12.5)
+    PICNIC_BERRY_LEFT_POS: Tuple[float, float] = (17.0, 12.5)
+    PICNIC_BERRY_RIGHT_POS: Tuple[float, float] = (28.0, 12.5)
+    PICNIC_FOUNDER_XS: Tuple[float, float] = (19.8, 25.2)
+    PICNIC_PATCH_DELAY: float = 12.0
+
     def __init__(
         self,
         width: Optional[float] = None,
@@ -371,12 +380,15 @@ class TerrariumHabitat(ToyWorld):
         profile: str = PROFILE_FLAT_DEBUG,
         day_length: float = DAY_LENGTH_SECONDS,
         ambient_events: Optional[bool] = None,
+        picnic_layout: bool = False,
     ) -> None:
         if profile not in self.KNOWN_PROFILES:
             raise ValueError(
                 f"Unknown habitat profile '{profile}'. Known profiles: {self.KNOWN_PROFILES}"
             )
         self.profile = profile
+        self.picnic_layout: bool = bool(picnic_layout)
+        self.picnic_patch_origins: Dict[str, Tuple[float, float]] = {}
 
         # Per-creature embodied state container. Must exist before any of
         # the forwarding properties above are read or written (including
@@ -415,6 +427,9 @@ class TerrariumHabitat(ToyWorld):
             self.nest_pos = Vec2D(self.DEFAULT_NEST_POS.x, self.DEFAULT_NEST_POS.y)
             self.nest_radius = self.DEFAULT_NEST_RADIUS
             self.creature_pos = Vec2D(3.5, 3.5)
+
+        # Transient Bramblebounce marker/crossing state (world-side play only).
+        self.bramblebounce = Bramblebounce(width=eff_width)
 
         # Caretaker presence state
         self.caretaker_pos = Vec2D(eff_width / 2.0, eff_height / 2.0)
@@ -513,6 +528,7 @@ class TerrariumHabitat(ToyWorld):
         self.is_sleeping = False
         self.is_resting = False
         self.rest_ticks = 0
+        self.picnic_patch_origins = {}
         self.is_exhausted = False
         self.exhausted_ticks = 0
 
@@ -534,6 +550,8 @@ class TerrariumHabitat(ToyWorld):
         self.seen_entity_ids.clear()
         self.mote_velocity = Vec2D(0.25, 0.18)
         self.toy_velocities = {}
+        self.bramblebounce.set_bounds(self.width)
+        self.bramblebounce.reset()
         self.taste_tags = {}
         self.taste_outcome = None
         self.last_chime_pulse = None
@@ -609,6 +627,7 @@ class TerrariumHabitat(ToyWorld):
         ]
         # WS-3 play/taste/ambient state must never point at removed objects.
         for entity_id in entity_ids:
+            self.bramblebounce.forget_entity(entity_id)
             self.toy_velocities.pop(entity_id, None)
             self.taste_tags.pop(entity_id, None)
             self.ambient_motes.pop(entity_id, None)
@@ -970,6 +989,7 @@ class TerrariumHabitat(ToyWorld):
             clamped_x = max(0.5, min(self.width - 0.5, new_x))
             clamped_y = max(0.5, min(self.height - 0.5, new_y))
             self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+        self.bramblebounce.cancel_entity(entity_id)
         return True
 
     def spawn_entity(
@@ -1079,6 +1099,7 @@ class TerrariumHabitat(ToyWorld):
         self.last_applied_player_seq = max(self.last_applied_player_seq, seq)
         if entity_id not in self.entities:
             return False
+        self.bramblebounce.cancel_entity(entity_id)
         self.held_entity_id = entity_id
         self.caretaker_gesture = CaretakerGesture.HOLD_OBJECT
         if x is not None and y is not None:
@@ -1105,6 +1126,7 @@ class TerrariumHabitat(ToyWorld):
 
         if entity_id in self.entities:
             self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+            self.bramblebounce.cancel_entity(entity_id)
             return True
         return False
 
@@ -1131,12 +1153,14 @@ class TerrariumHabitat(ToyWorld):
                 self.entities[entity_id].position = settled
             else:
                 self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
+        self.bramblebounce.cancel_entity(entity_id)
         if abs(vx) > 0.05:
             released = self.entities.get(entity_id)
             if released is not None and self._play_toy_kind(released) == "ball":
                 self.toy_velocities[entity_id] = Vec2D(max(-4.5, min(4.5, float(vx))), 0.0)
         self.held_entity_id = None
         self.caretaker_gesture = CaretakerGesture.NONE
+        self._observe_bramble_ball(entity_id)
         return True
 
     def move_hand(self, x: float, y: float, seq: int = 0) -> bool:
@@ -1151,6 +1175,7 @@ class TerrariumHabitat(ToyWorld):
             clamped_obj_x = max(0.5, min(self.width - 0.5, x))
             clamped_obj_y = max(0.5, min(self.height - 0.5, y))
             self.entities[self.held_entity_id].position = Vec2D(clamped_obj_x, clamped_obj_y)
+            self.bramblebounce.cancel_entity(self.held_entity_id)
         return True
 
     def touch_mochling(self, is_touching: bool, seq: int = 0) -> bool:
@@ -1179,6 +1204,8 @@ class TerrariumHabitat(ToyWorld):
 
     def clear_caretaker_interactions(self) -> None:
         """Clear all ongoing caretaker physical manipulations upon disconnect or focus loss."""
+        if self.held_entity_id:
+            self.bramblebounce.cancel_entity(self.held_entity_id)
         if self.held_entity_id and self.held_entity_id in self.entities:
             if self._surface_navigable() and self.held_entity_id != "wandering_mote":
                 self.entities[self.held_entity_id].position = self.topology.settle_position(
@@ -1302,8 +1329,9 @@ class TerrariumHabitat(ToyWorld):
             # as an unrelated green herb.
             prefix = "tart_pod"
         movable = entity.affordances.is_movable
-        self.replenishment_queue.append({
-            "time_left": delay,
+        patch_origin = self.picnic_patch_origins.pop(entity.id, None)
+        entry: Dict[str, Any] = {
+            "time_left": self.PICNIC_PATCH_DELAY if patch_origin is not None else delay,
             "kind": "food",
             "shape": entity.shape,
             "color": entity.color,
@@ -1321,20 +1349,35 @@ class TerrariumHabitat(ToyWorld):
             # baseline cap and the patch could never regrow while the baseline food is
             # intact — which would quietly turn a "patch" arm into a "once" arm.
             "authored": entity.authored,
-        })
-        if at_origin:
-            self.replenishment_queue[-1]["position"] = {"x": entity.position.x, "y": entity.position.y}
+        }
+        if patch_origin is not None:
+            px, py = patch_origin
+            entry["position"] = {"x": px, "y": py}
+            entry["patch_origin"] = [px, py]
+        elif at_origin:
+            entry["position"] = {"x": entity.position.x, "y": entity.position.y}
+        self.replenishment_queue.append(entry)
 
     def _spawn_replenished_entity(self, item: Dict[str, Any]) -> str:
         """Spawn a replenished entity with unique ID in a valid foraging location."""
         self.replenishment_counter += 1
         eid = f"{item['prefix']}_{self.replenishment_counter + 2}"
         origin = item.get("position")
+        patch_origin = item.get("patch_origin")
         if origin is not None:
-            return self.spawn_entity(kind=item["kind"], shape=item["shape"], color=item["color"],
+            if patch_origin is not None:
+                # Guard against duplicate berries on the same fixed picnic patch.
+                op = Vec2D(float(patch_origin[0]), float(patch_origin[1]))
+                for existing in self.entities.values():
+                    if existing.entity_type == EntityType.FOOD and existing.position.distance_to(op) < 0.8:
+                        return existing.id
+            spawned = self.spawn_entity(kind=item["kind"], shape=item["shape"], color=item["color"],
                 x=origin["x"], y=origin["y"], entity_id=eid, nutrition=item.get("nutrition"),
                 movable=item.get("movable"), authored=bool(item.get("authored")),
                 taste=item.get("taste"))
+            if patch_origin is not None:
+                self.picnic_patch_origins[spawned] = (float(patch_origin[0]), float(patch_origin[1]))
+            return spawned
         candidate = Vec2D(10.0, 7.0)
         for _ in range(25):
             rx = self.rng.uniform(3.5, self.width - 2.0)
@@ -1360,6 +1403,7 @@ class TerrariumHabitat(ToyWorld):
         self, proposed_action: Action, *, creature: Optional[CreatureState] = None,
         regrow_at_origin: bool = False,
         extra_targets: Optional[Dict[str, Entity]] = None,
+        actor_id: Optional[str] = None,
     ) -> Tuple[ActionOutcome, Dict[str, float]]:
         """Validate and dispatch a cognitive decision to physical state/motor targets.
 
@@ -1478,6 +1522,7 @@ class TerrariumHabitat(ToyWorld):
                         self.queue_replenishment(target, delay=4.0 if regrow_at_origin else 10.0,
                                                  at_origin=regrow_at_origin)
                     self.taste_tags.pop(executed_action.target_id, None)
+                    self.bramblebounce.forget_entity(executed_action.target_id)
                     del self.entities[executed_action.target_id]
 
         elif executed_action.verb == ActionVerb.PUSH and executed_action.target_id:
@@ -1491,6 +1536,7 @@ class TerrariumHabitat(ToyWorld):
                 push_dir = disp.normalized() if disp.norm() > 1e-6 else Vec2D(1.0, 0.0)
                 toy_kind = self._play_toy_kind(target)
                 if toy_kind == "ball":
+                    self._observe_bramble_ball(executed_action.target_id)
                     # The bouncy ball barely shifts at the touch itself; the
                     # satisfying part is the elastic roll it starts (integrated
                     # in `_step_toy_physics`, with restitution 0.65 wall bounces).
@@ -1514,6 +1560,14 @@ class TerrariumHabitat(ToyWorld):
                     clamped = new_pos.clamp(0.5, self.width - 0.5, 0.5, self.height - 0.5)
                     displacement = target.position.distance_to(clamped)
                     target.position = clamped
+                if toy_kind == "ball":
+                    self.bramblebounce.record_ball_push(
+                        executed_action.target_id,
+                        actor_id or "",
+                        target.position.x,
+                        target.position.y,
+                    )
+                    self._observe_bramble_ball(executed_action.target_id)
                 reward += 0.15
                 if toy_kind in ("ball", "chime"):
                     # Genuine play engagement: the push itself is satisfying
@@ -1591,7 +1645,9 @@ class TerrariumHabitat(ToyWorld):
         for creature in creatures:
             self._step_creature_motor(creature, dt, combined)
         self._step_mote(dt)
+        self._sync_bramble_balls()
         self._step_toy_physics(dt)
+        self._sync_bramble_balls(clear_resting=True)
         self._step_ambient_motes(dt)
 
     def _step_weather(self, dt: float) -> None:
@@ -1651,6 +1707,39 @@ class TerrariumHabitat(ToyWorld):
                 best = entity
                 best_dist = dist
         return best
+
+    def _observe_bramble_ball(self, entity_id: str) -> None:
+        entity = self.entities.get(entity_id)
+        if entity is None or entity_id == self.held_entity_id:
+            return
+        arch = self.bramblebounce
+        if not arch.active or self._play_toy_kind(entity) != "ball":
+            return
+        if self._surface_navigable():
+            # Match TerrariumView._ground_y_at. Floor sections vary slightly
+            # in height, and a rolling ball keeps its original elevation.
+            floor = min((s.y_start for s in self.topology.surfaces.values()
+                         if s.level == 0 and not s.is_ramp
+                         and s.x_start <= arch.x <= s.x_end),
+                        default=self.height - 1.0)
+            if abs(entity.position.y - floor) > 0.9:
+                arch.cancel_entity(entity_id)
+                return
+        arch.observe_ball(entity_id, entity.position.x)
+
+    def _sync_bramble_balls(self, *, clear_resting: bool = False) -> None:
+        if not self.bramblebounce.active:
+            return
+        ball_ids: Set[str] = set()
+        for entity_id, entity in self.entities.items():
+            if self._play_toy_kind(entity) != "ball":
+                continue
+            ball_ids.add(entity_id)
+            if entity_id != self.held_entity_id:
+                self._observe_bramble_ball(entity_id)
+                if clear_resting and entity_id not in self.toy_velocities:
+                    self.bramblebounce.clear_pusher(entity_id)
+        self.bramblebounce.prune(ball_ids)
 
     def _step_toy_physics(self, dt: float) -> None:
         """Integrate rolling toy motion (bouncy ball) with elastic wall bounces.
