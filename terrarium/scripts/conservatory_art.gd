@@ -205,6 +205,163 @@ static func get_device_texture(device_key: String) -> Texture2D:
 	return null
 
 
+static func draw_moon_pavilion(view, night_amt: float, daughter_installed: bool, mood: String = "moon_calm") -> Rect2:
+	if not view._is_biome_dressed_world():
+		return Rect2()
+	var pav_tex := _tex("prop_moon_pavilion.png")
+	if pav_tex == null:
+		return Rect2()
+	var m: float = view.meter_to_pixels
+	var t: float = view._anim_time
+	# Sit peacefully in the eastern Forest clearing (x = 39.2m on the ground floor)
+	var floor_y: float = float(view.world_bounds.y) - 1.5
+	var surfs = view.topology_data.get("surfaces", []) if ("topology_data" in view and view.topology_data is Dictionary) else []
+	for s in surfs:
+		if s is Dictionary and not bool(s.get("is_ramp", false)) and int(s.get("level", 0)) == 0:
+			var sx0 := float(s.get("x_start", 0.0))
+			var sx1 := float(s.get("x_end", 0.0))
+			if sx0 <= 39.2 and sx1 >= 39.2:
+				floor_y = float(s.get("y_start", floor_y))
+				break
+	var base: Vector2 = view.sim_to_screen(Vector2(39.2, floor_y))
+	var pav_h := 4.25 * m
+	var pav_w := pav_h * (float(pav_tex.get_width()) / maxf(1.0, float(pav_tex.get_height())))
+	var pav_rect := Rect2(base.x - pav_w * 0.5, base.y - pav_h + 0.36 * m, pav_w, pav_h)
+
+	# Cull if completely off-screen
+	var vp: Vector2 = view.get_viewport_rect().size
+	if pav_rect.end.x < -80.0 or pav_rect.position.x > vp.x + 80.0:
+		return Rect2()
+
+	var tint := Color(1.0, 0.99, 0.96, 1.0).lerp(Color(0.68, 0.76, 0.84, 1.0), night_amt * 0.55)
+	# Mood-colored lantern aura hanging under the pavilion eaves
+	var lantern_pos := Vector2(base.x - pav_w * 0.06, pav_rect.position.y + pav_h * 0.44)
+	var glow_alpha := 0.14 + 0.28 * night_amt + 0.04 * sin(t * 1.9)
+	var aura_col := Color(1.0, 0.80, 0.44)
+	if mood == "warm_joy":
+		aura_col = Color(1.0, 0.76, 0.58)
+	elif mood == "longing_wind":
+		aura_col = Color(0.68, 0.84, 0.96)
+	view.draw_circle(lantern_pos, pav_w * 0.46, Color(aura_col.r, aura_col.g, aura_col.b, glow_alpha * 0.45))
+	view.draw_circle(lantern_pos, pav_w * 0.23, Color(aura_col.r, aura_col.g, aura_col.b, glow_alpha))
+
+	# Draw the Moon Pavilion
+	# Cozy mossy river-stone listening pad + carved garden lantern beside the Moon Pavilion
+	var pad_c := Vector2(base.x + pav_w * 0.56, base.y + 0.08 * m)
+	var listener_near := false
+	if "_mochling_views_by_id" in view and view._mochling_views_by_id is Dictionary:
+		for mv in view._mochling_views_by_id.values():
+			if mv != null and is_instance_valid(mv) and "presented_sim_pos" in mv:
+				if absf(float(mv.presented_sim_pos.x) - 39.2) <= 4.2 and float(mv.presented_sim_pos.y) >= floor_y - 2.0:
+					listener_near = true
+					break
+	var pad_tex := _tex("prop_pavilion_pad.png")
+	if pad_tex != null:
+		var pad_w := 2.35 * m
+		var pad_h := pad_w * (float(pad_tex.get_height()) / maxf(1.0, float(pad_tex.get_width())))
+		var pad_rect := Rect2(pad_c.x - pad_w * 0.5, pad_c.y - pad_h, pad_w, pad_h)
+		var pad_glow_a := (0.28 if listener_near else 0.14) + night_amt * 0.28
+		draw_soft_glow(view, Vector2(pad_rect.position.x + pad_w * 0.84, pad_rect.position.y + pad_h * 0.45), 0.78 * m, Color(1.0, 0.88, 0.54, pad_glow_a * (0.9 + 0.1 * sin(t * 2.4))), 14)
+		view._draw_ellipse(Vector2(pad_c.x, pad_c.y - 2.0), pad_w * 0.46, 4.0, Color(0.08, 0.06, 0.04, 0.26))
+		view.draw_texture_rect(pad_tex, pad_rect, false, tint)
+
+	# Draw the pavilion slightly recessed into soft atmospheric mist so the characters read clearly in front of it
+	var pav_tint := tint.lerp(Color(0.84, 0.88, 0.86, 1.0), 0.16 * (1.0 - night_amt))
+	pav_tint.a = 0.93
+	view.draw_texture_rect(pav_tex, pav_rect, false, pav_tint)
+
+	# Grand-Daughter (小花兒) stands clearly on the left veranda with a soft pale mist-halo behind her
+	var gd_tex := _tex("npc_granddaughter.png")
+	if gd_tex != null:
+		var gd_bob := sin(t * 2.1 + 0.7) * 1.2
+		var gd_h := 0.98 * m
+		var gd_w := gd_h * (float(gd_tex.get_width()) / maxf(1.0, float(gd_tex.get_height())))
+		var gd_pos := Vector2(base.x - pav_w * 0.20, base.y - 0.46 * m + gd_bob)
+		var gd_rect := Rect2(gd_pos.x - gd_w * 0.5, gd_pos.y - gd_h, gd_w, gd_h)
+		# Soft luminous cream/celadon separation halo BEHIND Grand-Daughter
+		draw_soft_glow(view, Vector2(gd_pos.x, gd_pos.y - gd_h * 0.52), gd_h * 0.78, Color(0.96, 0.96, 0.88, 0.34 * (1.0 - night_amt * 0.45)), 14)
+		draw_soft_glow(view, Vector2(gd_pos.x, gd_pos.y - gd_h * 0.52), gd_h * 0.48, Color(0.99, 0.97, 0.90, 0.28), 10)
+		view._draw_ellipse(Vector2(gd_pos.x, gd_pos.y - 2.0), gd_w * 0.32, 3.0, Color(0.10, 0.08, 0.05, 0.28))
+		view.draw_texture_rect(gd_tex, gd_rect, false, tint)
+
+	# Daughter (花兒) stands gracefully by the wooden steps/dock with warm lantern backlight BEHIND her
+	var npc_tex := _tex("npc_daughter.png")
+	if npc_tex != null and daughter_installed:
+		var bob := sin(t * 1.6) * 1.4
+		var npc_h := 1.24 * m
+		var npc_w := npc_h * (float(npc_tex.get_width()) / maxf(1.0, float(npc_tex.get_height())))
+		var npc_pos := Vector2(base.x + pav_w * 0.17, base.y - 0.38 * m + bob)
+		var npc_rect := Rect2(npc_pos.x - npc_w * 0.5, npc_pos.y - npc_h, npc_w, npc_h)
+		# Soft warm lantern-ivory halo BEHIND Daughter so her crimson robes & dark hair pop cleanly
+		draw_soft_glow(view, Vector2(npc_pos.x - npc_w * 0.06, npc_pos.y - npc_h * 0.52), npc_h * 0.76, Color(1.0, 0.93, 0.76, 0.36 + 0.14 * night_amt), 14)
+		draw_soft_glow(view, Vector2(npc_rect.position.x + npc_w * 0.15, npc_rect.position.y + npc_h * 0.56), 0.48 * m, Color(aura_col.r, aura_col.g, aura_col.b, 0.26 + 0.28 * night_amt), 12)
+		view._draw_ellipse(Vector2(npc_pos.x, npc_pos.y - 2.0), npc_w * 0.28, 3.2, Color(0.10, 0.08, 0.05, 0.28))
+		view.draw_texture_rect(npc_tex, npc_rect, false, tint)
+
+	# Mood-reactive ambient particles around the Moon Pavilion (pure world-side presentation)
+	for i in range(6):
+		var fi := float(i)
+		var phase := fmod(t * (0.28 + fi * 0.05) + fi * 0.19, 1.0)
+		if mood == "warm_joy":
+			# Drifting pink blossom petals
+			var px := base.x + sin(t * 1.1 + fi * 1.7) * (pav_w * 0.46)
+			var py := pav_rect.position.y + pav_h * (0.22 + phase * 0.72)
+			var pcol := Color(0.98, 0.76, 0.78, sin(phase * PI) * 0.75)
+			view.draw_circle(Vector2(px, py), 3.2, pcol)
+		elif mood == "longing_wind":
+			# Swirling cool silver-blue breeze wisps / autumn leaves
+			var px := base.x - pav_w * 0.5 + phase * pav_w * 1.1
+			var py := pav_rect.position.y + pav_h * (0.35 + 0.28 * sin(phase * TAU + fi))
+			var wcol := Color(0.76, 0.88, 0.96, sin(phase * PI) * 0.58)
+			view.draw_line(Vector2(px - 6.0, py), Vector2(px + 6.0, py - 2.0), wcol, 1.4, true)
+		else:
+			# Moon-calm floating amber-jade firefly motes
+			var px := base.x + cos(t * 0.6 + fi * 1.4) * (pav_w * 0.42)
+			var py := base.y - 0.5 * m - phase * (pav_h * 0.65)
+			var mcol := Color(0.95, 0.88, 0.58, sin(phase * PI) * (0.45 + 0.35 * night_amt))
+			view.draw_circle(Vector2(px, py), 2.4, mcol)
+
+	# In-world chime ripple & floating verse ribbon when Mother or Grand-Daughter speaks
+	var v_timer: float = float(view.get("_pavilion_verse_timer")) if ("_pavilion_verse_timer" in view) else 0.0
+	if v_timer > 0.0:
+		var age := 12.0 - v_timer
+		if age >= 0.0 and age < 2.6:
+			var prog := age / 2.6
+			var ring_r := (0.65 + prog * 3.1) * m
+			var ring_a := (1.0 - prog) * 0.70
+			view.draw_arc(Vector2(base.x, base.y - 1.25 * m), ring_r, 0.0, TAU, 40, Color(aura_col.r, aura_col.g, aura_col.b, ring_a), 2.5, true)
+		var card_open: bool = bool(view.get("_pavilion_card_open")) if ("_pavilion_card_open" in view) else false
+		var v_line: String = str(view.get("_pavilion_verse_line"))
+		var v_gloss: String = str(view.get("_pavilion_verse_gloss"))
+		if not card_open and not v_line.is_empty():
+			var fade := clampf(minf(age * 2.5, v_timer * 0.7), 0.0, 1.0)
+			var font: Font = ThemeDB.fallback_font
+			var l1_sz := font.get_string_size(v_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
+			var l2_sz := font.get_string_size("~ " + v_gloss, HORIZONTAL_ALIGNMENT_LEFT, -1, 11) if not v_gloss.is_empty() else Vector2.ZERO
+			var bw := maxf(l1_sz.x, l2_sz.x) + 28.0
+			var bh := (46.0 if not v_gloss.is_empty() else 28.0)
+			var bx := base.x - bw * 0.5
+			var by := pav_rect.position.y - bh - 12.0 - sin(t * 1.4) * 2.5
+			var bg := Color(0.96, 0.93, 0.86, 0.95 * fade).lerp(Color(0.11, 0.15, 0.18, 0.95 * fade), night_amt)
+			var bd := Color(0.76, 0.70, 0.58, 0.90 * fade).lerp(Color(aura_col.r, aura_col.g, aura_col.b, 0.85 * fade), night_amt)
+			var fg1 := Color(0.18, 0.16, 0.13, fade).lerp(Color(0.96, 0.93, 0.85, fade), night_amt)
+			var fg2 := Color(0.38, 0.34, 0.27, 0.95 * fade).lerp(Color(0.84, 0.81, 0.70, 0.95 * fade), night_amt)
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = bg
+			sb.border_color = bd
+			sb.set_border_width_all(1)
+			sb.set_corner_radius_all(12)
+			sb.shadow_color = Color(0.0, 0.0, 0.0, 0.18 * fade)
+			sb.shadow_size = 5
+			sb.shadow_offset = Vector2(0.0, 2.0)
+			view.draw_style_box(sb, Rect2(bx, by, bw, bh))
+			view.draw_string(font, Vector2(bx + 14.0, by + 19.0), v_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, fg1)
+			if not v_gloss.is_empty():
+				view.draw_string(font, Vector2(bx + 14.0, by + 37.0), "~ " + v_gloss, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, fg2)
+
+	return pav_rect
+
+
 # Draw all 4 biome distant backdrops and signature flora with smooth visual seams.
 static func draw_other_biomes_backdrop(view, H: float) -> void:
 	if not view._is_biome_dressed_world():
@@ -509,6 +666,51 @@ static func draw_nautilus_arch(view, cx: float, shelf_y: float, arch_w: float) -
 		# Soft warm light spilled onto the moss immediately beneath the doorway
 		var spill_c: Vector2 = view.sim_to_screen(Vector2(cx, shelf_y + 0.04))
 		view._draw_ellipse(spill_c, draw_w * 0.48 * m, 0.32 * m, Color(1.0, 0.86, 0.52, night_amt * 0.24 * pulse))
+
+	# Ocean Resonance when a Mochling visits the Nautilus Conch Arch:
+	# sequential glowing spiral chambers + soft seafoam ripple + drifting iridescent bubbles.
+	var moch_near := false
+	if "_mochling_views_by_id" in view and view._mochling_views_by_id is Dictionary:
+		for mv in view._mochling_views_by_id.values():
+			if mv != null and is_instance_valid(mv) and "presented_sim_pos" in mv:
+				var mp: Vector2 = mv.presented_sim_pos
+				if absf(mp.x - cx) <= 2.6 and absf(mp.y - shelf_y) <= 2.0:
+					moch_near = true
+					break
+	if moch_near and "_conch_resonance_timer" in view:
+		if float(view._conch_resonance_timer) <= 0.2:
+			view._conch_resonance_timer = 7.0
+			if "_conch_sound_cooldown" in view and float(view._conch_sound_cooldown) <= 0.0:
+				view._conch_sound_cooldown = 16.0
+				view.conch_resonated.emit()
+	var c_timer: float = float(view._conch_resonance_timer) if ("_conch_resonance_timer" in view) else 0.0
+	if c_timer > 0.0:
+		var age := 7.0 - c_timer
+		var env := clampf(minf(age * 1.6, c_timer * 0.7), 0.0, 1.0)
+		# 6 sequential glowing chambers along the nautilus spiral (outer rim -> inner core)
+		for ci in range(6):
+			var frac := float(ci) / 5.0
+			var ang := -0.6 + frac * 4.4
+			var rad_m := (1.15 - frac * 0.82) * (draw_w * 0.36)
+			var cpos := center_screen + Vector2(cos(ang) * rad_m * m, sin(ang) * rad_m * m * 0.78)
+			var wave := clampf(sin((age * 2.2 - frac * 1.8) * PI * 0.65), 0.0, 1.0)
+			if wave > 0.02:
+				var ch_col := Color(0.62, 0.96, 0.88, (0.34 + 0.28 * night_amt) * wave * env)
+				draw_soft_glow(view, cpos, (0.48 - frac * 0.18) * m, ch_col, 12)
+		# Soft expanding seafoam acoustic ripple
+		if age >= 0.0 and age < 2.6:
+			var prog := age / 2.6
+			view.draw_arc(center_screen, (0.55 + prog * 2.6) * m, 0.0, TAU, 36, Color(0.66, 0.96, 0.90, (1.0 - prog) * 0.45), 1.8, true)
+		# 7 iridescent seafoam bubbles drifting out of the spiral mouth
+		for bi in range(7):
+			var fb := float(bi)
+			var bphase := fmod(age * (0.28 + fb * 0.04) + fb * 0.17, 1.0)
+			var bx := center_screen.x + (bphase - 0.15) * draw_w * m * 0.55 * (1.0 if bi % 2 == 0 else -1.0) + sin(t * 2.4 + fb) * 6.0
+			var by := center_screen.y + 0.3 * m - bphase * draw_h * m * 0.75
+			var br := 2.4 + fmod(fb, 3.0) * 1.1
+			var ba := sin(bphase * PI) * 0.72 * env
+			view.draw_circle(Vector2(bx, by), br, Color(0.76, 0.98, 0.94, ba * 0.45))
+			view.draw_arc(Vector2(bx, by), br, 0.0, TAU, 14, Color(0.92, 1.0, 0.98, ba), 1.1, true)
 
 
 # Gently swaying papery seed-bells with warm pools cast onto moss below at night.

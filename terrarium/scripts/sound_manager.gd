@@ -33,10 +33,11 @@ const EVENT_DROP_OBJECT := "drop_object"
 const EVENT_BIRTH := "birth"
 const EVENT_PET := "pet"
 const EVENT_TART := "tart"
+const EVENT_CONCH := "conch"
 
 const EVENT_NAMES: Array[String] = [
 	EVENT_EAT, EVENT_PUSH_TOY, EVENT_ENGRAM_NEW, EVENT_DROP_OBJECT,
-	EVENT_BIRTH, EVENT_PET, EVENT_TART,
+	EVENT_BIRTH, EVENT_PET, EVENT_TART, EVENT_CONCH,
 ]
 
 # Per-event cooldowns (seconds): repeated authoritative deltas inside the
@@ -49,6 +50,7 @@ const DEFAULT_COOLDOWNS: Dictionary = {
 	EVENT_BIRTH: 1.0,
 	EVENT_PET: 0.75,
 	EVENT_TART: 0.50,
+	EVENT_CONCH: 14.0,
 }
 
 # Deterministic pitch variation for the marimba ping: a fixed cycle, so the
@@ -202,6 +204,11 @@ func play_tart() -> bool:
 	return _play_event(EVENT_TART, 1.0)
 
 
+func play_conch_resonance() -> bool:
+	# Quiet, warm oceanic resonance chord when a Mochling visits the Nautilus Arch.
+	return _play_event(EVENT_CONCH, 1.0)
+
+
 func set_muted(muted: bool) -> void:
 	_muted = muted
 	_update_ambient_volumes()
@@ -288,6 +295,7 @@ func _build_all_clips() -> void:
 	_register_clip(EVENT_BIRTH, _build_birth_buffer())
 	_register_clip(EVENT_PET, _build_pet_buffer())
 	_register_clip(EVENT_TART, _build_tart_buffer())
+	_register_clip(EVENT_CONCH, _build_conch_buffer())
 
 
 func _alloc(duration_sec: float) -> PackedFloat32Array:
@@ -459,6 +467,29 @@ func _build_tart_buffer() -> PackedFloat32Array:
 	var sr := SAMPLE_RATE
 	# Playful low bloop: quick upward lip-pop sweep with a fast decay.
 	_add_sweep(buf, 0, int(0.14 * sr), 175.0, 330.0, 0.60, 0.070)
+	return buf
+
+
+func _build_conch_buffer() -> PackedFloat32Array:
+	var dur := 2.4
+	var buf := _alloc(dur)
+	var sr := SAMPLE_RATE
+	var n := buf.size()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261225
+	var lp := 0.0
+	for i in range(n):
+		var t := float(i) / sr
+		var env := sin(PI * clampf(t / dur, 0.0, 1.0))
+		env = env * env
+		lp += 0.015 * (rng.randf_range(-1.0, 1.0) - lp)
+		# Warm hollow oceanic fifth (D3 + A3 + soft E4 harmonic) + gentle sea-shell wash
+		var chord := (
+			sin(TAU * 146.83 * t) * 0.26
+			+ sin(TAU * 220.00 * t) * 0.16
+			+ sin(TAU * 329.63 * t) * 0.07
+		)
+		buf[i] = env * (chord + lp * 0.35)
 	return buf
 
 

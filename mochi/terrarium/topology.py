@@ -139,6 +139,30 @@ class HabitatTopology:
     def get_surface(self, surface_id: str) -> Optional[HabitatSurface]:
         return self.surfaces.get(surface_id)
 
+    def has_line_of_sight(self, origin: Vec2D, target: Vec2D) -> bool:
+        """Return False if a solid flat terrace lies strictly between origin's eye and target.
+
+        Ramps are open sloped walkways and do not occlude vision. Entities on
+        the same terrace or visible around the edge of a shelf remain visible.
+        """
+        p0_x, p0_y = origin.x, origin.y - 0.5
+        p1_x, p1_y = target.x, target.y - 0.3
+        dy = p1_y - p0_y
+        if abs(dy) < 0.8:
+            return True
+        y_lo = min(p0_y, p1_y) + 0.15
+        y_hi = max(p0_y, p1_y) - 0.15
+        for surf in self.surfaces.values():
+            if surf.is_ramp:
+                continue
+            sy = 0.5 * (surf.y_start + surf.y_end)
+            if y_lo < sy < y_hi:
+                t = (sy - p0_y) / dy
+                ix = p0_x + t * (p1_x - p0_x)
+                if (surf.x_start + 0.15) <= ix <= (surf.x_end - 0.15):
+                    return False
+        return True
+
     def find_surface_at(self, pos: Vec2D, max_dist: float = 3.5) -> Optional[HabitatSurface]:
         """Find the most appropriate surface for an entity at pos."""
         # 1. Filter surfaces whose x-span contains pos.x

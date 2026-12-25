@@ -27,6 +27,9 @@ signal reset_requested()
 signal toggle_mute_requested()
 signal toggle_build_requested()
 signal help_requested()
+signal daughter_recite_requested(prompt: String)
+signal daughter_install_requested()
+signal visit_pavilion_requested()
 
 const _BIOME_NAMES := ["Nest", "Meadow", "Forest", "Beach"]
 const _QUICK_PROMPTS := [
@@ -55,6 +58,8 @@ var _actors: Array = []
 var _actor_names: Dictionary = {}
 var _last_state: Dictionary = {}
 var _current_feed_entity_id: String = ""
+var _current_feed_pos: Vector2 = Vector2.ZERO
+var _current_feed_needs_move: bool = false
 var _active_biome_idx: int = 0
 var _multi_biome_enabled: bool = true
 
@@ -114,6 +119,22 @@ var _speech_bubble: PanelContainer = null
 var _speech_bubble_lbl: Label = null
 
 var _observe_restore_btn: Button = null
+var _pavilion_card: PanelContainer = null
+var _pav_poem_lbl: Label = null
+var _pav_status_lbl: Label = null
+var _pav_recite_btn: Button = null
+var _pav_install_btn: Button = null
+var _pav_chips_hbox: HBoxContainer = null
+var _daughter_installed: bool = false
+var _granddaughter_installed: bool = false
+var _daughter_speaker: String = "花兒"
+var _daughter_poem: String = ""
+var _daughter_poem_gloss: String = ""
+var _daughter_reply_speaker: String = ""
+var _daughter_reply_poem: String = ""
+var _daughter_reply_gloss: String = ""
+var _daughter_mood: String = "moon_calm"
+var _daughter_trigger_actor: String = ""
 
 
 func _ready() -> void:
@@ -146,6 +167,7 @@ func _build_ui() -> void:
 	_build_talk_pill()
 	_build_speech_bubble()
 	_build_observe_restore()
+	_build_pavilion_card()
 
 
 func _build_top_left_portraits() -> void:
@@ -312,6 +334,7 @@ func _build_top_right_controls() -> void:
 	_menu_mute_btn = _add_menu_btn(mv, "Soundscape: On (M)", func() -> void: toggle_mute_requested.emit())
 	_add_menu_btn(mv, "Follow Camera (Z)", func() -> void: toggle_follow_requested.emit())
 	_add_menu_btn(mv, "Contraptions / Build (B)", func() -> void: toggle_build_requested.emit())
+	_add_menu_btn(mv, "Visit Moon Pavilion (花兒)", func() -> void: visit_pavilion_requested.emit())
 	_add_menu_btn(mv, "Open Field Lab (F1)", func() -> void: toggle_journal_requested.emit("lab"))
 	mv.add_child(HSeparator.new())
 	_add_menu_btn(mv, "Controls & Shortcuts", func() -> void: help_requested.emit())
@@ -635,6 +658,11 @@ func _layout_bottom_controls() -> void:
 	if _observe_restore_btn != null:
 		_observe_restore_btn.position = Vector2(vp.x - 216.0, 12.0)
 		_observe_restore_btn.size = Vector2(202.0, 32.0)
+	if _pavilion_card != null and _pavilion_card.visible:
+		var pw := 370.0
+		var ph := 236.0
+		_pavilion_card.position = Vector2(clampf(vp.x * 0.5 - pw * 0.5, 16.0, maxf(16.0, vp.x - pw - 16.0)), 64.0)
+		_pavilion_card.size = Vector2(pw, ph)
 
 	# Place Talk & Observe buttons cleanly to the right of the centered bottom shelf
 	if _bottom_actions_hbox != null:
@@ -887,10 +915,14 @@ func _refresh_creature_card() -> void:
 	_bar_hunger.value = clampf((1.0 - hunger) * 100.0, 0.0, 100.0) # Satiety feels gentler than hunger
 	_bar_curiosity.value = clampf(curiosity * 100.0, 0.0, 100.0)
 
-	# Wire Feed button to authoritative backend care affordance
+	# Wire Feed button to authoritative backend care affordance, with a
+	# nearby-food fallback so dropping a berry next to a Mochling makes Feed
+	# clickable without a mouse-position catch-22.
 	_current_feed_entity_id = ""
+	_current_feed_pos = Vector2.ZERO
+	_current_feed_needs_move = false
 	var can_feed := false
-	var feed_tip := "Move cursor near food & Mochling to hand-feed (F6)"
+	var feed_tip := "Place food near this Mochling, then click Feed (or press F6)"
 	var care = _last_state.get("care", {})
 	if care is Dictionary and care.get("actors") is Array:
 		for crow in care["actors"]:
@@ -904,6 +936,48 @@ func _refresh_creature_card() -> void:
 				elif not reason.is_empty():
 					feed_tip = reason
 				break
+	if not can_feed and not (energy >= 0.95 and hunger <= 0.05):
+		var mpos_d = st_dict.get("position", _selected_actor.get("position", {}))
+		if mpos_d is Dictionary and mpos_d.has("x") and mpos_d.has("y"):
+			var mpos := Vector2(float(mpos_d["x"]), float(mpos_d["y"]))
+			var best_dist: float = 999.0
+			var best_eid: String = ""
+			var best_fpos: Vector2 = Vector2.ZERO
+			var best_cue: String = ""
+			var ents = _last_state.get("entities", [])
+			if ents is Array:
+				for e in ents:
+					if not (e is Dictionary):
+						continue
+					var eshape := str(e.get("shape", ""))
+					var ecolor := str(e.get("color", ""))
+					var is_food_cue := (
+						(eshape == "circle" and ecolor == "red")
+						or (eshape == "triangle" and ecolor == "green")
+						or (eshape == "square" and ecolor == "yellow")
+					)
+					if not is_food_cue:
+						continue
+					var eplant = e.get("plant", null)
+					if eplant is Dictionary and not bool(eplant.get("is_ripe", true)):
+						continue
+					var ep = e.get("position", {})
+					if not (ep is Dictionary and ep.has("x") and ep.has("y")):
+						continue
+					var fpos := Vector2(float(ep["x"]), float(ep["y"]))
+					var rad: float = float(e.get("size", 0.5)) * 0.7
+					var dist: float = mpos.distance_to(fpos)
+					if dist <= 1.05 + rad and dist < best_dist:
+						best_dist = dist
+						best_eid = str(e.get("id", "")).strip_edges()
+						best_fpos = fpos
+						best_cue = ("%s %s" % [ecolor, eshape]).strip_edges()
+			if not best_eid.is_empty():
+				can_feed = true
+				_current_feed_entity_id = best_eid
+				_current_feed_pos = (mpos + best_fpos) * 0.5
+				_current_feed_needs_move = true
+				feed_tip = ("Hand-feed nearby %s" % best_cue) if not best_cue.is_empty() else "Hand-feed nearby food"
 	if _btn_card_feed != null:
 		_btn_card_feed.disabled = not (can_feed and not _current_feed_entity_id.is_empty())
 		_btn_card_feed.tooltip_text = BotanicalTheme.humanize_actor_ids(feed_tip, _actor_names)
@@ -999,6 +1073,8 @@ func apply_theme(nf: float, force: bool = false) -> void:
 		_speech_bubble.add_theme_stylebox_override("panel", BotanicalTheme.make_card_box(night_factor, 14, 12, 7))
 	if _menu_popover != null:
 		_menu_popover.add_theme_stylebox_override("panel", BotanicalTheme.make_panel_box(night_factor, 12, 1, 12, 10))
+	if _pavilion_card != null:
+		_pavilion_card.add_theme_stylebox_override("panel", BotanicalTheme.make_panel_box(night_factor, 14, 1, 16, 14))
 	if _speed_popover != null:
 		_speed_popover.add_theme_stylebox_override("panel", BotanicalTheme.make_pill_box(night_factor, false, 12, 6, 4))
 
@@ -1037,3 +1113,159 @@ func apply_theme(nf: float, force: bool = false) -> void:
 
 	_refresh_biome_styles()
 	_refresh_top_right_icons()
+
+
+func _build_pavilion_card() -> void:
+	_pavilion_card = PanelContainer.new()
+	_pavilion_card.name = "MoonPavilionCard"
+	_pavilion_card.visible = false
+	_chrome_layer.add_child(_pavilion_card)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	_pavilion_card.add_child(vbox)
+
+	var hdr := HBoxContainer.new()
+	vbox.add_child(hdr)
+
+	var title := Label.new()
+	title.text = "Moon Pavilion · 花兒 & 小花兒"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 15)
+	hdr.add_child(title)
+
+	var btn_close := Button.new()
+	btn_close.text = "×"
+	btn_close.custom_minimum_size = Vector2(26, 24)
+	btn_close.pressed.connect(func() -> void: _pavilion_card.visible = false)
+	hdr.add_child(btn_close)
+
+	_pav_poem_lbl = Label.new()
+	_pav_poem_lbl.text = "Click below to listen to Daughter (花兒) and Grand-Daughter (小花兒) by the lantern."
+	_pav_poem_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pav_poem_lbl.add_theme_font_size_override("font_size", 14)
+	vbox.add_child(_pav_poem_lbl)
+
+	_pav_chips_hbox = HBoxContainer.new()
+	_pav_chips_hbox.add_theme_constant_override("separation", 5)
+	vbox.add_child(_pav_chips_hbox)
+	for spec in [
+		{"label": "Moon (月)", "prompt": "~今夜的月"},
+		{"label": "Breeze (風)", "prompt": "~春風又來"},
+		{"label": "Blossom (花)", "prompt": "~花兒"},
+		{"label": "Lotus (荷)", "prompt": "~荷香"},
+	]:
+		var b := Button.new()
+		b.text = str(spec["label"])
+		b.add_theme_font_size_override("font_size", 11)
+		var p_str := str(spec["prompt"])
+		b.pressed.connect(func() -> void:
+			_pav_status_lbl.text = "Listening by the lantern…"
+			daughter_recite_requested.emit(p_str)
+		)
+		_pav_chips_hbox.add_child(b)
+
+	var act_row := HBoxContainer.new()
+	act_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(act_row)
+
+	_pav_recite_btn = Button.new()
+	_pav_recite_btn.text = "Listen to a poetic exchange"
+	_pav_recite_btn.pressed.connect(func() -> void:
+		_pav_status_lbl.text = "Listening by the lantern…"
+		daughter_recite_requested.emit("")
+	)
+	act_row.add_child(_pav_recite_btn)
+
+	_pav_install_btn = Button.new()
+	_pav_install_btn.text = "Invite Daughter (EIM-1 · 花兒 · 2.4 MB)"
+	_pav_install_btn.tooltip_text = "Downloads OpenAI's EIM-1 Daughter (花兒) 491K-parameter Chinese poetry weights (2.4 MB) into ~/.local/share/mochlings/daughter/ (with automatic Hugging Face backup mirror; runs 100% locally offline thereafter)."
+	_pav_install_btn.pressed.connect(func() -> void:
+		_pav_install_btn.disabled = true
+		_pav_status_lbl.text = "Inviting Daughter from OpenAI's sampler…"
+		daughter_install_requested.emit()
+	)
+	act_row.add_child(_pav_install_btn)
+
+	_pav_status_lbl = Label.new()
+	_pav_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pav_status_lbl.add_theme_font_size_override("font_size", 11)
+	vbox.add_child(_pav_status_lbl)
+
+
+func open_pavilion_card() -> void:
+	if _pavilion_card == null:
+		return
+	_pavilion_card.visible = true
+	_refresh_pavilion_card()
+	_layout_bottom_controls()
+
+
+func is_pavilion_card_open() -> bool:
+	return _pavilion_card != null and _pavilion_card.visible
+
+
+func update_daughter_state(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	_daughter_installed = bool(d.get("installed", false))
+	_granddaughter_installed = bool(d.get("granddaughter_installed", false))
+	_daughter_mood = str(d.get("mood", "moon_calm"))
+	var sp := str(d.get("speaker", "")).strip_edges()
+	if not sp.is_empty():
+		_daughter_speaker = sp
+	var p := str(d.get("poem", "")).strip_edges()
+	if not p.is_empty():
+		_daughter_poem = p
+		_daughter_poem_gloss = str(d.get("poem_gloss", "")).strip_edges()
+	_daughter_reply_speaker = str(d.get("reply_speaker", "")).strip_edges()
+	_daughter_reply_poem = str(d.get("reply_poem", "")).strip_edges()
+	_daughter_reply_gloss = str(d.get("reply_gloss", "")).strip_edges()
+	_daughter_trigger_actor = str(d.get("trigger_actor", "")).strip_edges()
+	_refresh_pavilion_card()
+
+
+func _speaker_label(raw: String) -> String:
+	if raw == "小花兒":
+		return "小花兒 (Grand-Daughter)"
+	if raw == "花兒":
+		return "花兒 (Daughter)"
+	return raw
+
+
+func _refresh_pavilion_card() -> void:
+	if _pavilion_card == null:
+		return
+	var any_ready := _daughter_installed or _granddaughter_installed
+	var mood_label := "Moon Calm · 月靜"
+	if _daughter_mood == "warm_joy":
+		mood_label = "Warm Joy · 花開"
+	elif _daughter_mood == "longing_wind":
+		mood_label = "Wistful Wind · 秋風"
+
+	_pav_recite_btn.visible = any_ready
+	_pav_chips_hbox.visible = any_ready
+	_pav_install_btn.visible = not _daughter_installed
+	if not _daughter_installed:
+		_pav_install_btn.disabled = false
+		_pav_install_btn.text = "Invite Daughter (EIM-1 · 花兒 · 2.4 MB)"
+
+	if any_ready:
+		if not _daughter_poem.is_empty():
+			var body := "%s:\n%s" % [_speaker_label(_daughter_speaker), _daughter_poem]
+			if not _daughter_poem_gloss.is_empty():
+				body += "\n  ~ %s" % _daughter_poem_gloss
+			if not _daughter_reply_poem.is_empty():
+				body += "\n\n%s:\n%s" % [_speaker_label(_daughter_reply_speaker), _daughter_reply_poem]
+				if not _daughter_reply_gloss.is_empty():
+					body += "\n  ~ %s" % _daughter_reply_gloss
+			_pav_poem_lbl.text = body
+		else:
+			_pav_poem_lbl.text = "Quiet by the lantern. Choose a motif or press Listen."
+		var who_txt := "Daughter & Grand-Daughter conversing" if (_daughter_installed and _granddaughter_installed) else "Grand-Daughter reciting by the lantern"
+		if not _daughter_trigger_actor.is_empty():
+			who_txt = "Chime rang for %s!" % BotanicalTheme.humanize_actor_ids(_daughter_trigger_actor, _actor_names)
+		_pav_status_lbl.text = "Mood: %s · %s (approx. literal gloss)" % [mood_label, who_txt]
+	else:
+		_pav_poem_lbl.text = "小花兒 holds her tiny brass chime, waiting for Daughter (花兒) to visit."
+		_pav_status_lbl.text = "Weights are not bundled. Click Invite Daughter to download the 2.4 MB weights to ~/.local/share/mochlings/daughter/."

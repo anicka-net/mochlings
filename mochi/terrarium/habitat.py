@@ -157,6 +157,8 @@ class TerrariumHabitat(ToyWorld):
     BALL_ROLL_FRICTION_PER_S: float = 0.55
     BALL_REST_SPEED: float = 0.05
     BALL_PUSH_DISPLACEMENT: float = 0.3
+    BALL_GRAVITY: float = 6.5
+    BALL_MAX_SPEED: float = 6.0
     PLAY_PUSH_ENGAGEMENT_REWARD: float = 0.50
     PLAY_CURIOSITY_RELIEF: float = 0.06
     MINT_ENERGY_BOOST: float = 0.10
@@ -471,6 +473,8 @@ class TerrariumHabitat(ToyWorld):
 
         # Event-based curiosity and moving stimulus dynamics
         self.seen_entity_ids: set[str] = set()
+        self.use_line_of_sight: bool = False
+        self.use_cozy_world_features: bool = False
         self.mote_velocity: Vec2D = Vec2D(0.25, 0.18)
 
         # WS-3 play & taste state. All of it is world-side: toy velocities are
@@ -494,6 +498,9 @@ class TerrariumHabitat(ToyWorld):
             else bool(ambient_events)
         )
         self.ambient_motes: Dict[str, Dict[str, float]] = {}
+        self.conch_tide_motes: Dict[str, Dict[str, float]] = {}
+        self._conch_mote_seq: int = 0
+        self._last_conch_mote_sim: float = -999.0
         self._ambient_rng = random.Random(f"mochi-ambient-{seed if seed is not None else 0}")
         self._ambient_events: List[Dict[str, float]] = []
 
@@ -556,6 +563,9 @@ class TerrariumHabitat(ToyWorld):
         self.taste_outcome = None
         self.last_chime_pulse = None
         self.ambient_motes = {}
+        self.conch_tide_motes = {}
+        self._conch_mote_seq = 0
+        self._last_conch_mote_sim = -999.0
         self._ambient_rng = random.Random(
             f"mochi-ambient-{self.seed if self.seed is not None else 0}")
         self._ambient_events = []
@@ -1154,12 +1164,23 @@ class TerrariumHabitat(ToyWorld):
             else:
                 self.entities[entity_id].position = Vec2D(clamped_x, clamped_y)
         self.bramblebounce.cancel_entity(entity_id)
-        if abs(vx) > 0.05:
-            released = self.entities.get(entity_id)
-            if released is not None and self._play_toy_kind(released) == "ball":
+        released = self.entities.get(entity_id)
+        if released is not None and self._play_toy_kind(released) == "ball":
+            if abs(vx) > 0.05:
                 self.toy_velocities[entity_id] = Vec2D(max(-4.5, min(4.5, float(vx))), 0.0)
+            elif self.use_cozy_world_features and self._surface_navigable():
+                surf = self._find_ball_surface(released.position, released.position.y)
+                if surf is not None and surf.is_ramp:
+                    dx_s = max(1e-6, surf.x_end - surf.x_start)
+                    slope = (surf.y_end - surf.y_start) / dx_s
+                    # Gentle initial downhill nudge so a ball placed on a ramp rolls down naturally.
+                    init_vx = 0.15 if slope >= 0.0 else -0.15
+                    self.toy_velocities[entity_id] = Vec2D(init_vx, init_vx * slope)
         self.held_entity_id = None
         self.caretaker_gesture = CaretakerGesture.NONE
+        # Caretaker moving/dropping an object refreshes its novelty for curiosity (cozy profiles only).
+        if self.use_cozy_world_features:
+            self.primary_creature.seen_entity_ids.discard(entity_id)
         self._observe_bramble_ball(entity_id)
         return True
 
@@ -1272,9 +1293,12 @@ class TerrariumHabitat(ToyWorld):
         # Retain legacy simulator audit fields; SensoryEncoder still excludes
         # semantic types and affordance truth from learned model inputs.
         perceived = []
+        check_los = self.use_line_of_sight and self._surface_navigable() and self.topology is not None
         for entity in self._combined_entities(extra_targets).values():
             distance = creature.position.distance_to(entity.position)
             if distance <= self.view_distance:
+                if check_los and not self.topology.has_line_of_sight(creature.position, entity.position):
+                    continue
                 perceived.append(PerceivedEntity(
                     id=entity.id, shape=entity.shape, color=entity.color,
                     entity_type=entity.entity_type,
@@ -1695,6 +1719,74 @@ class TerrariumHabitat(ToyWorld):
             return None
         return self.PLAY_TOY_KINDS.get((entity.shape.value, entity.color.value))
 
+    def _is_at_pavilion_listening_spot(self, creature: CreatureState) -> bool:
+        """True when a Mochling rests/lingers at the mossy listening pad by the Moon Pavilion."""
+        if self.width < 42.0:
+            return False
+        return (
+            abs(creature.position.x - 39.2) <= 4.2
+            and creature.position.y >= self.height - 3.2
+        )
+
+    def step_conch_tide_motes(self, creatures: List[CreatureState]) -> None:
+        """Release a gentle drifting seafoam tide-mote when a Mochling visits the Nautilus Arch.
+
+        Pure world-side benign curiosity event (40s cooldown, 14s lifetime).
+        """
+        if not self._surface_navigable() or self.topology is None:
+            return
+        for mid in list(self.conch_tide_motes):
+            rec = self.conch_tide_motes[mid]
+            age = self.sim_clock - float(rec["t_start"])
+            if age < 0.0 or age >= 14.0:
+                self.conch_tide_motes.pop(mid, None)
+                self.entities.pop(mid, None)
+                continue
+            ent = self.entities.get(mid)
+            if ent is not None:
+                nx = max(1.0, min(self.width - 1.0, float(rec["x0"]) + float(rec["vx"]) * age))
+                ny = max(1.0, min(self.height - 1.5, float(rec["y0"]) + float(rec["vy"]) * age + 0.35 * math.sin(age * 1.4)))
+                ent.position = Vec2D(nx, ny)
+
+        if (self.sim_clock - self._last_conch_mote_sim) < 40.0 or self.conch_tide_motes:
+            return
+        arch_x, arch_y = 11.0, self.height * 0.55
+        for s in self.topology.surfaces.values():
+            if not s.is_ramp and s.level == 1 and s.x_start < 18.0:
+                arch_x = 0.5 * (s.x_start + s.x_end)
+                arch_y = 0.5 * (s.y_start + s.y_end)
+                break
+        visitor = None
+        for cr in creatures:
+            if abs(cr.position.x - arch_x) <= 2.8 and abs(cr.position.y - arch_y) <= 2.2:
+                visitor = cr
+                break
+        if visitor is None:
+            return
+        self._last_conch_mote_sim = self.sim_clock
+        self._conch_mote_seq += 1
+        mid = f"tide_mote_{self._conch_mote_seq}"
+        drift_dir = 1.0 if (self._conch_mote_seq % 2 == 1) else -1.0
+        x0 = arch_x
+        y0 = max(1.5, arch_y - 1.0)
+        self.conch_tide_motes[mid] = {
+            "t_start": self.sim_clock,
+            "x0": x0,
+            "y0": y0,
+            "vx": drift_dir * 0.38,
+            "vy": -0.06,
+        }
+        mote_ent = create_toy(
+            entity_id=mid,
+            position=Vec2D(x0, y0),
+            color=ColorType.YELLOW,
+            shape=ShapeType.STAR,
+            name=mid,
+        )
+        mote_ent.affordances = replace(mote_ent.affordances, is_movable=False)
+        mote_ent.authored = True
+        self.entities[mid] = mote_ent
+
     def _nearest_cushion(self, creature: CreatureState) -> Optional[Entity]:
         """The closest cozy cushion within `CUSHION_REST_RADIUS`, or None."""
         best: Optional[Entity] = None
@@ -1741,50 +1833,145 @@ class TerrariumHabitat(ToyWorld):
                     self.bramblebounce.clear_pusher(entity_id)
         self.bramblebounce.prune(ball_ids)
 
-    def _step_toy_physics(self, dt: float) -> None:
-        """Integrate rolling toy motion (bouncy ball) with elastic wall bounces.
+    def _find_ball_surface(self, pos: Vec2D, prev_y: float):
+        """Return the HabitatSurface supporting a ball at `pos`, or None if airborne."""
+        if not self._surface_navigable() or self.topology is None:
+            return None
+        best_surf = None
+        best_dy = 0.45
+        for surf in self.topology.surfaces.values():
+            if not surf.contains_x(pos.x, margin=0.04):
+                continue
+            sy = surf.get_y_at(pos.x)
+            dy = abs(sy - pos.y)
+            crossed = (prev_y <= sy + 0.12 and pos.y >= sy - 0.12)
+            if dy <= best_dy or crossed:
+                # Prefer the closest surface vertically; if tied at a junction, prefer the one
+                # whose interior strictly contains pos.x (so balls enter ramps smoothly).
+                score = dy - (0.02 if surf.contains_x(pos.x, margin=-0.01) else 0.0)
+                if best_surf is None or score < best_dy:
+                    best_dy = score
+                    best_surf = surf
+        return best_surf
 
-        Deterministic pure function of the recorded velocity, `dt` and the
-        world bounds. A ball released by the caretaker stays at rest: only a
-        genuine PUSH sets a velocity, which keeps every run reproducible under
-        the seed (client drag timing never enters world physics).
+    def _step_toy_physics(self, dt: float) -> None:
+        """Integrate rolling toy motion (bouncy ball) with surface-following, ramp gravity & wall bounces.
+
+        Deterministic pure function of the recorded velocity, `dt`, topology and
+        the world bounds. In layered habitats, rolling balls follow terraces and
+        diagonal ramps, accelerate downhill under gravity, and fall/bounce when
+        rolling off an upper ledge.
         """
         if not self.toy_velocities:
             return
         min_x, max_x = 0.5, self.width - 0.5
         min_y, max_y = 0.5, self.height - 0.5
+        layered = self.use_cozy_world_features and self._surface_navigable()
         for entity_id in list(self.toy_velocities):
             entity = self.entities.get(entity_id)
             velocity = self.toy_velocities[entity_id]
-            if entity is None or velocity.norm() <= 1e-9:
+            if entity is None:
                 self.toy_velocities.pop(entity_id, None)
                 continue
-            new_x = entity.position.x + velocity.x * dt
-            new_y = entity.position.y + velocity.y * dt
+            prev_pos = entity.position
+            if not layered:
+                if velocity.norm() <= 1e-9:
+                    self.toy_velocities.pop(entity_id, None)
+                    continue
+                new_x = prev_pos.x + velocity.x * dt
+                new_y = prev_pos.y + velocity.y * dt
+                if new_x <= min_x:
+                    new_x = min_x
+                    velocity = Vec2D(-velocity.x * self.BALL_RESTITUTION, velocity.y)
+                elif new_x >= max_x:
+                    new_x = max_x
+                    velocity = Vec2D(-velocity.x * self.BALL_RESTITUTION, velocity.y)
+                if new_y <= min_y:
+                    new_y = min_y
+                    velocity = Vec2D(velocity.x, -velocity.y * self.BALL_RESTITUTION)
+                elif new_y >= max_y:
+                    new_y = max_y
+                    velocity = Vec2D(velocity.x, -velocity.y * self.BALL_RESTITUTION)
+                speed = velocity.norm()
+                if speed > 1e-9:
+                    velocity = velocity * max(0.0, 1.0 - self.BALL_ROLL_FRICTION_PER_S * dt)
+                if velocity.norm() < self.BALL_REST_SPEED:
+                    self.toy_velocities.pop(entity_id, None)
+                    entity.position = Vec2D(new_x, new_y)
+                    continue
+                self.toy_velocities[entity_id] = velocity
+                entity.position = Vec2D(new_x, new_y)
+                continue
+
+            # Layered habitat: follow surfaces/ramps and apply gravity on ramps & in open air.
+            vx, vy = velocity.x, velocity.y
+            new_x = prev_pos.x + vx * dt
             if new_x <= min_x:
                 new_x = min_x
-                velocity = Vec2D(-velocity.x * self.BALL_RESTITUTION, velocity.y)
+                vx = -vx * self.BALL_RESTITUTION
             elif new_x >= max_x:
                 new_x = max_x
-                velocity = Vec2D(-velocity.x * self.BALL_RESTITUTION, velocity.y)
-            if new_y <= min_y:
-                new_y = min_y
-                velocity = Vec2D(velocity.x, -velocity.y * self.BALL_RESTITUTION)
-            elif new_y >= max_y:
-                new_y = max_y
-                velocity = Vec2D(velocity.x, -velocity.y * self.BALL_RESTITUTION)
-            # Low rolling friction: linear speed damping per second.
-            speed = velocity.norm()
-            if speed > 1e-9:
-                velocity = velocity * max(0.0, 1.0 - self.BALL_ROLL_FRICTION_PER_S * dt)
-            if velocity.norm() < self.BALL_REST_SPEED:
-                # The ball comes to rest; it keeps its final position (the
-                # layered topology settles it onto a surface on the next grab
-                # or push, exactly like every other resting object).
+                vx = -vx * self.BALL_RESTITUTION
+
+            # Predict tentative y before checking surface support.
+            tentative_y = prev_pos.y + vy * dt
+            surf = self._find_ball_surface(Vec2D(new_x, tentative_y), prev_pos.y)
+
+            if surf is not None:
+                surf_y = surf.get_y_at(new_x)
+                if surf.is_ramp:
+                    dx_s = max(1e-6, surf.x_end - surf.x_start)
+                    slope = (surf.y_end - surf.y_start) / dx_s
+                    # Downhill acceleration along inclined plane (y increases downward).
+                    ax = self.BALL_GRAVITY * slope / (1.0 + slope * slope)
+                    vx = (vx + ax * dt) * max(0.0, 1.0 - self.BALL_ROLL_FRICTION_PER_S * dt)
+                    vx = max(-self.BALL_MAX_SPEED, min(self.BALL_MAX_SPEED, vx))
+                    vy = vx * slope
+                    new_y = surf_y
+                else:
+                    # Flat terrace: stay smoothly planted on the surface.
+                    new_y = surf_y
+                    vy = 0.0
+                    vx = vx * max(0.0, 1.0 - self.BALL_ROLL_FRICTION_PER_S * dt)
+            else:
+                # Airborne (rolled off a ledge): fall under gravity until hitting a lower surface.
+                vy = min(self.BALL_MAX_SPEED, vy + self.BALL_GRAVITY * dt)
+                new_y = prev_pos.y + vy * dt
+                # Check if we crossed any surface while falling.
+                landed = None
+                landed_y = max_y
+                for s in self.topology.surfaces.values():
+                    if not s.contains_x(new_x, margin=0.04):
+                        continue
+                    sy = s.get_y_at(new_x)
+                    if prev_pos.y <= sy + 0.12 and new_y >= sy:
+                        if sy < landed_y:
+                            landed_y = sy
+                            landed = s
+                if landed is not None:
+                    new_y = landed_y
+                    if landed.is_ramp:
+                        dx_s = max(1e-6, landed.x_end - landed.x_start)
+                        slope = (landed.y_end - landed.y_start) / dx_s
+                        vy = vx * slope
+                    elif vy > 1.2:
+                        vy = -vy * 0.35
+                    else:
+                        vy = 0.0
+                elif new_y >= max_y:
+                    new_y = max_y
+                    vy = -vy * self.BALL_RESTITUTION if abs(vy) > 0.6 else 0.0
+                elif new_y <= min_y:
+                    new_y = min_y
+                    vy = -vy * self.BALL_RESTITUTION
+
+            new_vel = Vec2D(vx, vy)
+            on_flat = (surf is not None and not surf.is_ramp and abs(vy) <= 1e-6)
+            if on_flat and abs(vx) < self.BALL_REST_SPEED:
                 self.toy_velocities.pop(entity_id, None)
                 entity.position = Vec2D(new_x, new_y)
                 continue
-            self.toy_velocities[entity_id] = velocity
+            self.toy_velocities[entity_id] = new_vel
             entity.position = Vec2D(new_x, new_y)
 
     def _ambient_event(self, index: int) -> Dict[str, float]:
@@ -2133,9 +2320,12 @@ class TerrariumHabitat(ToyWorld):
         """
         creature = creature if creature is not None else self.primary_creature
         novel_count = 0
+        check_los = self.use_line_of_sight and self._surface_navigable() and self.topology is not None
         for e_id, ent in self._combined_entities(extra_targets).items():
             dist = creature.position.distance_to(ent.position)
             if dist <= self.view_distance and e_id not in creature.seen_entity_ids:
+                if check_los and not self.topology.has_line_of_sight(creature.position, ent.position):
+                    continue
                 novel_count += 1
                 creature.seen_entity_ids.add(e_id)
         return novel_count
@@ -2217,7 +2407,10 @@ class TerrariumHabitat(ToyWorld):
             or bool(getattr(creature, "is_resting", False))
         )
         if resting_now and creature.body_state.fatigue > 0.0 \
-                and self._nearest_cushion(creature) is not None:
+                and (
+                    self._nearest_cushion(creature) is not None
+                    or (self.use_cozy_world_features and self._is_at_pavilion_listening_spot(creature))
+                ):
             bonus = self.CUSHION_REST_BONUS * creature.physiology.fatigue_recovery
             new_fatigue = max(0.0, creature.body_state.fatigue - bonus)
             actual_recovery = creature.body_state.fatigue - new_fatigue

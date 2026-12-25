@@ -1,9 +1,21 @@
 extends Control
 
 signal command_requested(cmd: Dictionary)
+signal daughter_pavilion_clicked()
+signal conch_resonated()
 
 const BrambleArt = preload("res://scripts/bramble_art.gd")
 const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
+var _moon_pavilion_rect := Rect2()
+var _daughter_installed: bool = false
+var _daughter_mood: String = "moon_calm"
+var _daughter_last_seq: int = 0
+var _pavilion_verse_timer: float = 0.0
+var _pavilion_verse_line: String = ""
+var _pavilion_verse_gloss: String = ""
+var _pavilion_card_open: bool = false
+var _conch_resonance_timer: float = 0.0
+var _conch_sound_cooldown: float = 0.0
 var _bramble: Dictionary = {}
 var _bramble_coats: Dictionary = {}
 var _push_age := 1.0
@@ -430,8 +442,31 @@ func set_selected_mochling_id(id: String) -> void:
 			rel_cmd["mochling_id"] = _last_touch_mochling_id
 		command_requested.emit(rel_cmd)
 	_selected_mochling_id = id
+	focus_camera_on_mochling(id)
 	queue_redraw()
 	_update_debug_hud()
+
+
+func focus_camera_on_mochling(id: String) -> void:
+	if camera_mode == "overview" or observation_mode:
+		return
+	var rig: Node2D = null
+	if _mochling_views_by_id.has(id):
+		rig = _mochling_views_by_id[id]
+	elif mochling_node and is_instance_valid(mochling_node):
+		rig = mochling_node
+	if rig == null or not is_instance_valid(rig):
+		return
+	var vp := get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var moch_sim: Vector2 = rig.presented_sim_pos
+	var center_x := vp.x * 0.5
+	var center_y := 28.0 + (vp.y - 28.0) * 0.5
+	var max_scroll_x := maxf(0.0, terrarium_origin.x + world_bounds.x * meter_to_pixels - vp.x + _camera_right_clearance())
+	var max_scroll_y := maxf(0.0, world_bounds.y * meter_to_pixels - (vp.y - 28.0))
+	target_camera_scroll_x = clampf(terrarium_origin.x + moch_sim.x * meter_to_pixels - center_x, 0.0, max_scroll_x)
+	target_camera_scroll_y = clampf(terrarium_origin.y + moch_sim.y * meter_to_pixels - center_y, 0.0, max_scroll_y)
 
 
 func get_active_mochling_view() -> Node2D:
@@ -485,6 +520,12 @@ func _process(delta: float) -> void:
 	_push_age += delta
 	chime_pulse_age += delta
 	taste_wiggle_time = maxf(0.0, taste_wiggle_time - delta)
+	if _pavilion_verse_timer > 0.0:
+		_pavilion_verse_timer = maxf(0.0, _pavilion_verse_timer - delta)
+	if _conch_resonance_timer > 0.0:
+		_conch_resonance_timer = maxf(0.0, _conch_resonance_timer - delta)
+	if _conch_sound_cooldown > 0.0:
+		_conch_sound_cooldown = maxf(0.0, _conch_sound_cooldown - delta)
 	_step_entity_bounces(delta)
 
 	# Smooth the warm nest glow toward its night-time target (presentation-only easing)
@@ -841,6 +882,20 @@ func _handle_input_event(event: InputEvent) -> void:
 	# Biome quick-jump strip: hovering highlights a segment, clicking pans the
 	# manual camera to that biome. While the pointer is over the strip it is HUD,
 	# not world, so no caretaker hand command is emitted for it.
+	if _moon_pavilion_rect.has_area() and event is InputEventMouseButton:
+		var pav_btn := event as InputEventMouseButton
+		if pav_btn.pressed and pav_btn.button_index == MOUSE_BUTTON_LEFT and not _is_build_tool_active() and not _is_point_over_blocking_panel(pav_btn.position):
+			var over_pin := _ambient_pin_rect.has_area() and _ambient_pin_rect.grow(6.0).has_point(pav_btn.position)
+			var over_moch := false
+			var click_sim := screen_to_sim(pav_btn.position)
+			for mv in _mochling_views_by_id.values():
+				if mv != null and is_instance_valid(mv) and "presented_sim_pos" in mv:
+					if click_sim.distance_to(mv.presented_sim_pos) <= 0.95:
+						over_moch = true
+						break
+			if not over_pin and not over_moch and _moon_pavilion_rect.has_point(pav_btn.position) and _find_entity_at(click_sim, 0.7) == {}:
+				daughter_pavilion_clicked.emit()
+				return
 	if is_biome_strip_active():
 		var strip_bar := _compute_biome_strip_rect()
 		if strip_bar.has_area() and strip_bar.has_point(mouse_event.position):
@@ -1870,6 +1925,8 @@ func update_world_state(state: Dictionary) -> void:
 								add_child(v)
 							_mochling_views_by_id[m_id] = v
 						v.visible = true
+						if "suppress_legacy_speech_bubble" in v:
+							v.suppress_legacy_speech_bubble = botanical_ui_active
 						var m_state: Dictionary = m_env.get("state", {}).duplicate(true)
 						if m_env.has("stage") and not m_state.has("stage"):
 							m_state["stage"] = m_env["stage"]
@@ -2087,16 +2144,56 @@ func _draw_taste_wiggle() -> void:
 
 
 # Soft warm glow halo for a drifting firefly / sun-mote ambient event.
+func on_daughter_state(d: Dictionary) -> void:
+	var seq := int(d.get("seq", 0))
+	if seq > _daughter_last_seq and seq > 0:
+		_daughter_last_seq = seq
+		var sp := str(d.get("speaker", "小花兒")).strip_edges()
+		var p := str(d.get("poem", "")).strip_edges()
+		var g := str(d.get("poem_gloss", "")).strip_edges()
+		if not p.is_empty():
+			var short_p := p.split("\n")[0]
+			if short_p.length() > 26:
+				short_p = short_p.substr(0, 25) + "…"
+			_pavilion_verse_line = "%s: %s" % [sp, short_p]
+			var short_g := g
+			if short_g.length() > 54:
+				short_g = short_g.substr(0, 53) + "…"
+			_pavilion_verse_gloss = short_g
+			_pavilion_verse_timer = 12.0
+			queue_redraw()
+
+
 func _draw_firefly_glow(screen_pos: Vector2, eid: String) -> void:
-	var first_seen: float = float(_firefly_first_seen.get(eid, _anim_time))
+	var first_seen: float = float(_firefly_first_seen.get(eid, _anim_time - 1.5))
 	var fade_in := clampf((_anim_time - first_seen) / 1.2, 0.0, 1.0)
 	if fade_in <= 0.0:
 		return
-	var pulse := 0.55 + 0.45 * sin(_anim_time * 5.0)
-	var radius := (0.55 + 0.18 * pulse) * meter_to_pixels
-	draw_circle(screen_pos, radius, Color(1.0, 0.9, 0.5, 0.16 * fade_in))
-	draw_circle(screen_pos, radius * 0.55, Color(1.0, 0.95, 0.6, 0.32 * fade_in * pulse))
-	draw_circle(screen_pos, radius * 0.22, Color(1.0, 0.98, 0.7, 0.6 * fade_in * pulse))
+	var is_tide := eid.begins_with("tide_mote_")
+	var phase := _anim_time * 5.0 + float(eid.hash() % 17)
+	var pulse := 0.55 + 0.45 * sin(phase)
+	var bob := Vector2(cos(phase * 0.45) * 2.5, sin(phase * 0.8) * 3.5)
+	var pos := screen_pos + bob
+	var radius := (0.42 + 0.14 * pulse) * meter_to_pixels
+	if is_tide:
+		# Iridescent seafoam-pearl tide-mote released from the Nautilus Conch
+		draw_circle(pos, radius, Color(0.55, 0.96, 0.88, 0.16 * fade_in))
+		draw_circle(pos, radius * 0.54, Color(0.72, 0.99, 0.94, 0.34 * fade_in * pulse))
+		draw_circle(pos, radius * 0.24, Color(0.88, 1.0, 0.98, 0.72 * fade_in * pulse))
+		draw_circle(pos, 3.6, Color(0.92, 1.0, 0.98, 0.95 * fade_in))
+		draw_circle(pos + Vector2(-1.2, -1.2), 1.4, Color(1.0, 1.0, 1.0, fade_in))
+		return
+	# Soft luminous lantern-spore halo
+	draw_circle(pos, radius, Color(1.0, 0.88, 0.48, 0.14 * fade_in))
+	draw_circle(pos, radius * 0.52, Color(1.0, 0.94, 0.62, 0.28 * fade_in * pulse))
+	draw_circle(pos, radius * 0.22, Color(1.0, 0.98, 0.78, 0.62 * fade_in * pulse))
+	# Delicate fluttering translucent wings + glowing core
+	var wing_flap := sin(_anim_time * 24.0 + float(eid.hash() % 11)) * 2.4
+	var wing_col := Color(0.98, 0.96, 0.86, 0.42 * fade_in)
+	_draw_ellipse(pos + Vector2(-4.5, -2.5 + wing_flap * 0.4), 4.2, 2.0, wing_col)
+	_draw_ellipse(pos + Vector2(4.5, -2.5 - wing_flap * 0.4), 4.2, 2.0, wing_col)
+	draw_circle(pos, 3.2, Color(1.0, 0.97, 0.76, 0.95 * fade_in))
+	draw_circle(pos, 1.6, Color(1.0, 1.0, 0.94, fade_in))
 
 
 # Unified world <-> screen coordinate transforms (single source of truth)
@@ -2922,6 +3019,10 @@ func _draw_layered_habitat() -> void:
 		_draw_biome_foreground(W, H)
 
 	# 7. Front props on surfaces
+	if use_conservatory:
+		_moon_pavilion_rect = ConservatoryArt.draw_moon_pavilion(self, get_night_factor(), _daughter_installed, _daughter_mood)
+	else:
+		_moon_pavilion_rect = Rect2()
 	if not (use_conservatory and nest_center.x < cons_x_end and ConservatoryArt.draw_nest(self, nest_center, nest_radius)):
 		var nest_w := 2.0 * nest_radius * 0.85
 		var nest_h := 0.75
@@ -3668,12 +3769,20 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 	var shape: String = str(ent.get("shape", "circle"))
 	var color_name: String = str(ent.get("color", "red"))
 	var ent_size: float = float(ent.get("size", 0.5))
-	# Drifting firefly / sun-mote: soft warm glow halo, no ground shadow
-	# (it floats through the mid-canopy; presentation-only, the backend owns
-	# the deterministic spawn, drift and fade-out).
-	var is_firefly := eid.begins_with("firefly_mote_")
+	# Drifting firefly / lantern-spore: soft warm glow halo + tiny wings, no ground shadow
+	# and never falls through to the legacy clunky obj_star.png sprite.
+	var is_firefly := eid.begins_with("firefly_mote_") or eid.begins_with("tide_mote_") or eid == "wandering_mote" or (shape == "star" and color_name == "yellow")
 	if is_firefly:
-		_draw_firefly_glow(screen_pos, eid)
+		if emit_canvas_ops:
+			_draw_firefly_glow(screen_pos, eid)
+		var glow_r := 0.35 * meter_to_pixels
+		_entity_draw_records.append({
+			"id": eid,
+			"render_path": "firefly_mote",
+			"sprite": "firefly_mote",
+			"spr_rect": Rect2(screen_pos.x - glow_r, screen_pos.y - glow_r, glow_r * 2.0, glow_r * 2.0),
+		})
+		return
 
 	var col_idx := 0
 	if color_name == "blue":

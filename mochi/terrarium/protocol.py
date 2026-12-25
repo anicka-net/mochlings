@@ -324,6 +324,8 @@ class WorldState:
     # Omitted when no bramblebounce component exists, keeping legacy frames
     # unchanged; never a neural input.
     bramblebounce: Optional[Dict[str, Any]] = None
+    # Optional world-side Moon Pavilion Daughter NPC state (never a neural input).
+    daughter: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -364,6 +366,8 @@ class WorldState:
             d.pop("weather", None)
         if self.bramblebounce is None:
             d.pop("bramblebounce", None)
+        if self.daughter is None:
+            d.pop("daughter", None)
         return d
 
     def to_json(self) -> str:
@@ -405,6 +409,7 @@ class WorldState:
             devices=data.get("devices"),
             weather=data.get("weather"),
             bramblebounce=data.get("bramblebounce"),
+            daughter=data.get("daughter"),
         )
 
 
@@ -1033,6 +1038,32 @@ class PlaceBrambleCommand:
         _validate_player_seq(self.player_seq)
 
 
+@dataclass
+class DaughterReciteCommand:
+    """Ask the optional Moon Pavilion Daughter (花兒) NPC to sample a poem."""
+
+    prompt: Optional[str] = None
+    player_seq: int = 0
+    command: str = field(default="daughter_recite", init=False)
+
+    def __post_init__(self):
+        if self.prompt is not None:
+            s = str(self.prompt).strip()[:48]
+            object.__setattr__(self, "prompt", s or None)
+        _validate_player_seq(self.player_seq)
+
+
+@dataclass
+class DaughterInstallCommand:
+    """Opt-in user-triggered download of Daughter's weights into local data dir."""
+
+    player_seq: int = 0
+    command: str = field(default="daughter_install", init=False)
+
+    def __post_init__(self):
+        _validate_player_seq(self.player_seq)
+
+
 PlayerCommand = Union[
     ArchiveMochlingCommand,
     RenameMochlingCommand,
@@ -1054,6 +1085,8 @@ PlayerCommand = Union[
     LoadDevicePresetCommand,
     ClearDevicesCommand,
     PlaceBrambleCommand,
+    DaughterReciteCommand,
+    DaughterInstallCommand,
     PairMochlingsCommand,
     GuideToNestCommand,
     PointAtCommand,
@@ -1287,6 +1320,10 @@ def parse_player_command(raw: Union[str, Dict[str, Any]]) -> PlayerCommand:
         if "x" not in data:
             raise ValueError("place_bramble requires 'x'")
         return PlaceBrambleCommand(x=data["x"], player_seq=data.get("player_seq", 0))
+    elif cmd == "daughter_recite":
+        return DaughterReciteCommand(prompt=data.get("prompt"), player_seq=seq)
+    elif cmd == "daughter_install":
+        return DaughterInstallCommand(player_seq=seq)
     elif cmd == "say":
         raw_text = str(data.get("text", "")).strip()[:128]
         return SayCommand(text=raw_text, player_seq=seq, mochling_id=raw_mochling_id)

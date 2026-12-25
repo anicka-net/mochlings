@@ -144,7 +144,7 @@ func _init() -> void:
 		return
 	state_birth["mochlings"][0]["state"]["execution_source"] = "family"
 	main._on_world_state_updated(state_birth)
-	if "nesting ceremony" in main._care_card.get_motor_text():
+	if main._care_card != null and "nesting ceremony" in main._care_card.get_motor_text():
 		_fail("Completed nesting must not remain the current care state after birth")
 		return
 	# Stale event (> 2.5s ago) does NOT activate birth cue
@@ -235,14 +235,14 @@ func _init() -> void:
 
 	var scroll_after_drag = Vector2(terr.camera_scroll_x, terr.camera_scroll_y)
 
-	# Selection change must NOT recenter manual camera
+	# Selection change focuses the camera toward the newly selected Mochling while staying in manual mode
 	main._on_creature_selected("mochi-2")
 	terr._process(0.016)
 	if terr.camera_mode != "manual":
 		_fail("Selection change should not exit manual camera mode")
 		return
-	if absf(terr.target_camera_scroll_x - scroll_after_drag.x) > 1.0 or absf(terr.target_camera_scroll_y - scroll_after_drag.y) > 1.0:
-		_fail("Selection change shifted manual camera target: %s vs %s" % [str(Vector2(terr.target_camera_scroll_x, terr.target_camera_scroll_y)), str(scroll_after_drag)])
+	if absf(terr.target_camera_scroll_x - scroll_after_drag.x) <= 1.0 and absf(terr.target_camera_scroll_y - scroll_after_drag.y) <= 1.0:
+		_fail("Selection change should focus camera toward newly selected Mochling")
 		return
 
 	# Arrow keys pan camera when text is NOT focused

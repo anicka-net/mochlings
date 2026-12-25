@@ -32,6 +32,7 @@ const TALK_CHIPS := [
 const SPEECH_TIMEOUT_SEC: float = 10.0
 # WS-5 Field Notes toast: a subtle non-blocking note when a new observational
 # milestone is observed. It fades itself out and never captures input.
+const _BotanicalTheme = preload("res://scripts/ui/botanical_theme.gd")
 const MILESTONE_TOAST_SEC: float = 3.5
 const MILESTONE_TOAST_FADE_SEC: float = 0.7
 
@@ -371,21 +372,25 @@ func _build_milestone_toast() -> void:
 	toast.anchor_bottom = 0.0
 	toast.offset_left = -220.0
 	toast.offset_right = 220.0
-	toast.offset_top = 46.0
-	toast.offset_bottom = 68.0
+	toast.offset_top = 56.0
+	toast.offset_bottom = 84.0
 	toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.z_index = 16
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	toast.add_theme_font_size_override("font_size", 12)
-	toast.add_theme_color_override("font_color", Color("#F4EFE2"))
-	var style := _talk_box(Color(CHROME_BG.r, CHROME_BG.g, CHROME_BG.b, 0.92), CHROME_BORDER)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	toast.add_theme_stylebox_override("normal", style)
 	add_child(toast)
 	_milestone_toast = toast
+	apply_botanical_theme(0.0)
+
+
+func apply_botanical_theme(nf: float) -> void:
+	if _milestone_toast == null:
+		return
+	var tok := _BotanicalTheme.tokens(nf)
+	_milestone_toast.add_theme_color_override("font_color", tok["text_primary"])
+	_milestone_toast.add_theme_stylebox_override("normal", _BotanicalTheme.make_pill_box(nf, false, 14, 14, 5))
 
 
 # Field Notes observation: announce only a genuine newly-achieved milestone.

@@ -21,6 +21,7 @@ var _badges_row: HFlowContainer = null
 
 const InspectorStyle = preload("res://scripts/inspector_panel_style.gd")
 
+const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
 const SHAPES := ["circle", "square", "triangle", "star"]
 const COLORS := ["red", "blue", "green", "yellow"]
 const ACCENT := Color("#2A9D8F")
@@ -352,16 +353,12 @@ func _cue_icon(cue: String) -> Control:
 			color_name = word
 	var holder := CenterContainer.new()
 	holder.custom_minimum_size = Vector2(34, 34)
-	var terr = get_node_or_null("../TerrariumView")
-	if shape != "" and color_name != "" and terr and terr.has_method("_art"):
-		var tex: Texture2D = terr._art("obj_" + shape + ".png")
+	if shape != "" and color_name != "":
+		var kind_hint := "food" if (shape == "square" and color_name == "yellow") else ""
+		var tex: Texture2D = ConservatoryArt.get_item_texture(shape, color_name, kind_hint)
 		if tex != null:
-			var atlas := AtlasTexture.new()
-			atlas.atlas = tex
-			var cw := tex.get_width() / 4.0
-			atlas.region = Rect2(COLORS.find(color_name) * cw, 0, cw, tex.get_height())
 			var tr := TextureRect.new()
-			tr.texture = atlas
+			tr.texture = tex
 			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tr.custom_minimum_size = Vector2(30, 30)

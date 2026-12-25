@@ -3,7 +3,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="${MOCHI_VERSION:-0.3.0}"
+VERSION="${MOCHI_VERSION:-0.5.0}"
 ARCH="x86_64"
 
 GODOT_VERSION="4.6.3-stable"
@@ -112,6 +112,9 @@ done
 # Stage exact V4 RC1 speech and V6 motor candidate adapters and verify copies.
 cp "${SPEECH_V4_SRC}" "${APPDIR}/usr/share/mochlings/mochi/adapters/speech_grounded_v4_rc1.pt"
 cp "${MOTOR_V6_SRC}" "${APPDIR}/usr/share/mochlings/mochi/adapters/traj_disambiguated.pt"
+if [[ -d "${REPO_ROOT}/mochi/adapters/granddaughter" ]]; then
+    cp -a "${REPO_ROOT}/mochi/adapters/granddaughter" "${APPDIR}/usr/share/mochlings/mochi/adapters/granddaughter"
+fi
 echo "${CKPT_SHA256}  ${APPDIR}/usr/share/mochlings/checkpoints/grounding/childes_mvp011_bridge.pt" | sha256sum -c -
 echo "${SPEECH_V4_SHA256}  ${APPDIR}/usr/share/mochlings/mochi/adapters/speech_grounded_v4_rc1.pt" | sha256sum -c -
 echo "${MOTOR_V6_SHA256}  ${APPDIR}/usr/share/mochlings/mochi/adapters/traj_disambiguated.pt" | sha256sum -c -
@@ -131,7 +134,8 @@ echo "[6/7] Pre-importing Godot assets and writing AppRun + desktop metadata ...
 from pathlib import Path
 import shutil
 for cand in [
-    Path("${REPO_ROOT}/terrarium/art/obj_star.png"),
+    Path("${REPO_ROOT}/terrarium/art/conservatory/item_chime_blue.png"),
+    Path("${REPO_ROOT}/terrarium/art/conservatory/prop_moon_pavilion.png"),
     Path("${REPO_ROOT}/terrarium/art/prop_nest.png"),
 ]:
     if cand.exists():

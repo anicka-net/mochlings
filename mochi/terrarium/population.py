@@ -457,6 +457,11 @@ class SharedWorldRuntime:
         # feeds decisions, validation, novelty, working/contact state, audits
         # and experience writes; self is excluded, out-of-range peers are
         # filtered by the shared view-distance limit.
+        is_cozy = (self.family.care_profile != 'legacy')
+        world.use_line_of_sight = is_cozy
+        world.use_cozy_world_features = is_cozy
+        if is_cozy:
+            world.step_conch_tide_motes([a.state for a in self.actors])
         peer_targets = {a.id: self._actor_views(exclude=a) for a in self.actors}
         observations = {a.id: world.get_observation(
             creature=a.state, extra_targets=peer_targets[a.id]) for a in self.actors}
@@ -657,7 +662,8 @@ class SharedWorldRuntime:
                 in_nest=world.is_in_nest(state),
                 expense_scale=expense_scale,
                 recovery_energy=recovery_energy,
-                movement_expense_scale=pacing['movement_expense_scale'])
+                movement_expense_scale=pacing['movement_expense_scale'],
+                curiosity_rebound=(self.family.care_profile != 'legacy'))
             deltas.update(physiology)
             # A body with no energy left refuses to keep walking on the route it
             # committed to before it ran dry. The exhaustion STATE starts on the

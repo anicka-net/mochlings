@@ -78,6 +78,7 @@ class PhysiologyEngine:
         expense_scale: float = 1.0,
         recovery_energy: float = 0.0,
         movement_expense_scale: float = 1.0,
+        curiosity_rebound: bool = False,
     ) -> Tuple[BodyState, Dict[str, float]]:
         """Advance physiological state by one cognitive tick.
 
@@ -153,11 +154,28 @@ class PhysiologyEngine:
         new_fatigue = max(0.0, min(1.0, current.fatigue + fatigue_delta))
 
         # Curiosity dynamics
-        curiosity_delta = -self.curiosity_decay
-        if novel_stimuli_count > 0:
-            curiosity_delta += self.curiosity_novelty_gain * novel_stimuli_count
-        elif action_verb == "look":
-            curiosity_delta -= self.curiosity_decay * 2.0  # satisfaction through inspection
+        if curiosity_rebound:
+            effective_decay = self.curiosity_decay * 0.3
+            curiosity_delta = -effective_decay
+            if novel_stimuli_count > 0:
+                curiosity_delta += (self.curiosity_novelty_gain * 6.0) * novel_stimuli_count
+            elif action_verb == "look":
+                curiosity_delta -= effective_decay * 2.0  # satisfaction through inspection
+            elif (
+                action_verb not in ("look", "eat", "push")
+                and not in_nest
+                and current.energy >= 0.45
+                and current.fatigue <= 0.45
+                and current.curiosity < 0.48
+            ):
+                # Gentle boredom rebound when awake, well-fed, and not actively inspecting/playing
+                curiosity_delta = min(0.012, 0.48 - current.curiosity)
+        else:
+            curiosity_delta = -self.curiosity_decay
+            if novel_stimuli_count > 0:
+                curiosity_delta += self.curiosity_novelty_gain * novel_stimuli_count
+            elif action_verb == "look":
+                curiosity_delta -= self.curiosity_decay * 2.0  # satisfaction through inspection
         new_curiosity = max(0.0, min(1.0, current.curiosity + curiosity_delta))
 
         new_state = BodyState(

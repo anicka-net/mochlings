@@ -2,6 +2,7 @@ extends Control
 
 const BotanicalTheme = preload("res://scripts/ui/botanical_theme.gd")
 const MochlingPortrait = preload("res://scripts/ui/mochling_portrait.gd")
+const ConservatoryArt = preload("res://scripts/conservatory_art.gd")
 
 ## Naturalist's Field Journal (right-hand slide-over botanical notebook)
 ## Consolidates 4 coherent tabs:
@@ -767,11 +768,16 @@ func _refresh_memories_tab() -> void:
 			var m = mems[i]
 			var card := PanelContainer.new()
 			card.add_theme_stylebox_override("panel", BotanicalTheme.make_panel_box(night_factor, 8, 1, 8, 6, true))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
 			var lbl := Label.new()
+			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			lbl.add_theme_font_size_override("font_size", 11)
+			var cue_txt := ""
 			if m is Dictionary:
 				var sum_txt := BotanicalTheme.humanize_actor_ids(str(m.get("summary", m.get("label", m.get("action", "engram")))), _actor_names)
+				cue_txt = sum_txt.to_lower()
 				var val_raw = m.get("valence", null)
 				if val_raw == null:
 					val_raw = m.get("reward", null)
@@ -786,8 +792,18 @@ func _refresh_memories_tab() -> void:
 					str(tick_raw) if tick_raw != null else "?",
 				]
 			else:
+				cue_txt = str(m).to_lower()
 				lbl.text = "• %s" % BotanicalTheme.humanize_actor_ids(str(m), _actor_names)
-			card.add_child(lbl)
+			var icon_tex := _conservatory_icon_for_cue(cue_txt)
+			if icon_tex != null:
+				var tr := TextureRect.new()
+				tr.texture = icon_tex
+				tr.custom_minimum_size = Vector2(24, 24)
+				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				row.add_child(tr)
+			row.add_child(lbl)
+			card.add_child(row)
 			_m_episodic_vbox.add_child(card)
 
 	# Persistent Scrapbook cards
@@ -931,3 +947,19 @@ func apply_theme(nf: float, force: bool = false) -> void:
 		_c_portrait.night_factor = night_factor
 		_c_portrait.queue_redraw()
 	_refresh_tab_visibility()
+
+
+func _conservatory_icon_for_cue(cue: String) -> Texture2D:
+	if cue.contains("red circle") or cue.contains("berry"):
+		return ConservatoryArt.get_item_texture("circle", "red", "food")
+	if cue.contains("blue circle") or cue.contains("ball"):
+		return ConservatoryArt.get_item_texture("circle", "blue", "toy")
+	if cue.contains("green triangle") or cue.contains("herb") or cue.contains("mint"):
+		return ConservatoryArt.get_item_texture("triangle", "green", "food")
+	if cue.contains("blue star") or cue.contains("chime"):
+		return ConservatoryArt.get_item_texture("star", "blue", "toy")
+	if cue.contains("yellow square") or cue.contains("pod"):
+		return ConservatoryArt.get_item_texture("square", "yellow", "food")
+	if cue.contains("green square") or cue.contains("cushion"):
+		return ConservatoryArt.get_item_texture("square", "green", "toy")
+	return null

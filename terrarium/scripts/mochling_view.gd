@@ -97,6 +97,7 @@ var _last_seen_action_seq: int = 0
 var timeline_epoch: int = 1
 var _last_seen_timeline_epoch: int = 0
 const SPEECH_TTL: float = 5.0
+var suppress_legacy_speech_bubble: bool = false
 
 # Authoritative action-event presentation timers
 var _eat_animation_timer: float = 0.0
@@ -1378,7 +1379,8 @@ func _on_draw_face() -> void:
 func _draw_diegetic_feedback(head_center: Vector2) -> void:
 	match active_feedback_kind:
 		"speech":
-			_draw_speech_bubble(last_utterance, head_center)
+			if not suppress_legacy_speech_bubble:
+				_draw_speech_bubble(last_utterance, head_center)
 		"recoil":
 			pass
 

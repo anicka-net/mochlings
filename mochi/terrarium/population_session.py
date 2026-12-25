@@ -65,6 +65,7 @@ from mochi.terrarium.control_lab import (
 from mochi.terrarium.creature import DEFAULT_BODY_STATE
 from mochi.terrarium.day_cycle import DAY_LENGTH_SECONDS
 from mochi.terrarium.devices import DeviceGraph
+from mochi.terrarium.daughter import DaughterNpc
 from mochi.terrarium.habitat import TerrariumHabitat
 from mochi.terrarium.spatial_history import SpatialHistory
 from mochi.terrarium.care import care_view, derive_trait_labels, hand_feed
@@ -96,6 +97,8 @@ from mochi.terrarium.protocol import (
     PauseCommand,
     PlayerCommand,
     PlaceBrambleCommand,
+    DaughterReciteCommand,
+    DaughterInstallCommand,
     PlaceDeviceCommand,
     PointAtCommand,
     PreviewControlLabCommand,
@@ -322,6 +325,7 @@ class PopulationSession:
         # never exposed to any Observation or controller input.
         self.devices: DeviceGraph = DeviceGraph()
         self.device_events: deque = deque(maxlen=DEVICE_EVENT_LOG_MAX)
+        self.daughter: DaughterNpc = DaughterNpc()
 
     # --- Actor lookup (explicit, never a global current-actor swap) -------
 
@@ -392,6 +396,8 @@ class PopulationSession:
         """Evaluate world-side causal devices; record honest bounded audits."""
         events = self.devices.step(self.habitat, self.runtime.actors,
                                    self.habitat.sim_clock)
+        self.daughter.step_pavilion_chime(self.habitat, self.runtime.actors,
+                                          self.habitat.sim_clock)
         if events:
             self.device_events.extend(events)
 
@@ -766,6 +772,7 @@ class PopulationSession:
                                       recent_events=list(self.device_events)),
             weather=habitat.weather_view(),
             bramblebounce=habitat.bramblebounce.snapshot(),
+            daughter=self.daughter.snapshot(),
         )
 
     def _build_care_view(self, habitat: TerrariumHabitat) -> Dict[str, Any]:
@@ -1169,6 +1176,29 @@ class PopulationSession:
                     "command": "place_bramble", "x": cmd.x,
                     "last_applied_player_seq": self.last_applied_player_seq}
 
+        if isinstance(cmd, DaughterReciteCommand):
+            res = self.daughter.recite(prompt=cmd.prompt)
+            recited_ok = bool(res.get("poem")) or bool(res.get("installed")) or bool(res.get("granddaughter_installed"))
+            return {
+                "type": "player_ack",
+                "status": "ok" if recited_ok else "error",
+                "command": "daughter_recite",
+                "daughter": res,
+                "message": "" if recited_ok else "No poetry sampler weights are installed yet.",
+                "last_applied_player_seq": self.last_applied_player_seq,
+            }
+
+        if isinstance(cmd, DaughterInstallCommand):
+            res = self.daughter.install_from_openai()
+            return {
+                "type": "player_ack",
+                "status": "ok" if res.get("ok") else "error",
+                "command": "daughter_install",
+                "daughter": self.daughter.snapshot(),
+                "message": "Daughter (花兒) has arrived at the Moon Pavilion." if res.get("ok") else str(res.get("error", "Download failed")),
+                "last_applied_player_seq": self.last_applied_player_seq,
+            }
+
         if isinstance(cmd, BeginGrabCommand):
             ok = self.habitat.begin_grab(cmd.entity_id, seq=seq, x=cmd.x, y=cmd.y)
             return {"type": "player_ack",
@@ -1186,7 +1216,12 @@ class PopulationSession:
                     "entity_id": cmd.entity_id}
 
         elif isinstance(cmd, EndGrabCommand):
+            is_cozy = self.runtime.family.care_profile != 'legacy'
+            self.habitat.use_cozy_world_features = is_cozy
             ok = self.habitat.end_grab(cmd.entity_id, cmd.x, cmd.y, seq=seq, vx=cmd.vx)
+            if ok and is_cozy:
+                for actor in self.runtime.actors:
+                    actor.state.seen_entity_ids.discard(cmd.entity_id)
             return {"type": "player_ack",
                     "status": "ok" if ok else "error",
                     "last_applied_player_seq": self.last_applied_player_seq,
