@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1220" viewBox="0 0 1200 1220" role="img" aria-labelledby="title description" xml:lang="en">
+  <title id="title">The architecture of a Mochling</title>
+  <desc id="description">Body, visible objects, caretaker, recent interaction and episodic memories feed a frozen GPT-2 and a parallel motor adapter. The motor corrections combine with the base scores before the world validates the action. Salient outcomes return to memory. Speech uses the same backbone with separate speech-only adapters.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#192d40"/></marker>
+    <marker id="return" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#006956"/></marker>
+    <style>
+      text {font-family:"DejaVu Sans",Arial,sans-serif;font-size:19px;fill:#192d40}
+      .title {font-size:38px;font-weight:700}
+      .head {font-size:23px;font-weight:700}
+      .tag {font-size:16px;font-weight:700;letter-spacing:1.6px}
+      .note {font-size:17px;fill:#405567}
+      .blue {fill:#184ca0}
+      .green {fill:#006956}
+      .box {fill:white;stroke:#506476;stroke-width:1.8}
+      .core {fill:white;stroke:#184ca0;stroke-width:2.6}
+      .memory {fill:white;stroke:#006956;stroke-width:2}
+      .wire {fill:none;stroke:#192d40;stroke-width:2.2;marker-end:url(#arrow)}
+      .rule {stroke:#b7c5cf;stroke-width:1.4}
+    </style>
+  </defs>
+  <rect width="1200" height="1220" fill="white"/>
+  <g id="heading">
+    <text class="title" x="42" y="58">The architecture of a Mochling</text>
+    <text x="44" y="96">29.4 million parameters per creature  ·  2.5 decisions per second</text>
+    <text class="tag blue" x="1120" y="58" text-anchor="end">V6 MOTOR  /  V4 RC1 SPEECH</text>
+  </g>
+  <g id="observation">
+    <rect class="box" x="44" y="133" width="618" height="196"/>
+    <text class="head" x="68" y="171">Current observation</text>
+    <path class="rule" d="M68 188H638"/>
+    <text x="68" y="218" font-weight="bold">Body</text><text x="223" y="218">Energy, hunger, fatigue, curiosity</text>
+    <text x="68" y="247" font-weight="bold">Vision</text><text x="223" y="247">Up to 8 objects · shape, colour, position</text>
+    <text x="68" y="276" font-weight="bold">Caretaker</text><text x="223" y="276">18 values · position, gesture, touch</text>
+    <text x="68" y="305" font-weight="bold">Recent state</text><text x="223" y="305">21 values · last action and outcome</text>
+  </g>
+  <g id="episodes">
+    <rect class="memory" x="694" y="133" width="426" height="196"/>
+    <text class="head green" x="718" y="171">Episodic memory</text>
+    <path class="rule" d="M718 188H1096"/>
+    <text x="718" y="218">Up to 50 episodes per creature</text>
+    <text x="718" y="247">15-value key · cosine similarity</text>
+    <text x="718" y="276">24 values per memory input</text>
+    <text x="718" y="305">Sleep merges and prunes records</text>
+  </g>
+  <!-- Both inputs reach the shared prefix and the independent motor path. -->
+  <g id="input-routing">
+    <path d="M212 329V367H906V329" fill="none" stroke="#192d40" stroke-width="2.2"/>
+    <circle cx="212" cy="367" r="4" fill="#192d40"/><circle cx="742" cy="367" r="4" fill="#192d40"/>
+    <path class="wire" d="M212 367V406"/><path class="wire" d="M742 367V406"/>
+  </g>
+  <g id="motor">
+    <rect class="box" x="44" y="408" width="336" height="392"/>
+    <text class="tag blue" x="66" y="443">MOVEMENT ONLY</text>
+    <text class="head" x="66" y="481">Motor adapter</text>
+    <text class="note" x="66" y="511">26,791 parameters</text>
+    <path class="rule" d="M66 531H358"/>
+    <text x="66" y="565">Up to 8 relevant episodes</text>
+    <text x="66" y="598">31 features per object</text>
+    <text x="66" y="627">+ 57 shared features</text>
+    <path class="wire" d="M212 647V678"/>
+    <text x="212" y="710" text-anchor="middle" font-weight="bold">Shared slot encoder</text>
+    <text x="212" y="744" text-anchor="middle">Corrections to verb</text>
+    <text x="212" y="771" text-anchor="middle">and target scores</text>
+  </g>
+  <g id="language-model">
+    <rect class="core" x="418" y="408" width="702" height="250"/>
+    <text class="tag blue" x="442" y="443">SHARED BY MOVEMENT AND SPEECH</text>
+    <text class="head" x="442" y="481">Input sequence · 512 values per position</text>
+    <text x="442" y="515">Body → objects → caretaker → last interaction → up to 4 episodes</text>
+    <text x="442" y="545">Then conversation (up to 128 tokens) and the task query¹</text>
+    <path class="rule" d="M442 565H1096"/>
+    <text class="head blue" x="442" y="603">Frozen GPT-2 · 27.4 million parameters</text>
+    <text x="442" y="634">instanton-childes-heavy  ·  6 layers  ·  8 attention heads per layer</text>
+  </g>
+  <path class="wire" d="M580 658V697"/>
+  <path class="wire" d="M949 658V697"/>
+  <g id="action-heads">
+    <rect class="box" x="418" y="699" width="324" height="101"/>
+    <text class="head" x="580" y="738" text-anchor="middle">Action heads</text>
+    <text x="580" y="774" text-anchor="middle">6 verbs · 8 slots + no target</text>
+  </g>
+  <g id="speech">
+    <rect class="box" x="780" y="699" width="340" height="261"/>
+    <text class="tag blue" x="802" y="734">SPEECH ONLY</text>
+    <text class="head" x="802" y="770">Speech adapters</text>
+    <text x="802" y="807">Rank-8 LoRA inside the</text>
+    <text x="802" y="834">last 2 attention layers</text>
+    <path class="rule" d="M802 856H1098"/>
+    <text x="802" y="889">Combine language, body,</text>
+    <text x="802" y="916">scene and memory to</text>
+    <text x="802" y="943">predict the next token</text>
+    <path class="wire" d="M950 960V1001"/>
+    <rect class="box" x="780" y="1003" width="340" height="104"/>
+    <text class="head" x="950" y="1046" text-anchor="middle">Spoken reply</text>
+    <text x="950" y="1080" text-anchor="middle">“What game?”</text>
+  </g>
+  <g id="selection">
+    <path class="wire" d="M212 800V838"/><path class="wire" d="M580 800V838"/>
+    <rect class="box" x="44" y="840" width="698" height="120"/>
+    <text class="head" x="68" y="876">Action selection</text>
+    <text x="68" y="910">Verb score = base + correction</text>
+    <text x="68" y="939">Target score = 0.3 × base + correction + memory bias</text>
+    <path class="wire" d="M393 960V1001"/>
+    <text class="note" x="414" y="988">Proposed verb and target</text>
+  </g>
+  <g id="world">
+    <rect class="box" x="44" y="1003" width="698" height="104"/>
+    <text class="head" x="68" y="1046">World simulation</text>
+    <text x="68" y="1080">Validate the action, execute or wait, then update the body.</text>
+    <path d="M393 1107V1143H1160V231H1122" stroke="#006956" stroke-width="2.2" fill="none" marker-end="url(#return)"/>
+    <text x="775" y="1133" text-anchor="middle" class="green" font-weight="bold">Store or refresh salient experiences</text>
+  </g>
+  <text class="note" x="44" y="1193">¹ For speech, the final text token can serve as the query. Movement uses a learned action query.</text>
+</svg>
