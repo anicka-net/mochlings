@@ -116,29 +116,35 @@ func _draw() -> void:
 	var inner_tint: Color = coat_color.lerp(bg_col, 0.78)
 	draw_circle(center, radius - 2.5, inner_tint)
 
-	# Render actual sprite layers cropped/fitted nicely inside the medallion
+	# Render actual sprite layers at their true natural aspect ratio inside the medallion
 	var body_tex := _get_tex(_BODY_JUV_PATH if is_juvenile else _BODY_ADULT_PATH)
 	var ear_tex := _get_tex(_EAR_PATH)
-	var pat_path := str(_PATTERN_PATHS.get(pattern_name, _PATTERN_PATHS["spotted"]))
-	var pat_tex := _get_tex(pat_path)
 
-	var sprite_dim := radius * 1.48
-	var sprite_rect := Rect2(center - Vector2(sprite_dim * 0.52, sprite_dim * 0.44), Vector2(sprite_dim, sprite_dim * 0.90))
-	var tint := coat_color.lerp(Color.WHITE, 0.10)
+	var tint := coat_color.lerp(Color.WHITE, 0.08)
 	if is_sleeping:
 		tint = tint.lerp(Color(0.75, 0.80, 0.92), 0.20)
 
-	if ear_tex != null:
-		var ear_size := Vector2(sprite_dim * 0.42, sprite_dim * 0.42)
-		var ear_pos := Vector2(sprite_rect.position.x + sprite_dim * 0.30, sprite_rect.position.y - sprite_dim * 0.14)
-		draw_texture_rect(ear_tex, Rect2(ear_pos, ear_size), false, tint.darkened(0.08))
-
 	if body_tex != null:
+		var b_aspect := float(body_tex.get_height()) / maxf(1.0, float(body_tex.get_width()))
+		var bw := radius * 1.54
+		var bh := bw * b_aspect
+		var sprite_rect := Rect2(center - Vector2(bw * 0.50, bh * 0.44), Vector2(bw, bh))
+		if ear_tex != null:
+			var e_aspect := float(ear_tex.get_width()) / maxf(1.0, float(ear_tex.get_height()))
+			var eh := radius * 0.66
+			var ew := eh * e_aspect
+			var ear_pos := Vector2(sprite_rect.position.x + bw * 0.52 - ew * 0.5, sprite_rect.position.y - eh * 0.48)
+			draw_texture_rect(ear_tex, Rect2(ear_pos, Vector2(ew, eh)), false, tint.darkened(0.08))
 		draw_texture_rect(body_tex, sprite_rect, false, tint)
-		if pat_tex != null and pattern_name != "solid" and pattern_name != "none":
-			var pat_col := coat_color.darkened(0.28)
-			pat_col.a = 0.55
-			draw_texture_rect(pat_tex, sprite_rect, false, pat_col)
+		# Warm glossy dark eye + soft rosy cheek + tiny smile-seam aligned cleanly to the head
+		var p_eye := sprite_rect.position + Vector2(bw * 0.78, bh * 0.46)
+		var p_er := maxf(2.1, radius * 0.115)
+		draw_circle(p_eye + Vector2(-p_er * 0.8, p_er * 1.05), p_er * 0.95, Color(0.92, 0.50, 0.46, 0.36))
+		if is_sleeping:
+			draw_line(p_eye + Vector2(-p_er, 0.3), p_eye + Vector2(p_er, 0.1), Color("#2B1F1B"), 1.5, true)
+		else:
+			draw_circle(p_eye, p_er, Color("#241915"))
+			draw_circle(p_eye + Vector2(p_er * 0.32, -p_er * 0.35), p_er * 0.34, Color(1.0, 0.99, 0.94, 0.95))
 	else:
 		# Clean fallback silhouette in headless/minimal environments without art
 		draw_circle(center + Vector2(0, 2), radius * 0.52, tint)

@@ -189,6 +189,8 @@ static func get_item_texture(shape: String, color_name: String, kind: String = "
 		return _tex("item_chime_blue.png")
 	if shape == "square" and color_name == "yellow" and kind == "food":
 		return _tex("item_pod_yellow.png")
+	if shape == "square" and color_name == "yellow":
+		return _tex("item_wood_block.png")
 	if shape == "square" and color_name == "green":
 		return _tex("item_cozy_cushion.png")
 	return null
@@ -341,19 +343,19 @@ static func draw_moon_pavilion(view, night_amt: float, daughter_installed: bool,
 			var bw := maxf(l1_sz.x, l2_sz.x) + 28.0
 			var bh := (46.0 if not v_gloss.is_empty() else 28.0)
 			var bx := base.x - bw * 0.5
-			var by := pav_rect.position.y - bh - 12.0 - sin(t * 1.4) * 2.5
-			var bg := Color(0.96, 0.93, 0.86, 0.95 * fade).lerp(Color(0.11, 0.15, 0.18, 0.95 * fade), night_amt)
-			var bd := Color(0.76, 0.70, 0.58, 0.90 * fade).lerp(Color(aura_col.r, aura_col.g, aura_col.b, 0.85 * fade), night_amt)
-			var fg1 := Color(0.18, 0.16, 0.13, fade).lerp(Color(0.96, 0.93, 0.85, fade), night_amt)
-			var fg2 := Color(0.38, 0.34, 0.27, 0.95 * fade).lerp(Color(0.84, 0.81, 0.70, 0.95 * fade), night_amt)
+			var by := pav_rect.position.y - bh - 18.0 - sin(t * 1.4) * 2.5
+			var bg := Color(0.97, 0.95, 0.89, 0.98 * fade).lerp(Color(0.10, 0.14, 0.18, 0.97 * fade), night_amt)
+			var bd := Color(0.62, 0.55, 0.43, 0.95 * fade).lerp(Color(aura_col.r, aura_col.g, aura_col.b, 0.90 * fade), night_amt)
+			var fg1 := Color(0.15, 0.13, 0.10, fade).lerp(Color(0.97, 0.94, 0.86, fade), night_amt)
+			var fg2 := Color(0.32, 0.28, 0.21, 0.96 * fade).lerp(Color(0.86, 0.83, 0.72, 0.96 * fade), night_amt)
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = bg
 			sb.border_color = bd
-			sb.set_border_width_all(1)
+			sb.set_border_width_all(2)
 			sb.set_corner_radius_all(12)
-			sb.shadow_color = Color(0.0, 0.0, 0.0, 0.18 * fade)
-			sb.shadow_size = 5
-			sb.shadow_offset = Vector2(0.0, 2.0)
+			sb.shadow_color = Color(0.0, 0.0, 0.0, 0.26 * fade)
+			sb.shadow_size = 7
+			sb.shadow_offset = Vector2(0.0, 3.0)
 			view.draw_style_box(sb, Rect2(bx, by, bw, bh))
 			view.draw_string(font, Vector2(bx + 14.0, by + 19.0), v_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, fg1)
 			if not v_gloss.is_empty():
@@ -851,12 +853,15 @@ static func draw_ramp_spine(view, xs: float, ys: float, xe: float, ye: float) ->
 	if length < 2.0:
 		return
 	var angle := dir.angle()
-	var thickness: float = 0.72 * float(view.meter_to_pixels)
+	var thickness: float = 0.84 * float(view.meter_to_pixels)
 	var tex_sz := ramp_tex.get_size()
 	view.draw_set_transform(p0, angle, Vector2.ONE)
+	# Soft dark-umber underside shadow so the diagonal ramp reads as a solid walkable bridge
+	view.draw_rect(Rect2(-4.0, thickness * 0.24, length + 8.0, thickness * 0.44), Color(0.12, 0.08, 0.05, 0.36), true)
 	var dst := Rect2(-6.0, -thickness * 0.14, length + 12.0, thickness)
 	var src := Rect2(0.0, 0.0, tex_sz.x * maxf(0.5, length / (thickness * 5.2)), tex_sz.y)
 	view.draw_texture_rect_region(ramp_tex, dst, src, col)
+	view.draw_line(Vector2(-4.0, thickness * 0.56), Vector2(length + 4.0, thickness * 0.56), Color(0.14, 0.09, 0.05, 0.52), 2.0, true)
 	view.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

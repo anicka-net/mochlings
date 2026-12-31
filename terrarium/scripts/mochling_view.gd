@@ -1157,22 +1157,33 @@ func _draw_rig_face() -> void:
 	var turn_sign := 1.0 if facing >= 0.0 else -1.0
 
 	# Eye (profile: one visible eye). Eyelid lowers continuously with fatigue.
-	var eye := _rig_point(RIG_EYE_ANCHOR) + Vector2(_tart_shake_px(), 0.0)
-	var eye_rx := 3.3 * eye_scale
-	var eye_ry := 3.7 * eye_scale
+	var eye := _rig_point(RIG_EYE_ANCHOR) + Vector2(_tart_shake_px() - 1.5, 1.4)
+	var eye_rx := 3.4 * eye_scale
+	var eye_ry := 3.8 * eye_scale
 	var lid: float = clampf((fatigue_level - 0.30) / 0.70, 0.0, 1.0) * 0.78
 	var current_eye_ry: float = eye_ry * (1.0 - lid)
 	if is_sleeping:
 		# Authoritative rest cue: eyes fully closed while the organism sleeps.
 		current_eye_ry = 0.0
 	_face_layer.draw_set_transform_matrix(xf)
+	# Soft watercolor rosy-peach cheek blush nestled below and slightly behind the eye
+	_draw_ellipse_node(_face_layer, eye + Vector2(-2.6, 3.8), 3.8 * eye_scale, 2.2 * eye_scale, Color(0.92, 0.50, 0.46, 0.40))
+	# Warm sepia-darkened iris preserving inherited eye_color as a subtle rich tint (never flat neon)
+	var warm_iris := Color("#2B1F1B").lerp(eye_color, 0.28)
+	var warm_pupil := Color("#1B1310")
 	if current_eye_ry < 1.1:
-		_face_layer.draw_line(eye + Vector2(-eye_rx, 0.3), eye + Vector2(eye_rx, 0.0), eye_color, 1.6)
+		# Gentle curved resting eyelid arc
+		_face_layer.draw_line(eye + Vector2(-eye_rx, 0.4), eye + Vector2(0.0, 1.2), warm_iris, 1.6, true)
+		_face_layer.draw_line(eye + Vector2(0.0, 1.2), eye + Vector2(eye_rx, 0.1), warm_iris, 1.6, true)
 	else:
-		_draw_ellipse_node(_face_layer, eye, eye_rx, current_eye_ry, eye_color)
-		# Static glint; displaced only by the neural-attention gaze offset (screen x mirrored into rig space).
+		_draw_ellipse_node(_face_layer, eye, eye_rx, current_eye_ry, warm_iris)
 		var gaze_local := Vector2(_gaze_offset.x * turn_sign, _gaze_offset.y) * 0.35
-		_draw_ellipse_node(_face_layer, eye + Vector2(1.0, -1.2) + gaze_local, eye_rx * 0.28, current_eye_ry * 0.28, Color(1, 1, 1, 0.9))
+		_draw_ellipse_node(_face_layer, eye + gaze_local * 0.5, eye_rx * 0.68, current_eye_ry * 0.68, warm_pupil)
+		# Crisp warm-ivory twin catchlights (storybook sparkle)
+		_draw_ellipse_node(_face_layer, eye + Vector2(1.0, -1.2) + gaze_local, eye_rx * 0.30, current_eye_ry * 0.30, Color(1.0, 0.99, 0.95, 0.95))
+		_draw_ellipse_node(_face_layer, eye + Vector2(-1.0, 1.0) + gaze_local * 0.6, eye_rx * 0.14, current_eye_ry * 0.14, Color(1.0, 0.98, 0.92, 0.68))
+		# Subtle warm upper-eyelash accent so the eye feels drawn in ink rather than stamped
+		_face_layer.draw_arc(eye + Vector2(0.0, -0.3), eye_rx * 1.06, -PI * 0.85, -PI * 0.15, 10, Color("#3B2A22", 0.72), 1.25, true)
 		# Soft upper-eyelid droop arc when fatigued so fatigue reads clearly at a glance.
 		if lid > 0.12:
 			var lid_col := base_color.darkened(0.28)
@@ -1185,11 +1196,13 @@ func _draw_rig_face() -> void:
 				true
 			)
 
-	# Mouth: faint seam; chew only inside the authoritative EAT window.
+	# Mouth: crisp gentle sepia smile-seam so it never washes out on pale coats; chew during EAT.
 	var mouth := _rig_point(RIG_MOUTH_ANCHOR) + Vector2(_tart_shake_px(), 0.0)
 	if eat_animation_active:
 		var chew: float = absf(sin(_anim_time * 16.0)) * 1.6 + 0.8
-		_draw_ellipse_node(_face_layer, mouth + Vector2(-1.5, 0.0), 2.2, chew, eye_color)
+		_draw_ellipse_node(_face_layer, mouth + Vector2(-1.5, 0.0), 2.2, chew, warm_iris)
+	else:
+		_face_layer.draw_arc(mouth + Vector2(-1.2, -1.0), 2.4, PI * 0.15, PI * 0.72, 8, Color("#4A3428", 0.72), 1.25, true)
 	_face_layer.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 	var mouth_local := xf * mouth

@@ -2864,6 +2864,20 @@ func _draw_layered_habitat() -> void:
 		var lamp_rect := Rect2(0.8 * W - 0.8, 0.0, 1.6, 2.0)
 		_sprite("prop_lamp.png", lamp_rect)
 
+	# 5b. Atmospheric Depth Veil between distant/midground scenery and the playable foreground
+	# so background mushrooms/pillars recede softly while platforms, ramps, Mochlings & toys pop.
+	if use_conservatory:
+		var veil_night := clampf(1.0 - day_illumination, 0.0, 1.0)
+		var v_top := Color(0.86, 0.90, 0.85, 0.32).lerp(Color(0.08, 0.16, 0.21, 0.34), veil_night)
+		var v_bot := Color(0.79, 0.85, 0.80, 0.22).lerp(Color(0.06, 0.12, 0.17, 0.24), veil_night)
+		var v_pts := PackedVector2Array([
+			sim_to_screen(Vector2(0.0, 0.0)),
+			sim_to_screen(Vector2(W, 0.0)),
+			sim_to_screen(Vector2(W, H)),
+			sim_to_screen(Vector2(0.0, H)),
+		])
+		draw_polygon(v_pts, PackedColorArray([v_top, v_top, v_bot, v_bot]))
+
 	# 6. Masses (per surface)
 	var ground_y_min := H
 	for g in surfaces:
@@ -2925,6 +2939,7 @@ func _draw_layered_habitat() -> void:
 			])
 			if in_cons:
 				_tex_poly(slab_pts, "conservatory/tex_mycelium_soil.png", 2.8, Color(0.96, 0.90, 0.78), Color("#4A3B2B"))
+				draw_line(sim_to_screen(Vector2(sx_start, slab_bottom_y)), sim_to_screen(Vector2(sx_end, slab_bottom_y)), Color(0.14, 0.09, 0.05, 0.58), 2.2, true)
 				ConservatoryArt.draw_shelf_fungi(self, sx_start, sx_end, slab_bottom_y)
 			else:
 				_tex_poly(slab_pts, mat.tex, 1.5, Color.WHITE, mat.fallback)
@@ -3693,12 +3708,12 @@ func _draw_shelf_item_shape(pos: Vector2, shape: String, color_name: String, siz
 	var item_tex := ConservatoryArt.get_item_texture(shape, color_name, kind)
 	if item_tex != null:
 		var aspect := float(item_tex.get_width()) / maxf(1.0, float(item_tex.get_height()))
-		var spr_h := size * 2.05
+		var max_dim := size * 1.78
+		var spr_h := max_dim
 		var spr_w := spr_h * aspect
-		if spr_w > size * 2.1:
-			spr_w = size * 2.1
+		if spr_w > max_dim:
+			spr_w = max_dim
 			spr_h = spr_w / maxf(0.1, aspect)
-		canvas.draw_circle(pos + Vector2(0, size * 0.45), size * 0.62, Color(0.10, 0.07, 0.04, 0.24))
 		canvas.draw_texture_rect(item_tex, Rect2(pos.x - spr_w * 0.5, pos.y - spr_h * 0.5, spr_w, spr_h), false)
 		return
 	var col_idx := 0
@@ -3805,14 +3820,18 @@ func _draw_entity(ent: Dictionary, emit_canvas_ops: bool = true) -> void:
 		var spr_rect := Rect2(screen_pos.x - spr_w * 0.5, base_pos.y - spr_h + bounce_y, spr_w, spr_h)
 		if emit_canvas_ops:
 			var air_scale := clampf(1.0 + bounce_y / 70.0, 0.45, 1.0)
-			_draw_ellipse(base_pos, 0.48 * spr_w * air_scale, 3.6 * air_scale, Color(0.12, 0.08, 0.04, 0.24 * air_scale))
-			_draw_ellipse(base_pos, 0.34 * spr_w * air_scale, 2.2 * air_scale, Color(0.08, 0.05, 0.03, 0.34 * air_scale))
+			# Stronger contact shadow & soft subtle separation halo so interactive items pop cleanly
+			_draw_ellipse(base_pos, 0.52 * spr_w * air_scale, 4.2 * air_scale, Color(0.10, 0.07, 0.04, 0.34 * air_scale))
+			_draw_ellipse(base_pos, 0.36 * spr_w * air_scale, 2.5 * air_scale, Color(0.06, 0.04, 0.02, 0.46 * air_scale))
+			if shape == "star" or (shape == "circle" and color_name == "blue"):
+				var item_c := spr_rect.position + spr_rect.size * 0.5
+				ConservatoryArt.draw_soft_glow(self, item_c, maxf(spr_w, spr_h) * 0.68, Color(0.98, 0.97, 0.90, 0.22 * clampf(day_illumination, 0.35, 1.0)), 10)
 			if eid == pointed_entity_id:
 				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.55), 1.5)
 			if eid == held_entity_id:
 				_draw_ground_mark(base_pos, spr_w * 0.55, 4.0, Color(0.92, 0.90, 0.82, 0.85), 2.0)
 			var day_i := clampf(day_illumination, 0.0, 1.0)
-			var mod := Color(1.0, 0.99, 0.96).lerp(Color(0.56, 0.68, 0.74), (1.0 - day_i) * 0.72)
+			var mod := Color(1.04, 1.02, 0.98).lerp(Color(0.62, 0.74, 0.80), (1.0 - day_i) * 0.70)
 			draw_texture_rect(item_tex, spr_rect, false, mod)
 		_entity_draw_records.append({
 			"id": eid,
